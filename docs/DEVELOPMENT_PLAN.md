@@ -1,3 +1,16 @@
+## Stage 328 — Precompute OpenType Lookup sibling boundaries (2026-12-28)
+
+- [x] Precompute each Lookup record's exclusive sibling end once using binary search over sorted Lookup starts.
+- [x] Reuse the precomputed boundary during cross-Lookup subtable-target validation instead of rescanning all Lookup starts for every sibling.
+- [x] Preserve LookupList order and support physically interleaved/reverse-ordered subtable payloads.
+- [x] Scale the existing integration regression from 256 to 1,024 Lookup records, retaining it in `font_test.go`.
+- [x] Commit production and regression changes directly to `main`: `eadfec6e`, `49ff45ed`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — sibling-boundary computation is now precomputed and the scale regression exercises 1,024 Lookup records; awaiting user-local full-suite validation.
+
+**Acceptance:** Parsing preserves all 1,024 selected reverse-payload-order SinglePos lookups and rejects malformed sibling overlaps without repeated boundary scans.
+
 ## Stage 327 — Reject malformed GPOS LookupList offset entries (2026-12-28)
 
 - [x] Extend the existing 256-Lookup integration fixture with duplicate LookupList offsets.
