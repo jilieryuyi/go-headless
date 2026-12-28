@@ -19734,7 +19734,6 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	if shaped.Clusters[0].Advance != 4 || child.Advance != 0 {
 		t.Fatalf("MarkToMark changed advances: parent=%v child=%v", shaped.Clusters[0].Advance, child.Advance)
 	}
-}
 	// A second attachment must inherit the already-resolved parent offset.
 	// The filtered mark between the parent and first child still contributes
 	// its advance, and the first child's own advance contributes to the next
