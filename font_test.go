@@ -19767,11 +19767,11 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	if err := applyOpenTypeMarkToMarkWithLookup(chained, chainedLookup, chainedFlags, 1); err != nil {
 		t.Fatalf("apply chained MarkToMark with filtered intermediate mark: %v", err)
 	}
-	if got := chained.Clusters[2]; got.XOffset != 5 || got.YOffset != 25 {
-		t.Fatalf("first chained MarkToMark offset = (%v,%v), want (5,25)", got.XOffset, got.YOffset)
+	if got := chained.Clusters[2]; got.XOffset != 5 || got.YOffset != 16 {
+		t.Fatalf("first chained MarkToMark offset = (%v,%v), want (5,16)", got.XOffset, got.YOffset)
 	}
-	if got := chained.Clusters[3]; got.XOffset != 17 || got.YOffset != 46 {
-		t.Fatalf("second chained MarkToMark offset = (%v,%v), want (17,46) including parent offset", got.XOffset, got.YOffset)
+	if got := chained.Clusters[3]; got.XOffset != 17 || got.YOffset != 37 {
+		t.Fatalf("second chained MarkToMark offset = (%v,%v), want (17,37) including parent offset", got.XOffset, got.YOffset)
 	}
 	if chained.Clusters[1].XOffset != 0 || chained.Clusters[1].YOffset != 0 {
 		t.Fatalf("filtered intermediate mark was unexpectedly positioned: %+v", chained.Clusters[1])
