@@ -46797,7 +46797,8 @@ func TestGPOSBaseMarkAndLigatureSubtablesRollbackTogetherOnFailure(t *testing.T)
 				},
 				ligatures: map[uint16]gposMarkLigatureAttach{
 					20: {Components: [][]*gposMarkBaseAnchor{
-						{nil, {AnchorFormat: 2, PointIndex: 0}},
+						{{AnchorFormat: 1, X: 10, Y: 20}},
+						{{AnchorFormat: 2, PointIndex: 0}},
 					}},
 				},
 				classCount: 1,
