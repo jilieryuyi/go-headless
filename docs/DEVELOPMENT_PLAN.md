@@ -1,3 +1,15 @@
+## Font Stage 4410 — normalize top-level mark-policy regression assertions (2026-12-29)
+
+- [x] Align the newly added fixture fields with standard Go formatting.
+- [x] Make the expected ignored/not-ignored state explicit in the test precondition.
+- [x] Preserve the four MarkAttachmentType and MarkFilteringSet behavior cases without changing production code.
+- [ ] Run gofmt and focused contextual LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Test readability/formatting follow-up committed directly to `main`: `e3ebc27b46e7884e606c85463ca06e1a13bf52a7`. The fixture now names `wantIgnored` explicitly and compares it directly with `gposLookupIgnoresGlyph`; the assertions remain behaviorally unchanged. Local formatting and runtime verification are still pending.
+
+---
+
 ## Font Stage 4409 — cover top-level contextual mark filtering policies (2026-12-29)
 
 - [x] Reconfirm the current top-level contextual executor rejects a start glyph excluded by its own LookupFlag before rule matching.
