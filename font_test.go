@@ -59102,58 +59102,69 @@ func TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAx
 // Backtrack, subsequent Input, and Lookahead for a referenced ChainContextPos.
 func TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones(t *testing.T) {
 	tests := []struct {
-		name        string
-		zone        string
-		targetGlyph uint16
-		targetIndex int
+		name               string
+		zone               string
+		targetGlyph        uint16
+		targetIndex        int
+		markAttachClass    uint16
+		markSetContains    bool
+		wantAttachmentSkip bool
+		wantMarkSetSkip    bool
 	}{
-		{name: "backtrack", zone: "backtrack", targetGlyph: 10, targetIndex: 2},
-		{name: "input", zone: "input", targetGlyph: 11, targetIndex: 2},
-		{name: "lookahead", zone: "lookahead", targetGlyph: 10, targetIndex: 0},
+		{name: "set member overrides mismatching attachment class", zone: "backtrack", targetGlyph: 10, targetIndex: 2, markAttachClass: 1, markSetContains: true, wantAttachmentSkip: true, wantMarkSetSkip: false},
+		{name: "set exclusion overrides matching attachment class", zone: "backtrack", targetGlyph: 10, targetIndex: 2, markAttachClass: 2, wantAttachmentSkip: false, wantMarkSetSkip: true},
+		{name: "set member overrides mismatching attachment class", zone: "input", targetGlyph: 11, targetIndex: 2, markAttachClass: 1, markSetContains: true, wantAttachmentSkip: true, wantMarkSetSkip: false},
+		{name: "set exclusion overrides matching attachment class", zone: "input", targetGlyph: 11, targetIndex: 2, markAttachClass: 2, markSetContains: false, wantAttachmentSkip: false, wantMarkSetSkip: true},
+		{name: "set member overrides mismatching attachment class", zone: "lookahead", targetGlyph: 10, targetIndex: 0, markAttachClass: 1, markSetContains: true, wantAttachmentSkip: true, wantMarkSetSkip: false},
+		{name: "set exclusion overrides matching attachment class", zone: "lookahead", targetGlyph: 10, targetIndex: 0, markAttachClass: 2, markSetContains: false, wantAttachmentSkip: false, wantMarkSetSkip: true},
 	}
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			makeFixture := func() ([]ShapedCluster, gposContextRule, []gposPairLookup) {
-				var clusters []ShapedCluster
+		t.Run(tt.zone+"/"+tt.name, func(t *testing.T) {
+			makeFixture := func() []ShapedCluster {
+				switch tt.zone {
+				case "backtrack":
+					return []ShapedCluster{
+						{GlyphID: 9, HasGlyph: true},
+						{GlyphID: 3, HasGlyph: true}, // The mark under test.
+						{GlyphID: 10, HasGlyph: true},
+					}
+				case "input", "lookahead":
+					return []ShapedCluster{
+						{GlyphID: 10, HasGlyph: true},
+						{GlyphID: 3, HasGlyph: true},
+						{GlyphID: 11, HasGlyph: true},
+					}
+				default:
+					t.Fatalf("unknown context zone %q", tt.zone)
+					return nil
+				}
+			}
+			makeLookups := func(flag uint16) []gposPairLookup {
 				rule := gposContextRule{Input: [][]uint16{{10}}}
 				switch tt.zone {
 				case "backtrack":
-					clusters = []ShapedCluster{
-						{GlyphID: 9, HasGlyph: true},
-						{GlyphID: 3, HasGlyph: true}, // Included by the mark set, but attachment class 1.
-						{GlyphID: 10, HasGlyph: true},
-					}
 					rule.Backtrack = [][]uint16{{9}}
 				case "input":
-					clusters = []ShapedCluster{
-						{GlyphID: 10, HasGlyph: true},
-						{GlyphID: 3, HasGlyph: true},
-						{GlyphID: 11, HasGlyph: true},
-					}
 					rule.Input = [][]uint16{{10}, {11}}
 					rule.Records = []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}}
 				case "lookahead":
-					clusters = []ShapedCluster{
-						{GlyphID: 10, HasGlyph: true},
-						{GlyphID: 3, HasGlyph: true},
-						{GlyphID: 11, HasGlyph: true},
-					}
 					rule.Lookahead = [][]uint16{{11}}
-				default:
-					t.Fatalf("unknown context zone %q", tt.zone)
 				}
 				if len(rule.Records) == 0 {
 					rule.Records = []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}}
 				}
-
+				markSet := []uint16{}
+				if tt.markSetContains {
+					markSet = []uint16{3}
+				}
 				gdef := &gposGlyphDefinition{
 					glyphClasses:          []uint16{0, 0, 0, 3},
-					markAttachClasses:     []uint16{0, 0, 0, 1},
-					markGlyphSets:         [][]uint16{{3}},
+					markAttachClasses:     []uint16{0, 0, 0, tt.markAttachClass},
+					markGlyphSets:         [][]uint16{markSet},
 					hasGlyphClassDef:      true,
 					hasMarkAttachClassDef: true,
 				}
-				lookups := []gposPairLookup{
+				return []gposPairLookup{
 					{
 						lookupListIndex: 0,
 						contextual: []gposContextRule{{
@@ -59163,6 +59174,8 @@ func TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones(t 
 					},
 					{
 						lookupListIndex:   1,
+						lookupFlag:        flag,
+						markFilteringSet:  0,
 						glyphDefinition:   gdef,
 						chainedContextual: []gposContextRule{rule},
 					},
@@ -59171,36 +59184,33 @@ func TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones(t 
 						single:          map[uint16]gposPairAdjustment{tt.targetGlyph: {XPlacement: 41}},
 					},
 				}
-				return clusters, rule, lookups
 			}
-
-			// MarkAttachmentType alone excludes the intervening mark, so the
-			// nested chain reaches its SinglePos record in all three zones.
-			attachmentClusters, _, attachmentLookups := makeFixture()
-			attachmentLookups[1].lookupFlag = 0x0200
-			if err := applyGPOSContextualLookup(attachmentClusters, attachmentLookups, 0, 1.0); err != nil {
-				t.Fatalf("execute nested %s with MarkAttachmentType: %v", tt.zone, err)
-			}
-			if got := attachmentClusters[tt.targetIndex].XOffset; got != 41 {
-				t.Fatalf("MarkAttachmentType did not skip the mark in %s: target XOffset = %g, want 41; clusters=%+v", tt.zone, got, attachmentClusters)
-			}
-
-			// The selected filtering set contains glyph 3. When both flags are
-			// present, that membership takes precedence over the mismatching
-			// attachment class, leaving the mark visible and blocking the chain.
-			for _, flag := range []uint16{0x0010, 0x0210} {
-				clusters, _, lookups := makeFixture()
-				lookups[1].lookupFlag = flag
-				lookups[1].markFilteringSet = 0
-				if err := applyGPOSContextualLookup(clusters, lookups, 0, 1.0); err != nil {
-					t.Fatalf("execute nested %s with LookupFlag %#x: %v", tt.zone, flag, err)
+			assertTarget := func(label string, clusters []ShapedCluster, wantSkip bool) {
+				t.Helper()
+				wantOffset := float64(0)
+				if wantSkip {
+					wantOffset = 41
 				}
-				if got := clusters[tt.targetIndex].XOffset; got != 0 {
-					t.Fatalf("LookupFlag %#x incorrectly ignored mark-set member in %s: target XOffset = %g, want 0; clusters=%+v", flag, tt.zone, got, clusters)
+				if got := clusters[tt.targetIndex].XOffset; got != wantOffset {
+					t.Fatalf("%s target XOffset = %g, want %g; clusters=%+v", label, got, wantOffset, clusters)
 				}
 				if clusters[1].XOffset != 0 {
-					t.Fatalf("LookupFlag %#x unexpectedly positioned the visible mark in %s: %+v", flag, tt.zone, clusters[1])
+					t.Fatalf("%s unexpectedly positioned the visible Mark: %+v", label, clusters)
 				}
+			}
+
+			attachment := makeFixture()
+			if err := applyGPOSContextualLookup(attachment, makeLookups(0x0200), 0, 1.0); err != nil {
+				t.Fatalf("execute nested %s with MarkAttachmentType: %v", tt.zone, err)
+			}
+			assertTarget("MarkAttachmentType", attachment, tt.wantAttachmentSkip)
+
+			for _, flag := range []uint16{0x0010, 0x0210} {
+				clusters := makeFixture()
+				if err := applyGPOSContextualLookup(clusters, makeLookups(flag), 0, 1.0); err != nil {
+					t.Fatalf("execute nested %s with LookupFlag %#x: %v", tt.zone, flag, err)
+				}
+				assertTarget("LookupFlag", clusters, tt.wantMarkSetSkip)
 			}
 		})
 	}
