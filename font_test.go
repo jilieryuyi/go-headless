@@ -19939,8 +19939,10 @@ func TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs(t *testing.T) {
 			if err := applyOpenTypeCursivePositioningWithLookup(shaped, cursive, lookup, 1); err != nil {
 				t.Fatalf("CursivePos with %s: %v", tt.name, err)
 			}
-			if got := shaped.Clusters[2].XOffset; got != 15 {
-				t.Fatalf("visible cursive successor XOffset = %v, want 15 across ignored glyph", got)
+			// The ignored glyph still advances the pen: 5 (left advance) +
+			// 7 (ignored glyph advance) + 10 (exit anchor) = 22.
+			if got := shaped.Clusters[2].XOffset; got != 22 {
+				t.Fatalf("visible cursive successor XOffset = %v, want 22 including ignored glyph advance", got)
 			}
 			if !reflect.DeepEqual(shaped.Clusters[1], beforeIgnored) {
 				t.Fatalf("ignored GDEF class glyph changed: got %#v, want %#v", shaped.Clusters[1], beforeIgnored)
