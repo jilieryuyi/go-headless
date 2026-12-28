@@ -56280,6 +56280,79 @@ func TestGPOSFourLevelMixedContextualRollbackOnDeepRecordFailure(t *testing.T) {
 	}
 }
 
+// TestGPOSFourLevelMixedContextualPairRollbackOnDeepRecordFailure verifies
+// a deeply nested PairPos rolls back both members of its glyph pair when a
+// later record in the same descendant contextual Lookup fails.
+func TestGPOSFourLevelMixedContextualPairRollbackOnDeepRecordFailure(t *testing.T) {
+	makeLookups := func(includeFailure bool) []gposPairLookup {
+		grandchildRecords := []gposLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 3},
+		}
+		if includeFailure {
+			grandchildRecords = append(grandchildRecords, gposLookupRecord{
+				SequenceIndex: 1, LookupListIndex: 99,
+			})
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				chainedContextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: grandchildRecords,
+				}},
+			},
+			{
+				lookupListIndex: 3,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(10)<<16 | uint32(11): {
+						XPlacement: 41, SecondXPlacement: 43,
+					},
+				},
+			},
+		}
+	}
+
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 12, XOffset: 3, YOffset: -4},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+	}
+
+	// The successful control proves the deepest PairPos mutates both the
+	// matched glyph and its right neighbor through all four lookup levels.
+	control := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(control, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("four-level contextual PairPos success control: %v", err)
+	}
+	if got := []float64{control[0].XOffset, control[1].XOffset}; !reflect.DeepEqual(got, []float64{44, 48}) {
+		t.Fatalf("four-level contextual PairPos control offsets = %v, want [44 48]", got)
+	}
+
+	// PairPos updates both staged clusters before the second descendant
+	// record references a missing LookupList entry.
+	got := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(got, makeLookups(true), 0, 1); err == nil ||
+		!strings.Contains(err.Error(), "LookupList index 99") {
+		t.Fatalf("deep PairPos descendant error = %v, want missing LookupList index 99", err)
+	}
+	if !reflect.DeepEqual(got, initial) {
+		t.Fatalf("deep PairPos failure escaped the four-level transaction: got %#v, want %#v", got, initial)
+	}
+}
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
