@@ -3,6 +3,7 @@
 - [x] Add a focused regression for a valid ContextSubst starting glyph followed by an ignored Mark and a later visible input glyph.
 - [x] Assert the later SequenceIndex action targets the visible input after filtering while the intervening Mark remains unchanged.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production change.
+- [x] Commit regression directly to `main`: `140e1bdb15e8f15e6575fe092d0ef7c296b5efe8`.
 - [ ] Run gofmt and the focused Stage 4264–4265 ContextSubst LookupFlag regressions locally.
 - [ ] Run adjacent ChainContextSubst filtering tests and the full local suite. CI results are ignored.
 
