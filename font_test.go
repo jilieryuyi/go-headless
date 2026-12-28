@@ -21323,7 +21323,7 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			name: "region axis count mismatch",
 			regions: []variationRegion{{Axes: nil}},
 			regionIndices: []uint16{0},
-			wantError: "ItemVariationData outer index 1 inner index 1 region index 0 slot 0: goheadless: coordinate count 1 does not match region axis count 0",
+			wantError: "ItemVariationData outer index 1 inner index 1 region index 0 slot 0: goheadless: variation coordinate count 1 does not match region axis count 0",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
