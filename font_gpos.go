@@ -1476,8 +1476,6 @@ func validateGPOSLookupExecutionFlag(lookup gposPairLookup) error {
 }
 
 func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
-	var deviceContext *gposDeviceContext
-	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -1586,29 +1584,41 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 // its target cluster, so copying the complete shaped run is unnecessary.
 // The caller falls back to full staging for pair, attachment, cursive, or
 // nested contextual dependencies.
-func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext) (bool, error) {
+func gposLookupEntryIsSinglePosOnly(lookups []gposPairLookup, lookupListIndex int) (bool, error) {
+	found := false
+	for _, lookup := range lookups {
+		if lookup.lookupListIndex != lookupListIndex { continue }
+		found = true
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return false, err }
+		if lookup.unsupported || lookup.single == nil || lookup.format1 != nil || lookup.classMatrix != nil ||
+			lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
+			len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 { return false, nil }
+	}
+	return found, nil
+}
+
+func gposContextualLookupSinglePosOnly(lookups []gposPairLookup, lookupListIndex int) (singleOnly, hasRecords bool, err error) {
+	for _, parent := range lookups {
+		if parent.lookupListIndex != lookupListIndex { continue }
+		for _, rules := range [][]gposContextRule{parent.contextual, parent.chainedContextual} {
+			for _, rule := range rules {
+				for _, record := range rule.Records {
+					hasRecords = true
+					ok, validationErr := gposLookupEntryIsSinglePosOnly(lookups, int(record.LookupListIndex))
+					if validationErr != nil { return false, true, validationErr }
+					if !ok { return false, true, nil }
+				}
+			}
+		}
+	}
+	return true, hasRecords, nil
+}
+
+func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
 	for _, record := range records {
-		lookupListIndex := int(record.LookupListIndex)
-		found := false
-		for _, lookup := range lookups {
-			if lookup.lookupListIndex != lookupListIndex {
-				continue
-			}
-			found = true
-			if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
-				return false, err
-			}
-			if lookup.unsupported || lookup.single == nil ||
-				lookup.format1 != nil || lookup.classMatrix != nil ||
-				lookup.markBase != nil || lookup.markLigature != nil ||
-				lookup.markMark != nil || lookup.cursive != nil ||
-				len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
-				return false, nil
-			}
-		}
-		if !found {
-			return false, nil
-		}
+		ok, err := gposLookupEntryIsSinglePosOnly(lookups, int(record.LookupListIndex))
+		if err != nil { return false, err }
+		if !ok { return false, nil }
 	}
 	// Save each target immediately before its record. Repeated targets are
 	// intentional: reverse replay restores the exact pre-transaction value.
@@ -1619,6 +1629,9 @@ func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPa
 	undo := make([]undoEntry, 0, len(records))
 	for _, record := range records {
 		target := inputIndices[int(record.SequenceIndex)]
+		if transactionJournal != nil {
+			if _, exists := transactionJournal[target]; !exists { transactionJournal[target] = clusters[target] }
+		}
 		undo = append(undo, undoEntry{index: target, value: clusters[target]})
 		if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 			for i := len(undo)-1; i >= 0; i-- {
@@ -1631,6 +1644,15 @@ func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPa
 }
 
 func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) (bool, int, error) {
+	return applyGPOSContextualLookupAtWithJournal(clusters, lookups, lookupListIndex, position, scale, active, depth, firstGPOSDeviceContext(deviceContexts), nil)
+}
+
+func firstGPOSDeviceContext(deviceContexts []*gposDeviceContext) *gposDeviceContext {
+	if len(deviceContexts) == 0 { return nil }
+	return deviceContexts[0]
+}
+
+func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	if depth > maxGPOSContextualLookupDepth {
@@ -1697,7 +1719,7 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 				}
 				// SinglePos-only dependency graphs touch only their record
 				// targets; use a compact undo journal instead of cloning the run.
-				handledSingle, journalErr := applyGPOSContextualSingleRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext)
+				handledSingle, journalErr := applyGPOSContextualSingleRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext, transactionJournal)
 				if journalErr != nil {
 					return false, position, journalErr
 				}
@@ -1726,20 +1748,31 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 }
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
-	var deviceContext *gposDeviceContext
-	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
-	// A Lookup is a single ordered unit. Stage the complete run so a malformed
-	// later match cannot leave adjustments from earlier positions committed.
+	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	if singleOnly, hasRecords, err := gposContextualLookupSinglePosOnly(lookups, lookupListIndex); err != nil {
+		return err
+	} else if singleOnly {
+		var journal map[int]ShapedCluster
+		if hasRecords { journal = make(map[int]ShapedCluster) }
+		active := make(map[gposContextualExecutionKey]bool)
+		for position := 0; position < len(clusters); position++ {
+			matched, lastInput, err := applyGPOSContextualLookupAtWithJournal(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext, journal)
+			if err != nil {
+				for index, original := range journal { clusters[index] = original }
+				return err
+			}
+			if matched && lastInput > position { position = lastInput }
+		}
+		return nil
+	}
+	// Complex dependencies can mutate neighboring clusters; retain full-run
+	// staging to preserve all-or-nothing semantics for those lookup graphs.
 	staged := append([]ShapedCluster(nil), clusters...)
 	active := make(map[gposContextualExecutionKey]bool)
 	for position := 0; position < len(staged); position++ {
 		matched, lastInput, err := applyGPOSContextualLookupAt(staged, lookups, lookupListIndex, position, scale, active, 0, deviceContext)
-		if err != nil {
-			return err
-		}
-		if matched && lastInput > position {
-			position = lastInput
-		}
+		if err != nil { return err }
+		if matched && lastInput > position { position = lastInput }
 	}
 	copy(clusters, staged)
 	return nil

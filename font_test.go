@@ -29028,6 +29028,30 @@ func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualWholeLookupSinglePosJournalRollsBackAcrossMatches(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, XOffset: 2},
+		{GlyphID: 6, HasGlyph: true, XOffset: 4},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{{
+		lookupListIndex: 0,
+		contextual: []gposContextRule{
+			{Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}},
+			{Input: [][]uint16{{6}}, Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}}},
+		},
+	}, {
+		lookupListIndex: 1,
+		single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}},
+	}}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil || !strings.Contains(err.Error(), "SequenceIndex 1 exceeds matched input") {
+		t.Fatalf("later contextual match error = %v, want invalid SequenceIndex", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("whole-Lookup journal failed to roll back earlier match: got %#v, want %#v", clusters, before)
+	}
+}
+
 func TestGPOSContextualSinglePosJournalRollsBackOnLaterRecordError(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 2}}
 	before := append([]ShapedCluster(nil), clusters...)

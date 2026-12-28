@@ -1,3 +1,19 @@
+## Stage 388 — Journal SinglePos mutations across the whole contextual Lookup (2026-12-28)
+
+- [x] Prove every referenced dependency entry is present, LookupFlag-valid, and contains only SinglePos subtables before entering the sparse whole-Lookup path.
+- [x] Share a first-write undo journal across all matched positions in the enclosing contextual Lookup.
+- [x] Preserve per-match rollback and restore earlier successful matches if a later match fails.
+- [x] Retain full-run staging for PairPos, attachment, cursive, and nested contextual dependencies.
+- [x] Add a regression where an early match mutates a cluster and a later match has an invalid SequenceIndex; assert full rollback.
+- [x] Keep regression coverage in existing `font_test.go`; no new test file.
+- [ ] Obtain user-local focused/full-suite validation and ten-run whole-Lookup benchmark results; CI is ignored.
+
+**Status:** IMPLEMENTED ON MAIN — SinglePos-only contextual Lookup execution now uses a run-wide sparse undo journal instead of cloning every Cluster. Local Go validation and end-to-end performance measurements are pending.
+
+**Acceptance:** Successful SinglePos-only contextual Lookup execution avoids a Cluster-run-sized copy; any later failure restores all clusters touched by the Lookup. Complex dependency graphs retain the previous atomic staging path.
+
+---
+
 ## Stage 387 — Measure the whole-Lookup contextual transaction boundary (2026-12-28)
 
 - [x] Add an end-to-end benchmark that calls `applyGPOSContextualLookup`, rather than only the per-match `applyGPOSContextualLookupAt` helper.
