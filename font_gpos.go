@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/bits"
 	"sort"
+	"slices"
 )
 
 // gposPairAdjustment contains the scalar positioning values from both
@@ -3447,11 +3448,15 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 	for index, offset := range offsets {
 		ordered[index] = indexedOffset{offset: offset, index: index}
 	}
-	sort.Slice(ordered, func(i, j int) bool {
-		if ordered[i].offset == ordered[j].offset {
-			return ordered[i].index < ordered[j].index
+	slices.SortFunc(ordered, func(a, b indexedOffset) int {
+		switch {
+		case a.offset < b.offset:
+			return -1
+		case a.offset > b.offset:
+			return 1
+		default:
+			return 0
 		}
-		return ordered[i].offset < ordered[j].offset
 	})
 
 	// Multiple contextual positions may legally reference the same Coverage
