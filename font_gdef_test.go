@@ -280,7 +280,9 @@ func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
 		}(), want: "duplicate GDEF MarkGlyphSet Coverage offset"},
 		{name: "truncated referenced coverage", data: func() []byte {
 			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
-			return append(b, 0, 1, 0)
+			// Keep the offset itself in bounds, but truncate the Coverage
+			// format-1 glyph array after its count field.
+			return append(b, 0, 1, 0, 1)
 		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
 		{name: "invalid coverage glyph range", data: func() []byte {
 			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
