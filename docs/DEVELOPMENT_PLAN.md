@@ -5,9 +5,9 @@
 - [x] Preserve LookupList order and support physically interleaved/reverse-ordered subtable payloads.
 - [x] Scale the existing integration regression from 256 to 1,024 Lookup records, retaining it in `font_test.go`.
 - [x] Commit production and regression changes directly to `main`: `eadfec6e`, `49ff45ed`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — sibling-boundary computation is now precomputed and the scale regression exercises 1,024 Lookup records; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — cached sibling boundaries and the 1,024-Lookup reverse-payload regression pass in the user's full-suite run.
 
 **Acceptance:** Parsing preserves all 1,024 selected reverse-payload-order SinglePos lookups and rejects malformed sibling overlaps without repeated boundary scans.
 
