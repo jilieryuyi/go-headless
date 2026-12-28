@@ -1579,6 +1579,35 @@ func TestCompositeGlyphOutline(t *testing.T) {
   }
  }
 
+ markBaseAtomic := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true},
+  {GlyphID: 0, HasGlyph: true, Advance: 5},
+  {GlyphID: 2, HasGlyph: true, Advance: 5},
+ }}
+ markBaseAtomicBefore := ShapedText{Clusters: append([]ShapedCluster(nil), markBaseAtomic.Clusters...)}
+ markBaseFlags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{97: true}}
+ markBaseFlagsBefore := map[int]bool{97: true}
+ markBaseAtomicLookup := &gposMarkBaseLookup{
+  marks: map[uint16]gposMarkBaseRecord{
+   0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+   2: {Class: 1, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 5, Y: 6}},
+  },
+  bases: map[uint16][]*gposMarkBaseAnchor{
+   1: {
+    {AnchorFormat: 1, X: 30, Y: 40},
+    {AnchorFormat: 2, PointIndex: pointIndex},
+   },
+  },
+  classCount: 2,
+ }
+ if err := applyOpenTypeMarkToBaseWithLookup(&markBaseAtomic, markBaseAtomicLookup, markBaseFlags, 1, &gposDeviceContext{Font: f}); err == nil {
+  t.Fatal("MarkToBase accepted a later mark's invalid Anchor format-2 point")
+ }
+ assertUnchangedAfterAnchorError("MarkToBase", markBaseAtomicBefore, markBaseAtomic)
+ if !reflect.DeepEqual(markBaseFlags.matchedAttachmentGlyphs, markBaseFlagsBefore) {
+  t.Fatalf("MarkToBase committed partial lookup match state: got %v want %v", markBaseFlags.matchedAttachmentGlyphs, markBaseFlagsBefore)
+ }
+
  ligatureAtomic := ShapedText{Clusters: []ShapedCluster{
   {GlyphID: 1, HasGlyph: true, LigatureComponents: []string{"a"}},
   {GlyphID: 0, HasGlyph: true, Advance: 5},
