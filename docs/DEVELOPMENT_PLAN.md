@@ -1,3 +1,16 @@
+## Font Stage 4220 — Repair vertical-origin test statement boundary (2026-12-28)
+
+- [x] Trace the compile error at `font_test.go:8000:25` to a missing newline between `font := makeFont(vorg)` and the following `for` loop.
+- [x] Restore the statement boundary and expand the loop's anonymous struct declaration into standard Go formatting.
+- [ ] Run `gofmt` on `font_test.go` and verify the vertical-origin tests locally.
+- [ ] Re-run the full Go test suite and continue with the outstanding font regression checks.
+
+**Status:** IN PROGRESS — minimal syntax repair committed directly to `main` in `172fab1c18e2cf388200375ffe84ac62eac6a335`; local Go execution remains pending. CI results remain ignored.
+
+**Acceptance:** `font_test.go` parses past the reported line, and vertical-origin regressions compile and pass locally.
+
+---
+
 ## Font Stage 4219 — Remove duplicate orphaned CursivePos test body (2026-12-28)
 
 - [x] Trace the persistent parser error at font_test.go:48929 to a second copy of the CursivePos rollback test body emitted at package scope.
