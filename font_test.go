@@ -26341,7 +26341,7 @@ func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleLigatures(t *testing.
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
 		map[uint16]openTypeSingleSubstitutionLookup{
-			10: {6: 16},
+			10: {{6: 16}},
 		},
 		nil,
 		map[uint16]map[uint16][]openTypeLigatureRule{
@@ -26405,7 +26405,7 @@ func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleAndLigature(t *testin
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
 		map[uint16]openTypeSingleSubstitutionLookup{
-			10: {4: 40},
+			10: {{4: 40}},
 		},
 		map[uint16]openTypeMultipleSubstitutionLookup{
 			8: {{1: []uint16{10, 11}}},
@@ -45915,7 +45915,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 						glyphClasses: []uint16{0, tt.class},
 						hasGlyphClassDef: true,
 					},
-					Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: {tt.glyph: 90}},
+					Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: openTypeSingleSubstitutionLookup{map[uint16]uint16{tt.glyph: 90}}},
 					NestedLookupFlags: map[uint16]uint16{9: tt.flag},
 					NestedMarkFilteringSets: map[uint16]uint16{},
 				}
