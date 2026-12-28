@@ -34356,8 +34356,14 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != afterFirstCacheCoordinates {
 		t.Fatal("failed child re-entry replaced retained cache coordinate storage")
 	}
-	if child.cursiveMatchState != matchState || !reflect.DeepEqual(matchState, afterFirstMatches) {
+	if !reflect.DeepEqual(matchState, afterFirstMatches) {
 		t.Fatalf("failed child re-entry changed retained cursive state: %#v", matchState)
+	}
+	// Maps cannot be compared directly in Go. Mutating the caller-retained map
+	// and observing the change through the child context proves identity.
+	matchState[88] = true
+	if !child.cursiveMatchState[88] {
+		t.Fatal("failed child re-entry replaced the retained cursive state map")
 	}
 	if !reflect.DeepEqual(clusters, afterFirstClusters) {
 		t.Fatalf("failed child re-entry changed clusters: got %#v, want %#v", clusters, afterFirstClusters)
