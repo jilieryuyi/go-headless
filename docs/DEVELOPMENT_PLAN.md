@@ -2,11 +2,13 @@
 
 - [x] Add a table-driven regression covering IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, UseMarkFilteringSet, and glyphless starting clusters.
 - [x] Assert ChainContextSubst does not skip an ignored first input and act on a later visible cluster.
+- [x] Make the rule explicitly cover the later visible glyph, ensuring a skip-forward bug would execute the leaf substitution and fail the regression.
+- [x] Review correction: initial fixture covered the ignored start itself and could not detect an implementation that skipped forward; corrected coverage and leaf mapping to glyph 6.
 - [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
 - [ ] Run gofmt and the focused ChainContextSubst start/filter regressions locally.
 - [ ] Run the Stage 4271 focused tests, broader GSUB contextual tests, and the full local suite. CI results are ignored.
 
-**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and runtime validation are pending. Stage 4271 focused/full test feedback is also still pending.
+**Status:** IN_PROGRESS — regression committed and its coverage was strengthened; local formatting and focused runtime validation remain pending. User separately reported `TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph` passed; that validates the adjacent ContextSubst case, not this ChainContextSubst regression.
 
 **Acceptance:** Every LookupFlag category supported by `gsubLookupIgnoresGlyph` prevents ChainContextSubst from matching an ignored starting glyph; a glyphless start is rejected without mutating any cluster.
 
@@ -18,7 +20,8 @@
 - [x] Keep the MarkFilteringSet case mapped to its included mark glyph 4.
 - [x] Keep the IgnoreMarks precedence case mapped to the visible Base glyph 5 after both marks are skipped.
 - [x] Local formatting: user reported `gofmt -w font_shaper.go font_test.go` passed.
-- [ ] Focused/full test validation remains pending.
+- [ ] Focused ChainContextSubst and GPOS validation remains pending.
+- [ ] Full local suite remains pending.
 
 
 ## Font Stage 4271 — Correct ChainContextSubst LookupFlag regression fixtures (2026-12-28)
@@ -143,6 +146,11 @@
 - [x] User-reported `gofmt -w font_test.go` passed (this does not establish production-file formatting or compilation).
 - [ ] Run `gofmt -w font_shaper.go font_test.go` and the focused regression locally.
 - [ ] Run adjacent GSUB ContextSubst/ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
+
+- [x] User-reported focused test: `go test ./... -run '^TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph — implementation and regression are committed; local formatting, compilation, and execution remain unverified.
+
+**Acceptance:** ContextSubst only matches when the invocation's starting glyph is present and accepted by that lookup's LookupFlag. Ignored glyphs remain skippable between subsequent input positions, and no cluster is mutated when the start is ignored.
+ -count=1 -v -timeout=120s` passed.
 
 **Status:** IN_PROGRESS — implementation and regression are committed; local formatting, compilation, and execution remain unverified.
 

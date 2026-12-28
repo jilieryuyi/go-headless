@@ -51662,7 +51662,7 @@ func TestOpenTypeGSUBChainContextRejectsEveryIgnoredStartClass(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			clusters := []ShapedCluster{tc.start, {GlyphID: 6, Text: "later-visible", HasGlyph: true}}
 			rule := &openTypeChainContextSubstitutionRule{
-				Input:   [][]uint16{{tc.start.GlyphID}},
+				Input:   [][]uint16{{6}},
 				Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
 			}
 			lookup := openTypeContextSubstitutionLookup{
@@ -51671,7 +51671,7 @@ func TestOpenTypeGSUBChainContextRejectsEveryIgnoredStartClass(t *testing.T) {
 				MarkFilteringSet: tc.markSet,
 				GlyphDefinition: gdef,
 				Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
-					7: {{tc.start.GlyphID: 60}},
+					7: {{6: 60}},
 				},
 			}
 			matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&clusters, 0, rule, lookup, nil, 0)
