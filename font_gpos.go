@@ -2767,13 +2767,7 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		}
 	}
 	bounded := func(offset int) []byte {
-		end := len(data)
-		for _, next := range orderedSiblings {
-			if next > offset {
-				end = next
-				break
-			}
-		}
+		end := contextualSiblingEnd(offset, orderedSiblings, len(data))
 		return data[offset:end]
 	}
 	markCoverage, err := parseOpenTypeCoverage(bounded(markCoverageOffset), glyphCount)
