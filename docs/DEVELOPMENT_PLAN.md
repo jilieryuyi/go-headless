@@ -1,13 +1,24 @@
+## Stage 283 — Reject over-fragmented GPOS Coverage Format 2 tables (2026-12-28)
+
+- [ ] Add a malformed Format 2 regression with 32,769 one-glyph records, where the final record duplicates the highest glyph and breaks strict range ordering.
+- [ ] Require the parser to reject the table rather than accepting duplicate glyph coverage or inconsistent coverage indices.
+- [ ] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — valid maximum fragmentation is covered; the immediately-over-limit malformed counterpart is not yet asserted explicitly.
+
+**Acceptance:** A Format 2 table whose final one-glyph range duplicates the preceding terminal glyph must be rejected.
+
 ## Stage 282 — Seed GPOS Coverage Format 2 fuzzing with maximum fragmentation (2026-12-28)
 
 - [x] Add a generated Format 2 fuzz seed containing 32,768 ordered one-glyph ranges across the valid even-glyph domain (0..65534).
 - [x] Use `glyphCount=65535` and sequential `StartCoverageIndex` values so the seed exercises the largest valid range count and expanded output.
 - [x] Reuse the existing `FuzzOpenTypeCoverageFormat2` invariants for bounds, ordering, index continuity, deterministic decoding, and alternate segmentation.
 - [x] Keep the seed in the existing `font_test.go`; no new test file, production change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 - [x] Commit directly to `main`: `f0c7f98f`.
 
-**Status:** IN_PROGRESS — generated maximum-fragmentation corpus seed is implemented; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the maximum-fragmentation seed is accepted by the Format 2 fuzz target and passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** The generated seed must be accepted by the existing Format 2 fuzz target and satisfy all of its parser invariants.
 
