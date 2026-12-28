@@ -4559,6 +4559,7 @@ func TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs(t *testing.T)
 		lookupFlag: 0x0008, // IgnoreMarks.
 		glyphDefinition: &gposGlyphDefinition{
 			glyphClasses: []uint16{0, 0, 3, 0},
+			hasGlyphClassDef: true,
 		},
 		matchedCursivePairs: make(map[uint64]bool),
 	}
@@ -4611,6 +4612,7 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 			gdef := &gposGlyphDefinition{
 				glyphClasses: []uint16{0, 0, 3, 0},
 				markAttachClasses: tc.attachClasses,
+				hasMarkAttachClassDef: tc.name == "MarkAttachmentType",
 				markGlyphSets: tc.filterSet,
 			}
 			flags := &gposPairLookup{
