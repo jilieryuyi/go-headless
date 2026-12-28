@@ -51813,6 +51813,35 @@ func TestGPOSReferencedLookupDoesNotPublishContextForInvalidEntry(t *testing.T) 
 	})
 }
 
+func TestGPOSReferencedLookupDoesNotRetainContextAfterExecutionFailure(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	entry := []gposPairLookup{{
+		lookupListIndex: 11,
+		single: map[uint16]gposPairAdjustment{
+			10: {Devices: [8]*gposDeviceTable{nil, nil, invalidDevice}},
+		},
+	}}
+	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	contexts := make(map[int]*gposDeviceContext)
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+
+	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, entry, entry, 11, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 1, contexts, parent,
+	)
+	if err == nil {
+		t.Fatal("child Lookup with invalid VariationIndex unexpectedly succeeded")
+	}
+	if len(contexts) != 0 {
+		t.Fatalf("failed child Lookup retained a newly-created execution context: %#v", contexts)
+	}
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,

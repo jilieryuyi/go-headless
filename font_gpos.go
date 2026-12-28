@@ -1708,7 +1708,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 	return applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, allLookups, lookupEntry, lookupListIndex, target, scale, active, depth, nil, deviceContexts...)
 }
 
-func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedCluster, allLookups, lookupEntry []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, lookupContexts map[int]*gposDeviceContext, deviceContexts ...*gposDeviceContext) error {
+func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedCluster, allLookups, lookupEntry []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, lookupContexts map[int]*gposDeviceContext, deviceContexts ...*gposDeviceContext) (resultErr error) {
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -1745,6 +1745,15 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 		}
 		if lookupContexts != nil {
 			lookupContexts[lookupListIndex] = lookupDeviceContext
+			// A child context is published optimistically so nested records in
+			// this execution can reuse it. If execution fails, remove only the
+			// context created by this call; previously retained successful
+			// contexts remain owned by their caller.
+			defer func() {
+				if resultErr != nil {
+					delete(lookupContexts, lookupListIndex)
+				}
+			}()
 		}
 	}
 	for _, lookup := range lookupEntry {

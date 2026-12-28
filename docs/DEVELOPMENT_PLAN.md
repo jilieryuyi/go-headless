@@ -1,3 +1,16 @@
+## Font Stage 4364 — discard newly created child contexts after execution failure
+
+- [x] Make child-context publication transactional for a newly created registry entry.
+- [x] Preserve already-retained successful child contexts when a later invocation fails.
+- [x] Add a runtime VariationIndex failure regression proving a failed child Lookup does not leave a newly created context registered.
+- [x] Keep regression coverage in the existing `font_test.go`.
+- [ ] Run gofmt and focused child-context / VariationIndex failure tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** FIX AND REGRESSION COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** A newly created child context remains registered only when its referenced Lookup completes successfully.
+
 ## Font Stage 4363 — do not publish contexts for invalid child Lookup entries
 
 - [x] Preflight that the referenced LookupList entry exists before allocating or registering its child execution context.
