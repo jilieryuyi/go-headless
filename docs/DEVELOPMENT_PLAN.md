@@ -5,9 +5,9 @@
 - [x] Preserve original cluster indices for matched input positions and nested PosLookupRecord dispatch.
 - [x] Add focused forward/backward filtering and non-glyph regression coverage in the existing `font_test.go`.
 - [x] Commit implementation and regression directly to `main`: `a24d1431`, `5d181842`, `c4949cd9`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — GPOS contextual matching now walks visible glyphs on demand and no longer allocates a temporary visible-index slice per candidate rule; awaiting complete local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — GPOS contextual matching now walks visible glyphs on demand and no longer allocates a temporary visible-index slice per candidate rule; awaiting complete local validation.
 
 **Acceptance:** Matching order, LookupFlag semantics, and original cluster-index results remain unchanged while removing the temporary visible-stream allocation.
 
@@ -18,9 +18,9 @@
 - [x] Remove the separate per-class cursor/index map.
 - [x] Reuse Stage 364's existing exact-capacity and ordering regression in `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `deb706ff`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — ClassDef expansion now uses two maps instead of three while retaining one exact-sized glyph allocation per class; awaiting complete local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — ClassDef expansion now uses two maps instead of three while retaining one exact-sized glyph allocation per class; awaiting complete local validation.
 
 **Acceptance:** Identical ascending glyph membership and exact capacities, with no per-class index map.
 
