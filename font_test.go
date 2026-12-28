@@ -52066,7 +52066,10 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 	}
 	cacheBefore := *cache
 	cacheCoordinates := &cache.coordinates[0]
-	cursiveState := map[uint64]bool{uint64(9)<<32 | 10: true}
+	cursiveState := map[uint64]bool{
+		uint64(9)<<32 | 10: true,
+		uint64(11)<<32 | 12: false,
+	}
 	child := &gposDeviceContext{
 		Store: store, Coordinates: []float64{0.5},
 		variationCache: cache, cursiveMatchState: cursiveState,
@@ -52107,7 +52110,10 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
 		t.Fatal("failed re-entry replaced the existing cache coordinate storage")
 	}
-	if !reflect.DeepEqual(child.cursiveMatchState, cursiveState) || len(cursiveState) != 1 || !cursiveState[uint64(9)<<32|10] {
+	if !reflect.DeepEqual(child.cursiveMatchState, cursiveState) ||
+		len(cursiveState) != 2 ||
+		!cursiveState[uint64(9)<<32|10] ||
+		cursiveState[uint64(11)<<32|12] {
 		t.Fatalf("failed re-entry changed existing cursive match state: %v", child.cursiveMatchState)
 	}
 }
