@@ -21,7 +21,7 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Fix committed directly to `main`: `e9f61e5e`.
 - [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.ne snapshots are discarded before timer scheduling; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — stale deadline snapshots are discarded before timer scheduling; the user confirmed the replacement-handler regression and full suite pass.
 
 **Acceptance:** Replacing timer hooks while the previous deadline provider is blocked cannot schedule or dispatch work using the old snapshot; the replacement deadline is queried and its handler can run.
 
@@ -30,7 +30,7 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Replace the per-set linear scan of all sorted Coverage offsets with binary search for the next sibling boundary.
 - [x] Preserve reverse-offset decoding and strict per-Coverage bounds while reducing sibling lookup from quadratic to O(n log n).
 - [x] Add a 4,096-set reverse-ordered empty-Coverage regression case in existing `font_gdef_test.go`.
-- [x] Commit directly to `main`: `8e379e0f`, `0fe2a2a8`.
+- [x] Commit directly to `main`: `8e379e0f`, `fe90382f`, `0fe2a2a8`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — optimized sibling-boundary lookup and large-set regression coverage are committed; awaiting local full-suite validation.
@@ -46,7 +46,7 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Commit directly to `main`: `2b16c8df`, `a23b5dbf`.
 - [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.nistic and fuzz coverage are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — empty and mixed-format Coverage sets preserve indices and decode deterministically; the user confirmed the full suite passes.
 
 **Acceptance:** MarkGlyphSetsDef accepts valid empty Coverage sets, correctly decodes Format 2 Coverage regardless of encoded offset order, preserves set indices, and produces deterministic results.
 
@@ -60,7 +60,7 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Commit directly to `main`: `7fbfc0a5`, `7f8286e9`.
 - [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.nistic and fuzz boundary cases are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — reverse-order Coverage offsets, sibling isolation, and invalid header-region offsets are covered by deterministic and fuzz tests; the user confirmed the full suite passes.
 
 **Acceptance:** Coverage offsets are resolved relative to MarkGlyphSetsDef, decoded correctly regardless of encoded offset order, and each Coverage table is strictly bounded by the next sibling offset.
 
