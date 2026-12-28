@@ -43435,8 +43435,21 @@ func TestBuildGPOSContextualDependenciesResolvesCollisionsAfterGrowth(t *testing
 		if mapping[reverseRecord] != uint16(i) {
 			t.Fatalf("reverse-pass mapping[%d] = %d, want %d", reverseRecord, mapping[reverseRecord], i)
 		}
-		if dependencySlot := gposContextualDependencyHashSlot(int(key), mask, shift); dependencySlot < 0 || dependencySlot > mask {
-			t.Fatalf("dependency hash slot %d outside [0,%d]", dependencySlot, mask)
+		dependencySlot := gposContextualDependencyHashSlot(int(key), mask, shift)
+		found := false
+		for probes := 0; probes < len(slots); probes++ {
+			entry := slots[dependencySlot]
+			if entry == 0 {
+				break
+			}
+			if entry == uint32(i+1) {
+				found = true
+				break
+			}
+			dependencySlot = (dependencySlot + 1) & mask
+		}
+		if !found {
+			t.Fatalf("dependency %d (LookupListIndex %d) missing from rebuilt probe table", i, key)
 		}
 	}
 }
