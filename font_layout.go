@@ -1806,8 +1806,8 @@ func parseOpenTypeReverseChainSingleSubstitutionSubtable(data []byte, glyphCount
 	}
 	coverageEnd := func(offset int) (int, error) {
 		end := len(data)
-		for _, next := range orderedOffsets {
-			if next > offset && next < end { end = next }
+		if next := sort.Search(len(orderedOffsets), func(j int) bool { return orderedOffsets[j] > offset }); next < len(orderedOffsets) {
+			end = orderedOffsets[next]
 		}
 		if end-offset < 4 { return 0, errors.New("goheadless: truncated GSUB reverse-chain Coverage header") }
 		count := int(binary.BigEndian.Uint16(data[offset+2:]))
@@ -1918,11 +1918,8 @@ func parseOpenTypeMultipleSubstitutionSubtable(data []byte, glyphCount uint16) (
 	for i, input := range coverage {
 		offset := sequenceOffsets[i]
 		sequenceEnd := len(data)
-		for _, next := range sortedSequenceOffsets {
-			if next > offset {
-				sequenceEnd = next
-				break
-			}
+		if next := sort.Search(len(sortedSequenceOffsets), func(j int) bool { return sortedSequenceOffsets[j] > offset }); next < len(sortedSequenceOffsets) {
+			sequenceEnd = sortedSequenceOffsets[next]
 		}
 		// A Sequence may legally precede Coverage. In that layout the
 		// Coverage start is the Sequence's upper boundary; a Sequence that
@@ -2095,7 +2092,9 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsForScriptLang
 		if index < 0 || index >= lookupCount { return nil, 0, 0, errors.New("goheadless: GSUB lookup index out of range") }
 		start := starts[index]
 		end := len(data)
-		for _, next := range orderedStarts { if next > start { end = next; break } }
+		if next := sort.Search(len(orderedStarts), func(j int) bool { return orderedStarts[j] > start }); next < len(orderedStarts) {
+			end = orderedStarts[next]
+		}
 		if start < 0 || start > end-6 { return nil, 0, 0, errors.New("goheadless: invalid GSUB lookup bounds") }
 		lookup := data[start:end]
 		kind, flag := binary.BigEndian.Uint16(lookup), binary.BigEndian.Uint16(lookup[2:])
@@ -2130,10 +2129,8 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsForScriptLang
 				// Nested ExtensionSubst targets may live beyond the bounded
 				// Lookup slice. They must still stop at the next LookupList
 				// record, rather than borrowing bytes from that following Lookup.
-				for _, nextStart := range orderedStarts {
-					if nextStart > target && nextStart < headerEndOffset {
-						headerEndOffset = nextStart
-					}
+				if next := sort.Search(len(orderedStarts), func(j int) bool { return orderedStarts[j] > target }); next < len(orderedStarts) && orderedStarts[next] < headerEndOffset {
+					headerEndOffset = orderedStarts[next]
 				}
 				headerData := data[target:headerEndOffset]
 				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(headerData)
@@ -2165,12 +2162,12 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsForScriptLang
 				end := len(data)
 				// Bound the target by the next LookupList entry even when the
 				// ExtensionSubst offset points beyond this Lookup's own slice.
-				for _, nextStart := range orderedStarts {
-					if nextStart > target && nextStart < end { end = nextStart }
+				if next := sort.Search(len(orderedStarts), func(j int) bool { return orderedStarts[j] > target }); next < len(orderedStarts) && orderedStarts[next] < end {
+					end = orderedStarts[next]
 				}
-				for _, next := range ordered {
-					nextTarget := lookupStart + next
-					if next > offset && nextTarget > target && nextTarget < end { end = nextTarget }
+				if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) {
+					nextTarget := lookupStart + ordered[next]
+					if nextTarget > target && nextTarget < end { end = nextTarget }
 				}
 				// Validate against the exact subtable slice. Checking against
 				// the remaining GSUB table bytes would let a truncated wrapper
@@ -2189,11 +2186,9 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsForScriptLang
 				return nil, fmt.Errorf("goheadless: GSUB lookup subtable offset out of bounds (lookup start %d, offset %d, header end %d, target %d, table length %d, lookup type %d)", lookupStart, offset, headerEnd, target, len(data), kind)
 			}
 			end := len(data)
-			for _, next := range ordered {
-				nextTarget := lookupStart + next
-				if next > offset && nextTarget > target && nextTarget < end {
-					end = nextTarget
-				}
+			if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) {
+				nextTarget := lookupStart + ordered[next]
+				if nextTarget > target && nextTarget < end { end = nextTarget }
 			}
 			result = append(result, data[target:end])
 		}
