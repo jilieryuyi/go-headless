@@ -47731,12 +47731,13 @@ func TestGPOSMarkToBaseAdvanceHistoryIsScopedToMarkOccurrence(t *testing.T) {
 	}
 	// The first Lookup attaches only the first occurrence. The second Lookup
 	// must compensate its already-subtracted ten-unit advance, while the
-	// previously untouched second occurrence subtracts its six-unit advance.
+	// previously untouched second occurrence subtracts the six-unit advance
+	// of its immediately preceding base glyph (glyph 3).
 	if got := shaped.Clusters[1]; got.XOffset != 27 || got.YOffset != 45 {
 		t.Fatalf("previously attached occurrence = (%g,%g), want (27,45)", got.XOffset, got.YOffset)
 	}
-	if got := shaped.Clusters[3]; got.XOffset != 30 || got.YOffset != 45 {
-		t.Fatalf("newly attached occurrence = (%g,%g), want (30,45)", got.XOffset, got.YOffset)
+	if got := shaped.Clusters[3]; got.XOffset != 32 || got.YOffset != 47 {
+		t.Fatalf("newly attached occurrence = (%g,%g), want (32,47)", got.XOffset, got.YOffset)
 	}
 }
 
