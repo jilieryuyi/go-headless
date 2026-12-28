@@ -1,3 +1,18 @@
+## Font Stage 4165 — Keep attachment offsets and first-match journal in one Lookup transaction (2026-12-28)
+
+- [x] Remove the extra clone/copy wrapper from the internal MarkToBase and MarkToLigature worklist path; invoke their in-place helpers under the existing per-Lookup offset snapshot.
+- [x] Share the exact same `matchedAttachmentGlyphs` journal across every subtable grouped under a LookupListIndex.
+- [x] Preserve per-Lookup rollback of all cluster offsets when any subtable fails.
+- [x] Reuse `TestGPOSAttachmentMatchStateIsScopedToLookup` and existing MarkToLigature/interleaving tests; no new test file.
+- [ ] Verify the cross-Lookup accumulation failure (`28`, expected `35`) is resolved locally.
+- [ ] Re-run all MarkToBase/MarkToLigature/MarkToMark lookup-state tests and the full suite.
+
+**Status:** IN_PROGRESS — internal attachment dispatch now calls the in-place routines with a single shared match journal; committed as `cea1469b`. The user's latest report no longer includes the PairPos VariationIndex test, but the remaining attachment failure has not yet been locally verified. CI results are ignored.
+
+**Acceptance:** Lookup 7's successful mark offset remains present when Lookup 8 runs, while same-Lookup subtables share first-match state and errors restore the pre-Lookup offsets.
+
+---
+
 ## Font Stage 4164 — Make PairPos ValueRecord field/device mapping explicit (2026-12-28)
 
 - [x] Replace pointer-array target indirection with explicit field dispatch for XPlacement, YPlacement, XAdvance, and YAdvance in both base and Device adjustments.
