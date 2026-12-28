@@ -2,7 +2,7 @@
 
 - Repository: `jilieryuyi/go-headless`; target branch: `main` (no development branch created).
 - Latest GPOS code commits: `346918dbc77451f6cf4bfaa1a1ccec313f8c99ff` (selected MarkToMark execution boundary) and `67efae62d00fdea4058fbfae73b14f447a4a2e9d` (selected CursivePos execution boundary).
-- Current active work: Font Stages 4327–4332. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback and nested attachment tests plus the relevant broader local suite pass.
+- Current active work: Font Stages 4327–4333. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback and nested attachment tests plus the relevant broader local suite pass.
 - Related unverified transaction regressions: Stages 4325–4326 (caller Lookup-journal rollback and CursivePos rollback when later MarkToMark fails).
 - Test organization constraint: keep all font regressions in the existing `font_test.go`; do not add per-feature test files.
 - CI is explicitly excluded from progress decisions.
@@ -10,6 +10,21 @@
 
 ---
 
+
+## Font Stage 4333 — Preserve nested MarkToBase Lookup cache across records (2026-12-28)
+
+- [x] Reproduce the reported failure: the repeated attachment child Lookup retained a context object but its VariationIndex cache remained empty.
+- [x] Trace the reset to `applyOpenTypeMarkToBaseWithLookup`, which unconditionally created a fresh Lookup context even when the referenced-Lookup dispatcher had already supplied a rule-scoped child context.
+- [x] Keep the supplied child context as the cache owner; stage its cache during the attachment operation and publish it only after the staged glyph/flag operation succeeds.
+- [x] Strengthen the regression to assert both target marks receive the expected anchor-derived XOffset as well as asserting one shared VariationIndex cache entry and parent-cache isolation.
+- [ ] Run the focused repeated attachment, repeated PairPos, sparse contextual, nested attachment rollback, and selected-pass rollback tests locally.
+- [ ] Run the broader local Go suite before accepting Stages 4327–4333.
+
+**Status:** FIX AND REGRESSION COMMITTED — local gofmt, compilation, and runtime validation pending. The reported failure identified a real cache-lifetime bug: the nested MarkToBase wrapper discarded the child Lookup cache on every PosLookupRecord. CI remains excluded.
+
+**Commits:** production fix `854d3069e275bda39a5a933462e2bdf41d0fb5e4`; regression strengthening `e2363f798c364f52fbe31e1947121138f0629b41`.
+
+---
 
 ## Font Stage 4332 — Cover nested contextual grandchild cache reuse (2026-12-28)
 
