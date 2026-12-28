@@ -26059,6 +26059,71 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
 
+func TestApplyOpenTypeChainContextRemapsSequenceIndexAcrossMultipleLigatures(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true},
+		{GlyphID: 5, Text: "e", HasGlyph: true},
+		{GlyphID: 6, Text: "f", HasGlyph: true},
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}, {5}, {6}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 6},
+			{SequenceIndex: 2, LookupListIndex: 7},
+			{SequenceIndex: 5, LookupListIndex: 8},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			6: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+			7: {3: {{OutputGlyph: 13, Components: []uint16{4}}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			8: {{6: 16}},
+		},
+		NestedLookupFlags: map[uint16]uint16{},
+		NestedMarkFilteringSets: map[uint16]uint16{},
+	}
+	matched, removed, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+		&clusters, 0, rule, lookup, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("apply ChainContextSubst with consecutive nested ligatures: %v", err)
+	}
+	if !matched {
+		t.Fatal("ChainContextSubst rule did not match")
+	}
+	if len(removed) != 2 || removed[0] != 1 || removed[1] != 3 {
+		t.Fatalf("nested ligatures removed source positions %v, want [1 3]", removed)
+	}
+	if len(clusters) != 4 {
+		t.Fatalf("cluster count after two nested ligatures = %d, want 4: %#v", len(clusters), clusters)
+	}
+	wantGlyphs := []uint16{11, 13, 5, 16}
+	wantTexts := []string{"ab", "cd", "e", "f"}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Errorf("cluster %d = glyph %d text %q, want glyph %d text %q", i, clusters[i].GlyphID, clusters[i].Text, wantGlyphs[i], wantTexts[i])
+		}
+	}
+	for i, want := range [][]string{{"a", "b"}, {"c", "d"}} {
+		if len(clusters[i].LigatureComponents) != len(want) {
+			t.Errorf("ligature %d components = %#v, want %#v", i, clusters[i].LigatureComponents, want)
+			continue
+		}
+		for j := range want {
+			if clusters[i].LigatureComponents[j] != want[j] {
+				t.Errorf("ligature %d component %d = %q, want %q", i, j, clusters[i].LigatureComponents[j], want[j])
+			}
+		}
+	}
+}
+
 func TestApplyOpenTypeChainContextNestedLigatureRemapsLaterSequenceIndex(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
