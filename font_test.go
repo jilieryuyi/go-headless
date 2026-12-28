@@ -57546,3 +57546,44 @@ func TestGPOSContextualSparseLaterRuleFailureRollsBackEarlierPosition(t *testing
 		t.Fatal("later rule failure replaced caller-owned cache coordinate storage")
 	}
 }
+
+
+func TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances(t *testing.T) {
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5}},
+		2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+	}}
+	flags := &gposPairLookup{
+		lookupFlag: 0x0008, // IgnoreMarks.
+		glyphDefinition: &gposGlyphDefinition{
+			hasGlyphClassDef: true,
+			glyphClasses:     []uint16{0, 0, 3},
+		},
+		matchedCursivePairs: make(map[uint64]bool),
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 3}, // Ignored mark still advances the pen.
+		{Advance: 4},                            // Non-glyph cluster also contributes its advance.
+		{GlyphID: 2, HasGlyph: true, Advance: 5},
+	}}
+
+	if err := applyOpenTypeCursivePositioningWithLookup(shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply CursivePos across ignored mark and non-glyph cluster: %v", err)
+	}
+	if got, want := shaped.Clusters[3].XOffset, float64(25); got != want {
+		t.Fatalf("right glyph XOffset = %v, want %v (including intervening advances)", got, want)
+	}
+	if got, want := shaped.Clusters[3].YOffset, float64(4); got != want {
+		t.Fatalf("right glyph YOffset = %v, want %v", got, want)
+	}
+	if shaped.Clusters[1].XOffset != 0 || shaped.Clusters[1].YOffset != 0 {
+		t.Fatalf("ignored mark was repositioned: %+v", shaped.Clusters[1])
+	}
+	if shaped.Clusters[2].XOffset != 0 || shaped.Clusters[2].YOffset != 0 {
+		t.Fatalf("non-glyph cluster was repositioned: %+v", shaped.Clusters[2])
+	}
+	if !flags.matchedCursivePairs[uint64(3)] {
+		t.Fatal("CursivePos did not record the visible glyph pair (0,3) as consumed")
+	}
+}
