@@ -1,3 +1,16 @@
+## Font Stage 4390 — retain VariationIndex context for invalid normalized coordinates (2026-12-29)
+
+- [x] Wrap normalized-coordinate validation failures with the ItemVariationData outer/inner indices at the `evaluateDelta` boundary.
+- [x] Preserve the underlying validation error using `%w`.
+- [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` test with a NaN-coordinate case at nonzero VariationIndex (1, 1).
+- [x] Assert the diagnostic contains both the VariationIndex pair and the original invalid-axis detail.
+- [ ] Run gofmt and the focused ItemVariationStore evaluation tests locally.
+- [ ] Run GPOS VariationIndex cache and CursivePos/contextual rollback regression groups locally. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Invalid normalized coordinates are still rejected and now identify the exact VariationIndex row; the original validation error remains available through Go error unwrapping.
+
 ## Font Stage 4389 — retain VariationIndex context for invalid region references (2026-12-29)
 
 - [x] Extend ItemVariationStore evaluation diagnostics so an out-of-range region reference identifies its VariationIndex outer/inner indices and region slot.
