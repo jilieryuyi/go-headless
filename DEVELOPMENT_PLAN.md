@@ -1,3 +1,15 @@
+## Font/Runtime Regression Follow-up 4115 — Align ChainContextPos subtable offset (2026-12-28)
+
+- [x] Audit the newly added Stage 4113 binary fixture against the Lookup header's actual size.
+- [x] Place the ChainContextPos subtable at Lookup-relative offset 8, immediately after the 8-byte header for a one-subtable Lookup; the previous fixture placed its payload at +10 while encoding offset 8.
+- [x] Preserve the Format 3 backtrack/input/lookahead coverage and all positive/negative matching cases.
+- [x] Keep changes in existing `font_test.go`; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for Stages 4111–4115.
+
+**Status:** IN_PROGRESS — binary fixture alignment correction committed; awaiting full-suite validation. CI is ignored.
+
+---
+
 ## Font/Runtime Regression Follow-up 4114 — Make ContextPos LookupList fixture unambiguous (2026-12-28)
 
 - [x] Revisit the still-failing `TestSelectedGPOSContextPositionSubtablesFirstMatchWins` after the offset correction.
