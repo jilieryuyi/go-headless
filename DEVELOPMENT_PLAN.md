@@ -28676,9 +28676,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Replace per-iteration `time.After` allocations with one owner-scoped timer that is stopped, drained, and reset when the owner wakes for a request, completion, or hook update.
 - [x] Stop the retained timer during Runtime owner shutdown so a far-future deadline does not retain timer resources beyond the owner lifetime.
 - [x] Add a deterministic regression in the existing `page_test.go`: replace a far-future deadline with an immediate deadline after a wake and verify the timer callback is dispatched; no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — timer reuse and regression test committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — user-reported full-suite pass (2026-12-28). CI is ignored.nd regression test committed to `main`; awaiting user-local full-suite validation. CI is ignored.
 
 ---
 
@@ -28689,9 +28689,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a dedicated atomic `deadlineLookup` classification so Page mutation delivery distinguishes host-only scheduler bookkeeping from callbacks that may execute JavaScript.
 - [x] Keep both synchronous notification dispatch and the deferred-drain owner-idle check from treating deadline bookkeeping as active JavaScript execution.
 - [x] Update the existing `page_test.go` regression to assert both `executing` and `deadlineLookup` are true while the deadline provider is blocked; no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation, including `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` and the Browser.Close OnChange lifecycle case.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation, i; user reports all tests pass (2026-12-28).ncluding `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` and the Browser.Close OnChange lifecycle case.
 
-**Status:** IN_PROGRESS — owner state classification, Page notification logic, and regression assertion committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — user-reported full-suite pass (2026-12-28). CI is ignored.ner state classification, Page notification logic, and regression assertion committed to `main`; awaiting user-local full-suite validation. CI is ignored.
 
 ---
 
@@ -28700,6 +28700,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Revisit the repeated `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` failure after Stage 4131; remove the indirection through `invokeCallbackWhileExecuting` specifically for deadline lookup.
 - [x] Publish `deadlineLookup=true` and `executing=true` immediately before invoking the deadline provider, then restore both states with a panic-safe defer.
 - [x] Retain the shared panic-containment wrapper around the provider so a deadline panic remains isolated and the owner loop survives.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation, especially `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated`.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation, especially `TestPageRu; user reports all tests pass (2026-12-28).ntimeOwnerTimerDeadlinePanicIsIsolated`.
 
-**Status:** IN_PROGRESS — explicit execution-state publication committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — user-reported full-suite pass (2026-12-28). CI is ignored.n-state publication committed to `main`; awaiting user-local full-suite validation. CI is ignored.
