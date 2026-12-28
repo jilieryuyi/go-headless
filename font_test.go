@@ -61608,3 +61608,64 @@ func TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence(t *testing.T) {
 		}
 	}
 }
+
+// TestGPOSSparseRollbackHonorsIgnoreMarksPrecedence verifies that IgnoreMarks
+// overrides both UseMarkFilteringSet and MarkAttachmentType when resolving
+// sparse PairPos endpoints and recording rollback snapshots.
+func TestGPOSSparseRollbackHonorsIgnoreMarksPrecedence(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:          make([]uint16, 14),
+		markAttachClasses:     make([]uint16, 14),
+		markGlyphSets:         [][]uint16{{13}},
+		hasGlyphClassDef:      true,
+		hasMarkAttachClassDef: true,
+	}
+	gdef.glyphClasses[13] = 3
+	// The mark is included in the filtering set and its attachment class
+	// matches, but IgnoreMarks must still exclude it.
+	gdef.markAttachClasses[13] = 2
+
+	lookup := gposPairLookup{
+		lookupListIndex:  1,
+		lookupFlag:       0x0218, // IgnoreMarks + UseMarkFilteringSet + MarkAttachmentType 2.
+		markFilteringSet: 0,
+		glyphDefinition:  gdef,
+		format1: map[uint32]gposPairAdjustment{
+			uint32(11)<<16 | uint32(12): {XAdvance: 2, SecondXAdvance: -100},
+		},
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 11, XOffset: 1},
+		{Text: "non-glyph cluster before ignored mark"},
+		{GlyphID: 13, HasGlyph: true, Advance: 4, XOffset: 6},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+	}
+	failed := append([]ShapedCluster(nil), initial...)
+	journal := make(map[int]ShapedCluster)
+
+	matched, err := applyGPOSContextualSparseRecords(
+		failed, []gposPairLookup{lookup},
+		[]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+		[]int{1}, 1, nil, 0, nil, journal,
+	)
+	if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("sparse PairPos with all mark filters = (matched=%v, err=%v), want base right-neighbor failure", matched, err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("IgnoreMarks-precedence sparse PairPos leaked endpoint mutations: got %#v, want %#v", failed, initial)
+	}
+	if len(journal) != 2 {
+		t.Fatalf("IgnoreMarks-precedence sparse PairPos journal has %d entries, want target and base right neighbor: %#v", len(journal), journal)
+	}
+	for _, index := range []int{1, 4} {
+		if got, ok := journal[index]; !ok || !reflect.DeepEqual(got, initial[index]) {
+			t.Fatalf("journal[%d] = (%#v, %v), want original participating endpoint %#v", index, got, ok, initial[index])
+		}
+	}
+	for _, excluded := range []int{2, 3} {
+		if _, ok := journal[excluded]; ok {
+			t.Fatalf("IgnoreMarks-precedence sparse PairPos unexpectedly journaled ignored/non-glyph cluster %d: %#v", excluded, journal)
+		}
+	}
+}
