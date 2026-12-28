@@ -4110,24 +4110,25 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: invalid GPOS ContextPos format 1 header or Coverage offset")
 	}
-	setOffsets := make([]int, 0, ruleSetCount)
-	seenRuleSetOffsets := make(map[int]struct{}, ruleSetCount)
+	// Collect RuleSet and Coverage boundaries in one owned slice. The shared
+	// sorter also rejects duplicate offsets, replacing the separate seen map.
+	siblings := make([]int, 0, ruleSetCount+1)
 	for i := 0; i < ruleSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
 		if offset == 0 {
 			continue
 		}
-		if offset < headerEnd || offset > len(data)-2 || offset == coverageOffset {
+		if offset < headerEnd || offset > len(data)-2 {
 			return nil, errors.New("goheadless: GPOS ContextPos RuleSet offset out of bounds")
 		}
-		if _, exists := seenRuleSetOffsets[offset]; exists {
-			return nil, errors.New("goheadless: duplicate GPOS ContextPos RuleSet offset")
-		}
-		seenRuleSetOffsets[offset] = struct{}{}
-		setOffsets = append(setOffsets, offset)
+		siblings = append(siblings, offset)
 	}
-	allOffsets, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), coverageOffset))
-	if err != nil { return nil, err }
+	siblings = append(siblings, coverageOffset)
+	var err error
+	siblings, err = sortOpenTypeContextSiblingOffsetsOwned(siblings)
+	if err != nil {
+		return nil, err
+	}
 	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil { return nil, err }
@@ -4452,23 +4453,22 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: invalid GPOS ChainContextPos format 1 header or Coverage offset")
 	}
-	setOffsets := make([]int, 0, ruleSetCount)
-	seenRuleSetOffsets := make(map[int]struct{}, ruleSetCount)
+	// Collect RuleSet and Coverage boundaries in one owned slice. The shared
+	// sorter also rejects duplicate offsets, replacing the separate seen map.
+	siblings := make([]int, 0, ruleSetCount+1)
 	for i := 0; i < ruleSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
 		if offset == 0 {
 			continue
 		}
-		if offset < headerEnd || offset > len(data)-2 || offset == coverageOffset {
+		if offset < headerEnd || offset > len(data)-2 {
 			return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosRuleSet offset out of bounds")
 		}
-		if _, exists := seenRuleSetOffsets[offset]; exists {
-			return nil, errors.New("goheadless: duplicate GPOS ChainContextPos ChainPosRuleSet offset")
-		}
-		seenRuleSetOffsets[offset] = struct{}{}
-		setOffsets = append(setOffsets, offset)
+		siblings = append(siblings, offset)
 	}
-	siblings, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), coverageOffset))
+	siblings = append(siblings, coverageOffset)
+	var err error
+	siblings, err = sortOpenTypeContextSiblingOffsetsOwned(siblings)
 	if err != nil {
 		return nil, err
 	}
