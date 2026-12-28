@@ -60416,3 +60416,90 @@ func TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrenceWithIgnoredMarks(t
 		t.Fatal("positioning pass mutated the caller-owned source clusters")
 	}
 }
+
+
+// TestGPOSRepeatedNestedChainChildRollsBackAfterSecondSharedInvocation verifies a shared nested ChainContextPos child can run at two
+// parent SequenceIndices, while a failure in the second invocation rolls
+// back the first invocation and permits a clean retry.
+func TestGPOSRepeatedNestedChainChildRollsBackAfterSecondSharedInvocation(t *testing.T) {
+	makeLookups := func(failSecond bool) []gposPairLookup {
+		second := gposPairAdjustment{XPlacement: 5}
+		if failSecond {
+			second = gposPairAdjustment{XAdvance: -20}
+		}
+		childRecords := []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{11}, {12}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 2},
+						{SequenceIndex: 1, LookupListIndex: 2},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				chainedContextual: []gposContextRule{
+					{
+						Backtrack: [][]uint16{{10}},
+						Input:     [][]uint16{{11}},
+						Lookahead: [][]uint16{{12}},
+						Records:   childRecords,
+					},
+					{
+						Backtrack: [][]uint16{{11}},
+						Input:     [][]uint16{{12}},
+						Records:   childRecords,
+					},
+				},
+			},
+			{
+				lookupListIndex: 3,
+				single: map[uint16]gposPairAdjustment{
+					11: {XPlacement: 3},
+					12: second,
+				},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 1},
+		{Text: "layout-only cluster between chained child targets"},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+	}
+
+	success := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("execute repeated nested ChainContextPos child: %v", err)
+	}
+	if success[1].XOffset != 4 || success[3].XOffset != 7 {
+		t.Fatalf("repeated nested ChainContextPos offsets = (%g,%g), want (4,7); clusters=%+v",
+			success[1].XOffset, success[3].XOffset, success)
+	}
+	if !reflect.DeepEqual(success[2], initial[2]) {
+		t.Fatalf("successful nested ChainContextPos mutated non-glyph cluster: got %+v, want %+v",
+			success[2], initial[2])
+	}
+
+	failed := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1); err == nil ||
+		!strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("second nested ChainContextPos child failure = %v, want negative-advance error", err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("second nested ChainContextPos child failure leaked first invocation: got %#v, want %#v",
+			failed, initial)
+	}
+
+	retry := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(retry, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("retry repeated nested ChainContextPos child after rollback: %v", err)
+	}
+	if retry[1].XOffset != 4 || retry[3].XOffset != 7 {
+		t.Fatalf("repeated nested ChainContextPos retry offsets = (%g,%g), want (4,7); clusters=%+v",
+			retry[1].XOffset, retry[3].XOffset, retry)
+	}
+}
