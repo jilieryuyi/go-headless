@@ -1,3 +1,15 @@
+## Local full-suite failure feedback and fixture corrections — 2026-12-28
+
+- [x] User reported `go test ./... -json -timeout=300s` failed with 6 tests; three visible failures were `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables`, `TestOpenTypeGSUBMixedNestedContextCycleRollsBack`, and `TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs`. The remaining three failure names/details were omitted from the report and are not inferred here.
+- [x] Correct the empty-run reserved-flag assertion to match the parser's actual explicit diagnostic (`reserved flag bits set`); the behavior was rejecting the malformed selected lookup as intended.
+- [x] Correct the nested IgnoreMarks fixture to assign `0x0008` to child lookup 1. Its prior fixture supplied flag 0, so the expected mark-skipping behavior was not configured.
+- [x] Correct the mixed ContextSubst/ChainContextSubst cycle fixture by adding a recursive ChainContext rule matching the post-SingleSubst glyph 2. The previous recursive lookup reused only the glyph-1 rule, so it failed to match and never traversed the cycle edge.
+- [x] Commit test fixture corrections directly to `main`: `24dfae54d912a060be2e98cd77480a630973cb9f`.
+- [ ] Re-run the three previously failing focused tests and the full local suite; additional three failures from the original report still need their names and diagnostics if they persist. CI results are ignored.
+
+**Status:** IN_PROGRESS — three reported failures have been traced to assertion/fixture mismatches and corrected; no local test execution is claimed.
+
+---
 ## Local test feedback — 2026-12-28
 
 - [x] User reported the combined focused test command passed (`exit 0`): `TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph`, `TestOpenTypeGSUBContextSubstitutionSkipsIgnoredInterveningGlyphs`, `TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass`, `TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent`, `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles`, `TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences`, and `TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence`.
