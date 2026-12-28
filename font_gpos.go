@@ -1715,10 +1715,10 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
 	}
-	// Every PosLookupRecord executes a distinct LookupList entry. Give that
-	// child Lookup its own cache instead of inheriting the parent's cache (or
-	// mutating a cache supplied by a direct caller). Subtables within this
-	// child entry still share the isolated cache for this execution.
+	// Every referenced LookupList entry owns a cache distinct from its parent.
+	// The rule-scoped registry retains that context across repeated
+	// PosLookupRecords targeting the same child entry; a nil registry preserves
+	// the one-call isolation used by direct callers.
 	lookupDeviceContext, hasLookupContext := lookupContexts[lookupListIndex]
 	if !hasLookupContext {
 		lookupDeviceContext = gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
