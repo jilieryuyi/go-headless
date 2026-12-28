@@ -47250,3 +47250,49 @@ func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
 		t.Fatalf("MarkToBase offsets after distinct Lookups = (%g,%g), want additive result (27,45)", got.XOffset, got.YOffset)
 	}
 }
+
+
+func TestGPOSMarkToLigatureReplacesEarlierMarkToBaseAcrossLookups(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 71,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 72,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{
+						{{AnchorFormat: 1, X: 100, Y: 200}},
+					}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToBase then MarkToLigature: %v", err)
+	}
+	// The later MarkToLigature Lookup replaces the earlier MarkToBase
+	// attachment: 100 - 3 - 10 = 87; 200 - 4 = 196.
+	if got := shaped.Clusters[1]; got.XOffset != 87 || got.YOffset != 196 {
+		t.Fatalf("later MarkToLigature attachment = (%g,%g), want replacement (87,196)", got.XOffset, got.YOffset)
+	}
+}
