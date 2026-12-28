@@ -19093,7 +19093,7 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 	// and verify the shaper still rejects the malformed GSUB table.
 	binary.BigEndian.PutUint16(filteredFont.data[52:], 0x0020)
 	emptyShape := ShapedText{}
-	if err := (SFNTShaper{Font: filteredFont}).applyGSUBSubstitutions(&emptyShape, 1); err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+	if err := (SFNTShaper{Font: filteredFont}).applyGSUBSubstitutions(&emptyShape, 1); err == nil || !strings.Contains(err.Error(), "reserved flag bits set") {
 		t.Fatalf("empty GSUB run hid malformed selected LookupFlag: %v", err)
 	}
 
@@ -26222,7 +26222,7 @@ func TestOpenTypeGSUBMixedNestedContextLookupKinds(t *testing.T) {
 			nil, nil,
 			map[uint16][]*openTypeContextSubstitutionRule{8: {leaf}},
 			nil,
-			map[uint16][]*openTypeChainContextSubstitutionRule{7: {chain}},
+			map[uint16][]*openTypeChainContextSubstitutionRule{7: {chain, recursiveChain}},
 			0, 0, nil,
 			map[uint16]uint16{7: 0, 8: 0, 9: 0}, nil,
 			&path, 0,
@@ -26281,6 +26281,10 @@ func TestOpenTypeGSUBMixedNestedContextCycleRollsBack(t *testing.T) {
 			{SequenceIndex: 0, LookupListIndex: 9},  // Mutates the glyph first.
 			{SequenceIndex: 0, LookupListIndex: 10}, // Then enters the cycle.
 		},
+	}
+	recursiveChain := &openTypeChainContextSubstitutionRule{
+		Input:   [][]uint16{{2}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
 	}
 	cyclicContext := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{2}},
@@ -51744,7 +51748,7 @@ func TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs(t *testi
 		map[uint16][]*openTypeContextSubstitutionRule{1: {child}},
 		nil, nil,
 		0, 0, gdef,
-		map[uint16]uint16{1: 0, 3: 0}, nil,
+		map[uint16]uint16{1: 0x0008, 3: 0}, nil,
 		nil, 0,
 	)
 	if err != nil {
