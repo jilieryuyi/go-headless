@@ -1,3 +1,16 @@
+## Stage 381 — Verify sorted-membership provenance for parsed GPOS contextual rules (2026-12-28)
+
+- [x] Audit every parser path that sets `gposContextRule.sortedGlyphSets`: Coverage Format 3, ClassDef-expanded ContextPos Format 2, and chained contextual formats.
+- [x] Confirm the shared Coverage parser validates strict ascending order for Format 1 and non-overlapping ascending ranges for Format 2 before enabling binary search.
+- [x] Confirm ClassDef expansion appends glyph IDs in ascending source-glyph order and retains immutable shared slices.
+- [x] Extend existing `font_test.go` parser tests to assert the sorted-membership hint is set for ContextPos Format 3, ChainContextPos Format 3, and ClassDef-expanded ContextPos Format 2.
+- [ ] Obtain user-local full-suite validation for the new provenance assertions.
+- [ ] Continue the Coverage cardinality/distribution benchmark study in Stage 380 before changing production lookup strategy.
+
+**Status:** PROVENANCE ASSERTIONS COMMITTED — no production behavior changed. The binary-search hint is now explicitly covered at representative parser boundaries, complementing the strict ordering validation in the underlying Coverage parser and ascending ClassDef expansion.
+
+**Acceptance:** Parser-produced sorted candidate lists are tested at the metadata boundary; unsorted or untrusted hand-built rules continue to use the linear fallback unless explicitly marked by trusted parser code.
+
 ## Stage 380 — Measure the GPOS Coverage membership crossover by candidate-set size (2026-12-28)
 
 - [x] Extend the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`; do not create another test file.
