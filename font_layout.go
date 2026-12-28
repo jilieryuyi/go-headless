@@ -757,11 +757,8 @@ func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][
 		}
 	}
 	coverageEnd := len(data)
-	for _, nextOffset := range orderedSiblingOffsets {
-		if nextOffset > coverageOffset {
-			coverageEnd = nextOffset
-			break
-		}
+	if next := sort.Search(len(orderedSiblingOffsets), func(i int) bool { return orderedSiblingOffsets[i] > coverageOffset }); next < len(orderedSiblingOffsets) {
+		coverageEnd = orderedSiblingOffsets[next]
 	}
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil {
@@ -774,11 +771,8 @@ func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][
 	for i, firstGlyph := range coverage {
 		setAbsolute := setOffsets[i]
 		setEnd := len(data)
-		for _, nextOffset := range orderedSiblingOffsets {
-			if nextOffset > setAbsolute {
-				setEnd = nextOffset
-				break
-			}
+		if next := sort.Search(len(orderedSiblingOffsets), func(j int) bool { return orderedSiblingOffsets[j] > setAbsolute }); next < len(orderedSiblingOffsets) {
+			setEnd = orderedSiblingOffsets[next]
 		}
 		set := data[setAbsolute:setEnd]
 		if len(set) < 2 {
@@ -807,11 +801,8 @@ func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][
 		for j := 0; j < ligatureCount; j++ {
 			relative := ligatureOffsets[j]
 			ruleEnd := len(set)
-			for _, nextOffset := range orderedLigatureOffsets {
-				if nextOffset > relative {
-					ruleEnd = nextOffset
-					break
-				}
+			if next := sort.Search(len(orderedLigatureOffsets), func(k int) bool { return orderedLigatureOffsets[k] > relative }); next < len(orderedLigatureOffsets) {
+				ruleEnd = orderedLigatureOffsets[next]
 			}
 			ligature := set[relative:ruleEnd]
 			output := binary.BigEndian.Uint16(ligature[0:2])
