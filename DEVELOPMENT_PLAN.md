@@ -28844,3 +28844,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI is ignored. Stages 4135 and 4136 remain pending.
 
 **Status:** IN_PROGRESS — regression enhancement committed; local validation pending.
+
+## Font Stage 4138 — Defer ClassDef allocation until header validation (2026-12-28)
+
+- [x] Validate contextual ClassDef format and header extents before allocating the glyph-indexed array (ab789c32).
+- [x] Add large-glyph-domain malformed header seeds to existing FuzzOpenTypeContextClassDefinition (aacde47a).
+- [x] No new test files or dependencies; preserve existing parsing semantics.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI ignored. Stages 4135–4137 also remain pending.
+
+**Status:** IN_PROGRESS — implementation and regression seeds committed; local validation pending.
