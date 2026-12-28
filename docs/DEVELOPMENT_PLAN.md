@@ -12709,3 +12709,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — diagnostic assertions are committed; local runtime verification is pending.
 
 **Acceptance:** The coordinate-scope regression reports the precise cache invariant that fails before the final VariationIndex lookup, rather than only reporting the changed delta.
+
+
+### Stage 4181 — Verify GPOS VariationIndex cache-key stability (2026-12-28)
+
+- [x] Extend the existing coordinate-isolation regression to assert that the first Lookup's cached outer/inner VariationIndex key remains unchanged after evaluating a second Lookup.
+- [x] Keep the additional assertion in `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `9a0e9dd6a7f4e929937f53d0b4d92e03c8170548`.
+- [ ] Await local focused-test feedback before changing cache lookup behavior.
+
+**Status:** IN PROGRESS — key-stability assertion committed; root-cause classification awaits local test execution.
+
+**Acceptance:** The regression distinguishes cache-context mismatch from VariationIndex-key mutation before the final lookup cache hit.
