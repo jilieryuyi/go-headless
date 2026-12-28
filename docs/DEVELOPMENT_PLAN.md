@@ -1,3 +1,23 @@
+## Font Stage 4442 — repeated nested ChainContextPos child rollback (2026-12-29)
+
+- [x] Add `TestGPOSRepeatedNestedChainChildRollsBackAfterSecondSharedInvocation` to existing `font_test.go`; no new test file.
+- [x] Use a parent ContextPos with two PosLookupRecords referencing the same nested ChainContextPos Lookup at SequenceIndex 0 and 1.
+- [x] Make the child rules independently match glyph 11 with backtrack 10/lookahead 12 and glyph 12 with backtrack 11.
+- [x] Put a non-glyph layout cluster between the two parent input glyphs to verify physical target mapping survives nested chained matching.
+- [x] Verify both nested invocations apply their distinct SinglePos adjustments in the success control.
+- [x] Make the second nested invocation fail with a negative horizontal advance; verify the first invocation and all parent state are rolled back.
+- [x] Retry successfully after rollback and verify the same offsets.
+- [ ] Run gofmt and focused repeated/nested ChainContextPos tests locally.
+- [ ] Run the GPOS contextual rollback, LookupFlag, PairPos, and full Go test suites locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a true nested ChainContextPos counterpart to the repeated shared-child rollback coverage. Unlike the earlier ContextPos fixture, the child now requires both backtrack and lookahead matching for the first target and backtrack matching for the second target. The parent invokes that same child Lookup at two SequenceIndices across a non-glyph cluster. The success case expects offsets (4,7); the failure case makes the second grandchild SinglePos produce a negative horizontal advance and requires the entire parent operation to restore the first target, second target, and intervening layout cluster. A retry must reproduce the success result. Test commit: `e093ec3e8282d0953fe9f70200450964e08f84ab`. Local gofmt and Go execution remain pending; no test pass is claimed.
+
+**Acceptance:** Repeated references to one nested ChainContextPos Lookup resolve their own contextual target windows; a later nested child failure cannot leak earlier sibling-record positioning, and a subsequent retry remains deterministic.
+
+---
+
 ## Font Stage 4441 — filtered PairPos state per physical pair occurrence (2026-12-29)
 
 - [x] Add `TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrenceWithIgnoredMarks` to existing `font_test.go`; no new test file.
