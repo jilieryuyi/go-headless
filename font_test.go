@@ -47300,6 +47300,30 @@ func TestGPOSAttachmentLookupFlagsCloneDeepCopiesJournals(t *testing.T) {
 	}
 }
 
+func TestGPOSAttachmentLookupFlagsCommitDoesNotAliasStagedJournals(t *testing.T) {
+	destination := &gposPairLookup{
+		matchedAttachmentGlyphs:    map[int]bool{1: true},
+		priorMarkToBaseAttachments: map[int]bool{2: true},
+	}
+	staged := &gposPairLookup{
+		matchedAttachmentGlyphs:    map[int]bool{3: true},
+		priorMarkToBaseAttachments: map[int]bool{4: true},
+	}
+
+	commitGPOSAttachmentLookupFlags(destination, staged)
+	staged.matchedAttachmentGlyphs[3] = false
+	staged.matchedAttachmentGlyphs[5] = true
+	staged.priorMarkToBaseAttachments[4] = false
+	staged.priorMarkToBaseAttachments[6] = true
+
+	if !reflect.DeepEqual(destination.matchedAttachmentGlyphs, map[int]bool{3: true}) {
+		t.Fatalf("committed matched journal changed through staged map: got %#v", destination.matchedAttachmentGlyphs)
+	}
+	if !reflect.DeepEqual(destination.priorMarkToBaseAttachments, map[int]bool{4: true}) {
+		t.Fatalf("committed prior MarkToBase journal changed through staged map: got %#v", destination.priorMarkToBaseAttachments)
+	}
+}
+
 func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
