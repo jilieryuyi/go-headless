@@ -1,3 +1,19 @@
+## Stage 394 — Validate contextual GPOS LookupFlags once per whole Lookup (2026-12-28)
+
+- [x] Move whole-entry LookupFlag validation out of the per-cluster-position loop and perform it once before either sparse or staged contextual execution.
+- [x] Preserve direct helper safety: standalone and recursively referenced per-position calls still validate the complete LookupList entry before executing.
+- [x] Add a validated internal execution path used only after whole-Lookup preflight, avoiding repeated sibling-subtable scans without weakening malformed-flag rejection.
+- [x] Preserve empty-run behavior by returning before validation, matching the previous no-position/no-execution semantics.
+- [x] Keep the implementation in existing `font_gpos.go`; reuse existing contextual LookupFlag regressions in `font_test.go`, with no new test file or dependency.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Obtain ten-run whole-Lookup benchmarks for SinglePos and PairPos at 64, 1,024, and 16,384 clusters to quantify the validation-scan reduction.
+
+**Status:** IMPLEMENTED ON MAIN — complete LookupFlag validation now runs once at the transaction boundary; the validated execution helper is used for each position. Direct helper and recursive entry points retain their defensive validation. Local verification and performance measurements are pending.
+
+**Acceptance:** Invalid flags on any sibling subtable are still rejected before mutation; direct helper calls remain protected; whole-Lookup execution no longer repeats invariant validation for each candidate position.
+
+---
+
 ## Stage 393 — Normalize all referenced lookup context forwarding (2026-12-28)
 
 - [x] Pass the original variadic device-context slice to every referenced contextual, mark attachment, and cursive helper that accepts variadic contexts.
@@ -34,18 +50,16 @@
 
 ## Stage 390 — Isolate contextual transaction allocations (2026-12-28)
 
-- [x] Record user-provided whole-Lookup benchmark evidence: SinglePos remains at approximately 6.2 KB / 90.2 KB / 1.442 MB per operation for 64 / 1,024 / 16,384 clusters, so the expected allocation reduction is not demonstrated.
-- [x] Add a classifier regression ensuring the SinglePos-only dependency graph selects the sparse path.
-- [x] Add an AtWithJournal-only benchmark at the same run sizes to separate per-match execution allocations from whole-Lookup traversal.
-- [ ] Obtain focused/full-suite validation and both isolated plus whole-Lookup ten-run benchmark output.
-- [ ] Based on measurements, eliminate the remaining run-size-proportional allocation before marking sparse transaction performance as validated.
-- [ ] Confirm PairPos whole-Lookup sub-benchmark appears and collect its measurements; previous user output contained only SinglePos sub-benchmarks.
+- [x] Record user-provided whole-Lookup benchmark evidence: SinglePos remains at 104 B/op / 2 allocs/op at 64, 1,024, and 16,384 clusters; PairPos remains at 296 B/op / 3 allocs/op at all three sizes.
+- [x] Confirm per-match journal lookup remains approximately 367–377 ns/op and 104 B/op / 2 allocs/op independent of run length.
+- [x] Compare the complete Lookup transaction: SinglePos is approximately 7.3 μs / 112 μs / 1.78 ms and PairPos approximately 7.3 μs / 109–118 μs / 1.74 ms for 64 / 1,024 / 16,384 clusters.
+- [x] Confirm the run-sized Cluster copy is absent from successful sparse SinglePos and PairPos whole-Lookup paths; allocation counts remain constant as input grows.
+- [x] Record focused contextual tests and full local suite as passing per user feedback; CI is ignored.
+- [x] Identify repeated complete-LookupEntry LookupFlag validation inside the per-position loop as avoidable work; track its removal in Stage 394.
 
-**Status:** DIAGNOSTIC INSTRUMENTATION IMPLEMENTED ON MAIN — Correctness tests for prior stages are user-validated, but whole-Lookup allocation reduction is not yet proven. Do not mark performance acceptance complete.
+**Status:** PERFORMANCE ACCEPTANCE MET FOR SPARSE TRANSACTION ALLOCATIONS — user-provided ten-run measurements demonstrate constant allocation volume for both SinglePos and PairPos across a 256× run-size range. End-to-end time remains linear because the contextual Lookup must visit candidate positions; the next optimization removes repeated invariant flag validation rather than claiming the scan itself is constant-time.
 
-**Acceptance:** Isolated benchmark data identifies whether the run-sized allocation originates inside AtWithJournal or in the outer Lookup traversal; the subsequent fix must make successful sparse SinglePos/PairPos operations allocate proportionally to touched glyphs rather than total run length.
-
----
+**Acceptance:** Successful sparse contextual Lookup transaction allocations must remain independent of total Cluster count, while rollback semantics remain atomic across later-position failures.
 
 ## Stage 389 — Extend sparse contextual transactions to PairPos (2026-12-28)
 

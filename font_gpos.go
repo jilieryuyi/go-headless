@@ -1691,6 +1691,17 @@ func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []
 			return false, position, err
 		}
 	}
+	return applyGPOSContextualLookupAtWithJournalValidated(clusters, lookups, lookupListIndex, position, scale, active, depth, deviceContext, transactionJournal)
+}
+
+// applyGPOSContextualLookupAtWithJournalValidated executes a lookup after its
+// complete LookupList entry has had LookupFlags validated by the caller. The
+// whole-Lookup path validates once before scanning cluster positions, while
+// recursive references continue to use the validating wrapper above.
+func applyGPOSContextualLookupAtWithJournalValidated(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
+	if depth > maxGPOSContextualLookupDepth {
+		return false, position, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+	}
 	key := gposContextualExecutionKey{lookupListIndex: lookupListIndex, position: position}
 	if active[key] {
 		return false, position, fmt.Errorf("goheadless: cyclic contextual GPOS lookup reference at lookup %d position %d", lookupListIndex, position)
@@ -1770,6 +1781,20 @@ func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	if len(clusters) == 0 {
+		return nil
+	}
+	// LookupFlags are invariant for a LookupList entry. Validate them once
+	// per complete Lookup instead of rescanning every sibling subtable at
+	// every cluster position.
+	for _, lookup := range lookups {
+		if lookup.lookupListIndex != lookupListIndex {
+			continue
+		}
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return err
+		}
+	}
 	if sparseOnly, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, lookupListIndex); err != nil {
 		return err
 	} else if sparseOnly {
@@ -1777,7 +1802,7 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 		if hasRecords { journal = make(map[int]ShapedCluster) }
 		active := make(map[gposContextualExecutionKey]bool)
 		for position := 0; position < len(clusters); position++ {
-			matched, lastInput, err := applyGPOSContextualLookupAtWithJournal(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext, journal)
+			matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidated(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext, journal)
 			if err != nil {
 				for index, original := range journal { clusters[index] = original }
 				return err
@@ -1791,7 +1816,7 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 	staged := append([]ShapedCluster(nil), clusters...)
 	active := make(map[gposContextualExecutionKey]bool)
 	for position := 0; position < len(staged); position++ {
-		matched, lastInput, err := applyGPOSContextualLookupAt(staged, lookups, lookupListIndex, position, scale, active, 0, deviceContext)
+		matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidated(staged, lookups, lookupListIndex, position, scale, active, 0, deviceContext, nil)
 		if err != nil { return err }
 		if matched && lastInput > position { position = lastInput }
 	}
