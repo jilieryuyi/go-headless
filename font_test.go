@@ -16546,6 +16546,16 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 		},
 	}
 
+	// Seed caller-owned Lookup journals so the failing outer pass proves it
+	// does not publish staged match/attachment state back into parsed lookups.
+	lookups[0].matchedAttachmentGlyphs = map[int]bool{88: true}
+	lookups[0].priorMarkToBaseAttachments = map[int]bool{89: true}
+	lookups[0].matchedCursivePairs = map[uint64]bool{0x10002: true}
+	beforeLookupJournals := make([]gposPairLookup, len(lookups))
+	for i := range lookups {
+		beforeLookupJournals[i] = *cloneGPOSAttachmentLookupFlags(&lookups[i])
+	}
+
 	// Establish that both ligature Lookups successfully replace the same
 	// parent mark origin when the later failing MarkToMark Lookup is absent.
 	control := newShaped()
@@ -16583,6 +16593,13 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("failed selected GPOS pass mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	for i := range lookups {
+		if !reflect.DeepEqual(lookups[i].matchedAttachmentGlyphs, beforeLookupJournals[i].matchedAttachmentGlyphs) ||
+			!reflect.DeepEqual(lookups[i].priorMarkToBaseAttachments, beforeLookupJournals[i].priorMarkToBaseAttachments) ||
+			!reflect.DeepEqual(lookups[i].matchedCursivePairs, beforeLookupJournals[i].matchedCursivePairs) {
+			t.Fatalf("failed selected GPOS pass mutated caller Lookup %d journals: got %+v, want %+v", i, lookups[i], beforeLookupJournals[i])
+		}
 	}
 }
 
