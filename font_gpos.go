@@ -2383,6 +2383,15 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 // applyGPOSMarkToMarkAttachments runs after base/ligature attachment so each
 // parent mark's final origin is available when positioning its child.
 func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	if shaped == nil || len(shaped.Clusters) == 0 {
+		return nil
+	}
+
+	// Keep the complete MarkToMark pass atomic, not merely each individual
+	// Lookup subtable. A later malformed anchor must not leave earlier marks
+	// positioned when this helper is used independently of the outer GPOS
+	// transaction in applyGPOSPairAdjustments.
+	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	matchedByLookup := make(map[int]map[int]bool)
 	for _, pairs := range lookups {
 		if !pairs.featureSelected || pairs.markMark == nil {
@@ -2394,10 +2403,11 @@ func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup
 			matchedByLookup[pairs.lookupListIndex] = matched
 		}
 		pairs.matchedAttachmentGlyphs = matched
-		if err := applyOpenTypeMarkToMarkWithLookup(shaped, pairs.markMark, &pairs, scale, deviceContext); err != nil {
+		if err := applyOpenTypeMarkToMarkWithLookup(staged, pairs.markMark, &pairs, scale, deviceContext); err != nil {
 			return err
 		}
 	}
+	copy(shaped.Clusters, staged.Clusters)
 	return nil
 }
 
