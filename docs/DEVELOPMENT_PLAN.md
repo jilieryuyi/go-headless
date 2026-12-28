@@ -1,3 +1,17 @@
+## Font Stage 4308 — Correct MarkToMark advance-aware expectation (2026-12-28)
+
+- [x] Reconcile the reported Stage 4306 failure with the MarkToMark horizontal attachment formula.
+- [x] Correct the regression expectation: parent origin X 15 + anchor delta (7−1) − parent advance 5 = child X 16; Y remains 20 + (9−2) = 27.
+- [ ] Run the Stage 4306 regression, chained CursivePos-to-MarkToMark regression, related mark/cursive tests, and the full local Go suite. CI results are ignored.
+
+**Status:** EXPECTATION FIX COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `cdbc9226cd3cd6c458bf21558322d9fa42396ae3`.
+
+**Note:** The implementation's advance subtraction is intentional; this report does not establish a production positioning defect.
+ 
+---
+
 ## Font Stage 4307 — Verify chained CursivePos Lookups feed final MarkToMark origins (2026-12-28)
 
 - [x] Confirm the selected GPOS pipeline executes all CursivePos/ordinary positioning before the final MarkToMark attachment phase; a MarkToMark-then-CursivePos sequence is not a valid phase path in this implementation.
