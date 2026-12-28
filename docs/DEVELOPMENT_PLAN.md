@@ -1,3 +1,16 @@
+## Stage 367 — Defer GPOS contextual result allocation until a match succeeds (2026-12-28)
+
+- [x] Validate input, backtrack, and lookahead sequences before allocating returned input indices.
+- [x] Re-scan only the matched input sequence to produce original cluster indices for nested lookup dispatch.
+- [x] Add an allocation regression asserting a failed contextual candidate performs zero allocations.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [x] Commit implementation and regression directly to `main`: `956660fa`, `574dc25f`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — unsuccessful contextual candidates no longer allocate a result-index slice; successful matches pay one result allocation and one additional input-only scan. Awaiting complete local validation.
+
+**Acceptance:** Identical matching decisions and returned cluster indices; zero allocations for failed contextual candidates.
+
 ## Stage 366 — Scan GPOS contextual glyphs without materializing visible streams (2026-12-28)
 
 - [x] Replace the per-candidate visible-cluster index slice with directional scans from the current glyph.
