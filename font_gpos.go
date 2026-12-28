@@ -1639,24 +1639,22 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		if transactionJournal != nil {
 			if _, exists := transactionJournal[target]; !exists { transactionJournal[target] = clusters[target] }
 		}
-		touched := map[int]ShapedCluster{target: clusters[target]}
+		undo = append(undo, undoEntry{index: target, value: clusters[target]})
 		// PairPos may also update the next glyph accepted by each subtable's
 		// LookupFlag. Snapshot those exact neighbors before executing the record.
+		// Duplicate snapshots are safe: reverse replay restores each intermediate
+		// value and avoids allocating a per-record deduplication map.
 		for _, lookup := range lookups {
 			if lookup.lookupListIndex != int(record.LookupListIndex) ||
 				(lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil) {
 				continue
 			}
 			right := nextGPOSLookupGlyph(clusters, target+1, lookup)
-			if right >= 0 {
-				if _, exists := touched[right]; !exists { touched[right] = clusters[right] }
-			}
-		}
-		for index, value := range touched {
+			if right < 0 { continue }
 			if transactionJournal != nil {
-				if _, exists := transactionJournal[index]; !exists { transactionJournal[index] = value }
+				if _, exists := transactionJournal[right]; !exists { transactionJournal[right] = clusters[right] }
 			}
-			undo = append(undo, undoEntry{index: index, value: value})
+			undo = append(undo, undoEntry{index: right, value: clusters[right]})
 		}
 		if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 			for i := len(undo)-1; i >= 0; i-- {
@@ -1772,9 +1770,9 @@ func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
-	if singleOnly, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, lookupListIndex); err != nil {
+	if sparseOnly, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, lookupListIndex); err != nil {
 		return err
-	} else if singleOnly {
+	} else if sparseOnly {
 		var journal map[int]ShapedCluster
 		if hasRecords { journal = make(map[int]ShapedCluster) }
 		active := make(map[gposContextualExecutionKey]bool)

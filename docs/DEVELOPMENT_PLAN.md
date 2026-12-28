@@ -5,7 +5,8 @@
 - [x] Preserve per-record rollback and run-wide rollback across later contextual matches.
 - [x] Add a regression proving both PairPos glyphs are restored when a later match fails.
 - [x] Keep tests in the existing font_test.go.
-- [ ] Obtain user-local focused/full-suite validation and whole-Lookup benchmark results; CI is ignored.
+- [x] Add both successful PairPos execution assertions and cross-match rollback assertions.
+- [ ] Obtain user-local focused/full-suite validation and ten-run SinglePos/PairPos whole-Lookup benchmark results; CI is ignored.
 
 **Status:** IMPLEMENTED ON MAIN — Sparse contextual transactions now support SinglePos and PairPos dependency graphs; attachment, cursive, and nested contextual graphs retain full-run staging. Local validation and performance measurements are pending.
 
@@ -21,7 +22,8 @@
 - [x] Retain full-run staging for PairPos, attachment, cursive, and nested contextual dependencies.
 - [x] Add a regression where an early match mutates a cluster and a later match has an invalid SequenceIndex; assert full rollback.
 - [x] Keep regression coverage in existing `font_test.go`; no new test file.
-- [ ] Obtain user-local focused/full-suite validation and ten-run whole-Lookup benchmark results; CI is ignored.
+- [x] Obtain user-local focused contextual and full-suite validation; user reports both passed. CI is ignored.
+- [ ] Obtain ten-run whole-Lookup benchmark results; the supplied ten-run data covers the per-match benchmark, not the whole-Lookup entry point.
 
 **Status:** IMPLEMENTED ON MAIN — SinglePos-only contextual Lookup execution now uses a run-wide sparse undo journal instead of cloning every Cluster. Local Go validation and end-to-end performance measurements are pending.
 

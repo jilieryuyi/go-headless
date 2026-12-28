@@ -29035,18 +29035,31 @@ func TestGPOSContextualWholeLookupPairPosJournalRollsBackAcrossMatches(t *testin
 		{GlyphID: 7, HasGlyph: true, XOffset: 3},
 	}
 	before := append([]ShapedCluster(nil), clusters...)
+	pairLookup := gposPairLookup{
+		lookupListIndex: 1,
+		format1: map[uint32]gposPairAdjustment{
+			uint32(5)<<16 | uint32(6): {XPlacement: 8, SecondXPlacement: 9},
+		},
+	}
+	success := append([]ShapedCluster(nil), clusters...)
+	if err := applyGPOSContextualLookup(success, []gposPairLookup{
+		{lookupListIndex: 0, contextual: []gposContextRule{{
+			Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+		}}},
+		pairLookup,
+	}, 0, 1); err != nil {
+		t.Fatalf("successful PairPos contextual lookup: %v", err)
+	}
+	if success[0].XOffset != 9 || success[1].XOffset != 11 {
+		t.Fatalf("PairPos result offsets = (%v, %v), want (9, 11)", success[0].XOffset, success[1].XOffset)
+	}
 	lookups := []gposPairLookup{{
 		lookupListIndex: 0,
 		contextual: []gposContextRule{
 			{Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}},
 			{Input: [][]uint16{{7}}, Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}}},
 		},
-	}, {
-		lookupListIndex: 1,
-		format1: map[uint32]gposPairAdjustment{
-			uint32(5)<<16 | uint32(6): {XPlacement: 8, SecondXPlacement: 9},
-		},
-	}}
+	}, pairLookup}
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil || !strings.Contains(err.Error(), "SequenceIndex 1 exceeds matched input") {
 		t.Fatalf("later contextual match error = %v, want invalid SequenceIndex", err)
 	}
@@ -29054,6 +29067,7 @@ func TestGPOSContextualWholeLookupPairPosJournalRollsBackAcrossMatches(t *testin
 		t.Fatalf("whole-Lookup PairPos journal failed to restore both glyphs: got %#v, want %#v", clusters, before)
 	}
 }
+
 
 func TestGPOSContextualWholeLookupSinglePosJournalRollsBackAcrossMatches(t *testing.T) {
 	clusters := []ShapedCluster{
@@ -43268,4 +43282,36 @@ func BenchmarkOpenTypeContextualWholeLookupTransaction(b *testing.B) {
 			}
 		})
 	}
+	for _, size := range []int{64, 1024, 16384} {
+		b.Run(fmt.Sprintf("clusters_%d/pair_pos_match", size), func(b *testing.B) {
+			clusters := make([]ShapedCluster, size)
+			for i := range clusters {
+				clusters[i] = ShapedCluster{GlyphID: 6, HasGlyph: true}
+			}
+			clusters[0].GlyphID = 5
+			lookups := []gposPairLookup{
+				{lookupListIndex: 0, contextual: []gposContextRule{{
+					Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}}},
+				{lookupListIndex: 1, format1: map[uint32]gposPairAdjustment{
+					uint32(5)<<16 | uint32(6): {XPlacement: 7, SecondXPlacement: 9},
+				}},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				b.Fatalf("PairPos whole-lookup fixture: %v", err)
+			}
+			if clusters[0].XOffset != 7 || clusters[1].XOffset != 9 {
+				b.Fatalf("PairPos fixture offsets = (%v, %v), want (7, 9)", clusters[0].XOffset, clusters[1].XOffset)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				clusters[0].XOffset, clusters[1].XOffset = 0, 0
+				if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+					b.Fatalf("PairPos whole-lookup benchmark: %v", err)
+				}
+			}
+		})
+	}
+
 }
