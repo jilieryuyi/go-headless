@@ -56115,6 +56115,101 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersContextZones(t *testing.T) 
 
 
 
+
+// TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones
+// verifies that a referenced ChainContextPos Lookup skips IgnoreMarks glyphs
+// consistently in backtrack, subsequent input, and lookahead matching.
+func TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones(t *testing.T) {
+	tests := []struct {
+		name        string
+		zone        string
+		targetGlyph uint16
+		targetIndex int
+	}{
+		{name: "backtrack", zone: "backtrack", targetGlyph: 10, targetIndex: 2},
+		{name: "input", zone: "input", targetGlyph: 11, targetIndex: 2},
+		{name: "lookahead", zone: "lookahead", targetGlyph: 10, targetIndex: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := []ShapedCluster{
+				{GlyphID: 9, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true}, // GDEF Mark class.
+				{GlyphID: 10, HasGlyph: true},
+			}
+			rule := gposContextRule{Input: [][]uint16{{10}}}
+			switch tt.zone {
+			case "backtrack":
+				rule.Backtrack = [][]uint16{{9}}
+			case "input":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: 3, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				rule.Input = [][]uint16{{10}, {11}}
+				rule.Records = []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}}
+			case "lookahead":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: 3, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				rule.Lookahead = [][]uint16{{11}}
+			default:
+				t.Fatalf("unknown context zone %q", tt.zone)
+			}
+			if len(rule.Records) == 0 {
+				rule.Records = []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}}
+			}
+
+			gdef := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 0, 3},
+				hasGlyphClassDef: true,
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex:   1,
+					glyphDefinition:   gdef,
+					chainedContextual: []gposContextRule{rule},
+				},
+				{
+					lookupListIndex: 2,
+					single:          map[uint16]gposPairAdjustment{tt.targetGlyph: {XPlacement: 31}},
+				},
+			}
+
+			control := append([]ShapedCluster(nil), clusters...)
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+				t.Fatalf("execute unfiltered nested %s control: %v", tt.zone, err)
+			}
+			if control[tt.targetIndex].XOffset != 0 {
+				t.Fatalf("unfiltered nested %s unexpectedly crossed the mark: clusters=%+v", tt.zone, control)
+			}
+
+			lookups[1].lookupFlag = 0x0008 // IgnoreMarks.
+			got := append([]ShapedCluster(nil), clusters...)
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested %s with IgnoreMarks: %v", tt.zone, err)
+			}
+			if got[tt.targetIndex].XOffset != 31 {
+				t.Fatalf("nested %s failed to skip the mark: target XOffset = %g, want 31; clusters=%+v", tt.zone, got[tt.targetIndex].XOffset, got)
+			}
+			if got[1].XOffset != 0 {
+				t.Fatalf("IgnoreMarks unexpectedly positioned the intervening mark: %+v", got[1])
+			}
+		})
+	}
+}
+
+
 // TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated verifies
 // a ContextPos -> ChainContextPos -> ContextPos chain uses each lookup's own
 // GDEF class definition when filtering its context and starting glyph.
