@@ -541,7 +541,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 	}
 	lookupIndices := make([]int, 0)
 	seen := make(map[int]bool)
-	featureSelected := make(map[int]bool)
+	// A dense marker is cheaper than a second map for the subset of lookups
+	// selected directly by features. The seen map also tracks contextual
+	// dependencies appended later in this pass.
+	featureSelected := make([]bool, len(layout.LookupOffsets))
 	for _, featureIndex := range featureIndices {
 		feature, featureErr := openTypeFeatureTableWithOffsets(data, featureListOffset, featureIndex, featureOffsets, orderedFeatureOffsets)
 		if featureErr != nil {
