@@ -1,3 +1,16 @@
+## Font Stage 4375 — validate retained GPOS cache coordinate snapshots (2026-12-29)
+
+- [x] Review cache context matching and identify malformed retained coordinate snapshots that could otherwise be treated as a simple context miss and silently rebound.
+- [x] Validate a bound cache's own coordinate snapshot against its retained ItemVariationStore axis count, finiteness, and normalized range before lookup or rebind.
+- [x] Add corrupt-cache cases for NaN, out-of-range, and axis-count-mismatched retained coordinates; assert rejection preserves all cache fields.
+- [x] Keep caller-context validation after nil/device guards so nil contexts and non-VariationIndex Device tables retain their established behavior.
+- [ ] Run gofmt and focused nil-context, non-VariationIndex, corrupt-cache, and cache-hit coordinate tests locally.
+- [ ] Run the complete GPOS VariationIndex cache regression group. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Changes remain in existing font source and test modules; no test file was added.
+
+**Acceptance:** Invalid caller coordinates and malformed retained cache coordinates are rejected before cache hits or rebinding, without panic or cache mutation; nil-context and ordinary Device behavior remain unchanged.
+
 ## Font Stage 4374 — validate normalized coordinates before GPOS cache hits (2026-12-29)
 
 - [x] Identify that a matching VariationIndex cache entry can return before `itemVariationStore.evaluateDelta`, bypassing normalized-coordinate validation.
