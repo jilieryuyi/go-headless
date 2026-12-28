@@ -51639,6 +51639,22 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	if control.Clusters[1].XOffset != 3 || control.Clusters[1].YOffset != 4 {
 		t.Fatalf("repeated MarkToLigature fixture origin = (%v,%v), want (3,4)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
 	}
+
+	// Exercise the in-place positioning path against an isolated copy of the
+	// retained Lookup cache before checking the transactional wrapper. This
+	// separates anchor/offset arithmetic from staging and commit behavior.
+	directClusters := append([]ShapedCluster(nil), control.Clusters...)
+	direct := &ShapedText{Clusters: directClusters}
+	directContext := *controlContext
+	directCache := *controlContext.variationCache
+	directContext.variationCache = &directCache
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(direct, lookup, nil, 1, &directContext); err != nil {
+		t.Fatalf("repeat successful MarkToLigature in-place with retained cache: %v", err)
+	}
+	if direct.Clusters[1].XOffset != 6 || direct.Clusters[1].YOffset != 22 {
+		t.Fatalf("repeated MarkToLigature in-place position = (%v,%v), want (6,22) from input origin (3,4)", direct.Clusters[1].XOffset, direct.Clusters[1].YOffset)
+	}
+
 	if err := applyOpenTypeMarkToLigatureWithLookup(control, lookup, nil, 1, controlContext); err != nil {
 		t.Fatalf("repeat successful MarkToLigature with retained cache: %v", err)
 	}
