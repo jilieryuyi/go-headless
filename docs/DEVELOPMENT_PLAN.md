@@ -1,3 +1,19 @@
+## Stage 462 — Verify independent attachment-target state across sibling PosLookupRecords
+
+- [x] Add one contextual rule with two sibling PosLookupRecords targeting different marks through the same MarkToBase LookupList entry.
+- [x] Verify the first nested invocation attaches only its own target and does not consume the second target's match state.
+- [x] Verify the second target can still attach to the base through the same Lookup while the first attached mark remains a valid covered mark in the traversal.
+- [x] Assert both final offsets, including the intervening mark advance in the second target's geometry.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `0102b25d`.
+- [ ] Run the focused sibling attachment-state regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** Each nested attachment invocation must scope its matched-target state to its own PosLookupRecord target. Reusing one child Lookup from sibling records must not cause an earlier target to suppress a later target, and attachment geometry must retain advances across the run.
+
+---
+
 ## Stage 461 — Verify child MarkFilteringSet during nested CursivePos sequence construction
 
 - [x] Add a contextual PosLookupRecord that invokes a nested CursivePos Lookup on its target glyph.
