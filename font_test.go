@@ -16526,7 +16526,7 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
 				},
 				ligatures: map[uint16]gposMarkLigatureAttach{
-					1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 8, Y: 9, XDevice: variationDevice}}}},
+					1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 3, X: 8, Y: 9, XDevice: variationDevice}}}},
 				},
 				classCount: 1,
 			},
