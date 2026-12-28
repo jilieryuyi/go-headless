@@ -20356,7 +20356,7 @@ func BenchmarkOpenTypeGPOSAnchorVariationCache(b *testing.B) {
 		store.Data[0].Deltas[i] = []int32{int32(i + 1)}
 	}
 	for _, unique := range []int{1, 4, 16, 32} {
-		anchors := make([]*gposMarkBaseAnchor, 16)
+		anchors := make([]*gposMarkBaseAnchor, 64)
 		for i := range anchors {
 			anchors[i] = &gposMarkBaseAnchor{
 				X: 10, Y: 20,
@@ -20381,7 +20381,7 @@ func BenchmarkOpenTypeGPOSAnchorVariationCache(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				// Include the production private-context/cache setup in each
-				// measured 16-anchor Lookup iteration.
+				// measured 64-anchor Lookup iteration.
 				lookupContext := gposLookupDeviceContext(baseContext)
 				for j, anchor := range anchors {
 					if _, _, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, lookupContext, 2); err != nil {
