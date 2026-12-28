@@ -16578,6 +16578,22 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4402 — preserve retained child state on nested grandchild failure (2026-12-29)
+
+- [x] Add a focused three-level GPOS regression in the existing font test module; no new test file.
+- [x] Seed the referenced child Lookup Context with an existing VariationIndex cache and Cursive match-state map.
+- [x] Execute a nested contextual rule whose first grandchild Lookup succeeds and whose later grandchild Lookup fails on an invalid VariationIndex.
+- [x] Assert Glyph positioning is rolled back and the caller-owned child Context/cache identities remain unchanged.
+- [x] Assert the retained cache contents and coordinate backing storage are restored exactly.
+- [x] Assert the existing Cursive match-state map identity and entries survive the nested failure.
+- [x] Assert the active contextual path is empty after failure.
+- [ ] Run gofmt and the focused nested grandchild retained-context test locally.
+- [ ] Run nested contextual rollback, sparse mixed-context rollback, referenced child retry, Cursive VariationIndex, and full Go tests. Ignore all CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** A failing nested grandchild transaction cannot leak successful earlier grandchild mutations into a caller-owned child Context, its VariationIndex cache, or its Cursive match-state map.
+
 ## Font Stage 4401 — rollback mixed retained and newly created child Lookup contexts (2026-12-29)
 
 - [x] Add one regression beside the existing sparse contextual cache rollback tests; no new test file.
