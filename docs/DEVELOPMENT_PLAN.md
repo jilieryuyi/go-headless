@@ -1,3 +1,16 @@
+## Stage 298 — Assert generic/contextual ClassDef parity at maximum glyph bounds (2026-12-28)
+
+- [x] Add deterministic contextual-parser acceptance checks for the full-domain Format 2 range and the sparse range ending at glyph 0xFFFE.
+- [x] Compare contextual results against the generic parser for both maximum-domain fixtures.
+- [x] Add an explicit contextual-parser rejection assertion for glyph 0xFFFF when glyphCount is 65535.
+- [x] Keep assertions alongside the existing ClassDef Format 2 sparse-range tests in `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `182e6818`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — deterministic maximum-boundary parity and rejection assertions are committed; awaiting local full-suite validation.
+
+**Acceptance:** Both parsers produce identical mappings for valid full-domain and sparse maximum-boundary inputs, and both reject the out-of-domain 0xFFFF range.
+
 ## Stage 297 — Seed contextual ClassDef fuzzing at maximum glyph bounds (2026-12-28)
 
 - [x] Add a full-domain Format 2 seed spanning glyph IDs 0 through 0xFFFE with glyphCount 65535.
