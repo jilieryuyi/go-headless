@@ -18,7 +18,7 @@
 - [x] Keep the test in `font_test.go`; no new test file, dependency, or production-code change.
 - [ ] Run the focused mixed-attachment test and the full local Go test suite.
 
-**Status:** IN PROGRESS — regression committed directly to `main`; local Go verification is pending. CI results are ignored.
+**Status:** IN PROGRESS — regression committed directly to `main` as `a19de350`; the ligature fixture was refined in `12db4fe9` to provide two component records so the failing second component is reachable. Remote source inspection confirms the first MarkToBase attachment precedes the expected Anchor Format 2 error and the full cluster rollback assertion remains. Local Go verification is pending. CI results are ignored.
 
 **Acceptance:** Failure in any later attachment subtable within a Lookup must roll back successful earlier subtables in that same Lookup.
 
