@@ -1,3 +1,22 @@
+## Font Stage 4440 — PairPos state keyed by physical pair occurrence (2026-12-29)
+
+- [x] Add `TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrence` to existing `font_test.go`; no new test file.
+- [x] Construct two distinct physical occurrences of the same glyph-ID pair (11/12) in one selected positioning pass.
+- [x] Put non-glyph clusters between both pair members to ensure neighbor resolution and pair identity use physical cluster indices.
+- [x] Provide two sibling PairPos subtables for one LookupList entry: the first applies small adjustments and the later subtable has deliberately different, larger adjustments.
+- [x] Verify both physical occurrences receive the first subtable's adjustments, and the later subtable is blocked independently for each occurrence.
+- [x] Verify non-glyph clusters and caller-owned source clusters remain unchanged.
+- [ ] Run gofmt and the focused physical-pair / first-match tests locally.
+- [ ] Run nested/repeated PairPos, LookupFlag, rollback, and full Go test suites locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression test committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a focused selected-positioning-pass regression for two physically separate occurrences of the same 11/12 glyph-ID pair. Each pair has an intervening non-glyph cluster, so the test exercises physical-index-based neighbor resolution and pair-key isolation. Two sibling subtables share LookupList index 4: the first supplies the expected small ValueRecord adjustments, while the later subtable supplies intentionally different larger adjustments. Both occurrences must independently select the first matching subtable; the intervening non-glyph clusters and caller-owned source slice must remain unchanged. Test commits: `7143c17ea66d340a57b7e046db8018f648c1a02e` and `1a57cdb94303043eae851bba132a97d7cb27cfb5`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** Match and second-glyph consumption state for PairPos subtable precedence is scoped to the physical pair occurrence. Repeated glyph-ID combinations at different cluster positions each receive their own first-matching-subtable decision, without mutating layout-only clusters or caller-owned input.
+
+---
+
 ## Font Stage 4439 — referenced PairPos first-matching-subtable precedence (2026-12-29)
 
 - [x] Add `TestGPOSReferencedPairPosUsesFirstMatchingSubtablePerPair` to existing `font_test.go`; no new test file.
