@@ -1,3 +1,19 @@
+## Font Stage 4233 — Repair GPOS LookupFlag test GDEF fixtures (2026-12-28)
+
+- [x] Analyze the user's full-suite feedback: the reported GPOS CursivePos and attachment-traversal failures came from manually constructed `gposGlyphDefinition` fixtures that populated class arrays but left the corresponding ClassDef-presence metadata false.
+- [x] Preserve strict production validation: `IgnoreBaseGlyphs`, `IgnoreLigatures`, and `IgnoreMarks` require `hasGlyphClassDef`; `MarkAttachmentType` requires `hasMarkAttachClassDef`. Do not weaken runtime validation to accommodate incomplete synthetic fixtures.
+- [x] Correct 21 GDEF fixture literals across existing GPOS lookup/filter tests, including CursivePos RTL precedence, attachment traversal, context filtering, and intermediate-mark state coverage.
+- [x] Keep all corrections in the existing `font_test.go`; no test file added and no production behavior changed.
+- [x] Commit the fixture corrections directly to `main`: `839feab3ed16a129f688633a8713495b47a3ea46`.
+- [ ] Run `gofmt -w font_test.go` and the focused GPOS LookupFlag/CursivePos/attachment traversal tests locally.
+- [ ] Run the full Go test suite and report the new result. CI results remain ignored.
+
+**Status:** IN PROGRESS — 21 incomplete synthetic GDEF fixtures now declare the ClassDef tables represented by their data; local formatting, compilation, and test execution remain pending.
+
+**Acceptance:** Tests that exercise LookupFlag filtering provide internally consistent GDEF fixtures, while production validation continues rejecting fonts whose required GDEF ClassDef tables are genuinely absent.
+
+---
+
 ## Font Stage 4232 — Cover nested GSUB LookupFlag filtering (2026-12-28)
 
 - [x] Audit nested GSUB contextual execution: each action resolves its own LookupFlag and MarkFilteringSet rather than inheriting the parent contextual lookup's filter.
