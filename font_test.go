@@ -45606,3 +45606,45 @@ func TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualSiblingAttachmentRecordsKeepIndependentTargetState(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5},
+		{GlyphID: 2, HasGlyph: true, Advance: 2},
+		{GlyphID: 3, HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}, {3}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 2, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute sibling MarkToBase records: %v", err)
+	}
+	if got := clusters[1].XOffset; got != 4 {
+		t.Fatalf("first nested MarkToBase target XOffset = %v, want 4; clusters=%+v", got, clusters)
+	}
+	if got := clusters[2].XOffset; got != 2 {
+		t.Fatalf("second nested MarkToBase target XOffset = %v, want 2; clusters=%+v", got, clusters)
+	}
+}
+
