@@ -43465,20 +43465,31 @@ func TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange(t *testing.
 
 func BenchmarkBuildGPOSContextualDependencies(b *testing.B) {
 	const recordCount = 16384
-	for _, uniqueCount := range []int{1, 4, 64, 4096, 16384} {
-		b.Run(fmt.Sprintf("records_%d/unique_%d", recordCount, uniqueCount), func(b *testing.B) {
-			records := make([]gposLookupRecord, recordCount)
-			for i := range records {
-				records[i] = gposLookupRecord{LookupListIndex: uint16(i % uniqueCount)}
-			}
-			b.ReportAllocs()
-			b.ResetTimer()
-			for i := 0; i < b.N; i++ {
-				dependencies, mapping, _, _, _ := buildGPOSContextualDependencies(records)
-				if len(dependencies) != uniqueCount || len(mapping) != recordCount {
-					b.Fatalf("unexpected dependency build result: dependencies=%d mapping=%d", len(dependencies), len(mapping))
+	for _, uniqueCount := range []int{1, 4, 64, 1024, 2048} {
+		for _, pattern := range []string{"repeated", "sequential", "low_bit_correlated"} {
+			b.Run(fmt.Sprintf("records_%d/unique_%d/%s", recordCount, uniqueCount, pattern), func(b *testing.B) {
+				records := make([]gposLookupRecord, recordCount)
+				for i := range records {
+					lookupListIndex := 0
+					switch pattern {
+					case "sequential":
+						lookupListIndex = i % uniqueCount
+					case "low_bit_correlated":
+						// Keep all values in uint16 while making their low five
+						// bits identical, stressing the hash mixer.
+						lookupListIndex = (i % uniqueCount) * 32
+					}
+					records[i] = gposLookupRecord{LookupListIndex: uint16(lookupListIndex)}
 				}
-			}
-		})
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					dependencies, mapping, _, _, _ := buildGPOSContextualDependencies(records)
+					if len(dependencies) != uniqueCount || len(mapping) != recordCount {
+						b.Fatalf("unexpected dependency build result: dependencies=%d mapping=%d", len(dependencies), len(mapping))
+					}
+				}
+			})
+		}
 	}
 }
