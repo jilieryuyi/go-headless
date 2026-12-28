@@ -16442,3 +16442,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Acceptance:** The test compiles, still verifies map contents, and proves the child context retains the caller-owned map instance without comparing maps directly.
 
 **Commit:** `3ea995741f1c9140b611bd9fe1cebc5a2cdd74cb`.
+
+## Font Stage 4394 — isolate the Cursive Match State identity probe from retry semantics (2026-12-29)
+
+- [x] Review the Stage 4393 mutation-observation identity probe and confirm its sentinel key remained in the retained map during the subsequent successful retry.
+- [x] Remove the sentinel key immediately after the child-context identity assertion succeeds, so the probe cannot influence retry behavior or later match-state assertions.
+- [x] Keep the check in the existing font_test.go; no production code or new test file is needed.
+- [ ] Run gofmt and the focused TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext regression locally.
+- [ ] Run the referenced-Cursive, Cursive VariationIndex, contextual rollback, nested contextual, and full Go test groups. Ignore all CI results.
+
+**Status:** TEST ISOLATION CLEANUP COMMITTED TO main; local formatting and runtime validation remain pending. The prior compile error was from a stale local checkout: current remote main already contained the Stage 4393 map-comparison fix. This follow-up additionally ensures the identity probe does not leave test-only state behind.
+
+**Commit:** 0a95194ec9f962c7e13da8d09982956c2fd4fec0.
