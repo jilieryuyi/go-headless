@@ -1,3 +1,13 @@
+## Font Regression Follow-up 4117 — Improve LookupList bounds diagnostics (2026-12-28)
+
+- [x] Include the encoded LookupList-relative offset, resolved absolute offset, minimum legal offset, and bounded layout-table length in malformed Lookup errors.
+- [x] Preserve the existing bounds checks and validation behavior; this is diagnostic-only production code.
+- [ ] Await the next full-suite test report to identify the exact failing offset arithmetic.
+
+**Status:** IN_PROGRESS — diagnostic enhancement committed; awaiting local test feedback. CI is ignored.
+
+---
+
 ## Font Regression Follow-up 4116 — Diagnose final LookupList entry bounds (2026-12-28)
 
 - [x] Add explicit fixture-side validation that LookupList entry 2 resolves to the intended third SinglePos Lookup and remains within the GPOS table.
