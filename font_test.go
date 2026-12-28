@@ -17915,25 +17915,38 @@ func TestOpenTypeGPOSContextualExecutionValidatesParentAndChildFlagsAtomically(t
 }
 
 func TestOpenTypeGPOSContextualLookupAcceptsRightToLeftFlagForSinglePos(t *testing.T) {
-	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
-	lookups := []gposPairLookup{
-		{
-			lookupListIndex: 0,
-			featureSelected: true,
-			contextual: []gposContextRule{{
-				Input: [][]uint16{{10}},
+	for _, chained := range []bool{false, true} {
+		name := "ContextPos"
+		if chained {
+			name = "ChainContextPos"
+		}
+		t.Run(name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+			rule := gposContextRule{
+				Input:   [][]uint16{{10}},
 				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
-			}},
-		},
-		// RightToLeft is a defined LookupFlag bit. It affects cursive
-		// attachment direction, not whether SinglePos may be executed.
-		{lookupListIndex: 1, lookupFlag: 0x0001, single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}}},
-	}
-	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
-		t.Fatalf("valid RightToLeft flag rejected for SinglePos: %v", err)
-	}
-	if clusters[0].XOffset != 5 {
-		t.Fatalf("contextual SinglePos XOffset = %v, want 5", clusters[0].XOffset)
+			}
+			contextLookup := gposPairLookup{
+				lookupListIndex: 0,
+				featureSelected: true,
+				lookupFlag:      0x0001, // RightToLeft is valid for every lookup type.
+			}
+			if chained {
+				contextLookup.chainedContextual = []gposContextRule{rule}
+			} else {
+				contextLookup.contextual = []gposContextRule{rule}
+			}
+			lookups := []gposPairLookup{
+				contextLookup,
+				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}}},
+			}
+			if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
+				t.Fatalf("valid RightToLeft flag rejected for %s: %v", name, err)
+			}
+			if clusters[0].XOffset != 5 {
+				t.Fatalf("%s SinglePos XOffset = %v, want 5", name, clusters[0].XOffset)
+			}
+		})
 	}
 }
 
