@@ -297,6 +297,30 @@ func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
 	}
 }
 
+
+func TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets(t *testing.T) {
+	// The second set's Coverage precedes the first set's Coverage in memory.
+	data := make([]byte, 24)
+	binary.BigEndian.PutUint16(data[0:], 1) // MarkGlyphSetsDef format 1.
+	binary.BigEndian.PutUint16(data[2:], 2)
+	binary.BigEndian.PutUint32(data[4:], 18) // Set 0 -> glyph 2 at offset 18.
+	binary.BigEndian.PutUint32(data[8:], 12) // Set 1 -> glyph 4 at offset 12.
+	binary.BigEndian.PutUint16(data[12:], 1) // Coverage format 1.
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 4)
+	binary.BigEndian.PutUint16(data[18:], 1)
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 2)
+
+	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, 5)
+	if err != nil {
+		t.Fatalf("parse MarkGlyphSetsDef with unordered Coverage offsets: %v", err)
+	}
+	if len(sets) != 2 || !reflect.DeepEqual(sets[0], []uint16{2}) || !reflect.DeepEqual(sets[1], []uint16{4}) {
+		t.Fatalf("MarkGlyphSetsDef sets = %#v, want [[2] [4]] in original set-index order", sets)
+	}
+}
+
 func TestGDEFMarkGlyphSetsDefAcceptsEmptySetList(t *testing.T) {
 	sets, err := parseOpenTypeGDEFMarkGlyphSets([]byte{0, 1, 0, 0}, 0)
 	if err != nil {
