@@ -48144,3 +48144,115 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersStartGlyph(t *testing.T) {
 		t.Fatalf("nested chained contextual LookupFlag failed to ignore its start glyph: got %#v, want %#v", got, clusters)
 	}
 }
+
+
+// TestGPOSNestedContextualLookupFlagsFilterMarkClasses verifies that
+// referenced ContextPos and ChainContextPos Lookups apply both mark-specific
+// LookupFlag filters to their first input glyph.
+func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
+	tests := []struct {
+		name       string
+		chained    bool
+		flag       uint16
+		gdef       *gposGlyphDefinition
+		markSet    uint16
+	}{
+		{
+			name: "context mark attachment type",
+			flag: 0x0200,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 1},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+		},
+		{
+			name: "chained mark attachment type",
+			chained: true,
+			flag:    0x0200,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 1},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+		},
+		{
+			name: "context mark filtering set",
+			flag: 0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				markGlyphSets:    [][]uint16{{1}},
+				hasGlyphClassDef: true,
+			},
+			markSet: 0,
+		},
+		{
+			name: "chained mark filtering set",
+			chained: true,
+			flag:    0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				markGlyphSets:    [][]uint16{{1}},
+				hasGlyphClassDef: true,
+			},
+			markSet: 0,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}}
+			child := gposPairLookup{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{2: {XPlacement: 23}},
+			}
+			nested := gposPairLookup{
+				lookupListIndex: 1,
+				lookupFlag:      tt.flag,
+				markFilteringSet: tt.markSet,
+				glyphDefinition: tt.gdef,
+			}
+			rule := gposContextRule{
+				Input:   [][]uint16{{2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}
+			if tt.chained {
+				nested.chainedContextual = []gposContextRule{rule}
+			} else {
+				nested.contextual = []gposContextRule{rule}
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{2}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				nested,
+				child,
+			}
+
+			// Without the mark-specific filter the referenced Lookup reaches
+			// the SinglePos child, proving the fixture is otherwise executable.
+			control := append([]ShapedCluster(nil), clusters...)
+			lookups[1].lookupFlag = 0
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+				t.Fatalf("execute unfiltered nested contextual control: %v", err)
+			}
+			if control[0].XOffset != 23 {
+				t.Fatalf("unfiltered nested contextual X offset = %g, want 23", control[0].XOffset)
+			}
+
+			lookups[1].lookupFlag = tt.flag
+			got := append([]ShapedCluster(nil), clusters...)
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested contextual lookup with mark filter: %v", err)
+			}
+			if !reflect.DeepEqual(got, clusters) {
+				t.Fatalf("nested contextual LookupFlag failed to filter mark start glyph: got %#v, want %#v", got, clusters)
+			}
+		})
+	}
+}
