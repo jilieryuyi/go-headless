@@ -1,3 +1,17 @@
+## Font Stage 4113 — Exercise ChainContextPos Format 3 backtrack and lookahead matching (2026-12-28)
+
+- [x] Add a binary GPOS type-8 Format 3 fixture with one backtrack, one input, and one lookahead Coverage.
+- [x] Verify a complete context match invokes the referenced SinglePos lookup on the input glyph.
+- [x] Add negative controls proving a backtrack mismatch and a lookahead mismatch do not apply positioning.
+- [x] Keep the integration coverage in existing `font_test.go`; no new test file or production change.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — binary integration regression committed; awaiting user-local full-suite validation. The earlier Stage 4111/4112 fixture and timer-panic corrections remain pending the same full-suite feedback.
+
+**Acceptance:** ChainContextPos Format 3 must match all three context regions, and must not execute PosLookupRecords if either the backtrack or lookahead coverage fails.
+
+---
+
 ## Font/Runtime Regression Follow-up 4112 — Align ContextPos fixture body with LookupList offset (2026-12-28)
 
 - [x] Re-check the prior Stage 4111 fixture after the reported out-of-bounds failure.
