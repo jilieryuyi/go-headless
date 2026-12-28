@@ -1,3 +1,18 @@
+## Font Stage 4269 — Nested ContextSubst honors child mark-filter flags (2026-12-28)
+
+- [x] Add table-driven nested ContextSubst cases for MarkAttachmentType and UseMarkFilteringSet.
+- [x] Place an excluded GDEF Mark between the child's visible Base inputs and target the later Base with a leaf SingleSubst.
+- [x] Assert the child skips the excluded Mark, preserves its source cluster, and substitutes the later Base.
+- [x] Keep both cases in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `d5f5d85b635c4b9e74cadbaecc70c079ace2550f`.
+- [ ] Run gofmt, focused nested ContextSubst LookupFlag regressions, adjacent ChainContextSubst tests, and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; compilation and runtime remain unverified. Prior user-reported formatting success applies to the earlier test revision only.
+
+**Acceptance:** Child ContextSubst matching honors MarkAttachmentType and UseMarkFilteringSet on intervening marks without inheriting the parent's filter or removing skipped source clusters.
+
+---
+
 ## Font Stage 4268 — Nested ContextSubst applies child filtering between inputs (2026-12-28)
 
 - [x] Add a nested ContextSubst regression whose child lookup uses IgnoreMarks while the parent lookup does not.
