@@ -6,11 +6,24 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Commit directly to `main`: `7c44dbdb`.
 - [x] Fix generic fuzz seed arity: pass the required raw offset argument; commit `8d037a56`.
 - [x] Make the corrected four-argument seed call explicit and commit `665bfdbd` after the repeated compiler diagnostic.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — header/offset seeds are committed and the compile-time fuzz seed arity was made explicit after the repeated diagnostic; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — generic/contextual ClassDef fuzz seeds cover incomplete headers, offset boundaries, and extreme offsets; the user confirmed the full suite passes.
 
 **Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
+
+## Stage 317 — Fuzz GDEF MarkAttachClassDef integration boundaries (2026-12-28)
+
+- [x] Add valid GDEF 1.0 seeds embedding MarkAttachClassDef Format 1 and sparse Format 2 tables.
+- [x] Add malformed child-table seeds for truncated Format 1 records, reversed Format 2 ranges, and an offset that cannot contain a ClassDef header.
+- [x] Strengthen the existing GDEF fuzz invariant: whenever MarkAttachClassDef is present and accepted, its decoded class map must cover the complete glyph domain.
+- [x] Keep all additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
+- [x] Commit directly to `main`: `f607a766`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — GDEF MarkAttachClassDef integration seeds and glyph-domain invariant are committed; awaiting user-local full-suite validation.
+
+**Acceptance:** GDEF accepts valid embedded MarkAttachClassDef Format 1/2 tables, rejects malformed child extents/ranges safely, and every accepted MarkAttachClassDef maps exactly the configured glyph domain.
 
 Stage 315 — Fuzz ClassDef Format 2 declared range-count boundaries (2026-12-28)
 
