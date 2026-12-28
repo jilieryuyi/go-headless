@@ -1,3 +1,18 @@
+## Stage 458 — Verify child MarkFilteringSet during nested mark attachment traversal
+
+- [x] Add a contextual PosLookupRecord that invokes a nested MarkToBase Lookup on its target mark.
+- [x] Verify the child Lookup's MarkFilteringSet skips an excluded intermediate GDEF Mark while preserving its advance in anchor geometry.
+- [x] Add a control case where the intermediate mark belongs to the selected set and therefore remains visible as an attachment boundary.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `a89833af`.
+- [ ] Run the focused nested MarkToBase regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested MarkToBase Lookup must use its own MarkFilteringSet both for the PosLookupRecord target and for backward attachment traversal. Filtered intermediate marks are skipped but their advances remain in the computed attachment geometry; visible intervening marks outside the subtable's Mark Coverage continue to block attachment.
+
+---
+
 ## Stage 457 — Verify nested GPOS mark-filter precedence against the child Lookup's GDEF
 
 - [x] Extend nested contextual Lookup coverage beyond IgnoreMarks to MarkFilteringSet and MarkAttachmentType.
