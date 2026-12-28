@@ -1,3 +1,16 @@
+## Font Regression Follow-up 4337 — preserve contextual CursivePos match state (2026-12-28)
+
+- [x] Keep successfully consumed CursivePos pair keys in the child Lookup execution context across sibling PosLookupRecords.
+- [x] Keep per-record masking separate so different target pairs remain eligible.
+- [x] Support match-state ownership even when no VariationIndex device context exists.
+- [x] Add repeated-record regression in existing `font_test.go`.
+- [x] Commit implementation and regression: `0bb443a7`, `b85f5687`, `ac9493da`.
+- [ ] Await focused contextual CursivePos and full local test feedback; CI is ignored.
+
+**Status:** IMPLEMENTED — awaiting local validation. Details: `development/4337-stage-contextual-cursive-match-state.md`.
+
+---
+
 ## Font Regression Follow-up 4336 — retain contextual CursivePos child cache (2026-12-28)
 
 - [x] Route contextual CursivePos PosLookupRecords through the selected/in-place subtable executor so repeated records reuse the same child Lookup cache.
