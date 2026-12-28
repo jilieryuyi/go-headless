@@ -1955,3 +1955,15 @@
 **Status:** IN_PROGRESS — both reported failure causes have targeted code/test changes on `main`; full local validation remains pending. The GPOS test change corrects failure ownership and will expose any remaining fixture or execution assertion in its own subtest.
 
 **Acceptance:** Malformed LookupList entries report a stable out-of-bounds classification with diagnostic details; contextual GPOS fixture failures are scoped to the active subtest and never terminate its parent test.
+
+
+## Stage 246 — Verify GPOS contextual lookup rollback after a later dependency failure (2026-12-28)
+
+- [x] Add a regression where a contextual rule applies one valid nested SinglePos lookup and then references a missing LookupList entry.
+- [x] Assert the operation returns an error and preserves the caller's original XOffset and Advance.
+- [x] Keep the regression beside existing GPOS contextual cycle/depth tests in `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — regression added to `main`; local validation is pending.
+
+**Acceptance:** A later malformed/missing PosLookupRecord dependency cannot leave earlier nested adjustments partially committed to the shaped run.

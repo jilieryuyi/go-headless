@@ -17418,6 +17418,34 @@ func TestOpenTypeGPOSContextualLookupCycleRejected(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSContextualLookupRollsBackEarlierRecordsWhenLaterLookupMissing(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 2, Advance: 10}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 0, LookupListIndex: 99},
+				},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
+	}
+
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+		t.Fatal("contextual lookup with a missing later dependency unexpectedly succeeded")
+	}
+	if got := clusters[0].XOffset; got != 2 {
+		t.Fatalf("failed contextual lookup committed an earlier nested adjustment: XOffset = %v, want original 2", got)
+	}
+	if got := clusters[0].Advance; got != 10 {
+		t.Fatalf("failed contextual lookup changed glyph advance: got %v, want original 10", got)
+	}
+}
+
 func TestOpenTypeGPOSContextualLookupDepthLimit(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+2)
