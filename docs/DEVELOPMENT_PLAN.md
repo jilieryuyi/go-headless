@@ -1,3 +1,22 @@
+## Font Stage 4439 — referenced PairPos first-matching-subtable precedence (2026-12-29)
+
+- [x] Add `TestGPOSReferencedPairPosUsesFirstMatchingSubtablePerPair` to existing `font_test.go`; no new test file.
+- [x] Exercise a parent ContextPos whose two PosLookupRecords reference the same PairPos Lookup, represented by multiple subtables sharing one LookupList index.
+- [x] Verify the first pair matches a zero-valued first subtable and therefore must not receive a later sibling subtable's nonzero adjustment.
+- [x] Verify a distinct second pair that does not match the first subtable falls through and receives the second subtable's ValueRecord adjustments.
+- [x] Force the later pair's selected subtable to fail with a negative horizontal advance; assert the earlier zero-match and all staged cluster state remain atomic.
+- [x] Retry after rollback and verify the same first-match result.
+- [ ] Run gofmt and focused referenced/nested PairPos first-match tests locally.
+- [ ] Run repeated-child, PairPos rollback, and full Go test suites locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression test committed to main; local formatting and Go execution remain pending).
+
+**Status:** Source inspection confirmed that referenced PairPos execution walks subtables in LookupList order and returns immediately after the first matching pair, including a zero-valued ValueRecord. Added regression coverage for the important distinction between a subtable match and a nonzero adjustment: pair 11/12 matches the first subtable with an all-zero record and must block the later subtable; pair 13/14 does not match that first subtable and must fall through to the next one. A failure variant makes the later selected pair produce a negative horizontal advance, checking parent transaction rollback, followed by a clean retry. Test commit: `c4d37e14c66c4c016bb45447af548888212b9204`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** For each PosLookupRecord target, the referenced PairPos Lookup chooses the first subtable that matches that glyph pair. A zero-valued first match still wins; a different pair may match a later subtable; any later failure must leave the complete parent transaction unchanged.
+
+---
+
 ## Font Stage 4438 — repeated shared PairPos child over overlapping record windows (2026-12-29)
 
 - [x] Add `TestGPOSRepeatedPairPosChildLookupProcessesOverlappingRecordWindows` to the existing `font_test.go`; no new test file.
