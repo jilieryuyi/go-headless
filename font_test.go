@@ -16342,6 +16342,50 @@ func TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation(t *te
 	}
 }
 
+func TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 16},
+		{GlyphID: 2, HasGlyph: true, Advance: 5, XOffset: 90, YOffset: 91},
+		{GlyphID: 3, HasGlyph: true, XOffset: -90, YOffset: -91},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 81,
+			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 5, Y: 7}},
+				2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+			}},
+		},
+		{
+			lookupListIndex: 82,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					2: {{AnchorFormat: 1, X: 7, Y: 9}},
+				},
+			},
+		},
+	}
+
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply selected CursivePos followed by MarkToMark: %v", err)
+	}
+	// CursivePos uses the base's existing origin (2,16), then aligns
+	// glyph 2 to the exit/entry anchor delta, yielding (15,20).
+	if got := shaped.Clusters[1]; got.XOffset != 15 || got.YOffset != 20 {
+		t.Fatalf("CursivePos parent origin = (%g,%g), want (15,20)", got.XOffset, got.YOffset)
+	}
+	// MarkToMark runs after CursivePos and must inherit that resolved
+	// parent origin, then add its own anchor delta (7-1, 9-2).
+	if got := shaped.Clusters[2]; got.XOffset != 21 || got.YOffset != 27 {
+		t.Fatalf("MarkToMark child origin = (%g,%g), want (21,27) from positioned parent", got.XOffset, got.YOffset)
+	}
+}
+
 func TestSelectedGPOSCursiveMatchStateIsScopedPerLookup(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
