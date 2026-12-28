@@ -13402,3 +13402,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — static audit found the attachment/cursive child wrappers and contextual full-run staging preserve cluster and match-state atomicity. This is not a substitute for local formatting, compilation, or test execution.
 
 **Acceptance:** A failed later anchor or cursive pair must not publish earlier staged cluster offsets, attachment/cursive match bookkeeping, or caller-owned VariationIndex cache changes.
+
+### Font Stage 4228 — Remove duplicated GPOS test tail (2026-12-28)
+
+- [x] Diagnose the user-reported package compile failure: eleven test functions were declared twice in `font_test.go`.
+- [x] Compare duplicate function bodies. The first ten duplicated bodies were byte-for-byte identical; the final MarkToMark feature-selection test differed only by a blank line.
+- [x] Confirm the duplicate declarations formed the complete trailing block (eleven declarations and no additional trailing content).
+- [x] Remove only the second trailing copy; preserve the original earlier test definitions and all source preceding the duplicate block.
+- [x] Keep all tests in the existing `font_test.go`; no new test file.
+- [ ] Await user local gofmt, focused compile/test, and full-suite feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — duplicate source block removed from `main`. No local Go compiler, gofmt, or tests were run by this change.
+
+**Acceptance:** `font_test.go` contains exactly one declaration for each of the eleven affected test names, with the original test bodies retained.
