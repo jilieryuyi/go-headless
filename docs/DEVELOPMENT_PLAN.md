@@ -1,3 +1,18 @@
+## Font Stage 4325 — Verify selected GPOS failure preserves caller Lookup journals (2026-12-28)
+
+- [x] Extend the existing MarkToLigature-then-MarkToMark failure regression with pre-seeded caller-owned attachment/cursive journal maps.
+- [x] Snapshot those maps before the selected GPOS transaction and assert a later MarkToMark anchor error does not publish staged Lookup state.
+- [x] Keep the regression in the existing `font_test.go`; do not add another test file.
+- [ ] Run the focused MarkToLigature/MarkToMark rollback tests and related selected GPOS regressions locally.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending. This complements the existing cluster-backing-array and caller VariationIndex-cache rollback assertions by checking the third transaction boundary: mutable Lookup execution journals.
+
+**Commit:** `2a386fd9730208450d4baeaf773a21077c6f3764`.
+
+**Acceptance:** When a later selected MarkToMark lookup fails, the original shaped clusters, caller-owned VariationIndex cache, and caller-owned Lookup journal maps remain unchanged.
+
+---
+
 ## Font Stage 4324 — Correct MarkToLigature VariationIndex anchor fixture (2026-12-28)
 
 - [x] Trace the recent MarkToLigature replacement/rollback regression and confirm the VariationIndex adjustment was attached to an Anchor Format 1 fixture.
