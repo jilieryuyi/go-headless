@@ -1,3 +1,15 @@
+## Stage 277 — Verify GPOS Coverage extent isolation from trailing siblings (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeCoverageSizeMatchesDecoder` target with multiple unrelated trailing-byte suffixes.
+- [x] Require the preflight extent to remain identical after suffix insertion.
+- [x] Require decoding the suffixed buffer to preserve the original glyph sequence.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — trailing sibling isolation checks are added; Stage 276 and Stage 277 await user-local full-suite validation.
+
+**Acceptance:** Appending unrelated bytes after an accepted Coverage table must neither enlarge its encoded extent nor change its decoded glyph sequence.
+
 ## Stage 276 — Verify exact GPOS Coverage table extents (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeCoverageSizeMatchesDecoder` target to derive the exact encoded extent from the accepted Coverage format and record count.
