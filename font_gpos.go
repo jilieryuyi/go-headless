@@ -3813,13 +3813,13 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 				return nil, errors.New("goheadless: truncated GPOS ContextPos PosClassRule classes or records")
 			}
 			input := make([][]uint16, glyphCountInRule)
-			input[0] = append([]uint16(nil), coverageByClass[classID]...)
+			input[0] = coverageByClass[classID]
 			for i := 1; i < glyphCountInRule; i++ {
 				inputClass := binary.BigEndian.Uint16(data[ruleOffset+4+(i-1)*2:])
 				if int(inputClass) >= classSetCount {
 					return nil, errors.New("goheadless: GPOS ContextPos input class out of range")
 				}
-				input[i] = append([]uint16(nil), classGlyphs[inputClass]...)
+				input[i] = classGlyphs[inputClass]
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[inputEnd:recordsEnd], recordCount, glyphCountInRule, lookupCount)
 			if err != nil {
