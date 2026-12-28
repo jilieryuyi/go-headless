@@ -67,3 +67,7 @@ and then the full suite. CI remains ignored.
       child subtable before execution.
 - [x] Commit this validation-preserving adjustment directly to `main`:
       `aa39907c`.
+- [x] Extend the contextual CursivePos regression to verify repeated references
+      to one child Lookup reuse one cache while a different child Lookup gets
+      a distinct cache; both remain isolated from the parent.
+- [x] Commit the additional regression directly to `main`: `90d338f1`.
