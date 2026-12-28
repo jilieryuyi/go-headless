@@ -11,7 +11,7 @@
 
 **Status:** IN_PROGRESS — regression extension committed to `main`; local formatting and execution remain pending.
 
-**Commit:** `d35ebd28da4cad4b86b35a7551eefa28004bca06`.
+**Commit:** `d35ebd28da4cad4b86b35a7551eefa28004bca06` (test extension); `7d13e2d906504a384a60c467c44ff64a066f91cf` (assertion diagnostic correction).
 
 **Acceptance:** A parent record for an input consumed by a nested LigatureSubst is mapped to the resulting ligature, while later records for surviving inputs retain their correct source mapping.
 
