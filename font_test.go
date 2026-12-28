@@ -52199,6 +52199,81 @@ func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *
 	}
 }
 
+func TestGPOSSparseContextualSeparateRuleRegistriesDoNotShareChildCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	lookups := []gposPairLookup{{
+		lookupListIndex: 7,
+		single: map[uint16]gposPairAdjustment{
+			1: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+		},
+	}}
+	records := []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}}
+	inputIndices := []int{0}
+	firstParent := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	secondParent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	firstRegistry := make(map[int]*gposDeviceContext)
+	secondRegistry := make(map[int]*gposDeviceContext)
+	firstClusters := []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 10}}
+	secondClusters := []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 10}}
+
+	runRule := func(clusters []ShapedCluster, parent *gposDeviceContext, registry map[int]*gposDeviceContext) {
+		t.Helper()
+		handled, err := applyGPOSContextualSparseRecords(
+			clusters, lookups, records, inputIndices, 1,
+			make(map[gposContextualExecutionKey]bool), 0, parent,
+			make(map[int]ShapedCluster), registry,
+		)
+		if err != nil {
+			t.Fatalf("execute independent sparse contextual rule: %v", err)
+		}
+		if !handled {
+			t.Fatal("SinglePos-only rule was not handled by sparse execution")
+		}
+	}
+	runRule(firstClusters, firstParent, firstRegistry)
+	firstChild := firstRegistry[7]
+	if firstChild == nil || firstChild.variationCache == nil {
+		t.Fatal("first rule did not retain its child Lookup cache")
+	}
+	if firstClusters[0].Advance != 12 {
+		t.Fatalf("first rule advance = %v, want 12 for normalized coordinate 0.25", firstClusters[0].Advance)
+	}
+	firstCache := firstChild.variationCache
+	firstCoordinateStorage := &firstChild.Coordinates[0]
+
+	// A second rule execution of the same LookupList entry must get a fresh
+	// child Context and cache, even though the Lookup index is identical.
+	runRule(secondClusters, secondParent, secondRegistry)
+	secondChild := secondRegistry[7]
+	if secondChild == nil || secondChild.variationCache == nil {
+		t.Fatal("second rule did not retain its child Lookup cache")
+	}
+	if secondChild == firstChild || secondChild.variationCache == firstCache {
+		t.Fatal("independent rule registries shared a child Context or VariationIndex cache")
+	}
+	if secondClusters[0].Advance != 14 {
+		t.Fatalf("second rule advance = %v, want 14 for normalized coordinate 0.5", secondClusters[0].Advance)
+	}
+	if firstChild.variationCache.count != 1 || secondChild.variationCache.count != 1 {
+		t.Fatalf("independent child cache counts = (%d,%d), want (1,1)", firstChild.variationCache.count, secondChild.variationCache.count)
+	}
+	if len(firstChild.Coordinates) != 1 || firstChild.Coordinates[0] != 0.25 ||
+		len(secondChild.Coordinates) != 1 || secondChild.Coordinates[0] != 0.5 {
+		t.Fatalf("independent child coordinate snapshots = (%v,%v), want ([0.25],[0.5])", firstChild.Coordinates, secondChild.Coordinates)
+	}
+	if &firstChild.Coordinates[0] != firstCoordinateStorage {
+		t.Fatal("second rule execution replaced the first rule's coordinate snapshot storage")
+	}
+	if firstParent.Coordinates[0] != 0.25 || secondParent.Coordinates[0] != 0.5 {
+		t.Fatalf("independent rule execution mutated parent coordinates: (%v,%v)", firstParent.Coordinates, secondParent.Coordinates)
+	}
+}
+
 func TestGPOSSparseContextualRecordsShareChildVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
