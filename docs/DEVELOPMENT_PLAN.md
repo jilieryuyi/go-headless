@@ -1,3 +1,16 @@
+## Font Stage 4214 — Verify sibling-subtable LookupFlag preflight (2026-12-28)
+
+- [x] Extend the existing LookupFlag regression with a valid MarkToBase subtable followed by an invalid-flag sibling in the same LookupList entry.
+- [x] Assert the invalid sibling is rejected before the earlier MarkToBase subtable changes any cluster.
+- [ ] Run the focused LookupFlag and MarkToBase regression locally.
+- [ ] Run MarkToBase/MarkToLigature, contextual GPOS, and full-suite local tests.
+
+**Status:** IN PROGRESS — regression coverage committed; local Go execution is still required. CI remains intentionally ignored.
+
+**Acceptance:** Every selected LookupList entry is preflighted across all sibling subtables before attachment positioning begins; invalid flags produce no observable cluster mutation.
+
+---
+
 ## Font Stage 4213 — Preflight selected LookupFlags before attachment positioning (2026-12-28)
 
 - [x] Trace the selected GPOS pass ordering and identify that MarkToBase/MarkToLigature positioning runs before the contextual executor validates the same LookupList entry.
