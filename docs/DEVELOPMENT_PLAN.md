@@ -1,3 +1,14 @@
+## Font Stage 4342 — assert diagnostic isolation before wrapper retry (2026-12-28)
+
+- [x] Add an explicit post-probe assertion that the direct in-place diagnostic operates only on its copied cluster slice and leaves the wrapper's source mark origin at (3,4).
+- [x] Keep the isolated VariationIndex cache copy, so the direct probe cannot consume or replace the wrapper's retained cache.
+- [ ] Run the focused test from the latest main; distinguish the direct in-place assertion, probe-isolation assertion, and wrapper assertion by their updated line numbers.
+- [ ] If the wrapper alone still produces (3,18) after the probe-isolation assertion passes, inspect the actual local source revision and instrument the wrapper's staged input immediately before its in-place call; do not alter anchor arithmetic without confirming those values.
+
+**Status:** ADDITIONAL INPUT-ISOLATION ASSERTION COMMITTED; LOCAL TEST RESULT PENDING. No production behavior changed. Tests remain consolidated in font_test.go; CI excluded.
+
+---
+
 ## Font Stage 4341 — verify the executed test revision before interpreting the failure (2026-12-28)
 
 - [x] Re-fetch `font_test.go` from `main`: the direct in-place diagnostic now occupies lines 51643–51655; the repeated transactional-wrapper assertion has moved to line 51669.
