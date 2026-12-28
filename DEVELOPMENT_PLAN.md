@@ -1,3 +1,16 @@
+## Font Stage 4376 — preserve exact CursivePos match-state values on rollback (2026-12-29)
+
+- [x] Audit the retained child-context rollback snapshot for exact map-state preservation.
+- [x] Copy each CursivePos match-state key and boolean value instead of normalizing every entry to `true`.
+- [x] Restore the original boolean values into the same caller-owned map, preserving map identity and contents.
+- [x] Extend the existing referenced-Lookup rollback regression with a false-valued sentinel entry.
+- [ ] Run gofmt and the focused regression locally.
+- [ ] Run related CursivePos/contextual rollback tests, then the full local suite. CI results remain ignored.
+
+**Status:** IMPLEMENTED AND COMMITTED TO MAIN; local Go runtime validation pending user feedback. The change tightens rollback fidelity without changing successful CursivePos matching behavior.
+
+---
+
 ## Font Stage 4375 — use a valid CursivePos Lookup fixture for rollback regression (2026-12-29)
 
 - [x] Trace the nil error to an invalid synthetic fixture that combined MarkToBase and CursivePos in one Lookup record, despite the Lookup type contract.
