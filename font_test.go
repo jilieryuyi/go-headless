@@ -43813,6 +43813,11 @@ func BenchmarkOpenTypeGPOSValueRecordExecution(b *testing.B) {
 
 func BenchmarkOpenTypeGPOSPairValueRecordsExecution(b *testing.B) {
 	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{1}}
+	variationStore, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(1))
+	if err != nil {
+		b.Fatalf("parse VariationIndex benchmark store: %v", err)
+	}
+	variationDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	for _, tc := range []struct {
 		name    string
 		value   gposPairAdjustment
@@ -43833,6 +43838,14 @@ func BenchmarkOpenTypeGPOSPairValueRecordsExecution(b *testing.B) {
 				Devices: [8]*gposDeviceTable{device, nil, nil, nil, nil, device},
 			},
 			context: &gposDeviceContext{PPEM: 12},
+		},
+		{
+			name: "repeated_variation_index",
+			value: gposPairAdjustment{
+				XAdvance: 3, SecondYPlacement: -1, SecondValueRecordPresent: true,
+				Devices: [8]*gposDeviceTable{variationDevice, variationDevice, variationDevice, variationDevice, variationDevice, variationDevice, variationDevice, variationDevice},
+			},
+			context: &gposDeviceContext{Store: variationStore, Coordinates: []float64{1}},
 		},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
