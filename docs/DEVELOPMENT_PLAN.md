@@ -14497,3 +14497,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** CORRECTED — duplicate path registration has been reverted. Stage 4269's claim that an additional caller-side entry was needed was incorrect; the graph executor already owns ChainContextSubst entry/leave. This correction has not been locally tested.
 
 **Commit:** `d075de2ea4554b070da82af7a9cf00caf23f1156`.
+
+
+### Font Stage 4271 — Restore ContextSubst position mapping on rollback (2026-12-28)
+
+- [x] Snapshot the caller-provided position map at the ContextSubst graph transaction boundary.
+- [x] Restore both clusters and positionMap when any nested action fails.
+- [x] Add a regression to existing `font_test.go`: a nested ligature mutates the position mapping, a later invalid SequenceIndex fails, and both clusters and the original caller map must be restored.
+- [ ] Run gofmt and the focused regression locally; then run the existing deep nested rollback and ChainContextSubst rollback tests.
+
+**Status:** IMPLEMENTED — source and regression committed. Local Go tests and gofmt have not been executed here.
+
+**Commits:** `4426c3a1171c39272483a99c215c3e96c5e2037b` (implementation), `a58825232fbe1c1ba9bc2de5192dbb2919873b9f` (regression).
