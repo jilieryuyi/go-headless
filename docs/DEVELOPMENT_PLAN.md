@@ -1,3 +1,16 @@
+## Stage 254 — Differential-fuzz ChainContextPos Format 3 exclusive bounds (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeChainContextPositionFormat3` target with a metamorphic glyph-count check: lowering the exclusive glyph bound to the maximum referenced glyph must reject the same bytes.
+- [x] Extend the same target with a lookup-count check: lowering the exclusive LookupList bound to the maximum referenced lookup index must reject the same bytes whenever records exist.
+- [x] Retain the existing accepted-input invariants for section contents, SequenceIndex bounds, and deterministic repeat parsing.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `75ef9ca7`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — accepted-input fuzzing now checks both exclusive upper-bound contracts by reparsing each accepted fixture with the bound reduced to the maximum referenced glyph or lookup index. User-local validation remains pending. CI is ignored.
+
+**Acceptance:** The parser must reject an otherwise valid Format 3 table when its glyph-count or LookupList-count bound is reduced to include the highest referenced ID/index, while continuing to accept the original bounds.
+
 
 
 ## Stage 244 — Verify contextual GPOS LookupFlag execution fails closed (2026-12-28)
