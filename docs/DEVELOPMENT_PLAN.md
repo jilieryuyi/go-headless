@@ -1,3 +1,15 @@
+## Font Stage 4388 — assert actionable ItemVariationData row diagnostics (2026-12-29)
+
+- [x] Reuse the existing malformed delta-row evaluation test in `font_test.go`; do not create a new test file.
+- [x] Strengthen both short-row and long-row cases to require the diagnostic to identify the exact ItemVariationData outer and inner indices.
+- [x] Keep the production validation strict: malformed rows remain rejected, with no padding, truncation, or fallback behavior.
+- [ ] Run gofmt and `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows` locally.
+- [ ] Run the ItemVariationStore evaluation, GPOS VariationIndex, and CursivePos rollback regression groups locally. CI results remain ignored.
+
+**Status:** REGRESSION ASSERTION COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Both malformed row shapes report `outer index 0 inner index 0` in the error, while valid rows continue to evaluate normally. The assertion protects the diagnostic improvement that makes stale/malformed fixture failures actionable.
+
 ## Font Stage 4387 — distinguish stale local VariationIndex fixtures from current-main regressions (2026-12-29)
 
 - [x] Re-read the current `main` versions of `font_gpos.go`, `font_test.go`, and the development plan before changing production behavior.
