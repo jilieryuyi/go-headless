@@ -1,3 +1,15 @@
+## Stage 264 — Differential-fuzz contextual GPOS ClassDef class bounds (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to derive the highest decoded class ID and verify the exclusive class-count boundary rejects it.
+- [x] Add deterministic repeat-parse comparison for accepted ClassDef data.
+- [x] Keep the regression in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `fed32981`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — class-count boundary metamorphism and deterministic output checks are added; user-local full-suite validation is pending.
+
+**Acceptance:** Any accepted ClassDef with a nonzero highest class ID must be rejected when the exclusive class-count bound is reduced to that ID, and repeated parsing with the original bound must return identical class arrays.
+
 ## Stage 263 — Differential-check contextual GPOS Format 1/2 exclusive bounds (2026-12-28)
 
 - [x] Add a shared invariant helper that derives the highest glyph and LookupList indices actually referenced by accepted contextual rules.
