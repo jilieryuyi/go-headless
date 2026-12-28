@@ -59475,18 +59475,17 @@ func TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions(t *testing
 		name          string
 		parentIndex   int
 		parentFlag    uint16
-		parentClass   uint16
 		coordinate    float64
 		wantAdvance   float64
 	}{
 		{
 			name: "parent ignores ligature using its own GDEF",
-			parentIndex: 0, parentFlag: 0x0004, parentClass: 2,
+			parentIndex: 0, parentFlag: 0x0004,
 			coordinate: 0.25, wantAdvance: 14,
 		},
 		{
 			name: "parent ignores base using its own GDEF",
-			parentIndex: 1, parentFlag: 0x0002, parentClass: 1,
+			parentIndex: 1, parentFlag: 0x0002,
 			coordinate: 0.5, wantAdvance: 18,
 		},
 	}
