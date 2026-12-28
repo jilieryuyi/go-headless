@@ -16546,16 +16546,6 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 		},
 	}
 
-	// Seed caller-owned Lookup journals so the failing outer pass proves it
-	// does not publish staged match/attachment state back into parsed lookups.
-	lookups[0].matchedAttachmentGlyphs = map[int]bool{88: true}
-	lookups[0].priorMarkToBaseAttachments = map[int]bool{89: true}
-	lookups[0].matchedCursivePairs = map[uint64]bool{0x10002: true}
-	beforeLookupJournals := make([]gposPairLookup, len(lookups))
-	for i := range lookups {
-		beforeLookupJournals[i] = *cloneGPOSAttachmentLookupFlags(&lookups[i])
-	}
-
 	// Establish that both ligature Lookups successfully replace the same
 	// parent mark origin when the later failing MarkToMark Lookup is absent.
 	control := newShaped()
@@ -16568,6 +16558,16 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 	// the ligature parent's origin.
 	if got := control.Clusters[1]; got.XOffset != 74 || got.YOffset != 91 {
 		t.Fatalf("final MarkToLigature parent origin = (%g,%g), want (74,91)", got.XOffset, got.YOffset)
+	}
+
+	// Seed and snapshot caller-owned Lookup journals immediately before
+	// the failing transaction, after the successful control pass above.
+	lookups[0].matchedAttachmentGlyphs = map[int]bool{88: true}
+	lookups[0].priorMarkToBaseAttachments = map[int]bool{89: true}
+	lookups[0].matchedCursivePairs = map[uint64]bool{0x10002: true}
+	beforeLookupJournals := make([]gposPairLookup, len(lookups))
+	for i := range lookups {
+		beforeLookupJournals[i] = *cloneGPOSAttachmentLookupFlags(&lookups[i])
 	}
 
 	shaped := newShaped()
