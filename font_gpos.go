@@ -1675,10 +1675,14 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		if _, checked := validatedEntries[lookupListIndex]; checked {
 			continue
 		}
+		// Preserve the original error precedence: validate every subtable's
+		// LookupFlag before classifying whether the entry is sparse-safe.
 		for _, lookup := range entry {
 			if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
 				return false, err
 			}
+		}
+		for _, lookup := range entry {
 			pairPos := lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil
 			if lookup.unsupported || (lookup.single == nil && !pairPos) ||
 				lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
