@@ -45927,7 +45927,13 @@ func TestGPOSContextualSparseRecordsPreflightAllDependenciesBeforeMutation(t *te
 		},
 		{
 			lookupListIndex: 2,
-			lookupFlag:      0x0020, // Reserved bit: the later dependency must fail preflight.
+			single: map[uint16]gposPairAdjustment{
+				5: {XPlacement: 9},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			lookupFlag:      0x0020, // A later sibling subtable invalidates the complete dependency.
 			single: map[uint16]gposPairAdjustment{
 				5: {XPlacement: 11},
 			},
