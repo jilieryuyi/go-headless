@@ -49849,6 +49849,45 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := componentOverflowShaped.Clusters[4]; got.XOffset != 87 || got.YOffset != 105 {
 		t.Fatalf("component mapping overflow changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
+	// Multiple source-only continuation clusters advance the component cursor in source order.
+	orderedContinuationShaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a", "b\uFE0F", "c"}},
+		{Text: "b\uFE0F", LigatureComponents: []string{"b\uFE0F"}, LigatureSpanContinuation: true},
+		{Text: "c", LigatureComponents: []string{"c"}, LigatureSpanContinuation: true},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, LigatureSpanContinuation: true},
+	}}
+	orderedContinuationLookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			1: {Components: [][]*gposMarkBaseAnchor{
+				{{AnchorFormat: 1, X: 100, Y: 200}},
+				{{AnchorFormat: 1, X: 120, Y: 220}},
+				{{AnchorFormat: 1, X: 140, Y: 240}},
+			}},
+		},
+		classCount: 1,
+	}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(orderedContinuationShaped, orderedContinuationLookup, nil, 1); err != nil {
+		t.Fatalf("apply MarkToLigature with ordered continuation clusters: %v", err)
+	}
+	if got := orderedContinuationShaped.Clusters[3]; got.XOffset != 127 || got.YOffset != 236 {
+		t.Fatalf("ordered continuation clusters selected wrong component anchor: (%g,%g), want (127,236)", got.XOffset, got.YOffset)
+	}
+	// Reversing the continuation clusters must not accidentally map them by component count alone.
+	reversedContinuationShaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a", "b", "c"}},
+		{Text: "c", LigatureComponents: []string{"c"}, LigatureSpanContinuation: true},
+		{Text: "b", LigatureComponents: []string{"b"}, LigatureSpanContinuation: true},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, LigatureSpanContinuation: true},
+	}}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(reversedContinuationShaped, orderedContinuationLookup, nil, 1); err != nil {
+		t.Fatalf("apply MarkToLigature with reversed continuation clusters: %v", err)
+	}
+	if got := reversedContinuationShaped.Clusters[3]; got.XOffset != 0 || got.YOffset != 0 {
+		t.Fatalf("reversed continuation clusters unexpectedly attached to a ligature component: (%g,%g), want (0,0)", got.XOffset, got.YOffset)
+	}
 }
 
 
