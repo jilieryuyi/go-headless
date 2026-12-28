@@ -12516,9 +12516,10 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Reuse the existing `font_gdef_test.go` positioned-ligature regression and `font_test.go` non-finite-offset regression; no new test file.
 - [x] Commit the implementation directly to `main`: `b0b25589 (final source correction; earlier implementation commit 0ca081be)`.
 - [x] Update the existing focused synthetic regression to verify the mark-local and parent offsets are both retained: `d7191a76`.
-- [ ] Await user-local focused tests for positioned-ligature inheritance, non-finite MarkToLigature offsets, and cross-Lookup match-state behavior, followed by the full suite. CI results are ignored.
+- [x] Compare the three reported failures against current `main`: their observed values match the earlier base-only formula, while current `b0b25589` restores mark-local + parent offsets and validates the intermediate sum; `main` is two commits ahead of that source fix (test `d7191a76`, plan reconciliation `9ee3ed71`).
+- [ ] Re-run the three failing tests after syncing local `main`, then run cross-Lookup match-state tests and the full suite. CI results are ignored.
 
-**Status:** IN PROGRESS — final source correction committed as `b0b25589` and the synthetic regression expectation updated as `d7191a76`. The earlier `0ca081be` implementation established the correct formula; the latest correction restores it on current `main`. Local validation is pending because repository file operations cannot execute Go tests. CI results are ignored.
+**Status:** IN PROGRESS — final source correction committed as `b0b25589` and the synthetic regression expectation updated as `d7191a76`. The earlier `0ca081be` implementation established the correct formula; the latest correction restores it on current `main`. The latest supplied failures reproduce the earlier base-only implementation; current `main` contains the corrected formula and updated regression, but this has not yet been confirmed by a local run against the current commit. CI results are ignored.
 
 **Acceptance:** Direct MarkToLigature application must preserve both mark-local and ligature-parent positioning; distinct LookupList entries must still replace prior MarkToLigature attachment results rather than accumulate stale results; all intermediate and final offsets must remain finite.
 
