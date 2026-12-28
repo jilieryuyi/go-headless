@@ -2244,7 +2244,11 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	// its rule-scoped child Lookup contexts. Successful earlier records may
 	// have populated caches before a later child fails; discard only contexts
 	// created by this invocation, preserving contexts owned by its caller.
-	createdLookupContexts := make([]int, 0, len(records))
+	type createdLookupContext struct {
+		lookupIndex int
+		hadNilEntry bool
+	}
+	createdLookupContexts := make([]createdLookupContext, 0, len(records))
 	type retainedLookupContextSnapshot struct {
 		lookupIndex int
 		context     *gposDeviceContext
@@ -2269,8 +2273,12 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			snapshot.context.variationCache = snapshot.cache
 			childLookupContexts[snapshot.lookupIndex] = snapshot.context
 		}
-		for _, lookupIndex := range createdLookupContexts {
-			delete(childLookupContexts, lookupIndex)
+		for _, created := range createdLookupContexts {
+			if created.hadNilEntry {
+				childLookupContexts[created.lookupIndex] = nil
+			} else {
+				delete(childLookupContexts, created.lookupIndex)
+			}
 		}
 	}
 	undo := make([]undoEntry, 0, len(records)+len(pairRightIndices))
@@ -2296,7 +2304,11 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 				undo = append(undo, undoEntry{index: right, value: clusters[right]})
 			}
 		}
-		retainedContext, hadLookupContext := childLookupContexts[dependency.lookupListIndex]
+		retainedContext, registryEntryExists := childLookupContexts[dependency.lookupListIndex]
+		// A present nil entry is uninitialized, not a retained context. Keep
+		// its original map shape so a later sparse-rule rollback can restore it.
+		hadNilLookupContext := registryEntryExists && retainedContext == nil
+		hadLookupContext := retainedContext != nil
 		if hadLookupContext {
 			if _, captured := seenRetainedLookupContexts[dependency.lookupListIndex]; !captured {
 				snapshot := retainedLookupContextSnapshot{
@@ -2324,7 +2336,10 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		}
 		if !hadLookupContext {
 			if _, exists := childLookupContexts[dependency.lookupListIndex]; exists {
-				createdLookupContexts = append(createdLookupContexts, dependency.lookupListIndex)
+				createdLookupContexts = append(createdLookupContexts, createdLookupContext{
+					lookupIndex: dependency.lookupListIndex,
+					hadNilEntry: hadNilLookupContext,
+				})
 			}
 		}
 	}
