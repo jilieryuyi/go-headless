@@ -1,3 +1,18 @@
+## Font Stage 4412 — cover top-level ChainContextPos LookupFlag filtering (2026-12-29)
+
+- [x] Add a top-level ChainContextPos regression for IgnoreMarks on the first input glyph.
+- [x] Cover MarkAttachmentType mismatch and MarkFilteringSet nonmember/member behavior.
+- [x] Prove each fixture is executable with LookupFlag disabled before asserting filtered behavior.
+- [x] Keep the regression in the existing `font_test.go` module suite; do not add a test file.
+- [ ] Run gofmt and focused top-level/nested contextual LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph` in commit `247e20f433627bba5b1641d2d942a0251ea601f2`. The regression covers IgnoreMarks, MarkAttachmentType mismatch, and MarkFilteringSet exclusion/inclusion. Each case first proves the chain-context rule and referenced SinglePos child execute with the filter disabled, then verifies the top-level LookupFlag suppresses or permits the child adjustment as expected. No production behavior was changed. This environment provides GitHub repository operations but no local Go checkout or test runner, so formatting and runtime verification remain pending; CI results are intentionally ignored.
+
+**Acceptance:** Top-level ChainContextPos applies its own LookupFlag to the first input glyph consistently with ContextPos, while accepted glyphs still execute referenced PosLookupRecords and excluded glyphs leave cluster placement unchanged.
+
+---
+
 ## Font Stage 4411 — verify top-level contextual mark-filter precedence (2026-12-29)
 
 - [x] Extend the existing top-level ContextPos LookupFlag table with combined MarkFilteringSet and MarkAttachmentType cases.
