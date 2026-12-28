@@ -57587,3 +57587,45 @@ func TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances(t *te
 		t.Fatal("CursivePos did not record the visible glyph pair (0,3) as consumed")
 	}
 }
+
+
+func TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 5},
+		{GlyphID: 2, HasGlyph: true, Advance: 10, XOffset: 17, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 10, XOffset: 7, YOffset: 40},
+	}}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		2: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}, Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		3: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}},
+	}}
+	firstPair := uint64(0)<<32 | 1
+	secondPair := uint64(1)<<32 | 2
+	flags := &gposPairLookup{
+		lookupFlag:          0x0001, // RIGHT_TO_LEFT.
+		matchedCursivePairs: map[uint64]bool{firstPair: true},
+	}
+
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply RTL CursivePos after an earlier sibling consumed the first pair: %v", err)
+	}
+	if got, want := shaped.Clusters[0], (ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 5}); got != want {
+		t.Errorf("previously matched pair's left glyph changed: got %+v, want %+v", got, want)
+	}
+	if got, want := shaped.Clusters[1].XOffset, float64(17); got != want {
+		t.Errorf("previously positioned middle glyph XOffset = %v, want %v", got, want)
+	}
+	if got, want := shaped.Clusters[1].YOffset, float64(44); got != want {
+		t.Errorf("middle glyph YOffset from the still-unmatched RTL pair = %v, want %v", got, want)
+	}
+	if got, want := shaped.Clusters[2].XOffset, float64(28); got != want {
+		t.Errorf("right glyph XOffset = %v, want %v (including the middle glyph's pre-existing offset)", got, want)
+	}
+	if got, want := shaped.Clusters[2].YOffset, float64(40); got != want {
+		t.Errorf("rightmost glyph YOffset = %v, want %v", got, want)
+	}
+	if !flags.matchedCursivePairs[firstPair] || !flags.matchedCursivePairs[secondPair] {
+		t.Fatalf("RTL CursivePos did not preserve and extend sibling pair state: %+v", flags.matchedCursivePairs)
+	}
+}
