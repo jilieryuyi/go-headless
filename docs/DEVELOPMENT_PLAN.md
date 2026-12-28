@@ -3,9 +3,9 @@
 - [x] Review existing nested mark-filter precedence tests and Stage 4425 three-zone filter coverage.
 - [x] Identify the missing composition: MarkFilteringSet precedence was tested on a nested start glyph, but not while filtering Backtrack, subsequent Input, and Lookahead.
 - [x] Add `TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones` to the existing `font_test.go`.
-- [x] Cover all three context zones with a Mark glyph that belongs to the selected filtering set but has a mismatching MarkAttachmentType class.
-- [x] Prove MarkAttachmentType alone skips the Mark, while UseMarkFilteringSet alone and the combined flags preserve the set member as visible.
-- [x] Verify the nested SinglePos is reached only when the Mark is excluded and that the visible Mark remains unmodified.
+- [x] Cover all three context zones with both filtering-set membership polarities: a set member with a mismatching attachment class and a nonmember with a matching attachment class.
+- [x] Prove MarkAttachmentType alone and UseMarkFilteringSet alone produce opposite outcomes for the two fixtures, and the combined flags always follow the filtering-set result.
+- [x] Verify the nested SinglePos is reached only when the Mark is excluded, across Backtrack, Input, and Lookahead, and that the visible Mark remains unmodified.
 - [ ] Run gofmt and the focused Stage 4424–4426 nested GPOS tests locally.
 - [ ] Run the full Go test suite locally. Ignore all CI results.
 
