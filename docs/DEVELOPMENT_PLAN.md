@@ -13,13 +13,13 @@
 ### Stage 4202 — Verify CursivePos Lookup rollback across subtables (2026-12-28)
 
 - [x] Audit CursivePos wrapper and outer GPOS pass transaction boundaries; retain the existing implementation where staged cluster state is committed only after a successful subtable and the whole pass.
-- [x] Add a regression where the first CursivePos subtable positions one pair and a later subtable in the same Lookup fails on a non-finite anchor for another pair.
+- [x] Add a regression where the first CursivePos subtable positions one pair and a later subtable in the same Lookup fails because an Anchor Format 2 point cannot be resolved without an outline context.
 - [x] Assert the failed selected GPOS pass leaves all caller-owned clusters unchanged.
 - [x] Keep coverage beside existing selected CursivePos tests in `font_test.go`; no new test file or dependency.
 - [ ] Run focused CursivePos transaction tests and the full local Go test suite.
 
 **Status:** IN PROGRESS — regression committed directly to `main`; local verification is pending. No production change was justified by the audit. CI results are ignored.
-- **Follow-up correction:** the initial regression used `math.NaN()` for an `int16` design-unit coordinate and therefore did not compile. The later-subtable failure now uses Anchor Format 2 with `PointIndex: 0` and no outline context, exercising the documented point-resolution runtime error path while keeping the first subtable valid. Its assertion now names that failure accurately rather than calling the int16 coordinate non-finite. The test must be rerun locally.
+- **Follow-up correction:** the initial regression used `math.NaN()` for an `int16` design-unit coordinate and therefore did not compile. The later-subtable failure uses Anchor Format 2 with `PointIndex: 0` and no outline context. Its assertion now checks the exact point-resolution error rather than accepting any error. The test must be rerun locally.
 
 
 **Acceptance:** A later CursivePos subtable failure cannot expose earlier subtable positioning from the same selected GPOS pass.
