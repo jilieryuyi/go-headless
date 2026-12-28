@@ -1,3 +1,17 @@
+## Font Stage 4399 — preserve later CursivePos sibling fallback after a nonmatch (2026-12-29)
+
+- [x] Re-read the referenced GPOS Lookup dispatcher and confirm it continues to later sibling subtables when the current CursivePos subtable does not consume the target pair.
+- [x] Add a regression to the existing `font_test.go` suite where the first CursivePos subtable has only the left glyph's exit anchor and therefore cannot match the pair.
+- [x] Assert the later sibling subtable applies the expected positioning and records the consumed pair in the retained child Lookup context.
+- [ ] Run gofmt and the focused nonmatching-sibling regression on the exact current `main` checkout.
+- [ ] Run both referenced-Cursive sibling-order tests, the referenced Lookup rollback/cache groups, and the full local Go suite. Ignore all CI results.
+
+**Status:** REGRESSION COMMITTED DIRECTLY TO `main` in `font_test.go` (`a7cddf659f4a114cc30e96bb8e1f4c7918bf5f04`). Static inspection confirms the dispatcher continues after a CursivePos subtable that does not consume the requested pair, and returns immediately after a later subtable successfully consumes it. The new test covers the previously unpaired fallback direction; the existing Stage 4398 test covers stopping after the first successful match. Local formatting and runtime validation remain pending because this execution environment has GitHub repository access but no local Go checkout/test runner.
+
+**Acceptance:** A referenced CursivePos Lookup tries later sibling subtables after a nonmatch, applies the first subtable that successfully positions the requested pair, retains the consumed pair in the child Lookup context, and does not execute later siblings after success.
+
+---
+
 ## Font Stage 4398 — verify referenced CursivePos first-match across sibling subtables (2026-12-29)
 
 - [x] Inspect referenced Lookup dispatch and confirm that a successfully consumed CursivePos pair returns before later sibling subtables execute.
