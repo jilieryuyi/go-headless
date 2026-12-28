@@ -34323,6 +34323,7 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	secondValidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
 	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 1}
+	thirdInvalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
 	lookupEntry := []gposPairLookup{{
 		lookupListIndex: 11,
 		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
@@ -34331,13 +34332,18 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 				Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1},
 				Exit:  &gposMarkBaseAnchor{AnchorFormat: 3, X: 7, Y: 3, XDevice: secondValidDevice},
 			},
-			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 1, Y: 2, XDevice: invalidDevice}},
+			3: {
+				Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 1, Y: 2, XDevice: invalidDevice},
+				Exit:  &gposMarkBaseAnchor{AnchorFormat: 3, X: 6, Y: 2, XDevice: secondValidDevice},
+			},
+			4: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 1, XDevice: thirdInvalidDevice}},
 		}},
 	}}
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
 		{GlyphID: 2, HasGlyph: true, Advance: 9},
 		{GlyphID: 3, HasGlyph: true, Advance: 8},
+		{GlyphID: 4, HasGlyph: true, Advance: 7},
 	}
 	cache := &gposVariationDeviceCache{
 		outerIndices: [32]uint16{7},
@@ -34458,8 +34464,8 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	for pair, matched := range matchState {
 		afterRetryMatches[pair] = matched
 	}
-	invalidDevice.OuterIndex = 9
-	invalidDevice.InnerIndex = 0
+	thirdInvalidDevice.OuterIndex = 9
+	thirdInvalidDevice.InnerIndex = 0
 	err = applyGPOSReferencedLookupAtValidatedEntryWithContexts(
 		clusters, lookupEntry, lookupEntry, 11, 2, 1, active, 1, contexts, parent,
 	)
