@@ -4192,6 +4192,10 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		}
 		cursor = clusterIndex - 1
 	}
+
+	// Lookahead follows the complete input sequence, not the backtrack
+	// cursor. Keep the original cluster-index space for nested lookup records.
+	cursor = inputIndices[len(inputIndices)-1] + 1
 	for _, allowed := range rule.Lookahead {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, cursor, 1, lookup)
 		if !ok || !containsOpenTypeGlyph(allowed, clusters[clusterIndex].GlyphID) {
