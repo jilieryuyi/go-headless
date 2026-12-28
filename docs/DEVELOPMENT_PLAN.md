@@ -1,12 +1,25 @@
+## Stage 303 — Cover explicit class-zero Format 1 ranges and implicit gaps (2026-12-28)
+
+- [x] Add a populated Format 1 seed whose explicit range begins at glyph 3 and assigns four glyphs to class zero, with implicit class-zero gaps before and after the range.
+- [x] Add the matching seed to generic and contextual ClassDef fuzz targets with glyphCount 8 and classCount 1.
+- [x] Reuse existing parser differential, deterministic-output, glyph-bound, class-bound, and Format 1/Format 2 round-trip invariants.
+- [x] Keep additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
+- [x] Commit directly to `main`: `60ef5429`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — explicit class-zero range and implicit-gap seeds are committed; awaiting the user's local full-suite result.
+
+**Acceptance:** Both ClassDef fuzz entry points exercise a nonzero-start explicit Format 1 range containing class-zero entries alongside implicit class-zero glyphs outside that range, while preserving all existing invariants.
+
 ## Stage 302 — Seed populated ClassDef Format 1 tables with a zero class bound (2026-12-28)
 
 - [x] Add a four-glyph, all-class-zero Format 1 seed to the generic ClassDef fuzz target with `classCount=0`.
 - [x] Add the matching populated-table seed to the contextual ClassDef fuzz target, retaining its existing determinism, bounds, parser-differential, and format round-trip checks.
 - [x] Keep both seeds in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
 - [x] Commit directly to `main`: `a4b4eb7d`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after this commit on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — populated zero-bound Format 1 corpus seeds are committed; awaiting the user's local full-suite result.
+**Status:** COMPLETED AND LOCALLY VALIDATED — populated zero-bound Format 1 seeds passed the user's full-suite run.
 
 **Acceptance:** Both fuzz entry points exercise a populated Format 1 glyph domain containing only implicit class-zero entries when the exclusive class bound is zero, without weakening existing fuzz invariants.
 
