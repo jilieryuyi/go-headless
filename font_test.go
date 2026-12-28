@@ -59726,3 +59726,81 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 		t.Fatal("successful retry replaced caller cache coordinate storage")
 	}
 }
+
+
+// TestGPOSNestedChainLookupPreservesParentSequenceIndexAcrossIgnoredMarks
+// verifies that a nested ChainContextPos may skip marks while matching its own
+// input/lookahead without changing the parent's SequenceIndex-to-glyph mapping.
+func TestGPOSNestedChainLookupPreservesParentSequenceIndexAcrossIgnoredMarks(t *testing.T) {
+	makeLookups := func(childFlag uint16) []gposPairLookup {
+		gdef := &gposGlyphDefinition{
+			glyphClasses:     []uint16{0, 1, 0, 3, 0, 3, 0, 1, 0},
+			hasGlyphClassDef: true,
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				lookupFlag:      0x0008, // Parent input sequence skips both marks.
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}, {12}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 2, LookupListIndex: 3},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				lookupFlag:      childFlag,
+				glyphDefinition: gdef,
+				chainedContextual: []gposContextRule{{
+					Input:     [][]uint16{{10}, {11}},
+					Lookahead: [][]uint16{{12}},
+					Records:   []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{11: {XPlacement: 17}},
+			},
+			{
+				lookupListIndex: 3,
+				single:          map[uint16]gposPairAdjustment{12: {XPlacement: 29}},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true}, // Parent and child both ignore this Mark.
+		{GlyphID: 11, HasGlyph: true},
+		{GlyphID: 5, HasGlyph: true}, // A second ignored Mark before lookahead.
+		{GlyphID: 12, HasGlyph: true},
+	}
+	clusters := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(clusters, makeLookups(0x0008), 0, 1); err != nil {
+		t.Fatalf("execute nested ChainContextPos across ignored marks: %v", err)
+	}
+	want := []float64{0, 0, 17, 0, 29}
+	for i := range want {
+		if clusters[i].XOffset != want[i] {
+			t.Errorf("cluster %d (glyph %d) XOffset = %v, want %v; clusters=%+v",
+				i, clusters[i].GlyphID, clusters[i].XOffset, want[i], clusters)
+		}
+	}
+	if clusters[1].XOffset != 0 || clusters[3].XOffset != 0 {
+		t.Fatalf("ignored Marks were unexpectedly positioned: %+v", clusters)
+	}
+
+	// Without the child's own IgnoreMarks flag, the first intervening Mark
+	// blocks its chained match. The parent's later SequenceIndex 2 record
+	// must still target glyph 12, not a physical offset derived from the child.
+	control := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(control, makeLookups(0), 0, 1); err != nil {
+		t.Fatalf("execute child unfiltered control: %v", err)
+	}
+	if control[2].XOffset != 0 || control[4].XOffset != 29 {
+		t.Fatalf("child filtering control offsets = (%v,%v), want (0,29); clusters=%+v",
+			control[2].XOffset, control[4].XOffset, control)
+	}
+}
