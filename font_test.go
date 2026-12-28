@@ -13608,6 +13608,55 @@ func TestOpenTypeSinglePositioningFormats(t *testing.T) {
 	if _, err := parseOpenTypeSinglePositioning(format2[:10], 8); err == nil {
 		t.Fatal("accepted truncated SinglePos format 2 ValueRecords")
 	}
+
+	t.Run("shared and distinct Device references", func(t *testing.T) {
+		// Three ValueRecords share one of two Device tables. Coverage and
+		// Device offsets are relative to the same SinglePos subtable.
+		data := make([]byte, 40)
+		put := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		put(0, 2)
+		put(2, 14) // Coverage
+		put(4, 0x0010) // XPlacementDevice
+		put(6, 3)
+		put(8, 24)
+		put(10, 32)
+		put(12, 24)
+		put(14, 1)
+		put(16, 3)
+		put(18, 2)
+		put(20, 3)
+		put(22, 4)
+		for _, offset := range []int{24, 32} {
+			put(offset, 12)
+			put(offset+2, 12)
+			put(offset+4, 1)
+		}
+		put(30, 0x4000) // +1
+		put(38, 0xc000) // -1
+		got, err := parseOpenTypeSinglePositioning(data, 8)
+		if err != nil {
+			t.Fatalf("parse shared SinglePos Devices: %v", err)
+		}
+		a, b, c := got[2].Devices[0], got[3].Devices[0], got[4].Devices[0]
+		if a == nil || b == nil || a != c || a == b ||
+			len(a.Deltas) != 1 || len(b.Deltas) != 1 || a.Deltas[0] != 1 || b.Deltas[0] != -1 {
+			t.Fatalf("SinglePos Device references = (%+v, %+v, %+v), want shared +1 and distinct -1", a, b, c)
+		}
+		again, err := parseOpenTypeSinglePositioning(data, 8)
+		if err != nil || again[2].Devices[0] == a {
+			t.Fatalf("separate SinglePos parse reused a different subtable's cache: %v", err)
+		}
+		bad := append([]byte(nil), data...)
+		binary.BigEndian.PutUint16(bad[10:], 26) // splits the first Device payload
+		if _, err := parseOpenTypeSinglePositioning(bad, 8); err == nil {
+			t.Fatal("accepted overlapping SinglePos Device siblings")
+		}
+		bad = append([]byte(nil), data...)
+		binary.BigEndian.PutUint16(bad[10:], 16) // inside Coverage
+		if _, err := parseOpenTypeSinglePositioning(bad, 8); err == nil {
+			t.Fatal("accepted SinglePos Device inside Coverage")
+		}
+	})
 }
 
 // TestSelectedGPOSSinglePositioning verifies selected SinglePos lookup parsing
@@ -21099,6 +21148,9 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 			value.Devices[2].Deltas[0] != 1 || value.Devices[5].Deltas[0] != 1 {
 			t.Fatalf("shared ValueRecord Device references = (%+v, %+v), want both +1", value.Devices[2], value.Devices[5])
 		}
+		if value.Devices[2] != value.Devices[5] {
+			t.Fatal("shared ValueRecord Device was decoded more than once")
+		}
 	})
 
 	t.Run("device overlaps PairSet", func(t *testing.T) {
@@ -21153,11 +21205,16 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 		if len(pairs) != count {
 			t.Fatalf("decoded %d pairs, want %d", len(pairs), count)
 		}
+		shared := pairs[uint32(1)].Devices[0]
 		for i := 0; i < count; i++ {
 			value, ok := pairs[uint32(i)<<16|uint32(i+1)]
 			if !ok || value.DeviceOffsets[0] != deviceOffset || value.Devices[0] == nil ||
 				len(value.Devices[0].Deltas) != 1 || value.Devices[0].Deltas[0] != 1 {
 				t.Fatalf("pair (%d,%d) has incorrect shared Device: %+v", i, i+1, value)
+			}
+
+			if value.Devices[0] != shared {
+				t.Fatalf("pair (%d,%d) did not reuse the shared Device", i, i+1)
 			}
 		}
 		// A Device beginning inside any PairSet's inline records must still
