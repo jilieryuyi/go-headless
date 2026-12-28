@@ -18713,6 +18713,22 @@ func TestNextVisibleOpenTypeContextGlyphSkipsFilteredAndNonGlyphClusters(t *test
 	}
 }
 
+func TestOpenTypeGPOSContextMismatchDoesNotAllocateResultIndices(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 20, HasGlyph: true},
+	}
+	rule := gposContextRule{Input: [][]uint16{{10}, {99}}}
+	allocations := testing.AllocsPerRun(100, func() {
+		if _, matched := matchOpenTypeContextRuleWithLookup(clusters, 0, rule, nil); matched {
+			t.Fatal("mismatching contextual rule unexpectedly matched")
+		}
+	})
+	if allocations != 0 {
+		t.Fatalf("failed contextual match allocations = %v, want 0", allocations)
+	}
+}
+
 func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:  []uint16{0, 3, 3, 3},
