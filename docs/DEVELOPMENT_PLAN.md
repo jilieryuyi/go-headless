@@ -1,3 +1,15 @@
+Stage 314 — Fuzz ClassDef uint16 class-value exclusive bounds (2026-12-28)
+
+- [x] Add paired Format 1/Format 2 seeds for class values `0xfffe` and `0xffff` in the generic and contextual fuzz targets.
+- [x] Exercise the maximum representable exclusive class count (`0xffff`), smaller exclusive bounds, and zero-bound rejection of explicit nonzero classes.
+- [x] Reuse existing class-bound, deterministic, and parser differential invariants; keep all additions in `font_test.go`.
+- [x] Commit directly to `main`: `3cedc112`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — class-value boundary seeds are committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Class `0xfffe` is accepted only when the exclusive class bound exceeds it; class `0xffff` is rejected for every possible uint16 bound, and explicit nonzero classes are rejected when the bound is zero.
+
 Stage 313 — Fuzz ClassDef Format 2 ordering and overlap boundaries (2026-12-28)
 
 - [x] Add paired generic/contextual seeds for duplicate starts, descending ranges, overlapping ranges, adjacent non-overlapping ranges, and out-of-domain final endpoints.
