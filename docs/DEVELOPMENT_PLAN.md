@@ -1,3 +1,15 @@
+## Stage 342 — Reuse sorted GPOS contextual rule boundaries (2026-12-28)
+
+- [x] Add a helper that returns sorted, duplicate-checked contextual sibling offsets.
+- [x] Reuse the returned ordering in ContextPos and ChainContextPos rule parsing instead of sorting a second copied slice.
+- [x] Preserve rule iteration order and existing duplicate-offset rejection.
+- [x] Commit implementation directly to `main`: `741bbba0`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — contextual rule boundary sorting now performs one copy/sort per rule-offset directory; awaiting user-local full-suite validation.
+
+**Acceptance:** All four contextual rule parsers use the same validated sorted boundaries for sibling-end lookup without changing rule traversal order or malformed-offset rejection.
+
 ## Stage 341 — Optimize GPOS LangSys overlap validation (2026-12-28)
 
 - [x] Replace pairwise LangSys interval overlap checks with a sorted interval sweep.
