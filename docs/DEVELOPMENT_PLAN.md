@@ -1,3 +1,14 @@
+## Stage 286 — Reject truncated GPOS Coverage Format 2 maximum-count payloads (2026-12-28)
+
+- [ ] Add a regression declaring 65,535 Format 2 records while truncating the final record by one byte.
+- [ ] Assert parsing rejects the incomplete payload without returning a partial Coverage result.
+- [ ] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
+- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — maximum-count valid input is covered; the corresponding truncated boundary has not yet been asserted directly.
+
+**Acceptance:** A maximum-count Format 2 header with even one missing record byte is rejected.
+
 ## Stage 285 — Seed GPOS Coverage Format 2 fuzzing with maximum record count (2026-12-28)
 
 - [x] Add a generated Format 2 fuzz seed containing 65,535 ordered one-glyph ranges for glyph IDs 0 through 65,534.
@@ -5,9 +16,9 @@
 - [x] Reuse the existing `FuzzOpenTypeCoverageFormat2` invariants for range bounds, ordering, index continuity, deterministic decoding, and alternate segmentation.
 - [x] Keep the generated seed in the existing `font_test.go`; no new test file, production change, or dependency.
 - [x] Commit directly to `main`: `8852efcf`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — maximum-record-count fuzz seed is implemented; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — maximum-record-count fuzz seed passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** The generated maximum-record-count seed is accepted by the Format 2 fuzz target and satisfies every existing parser invariant.
 
