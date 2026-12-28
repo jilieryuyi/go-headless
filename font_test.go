@@ -42621,26 +42621,30 @@ func TestMergeSortedOpenTypeOffsets(t *testing.T) {
 var benchmarkOpenTypeContextMatchIndices []int
 
 func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
-	makeFixture := func(withIgnoredGlyphs bool) ([]ShapedCluster, gposContextRule, *gposPairLookup, int) {
+	makeFixture := func(mode string) ([]ShapedCluster, gposContextRule, *gposPairLookup, int) {
 		clusters := make([]ShapedCluster, 64)
 		for i := range clusters {
 			clusters[i] = ShapedCluster{GlyphID: 100, HasGlyph: true}
 		}
-		// Keep the current glyph centered so the matcher must inspect both
-		// directions and the complete input/lookahead sequence.
 		position := 24
 		clusters[22].GlyphID = 6
 		clusters[23].GlyphID = 8
 		clusters[position].GlyphID = 10
-		clusters[25].GlyphID = 12
-		clusters[26].GlyphID = 14
-		clusters[27].GlyphID = 16
-		clusters[28].GlyphID = 18
 
 		var lookup *gposPairLookup
-		if withIgnoredGlyphs {
-			// An ignored mark between the first and second input glyph must
-			// not disturb matching or the original cluster-index results.
+		switch mode {
+		case "dense":
+			clusters[25].GlyphID = 12
+			clusters[26].GlyphID = 14
+			clusters[27].GlyphID = 16
+			clusters[28].GlyphID = 18
+		case "non_glyph_clusters":
+			clusters[25].HasGlyph = false
+			clusters[26].GlyphID = 12
+			clusters[27].GlyphID = 14
+			clusters[28].GlyphID = 16
+			clusters[29].GlyphID = 18
+		case "ignore_marks_and_non_glyphs":
 			clusters[25].GlyphID = 3
 			clusters[26].GlyphID = 12
 			clusters[27].GlyphID = 14
@@ -42653,6 +42657,8 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 				lookupFlag: 0x0008, // IgnoreMarks.
 				glyphDefinition: &gposGlyphDefinition{glyphClasses: classes},
 			}
+		default:
+			panic("unknown benchmark fixture mode")
 		}
 		rule := gposContextRule{
 			Backtrack: [][]uint16{{8}, {6}},
@@ -42662,18 +42668,12 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 		return clusters, rule, lookup, position
 	}
 
-	for _, scenario := range []struct {
-		name string
-		filter bool
-	}{
-		{name: "dense"},
-		{name: "ignore_marks_and_non_glyphs", filter: true},
-	} {
-		b.Run(scenario.name, func(b *testing.B) {
-			clusters, rule, lookup, position := makeFixture(scenario.filter)
+	for _, mode := range []string{"dense", "non_glyph_clusters", "ignore_marks_and_non_glyphs"} {
+		b.Run(mode, func(b *testing.B) {
+			clusters, rule, lookup, position := makeFixture(mode)
 			indices, ok := matchOpenTypeContextRuleWithLookup(clusters, position, rule, lookup)
 			wantIndices := []int{position, position + 1, position + 2}
-			if scenario.filter {
+			if mode != "dense" {
 				wantIndices = []int{position, position + 2, position + 3}
 			}
 			if !ok || !reflect.DeepEqual(indices, wantIndices) {
