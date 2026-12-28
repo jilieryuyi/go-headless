@@ -4,7 +4,8 @@
 - [x] Add regression coverage in existing `font_test.go` for two contextual targets sharing one child VariationIndex cache.
 - [x] Assert the parent cache remains unchanged.
 - [x] Preserve nested child LookupFlag validation when switching to the in-place executor.
-- [x] Commit directly to `main`: `47b07412`, `5ee8e4c6`, `aa39907c`.
+- [x] Verify distinct child Lookup IDs own independent VariationIndex caches.
+- [x] Commit directly to `main`: `47b07412`, `5ee8e4c6`, `aa39907c`, `90d338f1`.
 - [ ] Await focused CursivePos and contextual tests plus full local test feedback; CI is ignored.
 
 **Status:** IMPLEMENTED — awaiting local validation. Follow-up is recorded in `development/4335-stage-cursive-cache-ownership.md`.
