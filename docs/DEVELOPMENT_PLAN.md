@@ -1,3 +1,19 @@
+## Font Stage 4238 — Verify nested GSUB IgnoreMarks precedence over mark filters (2026-12-28)
+
+- [x] Continue nested GSUB ChainContext LookupFlag precedence coverage after Stage 4237.
+- [x] Add a regression in the existing `font_test.go` where the nested ChainContext lookup combines `IgnoreMarks`, `UseMarkFilteringSet`, and `MarkAttachmentType`.
+- [x] Arrange for one mark to be outside the selected MarkFilteringSet and another to be inside it, with different attachment classes; verify `IgnoreMarks` skips both so the nested visible input is the two non-mark context glyphs.
+- [x] Assert the nested action still substitutes the expected later visible input glyph; no production behavior change and no new test file.
+- [x] Commit directly to `main`: `f6bcce7da7bd39aac7bcc3aa81a3ab3db30a7ae6`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested GSUB ChainContext/LookupFlag tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — the combined-flag precedence regression is committed; formatting, compilation, and runtime behavior have not yet been reported.
+
+**Acceptance:** For a nested GSUB lookup with `IgnoreMarks`, `UseMarkFilteringSet`, and `MarkAttachmentType` all set, both marks are ignored regardless of filtering-set membership or attachment class, and the contextual nested action targets the correct visible glyph.
+
+---
+
 ## Font Stage 4237 — Verify nested GSUB MarkFilteringSet precedence (2026-12-28)
 
 - [x] Continue nested ChainContext LookupFlag coverage from Stage 4236 and inspect the shared mark-filter precedence contract.
