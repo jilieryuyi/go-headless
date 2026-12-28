@@ -71,3 +71,29 @@ and then the full suite. CI remains ignored.
       to one child Lookup reuse one cache while a different child Lookup gets
       a distinct cache; both remain isolated from the parent.
 - [x] Commit the additional regression directly to `main`: `90d338f1`.
+
+## Stage 4338 — RTL contextual CursivePos record order
+
+**Date:** 2026-12-28  
+**Status:** IMPLEMENTED — awaiting local validation
+
+Added `TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft` to
+existing `font_test.go`. The fixture has a three-glyph RTL cursive chain and
+two PosLookupRecords targeting adjacent pairs. The records are encoded from
+the rightmost pair toward the leftmost pair, allowing the right pair's
+cross-stream placement to feed the preceding pair.
+
+The test asserts the expected Y offsets `[32, 36, 40]` and X offsets
+`[0, 18, 16]`. This documents the record ordering required for reverse RTL
+chain propagation; it does not reorder PosLookupRecords or alter production
+execution semantics.
+
+Validation commands:
+
+```sh
+go test ./... -run 'TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft|TestGPOSContextualCursivePos(RepeatedRecordDoesNotReapplyPair|SiblingRecordsKeepDistinctPairs|RecordsReuseChildVariationIndexCache)|TestGPOSContextualRTLChildCursiveRollsBackWhenLaterRecordFails' -count=1 -v -timeout=120s
+go test ./... -json -timeout=300s
+```
+
+Local Go tests have not been run here. CI results remain ignored. No new test
+file was added.
