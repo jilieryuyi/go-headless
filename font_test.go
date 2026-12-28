@@ -42300,7 +42300,7 @@ func TestOpenTypeMultipleSubstitutionSequenceBoundaryIndexScale(t *testing.T) {
 
 func TestOpenTypePositioningFeatureListReversePayloadScale(t *testing.T) {
 	const count = 2048
-	const scriptListSize = 18
+	const scriptListSize = 20
 	const featureListSize = 2 + count*6
 	const featureOffset = scriptListSize
 	data := make([]byte, featureOffset+featureListSize+count*4)
@@ -42318,7 +42318,6 @@ func TestOpenTypePositioningFeatureListReversePayloadScale(t *testing.T) {
 	binary.BigEndian.PutUint16(data[18:], 0) // selected FeatureIndex 0
 
 	binary.BigEndian.PutUint16(data[featureOffset:], count)
-	payloadStart := featureOffset+featureListSize
 	for i := 0; i < count; i++ {
 		record := data[featureOffset+2+i*6:]
 		copy(record[:4], "kern")
@@ -42331,5 +42330,4 @@ func TestOpenTypePositioningFeatureListReversePayloadScale(t *testing.T) {
 	if !reflect.DeepEqual(indices, []int{0}) {
 		t.Fatalf("selected GPOS feature indices = %v, want [0]", indices)
 	}
-	_ = payloadStart
 }
