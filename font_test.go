@@ -29976,6 +29976,59 @@ func TestGPOSContextualWholeLookupRollsBackNestedPairVariationCacheOnLaterError(
 	}
 }
 
+func TestGPOSContextualWholeLookupRollsBackVariationCacheAcrossLaterMatch(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 2},
+		{GlyphID: 6, HasGlyph: true, Advance: 8, XOffset: 3},
+		{GlyphID: 7, HasGlyph: true, Advance: 12, XOffset: 4},
+		{GlyphID: 8, HasGlyph: true, Advance: 9, XOffset: 5},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{
+					Input: [][]uint16{{5}, {6}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				},
+				{
+					Input: [][]uint16{{7}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(6): {
+					Devices: [8]*gposDeviceTable{nil, nil, device},
+				},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{7: {XAdvance: -20}},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("later contextual match error = %v, want negative-advance error", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed later contextual match changed glyphs: got %#v, want %#v", clusters, before)
+	}
+	if context.variationCache != nil && context.variationCache.count != 0 {
+		t.Fatalf("failed later contextual match mutated caller cache: count=%d", context.variationCache.count)
+	}
+}
+
 func TestGPOSContextualWholeLookupPairPosJournalRollsBackAcrossMatches(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true, XOffset: 1},
