@@ -28584,4 +28584,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Fix the extra closing delimiter reported by the user's compiler output; the error was a test-file syntax issue, not a GPOS runtime failure.
 - [ ] Re-run user-reported `go test ./... -json -timeout=300s` after the syntax correction.
 
-**Status:** IN_PROGRESS — the compiler-reported stray `})` was removed and committed; awaiting a fresh full-suite result. CI is ignored.
+- [x] Re-inspect the current `main` source after the repeated compiler report: the extra standalone `})` is absent, and the two-lookup subtest is correctly closed before the next `t.Run`.
+- [ ] Ensure the local checkout includes commit `b3a768d035e2ab9a19d443108a93901f2c1ae987` (and current plan HEAD `c64b0f5784dbbc31f8da6ba4a67c69264ffb7c85`), then rerun the full suite.
+
+**Status:** IN_PROGRESS — current remote `main` has the syntax correction; the repeated diagnostic still points to the removed standalone closure, indicating the tested working tree does not yet match current `main`. Awaiting synchronized local validation. CI is ignored.
