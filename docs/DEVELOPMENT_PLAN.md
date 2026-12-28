@@ -4,9 +4,9 @@
 - [x] Generate each anchor coordinate from its physical payload index, so logical glyph order and reverse storage order are tested independently.
 - [x] Correct both Mark and Base fixture coordinate sequences in the existing `font_test.go`; no production parser change, new test file, or dependency.
 - [x] Commit directly to `main`: `eca2f3c7`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — the fixture is now built in two independent passes (logical records, then physical Anchor payload), with raw-offset/coordinate sanity checks before parser invocation. The previous single-pass adjustment did not resolve the user's local failure; full-suite local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the two-pass reversed fixture, pre-parse offset/coordinate sanity checks, parsed first/last Mark/Base coordinates, and malformed record-array offset rejections passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** The first and last logical Mark/Base entries resolve to the intended `511` and `-512` X coordinates while offsets remain physically reversed, and malformed record-array offsets continue to be rejected.
 
@@ -17,9 +17,9 @@
 - [x] Use binary sibling bounds for SinglePos Coverage and Anchor Format 3 Device tables.
 - [x] Add `TestSelectedGPOSLookupSiblingBoundsScale` in `font_test.go`: 256 selected lookups with reverse-ordered SinglePos payloads and malformed-offset rejection.
 - [x] Commit directly to `main`: `26efc8d3` (production), `e2da42d2`, `8302ab6c`, `da9970f5` (regression fixture); no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — binary-search lookup/subtable/Device bounds and the 256-lookup reverse-payload regression are committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — binary-search Lookup/subtable/Device bounds and the 256-lookup reverse-payload regression passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Lookup/subtable and nested Device bounds use logarithmic sibling lookup while preserving valid physical layouts and rejecting malformed overlaps.
 
