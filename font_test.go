@@ -19736,8 +19736,8 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	}
 	// A second attachment must inherit the already-resolved parent offset.
 	// The filtered mark between the parent and first child still contributes
-	// its advance, and the first child's own advance contributes to the next
-	// attachment in the chain.
+	// its horizontal advance to X positioning, as does the first child's
+	// advance for the next attachment. Advances do not alter Y positioning.
 	chained := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 7},
 		{GlyphID: 2, HasGlyph: true, Advance: 5}, // Excluded by MarkFilteringSet.
