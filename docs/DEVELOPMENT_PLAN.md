@@ -1,3 +1,17 @@
+## Font Stage 4218 — Correct nested LookupFlag regression fixtures (2026-12-28)
+
+- [x] Trace the three reported failures to the parent contextual Lookup's own start/input filtering, before any child Lookup executes.
+- [x] Confirm the fixtures classified the parent start glyph as Mark (GDEF class 3) while setting parent IgnoreMarks; this necessarily prevents the parent rule from matching.
+- [x] Change the parent fixture to IgnoreBaseGlyphs and classify both contextual input glyphs as marks, preserving child IgnoreMarks / MarkFilteringSet / MarkAttachmentType assertions.
+- [ ] Run the three reported tests and the previously passing top-level/nested start-glyph and mark-class LookupFlag regressions locally.
+- [ ] Run the full Go test suite locally.
+
+**Status:** IN PROGRESS — regression fixtures corrected and committed; local execution is pending. No production LookupFlag semantics were weakened. CI results remain ignored.
+
+**Acceptance:** Parent and child LookupFlags are tested independently with a GDEF classification consistent with the expected contextual match, while child mark filters still determine whether the nested SinglePos applies.
+
+---
+
 ## Font Stage 4217 — Isolate MarkToMark VariationIndex caches per Lookup (2026-12-28)
 
 - [x] Trace MarkToMark aggregate execution and identify that it passed the caller's device context directly to every selected Lookup.
