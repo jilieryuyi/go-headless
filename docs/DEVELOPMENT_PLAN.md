@@ -5,9 +5,9 @@
 - [x] Reuse existing determinism, parser-differential, glyph/class-bound, and Format 1/Format 2 round-trip invariants, including split-range coverage.
 - [x] Keep additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
 - [x] Commit directly to `main`: `efb6b044`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after this commit on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — explicit Format 2 class-zero range seeds are committed; awaiting the user's local full-suite result. Stage 303 remains independently pending validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — explicit class-zero Format 2 range seeds passed the user's full-suite run.
 
 **Acceptance:** Both ClassDef fuzz entry points exercise explicit class-zero Format 2 ranges interleaved with a non-default range and implicit default gaps, and accepted mappings retain exact semantics through existing round-trip checks.
 
@@ -18,9 +18,9 @@
 - [x] Reuse existing parser differential, deterministic-output, glyph-bound, class-bound, and Format 1/Format 2 round-trip invariants.
 - [x] Keep additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
 - [x] Commit directly to `main`: `60ef5429`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after this commit on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — explicit class-zero range and implicit-gap seeds are committed; awaiting the user's local full-suite result.
+**Status:** COMPLETED AND LOCALLY VALIDATED — explicit class-zero Format 1 range seeds passed the user's full-suite run.
 
 **Acceptance:** Both ClassDef fuzz entry points exercise a nonzero-start explicit Format 1 range containing class-zero entries alongside implicit class-zero glyphs outside that range, while preserving all existing invariants.
 
