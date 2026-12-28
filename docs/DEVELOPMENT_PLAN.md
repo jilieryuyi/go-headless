@@ -1,12 +1,25 @@
+## Stage 261 — Bound selected GPOS Lookup and subtable sibling searches (2026-12-28)
+
+- [ ] Replace repeated linear next-Lookup and next-subtable scans with sorted-sibling binary search.
+- [ ] Cap subtable payloads at the next physical Lookup header without changing cross-Lookup payload placement or malformed-offset rejection.
+- [ ] Use binary sibling bounds for SinglePos Coverage and Anchor Format 3 Device tables.
+- [ ] Add an existing-file regression with hundreds of selected lookups and reverse-ordered subtable payloads.
+- [ ] Commit production code, tests and plan directly to `main`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — selected GPOS lookup and nested Device sibling scans are identified; implementation and local validation are pending.
+
+**Acceptance:** Lookup/subtable and nested Device bounds use logarithmic sibling lookup while preserving valid physical layouts and rejecting malformed overlaps.
+
 ## Stage 260 — Use logarithmic sibling bounds for GPOS anchor tables (2026-12-28)
 
 - [x] Replace linear next-anchor scans with sorted-sibling binary search in CursivePos, MarkToBase, MarkToLigature and MarkToMark parsing.
 - [x] Preserve each parser's coverage, record-array and anchor overlap bounds, including absent-anchor semantics.
 - [x] Add large existing-file regression coverage in `font_test.go` for 1,024 reversed Mark/Base anchors and malformed record-array offsets.
 - [x] Commit directly to `main`: `ec358491` and `8b66cbcc` (production), `7fae33a6` (regression); no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — binary-search sibling bounds and a 1,024-entry reversed-anchor regression are committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — binary-search sibling bounds and the 1,024-entry reversed-anchor regression passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Anchor parsing uses logarithmic next-sibling lookup while retaining all existing accepted/rejected table semantics.
 
