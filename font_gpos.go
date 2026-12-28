@@ -3406,6 +3406,9 @@ type gposContextRule struct {
 	Input [][]uint16
 	Lookahead [][]uint16
 	Records []gposLookupRecord
+	// sortedGlyphSets is set only by parsers that build candidate lists from
+	// OpenType Coverage or ascending ClassDef expansion.
+	sortedGlyphSets bool
 }
 
 // parseOpenTypeContextPositionFormat3 parses the coverage-based ContextPos
@@ -3436,7 +3439,7 @@ func parseOpenTypeContextPositionFormat3(data []byte, glyphCount, lookupCount ui
 	if err != nil { return nil, err }
 	records, err := parseOpenTypePositionLookupRecords(data[headerEnd:headerEnd+recordCount*4], recordCount, inputCount, lookupCount)
 	if err != nil { return nil, err }
-	return []gposContextRule{{Input: coverages, Records: records}}, nil
+	return []gposContextRule{{Input: coverages, Records: records, sortedGlyphSets: true}}, nil
 }
 
 // parseOpenTypeChainContextPositionFormat3 parses the coverage-based chained
@@ -3497,7 +3500,7 @@ func parseOpenTypeChainContextPositionFormat3(data []byte, glyphCount, lookupCou
 	lookahead := coverages[inputStart+inputCount:]
 	records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, inputCount, lookupCount)
 	if err != nil { return nil, err }
-	return []gposContextRule{{Backtrack: back, Input: input, Lookahead: lookahead, Records: records}}, nil
+	return []gposContextRule{{Backtrack: back, Input: input, Lookahead: lookahead, Records: records, sortedGlyphSets: true}}, nil
 }
 
 func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount uint16) ([][]uint16, error) {
@@ -3649,7 +3652,7 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[inputEnd:recordsEnd], recordCount, glyphs, lookupCount)
 			if err != nil { return nil, err }
-			rules=append(rules,gposContextRule{Input:input,Records:records})
+			rules=append(rules,gposContextRule{Input:input,Records:records,sortedGlyphSets:true})
 		}
 	}
 	return rules,nil
@@ -3822,7 +3825,7 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 			if err != nil {
 				return nil, err
 			}
-			rules = append(rules, gposContextRule{Input: input, Records: records})
+			rules = append(rules, gposContextRule{Input: input, Records: records, sortedGlyphSets: true})
 		}
 	}
 	return rules, nil
@@ -4018,7 +4021,7 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, len(input), lookupCount)
 			if err != nil { return nil, err }
-			rules = append(rules, gposContextRule{Backtrack: back, Input: input, Lookahead: look, Records: records})
+			rules = append(rules, gposContextRule{Backtrack: back, Input: input, Lookahead: look, Records: records, sortedGlyphSets: true})
 		}
 	}
 	return rules, nil
@@ -4129,7 +4132,7 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, len(input), lookupCount)
 			if err != nil { return nil, err }
-			rules = append(rules, gposContextRule{Backtrack: backtrack, Input: input, Lookahead: lookahead, Records: records})
+			rules = append(rules, gposContextRule{Backtrack: backtrack, Input: input, Lookahead: lookahead, Records: records, sortedGlyphSets: true})
 		}
 	}
 	return rules, nil
@@ -4166,6 +4169,18 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		return nil, false
 	}
 	containsGlyph := func(allowed []uint16, glyph uint16) bool {
+		if rule.sortedGlyphSets {
+			low, high := 0, len(allowed)
+			for low < high {
+				mid := low + (high-low)/2
+				if allowed[mid] < glyph {
+					low = mid + 1
+				} else {
+					high = mid
+				}
+			}
+			return low < len(allowed) && allowed[low] == glyph
+		}
 		for _, candidate := range allowed {
 			if candidate == glyph {
 				return true

@@ -1,3 +1,19 @@
+## Stage 375 — Use binary search for parser-proven sorted GPOS contextual glyph sets (2026-12-28)
+
+- [x] Confirm Coverage-derived and ClassDef-expanded contextual candidate slices are produced in ascending glyph order.
+- [x] Carry an explicit parser-owned sorted-set invariant on parsed contextual rules; manually constructed unsorted rules retain the linear fallback.
+- [x] Use allocation-free binary search for sorted candidate sets while preserving the existing unsorted-rule behavior.
+- [x] Correct the wide-Coverage fixture so its 256 glyph IDs are ascending and the matching glyph is the final/highest entry, matching valid OpenType Coverage ordering.
+- [x] Keep regression and benchmark coverage in the existing `font_test.go`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`.
+- [ ] Obtain five-run benchmark results for all four workloads and compare sorted wide Coverage against the previous 785–789 ns/op unsorted worst-case fixture.
+
+**Status:** IMPLEMENTED ON MAIN — production binary search is gated by an explicit invariant set only on parser-created sorted rule data. Directly constructed rules retain linear matching. Awaiting local correctness and performance validation; no benchmark improvement is claimed yet.
+
+**Acceptance:** All parser-generated candidate sets remain sorted; unsorted manually constructed rules preserve compatibility; sorted wide Coverage uses logarithmic membership search without additional allocations.
+
+---
+
 ## Stage 374 — Add executable regression coverage for wide GPOS contextual Coverage sets (2026-12-28)
 
 - [x] Reuse the existing `font_test.go` test file; do not add a new test file.

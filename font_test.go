@@ -42666,11 +42666,15 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 
 		var lookup *gposPairLookup
 		switch mode {
-		case "dense", "wide_coverage":
+		case "dense":
 			clusters[25].GlyphID = 12
 			clusters[26].GlyphID = 14
 			clusters[27].GlyphID = 16
 			clusters[28].GlyphID = 18
+		case "wide_coverage":
+			for i := 22; i <= 28; i++ {
+				clusters[i].GlyphID = 1000
+			}
 		case "non_glyph_clusters":
 			clusters[25].HasGlyph = false
 			clusters[26].GlyphID = 12
@@ -42705,14 +42709,15 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			wideSet := func(glyph uint16) []uint16 {
 				set := make([]uint16, 256)
 				for i := 0; i < len(set)-1; i++ {
-					set[i] = uint16(1000 + i)
+					set[i] = uint16(i)
 				}
 				set[len(set)-1] = glyph
 				return set
 			}
-			rule.Backtrack = [][]uint16{wideSet(8), wideSet(6)}
-			rule.Input = [][]uint16{wideSet(10), wideSet(12), wideSet(14)}
-			rule.Lookahead = [][]uint16{wideSet(16), wideSet(18)}
+			rule.Backtrack = [][]uint16{wideSet(1000), wideSet(1000)}
+			rule.Input = [][]uint16{wideSet(1000), wideSet(1000), wideSet(1000)}
+			rule.Lookahead = [][]uint16{wideSet(1000), wideSet(1000)}
+			rule.sortedGlyphSets = true
 		}
 		return clusters, rule, lookup, position
 	}
@@ -42739,26 +42744,27 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 
 func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 	clusters := []ShapedCluster{
-		{GlyphID: 6, HasGlyph: true},
-		{GlyphID: 8, HasGlyph: true},
-		{GlyphID: 10, HasGlyph: true},
-		{GlyphID: 12, HasGlyph: true},
-		{GlyphID: 14, HasGlyph: true},
-		{GlyphID: 16, HasGlyph: true},
-		{GlyphID: 18, HasGlyph: true},
+		{GlyphID: 1000, HasGlyph: true},
+		{GlyphID: 1000, HasGlyph: true},
+		{GlyphID: 1000, HasGlyph: true},
+		{GlyphID: 1000, HasGlyph: true},
+		{GlyphID: 1000, HasGlyph: true},
+		{GlyphID: 1000, HasGlyph: true},
+		{GlyphID: 1000, HasGlyph: true},
 	}
 	wideSet := func(glyph uint16) []uint16 {
 		set := make([]uint16, 256)
 		for i := 0; i < len(set)-1; i++ {
-			set[i] = uint16(1000 + i)
+			set[i] = uint16(i)
 		}
 		set[len(set)-1] = glyph
 		return set
 	}
 	rule := gposContextRule{
-		Backtrack: [][]uint16{wideSet(8), wideSet(6)},
-		Input:     [][]uint16{wideSet(10), wideSet(12), wideSet(14)},
-		Lookahead: [][]uint16{wideSet(16), wideSet(18)},
+		Backtrack: [][]uint16{wideSet(1000), wideSet(1000)},
+		Input:     [][]uint16{wideSet(1000), wideSet(1000), wideSet(1000)},
+		Lookahead: [][]uint16{wideSet(1000), wideSet(1000)},
+		sortedGlyphSets: true,
 	}
 	indices, ok := matchOpenTypeContextRuleWithLookup(clusters, 2, rule, nil)
 	want := []int{2, 3, 4}
