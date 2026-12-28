@@ -1,3 +1,17 @@
+## Font Stage 4161 — Correct PairPos ValueRecord device-slot fixture (2026-12-28)
+
+- [x] Trace the reported advance mismatch to the PairPos fixture's flattened Device slot mapping.
+- [x] Place the shared VariationIndex device in slot 2 (ValueRecord1 XAdvance) and slot 5 (ValueRecord2 YPlacement).
+- [x] Remove the unintended slot-6 (ValueRecord2 XAdvance) reference; retain the one-entry shared-cache assertion.
+- [ ] Re-run the focused PairPos VariationIndex cache test and the contextual-alias / MarkToLigature regressions locally.
+- [ ] Re-run the full Go test suite after focused tests pass.
+
+**Status:** IN_PROGRESS — fixture correction committed as `f15ed9bc`. The implementation maps Device slots 0–3 to ValueRecord1 XPlacement/YPlacement/XAdvance/YAdvance and slots 4–7 to ValueRecord2; the old fixture put the device in slots 5 and 6, leaving ValueRecord1 XAdvance without its VariationIndex. Local verification pending. CI results are ignored.
+
+**Acceptance:** PairPos left advance is 16, right Y offset is 11, and both references resolve through one shared VariationIndex cache entry.
+
+---
+
 ## Font Stage 4160 — Recompute attachment candidates from phase-entry offsets (2026-12-28)
 
 - [x] Remove the delta-accounting approach from Stage 4159; it did not fix the repeated MarkToLigature offset (26 vs 17).
