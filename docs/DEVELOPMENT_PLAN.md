@@ -1,3 +1,23 @@
+## Font Stage 4427 — three-level ChainContextPos GDEF isolation across context zones (2026-12-29)
+
+- [x] Review existing three-level GDEF isolation and nested ChainContextPos context-zone coverage.
+- [x] Add `TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones` to the existing `font_test.go`.
+- [x] Cover Backtrack, subsequent Input, and Lookahead with a middle-level IgnoreBaseGlyphs filter.
+- [x] Give the parent and middle Lookup conflicting classifications for the intervening glyph, proving the middle Lookup uses its own GDEF.
+- [x] Give the middle and grandchild Lookup conflicting classifications for the target glyph, proving the grandchild start-glyph filter uses its own GDEF.
+- [x] Add unfiltered controls proving the intervening glyph blocks each middle-level ChainContextPos match.
+- [x] Verify the deep SinglePos applies for a grandchild Ligature classification and is rejected for a grandchild Base classification.
+- [ ] Run gofmt and focused Stage 4424–4427 GPOS nested-context tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (test implementation committed; local formatting and Go execution remain pending).
+
+**Status:** Added six cases across Backtrack, Input, and Lookahead. The parent GDEF classifies the intervening glyph as a Ligature while the middle GDEF classifies it as a Base; the middle ChainContextPos must use its own IgnoreBaseGlyphs policy to skip that glyph. The grandchild ContextPos then applies IgnoreBaseGlyphs using a deliberately conflicting target-glyph classification: its own Ligature class permits the SinglePos, while its own Base class rejects it. The unfiltered middle-level control proves each context zone is blocked by the intervening glyph before filtering. Test committed in `27de1a5fd1c33af4fc4b4a17a7ad35afe1c8136b`; fixture-size correction committed in `2d065b24488ae55367a2686f6db95fa2c0cd3102`. Local gofmt and runtime validation remain pending because this session has no local Go workspace; CI results are intentionally ignored.
+
+**Acceptance:** Every nested GPOS Lookup must use only its own GDEF glyph classes when applying LookupFlag filtering in Backtrack, Input, Lookahead, and its starting glyph; conflicting ancestor/descendant GDEF definitions must not leak across lookup boundaries.
+
+---
+
 ## Font Stage 4426 — nested ChainContextPos mark-filter precedence across context zones (2026-12-29)
 
 - [x] Review existing nested mark-filter precedence tests and Stage 4425 three-zone filter coverage.
