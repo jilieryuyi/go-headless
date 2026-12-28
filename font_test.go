@@ -52366,6 +52366,49 @@ func TestGPOSVariationDeviceCacheInvalidatesAcrossEvaluationContexts(t *testing.
 	}
 }
 
+func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0, 0, 0}, Deltas: [][]int32{{1, 2, 3}}}},
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 2}
+	validEntry := gposDeviceAdjustment{Delta: 1, Variation: true}
+	for _, tt := range []struct {
+		name  string
+		cache gposVariationDeviceCache
+	}{
+		{
+			name: "descending keys",
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{1, 0}, innerIndices: [32]uint16{0, 0}, values: [32]gposDeviceAdjustment{validEntry, validEntry}, count: 2, store: store, coordinates: []float64{0.5}, contextSet: true},
+		},
+		{
+			name: "duplicate keys",
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0, 0}, innerIndices: [32]uint16{1, 1}, values: [32]gposDeviceAdjustment{validEntry, validEntry}, count: 2, store: store, coordinates: []float64{0.5}, contextSet: true},
+		},
+		{
+			name: "non-variation value",
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{{Delta: 1}}, count: 1, store: store, coordinates: []float64{0.5}, contextSet: true},
+		},
+		{
+			name: "non-finite value",
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{{Delta: math.NaN(), Variation: true}}, count: 1, store: store, coordinates: []float64{0.5}, contextSet: true},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cache := tt.cache
+			before := cache
+			if _, err := cache.evaluate(device, context); err == nil {
+				t.Fatal("corrupt VariationIndex cache unexpectedly accepted")
+			}
+			if !reflect.DeepEqual(cache, before) {
+				t.Fatalf("corrupt cache changed after rejection: got %+v, want %+v", cache, before)
+			}
+		})
+	}
+}
+
 func TestGPOSVariationDeviceCacheCapacityAndCorruptCount(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
