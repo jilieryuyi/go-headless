@@ -29982,7 +29982,14 @@ func TestGPOSContextualWholeLookupRollsBackVariationCacheAcrossLaterMatch(t *tes
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
 		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
 	}
-	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	clusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 2},
@@ -30035,8 +30042,8 @@ func TestGPOSContextualWholeLookupRollsBackVariationCacheAcrossLaterMatch(t *tes
 	if !reflect.DeepEqual(clusters, before) {
 		t.Fatalf("failed later contextual match changed glyphs: got %#v, want %#v", clusters, before)
 	}
-	if context.variationCache != nil && context.variationCache.count != 0 {
-		t.Fatalf("failed later contextual match mutated caller cache: count=%d", context.variationCache.count)
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("contextual Lookup mutated caller-owned VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
 	}
 }
 
