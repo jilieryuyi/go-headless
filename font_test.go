@@ -26224,7 +26224,7 @@ func TestOpenTypeGSUBMixedNestedContextLookupKinds(t *testing.T) {
 			nil,
 			map[uint16][]*openTypeChainContextSubstitutionRule{7: {chain}},
 			0, 0, nil,
-			map[uint16]uint16{7: 0, 8: 0, 9: 0}, nil,
+			map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0}, nil,
 			&path, 0,
 		)
 		leave()
@@ -52494,6 +52494,9 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing
 		Input: [][]uint16{{1}, {2}, {3}},
 		Records: []openTypeSubstitutionLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 7},
+			// The nested empty MultipleSubst deletes SequenceIndex 0; a
+			// repeated record must not retarget the glyph shifted into its slot.
+			{SequenceIndex: 0, LookupListIndex: 10},
 			{SequenceIndex: 2, LookupListIndex: 9},
 		},
 	}
@@ -52505,7 +52508,10 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, parent,
-		map[uint16]openTypeSingleSubstitutionLookup{9: {{3: 30}}},
+		map[uint16]openTypeSingleSubstitutionLookup{
+			9:  {{3: 30}},
+			10: {{2: 20}},
+		},
 		map[uint16]openTypeMultipleSubstitutionLookup{
 			8: {{1: []uint16{}}},
 		},

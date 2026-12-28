@@ -1,5 +1,20 @@
 
 
+## Font Stage 4287 — Preserve deleted parent SequenceIndex across nested ChainContextSubst (2026-12-28)
+
+- [x] Extend the existing nested ChainContextSubst empty-MultipleSubst regression in `font_test.go`; no new test file.
+- [x] Add a second parent LookupRecord for the same SequenceIndex after the nested action deletes its source glyph.
+- [x] Make the repeated lookup capable of substituting the neighboring surviving glyph, so the test detects accidental retargeting.
+- [x] Retain the later distinct SequenceIndex assertion to verify surviving source-position remapping.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused nested deletion/repeated-index regression and direct ContextSubst deletion counterpart.
+- [ ] Run related GSUB deletion, expansion, ligature, rollback, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed to `main`; local formatting and execution remain pending.
+
+**Acceptance:** Once nested empty MultipleSubst deletes a parent input, later records for that same SequenceIndex are skipped and cannot mutate the neighboring glyph; later surviving SequenceIndexes still map correctly.
+
+
 ## Font Stage 4286 — Verify repeated parent SequenceIndex after nested expansion (2026-12-28)
 
 - [x] Add a regression to the existing `font_test.go` module test file; no new test file.
