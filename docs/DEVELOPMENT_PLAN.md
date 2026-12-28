@@ -1,3 +1,21 @@
+## Font Stage 4435 — repeated nested GPOS rollback across non-glyph clusters (2026-12-29)
+
+- [x] Extend the existing `TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure`; do not create a new test file.
+- [x] Insert a layout-only, non-glyph cluster between the two parent contextual input glyphs so SequenceIndex 1 must resolve through the visible glyph stream to the later physical cluster.
+- [x] Verify both shared child invocations succeed in the control case and position the original physical glyph clusters without mutating the intervening non-glyph cluster.
+- [x] Preserve the second-child negative-advance failure path and assert the complete original cluster slice, including the non-glyph cluster, is restored.
+- [x] Retry the same parent Lookup after rollback and verify both target glyphs are positioned while the non-glyph cluster remains unchanged.
+- [ ] Run gofmt and the focused repeated nested GPOS rollback test locally.
+- [ ] Run Stage 4431–4435 nested GPOS regressions and the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (rollback regression extended and committed to main; local formatting and Go execution remain pending).
+
+**Status:** Extended the existing repeated shared-child rollback fixture with a non-glyph cluster physically between glyphs 11 and 12. The parent contextual rule still expresses its second input as SequenceIndex 1, while the child must receive the original physical index for glyph 12. The success control verifies both VariationIndex adjustments and confirms the layout-only cluster is untouched. The failure control still succeeds on the first child and fails on the second; the full-slice DeepEqual assertion now includes the intervening non-glyph cluster, while the existing caller-owned VariationIndex cache and backing-storage assertions remain intact. The retry control verifies that rollback leaves no stale child context or index mapping. Test commits: `f4a04860324d1395162258680978f3657d175211`, `440032c546c4b315aa411cd078e2d727e5a447ea`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** Nested GPOS SequenceIndex values must resolve against the current Lookup's visible glyph stream but mutate and roll back the correct original shaped-cluster indices, including when a later nested child fails after an earlier child succeeded.
+
+---
+
 ## Font Stage 4434 — nested GPOS SequenceIndex mapping across non-glyph clusters (2026-12-29)
 
 - [x] Run gofmt on the newly added test block; no formatting changes were required.
