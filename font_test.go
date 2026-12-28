@@ -13502,6 +13502,98 @@ func TestOpenTypePairPositionFormat2(t *testing.T) {
 	}
 }
 
+func TestSelectedGPOSLookupSiblingBoundsScale(t *testing.T) {
+	// All Lookup headers are contiguous, while their SinglePos payloads are
+	// physically stored in reverse LookupList order. The parser must bound
+	// each header by the next Lookup and each payload by its next sibling
+	// subtable without assuming payload order matches LookupList order.
+	const count = 256
+	lookupListOffset := 42 + 2*count
+	lookupHeadersStart := lookupListOffset + 2 + 2*count
+	payloadStart := lookupHeadersStart + 8*count
+	const subtableSize = 14
+	gpos := make([]byte, payloadStart+subtableSize*count)
+	put := func(offset int, value uint16) { binary.BigEndian.PutUint16(gpos[offset:], value) }
+
+	put(0, 1) // GPOS 1.0
+	put(4, 10) // ScriptList
+	put(6, 30) // FeatureList
+	put(8, uint16(lookupListOffset))
+	put(10, 1)
+	copy(gpos[12:16], "DFLT")
+	put(16, 8)
+	put(18, 0) // No default LangSys.
+	put(20, 1)
+	copy(gpos[22:26], "kern")
+	put(26, 4)
+	put(30, 0xffff) // Required feature is absent.
+	put(32, 1)
+	put(34, 0)
+	put(36, 8)
+	put(38, 0) // FeatureParams.
+	put(40, count)
+	for i := 0; i < count; i++ {
+		put(42+i*2, uint16(i))
+	}
+
+	put(lookupListOffset, count)
+	for i := 0; i < count; i++ {
+		lookupStart := lookupHeadersStart + i*8
+		payloadOffset := payloadStart + (count-1-i)*subtableSize
+		put(lookupListOffset+2+i*2, uint16(lookupStart-lookupListOffset))
+		put(lookupStart, 1) // SinglePos Lookup.
+		put(lookupStart+2, 0)
+		put(lookupStart+4, 1)
+		put(lookupStart+6, uint16(payloadOffset-lookupStart))
+
+		put(payloadOffset, 1) // SinglePos Format 1.
+		put(payloadOffset+2, 8)
+		put(payloadOffset+4, 4) // XAdvance.
+		put(payloadOffset+6, uint16(int16(i+1)))
+		put(payloadOffset+8, 1) // Coverage Format 1.
+		put(payloadOffset+10, 1)
+		put(payloadOffset+12, uint16(i+1))
+	}
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], count+1)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse %d selected reverse-ordered GPOS lookups: %v", count, err)
+	}
+	if len(lookups) != count {
+		t.Fatalf("selected GPOS lookup count = %d, want %d", len(lookups), count)
+	}
+	for i, lookup := range lookups {
+		glyph := uint16(i + 1)
+		value, ok := lookup.single[glyph]
+		if !ok || value.XAdvance != int16(i+1) {
+			t.Fatalf("lookup %d SinglePos[%d] = %+v, present=%t; want XAdvance=%d", i, glyph, value, ok, i+1)
+		}
+	}
+	bad := append([]byte(nil), fontData...)
+	firstLookup := lookupHeadersStart
+	binary.BigEndian.PutUint16(bad[firstLookup+6:], uint16(payloadStart-firstLookup+1))
+	font.data = bad
+	if _, err := font.parseSelectedGPOSPairLookups(nil); err == nil {
+		t.Fatal("accepted a selected SinglePos subtable offset into a sibling payload")
+	}
+}
+
 func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T) {
 	build := func(records ...[3]uint16) []byte {
 		data := make([]byte, 4+len(records)*6)
