@@ -50844,23 +50844,36 @@ func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *
 	}
 	childContexts := make(map[int]*gposDeviceContext)
 	active := make(map[gposContextualExecutionKey]bool)
+	var retainedChildContext *gposDeviceContext
 	for _, target := range []int{1, 3} {
 		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
 			clusters, entry, entry, 7, target, 1, active, 1, childContexts, parentContext,
 		); err != nil {
 			t.Fatalf("execute attachment child Lookup at target %d: %v", target, err)
 		}
+		childContext := childContexts[7]
+		if childContext == nil || childContext.variationCache == nil {
+			t.Fatalf("attachment target %d did not retain a child Lookup context/cache", target)
+		}
+		if retainedChildContext == nil {
+			retainedChildContext = childContext
+		} else if childContext != retainedChildContext {
+			t.Fatalf("repeated attachment target %d replaced the child Lookup context: first=%p current=%p", target, retainedChildContext, childContext)
+		}
+		if childContext.variationCache.count != 1 {
+			t.Fatalf("after attachment target %d child cache has %d entries (context=%p cache=%p parent-context=%p parent-cache=%p parent-count=%d contextSet=%v), want one shared entry",
+				target, childContext.variationCache.count, childContext, childContext.variationCache,
+				parentContext, parentContext.variationCache, parentContext.variationCache.count,
+				childContext.variationCache.contextSet)
+		}
+		if !reflect.DeepEqual(parentCache, beforeParentCache) {
+			t.Fatalf("attachment target %d mutated parent cache: got %+v, want %+v", target, parentCache, beforeParentCache)
+		}
 	}
 	if clusters[1].XOffset != 3 || clusters[3].XOffset != 3 {
 		t.Fatalf("repeated attachment mark offsets = (%v,%v), want (3,3)", clusters[1].XOffset, clusters[3].XOffset)
 	}
 	childContext := childContexts[7]
-	if childContext == nil || childContext.variationCache == nil {
-		t.Fatal("repeated attachment PosLookupRecords did not retain a child Lookup context")
-	}
-	if childContext.variationCache.count != 1 {
-		t.Fatalf("repeated attachment child Lookup cached %d VariationIndex entries, want one shared entry", childContext.variationCache.count)
-	}
 	if childContext == parentContext || childContext.variationCache == &parentCache {
 		t.Fatal("repeated attachment child Lookup reused the parent-owned context or cache")
 	}
