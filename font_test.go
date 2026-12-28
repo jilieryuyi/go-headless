@@ -40306,8 +40306,36 @@ func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 			offsets[i] = int(binary.BigEndian.Uint16(rawOffsets[i*2:]))
 		}
 		got, err := parseOpenTypeContextCoverageSiblings(data, offsets, glyphCount)
+		// Independently derive each sibling's bounded extent without sorting.
+		// This checks both false acceptance and false rejection, including aliases.
+		want := make([][]uint16, len(offsets))
+		valid := true
+		for i, offset := range offsets {
+			end := len(data)
+			for _, other := range offsets {
+				if other > offset && other < end {
+					end = other
+				}
+			}
+			if offset < 0 || offset > end-4 {
+				valid = false
+				break
+			}
+			coverage, parseErr := parseOpenTypeCoverage(data[offset:end], glyphCount)
+			if parseErr != nil || len(coverage) == 0 {
+				valid = false
+				break
+			}
+			want[i] = coverage
+		}
+		if (err == nil) != valid {
+			t.Fatalf("sibling acceptance = %v, want %v: data=%x offsets=%v glyphCount=%d err=%v", err == nil, valid, data, offsets, glyphCount, err)
+		}
 		if err != nil {
 			return
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("sibling association differs from bounded oracle: got=%v want=%v offsets=%v", got, want, offsets)
 		}
 		if len(got) != len(offsets) {
 			t.Fatalf("decoded %d sibling coverages, want %d", len(got), len(offsets))
