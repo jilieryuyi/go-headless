@@ -39023,7 +39023,10 @@ func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 		if err != nil {
 			return
 		}
-		for ruleIndex, rule := range rules {
+
+		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
+			return parseOpenTypeContextPositionFormat2(data, glyphBound, lookupBound)
+		})		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ContextPos format 2 rule %d has no input: %x", ruleIndex, data)
 			}
@@ -39093,7 +39096,10 @@ func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 		if err != nil {
 			return
 		}
-		for ruleIndex, rule := range rules {
+
+		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
+			return parseOpenTypeChainContextPositionFormat2(data, glyphBound, lookupBound)
+		})		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ChainContextPos format 2 rule %d has no input: %x", ruleIndex, data)
 			}
@@ -40140,6 +40146,50 @@ func FuzzOpenTypeMarkAttachmentTables(f *testing.F) {
 }
 
 
+// assertOpenTypeContextRulesRespectExclusiveBounds checks that an accepted
+// contextual positioning table stops parsing when its glyph or LookupList
+// bound is reduced to the largest referenced index (the bound is exclusive).
+func assertOpenTypeContextRulesRespectExclusiveBounds(
+	t *testing.T,
+	rules []gposContextRule,
+	glyphCount, lookupCount uint16,
+	parse func(uint16, uint16) ([]gposContextRule, error),
+) {
+	t.Helper()
+	var maxGlyph uint16
+	hasGlyph := false
+	var maxLookup uint16
+	hasLookup := false
+	for _, rule := range rules {
+		for _, section := range [][][]uint16{rule.Backtrack, rule.Input, rule.Lookahead} {
+			for _, glyphs := range section {
+				for _, glyph := range glyphs {
+					if !hasGlyph || glyph > maxGlyph {
+						maxGlyph = glyph
+					}
+					hasGlyph = true
+				}
+			}
+		}
+		for _, record := range rule.Records {
+			if !hasLookup || record.LookupListIndex > maxLookup {
+				maxLookup = record.LookupListIndex
+			}
+			hasLookup = true
+		}
+	}
+	if hasGlyph {
+		if _, err := parse(maxGlyph, lookupCount); err == nil {
+			t.Fatalf("accepted contextual table after reducing exclusive glyph bound to %d", maxGlyph)
+		}
+	}
+	if hasLookup {
+		if _, err := parse(glyphCount, maxLookup); err == nil {
+			t.Fatalf("accepted contextual table after reducing exclusive LookupList bound to %d", maxLookup)
+		}
+	}
+}
+
 func FuzzOpenTypeContextPositionFormat1(f *testing.F) {
 	seeds := [][]byte{
 		nil,
@@ -40165,7 +40215,10 @@ func FuzzOpenTypeContextPositionFormat1(f *testing.F) {
 		if err != nil {
 			return
 		}
-		for ruleIndex, rule := range rules {
+
+		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
+			return parseOpenTypeContextPositionFormat1(data, glyphBound, lookupBound)
+		})		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ContextPos format 1 rule %d has no input: %x", ruleIndex, data)
 			}
@@ -40224,7 +40277,10 @@ func FuzzOpenTypeChainContextPositionFormat1(f *testing.F) {
 		if err != nil {
 			return
 		}
-		for ruleIndex, rule := range rules {
+
+		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
+			return parseOpenTypeChainContextPositionFormat1(data, glyphBound, lookupBound)
+		})		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ChainContextPos format 1 rule %d has no input: %x", ruleIndex, data)
 			}
