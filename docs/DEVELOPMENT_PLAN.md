@@ -1,12 +1,12 @@
 ## Stage 260 — Use logarithmic sibling bounds for GPOS anchor tables (2026-12-28)
 
-- [ ] Replace linear next-anchor scans with sorted-sibling binary search in CursivePos, MarkToBase, MarkToLigature and MarkToMark parsing.
-- [ ] Preserve each parser's coverage, record-array and anchor overlap bounds, including absent-anchor semantics.
-- [ ] Add large existing-file regression coverage for physically ordered anchor arrays and malformed sibling boundaries.
-- [ ] Commit production code, tests and plan directly to `main`; no new test file or dependency.
+- [x] Replace linear next-anchor scans with sorted-sibling binary search in CursivePos, MarkToBase, MarkToLigature and MarkToMark parsing.
+- [x] Preserve each parser's coverage, record-array and anchor overlap bounds, including absent-anchor semantics.
+- [x] Add large existing-file regression coverage in `font_test.go` for 1,024 reversed Mark/Base anchors and malformed record-array offsets.
+- [x] Commit directly to `main`: `ec358491` and `8b66cbcc` (production), `7fae33a6` (regression); no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — repeated linear anchor-boundary scans identified; implementation and local validation are pending.
+**Status:** IN_PROGRESS — binary-search sibling bounds and a 1,024-entry reversed-anchor regression are committed; local full-suite validation is pending.
 
 **Acceptance:** Anchor parsing uses logarithmic next-sibling lookup while retaining all existing accepted/rejected table semantics.
 
