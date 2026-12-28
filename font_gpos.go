@@ -385,7 +385,22 @@ func gposLookupSubtables(lookups []gposPairLookup, lookupListIndex int) []gposPa
 }
 
 func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext) error {
-	if cluster == nil { return nil }
+	if cluster == nil {
+		return nil
+	}
+	return applyOpenTypeGPOSValueRecordFields(cluster, [4]float64{
+		float64(value.XPlacement), float64(value.YPlacement),
+		float64(value.XAdvance), float64(value.YAdvance),
+	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context)
+}
+
+// applyOpenTypeGPOSValueRecordFields applies one four-coordinate ValueRecord
+// without constructing an intermediate gposPairAdjustment. PairPos uses this
+// directly for its second glyph while retaining the two-cluster transaction.
+func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float64, devices [4]*gposDeviceTable, scale float64, context *gposDeviceContext) error {
+	if cluster == nil {
+		return nil
+	}
 	if math.IsNaN(scale) || math.IsInf(scale, 0) {
 		return errors.New("goheadless: GPOS ValueRecord scale must be finite")
 	}
@@ -395,10 +410,8 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 	// Fixed-size stack arrays avoid constructing temporary slice backing
 	// storage on this hot path; the four ValueRecord fields are always present.
 	baseDeltas := [4]float64{
-		float64(value.XPlacement) * scale,
-		float64(value.YPlacement) * scale,
-		float64(value.XAdvance) * scale,
-		float64(value.YAdvance) * scale,
+		values[0] * scale, values[1] * scale,
+		values[2] * scale, values[3] * scale,
 	}
 	targets := [4]*float64{&updated.XOffset, &updated.YOffset, &updated.Advance, &updated.YAdvance}
 	for i, delta := range baseDeltas {
@@ -410,13 +423,21 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 			return errors.New("goheadless: GPOS ValueRecord base adjustment overflow")
 		}
 	}
-	for i, device := range value.Devices[:4] {
-		if device == nil { continue }
-		if context == nil { return errors.New("goheadless: GPOS ValueRecord Device requires a positioning device context") }
+	for i, device := range devices {
+		if device == nil {
+			continue
+		}
+		if context == nil {
+			return errors.New("goheadless: GPOS ValueRecord Device requires a positioning device context")
+		}
 		adjustment, err := evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		delta := adjustment.Delta
-		if adjustment.Variation { delta *= scale }
+		if adjustment.Variation {
+			delta *= scale
+		}
 		if math.IsNaN(delta) || math.IsInf(delta, 0) {
 			return errors.New("goheadless: GPOS ValueRecord Device adjustment overflow")
 		}
@@ -425,11 +446,14 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 			return errors.New("goheadless: GPOS ValueRecord Device accumulation overflow")
 		}
 	}
-	if updated.Advance < 0 { return errors.New("goheadless: GPOS ValueRecord produced negative horizontal advance") }
-	for _, coordinate := range []float64{updated.XOffset, updated.YOffset, updated.Advance, updated.YAdvance} {
-		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) {
-			return errors.New("goheadless: GPOS ValueRecord produced a non-finite positioning value")
-		}
+	if updated.Advance < 0 {
+		return errors.New("goheadless: GPOS ValueRecord produced negative horizontal advance")
+	}
+	if math.IsNaN(updated.XOffset) || math.IsInf(updated.XOffset, 0) ||
+		math.IsNaN(updated.YOffset) || math.IsInf(updated.YOffset, 0) ||
+		math.IsNaN(updated.Advance) || math.IsInf(updated.Advance, 0) ||
+		math.IsNaN(updated.YAdvance) || math.IsInf(updated.YAdvance, 0) {
+		return errors.New("goheadless: GPOS ValueRecord produced a non-finite positioning value")
 	}
 	*cluster = updated
 	return nil
@@ -444,7 +468,10 @@ func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPai
 	if err := applyOpenTypeGPOSValueRecord(&updatedLeft, value, scale, context); err != nil {
 		return err
 	}
-	if err := applyOpenTypeGPOSValueRecord(&updatedRight, secondOpenTypeGPOSValueRecord(value), scale, context); err != nil {
+	if err := applyOpenTypeGPOSValueRecordFields(&updatedRight, [4]float64{
+		float64(value.SecondXPlacement), float64(value.SecondYPlacement),
+		float64(value.SecondXAdvance), float64(value.SecondYAdvance),
+	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, scale, context); err != nil {
 		return err
 	}
 	*left, *right = updatedLeft, updatedRight
