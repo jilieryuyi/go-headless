@@ -1,3 +1,19 @@
+## Font Stage 4452 — validate descendant graph at matched-rule transaction boundary (2026-12-29)
+
+- [x] Re-examine the persistent three-zone failure against Stage 4451 and trace the sparse/full execution split.
+- [x] Move recursive dependency-graph validation into the matched parent-rule preflight, before sparse-record classification or full-run staging can choose an execution path.
+- [x] Validate each direct child entry and its full descendant reference graph before the first child can mutate clusters.
+- [x] Retain Stage 4451's dispatch-boundary validation as defense in depth; keep the existing transaction journal and staged-cluster rollback unchanged.
+- [x] Modify only font_gpos.go and the existing DEVELOPMENT_PLAN.md; no new test file.
+- [ ] Run gofmt and the three-zone deep-base-filtered regression locally.
+- [ ] Run nested LookupFlag/rollback controls and the full local Go suite. Ignore CI results.
+
+**Status:** IMPLEMENTATION COMMITTED; local runtime verification pending. The new check is now on the matched-rule path itself, before applyGPOSContextualSparseRecords can classify or short-circuit a dependency graph.
+
+**Acceptance:** Backtrack, Input, and Lookahead deep-base-filtered cases report missing LookupList index 99; valid deep-ligature controls remain unchanged; all failed transactions restore clusters and child lookup contexts.
+
+---
+
 ## Font Stage 4451 — validate referenced GPOS dependency graphs before target filtering (2026-12-29)
 
 - [x] Reconcile the repeated three-zone failure with Stage 4449/4450: both only preflighted rules reached at the current execution target, which did not guarantee validation of filtered descendants.

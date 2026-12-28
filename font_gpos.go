@@ -2610,6 +2610,12 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 							return false, position, fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", child.lookupListIndex)
 						}
 					}
+					// Validate descendants here, while the parent rule is
+					// already known to match and before sparse/full execution
+					// classification can route around recursive dispatch.
+					if err := validateGPOSLookupDependencyGraph(allLookups, childEntry, make(map[int]bool), make(map[int]bool), depth+1); err != nil {
+						return false, position, err
+					}
 				}
 				// SinglePos-only dependency graphs touch only their record
 				// targets; use a compact undo journal instead of cloning the run.
