@@ -12747,3 +12747,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — regression committed; local verification pending.
 
 **Acceptance:** A failed operation during a coordinate-generation transition restores the previous cache snapshot exactly and does not commit partial positioning changes.
+
+
+### Stage 4184 — Cover PairPos rollback across a populated cache-generation switch (2026-12-28)
+
+- [x] Extend the existing PairPos transaction coverage to begin with a previously successful VariationIndex cache generation.
+- [x] Trigger a coordinate-generation switch, allow the first glyph's Device adjustment to succeed, and fail the second glyph's Device adjustment.
+- [x] Assert both glyph clusters remain unchanged and the complete prior cache identity/key/value generation is restored and reusable.
+- [x] Keep the regression in `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `1acf92271cb2ff17d4eeecf2bbb9fe2a84e9b7af`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — PairPos regression committed; local verification pending.
+
+**Acceptance:** PairPos rollback restores a pre-existing cache generation exactly when the second ValueRecord fails after the first ValueRecord has evaluated against a different coordinate vector.
