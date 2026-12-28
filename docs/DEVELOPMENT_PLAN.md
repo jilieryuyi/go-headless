@@ -5,6 +5,7 @@
 - [x] Reject an ignored or glyphless starting cluster while retaining LookupFlag filtering between later input positions.
 - [x] Add a regression to the existing `font_test.go` covering both ignored-start rejection and valid visible-base substitution.
 - [x] Keep the change in existing `font_shaper.go` and `font_test.go`; no new files.
+- [x] Commit directly to `main`: production `e76ed6a7ded7e6f8e0983e6d0595f415fc9fea0c`, regression `e831337bffde795121ea23e3346a02a8fd03e5c2`, plan `7594ecd81c25716f22b926dcef75d3efa3662756`.
 - [ ] Run `gofmt -w font_shaper.go font_test.go` and the focused regression locally.
 - [ ] Run adjacent GSUB ContextSubst/ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
 
