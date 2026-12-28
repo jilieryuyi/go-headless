@@ -14509,3 +14509,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED — source and regression committed. Local Go tests and gofmt have not been executed here.
 
 **Commits:** `4426c3a1171c39272483a99c215c3e96c5e2037b` (implementation), `a58825232fbe1c1ba9bc2de5192dbb2919873b9f` (regression).
+
+
+### Font Stage 4272 — Balance nested GSUB lookup path cleanup (2026-12-28)
+
+- [x] Fix the nested ContextSubst error branch to release the child LookupList index before propagating the error.
+- [x] Remove an invalid caller-side `leave()` from the nested ChainContextSubst branch; its graph executor owns and defers its own path entry.
+- [x] Add a regression in existing `font_test.go` proving a failing nested ContextSubst releases only its child path entry, preserves the caller-owned root entry, allows child lookup reuse, and leaves clusters unchanged.
+- [ ] Run gofmt and focused tests for nested ContextSubst/ChainContextSubst error path cleanup, mixed cycles, and position-map rollback locally.
+
+**Status:** IMPLEMENTED — cleanup ownership is balanced in both contextual branches. Local Go tests and gofmt have not been executed here.
+
+**Commits:** `5457febfb96b1fe4813495be37de5ff8795b791e` (implementation), `f814d7bcd038167f71608812e159205caeba39da` (regression).
