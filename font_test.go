@@ -44895,7 +44895,7 @@ func TestGPOSContextualSparseClassifierSmallAndPromotedDependencySet(t *testing.
 			for i := range records {
 				records[i] = gposLookupRecord{
 					SequenceIndex: 0,
-					LookupListIndex: uint16(i % uniqueCount),
+					LookupListIndex: uint16(10 + i%uniqueCount),
 				}
 			}
 			parent := makeParent(records)
@@ -44905,7 +44905,7 @@ func TestGPOSContextualSparseClassifierSmallAndPromotedDependencySet(t *testing.
 			lookups := []gposPairLookup{parent}
 			for i := 0; i < uniqueCount; i++ {
 				lookups = append(lookups, gposPairLookup{
-					lookupListIndex: i,
+					lookupListIndex: 10 + i,
 					single: map[uint16]gposPairAdjustment{5: {XPlacement: 1}},
 				})
 			}
@@ -44916,15 +44916,15 @@ func TestGPOSContextualSparseClassifierSmallAndPromotedDependencySet(t *testing.
 		})
 	}
 	lookups := []gposPairLookup{
-		makeParent([]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}}),
+		makeParent([]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 19}}),
 	}
 	for i := 0; i < 9; i++ {
 		lookups = append(lookups, gposPairLookup{
-			lookupListIndex: i,
+			lookupListIndex: 10 + i,
 			single: map[uint16]gposPairAdjustment{5: {XPlacement: 1}},
 		})
 	}
-	lookups = append(lookups, gposPairLookup{lookupListIndex: 9, cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{}}})
+	lookups = append(lookups, gposPairLookup{lookupListIndex: 19, cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{}}})
 	if ok, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, 0); err != nil || ok || !hasRecords {
 		t.Fatalf("classifier accepted non-sparse dependency after promotion: (%v, %v, %v)", ok, hasRecords, err)
 	}
