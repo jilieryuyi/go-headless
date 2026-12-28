@@ -1,13 +1,14 @@
-## Font Stage 4106 — Ensure later subtable metadata is not validated after an earlier contextual subtable matches (2026-12-28)
+## Font Stage 4106 — Preserve encoded subtable order across ContextPos and ChainContextPos (2026-12-28)
 
-- [x] Add a regression with two decoded-subtable representations sharing one LookupList index: the first matches and applies a valid referenced SinglePos; the later subtable carries an invalid MarkFilteringSet LookupFlag/GDEF combination.
-- [x] Assert the first matching subtable succeeds and the later subtable's unreachable metadata is not evaluated.
+- [x] Model separate parsed subtable entries sharing one LookupList index, with consistent lookup-level flags and GDEF metadata.
+- [x] Add both ordering cases: an earlier ChainContextPos subtable wins over a later matching ContextPos subtable, and an earlier ContextPos subtable wins over a later matching ChainContextPos subtable.
+- [x] Assert only the first matching subtable's referenced positioning action is applied.
 - [x] Keep coverage in the existing `font_test.go`; no production-code change or new test file.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. This extends first-matching-subtable coverage from competing successful actions to validation short-circuit behavior.
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. The test mirrors the parser's representation: each Lookup subtable is a separate entry, while LookupList index and lookup-level metadata are shared.
 
-**Acceptance:** Once a subtable for a GPOS Lookup matches, later subtables belonging to that same Lookup cannot cause an error through metadata that is unreachable under first-match semantics.
+**Acceptance:** ContextPos and ChainContextPos subtable types do not override the encoded subtable order; the first matching subtable in a Lookup wins regardless of its contextual lookup type.
 
 ---
 
