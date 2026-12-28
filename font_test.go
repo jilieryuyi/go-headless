@@ -42410,6 +42410,33 @@ func TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength(t *test
 	}
 }
 
+	// The binary record count is uint16-bounded, while LookupListIndex is
+	// validated against the uint16 LookupList count (whose largest valid
+	// index is therefore 65,534).
+	const maxRecordCount = int(^uint16(0))
+	maxRecordsData := make([]byte, maxRecordCount*4)
+	for i := 0; i < maxRecordCount; i++ {
+		binary.BigEndian.PutUint16(maxRecordsData[i*4:], uint16(i))
+		binary.BigEndian.PutUint16(maxRecordsData[i*4+2:], uint16(i))
+	}
+	// SequenceIndex 65,535 is representable and valid when the matched input
+	// sequence contains 65,,536 glyph positions.
+	binary.BigEndian.PutUint16(maxRecordsData[(maxRecordCount-1)*4:], ^uint16(0))
+	got, err := parseOpenTypePositionLookupRecords(maxRecordsData, maxRecordCount, 1<<16, ^uint16(0))
+	if err != nil {
+		t.Fatalf("parse maximum uint16 PosLookupRecord array: %v", err)
+	}
+	if len(got) != maxRecordCount {
+		t.Fatalf("parsed record count = %d, want %d", len(got), maxRecordCount)
+	}
+	if got[0] != (gposLookupRecord{SequenceIndex: 0, LookupListIndex: 0}) {
+		t.Fatalf("first parsed record = %#v, want zero indices", got[0])
+	}
+	if got[maxRecordCount-1] != (gposLookupRecord{SequenceIndex: ^uint16(0), LookupListIndex: maxRecordCount - 1}) {
+		t.Fatalf("last parsed record = %#v, want maximum valid sequence and lookup indices", got[maxRecordCount-1])
+	}
+}
+
 
 func TestOpenTypeFeatureTableIndexedSiblingBoundariesScale(t *testing.T) {
 	const count = 2048
