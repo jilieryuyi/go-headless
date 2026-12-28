@@ -3,7 +3,7 @@
 - [x] Add a multi-position contextual Lookup regression: an earlier match successfully resolves a PairPos VariationIndex, then a later match fails during SinglePos advance validation.
 - [x] Add a success-only control proving the earlier PairPos really applies its VariationIndex delta before the rollback scenario is exercised.
 - [x] Assert the entire shaped-cluster slice is restored after the later-position error.
-- [x] Assert the caller-owned VariationIndex cache remains unchanged.
+- [x] Assert a pre-populated caller-owned VariationIndex cache remains byte-for-byte unchanged across both the successful control and failed Lookup.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
 - [x] Commit the regression directly to `main`: `840d28d1`.
 - [ ] Run the focused contextual VariationIndex rollback regressions and the full local suite.
