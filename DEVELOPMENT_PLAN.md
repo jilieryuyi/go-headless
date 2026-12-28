@@ -1,3 +1,14 @@
+## Font Stage 4425 — fix nested GPOS rollback fixture compile error (2026-12-29)
+
+- [x] Reproduce the reported source-level type mismatch by inspecting `TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure`: `gposPairAdjustment.XAdvance` is an `int16`, but the fixture declared `secondAdvance` as `float64`.
+- [x] Change the fixture variable to `int16`; retain the positive control value and negative value that drives the intended runtime rollback failure.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local `go test ./... -json -timeout=300s` feedback; this environment cannot execute Go tests. CI results are ignored.
+
+**Status:** FIX COMMITTED TO MAIN; compilation and runtime rollback assertions remain pending user-local validation. No test pass is claimed.
+
+---
+
 ## Font Stage 4424 — reconcile nested GPOS LookupFlag test compile feedback (2026-12-29)
 
 - [x] Re-read the current `main` branch and the reported `font_test.go` area before changing code.
