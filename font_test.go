@@ -45338,3 +45338,69 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnMarkFilterPrecedence(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet(t *testing.T) {
+	tests := []struct {
+		name          string
+		markGlyphSet  []uint16
+		wantXOffset   float64
+	}{
+		{
+			name:         "filtered intermediate mark is skipped by child attachment lookup",
+			markGlyphSet: []uint16{3},
+			wantXOffset:  2,
+		},
+		{
+			name:         "visible intermediate mark blocks child attachment lookup",
+			markGlyphSet: []uint16{2, 3},
+			wantXOffset:  0,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gdef := &gposGlyphDefinition{
+				glyphClasses:     []uint16{1, 3, 3},
+				markGlyphSets:    [][]uint16{tt.markGlyphSet},
+				hasGlyphClassDef: true,
+			}
+			if err := validateGPOSLookupFlag(0x0010, 0, gdef); err != nil {
+				t.Fatalf("child GDEF fixture does not satisfy MarkFilteringSet: %v", err)
+			}
+			clusters := []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true, Advance: 5}, // Base.
+				{GlyphID: 2, HasGlyph: true, Advance: 2}, // Intermediate mark, not covered by MarkToBase.
+				{GlyphID: 3, HasGlyph: true, Advance: 0}, // Mark targeted by the nested Lookup.
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					contextual: []gposContextRule{{
+						Input: [][]uint16{{2}, {3}},
+						Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					lookupFlag:      0x0010,
+					markFilteringSet: 0,
+					glyphDefinition: gdef,
+					markBase: &gposMarkBaseLookup{
+						marks: map[uint16]gposMarkBaseRecord{
+							3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+						},
+						bases: map[uint16][]*gposMarkBaseAnchor{
+							1: {{AnchorFormat: 1, X: 10}},
+						},
+						classCount: 1,
+					},
+				},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested MarkToBase lookup: %v", err)
+			}
+			if got := clusters[2].XOffset; got != tt.wantXOffset {
+				t.Fatalf("nested MarkToBase target XOffset = %v, want %v; clusters=%+v", got, tt.wantXOffset, clusters)
+			}
+		})
+	}
+}
+
