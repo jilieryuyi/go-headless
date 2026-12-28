@@ -1,3 +1,19 @@
+## Stage 464 — Verify nested attachment VariationIndex rollback after a later PosLookupRecord error
+
+- [x] Add a contextual MarkToBase fixture whose base anchor uses a GDEF-style VariationIndex device adjustment.
+- [x] Add a successful control proving the nested attachment evaluates the VariationIndex and changes the mark's final positioning.
+- [x] Add a later sibling PosLookupRecord referencing a missing LookupList entry and assert the complete original cluster slice is preserved.
+- [x] Seed the caller-owned VariationIndex cache and assert a failed contextual Lookup leaves it byte-for-byte unchanged.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `bf6b8dbb`.
+- [ ] Run the focused nested attachment VariationIndex rollback regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested MarkToBase attachment must resolve anchor VariationIndex data correctly in a successful contextual transaction. If a later PosLookupRecord fails, staged attachment geometry must not escape and caller-owned VariationIndex cache state must remain unchanged.
+
+---
+
 ## Stage 463 — Verify nested attachment rollback when a later PosLookupRecord fails
 
 - [x] Add a contextual rule whose first PosLookupRecord successfully applies a nested MarkToBase attachment.
