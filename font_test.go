@@ -26577,7 +26577,14 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 	}
 	root := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{1}, {2}, {3}, {4}},
-		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			// These parent records run after nested expansion and ligature
+			// compaction; the final invalid index must roll all of them back.
+			{SequenceIndex: 0, LookupListIndex: 12},
+			{SequenceIndex: 0, LookupListIndex: 13},
+			{SequenceIndex: 9, LookupListIndex: 14},
+		},
 	}
 	chain := &openTypeChainContextSubstitutionRule{
 		Input: [][]uint16{{1}, {2}, {3}, {4}},
@@ -26588,7 +26595,6 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 		Records: []openTypeSubstitutionLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 9},
 			{SequenceIndex: 1, LookupListIndex: 10},
-			{SequenceIndex: 9, LookupListIndex: 11},
 		},
 	}
 	var path openTypeGSUBNestedLookupPath
@@ -26598,7 +26604,11 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 	}
 	_, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
-		map[uint16]openTypeSingleSubstitutionLookup{11: {{4: 40}}},
+		map[uint16]openTypeSingleSubstitutionLookup{
+			11: {{4: 40}},
+			12: {{10: 50}},
+			13: {{50: 51}},
+		},
 		map[uint16]openTypeMultipleSubstitutionLookup{9: {{1: []uint16{10, 11}}}},
 		map[uint16]map[uint16][]openTypeLigatureRule{
 			10: {2: {{OutputGlyph: 23, Components: []uint16{3}}}},
@@ -26607,7 +26617,7 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 		nil,
 		map[uint16][]*openTypeChainContextSubstitutionRule{7: {chain}},
 		0, 0, nil,
-		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0, 11: 0}, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 0}, nil,
 		&path, 0,
 	)
 	leave()
