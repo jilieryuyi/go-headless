@@ -1,3 +1,22 @@
+## Font Stage 4432 — nested ChainContextPos preserves parent SequenceIndex across ignored marks (2026-12-29)
+
+- [x] Add `TestGPOSNestedChainLookupPreservesParentSequenceIndexAcrossIgnoredMarks` to the existing `font_test.go`; no new test file.
+- [x] Match a three-glyph parent ContextPos input across two intervening Marks using the parent's IgnoreMarks flag.
+- [x] Invoke a child ChainContextPos whose own IgnoreMarks flag filters both an intervening input Mark and a Mark before Lookahead.
+- [x] Verify the child SequenceIndex 1 positions the second visible input glyph, not a raw cluster offset.
+- [x] Verify the parent's later SequenceIndex 2 still positions the third visible input glyph after the nested child returns.
+- [x] Add a child-unfiltered control proving the Mark blocks the nested chained match while the parent's later SequenceIndex target remains correct.
+- [ ] Run gofmt and focused Stage 4430–4432 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression test committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a single focused regression to the existing font test module. The parent ContextPos matches glyphs 10, 11, and 12 across Mark glyphs 3 and 5. Its first record invokes a nested ChainContextPos at parent SequenceIndex 0; the child skips both Marks while matching its two-glyph Input and Lookahead, then positions child SequenceIndex 1 (glyph 11). The parent's second record must still resolve parent SequenceIndex 2 to glyph 12 and apply its independent SinglePos. A control disables only the child IgnoreMarks flag: the child must not position glyph 11 because the intervening Mark blocks its match, while the parent's later record must still position glyph 12. Test commit: `10e22abd1df7ac255f167155ef59b8ece700a586`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** LookupFlag filtering in a nested ChainContextPos must use the child Lookup's own visible input sequence without corrupting the parent rule's SequenceIndex mapping or positioning ignored Mark glyphs.
+
+---
+
 ## Font Stage 4431 — retry repeated nested ChainContextPos after transaction rollback (2026-12-29)
 
 - [x] Extend the existing `TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure` in `font_test.go`; no new test file.
