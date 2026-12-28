@@ -13728,6 +13728,29 @@ func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T
 	if err == nil {
 		t.Fatalf("contextual parser accepted glyph 0xFFFF with glyphCount=65535: %v", contextualOutOfDomain)
 	}
+
+	// A Format 2 table with no range records is valid: every glyph remains
+	// in the implicit default class, including an empty glyph domain.
+	emptyRanges := []byte{0, 2, 0, 0}
+	for _, glyphCount := range []uint16{0, 9} {
+		generic, err := parseOpenTypeClassDefinition(emptyRanges, 0, glyphCount, 1)
+		if err != nil {
+			t.Fatalf("generic parser rejected empty Format 2 ranges for glyphCount=%d: %v", glyphCount, err)
+		}
+		contextual, err := parseOpenTypeContextClassDefinition(emptyRanges, glyphCount, 1)
+		if err != nil {
+			t.Fatalf("contextual parser rejected empty Format 2 ranges for glyphCount=%d: %v", glyphCount, err)
+		}
+		if len(generic) != int(glyphCount) || !reflect.DeepEqual(generic, contextual) {
+			t.Fatalf("empty Format 2 mappings differ for glyphCount=%d: generic=%v contextual=%v",
+				glyphCount, generic, contextual)
+		}
+		for glyph, classID := range generic {
+			if classID != 0 {
+				t.Fatalf("empty Format 2 assigned glyph %d to non-default class %d", glyph, classID)
+			}
+		}
+	}
 }
 
 func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
