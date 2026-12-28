@@ -14521,3 +14521,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED — cleanup ownership is balanced in both contextual branches. Local Go tests and gofmt have not been executed here.
 
 **Commits:** `5457febfb96b1fe4813495be37de5ff8795b791e` (implementation), `f814d7bcd038167f71608812e159205caeba39da` (regression).
+
+
+### Font Stage 4273 — Preserve GSUB position mapping on ContextSubst mismatch (2026-12-28)
+
+- [x] Treat an unsuccessful ContextSubst match as a non-committing operation for both clusters and the caller-provided position map.
+- [x] Restore the original position map when later input coverage fails after the local identity map has been initialized.
+- [x] Add `TestOpenTypeGSUBContextMismatchRestoresPositionMap` to existing `font_test.go`, including a non-identity caller map and a mismatch in the second input glyph.
+- [ ] Run gofmt and focused mismatch, error-rollback, nested path-cleanup, and mixed-cycle tests locally.
+
+**Status:** IMPLEMENTED — mismatch paths now restore the original cluster slice and position map. Local Go tests and gofmt have not been executed here.
+
+**Commits:** `4fe1a44b53e548a9469aceeb2b2abfe1741dafd6` (implementation), `3b5a12760448ef58b57779e515c9695140ae803f` (regression).
