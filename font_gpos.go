@@ -1377,12 +1377,24 @@ func parseOpenTypeValueRecord(data []byte, format uint16) (gposPairAdjustment, e
 		return value, errors.New("goheadless: invalid GPOS ValueRecord length")
 	}
 	position := 0
-	fields := []*int16{&value.XPlacement, &value.YPlacement, &value.XAdvance, &value.YAdvance}
 	for bit := uint(0); bit < 8; bit++ {
-		if format&(1<<bit) == 0 { continue }
+		if format&(1<<bit) == 0 {
+			continue
+		}
 		v := binary.BigEndian.Uint16(data[position:])
 		position += 2
-		if bit < 4 { *fields[bit] = int16(v) } else { value.DeviceOffsets[bit-4] = v }
+		switch bit {
+		case 0:
+			value.XPlacement = int16(v)
+		case 1:
+			value.YPlacement = int16(v)
+		case 2:
+			value.XAdvance = int16(v)
+		case 3:
+			value.YAdvance = int16(v)
+		default:
+			value.DeviceOffsets[bit-4] = v
+		}
 	}
 	return value, nil
 }
