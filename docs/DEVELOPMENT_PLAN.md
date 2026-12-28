@@ -4,9 +4,10 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Add every incomplete header prefix for Format 1 and Format 2 to both generic and contextual fuzz targets.
 - [x] Reuse existing parser rejection, determinism, class-bound, and differential invariants in `font_test.go`.
 - [x] Commit directly to `main`: `7c44dbdb`.
+- [x] Fix generic fuzz seed arity: pass the required raw offset argument; commit `8d037a56`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — ClassDef header and offset boundary corpus seeds are committed; awaiting user-local full-suite validation.
+**Status:** IN PROGRESS — header/offset seeds are committed and the compile-time fuzz-argument mismatch is corrected; awaiting user-local full-suite validation.
 
 **Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
 
