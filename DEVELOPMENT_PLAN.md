@@ -1,28 +1,39 @@
-## Font Stage 4107 — Verify cross-type contextual subtable fallthrough after a genuine non-match (2026-12-28)
+## Font Stage 4108 — Verify encoded order and fallthrough using a real ContextPos Lookup (2026-12-28)
 
-- [x] Add the ContextPos-first case where its rule does not match and a later ChainContextPos subtable does.
-- [x] Add the ChainContextPos-first case where its rule does not match and a later ContextPos subtable does.
-- [x] Assert the later matching subtable executes its referenced positioning lookup and earlier non-matches do not block it.
-- [x] Keep both cases in the existing `font_test.go`; no production-code change or new test file.
+- [x] Build a binary GPOS fixture with one selected Lookup type 7 and two ContextPos Format 3 subtables in encoded order.
+- [x] Make the first subtable a genuine non-match and the second a match that invokes an unselected SinglePos dependency.
+- [x] Exercise feature selection, LookupList parsing, contextual dependency resolution, and SFNT shaping end-to-end.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. Complements Stage 4106: subtable order decides precedence, but only a successful match stops traversal.
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. This replaces synthetic mixed-lookup-type fixtures with a binary-representable case.
 
-**Acceptance:** A non-matching contextual subtable of either type permits later subtables of the other type to match; the first actual match applies exactly once.
+**Acceptance:** The parser retains encoded subtable order within a real GPOS Lookup; a non-matching earlier ContextPos subtable permits a later matching ContextPos subtable to apply its referenced positioning action.
 
 ---
 
-## Font Stage 4106 — Preserve encoded subtable order across ContextPos and ChainContextPos (2026-12-28)
+## Font Stage 4107 — Cross-type contextual subtable model review (2026-12-28)
 
-- [x] Model separate parsed subtable entries sharing one LookupList index, with consistent lookup-level flags and GDEF metadata.
-- [x] Add both ordering cases: an earlier ChainContextPos subtable wins over a later matching ContextPos subtable, and an earlier ContextPos subtable wins over a later matching ChainContextPos subtable.
-- [x] Assert only the first matching subtable's referenced positioning action is applied.
-- [x] Keep coverage in the existing `font_test.go`; no production-code change or new test file.
-- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28).
+- [x] Review the binary GPOS Lookup model: one Lookup has one LookupType, so ContextPos (type 7) and ChainContextPos (type 8) cannot be separate subtables within the same real Lookup.
+- [x] Remove synthetic same-index cross-type cases that cannot be produced by the parser, avoiding false claims about encoded binary behavior.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Encoded subtable order is preserved across ContextPos and ChainContextPos types; the first matching subtable wins.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28); synthetic cross-type cases superseded after format-model review.
 
-**Acceptance:** ContextPos and ChainContextPos subtable types do not override the encoded subtable order; the first matching subtable in a Lookup wins regardless of its contextual lookup type.
+**Acceptance:** Regression tests model structures representable by actual OpenType GPOS binary tables.
+
+---
+
+## Font Stage 4106 — Preserve encoded subtable order across contextual lookup families (2026-12-28)
+
+- [x] Initially add cross-family ordering cases; later review established that a real GPOS Lookup has one LookupType and cannot mix ContextPos type 7 with ChainContextPos type 8 subtables.
+- [x] Replace the unrepresentable synthetic coverage with binary-parser integration in Stage 4108.
+- [x] Keep the follow-up correction in the existing `font_test.go`; no new test file.
+- [x] User-reported full-suite validation passed before the model correction (2026-12-28); corrected regression awaits validation.
+
+**Status:** SUPERSEDED BY FORMAT-MODEL REVIEW. Do not interpret the former synthetic cross-type cases as evidence of mixed-type binary Lookup behavior.
+
+**Acceptance:** Encoded order is tested among subtables belonging to the same valid GPOS LookupType.
 
 ---
 
