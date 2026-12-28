@@ -1660,6 +1660,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		lookupListIndex int
 		entry           []gposPairLookup
 		validated       bool
+		hasPairPos      bool
 	}
 	dependencies := make([]dependency, 0, len(records))
 	recordDependencies := make([]int, len(records))
@@ -1688,12 +1689,14 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			}
 		}
 	}
+	hasPairPos := false
 	for recordIndex := range records {
 		dependency := &dependencies[recordDependencies[recordIndex]]
 		if len(dependency.entry) == 0 {
 			return false, nil
 		}
 		if dependency.validated {
+			hasPairPos = hasPairPos || dependency.hasPairPos
 			continue
 		}
 		// Preserve the original error precedence: validate every subtable's
@@ -1705,12 +1708,14 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		}
 		for _, lookup := range dependency.entry {
 			pairPos := lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil
+			dependency.hasPairPos = dependency.hasPairPos || pairPos
 			if lookup.unsupported || (lookup.single == nil && !pairPos) ||
 				lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
 				len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
 				return false, nil
 			}
 		}
+		hasPairPos = hasPairPos || dependency.hasPairPos
 		dependency.validated = true
 	}
 	// Save each target immediately before its record. Repeated targets are
@@ -1723,18 +1728,8 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	// each subtable's accepted right neighbor before execution so the journal
 	// can reserve its exact size without overallocating when no neighbor exists.
 	// SinglePos-only transactions do not need either PairPos index slice.
-	hasPairPos := false
-	for recordIndex := range records {
-		for _, lookup := range dependencies[recordDependencies[recordIndex]].entry {
-			if lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil {
-				hasPairPos = true
-				break
-			}
-		}
-		if hasPairPos {
-			break
-		}
-	}
+	// hasPairPos was accumulated during dependency preflight, avoiding another
+	// traversal of the matched records and their resolved subtable entries.
 	var recordPairOffsets, pairRightIndices []int
 	if hasPairPos {
 		recordPairOffsets = make([]int, len(records)+1)
