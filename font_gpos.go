@@ -2224,13 +2224,7 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 	}
 	anchorOffsets = uniqueAnchorOffsets
 
-	coverageEnd := len(data)
-	for _, offset := range anchorOffsets {
-		if offset > coverageOffset {
-			coverageEnd = offset
-			break
-		}
-	}
+	coverageEnd := contextualSiblingEnd(coverageOffset, anchorOffsets, len(data))
 	coverageData := data[coverageOffset:coverageEnd]
 	if len(coverageData) < 4 {
 		return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage")
@@ -2269,12 +2263,7 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 			if item.offset == 0 {
 				continue
 			}
-			end := len(data)
-			for _, next := range anchorOffsets {
-				if next > item.offset && next < end {
-					end = next
-				}
-			}
+			end := contextualSiblingEnd(item.offset, anchorOffsets, len(data))
 			if coverageOffset > item.offset && coverageOffset < end {
 				end = coverageOffset
 			}
@@ -2558,8 +2547,7 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 	sort.Ints(ordered)
 	for i:=1;i<len(ordered);i++ { if ordered[i]==ordered[i-1] { return nil, errors.New("goheadless: duplicate GPOS MarkToBase sibling offset") } }
 	bounded := func(offset int) []byte {
-		end:=len(data)
-		for _,next:=range ordered { if next>offset { end=next; break } }
+		end := contextualSiblingEnd(offset, ordered, len(data))
 		return data[offset:end]
 	}
 	markCoverage,err:=parseOpenTypeCoverage(bounded(markCoverageOffset),glyphCount)
@@ -2583,7 +2571,10 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 	}
 	orderedMarks:=append([]int(nil),markOffsets...);sort.Ints(orderedMarks)
 	for i:=1;i<len(orderedMarks);i++ { if orderedMarks[i]==orderedMarks[i-1] { return nil,errors.New("goheadless: duplicate GPOS MarkArray anchor offset") } }
-	markAnchor:=func(offset int) []byte { end:=len(markArray);for _,next:=range orderedMarks{if next>offset{end=next;break}};return markArray[offset:end] }
+	markAnchor := func(offset int) []byte {
+		end := contextualSiblingEnd(offset, orderedMarks, len(markArray))
+		return markArray[offset:end]
+	}
 
 	baseRecordEnd:=2+baseCount*recordSize
 	baseOffsets:=make([]int,0,baseCount*int(classCount))
@@ -2598,7 +2589,10 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 	}
 	orderedBases:=append([]int(nil),baseOffsets...);sort.Ints(orderedBases)
 	for i:=1;i<len(orderedBases);i++ { if orderedBases[i]==orderedBases[i-1] { return nil,errors.New("goheadless: duplicate GPOS BaseArray anchor offset") } }
-	baseAnchor:=func(offset int) []byte { end:=len(baseArray);for _,next:=range orderedBases{if next>offset{end=next;break}};return baseArray[offset:end] }
+	baseAnchor := func(offset int) []byte {
+		end := contextualSiblingEnd(offset, orderedBases, len(baseArray))
+		return baseArray[offset:end]
+	}
 
 	result:=&gposMarkBaseLookup{marks:make(map[uint16]gposMarkBaseRecord,markCount),bases:make(map[uint16][]*gposMarkBaseAnchor,baseCount),classCount:classCount}
 	for i,glyph:=range markCoverage {
@@ -2813,8 +2807,7 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		}
 	}
 	markAnchorData := func(offset int) []byte {
-		end := len(markArray)
-		for _, next := range orderedMarkAnchors { if next > offset { end = next; break } }
+		end := contextualSiblingEnd(offset, orderedMarkAnchors, len(markArray))
 		return markArray[offset:end]
 	}
 	result := &gposMarkLigatureLookup{
@@ -2849,8 +2842,7 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 	}
 	for i, glyph := range ligatureCoverage {
 		attachOffset := attachOffsets[i]
-		attachEnd := len(ligatureArray)
-		for _, next := range orderedAttaches { if next > attachOffset { attachEnd = next; break } }
+		attachEnd := contextualSiblingEnd(attachOffset, orderedAttaches, len(ligatureArray))
 		attach := ligatureArray[attachOffset:attachEnd]
 		componentCount := int(binary.BigEndian.Uint16(attach[:2]))
 		recordSize := 2 * int(classCount)
@@ -2884,8 +2876,7 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 			for class := 0; class < int(classCount); class++ {
 				offset := int(binary.BigEndian.Uint16(record[class*2:]))
 				if offset == 0 { continue }
-				end := len(attach)
-				for _, next := range orderedAnchors { if next > offset { end = next; break } }
+				end := contextualSiblingEnd(offset, orderedAnchors, len(attach))
 				anchor, anchorErr := parseOpenTypeAnchorData(attach[offset:end])
 				if anchorErr != nil { return nil, anchorErr }
 				anchors[class] = anchor
@@ -2925,8 +2916,7 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 		}
 	}
 	bounded := func(offset int) []byte {
-		end := len(data)
-		for _, next := range orderedSiblings { if next > offset { end = next; break } }
+		end := contextualSiblingEnd(offset, orderedSiblings, len(data))
 		return data[offset:end]
 	}
 	mark1Coverage, err := parseOpenTypeCoverage(bounded(mark1CoverageOffset), glyphCount)
@@ -2963,8 +2953,7 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 		}
 	}
 	mark1Anchor := func(offset int) []byte {
-		end := len(mark1Array)
-		for _, next := range orderedMark1 { if next > offset { end = next; break } }
+		end := contextualSiblingEnd(offset, orderedMark1, len(mark1Array))
 		return mark1Array[offset:end]
 	}
 	result := &gposMarkMarkLookup{
@@ -3006,8 +2995,7 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 		for class := 0; class < int(classCount); class++ {
 			offset := int(binary.BigEndian.Uint16(record[class*2:]))
 			if offset == 0 { continue }
-			end := len(mark2Array)
-			for _, next := range orderedMark2 { if next > offset { end = next; break } }
+			end := contextualSiblingEnd(offset, orderedMark2, len(mark2Array))
 			anchor, anchorErr := parseOpenTypeAnchorData(mark2Array[offset:end])
 			if anchorErr != nil { return nil, anchorErr }
 			anchors[class] = anchor
