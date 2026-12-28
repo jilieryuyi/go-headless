@@ -1,3 +1,18 @@
+## Font Regression Follow-up 4219 — Correct RTL GDEF fixture and reconcile local test revision (2026-12-28)
+
+- [x] Correct the RTL CursivePos IgnoreMarks fixture to set `hasGlyphClassDef: true`; the earlier fixture edit had not reached this second test.
+- [x] Confirm the MarkAttachmentType fixture on `main` sets `hasMarkAttachClassDef: true`.
+- [x] Confirm the GSUB parser on `main` returns the explicit unsupported-type diagnostic for GSUB LookupType 9.
+- [x] Keep all changes in existing test and implementation files; no new test files or dependencies.
+- [ ] User must sync local `main` to include commits `64ee925c`, `ca6534cf`, and `2f40817b` before interpreting a repeat of the same three diagnostics.
+- [ ] Re-run focused tests and full local suite after syncing; capture the omitted fourth failure if it remains.
+
+**Status:** IN PROGRESS — RTL fixture correction committed directly to `main` as `2f40817b`. The repeated user output still contains the pre-fix GSUB diagnostic and pre-fixture GDEF diagnostics, while the current remote `main` already contains the MarkAttachmentType and GSUB changes. This strongly indicates the test checkout has not incorporated the earlier commits. No local tests were run here; CI is ignored.
+
+**Acceptance:** Test checkout includes the listed commits; both CursivePos fixtures declare the GDEF definitions they require; LookupType 9 reports the expected unsupported-type error; focused and full tests pass.
+
+---
+
 ## Font Regression Follow-up 4218 — Align GDEF fixture presence and GSUB lookup-type diagnostics (2026-12-28)
 
 - [x] Update the direct CursivePos MarkAttachmentType fixture to declare that its GDEF MarkAttachClassDef is present.
