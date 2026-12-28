@@ -1,18 +1,17 @@
-## Font Stage 4257 — Handle empty MultipleSubst output in contextual lookup remapping (2026-12-28)
+## Font Stage 4257 — Enforce the OpenType prohibition on empty MultipleSubst sequences (2026-12-28)
 
-- [x] Identify that a MultipleSubst mapping to an empty sequence deletes its target cluster, while the contextual executor previously remapped only positive expansion deltas.
-- [x] Update contextual SequenceIndex positions after deletion; mark the deleted input as having no surviving target so later records for that same input are skipped instead of redirected to a neighboring glyph.
-- [x] Remove the deleted descendant from the source-origin map and report an original source coordinate as removed only when no expanded descendant for that source remains.
-- [x] Add regressions for deletion followed by repeated and later SequenceIndex actions, and for deleting only one descendant of an earlier expansion.
-- [x] Keep tests in the existing `font_test.go`; no new test file.
-- [x] Commit implementation directly to `main`: `7690fffb005d14fa840a34bc5907ca9d5d5e6e70`.
-- [x] Commit regressions directly to `main`: `29b509871cdb86bbeaa8762d716275254e4cb899`.
-- [ ] Run `gofmt -w font_shaper.go font_test.go` and focused contextual MultipleSubst tests locally.
+- [x] Inspect the contextual executor's handling of zero-output MultipleSubst entries and verify the normative OpenType rule before changing behavior.
+- [x] Confirm the parser already rejects Sequence records whose `glyphCount` is zero; the specification prohibits using MultipleSubst to delete an input glyph.
+- [x] Discard the proposed runtime deletion/remapping behavior because an empty MultipleSubst sequence is malformed input, not a valid substitution.
+- [x] Revert the temporary executor change directly on `main`: `2be2e87b97252dc6cf040a0a961c049647c09796`.
+- [x] Replace synthetic executor tests with a parser-level regression that proves an empty Sequence is rejected.
+- [x] Commit the parser regression directly to `main`: `75c39514c8030b095d9c17ffe2b6b5e4d1c9a2fb`.
+- [ ] Run `gofmt -w font_test.go` and the focused malformed-MultipleSubst parser test locally.
 - [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
 
-**Status:** IN_PROGRESS — implementation and regressions committed; local formatting, compilation, and runtime results have not yet been reported.
+**Status:** IN_PROGRESS — temporary nonconforming runtime behavior has been reverted; parser regression committed; local formatting, compilation, and runtime results have not yet been reported.
 
-**Acceptance:** Empty MultipleSubst output removes exactly the targeted descendant, later original SequenceIndexes remain aligned, repeated actions against the deleted input do not affect adjacent glyphs, and source-removal reporting remains accurate when sibling descendants survive.
+**Acceptance:** A MultipleSubst Sequence with `glyphCount == 0` is rejected by the parser, and valid runtime lookup execution does not treat MultipleSubst as a glyph-deletion mechanism.
 
 ---
 
