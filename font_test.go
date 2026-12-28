@@ -35233,6 +35233,27 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 			t.Fatalf("nil active path result = matched %v, XOffset %v; want true and 6", matched, clusters[0].XOffset)
 		}
 	})
+
+	t.Run("nil active path still detects cycles atomically", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 4}}
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+			}},
+		}}
+		_, _, err := applyGPOSContextualLookupAt(
+			clusters, lookups, 0, 0, 1, nil, 0,
+		)
+		if err == nil || !strings.Contains(err.Error(), "cyclic contextual GPOS lookup reference") {
+			t.Fatalf("nil active path cycle error = %v, want contextual cycle error", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("nil active path cycle partially changed clusters: got %#v, want %#v", clusters, before)
+		}
+	})
 }
 
 func TestGPOSContextualLookupRejectsMalformedSiblingRecordsAtomically(t *testing.T) {
