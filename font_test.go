@@ -45833,3 +45833,38 @@ func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t
 	}
 }
 
+func TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair(t *testing.T) {
+	store := &itemVariationStore{AxisCount: 1, Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}}, Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}}}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 8, Y: 4, YDevice: invalidDevice}},
+		2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}, Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 8, Y: 4, YDevice: validDevice}},
+		3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+	}}
+	makeClusters := func() []ShapedCluster { return []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 10, XOffset: 5, YOffset: 40},
+	} }
+	flagsFor := func(matched map[uint64]bool) *gposPairLookup { return &gposPairLookup{lookupFlag: 0x0001, matchedCursivePairs: matched} }
+	// The rightmost pair succeeds in isolation and consumes the valid Y VariationIndex.
+	control := &ShapedText{Clusters: makeClusters()[1:]}
+	controlFlags := flagsFor(make(map[uint64]bool))
+	if err := applyOpenTypeCursivePositioningWithLookup(control, lookup, controlFlags, 1, &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}); err != nil { t.Fatalf("successful RTL pair control: %v", err) }
+	if control.Clusters[0].YOffset != 33 { t.Fatalf("rightmost RTL source YOffset = %v, want 33", control.Clusters[0].YOffset) }
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	matched := map[uint64]bool{uint64(1)<<32 | 2: false, 77: true}
+	beforeMatched := make(map[uint64]bool, len(matched)); for key, value := range matched { beforeMatched[key] = value }
+	flags := flagsFor(matched)
+	callerCache := gposVariationDeviceCache{outerIndices: [32]uint16{9}, innerIndices: [32]uint16{9}, values: [32]gposDeviceAdjustment{{Delta: 99, Variation: true}}, count: 1}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup, flags, 1, context)
+	if err == nil { t.Fatal("left RTL pair with invalid VariationIndex unexpectedly succeeded") }
+	if !reflect.DeepEqual(clusters, before) { t.Fatalf("failed RTL CursivePos changed glyph positions: got %#v, want %#v", clusters, before) }
+	if !reflect.DeepEqual(matched, beforeMatched) { t.Fatalf("failed RTL CursivePos changed matched-pair state: got %#v, want %#v", matched, beforeMatched) }
+	if !reflect.DeepEqual(callerCache, beforeCache) { t.Fatalf("failed RTL CursivePos changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache) }
+}
