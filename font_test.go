@@ -57167,7 +57167,7 @@ func TestGPOSContextualSparseRecordsRollBackRetainedChildCacheOnLaterError(t *te
 		Store: store, Coordinates: []float64{0.5},
 		variationCache: cache,
 	}
-	contexts := map[int]*gposDeviceContext{1: child}
+	contexts := map[int]*gposDeviceContext{1: child, 2: nil}
 
 	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
 	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
@@ -57212,7 +57212,7 @@ func TestGPOSContextualSparseRecordsRollBackRetainedChildCacheOnLaterError(t *te
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
 		t.Fatal("failed sparse transaction replaced the caller-owned cache coordinate storage")
 	}
-	if _, exists := contexts[2]; exists {
-		t.Fatalf("failed sparse transaction retained the later failed child context: %#v", contexts[2])
+	if retained, exists := contexts[2]; !exists || retained != nil {
+		t.Fatalf("failed sparse transaction did not restore the caller's nil registry entry: value=%#v exists=%v", retained, exists)
 	}
 }
