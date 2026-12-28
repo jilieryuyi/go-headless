@@ -43175,3 +43175,46 @@ func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 		t.Fatalf("wide Coverage linear contextual match = %v, matched=%v; want %v", linearIndices, linearMatched, want)
 	}
 }
+
+// BenchmarkOpenTypeContextualWholeLookupTransaction measures the public
+// contextual-lookup transaction boundary, including its run-wide atomicity
+// staging. The lower-level At benchmark isolates per-match execution; this
+// benchmark prevents that microbenchmark from hiding an outer full-run copy.
+func BenchmarkOpenTypeContextualWholeLookupTransaction(b *testing.B) {
+	for _, size := range []int{64, 1024, 16384} {
+		b.Run(fmt.Sprintf("clusters_%d/single_pos_match", size), func(b *testing.B) {
+			clusters := make([]ShapedCluster, size)
+			for i := range clusters {
+				clusters[i] = ShapedCluster{GlyphID: 6, HasGlyph: true}
+			}
+			clusters[0].GlyphID = 5
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					contextual: []gposContextRule{{
+						Input: [][]uint16{{5}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}},
+				},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				b.Fatalf("whole-lookup fixture: %v", err)
+			}
+			if clusters[0].XOffset != 7 {
+				b.Fatalf("whole-lookup fixture XOffset=%v, want 7", clusters[0].XOffset)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				clusters[0].XOffset = 0
+				if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+					b.Fatalf("whole-lookup benchmark: %v", err)
+				}
+			}
+		})
+	}
+}

@@ -1,13 +1,27 @@
+## Stage 387 — Measure the whole-Lookup contextual transaction boundary (2026-12-28)
+
+- [x] Add an end-to-end benchmark that calls `applyGPOSContextualLookup`, rather than only the per-match `applyGPOSContextualLookupAt` helper.
+- [x] Cover 64, 1,024, and 16,384 Clusters with a successful SinglePos contextual record.
+- [x] Keep the benchmark in the existing `font_test.go`; no new test file.
+- [ ] Obtain ten-run local benchmark results and compare with Stage 384 and the per-match journal benchmark.
+- [ ] Use the measurements to design whole-Lookup sparse rollback while preserving atomicity across later-position failures.
+
+**Status:** BENCHMARK ADDED ON MAIN — this closes a measurement blind spot: per-match journaling does not by itself remove the full-run staging copy at the enclosing Lookup transaction boundary. End-to-end validation is pending.
+
+**Acceptance:** Performance decisions must be based on the complete production transaction boundary, and any later optimization must preserve all-or-nothing behavior when a later contextual match fails.
+
+---
+
 ## Stage 386 — Journal sparse SinglePos contextual mutations (2026-12-28)
 
 - [x] Add a bounded fast path for contextual PosLookupRecords whose referenced LookupList entries contain only SinglePos subtables.
 - [x] Replace full-run staging with a target-cluster undo journal for that fast path; restore entries in reverse order on any later execution error.
 - [x] Retain full-run staging for PairPos, mark attachment, cursive, and nested contextual dependencies that may mutate neighboring or run-wide state.
 - [x] Add a rollback regression for repeated target indices where a later SinglePos record fails after an earlier record mutated the same cluster.
-- [ ] Obtain user-local focused and full-suite validation; CI is ignored.
-- [ ] Obtain ten-run contextual transaction benchmarks at 64, 1,024, and 16,384 Clusters and compare allocation bytes with the Stage 384 baseline.
+- [x] Obtain user-local full-suite validation; user reports `go test ./... -json -timeout=300s` passed. CI is ignored.
+- [ ] Obtain ten-run per-match and whole-Lookup contextual transaction benchmarks at 64, 1,024, and 16,384 Clusters.
 
-**Status:** IMPLEMENTED ON MAIN — SinglePos-only contextual transactions use a sparse undo journal; all other dependency shapes retain the established full-run staging path. Local Go validation and performance measurement are pending.
+**Status:** TEST-VALIDATED ON MAIN — the sparse SinglePos undo journal and rollback regression are included in the user's passing full-suite run. The per-match helper avoids run-sized staging, but the enclosing `applyGPOSContextualLookup` still stages the full run for whole-Lookup atomicity; therefore end-to-end allocation improvement is not yet claimed.
 
 **Acceptance:** SinglePos-only matches no longer allocate or copy proportional to the full Cluster run, and failures restore every touched target exactly. Complex lookup types preserve the previous transactional implementation.
 
