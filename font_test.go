@@ -46336,7 +46336,7 @@ func TestGPOSMarkToMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 	}
 	invalid := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}}},
-		mark2: map[uint16][]*gposMarkBaseAnchor{2: {{AnchorFormat: 99}}},
+		mark2: map[uint16][]*gposMarkBaseAnchor{2: {{AnchorFormat: 1, X: math.NaN()}}},
 		classCount: 1,
 	}
 	lookups := []gposPairLookup{
