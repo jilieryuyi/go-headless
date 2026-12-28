@@ -46785,8 +46785,9 @@ func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 		{lookupListIndex: 6, featureSelected: true, markBase: first},
 		{lookupListIndex: 7, featureSelected: true, markBase: second},
 	}
-	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err == nil {
-		t.Fatal("accepted non-finite mark anchor in a later MarkToBase Lookup")
+	err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
+		t.Fatalf("later MarkToBase Lookup error = %v, want unresolved Anchor format 2 point", err)
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed base-mark pass committed earlier Lookup offsets: got %+v want %+v", shaped.Clusters, before)
