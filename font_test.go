@@ -42755,17 +42755,22 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	// candidate sets; only the parser-proven sorted-set hint differs.
 	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256} {
 		for _, distribution := range []struct {
-			name    string
-			glyph   uint16
-			matches bool
+			name          string
+			glyph         uint16
+			mismatchIndex int
+			matches       bool
 		}{
-			{name: "hit_first", glyph: 0, matches: true},
-			{name: "hit_middle", glyph: uint16(size / 2), matches: true},
-			{name: "hit_last", glyph: uint16(size - 1), matches: true},
-			{name: "miss", glyph: uint16(size), matches: false},
+			{name: "hit_first", glyph: 0, mismatchIndex: -1, matches: true},
+			{name: "hit_middle", glyph: uint16(size / 2), mismatchIndex: -1, matches: true},
+			{name: "hit_last", glyph: uint16(size - 1), mismatchIndex: -1, matches: true},
+			{name: "miss_input_first", glyph: uint16(size / 2), mismatchIndex: 0},
+			{name: "miss_input_middle", glyph: uint16(size / 2), mismatchIndex: 1},
+			{name: "miss_input_last", glyph: uint16(size / 2), mismatchIndex: 2},
+			{name: "miss_backtrack_first", glyph: uint16(size / 2), mismatchIndex: -1},
+			{name: "miss_lookahead_first", glyph: uint16(size / 2), mismatchIndex: 3},
 		} {
-			// Avoid duplicate first/middle/last cases for a singleton.
-			if size == 1 && distribution.name != "hit_first" && distribution.name != "miss" {
+			// Avoid duplicate first/middle/last hit cases for a singleton.
+			if size == 1 && distribution.name == "hit_middle" || size == 1 && distribution.name == "hit_last" {
 				continue
 			}
 			for _, strategy := range []struct {
@@ -42777,6 +42782,13 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 					for i := range clusters {
 						clusters[i] = ShapedCluster{GlyphID: distribution.glyph, HasGlyph: true}
 					}
+				if distribution.name != "hit_first" && distribution.name != "hit_middle" && distribution.name != "hit_last" {
+					clusterIndex := position + distribution.mismatchIndex
+					if distribution.name == "miss_backtrack_first" {
+						clusterIndex = position - 1
+					}
+					clusters[clusterIndex].GlyphID = uint16(size)
+				}
 					position := 24
 					wideSet := func() []uint16 {
 						set := make([]uint16, size)
