@@ -2573,7 +2573,7 @@ func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup
 			lookupContext = gposLookupDeviceContext(deviceContext)
 			deviceContextsByLookup[pairs.lookupListIndex] = lookupContext
 		}
-		if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, pairs.markMark, &pairs, scale, lookupContext); err != nil {
+		if err := applySelectedGPOSMarkToMarkSubtableInPlace(staged, pairs.markMark, &pairs, scale, lookupContext); err != nil {
 			return err
 		}
 	}
@@ -3995,6 +3995,13 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 // inherited, allowing a chain of stacked marks to retain the anchor origin.
 func applyOpenTypeMarkToMark(shaped *ShapedText, lookup *gposMarkMarkLookup, scale float64) error {
 	return applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, scale)
+}
+
+// applySelectedGPOSMarkToMarkSubtableInPlace executes one selected MarkToMark
+// subtable against the selected phase's already isolated Lookup context.
+// The outer MarkToMark phase owns the staged cluster transaction.
+func applySelectedGPOSMarkToMarkSubtableInPlace(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	return applyOpenTypeMarkToMarkWithLookupInPlace(shaped, lookup, flags, scale, deviceContext)
 }
 
 func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
