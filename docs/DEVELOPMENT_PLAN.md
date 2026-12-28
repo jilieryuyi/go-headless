@@ -10,6 +10,8 @@
 
 **Implementation commit:** `81fb5283e975db17b5f5590eae3987f7e4879e23`.
 
+**Compile-fix commit:** `7d88caf6766d4bb971f42ac9c993f06aed1342aa` (replace an invalid direct comparison of `ShapedCluster` values, which contain a slice, with `reflect.DeepEqual`). The user-reported focused, related, and full-suite commands initially stopped at compile time on that assertion; rerun validation after this fix. Formatting was reported successful.
+
 **Rationale:** Stages 4454–4455 cover retained VariationIndex cache restoration across distinct and repeated child Lookup records. The sparse transaction journal also has a separate PairPos responsibility: one record can mutate its target and right neighbor, and a following record can target that same neighbor and mutate the next glyph. A later failure must reverse overlapping snapshots in exact reverse execution order while the outer transaction journal retains the original value only once per affected cluster.
 
 **Acceptance:** Two overlapping PairPos records followed by a failing sibling must restore the complete cluster slice, and the transaction journal must contain the original values for all affected indices (including the shared middle glyph and final right neighbor).
