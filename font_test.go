@@ -13632,6 +13632,39 @@ func TestSelectedGPOSLookupSiblingBoundsScale(t *testing.T) {
 			}
 		})
 	}
+	malformedLookupLists := []struct {
+		name   string
+		mutate func([]byte)
+	}{
+		{
+			name: "duplicate LookupList offsets",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[lookupListOffset+4:], 0)
+			},
+		},
+		{
+			name: "Lookup offset points into the offset array",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[lookupListOffset+2:], uint16(2+2*count-1))
+			},
+		},
+		{
+			name: "Lookup offset exceeds LookupList bounds",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[lookupListOffset+2:], 0xffff)
+			},
+		},
+	}
+	for _, tc := range malformedLookupLists {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := append([]byte(nil), fontData...)
+			tc.mutate(bad)
+			font.data = bad
+			if _, err := font.parseSelectedGPOSPairLookups(nil); err == nil {
+				t.Fatalf("accepted malformed GPOS LookupList: %s", tc.name)
+			}
+		})
+	}
 	bad := append([]byte(nil), fontData...)
 	binary.BigEndian.PutUint16(bad[firstLookup+6:], uint16(payloadStart-firstLookup+1))
 	font.data = bad
