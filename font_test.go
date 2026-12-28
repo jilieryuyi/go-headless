@@ -49728,6 +49728,36 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := missingAnchorShaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
 		t.Fatalf("missing component anchor changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
+	// A ligature Lookup whose component count disagrees with the GSUB
+	// component metadata must not replace an earlier MarkToBase attachment.
+	mismatchedComponentsShaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	mismatchedComponentsLookup := ligatureLookup
+	mismatchedComponentsLookup.markLigature = &gposMarkLigatureLookup{
+		marks: ligatureLookup.markLigature.marks,
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			1: {Components: [][]*gposMarkBaseAnchor{
+				{{AnchorFormat: 1, X: 100, Y: 200}},
+				{{AnchorFormat: 1, X: 120, Y: 220}},
+			}},
+		},
+		classCount: 1,
+	}
+	if err := applyGPOSBaseMarkAttachments(mismatchedComponentsShaped, []gposPairLookup{
+		firstBaseLookup, mismatchedComponentsLookup, secondBaseLookup,
+	}, 1, nil); err != nil {
+		t.Fatalf("apply MarkToLigature Lookup with mismatched component count: %v", err)
+	}
+	if got := mismatchedComponentsShaped.Clusters[1]; got.XOffset != 47 || got.YOffset != 65 {
+		t.Fatalf("mismatched component count cleared prior MarkToBase history: (%g,%g), want (47,65)", got.XOffset, got.YOffset)
+	}
+	if got := mismatchedComponentsShaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
+		t.Fatalf("mismatched component count changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
+	}
 }
 
 
