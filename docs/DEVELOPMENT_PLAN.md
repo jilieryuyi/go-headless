@@ -12265,3 +12265,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — duplicate parent-lookup scan removed from the whole-Lookup sparse path; local validation is pending.
 
 **Acceptance:** The whole-Lookup executor must collect the parent entry once and reuse it without changing dependency resolution, LookupFlag error precedence, or sparse/full-staging selection.
+
+
+## Font Stage 4152 — Measure repeated sparse-rule dependency preparation (2026-12-28)
+
+- [x] Add a whole-Lookup benchmark in which the same SinglePos-only contextual rule matches every cluster position.
+- [x] Cover 16, 64, and 256 matching positions to expose dependency-plan preparation costs that a single-match benchmark cannot reveal.
+- [x] Construct and validate fixtures outside the timed loop; reset only mutable positioning output during each iteration.
+- [x] Report allocations and verify every matched cluster receives the expected positioning adjustment.
+- [x] Keep the benchmark in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local repeated-match benchmark and full-suite results before choosing a rule-plan cache design; CI results are ignored.
+
+**Status:** IN_PROGRESS — repeated-match benchmark committed; runtime measurements are pending.
+
+**Acceptance:** Obtain comparable ns/op and B/op across increasing match counts. Any subsequent dependency-plan reuse must preserve per-call transaction isolation and avoid mutating parsed rule data or introducing shared mutable caches.
