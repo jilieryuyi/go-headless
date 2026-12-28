@@ -12241,7 +12241,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Replace the unconditional sparse-classifier map with an eight-entry inline key set.
 - [x] Promote to a hash map only after the ninth distinct dependency, retaining constant-time duplicate checks for larger dependency sets.
 - [x] Iterate contextual and chained-contextual rule collections without constructing a temporary slice.
-- [x] Add regression coverage for 1, 8, 9, and 16 unique dependencies, duplicates across rule collections, and rejection of a non-sparse dependency after promotion.
+- [x] Add regression coverage for 1, 8, 9, and 16 unique dependencies, duplicates across rule collections, and rejection of a non-sparse dependency after promotion; use disjoint LookupList indices so the parent lookup cannot be mistaken for a child dependency.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
 - [ ] Await user-local focused tests, full suite, and contextual classifier benchmarks; CI results are ignored.
 
