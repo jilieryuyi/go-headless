@@ -2001,7 +2001,7 @@ func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextu
 	return dependencies, recordDependencies, dependencySlots, tableMask, hashShift
 }
 
-func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
+func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster, childLookupContexts map[int]*gposDeviceContext) (bool, error) {
 	// Keep dependency descriptors in first-record order; parsed lookups are
 	// attached below in source order.
 	dependencies, recordDependencies, dependencySlots, tableMask, hashShift := buildGPOSContextualDependencies(records)
@@ -2113,7 +2113,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 				undo = append(undo, undoEntry{index: right, value: clusters[right]})
 			}
 		}
-		if err := applyGPOSReferencedLookupAtValidatedEntry(clusters, lookups, dependency.entry, dependency.lookupListIndex, target, scale, active, depth+1, deviceContext); err != nil {
+		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, lookups, dependency.entry, dependency.lookupListIndex, target, scale, active, depth+1, childLookupContexts, deviceContext); err != nil {
 			for i := len(undo) - 1; i >= 0; i-- {
 				clusters[undo[i].index] = undo[i].value
 			}
@@ -2261,7 +2261,8 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 				}
 				// SinglePos-only dependency graphs touch only their record
 				// targets; use a compact undo journal instead of cloning the run.
-				handledSingle, journalErr := applyGPOSContextualSparseRecords(clusters, allLookups, rule.Records, inputIndices, scale, active, depth, deviceContext, transactionJournal)
+				childLookupContexts := make(map[int]*gposDeviceContext)
+				handledSingle, journalErr := applyGPOSContextualSparseRecords(clusters, allLookups, rule.Records, inputIndices, scale, active, depth, deviceContext, transactionJournal, childLookupContexts)
 				if journalErr != nil {
 					return false, position, journalErr
 				}
@@ -2275,7 +2276,6 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 				// Lookup within this matched parent rule share one child cache.
 				// The map is local to the rule, so parent/child and separate
 				// parent-rule executions remain isolated.
-				childLookupContexts := make(map[int]*gposDeviceContext)
 				for _, record := range rule.Records {
 					sequence := int(record.SequenceIndex)
 					target := inputIndices[sequence]
