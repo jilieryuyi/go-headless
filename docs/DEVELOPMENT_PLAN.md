@@ -4,6 +4,7 @@
 - [x] Preserve the underlying validation error using `%w`.
 - [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` test with a NaN-coordinate case at nonzero VariationIndex (1, 1).
 - [x] Assert the diagnostic contains both the VariationIndex pair and the original invalid-axis detail.
+- [x] Correct the region-axis mismatch assertion to match the validator's exact `variation coordinate count` wording; retain the outer/inner/region-slot context assertion.
 - [ ] Run gofmt and the focused ItemVariationStore evaluation tests locally.
 - [ ] Run GPOS VariationIndex cache and CursivePos/contextual rollback regression groups locally. CI results remain ignored.
 
