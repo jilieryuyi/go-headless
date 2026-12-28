@@ -1,3 +1,19 @@
+## Stage 456 — Lock down combined GPOS mark-filter precedence and sparse class defaults
+
+- [x] Expand the existing LookupFlag predicate table to cover both MarkFilteringSet membership outcomes while MarkAttachmentType is also set.
+- [x] Cover cases where set membership conflicts with the attachment class in both directions; the set result must control filtering.
+- [x] Cover a glyph absent from the MarkAttachClassDef coverage array; its implicit class zero must not match a nonzero MarkAttachmentType.
+- [x] Preserve IgnoreMarks precedence over both mark-specific filters.
+- [x] Keep all cases in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `ed24b358`.
+- [ ] Run the focused LookupFlag test and full local suite.
+
+**Status:** IN PROGRESS — the shared filtering predicate already implements the OpenType precedence; this stage strengthens the contradictory-input and sparse-ClassDef regression matrix. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** When both UseMarkFilteringSet and MarkAttachmentType are set, membership in the selected MarkGlyphSet alone determines whether a Mark glyph is ignored. Without set filtering, absent MarkAttachClassDef coverage behaves as class zero, and IgnoreMarks remains dominant.
+
+---
+
 ## Stage 455 — Verify MarkAttachmentType filtering across mark attachment families
 
 - [x] Add MarkToBase and MarkToLigature regressions with a nonmatching-class intermediate Mark glyph.
