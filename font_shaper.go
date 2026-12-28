@@ -145,11 +145,15 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 		originalPositionMap = append([]int(nil), (*positionMap)...)
 	}
 	defer func() {
-		if resultErr != nil || !matchedResult {
+		if resultErr != nil {
 			*clusters = originalClusters
 			if positionMap != nil {
 				*positionMap = originalPositionMap
 			}
+			return
+		}
+		if !matchedResult && positionMap != nil {
+			*positionMap = originalPositionMap
 		}
 	}()
 	contextFilter := gsubLookupFilter{lookupFlag: lookupFlag, markFilteringSet: markFilteringSet, glyphDefinition: gdef}
