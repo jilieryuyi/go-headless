@@ -1,3 +1,22 @@
+## Font Stage 4451 — roll back PairPos neighbor changes after nil-path cycle failure (2026-12-29)
+
+- [x] Extend the existing `font_test.go` recursion-boundary test rather than creating a new test file.
+- [x] Execute a successful PairPos sibling that mutates both the input glyph and its physical right neighbor.
+- [x] Follow it with a self-referential contextual child while the active-path map is nil at the entry point.
+- [x] Require the explicit cycle error and compare the complete two-cluster slice against its original snapshot.
+- [ ] Run gofmt and the focused recursion-boundary test locally.
+- [ ] Run related PairPos neighbor rollback, nested cycle, and depth-boundary tests locally.
+- [ ] Run the complete Go test suite locally; ignore all CI results.
+- [ ] Fix any local failures before marking this stage complete.
+
+**Task status:** IN_PROGRESS (regression committed to main; local formatting and execution remain pending).
+
+**Rationale:** Stage 4450 proves rollback after a successful SinglePos sibling, which only changes its target cluster. PairPos can also mutate the accepted physical right neighbor. This case proves the enclosing contextual transaction discards both sides of that pair when a later sibling reports a cycle, including when the caller supplied a nil active-path map.
+
+**Acceptance:** The call returns the contextual cycle error and both glyph clusters retain every original field, including the right neighbor's positioning fields.
+
+---
+
 ## Font Stage 4450 — verify nil-path cycle rollback after a successful sibling (2026-12-29)
 
 - [x] Extend the nil active-path regression in the existing `font_test.go` recursion-boundary test.
