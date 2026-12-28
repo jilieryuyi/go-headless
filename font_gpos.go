@@ -3621,25 +3621,24 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	parentDeviceContext := firstGPOSDeviceContext(deviceContexts)
-	deviceContext := parentDeviceContext
-	var stagedVariationCache gposVariationDeviceCache
-	if parentDeviceContext != nil {
-		contextCopy := *parentDeviceContext
-		if parentDeviceContext.variationCache != nil {
-			stagedVariationCache = *parentDeviceContext.variationCache
-		}
-		contextCopy.variationCache = &stagedVariationCache
-		deviceContext = &contextCopy
-	}
-	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil { return err }
-	copy(shaped.Clusters, staged.Clusters)
-	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
+	var cacheSnapshot gposVariationDeviceCache
 	if parentDeviceContext != nil {
 		if parentDeviceContext.variationCache == nil {
 			parentDeviceContext.variationCache = &gposVariationDeviceCache{}
 		}
-		*parentDeviceContext.variationCache = stagedVariationCache
+		// Keep the child Lookup's cache pointer stable across repeated
+		// PosLookupRecords. The cluster/flag state is staged separately, while
+		// this snapshot makes cache writes part of the same transaction.
+		cacheSnapshot = *parentDeviceContext.variationCache
 	}
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, parentDeviceContext); err != nil {
+		if parentDeviceContext != nil {
+			*parentDeviceContext.variationCache = cacheSnapshot
+		}
+		return err
+	}
+	copy(shaped.Clusters, staged.Clusters)
+	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
 }
 
