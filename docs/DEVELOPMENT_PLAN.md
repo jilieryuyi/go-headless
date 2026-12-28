@@ -4,9 +4,9 @@
 - [x] Extend the existing ContextPos and ChainContextPos Format 1/2 fuzz targets to lower each applicable exclusive bound to the highest referenced index and require rejection.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Commit directly to `main`: `6d8068d5` (fuzz invariants), `75f93753` (formatting correction).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — exclusive-bound metamorphic checks are added to all four Format 1/2 contextual GPOS fuzz targets; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — exclusive-bound metamorphic checks in all four ContextPos/ChainContextPos Format 1/2 fuzz targets passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Every accepted contextual Format 1/2 table must be rejected when its glyph or LookupList exclusive bound is reduced below any referenced index, while deterministic parsing and existing accepted-input invariants remain intact.
 
