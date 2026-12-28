@@ -4,9 +4,9 @@
 - [x] Reuse cached ends during sibling-header overlap validation.
 - [x] Increase the reverse-payload-order integration test from 256 to 1,024 Lookup records.
 - [x] Commit directly to `main`: `eadfec6e`, `49ff45ed`.
-- [ ] Obtain user-local full-suite validation; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — Lookup boundary precomputation and 1,024-record regression are committed; awaiting local test confirmation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — cached sibling boundaries and the 1,024-Lookup reverse-payload regression pass in the user's full-suite run.
 
 ---
 
