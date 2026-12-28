@@ -43518,10 +43518,10 @@ func BenchmarkApplyGPOSContextualSparseRecordsThreshold(b *testing.B) {
 					)
 					if err != nil || !matched {
 						b.Fatalf("sparse record execution = (%t, %v), want match", matched, err)
-						}
+					}
 					if clusters[0].XOffset != float64(recordCount) {
-					b.Fatalf("XOffset = %v, want %d", clusters[0].XOffset, recordCount)
-				}
+						b.Fatalf("XOffset = %v, want %d", clusters[0].XOffset, recordCount)
+					}
 				}
 			})
 		}
