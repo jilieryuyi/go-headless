@@ -140,9 +140,16 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 	// A contextual lookup is one ordered operation: if a nested action fails,
 	// restore every substitution/removal made by this rule before returning.
 	originalClusters := append([]ShapedCluster(nil), (*clusters)...)
+	originalPositionMap := []int(nil)
+	if positionMap != nil {
+		originalPositionMap = append([]int(nil), (*positionMap)...)
+	}
 	defer func() {
 		if resultErr != nil {
 			*clusters = originalClusters
+			if positionMap != nil {
+				*positionMap = originalPositionMap
+			}
 		}
 	}()
 	contextFilter := gsubLookupFilter{lookupFlag: lookupFlag, markFilteringSet: markFilteringSet, glyphDefinition: gdef}
