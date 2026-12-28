@@ -4,7 +4,7 @@
 - [x] Preserve table-scoped fallback behavior for legacy nested fixtures.
 - [x] Retain existing ExtensionSubst regression coverage.
 - [x] Commit directly to `main`: `cd9c7817`.
-- [ ] Obtain user-local full-suite validation; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
 **Status:** IN_PROGRESS — ExtensionSubst sibling-boundary lookup is indexed; awaiting local test confirmation.
 
