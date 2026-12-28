@@ -1,3 +1,14 @@
+## Font Regression Follow-up 4337A — distinct contextual CursivePos target pairs (2026-12-28)
+
+- [x] Add a same-child-Lookup regression with sibling PosLookupRecords targeting two adjacent, distinct cursive pairs.
+- [x] Assert the second pair consumes the first pair's resulting positioned origin rather than being skipped or reset.
+- [x] Keep coverage in existing `font_test.go`; no new test file.
+- [ ] Await focused and full local test feedback; CI remains ignored.
+
+**Status:** IMPLEMENTED — awaiting local validation. Details are appended to `development/4337-stage-contextual-cursive-match-state.md`.
+
+---
+
 ## Font Regression Follow-up 4337 — preserve contextual CursivePos match state (2026-12-28)
 
 - [x] Keep successfully consumed CursivePos pair keys in the child Lookup execution context across sibling PosLookupRecords.
