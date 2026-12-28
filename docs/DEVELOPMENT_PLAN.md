@@ -1,3 +1,19 @@
+## Font Stage 4298 — Align mixed GSUB cycle regression with error-result contract (2026-12-28)
+
+- [x] Trace the mixed ContextSubst → ChainContextSubst → ContextSubst cycle and confirm the first nested SingleSubst is reached before cycle detection.
+- [x] Preserve the expected cycle error and original-cluster rollback assertions.
+- [x] Correct the test to expect `matched == false` when nested execution returns an error, matching the graph executor's explicit error-result contract.
+- [ ] Run the focused mixed-cycle regression and adjacent nested rollback/snapshot tests locally.
+- [ ] Run the full Go test suite locally. CI results are ignored.
+
+**Status:** TEST EXPECTATION CORRECTED — committed directly to `main`; local runtime validation pending.
+
+**Commit:** `f71a097018d58ea5fde0a1dbe9054dd2e31fdf67`.
+
+**Acceptance:** The test verifies that the nested cycle is actually reached, the error propagates, the matched result is cleared on error, and the outer ContextSubst transaction restores the original cluster.
+
+---
+
 ## Font Stage 4297 — Repair stale GSUB nested-rollback test fixtures (2026-12-28)
 
 - [x] Update the cycle-path fixtures to use the activation-token map type introduced by Stage 4293.
