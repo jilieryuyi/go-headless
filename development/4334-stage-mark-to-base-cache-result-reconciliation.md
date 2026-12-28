@@ -20,3 +20,9 @@
 4. Close Stage 4334 only after the focused cache-retention and rollback regressions pass locally.
 
 CI results are excluded. All font tests remain in the existing `font_test.go`; no test file is added.
+
+## Follow-up refinement
+
+The current fixture initializes the mark origin to zero implicitly and resets it only before the second pass. Make the test setup more explicit in the next code edit: reset both mark offsets to zero immediately before **each** invocation, then assert the resulting offsets and child-cache count. This makes every pass independent of the preceding positioning result and keeps the test focused on cache retention rather than accumulated glyph origins.
+
+Do not change the production offset-composition algorithm solely to make repeated application idempotent. The wrapper intentionally composes onto the caller's current shaped run.
