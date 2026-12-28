@@ -59684,7 +59684,7 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 		t.Fatalf("repeated shared child advances = (%g,%g), want (12,12); clusters=%+v",
 			success[1].Advance, success[3].Advance, success)
 	}
-	if success[2] != initial[2] {
+	if !reflect.DeepEqual(success[2], initial[2]) {
 		t.Fatalf("successful nested Lookup mutated intervening non-glyph cluster: got %+v, want %+v", success[2], initial[2])
 	}
 	if !reflect.DeepEqual(*context.variationCache, beforeCache) {
@@ -59722,7 +59722,7 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 		t.Fatalf("repeated shared child retry advances = (%g,%g), want (12,12); clusters=%+v",
 			retry[1].Advance, retry[3].Advance, retry)
 	}
-	if retry[2] != initial[2] {
+	if !reflect.DeepEqual(retry[2], initial[2]) {
 		t.Fatalf("successful retry mutated intervening non-glyph cluster: got %+v, want %+v", retry[2], initial[2])
 	}
 	if !reflect.DeepEqual(*context.variationCache, beforeCache) {
