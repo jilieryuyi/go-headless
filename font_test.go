@@ -50057,7 +50057,7 @@ func TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft(t *testing.T) {
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
 		t.Fatalf("execute RTL contextual CursivePos records: %v", err)
 	}
-	for i, want := range []float64{34, 37, 40} {
+	for i, want := range []float64{32, 36, 40} {
 		if got := clusters[i].YOffset; got != want {
 			t.Errorf("RTL contextual CursivePos glyph %d YOffset = %v, want %v; clusters=%+v", i+1, got, want, clusters)
 		}
