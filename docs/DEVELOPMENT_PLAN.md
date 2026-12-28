@@ -12207,3 +12207,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — fast path and regression are committed; local runtime validation is pending.
 
 **Acceptance:** Monotonic offsets must avoid sorting without changing result order, duplicate-offset decode reuse, bounds behavior, or error semantics. Arbitrary input order must continue to produce the same results as before.
+
+
+## Font Stage 4148 — Benchmark ordered and reversed contextual Coverage offsets (2026-12-28)
+
+- [x] Add allocation-reporting benchmarks for 8, 32, 128, and 2,048 distinct Coverage tables in monotonic and reversed offset order.
+- [x] Build each benchmark fixture before timing so the measured loop focuses on sibling Coverage parsing, sorting, and decoding.
+- [x] Assert each benchmark iteration returns the expected number of Coverage tables.
+- [x] Keep benchmarks in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused benchmark and full-suite validation; CI results are ignored.
+
+**Status:** IN_PROGRESS — ordered/reversed allocation benchmark committed; local runtime measurements are pending.
+
+**Acceptance:** The benchmark provides directly comparable ns/op and B/op measurements for the monotonic fast path and sorting fallback at small, threshold, medium, and wide cardinalities. No performance claim is considered proven until user-local measurements are available.
