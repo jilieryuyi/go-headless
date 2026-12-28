@@ -12549,3 +12549,13 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — implementation and regression are committed; local runtime validation is pending.
 
 **Acceptance:** Any error in the base/ligature attachment phase leaves the caller's complete cluster slice unchanged, while successful execution preserves additive MarkToBase behavior, replacement MarkToLigature behavior, and Lookup-local match state.
+
+
+### Stage 4170 follow-up — compile-safe malformed-anchor fixtures (2026-12-28)
+
+- [x] Replace invalid `math.NaN()` values assigned to int16 anchor coordinates in both rollback regressions with Anchor format 2 fixtures.
+- [x] Exercise the production error path: Anchor format 2 requires a glyph-outline context, while these isolated rollback tests intentionally pass no device context.
+- [x] Keep both regressions in `font_test.go`.
+- [ ] Await user-local compilation and focused/full test validation; CI results are ignored.
+
+**Status:** FIXTURE CORRECTED — source implementation unchanged; local compilation remains pending.
