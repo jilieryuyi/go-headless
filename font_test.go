@@ -42971,15 +42971,15 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	}
 
 	// Measure the membership-strategy crossover across realistic Coverage
-	// cardinalities and hit distributions. Each strategy sees identical sorted
-	// candidate sets; only the parser-proven sorted-set hint differs.
+	// cardinalities and hit distributions. Both paths see identical sorted candidate sets; the sorted hint selects
+	// the adaptive small-set/large-set membership strategy.
 	// Keep a filtered failure workload beside the Coverage crossover study.
 	// It exercises the allocation-free path after both an ignored mark and a
 	// non-glyph cluster have been skipped in the visible glyph stream.
 	for _, strategy := range []struct {
 		name   string
 		sorted bool
-	}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
+	}{{name: "sorted", sorted: true}, {name: "linear", sorted: false}} {
 		b.Run("filtered_miss_ignore_marks_"+strategy.name, func(b *testing.B) {
 			clusters := []ShapedCluster{
 				{GlyphID: 8, HasGlyph: true},
@@ -43035,7 +43035,7 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			for _, strategy := range []struct {
 				name   string
 				sorted bool
-			}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
+			}{{name: "sorted", sorted: true}, {name: "linear", sorted: false}} {
 				b.Run(fmt.Sprintf("coverage_size_%d_%s_%s", size, distribution.name, strategy.name), func(b *testing.B) {
 					position := 24
 					clusters := make([]ShapedCluster, 64)
