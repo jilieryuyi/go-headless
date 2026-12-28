@@ -42331,3 +42331,41 @@ func TestOpenTypePositioningFeatureListReversePayloadScale(t *testing.T) {
 		t.Fatalf("selected GPOS feature indices = %v, want [0]", indices)
 	}
 }
+
+func TestOpenTypePositioningLangSysRangeScale(t *testing.T) {
+	const count = 2048
+	const scriptOffset = 8
+	const scriptHeaderSize = 4
+	const recordsSize = count * 6
+	const payloadSize = count * 6
+	const scriptSize = scriptHeaderSize + recordsSize + payloadSize
+	const featureOffset = scriptOffset + scriptSize
+	data := make([]byte, featureOffset+2)
+
+	// ScriptList with one DFLT Script. Its LangSys records are tag-sorted,
+	// while their payloads are physically stored in reverse order.
+	binary.BigEndian.PutUint16(data[0:], 1)
+	copy(data[2:6], "DFLT")
+	binary.BigEndian.PutUint16(data[6:], scriptOffset)
+	binary.BigEndian.PutUint16(data[scriptOffset:], 0) // no default LangSys
+	binary.BigEndian.PutUint16(data[scriptOffset+2:], count)
+	for i := 0; i < count; i++ {
+		record := data[scriptOffset+scriptHeaderSize+i*6:]
+		binary.BigEndian.PutUint32(record[:4], uint32(i))
+		relative := scriptHeaderSize + recordsSize + (count-1-i)*6
+		binary.BigEndian.PutUint16(record[4:6], uint16(relative))
+		langSys := data[scriptOffset+relative:]
+		binary.BigEndian.PutUint16(langSys[0:], 0)      // lookupOrder
+		binary.BigEndian.PutUint16(langSys[2:], 0xffff) // no required feature
+		binary.BigEndian.PutUint16(langSys[4:], 0)      // no feature indices
+	}
+	binary.BigEndian.PutUint16(data[featureOffset:], 0) // empty FeatureList
+
+	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
+	if err != nil {
+		t.Fatalf("validate %d reverse-ordered GPOS LangSys ranges: %v", count, err)
+	}
+	if len(indices) != 0 {
+		t.Fatalf("selected feature indices = %v, want none without a default LangSys", indices)
+	}
+}
