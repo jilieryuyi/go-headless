@@ -1,3 +1,17 @@
+## Font Stage 4215 — Preflight LookupFlags in standalone MarkToMark phase (2026-12-28)
+
+- [x] Confirm the standalone MarkToMark attachment helper had its own transaction but did not independently validate selected LookupFlags.
+- [x] Preflight every selected lookup subtable before the first MarkToMark attachment mutation.
+- [x] Extend the existing MarkToMark rollback regression with a valid first subtable and a reserved-flag sibling; assert explicit rejection and unchanged clusters.
+- [ ] Run focused MarkToMark and LookupFlag regressions locally.
+- [ ] Run MarkToBase/MarkToLigature, MarkToMark, contextual GPOS, and full-suite local tests.
+
+**Status:** IN PROGRESS — implementation and regression committed; local Go execution remains required. CI results remain ignored.
+
+**Acceptance:** Standalone MarkToMark execution rejects unsupported flags before any attachment mutation, with the complete cluster slice unchanged.
+
+---
+
 ## Font Stage 4214 — Verify sibling-subtable LookupFlag preflight (2026-12-28)
 
 - [x] Extend the existing LookupFlag regression with a valid MarkToBase subtable followed by an invalid-flag sibling in the same LookupList entry.
