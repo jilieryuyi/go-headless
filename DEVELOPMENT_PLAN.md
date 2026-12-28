@@ -1,3 +1,16 @@
+## Font Stage 4384 — preserve sorted cache invariants for arbitrary reference order (2026-12-29)
+
+- [x] Replace append-only GPOS VariationIndex cache writes with bounded binary-position insertion ordered by `(outerIndex, innerIndex)`.
+- [x] Preserve the fixed 32-entry capacity and keep overflow references uncached and recomputed.
+- [x] Add a reverse-encounter-order regression that verifies sorted storage, correct values, and successful cache reuse after insertion.
+- [ ] Run gofmt and focused reverse-order/cache-integrity regressions locally.
+- [ ] Run the complete GPOS VariationIndex cache, capacity, context-switch, and rollback regression set. CI results remain ignored.
+
+**Status:** PRODUCTION FIX AND REGRESSION TEST COMMITTED TO MAIN; local Go formatting/runtime validation pending.
+
+**Acceptance:** Valid font-defined VariationIndex references may arrive in any order; cache insertion must preserve strict key ordering without rejecting valid executions.
+
+---
 ## Font Stage 4383 — validate GPOS VariationIndex cache entry integrity (2026-12-29)
 
 - [x] Validate that populated cache entries are marked as VariationIndex results and contain finite deltas.
