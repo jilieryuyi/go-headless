@@ -55438,7 +55438,8 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 // by that Lookup's own LookupFlag.
 func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph(t *testing.T) {
 	gdef := &gposGlyphDefinition{
-		glyphClasses:     []uint16{0, 0, 0, 0, 0, 0, 0, 0, 0, 3},
+		// Glyph 2 is the contextual start glyph and must be classified as a mark.
+		glyphClasses:     []uint16{0, 0, 3},
 		hasGlyphClassDef: true,
 	}
 	clusters := []ShapedCluster{
