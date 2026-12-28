@@ -1813,7 +1813,11 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 				i = left
 			}
 			lookup.matchedCursivePairs = matched
-			if err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, lookupDeviceContext); err != nil { return err }
+			// This is already inside a parent contextual transaction. Execute the child
+			// Lookup in place so repeated PosLookupRecords reuse its Lookup-scoped
+			// VariationIndex cache; the public wrapper deliberately isolates direct
+			// callers and would discard these child-cache writes.
+			if err := applySelectedGPOSCursiveSubtableInPlace(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			if matched[pairKey] { return nil }
 			continue
 		}
