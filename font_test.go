@@ -28953,6 +28953,35 @@ func TestSelectedGPOSChainContextFormat2ExecutesReferencedSinglePosLookup(t *tes
 	}
 }
 
+func TestGPOSContextualLookupValidatesFlagsAcrossAllSubtables(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true}}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 3,
+			contextual: []gposContextRule{{Input: [][]uint16{{5}}}},
+		},
+		{
+			lookupListIndex: 3,
+			lookupFlag:      0x0020, // Reserved LookupFlag bit on a sibling subtable.
+			single:          map[uint16]gposPairAdjustment{5: {XPlacement: 19}},
+		},
+	}
+	matched, _, err := applyGPOSContextualLookupAt(
+		clusters, lookups, 3, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 0,
+	)
+	if err == nil {
+		t.Fatal("contextual lookup unexpectedly executed with an invalid sibling LookupFlag")
+	}
+	if matched {
+		t.Fatal("contextual lookup reported a match despite an invalid LookupFlag")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("invalid LookupFlag changed clusters: got %#v, want %#v", clusters, before)
+	}
+}
+
 func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true, XOffset: 3},

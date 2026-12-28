@@ -1,3 +1,16 @@
+## Stage 385 — Validate contextual GPOS LookupFlags across the complete LookupList entry (2026-12-28)
+
+- [x] Validate every parsed subtable sharing the contextual LookupList index before matching or executing any contextual rule.
+- [x] Add a regression where a valid contextual subtable is paired with a sibling subtable carrying a reserved LookupFlag bit; execution must fail without mutating clusters.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local focused and full-suite validation; CI is ignored.
+
+**Status:** IMPLEMENTED ON MAIN — execution-time validation now checks the complete LookupList entry, including sibling subtables that are not themselves contextual. Local Go validation is pending.
+
+**Acceptance:** A malformed LookupFlag on any subtable of a contextual LookupList entry is rejected before matching or mutation, including for synthetic lookup graphs that bypass SFNT parsing.
+
+---
+
 ## Stage 384 — Measure contextual GPOS transaction-copy cost (2026-12-28)
 
 - [x] Audit nested contextual execution staging and confirm the per-match clone preserves atomicity for direct helper callers as well as nested PosLookupRecords.

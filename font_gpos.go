@@ -1587,6 +1587,18 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 	if depth > maxGPOSContextualLookupDepth {
 		return false, position, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
+	// Every parsed subtable belonging to one LookupList entry shares the
+	// same LookupFlag. Validate the complete entry before considering its
+	// contextual subtables so synthetic lookup graphs cannot hide an invalid
+	// flag on a sibling subtable.
+	for _, lookup := range lookups {
+		if lookup.lookupListIndex != lookupListIndex {
+			continue
+		}
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return false, position, err
+		}
+	}
 	key := gposContextualExecutionKey{lookupListIndex: lookupListIndex, position: position}
 	if active[key] {
 		return false, position, fmt.Errorf("goheadless: cyclic contextual GPOS lookup reference at lookup %d position %d", lookupListIndex, position)
@@ -1597,9 +1609,6 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 	for _, parent := range lookups {
 		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
 			continue
-		}
-		if err := validateGPOSLookupExecutionFlag(parent); err != nil {
-			return false, position, err
 		}
 		// LookupFlag applies to the glyph at the PosLookupRecord target too.
 		// The contextual matcher intentionally keeps its starting glyph in
