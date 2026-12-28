@@ -1,3 +1,22 @@
+## Font Stage 4429 — shared nested ChainContextPos GDEF and cache isolation (2026-12-29)
+
+- [x] Review existing shared-child Lookup cache isolation and multi-level GDEF filtering tests.
+- [x] Add `TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions` to the existing `font_test.go`.
+- [x] Reuse one child ChainContextPos Lookup from two parent Lookups with different LookupFlags and conflicting GDEF classifications for the same intervening glyph.
+- [x] Verify the child applies its own IgnoreBaseGlyphs policy rather than inheriting either parent's GDEF classification.
+- [x] Execute the shared child with two parent variation-coordinate contexts and verify distinct VariationIndex-derived advances.
+- [x] Follow each successful nested positioning path with a deep missing-Lookup reference and assert cluster rollback.
+- [ ] Run gofmt and focused Stage 4427–4429 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (test implementation committed; local formatting and Go execution remain pending).
+
+**Status:** Added a shared-child regression test with two parent ChainContextPos Lookups. Parent 0 uses IgnoreLigatures and classifies the intervening glyph as a Ligature; parent 1 uses IgnoreBaseGlyphs and classifies it as a Base. The shared child uses IgnoreBaseGlyphs with its own GDEF classifying the glyph as Base. Both parent executions must reach the child, which must apply its own filter rather than inheriting the parent's GDEF. The child terminal SinglePos uses one VariationIndex under two different parent coordinate contexts, expecting independent advances (14 at 0.25 and 18 at 0.5). Each path also has a deep-failure variant that executes the terminal positioning before referencing missing LookupList index 99, then verifies the original cluster slice is restored. Test committed in `323175c413a8a12d3b030b564096b71611911774`; fixture cleanup commits: `e9c98a1d154f87b4da54e1e0fc63a4fea61772a8` and `daeb355150328af595d8b8697d143bc3a3b95449`. Local gofmt and runtime validation remain pending because this session has no local Go workspace; CI results are intentionally ignored.
+
+**Acceptance:** A referenced Lookup reused by distinct parents must apply only its own LookupFlag/GDEF filtering policy, refresh VariationIndex evaluation for the active parent coordinates, and preserve transactional rollback when a deep descendant fails.
+
+---
+
 ## Font Stage 4428 — combined nested LookupFlags with deep transactional rollback (2026-12-29)
 
 - [x] Review existing nested GPOS mark-filter precedence and deep contextual rollback coverage.
