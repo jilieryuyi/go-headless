@@ -971,10 +971,20 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 		}
 		featureRanges = append(featureRanges, featureRange{tag: tag, start: relative, end: relative + featureSize})
 	}
-	for i := range featureRanges {
-		for j := i + 1; j < len(featureRanges); j++ {
-			if featureRanges[i].start < featureRanges[j].end && featureRanges[j].start < featureRanges[i].end {
-				return nil, fmt.Errorf("goheadless: GPOS Feature tables %q and %q overlap", featureRanges[i].tag, featureRanges[j].tag)
+	sort.Slice(featureRanges, func(i, j int) bool {
+		if featureRanges[i].start != featureRanges[j].start { return featureRanges[i].start < featureRanges[j].start }
+		return featureRanges[i].end < featureRanges[j].end
+	})
+	if len(featureRanges) > 1 {
+		maxEnd := featureRanges[0].end
+		maxRange := featureRanges[0]
+		for _, entry := range featureRanges[1:] {
+			if entry.start < maxEnd {
+				return nil, fmt.Errorf("goheadless: GPOS Feature tables %q and %q overlap", maxRange.tag, entry.tag)
+			}
+			if entry.end > maxEnd {
+				maxEnd = entry.end
+				maxRange = entry
 			}
 		}
 	}
