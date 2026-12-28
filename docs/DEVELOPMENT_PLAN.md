@@ -1,3 +1,15 @@
+## Font Stage 4379 — assert GPOS rollback preserves coordinate backing arrays (2026-12-29)
+
+- [x] Review SinglePos and PairPos cache-generation rollback tests for slice-aliasing blind spots.
+- [x] Capture the original cache coordinate backing-array identity before a failing generation switch in both existing regression tests.
+- [x] Assert rollback restores the original coordinate slice storage as well as its values and cached VariationIndex entry.
+- [ ] Run gofmt and focused SinglePos / PairPos cache rollback tests locally.
+- [ ] Run the full GPOS VariationIndex cache regression group. CI results remain ignored.
+
+**Status:** COORDINATE-SLICE ROLLBACK ASSERTIONS COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no test file was added.
+
+**Acceptance:** Failed ValueRecord and PairPos transactions preserve the exact prior cache coordinate backing array, preventing silent alias replacement while restoring cached values.
+
 ## Font Stage 4378 — reject invalid GPOS cache counts without mutation (2026-12-29)
 
 - [x] Audit corrupt-cache coverage and identify that oversized counts were tested separately but negative counts and full-state immutability were not covered in the same rejection matrix.
