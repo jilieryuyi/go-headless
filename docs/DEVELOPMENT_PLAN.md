@@ -1,3 +1,19 @@
+## Font Stage 4273 — Assert complete non-mutation for filtered ChainContextSubst starts (2026-12-28)
+
+- [x] Strengthen the Stage 4272 table-driven regression with non-zero advances, offsets, text, and ligature-component metadata on both the ignored start and the later visible glyph.
+- [x] Replace partial field assertions with a complete `reflect.DeepEqual` comparison of the full cluster stream after the rejected match.
+- [x] Deep-copy `LigatureComponents` in the expected snapshot so the assertion detects mutations to nested slice data as well as scalar fields.
+- [x] Keep the strengthened regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`: test change `40dfa02338d42d9b7247185312063413ad821d31`; deep-snapshot follow-up `51a5d068bb688b17ad22f42e842d359f355b624a`.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run `go test ./... -run '^TestOpenTypeGSUBChainContextRejectsEveryIgnoredStartClass$' -count=1 -v -timeout=120s` locally.
+- [ ] Run adjacent Stage 4271–4272 ChainContextSubst/ContextSubst filtering regressions and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression strengthened and committed; local formatting, compilation, and runtime validation have not yet been reported.
+
+**Acceptance:** For IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, UseMarkFilteringSet, and glyphless starts, ChainContextSubst rejects the invocation without changing any field or nested component slice in any cluster, and cannot advance to substitute a later visible glyph.
+
+---
 ## Font Stage 4272 — Reject filtered ChainContextSubst starting glyphs (2026-12-28)
 
 - [x] Add a table-driven regression covering IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, UseMarkFilteringSet, and glyphless starting clusters.
