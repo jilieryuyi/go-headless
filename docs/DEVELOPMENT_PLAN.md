@@ -19,10 +19,10 @@
 - [x] Pass the original variadic device-context slice to every referenced contextual, mark attachment, and cursive helper that accepts variadic contexts.
 - [x] Keep first-context extraction only for SinglePos and PairPos ValueRecord APIs whose signatures require a single pointer.
 - [x] Verify the edited function body contains no standalone deviceContext identifier.
-- [ ] User to confirm the tested checkout contains the current main commit and rerun focused contextual tests.
-- [ ] Resume allocation profiling after the package builds.
+- [x] User confirmed focused `TestGPOSContextual` tests and the full `go test ./... -json -timeout=300s` suite pass on the updated main checkout.
+- [x] Resume allocation profiling; isolated and whole-Lookup ten-run benchmark results are recorded in Stage 390.
 
-**Status:** SOURCE NORMALIZATION COMMITTED TO MAIN. The current GitHub main source at the previous HEAD already had no undefined deviceContext identifier in this function. The reported compiler diagnostics therefore do not match that source snapshot; this stage additionally makes all variadic forwarding consistent. No local Go tests were run.
+**Status:** COMPLETED AND USER-VALIDATED — variadic device-context forwarding is normalized and the user's focused/full-suite validation passes. CI is ignored.
 
 ---
 
@@ -69,9 +69,10 @@
 - [x] Add a regression proving both PairPos glyphs are restored when a later match fails.
 - [x] Keep tests in the existing font_test.go.
 - [x] Add both successful PairPos execution assertions and cross-match rollback assertions.
-- [ ] Obtain user-local focused/full-suite validation and ten-run SinglePos/PairPos whole-Lookup benchmark results; CI is ignored.
+- [x] Obtain user-local focused `TestGPOSContextual` and full-suite validation; user reports both pass.
+- [x] Obtain ten-run SinglePos/PairPos whole-Lookup benchmark results at 64, 1,024, and 16,384 clusters; both retain constant allocations across run sizes. See Stage 390.
 
-**Status:** IMPLEMENTED ON MAIN — Sparse contextual transactions now support SinglePos and PairPos dependency graphs; attachment, cursive, and nested contextual graphs retain full-run staging. Local validation and performance measurements are pending.
+**Status:** COMPLETED AND USER-VALIDATED — Sparse contextual transactions support SinglePos and PairPos dependency graphs; attachment, cursive, and nested contextual graphs retain full-run staging. Correctness and end-to-end allocation behavior are confirmed by the user's local results.
 
 **Acceptance:** PairPos changes to both glyph clusters are rolled back after any later Lookup failure, while successful sparse paths avoid copying the complete Cluster run.
 
@@ -86,9 +87,9 @@
 - [x] Add a regression where an early match mutates a cluster and a later match has an invalid SequenceIndex; assert full rollback.
 - [x] Keep regression coverage in existing `font_test.go`; no new test file.
 - [x] Obtain user-local focused contextual and full-suite validation; user reports both passed. CI is ignored.
-- [ ] Obtain ten-run whole-Lookup benchmark results; the supplied ten-run data covers the per-match benchmark, not the whole-Lookup entry point.
+- [x] Obtain ten-run whole-Lookup benchmark results for SinglePos at 64, 1,024, and 16,384 Clusters; allocations remain 104 B/op and 2 allocs/op at every size.
 
-**Status:** IMPLEMENTED ON MAIN — SinglePos-only contextual Lookup execution now uses a run-wide sparse undo journal instead of cloning every Cluster. Local Go validation and end-to-end performance measurements are pending.
+**Status:** COMPLETED AND USER-VALIDATED — SinglePos-only contextual Lookup execution uses a run-wide sparse undo journal instead of cloning every Cluster. The user's focused and full-suite tests pass, and whole-Lookup measurements confirm constant allocation volume.
 
 **Acceptance:** Successful SinglePos-only contextual Lookup execution avoids a Cluster-run-sized copy; any later failure restores all clusters touched by the Lookup. Complex dependency graphs retain the previous atomic staging path.
 
@@ -99,10 +100,10 @@
 - [x] Add an end-to-end benchmark that calls `applyGPOSContextualLookup`, rather than only the per-match `applyGPOSContextualLookupAt` helper.
 - [x] Cover 64, 1,024, and 16,384 Clusters with a successful SinglePos contextual record.
 - [x] Keep the benchmark in the existing `font_test.go`; no new test file.
-- [ ] Obtain ten-run local benchmark results and compare with Stage 384 and the per-match journal benchmark.
-- [ ] Use the measurements to design whole-Lookup sparse rollback while preserving atomicity across later-position failures.
+- [x] Obtain ten-run local benchmark results for SinglePos and PairPos at 64, 1,024, and 16,384 Clusters; record them in Stage 390.
+- [x] Use the measurements to implement whole-Lookup sparse rollback while preserving atomicity across later-position failures (Stages 388–389).
 
-**Status:** BENCHMARK ADDED ON MAIN — this closes a measurement blind spot: per-match journaling does not by itself remove the full-run staging copy at the enclosing Lookup transaction boundary. End-to-end validation is pending.
+**Status:** COMPLETED AND USER-VALIDATED — the benchmark exposed the enclosing transaction boundary, and subsequent sparse SinglePos/PairPos journals removed run-sized successful-path allocations while preserving rollback coverage.
 
 **Acceptance:** Performance decisions must be based on the complete production transaction boundary, and any later optimization must preserve all-or-nothing behavior when a later contextual match fails.
 
