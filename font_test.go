@@ -43487,6 +43487,47 @@ func TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange(t *testing.
 	}
 }
 
+func BenchmarkApplyGPOSContextualSparseRecordsThreshold(b *testing.B) {
+	for _, recordCount := range []int{7, 8, 9, 16, 32} {
+		for _, uniqueMode := range []string{"single_dependency", "all_unique"} {
+			b.Run(fmt.Sprintf("records_%d/%s", recordCount, uniqueMode), func(b *testing.B) {
+				clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true}}
+				inputIndices := []int{0}
+				active := make(map[gposContextualExecutionKey]bool)
+				uniqueCount := 1
+				if uniqueMode == "all_unique" {
+					uniqueCount = recordCount
+				}
+				lookups := make([]gposPairLookup, uniqueCount)
+				for i := range lookups {
+					lookups[i] = gposPairLookup{
+						lookupListIndex: i,
+						single: map[uint16]gposPairAdjustment{5: {XPlacement: 1}},
+					}
+				}
+				records := make([]gposLookupRecord, recordCount)
+				for i := range records {
+					records[i] = gposLookupRecord{SequenceIndex: 0, LookupListIndex: uint16(i % uniqueCount)}
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					clusters[0].XOffset = 0
+					matched, err := applyGPOSContextualSparseRecords(
+						clusters, lookups, records, inputIndices, 1, active, 0, nil, nil,
+					)
+				if err != nil || !matched {
+						b.Fatalf("sparse record execution = (%t, %v), want match", matched, err)
+					}
+				if clusters[0].XOffset != float64(recordCount) {
+					b.Fatalf("XOffset = %v, want %d", clusters[0].XOffset, recordCount)
+				}
+				}
+			})
+		}
+	}
+}
+
 func BenchmarkBuildGPOSContextualDependenciesThreshold(b *testing.B) {
 	for _, recordCount := range []int{7, 8, 9, 16, 32} {
 		for _, uniqueMode := range []string{"single_dependency", "all_unique"} {
