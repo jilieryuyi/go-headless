@@ -52129,6 +52129,40 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 	}
 }
 
+func TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed(t *testing.T) {
+	const lookupIndex = 11
+	const pairKey = uint64(1)
+	entry := []gposPairLookup{{
+		lookupListIndex: lookupIndex,
+		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 8, Y: 4}},
+			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+		}},
+	}}
+	child := &gposDeviceContext{
+		cursiveMatchState: map[uint64]bool{pairKey: false},
+	}
+	contexts := map[int]*gposDeviceContext{lookupIndex: child}
+	clusters := []ShapedCluster{
+		{GlyphID: 2, HasGlyph: true, Advance: 10},
+		{GlyphID: 3, HasGlyph: true, Advance: 5},
+	}
+
+	if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, entry, entry, lookupIndex, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 1, contexts,
+	); err != nil {
+		t.Fatalf("execute referenced CursivePos Lookup with an unmatched state entry: %v", err)
+	}
+	if clusters[1].XOffset != 16 || clusters[1].YOffset != 3 {
+		t.Fatalf("CursivePos target offsets = (%v,%v), want (16,3); false match-state entry incorrectly suppressed the pair",
+			clusters[1].XOffset, clusters[1].YOffset)
+	}
+	if child.cursiveMatchState[pairKey] != true {
+		t.Fatalf("successfully applied CursivePos pair state = %v, want true", child.cursiveMatchState[pairKey])
+	}
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
