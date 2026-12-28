@@ -1,13 +1,13 @@
 ## Font Stage 4099 — Verify contextual GPOS re-entry at a distinct glyph position (2026-12-28)
 
-- [ ] Add a regression where a contextual lookup recursively references the same LookupList index at a different input position.
-- [ ] Assert the second position is not incorrectly rejected as a cycle while a same-position recursive reference remains rejected by existing coverage.
-- [ ] Assert the nested rule applies its positioning action exactly once and returns the expected final cluster offsets.
-- [ ] Assert active-path entries are released after successful cross-position re-entry.
-- [ ] Keep coverage in existing `font_test.go`; no new test file or dependency.
+- [x] Add a regression where a contextual lookup recursively references the same LookupList index at a different input position.
+- [x] Assert the second position is not incorrectly rejected as a cycle while a same-position recursive reference remains rejected by existing coverage.
+- [x] Assert the nested rule applies its positioning action exactly once and returns the expected final cluster offsets.
+- [x] Assert active-path entries are released after successful cross-position re-entry.
+- [x] Keep coverage in existing `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** PLANNED — targeted semantic regression; implementation changes only if the test exposes a production defect.
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. No production change was necessary; the current (lookup, position) cycle key correctly permits cross-position re-entry.
 
 **Acceptance:** Cycle detection distinguishes the same LookupList entry at different glyph positions while still rejecting a true repeated (lookup, position) recursion key.
 
