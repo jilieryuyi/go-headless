@@ -1,3 +1,20 @@
+## Stage 430 — Share VariationIndex results across one complete GPOS Lookup (2026-12-28)
+
+- [x] Extend the positioning device context with an optional transaction-owned VariationIndex cache reference.
+- [x] Give each `applyGPOSContextualLookup` invocation a private context copy and cache, preserving the caller-owned context and preventing cross-Lookup or cross-call reuse.
+- [x] Reuse the same cache across all glyph positions and recursive PosLookupRecord executions belonging to that Lookup.
+- [x] Route both SinglePos and both PairPos ValueRecords through the context cache while retaining a local fallback for standalone executor calls.
+- [x] Bound the cache to 32 distinct outer/inner VariationIndex pairs using fixed arrays; entries beyond capacity remain correct but are evaluated without caching.
+- [x] Add a regression test showing separately decoded references reuse one result across two ValueRecord applications sharing the Lookup context.
+- [x] Commit implementation: `808dbe0e`; PairPos shared-cache correction: `c20593d4`; cross-position regression: `7ed6cc02`; cache capacity/comment refinement: `36d3821c`.
+- [ ] Obtain focused contextual/VariationIndex/PairPos tests, full-suite local validation, and GPOS contextual/PairPos benchmarks with `-benchmem -count=10`.
+
+**Status:** LOOKUP-SCOPED VARIATIONINDEX REUSE IMPLEMENTED — a single contextual Lookup now shares up to 32 distinct VariationIndex results across positions and nested PosLookupRecord calls. The lookup receives a private copy of the device context, so cache state is not written back to caller-owned context and cannot leak into a later Lookup invocation. Cache overflow only reduces reuse; it does not change evaluation semantics. Local test and performance results remain pending.
+
+**Acceptance:** Repeated VariationIndex indices across different glyph positions within one Lookup reuse the computed delta; distinct Lookup invocations remain isolated; malformed store/index errors still propagate; PairPos two-cluster atomicity and contextual rollback remain intact; local measurements quantify the tradeoff.
+
+---
+
 ## Stage 429 — Reuse repeated VariationIndex evaluations within a positioning transaction (2026-12-28)
 
 - [x] Add a fixed-capacity, allocation-free cache for VariationIndex Device evaluations keyed by the VariationIndex outer/inner indices, so separately decoded references to the same variation data also reuse results.
