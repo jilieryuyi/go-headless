@@ -1,12 +1,12 @@
 ## Stage 280 — Differential-check full-domain GPOS Coverage Format 1 and Format 2 (2026-12-28)
 
-- [ ] Add a generated full-domain Format 1 seed (`0..65534`) to the existing `FuzzOpenTypeCoverageFormat1` target with `glyphCount=65535`.
-- [ ] Add a focused regression comparing full-domain Format 1 and single-range Format 2 decoding.
-- [ ] Verify both representations produce exactly 65,535 identical glyph IDs in ascending order.
-- [ ] Keep all coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Add a generated full-domain Format 1 seed (`0..65534`) to the existing `FuzzOpenTypeCoverageFormat1` target with `glyphCount=65535`.
+- [x] Add a focused regression comparing full-domain Format 1 and single-range Format 2 decoding.
+- [x] Verify both representations produce exactly 65,535 identical glyph IDs in ascending order.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — full-domain cross-format equivalence is planned; implementation and user-local validation are pending.
+**Status:** IN_PROGRESS — generated fuzz seed and full-domain differential regression are implemented; user-local full-suite validation is pending.
 
 **Acceptance:** Format 1's explicit glyph array and Format 2's single full-domain range must decode identically for the complete valid uint16 glyph domain.
 
