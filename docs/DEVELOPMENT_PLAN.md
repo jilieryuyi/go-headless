@@ -14055,3 +14055,12 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Latest repair commits:** `366e01f634e8bef3a8001f42aa98a7502af2cc08` (initial SingleSubst/dynamic-key fixture corrections), `e683c4a8f7b010779ba26245ca0e30562e1cec5a` (remaining nested lookup literals and obsolete field).
 
 **Acceptance:** The previously reported compile diagnostics are eliminated; the nested expansion/ligature tests compile and exercise the intended mapping semantics; rollback remains atomic on a later invalid SequenceIndex.
+
+- [x] Add `TestOpenTypeGSUBParentContextRemapsAfterNestedMultipleExpansion`: a nested MultipleSubst expands the first parent input, then a later parent SequenceIndex must still substitute the original third input.
+- [x] Assert output Glyph IDs, source text distribution, removal list, and trailing BreakAfter metadata.
+- [ ] Await local compile and focused test feedback for the new parent-after-child-expansion regression.
+- [ ] Implement child-to-parent position-map composition for nested ContextSubst and ChainContextSubst, including expansions and consumed ligature inputs.
+- [ ] Add rollback and filtered-glyph cases for the composed map, then run the full local test suite. CI results are ignored.
+
+**Additional regression commit:** `5b60ae7af2cfcb2d32fbf3d779e85ebdad137479`.
+
