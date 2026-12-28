@@ -2714,14 +2714,17 @@ func commitGPOSAttachmentLookupFlags(destination, staged *gposPairLookup) {
 	if destination == nil || staged == nil { return }
 	if destination.matchedAttachmentGlyphs == nil {
 		destination.matchedAttachmentGlyphs = staged.matchedAttachmentGlyphs
-		return
+	} else {
+		for index := range destination.matchedAttachmentGlyphs {
+			delete(destination.matchedAttachmentGlyphs, index)
+		}
+		for index, matched := range staged.matchedAttachmentGlyphs {
+			destination.matchedAttachmentGlyphs[index] = matched
+		}
 	}
-	for index := range destination.matchedAttachmentGlyphs {
-		delete(destination.matchedAttachmentGlyphs, index)
-	}
-	for index, matched := range staged.matchedAttachmentGlyphs {
-		destination.matchedAttachmentGlyphs[index] = matched
-	}
+	// Commit the cross-Lookup attachment journal independently. The
+	// per-Lookup match journal may be nil for callers that only stage
+	// priorMarkToBaseAttachments; it must not short-circuit this commit.
 	if destination.priorMarkToBaseAttachments == nil {
 		destination.priorMarkToBaseAttachments = staged.priorMarkToBaseAttachments
 	} else {
