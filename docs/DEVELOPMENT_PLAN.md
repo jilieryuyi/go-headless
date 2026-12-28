@@ -16578,6 +16578,20 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4412 — verify repeated sparse rollback preserves absent registry keys (2026-12-29)
+
+- [x] Compare the repeated-reference rollback path for an initially absent key with the explicit-nil case covered in Stage 4411.
+- [x] Add `TestGPOSSparseRepeatedCreatedChildContextRollbackRemovesAbsentEntry` to the existing `font_test.go` file.
+- [x] Reuse one child Lookup twice: the first record succeeds and creates its context; the second fails during VariationIndex evaluation.
+- [x] Assert the whole-rule rollback restores clusters and removes the key that did not exist before execution.
+- [x] Assert the active contextual lookup set is empty after failure.
+- [ ] Run gofmt and both repeated-child rollback regressions locally.
+- [ ] Run sparse contextual, nested contextual, and referenced Lookup rollback regression groups locally. Ignore all CI results.
+
+**Status:** REPEATED-REFERENCE ABSENT-KEY ROLLBACK REGRESSION COMMITTED TO `main`; local runtime validation pending user feedback. Existing test file reused; no new test file added.
+
+**Commit:** regression `3952e3be9656fb951e29c849fc4c40f8dbfb6cc5`.
+
 ## Font Stage 4411 — cover repeated sparse references to a newly created child Lookup context (2026-12-29)
 
 - [x] Trace repeated LookupList references through sparse-rule context creation, per-record rollback, and whole-rule rollback.
