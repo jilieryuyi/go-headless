@@ -1,3 +1,19 @@
+## Font Stage 4274 — Cover ignored starting glyphs in nested ChainContextSubst lookups (2026-12-28)
+
+- [x] Extend the existing nested ChainContextSubst LookupFlag test rather than creating another test file.
+- [x] Add a parent ContextSubst that legitimately matches a starting Mark while its referenced child ChainContextSubst uses IgnoreMarks.
+- [x] Make the child rule's first Coverage target a later visible Base glyph, so incorrectly advancing past the ignored nested start would expose an erroneous substitution.
+- [x] Assert the outer ContextSubst still matches while the complete cluster stream remains unchanged by the rejected child lookup.
+- [x] Commit directly to `main`: `841a5c7b8899a6d5f179e11d3b6ba3ac735a9b19`.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run `go test ./... -run '^TestOpenTypeNestedChainContextUsesItsOwnLookupFlag$' -count=1 -v -timeout=120s` locally.
+- [ ] Run the Stage 4272–4273 direct-start regressions, broader nested GSUB contextual tests, and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — nested regression committed; local formatting, compilation, and runtime validation remain pending.
+
+**Acceptance:** A nested ChainContextSubst must apply its own LookupFlag to its invocation's starting glyph. If that glyph is ignored, the child lookup must not advance to a later visible glyph or mutate any cluster; the parent lookup retains its independent filtering behavior.
+
+---
 ## Font Stage 4273 — Assert complete non-mutation for filtered ChainContextSubst starts (2026-12-28)
 
 - [x] Strengthen the Stage 4272 table-driven regression with non-zero advances, offsets, text, and ligature-component metadata on both the ignored start and the later visible glyph.
