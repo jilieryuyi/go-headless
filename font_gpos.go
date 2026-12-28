@@ -574,16 +574,19 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 	if lookupListEnd <= lookupBase || lookupListEnd > len(data) {
 		return nil, errors.New("goheadless: invalid selected GPOS LookupList bounds")
 	}
-	starts := make([]int, len(layout.LookupOffsets))
+	// Keep only the sorted sibling-boundary index. The original-order
+	// start for a selected Lookup is available directly from LookupOffsets,
+	// so a second starts slice would duplicate information already in the
+	// parsed LookupList header.
+	orderedStarts := make([]int, len(layout.LookupOffsets))
 	for i, offset := range layout.LookupOffsets {
-		starts[i] = lookupBase + int(offset)
+		orderedStarts[i] = lookupBase + int(offset)
 	}
-	orderedStarts := append([]int(nil), starts...)
 	sort.Ints(orderedStarts)
 	var result []gposPairLookup
 	for workIndex := 0; workIndex < len(lookupIndices); workIndex++ {
 		index := lookupIndices[workIndex]
-		start := starts[index]
+		start := lookupBase + int(layout.LookupOffsets[index])
 		end := contextualSiblingEnd(start, orderedStarts, lookupListEnd)
 		if start < 0 || start > end-6 {
 			return nil, errors.New("goheadless: invalid selected GPOS lookup bounds")
