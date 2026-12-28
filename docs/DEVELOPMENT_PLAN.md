@@ -25,6 +25,19 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 
 **Acceptance:** Replacing timer hooks while the previous deadline provider is blocked cannot schedule or dispatch work using the old snapshot; the replacement deadline is queried and its handler can run.
 
+## Stage 325 — Preserve due timer dispatch across replacement wake notifications (2026-12-28)
+
+- [x] Reproduce the race from `TestPageRuntimeOwnerSkipsTimerHandlerAfterHookReplacement`: the replacement wake can win `select` after its immediate timer is already ready.
+- [x] Factor timer execution into one owner-loop dispatch path shared by the timer and wake branches.
+- [x] After processing a wake, finish its interrupt watcher and clear its Runtime interrupt before checking and dispatching an already-ready timer.
+- [x] Retain the timer-hook generation guard so an obsolete handler is never dispatched.
+- [x] Commit directly to `main`: `64ca2d5d`, `8daade09`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — replacement-wake/timer arbitration fix is committed; awaiting local regression and full-suite validation.
+
+**Acceptance:** When replacing hooks while the old deadline provider is blocked, a queued replacement wake cannot cause a newly ready immediate timer to be skipped or postponed by a second deadline lookup; the old handler remains suppressed.
+
 ## Stage 324 — Scale GDEF MarkGlyphSets sibling-boundary lookup (2026-12-28)
 
 - [x] Replace the per-set linear scan of all sorted Coverage offsets with binary search for the next sibling boundary.
