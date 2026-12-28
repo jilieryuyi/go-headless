@@ -1,3 +1,14 @@
+## Stage 259 — Reuse bounded SinglePos and PairPos Format 1 Device tables (2026-12-28)
+
+- [ ] Cache successfully decoded Device and VariationIndex tables by offset within each subtable, without sharing caches across subtables.
+- [ ] Preserve the existing sibling, inline-record and Coverage overlap checks before reusing a cached target.
+- [ ] Extend existing font tests for shared references across SinglePos Format 2 records and PairPos Format 1 pairs, including distinct targets and malformed boundaries.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — bounded Device resolution reuse is planned; implementation and local validation are pending.
+
+**Acceptance:** Repeated references in one subtable reuse the same immutable decoded Device while invalid offsets and truncated or overlapping siblings remain rejected.
+
 ## Stage 258 — Reuse PairPos Format 2 Device tables (2026-12-28)
 
 - [x] Use sorted sibling boundaries for logarithmic next-offset lookup in PairPos Format 2.
