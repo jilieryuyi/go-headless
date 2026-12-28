@@ -1,3 +1,16 @@
+## Stage 364 — Preallocate exact GPOS ClassDef glyph memberships (2026-12-28)
+
+- [x] Add a shared two-pass ClassDef expansion helper that counts class membership, allocates exact-sized glyph slices, then fills them in ascending glyph order.
+- [x] Route ContextPos Format 2 and all three ChainContextPos Format 2 ClassDefs through the helper.
+- [x] Add regression coverage for class membership, ascending glyph order, exact slice capacity, and empty input.
+- [x] Keep tests in `font_test.go`; no new test file.
+- [x] Commit implementation and regression directly to `main`: `e8cbe71b`, `bdec8d89`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — replaced append-growth based ClassDef expansion with exact-sized per-class slices across both ContextPos Format 2 parsers; awaiting complete local validation.
+
+**Acceptance:** Expanded glyph membership remains ascending and identical, while per-class glyph buffers are allocated once at their final size.
+
 ## Stage 363 — Share immutable ContextPos Format 2 class glyph lists (2026-12-28)
 
 - [x] Remove per-rule copies of the first-position Coverage-by-class glyph list; rules reference the parser-owned shared list.
@@ -5,9 +18,9 @@
 - [x] Add a regression with two rules proving both Coverage and ClassDef glyph slices share backing storage while preserving decoded contents.
 - [x] Keep coverage in `font_test.go`; no new test file.
 - [x] Commit implementation and regression directly to `main`: `5ac997e9`, `fea33efc`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — immutable class glyph lists are now shared across ContextPos Format 2 rules, eliminating duplicate per-rule glyph-slice allocations and copies; awaiting complete local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — immutable class glyph lists are now shared across ContextPos Format 2 rules, eliminating duplicate per-rule glyph-slice allocations and copies; awaiting complete local validation.
 
 **Acceptance:** Multiple rules referencing the same class share decoded glyph storage, with no change to their input glyph contents or matching behavior.
 
