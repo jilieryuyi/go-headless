@@ -1305,7 +1305,16 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 	// PairSets can be stored in any physical order. Their inline ranges
 	// are disjoint because each was parsed within its next sibling boundary.
 	// Sweep sorted ranges and sorted Device offsets once to detect overlap.
-	sort.Slice(pairRanges, func(i, j int) bool { return pairRanges[i][0] < pairRanges[j][0] })
+	slices.SortFunc(pairRanges, func(a, b [2]int) int {
+		switch {
+		case a[0] < b[0]:
+			return -1
+		case a[0] > b[0]:
+			return 1
+		default:
+			return 0
+		}
+	})
 	rangeIndex := 0
 	for _, offset := range deviceOffsets {
 		for rangeIndex < len(pairRanges) && pairRanges[rangeIndex][1] <= offset {
