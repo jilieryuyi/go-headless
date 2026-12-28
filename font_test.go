@@ -51678,6 +51678,44 @@ func TestGPOSContextualLookupRefreshesChildCacheAcrossExecutions(t *testing.T) {
 	}
 }
 
+func TestGPOSSharedChildLookupIsolatesCachesAcrossParentContexts(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	lookups := []gposPairLookup{{
+		lookupListIndex: 1,
+		single: map[uint16]gposPairAdjustment{5: {Devices: [8]*gposDeviceTable{nil, nil, device}}},
+	}}
+	firstParent := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	secondParent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	firstChildren := make(map[int]*gposDeviceContext)
+	secondChildren := make(map[int]*gposDeviceContext)
+	firstClusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10}}
+	secondClusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10}}
+	if err := applyGPOSReferencedLookupAtWithContexts(firstClusters, lookups, 1, 0, 1, make(map[gposContextualExecutionKey]bool), 1, firstChildren, firstParent); err != nil {
+		t.Fatalf("execute shared child Lookup from first parent: %v", err)
+	}
+	if err := applyGPOSReferencedLookupAtWithContexts(secondClusters, lookups, 1, 0, 1, make(map[gposContextualExecutionKey]bool), 1, secondChildren, secondParent); err != nil {
+		t.Fatalf("execute shared child Lookup from second parent: %v", err)
+	}
+	if firstClusters[0].Advance != 14 || secondClusters[0].Advance != 18 {
+		t.Fatalf("shared child advances = (%v,%v), want (14,18) for independent parent coordinates", firstClusters[0].Advance, secondClusters[0].Advance)
+	}
+	firstChild, secondChild := firstChildren[1], secondChildren[1]
+	if firstChild == nil || secondChild == nil || firstChild.variationCache == nil || secondChild.variationCache == nil {
+		t.Fatal("shared child Lookup did not retain both parent-scoped child contexts")
+	}
+	if firstChild == secondChild || firstChild.variationCache == secondChild.variationCache {
+		t.Fatal("same child Lookup index shared a cache across independent parent executions")
+	}
+	if firstChild.Coordinates[0] != 0.25 || secondChild.Coordinates[0] != 0.5 {
+		t.Fatalf("child coordinate snapshots = (%v,%v), want (0.25,0.5)", firstChild.Coordinates, secondChild.Coordinates)
+	}
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,

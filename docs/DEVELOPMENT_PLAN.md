@@ -1,3 +1,15 @@
+## Font Stage 4361 — isolate a shared child Lookup across parent execution contexts
+
+- [x] Add a regression that executes the same child LookupList entry from two independent parent-owned context registries.
+- [x] Use different normalized coordinate vectors and assert each parent execution obtains its own VariationIndex result.
+- [x] Verify the child context objects, caches, and coordinate snapshots remain distinct despite sharing the child Lookup index.
+- [x] Keep the regression in the existing `font_test.go` suite.
+- [ ] Run gofmt and focused nested/contextual cache ownership tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A child Lookup index reused by independent parent execution contexts cannot share or contaminate their VariationIndex caches.
 ## Font Stage 4360 — ensure contextual child caches do not survive a Lookup execution
 
 - [x] Add an integration regression that executes the same contextual Lookup twice against one caller context.
