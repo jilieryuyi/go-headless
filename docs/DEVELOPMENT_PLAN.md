@@ -1,3 +1,17 @@
+## Stage 377 — Ensure the paired wide-Coverage benchmark shares the same candidate data (2026-12-28)
+
+- [x] Audit Stage 376 after reviewing the user's benchmark output.
+- [x] Fix the fixture guard so both `wide_coverage` and `wide_coverage_linear` build the same seven 256-entry ascending candidate sets.
+- [x] Keep only the strategy hint different: binary search for `wide_coverage`, linear fallback for `wide_coverage_linear`.
+- [x] Preserve all other benchmark workloads and the existing test-file layout.
+- [ ] Obtain user local full-suite validation and paired five-run benchmark output.
+
+**Status:** FIXED ON MAIN — the previous Stage 376 edit accidentally guarded candidate-set construction with `mode == "wide_coverage"`, leaving the linear control on the small default sets. The reported output also omitted the `wide_coverage_linear` sub-benchmark, so it cannot yet validate the paired comparison. No performance conclusion is drawn from that run.
+
+**Acceptance:** Both wide modes execute identical 256-element candidate membership checks and differ only in the sorted-set optimization flag.
+
+---
+
 ## Stage 376 — Compare sorted GPOS Coverage membership strategies on identical fixtures (2026-12-28)
 
 - [x] Add `wide_coverage_linear` beside `wide_coverage` in the existing benchmark; both use identical clusters and ascending 256-glyph candidate sets with the match at the final entry.

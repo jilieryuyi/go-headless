@@ -42702,7 +42702,7 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			Input: [][]uint16{{10}, {12}, {14}},
 			Lookahead: [][]uint16{{16}, {18}},
 		}
-		if mode == "wide_coverage" {
+		if mode == "wide_coverage" || mode == "wide_coverage_linear" {
 			// Use the same ascending 256-entry candidate lists for both wide
 			// modes. wide_coverage enables binary search; the linear control
 			// keeps the identical data and traversal but disables the hint.
