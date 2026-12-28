@@ -12625,3 +12625,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
 
 **Acceptance:** A PosLookupRecord child Lookup must not mutate or reuse the parent's VariationIndex memoization state. The child may share its own cache across its subtables for that execution.
+
+
+### Stage 4175 — VariationIndex cache key and capacity hardening (2026-12-28)
+
+- [x] Extend the bounded cache identity beyond OuterIndex/InnerIndex to include ItemVariationStore identity and the exact normalized coordinate vector.
+- [x] Snapshot coordinates when binding a cache context; invalidate all memoized entries when the store or any coordinate changes.
+- [x] Validate cache count before indexing fixed arrays and return a deterministic error for corrupted internal state.
+- [x] Preserve the fixed 32-entry capacity; entries beyond capacity are evaluated without insertion and remain safe to retry.
+- [x] Add regressions for coordinate mutation, store replacement with colliding VariationIndex values, the 33rd entry, and invalid cache count.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused and full-suite validation; CI results are ignored.
+
+**Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
+
+**Acceptance:** A cached VariationIndex result is reusable only for the same ItemVariationStore and identical normalized coordinates. Cache capacity remains bounded and malformed cache state cannot cause an out-of-range access.
