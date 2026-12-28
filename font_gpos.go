@@ -2707,6 +2707,12 @@ func cloneGPOSAttachmentLookupFlags(flags *gposPairLookup) *gposPairLookup {
 			staged.priorMarkToBaseAttachments[index] = matched
 		}
 	}
+	if flags.matchedCursivePairs != nil {
+		staged.matchedCursivePairs = make(map[uint64]bool, len(flags.matchedCursivePairs))
+		for pair, matched := range flags.matchedCursivePairs {
+			staged.matchedCursivePairs[pair] = matched
+		}
+	}
 	return &staged
 }
 
