@@ -7,7 +7,7 @@
 - [x] Commit directly to `main`: `75ef9ca7`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — exclusive-bound fuzz invariants are committed; validation is blocked by the reported compile error in `TestOpenTypeContextualPositioningFormat3Parsers`. The ChainContextPos fixture is being hoisted to the function's opening scope and renamed `chainFixture` to make ownership explicit. CI is ignored.
+**Status:** IN_PROGRESS — exclusive-bound fuzz invariants are committed; validation is blocked by the reported compile error in `TestOpenTypeContextualPositioningFormat3Parsers`. The ChainContextPos fixture has been hoisted immediately after the local Coverage helper, renamed `chainFixture`, and now exists before every truncation-matrix reference. CI is ignored.
 
 **Acceptance:** Parser rejects a Format 3 table when its glyph-count or LookupList-count bound is reduced below a referenced glyph/index, while accepting the original bounds.
 
