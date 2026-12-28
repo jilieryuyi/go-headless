@@ -1,3 +1,19 @@
+## Font Regression Follow-up 4218 — Align GDEF fixture presence and GSUB lookup-type diagnostics (2026-12-28)
+
+- [x] Update the direct CursivePos MarkAttachmentType fixture to declare that its GDEF MarkAttachClassDef is present.
+- [x] Update the RTL IgnoreMarks fixture to declare that its GDEF GlyphClassDef is present.
+- [x] Preserve the parser's distinction between an absent GDEF definition and a present definition whose class values may be zero.
+- [x] Report GSUB lookup types above the supported 1–8 range as explicit unsupported lookup types, matching the shaper's public error contract.
+- [x] Keep regression changes in existing `font_gdef_test.go` and `font_layout.go`; no new test files or dependencies.
+- [ ] Run the focused GDEF/CursivePos and GSUB lookup-flag tests locally.
+- [ ] Run the full local Go test suite after the remaining reported failure is identified.
+
+**Status:** IN PROGRESS — fixture and diagnostic fixes committed directly to `main` (`64ee925c`, `ca6534cf`). User-reported failures identified two direct-constructed GDEF fixtures that omitted the explicit definition-presence bits, plus a GSUB unsupported-type diagnostic mismatch. Local validation is pending; CI results are ignored. One additional failure from the user's four-failure report remains unidentified because its details were omitted.
+
+**Acceptance:** The CursivePos fixtures accurately model GDEF definition presence; unsupported GSUB LookupType 9 is rejected with the expected explicit diagnostic; focused and full local tests pass.
+
+---
+
 ## Font Stage 4217 — Validate mixed flattened and source-only continuation mapping (2026-12-28)
 
 - [x] Extend the existing MarkToLigature occurrence-history test in `font_test.go`.
