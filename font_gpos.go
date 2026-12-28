@@ -171,7 +171,7 @@ func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]uint16,
 	for i := range offsets {
 		offsets[i] = int(binary.BigEndian.Uint32(data[4+i*4:]))
 		if offsets[i] < headerEnd || offsets[i] > len(data)-4 {
-			return nil, errors.New("goheadless: GDEF MarkGlyphSet Coverage offset out of bounds")
+			return nil, fmt.Errorf("goheadless: invalid GDEF MarkGlyphSet %d Coverage: GDEF MarkGlyphSet Coverage offset out of bounds", i)
 		}
 		ordered = append(ordered, offsets[i])
 	}
