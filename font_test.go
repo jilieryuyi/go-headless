@@ -38571,6 +38571,20 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 				}
 			}
 		}
+		var highestNonDefaultGlyph int
+		hasNonDefaultClass := false
+		for glyph, class := range classes {
+			if class != 0 {
+				highestNonDefaultGlyph = glyph
+				hasNonDefaultClass = true
+			}
+		}
+		if hasNonDefaultClass && highestNonDefaultGlyph > 0 {
+			if _, err := parseOpenTypeContextClassDefinition(data, uint16(highestNonDefaultGlyph), classCount); err == nil {
+				t.Fatalf("accepted ClassDef after reducing exclusive glyph bound below glyph %d: %x",
+					highestNonDefaultGlyph, data)
+			}
+		}
 	})
 }
 
