@@ -20405,6 +20405,30 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	if got := withNoGlyph.Clusters[3].Advance; got != 0 {
 		t.Fatalf("MarkToMark changed attached mark advance: %v", got)
 	}
+
+	// IgnoreBaseGlyphs removes an intervening base from the matching stream,
+	// but its advance still contributes to the attached mark's run position.
+	withFilteredBase := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 7},
+		{GlyphID: 2, HasGlyph: true, Advance: 9, XOffset: 31, YOffset: 32},
+		{GlyphID: 3, HasGlyph: true, XOffset: 80, YOffset: 90},
+	}}
+	filteredBaseFlags := &gposPairLookup{
+		lookupFlag: 0x0002,
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 3, 1, 3},
+			hasGlyphClassDef: true,
+		},
+	}
+	if err := applyOpenTypeMarkToMarkWithLookup(withFilteredBase, chainedLookup, filteredBaseFlags, 1); err != nil {
+		t.Fatalf("apply MarkToMark across IgnoreBaseGlyphs-filtered base: %v", err)
+	}
+	if got := withFilteredBase.Clusters[2]; got.XOffset != 1 || got.YOffset != 25 {
+		t.Fatalf("MarkToMark offset across filtered base = (%v,%v), want (1,25)", got.XOffset, got.YOffset)
+	}
+	if got := withFilteredBase.Clusters[1]; got.XOffset != 31 || got.YOffset != 32 || got.Advance != 9 {
+		t.Fatalf("IgnoreBaseGlyphs intermediate base was modified: %+v", got)
+	}
 }
 
 
