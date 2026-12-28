@@ -1716,24 +1716,65 @@ func gposLookupEntryIsSparsePositioningOnly(lookups []gposPairLookup, lookupList
 }
 
 func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupListIndex int) (singleOnly, hasRecords bool, err error) {
-	// Multiple rules commonly reference the same positioning LookupList
-	// entry. Classify each dependency once rather than rescanning all parsed
-	// subtables for every PosLookupRecord.
-	classified := make(map[int]bool)
+	// Most rules reference only a few distinct dependencies. Keep those keys
+	// inline and promote to a map only when the ninth unique dependency is
+	// encountered; repeated records then avoid rescanning the same LookupList
+	// entry without imposing a map allocation on the common small-rule path.
+	var classifiedSmall [8]int
+	classifiedCount := 0
+	var classifiedLarge map[int]struct{}
+	isClassified := func(index int) bool {
+		if classifiedLarge != nil {
+			_, ok := classifiedLarge[index]
+			return ok
+		}
+		for i := 0; i < classifiedCount; i++ {
+			if classifiedSmall[i] == index {
+				return true
+			}
+		}
+		return false
+	}
+	markClassified := func(index int) {
+		if classifiedLarge != nil {
+			classifiedLarge[index] = struct{}{}
+			return
+		}
+		if classifiedCount < len(classifiedSmall) {
+			classifiedSmall[classifiedCount] = index
+			classifiedCount++
+			return
+		}
+		classifiedLarge = make(map[int]struct{}, classifiedCount*2)
+		for i := 0; i < classifiedCount; i++ {
+			classifiedLarge[classifiedSmall[i]] = struct{}{}
+		}
+		classifiedLarge[index] = struct{}{}
+	}
 	for _, parent := range lookups {
-		if parent.lookupListIndex != lookupListIndex { continue }
-		for _, rules := range [][]gposContextRule{parent.contextual, parent.chainedContextual} {
+		if parent.lookupListIndex != lookupListIndex {
+			continue
+		}
+		for ruleSetIndex := 0; ruleSetIndex < 2; ruleSetIndex++ {
+			rules := parent.contextual
+			if ruleSetIndex == 1 {
+				rules = parent.chainedContextual
+			}
 			for _, rule := range rules {
 				for _, record := range rule.Records {
 					hasRecords = true
 					dependencyIndex := int(record.LookupListIndex)
-					if classified[dependencyIndex] {
+					if isClassified(dependencyIndex) {
 						continue
 					}
 					ok, validationErr := gposLookupEntryIsSparsePositioningOnly(lookups, dependencyIndex)
-					if validationErr != nil { return false, true, validationErr }
-					if !ok { return false, true, nil }
-					classified[dependencyIndex] = true
+					if validationErr != nil {
+						return false, true, validationErr
+					}
+					if !ok {
+						return false, true, nil
+					}
+					markClassified(dependencyIndex)
 				}
 			}
 		}
