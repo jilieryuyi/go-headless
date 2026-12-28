@@ -3682,15 +3682,16 @@ func mergeSortedOpenTypeOffsets(first, second []int) ([]int, bool) {
 }
 
 func sortedOpenTypeContextSiblingOffsets(offsets []int) ([]int, error) {
-	// Callers pass parser-owned temporary slices, so sort them in place rather
-	// than allocating a second copy solely for sibling-boundary lookup.
-	sort.Ints(offsets)
-	for i := 1; i < len(offsets); i++ {
-		if offsets[i] == offsets[i-1] {
+	// Keep the helper's input immutable: callers may retain offsets for their
+	// encoded-order semantics or reuse the same slice after boundary indexing.
+	ordered := append([]int(nil), offsets...)
+	sort.Ints(ordered)
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i] == ordered[i-1] {
 			return nil, errors.New("goheadless: duplicate GPOS contextual sibling offset")
 		}
 	}
-	return offsets, nil
+	return ordered, nil
 }
 
 func validateOpenTypeContextSiblingOffsets(offsets []int) error {
