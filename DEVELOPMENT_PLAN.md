@@ -1,3 +1,18 @@
+## Font Regression Follow-up 4220 — Make GDEF fixture semantics explicit (2026-12-28)
+
+- [x] Replace the test fixture's implicit `tc.name == "MarkAttachmentType"` condition with an explicit `hasMarkAttachClassDef` case field.
+- [x] Keep the class-definition presence bit independent from the fixture's display name and class-value slice.
+- [x] Review `parseOpenTypeGDEF`: production parsing sets `hasGlyphClassDef` and `hasMarkAttachClassDef` from the corresponding non-zero table offsets, including empty-but-present ClassDefs.
+- [x] Confirm current `main` contains both CursivePos GDEF fixture presence bits and the GSUB LookupType 9 diagnostic branch.
+- [ ] Verify all changes on the user's synchronized local checkout with focused tests.
+- [ ] Obtain the omitted fourth failing test name if the full suite still reports four failures.
+
+**Status:** IN PROGRESS — explicit fixture field committed directly to `main` as `f752393a`. Static review confirms production GDEF parsing distinguishes missing ClassDef offsets from present ClassDefs whose entries may all resolve to class zero. Local Go tests remain unexecuted in this environment; CI is ignored.
+
+**Acceptance:** GDEF direct-call fixtures explicitly declare required definitions; parsed GDEF presence is derived from table offsets; focused and full local tests pass.
+
+---
+
 ## Font Regression Follow-up 4219 — Correct RTL GDEF fixture and reconcile local test revision (2026-12-28)
 
 - [x] Correct the RTL CursivePos IgnoreMarks fixture to set `hasGlyphClassDef: true`; the earlier fixture edit had not reached this second test.
