@@ -1,3 +1,21 @@
+## Font Stage 4262 — Nested MarkFilteringSet remaps multiple contextual lookup records (2026-12-28)
+
+- [x] Add a nested ChainContextSubst regression with its own `UseMarkFilteringSet` and GDEF MarkGlyphSet.
+- [x] Make the nested context contain two LookupRecords: an early MultipleSubst expansion and a later SingleSubst addressed by its original SequenceIndex.
+- [x] Place an excluded Mark glyph between visible inputs so nested matching and record targeting must use the filtered sequence.
+- [x] Add a subsequent parent-level LookupRecord targeting a still-later original input after the nested expansion.
+- [x] Assert exact final glyph and source-text sequences, including preserved mark and expansion descendant.
+- [x] Keep the regression in existing `font_test.go`; no new test file and no production change.
+- [x] Commit directly to `main`: `60f590c0a89c10ecdc05a4f67f6734ecbc46458c`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested MarkFilteringSet multi-record test locally.
+- [ ] Run the Stage 4258–4262 focused contextual expansion/filtering tests, then the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — multi-record nested filtering regression committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Nested ChainContextSubst maps multiple LookupRecords against its own filtered input sequence despite earlier MultipleSubst expansion, while the enclosing contextual lookup retains its independent original SequenceIndex mapping.
+
+---
+
 ## Font Stage 4261 — Nested MarkFilteringSet expansion preserves parent SequenceIndex (2026-12-28)
 
 - [x] Add a nested ChainContextSubst regression where the nested lookup uses its own `UseMarkFilteringSet` flag and selected GDEF MarkGlyphSet.
