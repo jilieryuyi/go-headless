@@ -1,3 +1,18 @@
+## Font Stage 4312 — Verify repeated MarkToLigature replacement across fractional source spans (2026-12-28)
+
+- [x] Extend the existing font module tests with two distinct MarkToLigature Lookups targeting the same mark occurrence.
+- [x] Include a source-only ligature continuation with a negative fractional advance and a fractional base advance.
+- [x] Assert the second Lookup rebases from the original glyph origins, subtracts the complete signed source-span advance exactly once, and leaves the continuation cluster untouched.
+- [ ] Run the focused regression, related MarkToLigature replacement/history/rollback tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commits:** `d6bfc7d1f5946b08b3d2441d6cae4eb79325c858` (regression), `8264dc0badfdefa32fb40dd5a5a850363adfa4ac` (expected-origin correction).
+
+**Acceptance:** Repeated MarkToLigature Lookups replace earlier attachment origins without accumulating stale offsets; fractional signed advances from source-only continuation clusters are accounted for exactly once.
+
+---
+
 ## Font Stage 4311 — Verify rollback after MarkToLigature replacement (2026-12-28)
 
 - [x] Add a same-module regression for a successful MarkToBase attachment followed by a successful cross-Lookup MarkToLigature replacement.
