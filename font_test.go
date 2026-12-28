@@ -46856,7 +46856,7 @@ func TestGPOSBaseMarkSubtablesUseFirstMatchingSubtable(t *testing.T) {
 	}
 	// The first matching subtable wins. Its X offset includes the ten-unit
 	// base advance exactly once: 20 - 1 - 10 = 9.
-	wantX, wantY := 9.0, 28.0
+	wantX, wantY := float64(9), float64(28)
 	// The later subtable's distinct anchors must not replace this result.
 	if got := shaped.Clusters[1]; got.XOffset != wantX || got.YOffset != wantY {
 		t.Fatalf("same-Lookup MarkToBase first match = (%g,%g), want (%g,%g)", got.XOffset, got.YOffset, wantX, wantY)
