@@ -1,3 +1,18 @@
+## Font Stage 4407 — correct top-level contextual LookupFlag regression fixture (2026-12-29)
+
+- [x] Reproduce the reported `TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph` failure from the supplied local test output.
+- [x] Trace the mismatch between the tested start glyph (Glyph 2) and the fixture's GDEF mark class assignment (Glyph 9).
+- [x] Correct the existing `font_test.go` fixture so Glyph 2 is classified as Mark, matching the test's `IgnoreMarks` flag and the already-correct nested contextual regression fixture.
+- [x] Preserve the original no-op assertion and avoid changing production LookupFlag behavior.
+- [ ] Run gofmt and the focused top-level/nested contextual LookupFlag tests locally.
+- [ ] Run all contextual LookupFlag tests and the full Go suite locally. Ignore all CI results.
+
+**Status:** Fixture correction committed directly to `main`: `3a85e82556c0c698073c7fe32ceb52909df30180`. The failing test configured `IgnoreMarks (0x0008)` but assigned GDEF class 3 to Glyph 9 while its only input/target was Glyph 2; Glyph 2 therefore remained unclassified and was correctly not filtered by the implementation. The fixture now assigns class 3 to Glyph 2, matching the test's stated intent and the neighboring nested contextual test. No production code or assertion was weakened. Runtime verification remains pending until the focused local tests are run.
+
+**Acceptance:** The top-level contextual LookupFlag regression must exercise a genuinely mark-classified starting glyph and verify that IgnoreMarks prevents its contextual rule from executing.
+
+---
+
 ## Font Stage 4406 — verify RTL contextual CursivePos cache reuse across anchor axes (2026-12-29)
 
 - [x] Inspect existing contextual RTL CursivePos record ordering and child Lookup cache ownership tests; identify that the existing contextual cache regression exercises only an X-axis VariationIndex in LTR mode.
