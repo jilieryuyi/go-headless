@@ -1,4 +1,21 @@
 
+## Font Stage 4271 — Correct ChainContextSubst LookupFlag regression fixtures (2026-12-28)
+
+- [x] Align the outer IgnoreMarks ChainContext GDEF glyph classes with the fixture's declared backtrack/input/lookahead marks while keeping the first input glyph visible.
+- [x] Make the MarkFilteringSet precedence child rule target the mark actually present in the input and map it to the asserted replacement glyph.
+- [x] Size the IgnoreLigatures GDEF class definition through the tested glyph ID so glyph class 2 is represented.
+- [x] Make the nested IgnoreMarks precedence rule skip both marks and match the following visible Base glyph.
+- [x] Keep all corrections in the existing `font_test.go`; no production behavior weakened and no new test file.
+- [ ] Run gofmt and the exact focused ChainContextSubst plus GPOS mark-to-ligature regression command locally.
+- [ ] Run broader GSUB contextual lookup tests and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — fixture corrections committed; local validation awaits test feedback.
+
+**Acceptance:** Each failing subtest exercises the stated LookupFlag semantics with valid GDEF glyph-class indexing and internally consistent coverage/substitution data; the adjacent GPOS test remains covered independently.
+
+---
+
+
 ## Font Stage 4270 — Preserve parent SequenceIndex after nested ContextSubst mark filtering (2026-12-28)
 
 - [x] Add table-driven nested ContextSubst regressions for child MarkAttachmentType and UseMarkFilteringSet.

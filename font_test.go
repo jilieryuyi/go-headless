@@ -45971,7 +45971,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 			LookupIndex: 8,
 			LookupFlag:  0x0008, // IgnoreMarks.
 			GlyphDefinition: &gposGlyphDefinition{
-				glyphClasses:      []uint16{0, 1, 3, 1, 3, 1, 3, 1},
+				glyphClasses:      []uint16{0, 1, 1, 3, 3, 1, 3, 1},
 				hasGlyphClassDef: true,
 			},
 			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: {{5: 50}}},
@@ -46043,7 +46043,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 			},
 		}
 		nestedRule := &openTypeChainContextSubstitutionRule{
-			Input: [][]uint16{{1}, {5}},
+			Input: [][]uint16{{1}, {4}},
 			Records: []openTypeSubstitutionLookupRecord{
 				{SequenceIndex: 1, LookupListIndex: 10},
 			},
@@ -46058,7 +46058,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 				hasGlyphClassDef: true,
 				hasMarkAttachClassDef: true,
 			},
-			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{5: 50}}},
+			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{4: 40}}},
 			NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
 				9: {nestedRule},
 			},
@@ -46102,7 +46102,11 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 					LookupIndex: 8,
 					ChainRules: []*openTypeChainContextSubstitutionRule{parentRule},
 					GlyphDefinition: &gposGlyphDefinition{
-						glyphClasses: []uint16{0, tt.class},
+						glyphClasses: func() []uint16 {
+							classes := make([]uint16, int(tt.glyph)+1)
+							classes[tt.glyph] = tt.class
+							return classes
+						}(),
 						hasGlyphClassDef: true,
 					},
 					Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: openTypeSingleSubstitutionLookup{map[uint16]uint16{tt.glyph: 90}}},
@@ -46136,7 +46140,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 			},
 		}
 		nestedRule := &openTypeChainContextSubstitutionRule{
-			Input: [][]uint16{{1}, {4}},
+			Input: [][]uint16{{1}, {5}},
 			Records: []openTypeSubstitutionLookupRecord{
 				{SequenceIndex: 1, LookupListIndex: 10},
 			},
