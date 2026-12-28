@@ -35,9 +35,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Commit the deadline-based arbitration correction directly to `main`: `fc5a1e8e`.
 - [x] Commit the wake/timer dispatch implementation directly to `main`: `64ca2d5d`, `8daade09`.
 - [x] Commit the follow-up that dispatches an elapsed recorded deadline after a replacement wake even before the zero-duration timer channel is readable: `d998410f`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28 after the due-deadline arbitration follow-up. CI is ignored.
 
-**Status:** IN PROGRESS — the wake path now dispatches a timer whose recorded deadline has elapsed even if the timer channel has not delivered yet; awaiting user-local regression and full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the replacement-hook timer regression and full suite pass.
 
 **Acceptance:** When replacing hooks while the old deadline provider is blocked, a queued replacement wake cannot cause a newly due immediate timer to be skipped or postponed by a second deadline lookup, including the interval before a zero-duration timer value becomes readable from its channel; the old handler remains suppressed.
 
@@ -47,9 +47,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Preserve reverse-offset decoding and strict per-Coverage bounds while reducing sibling lookup from quadratic to O(n log n).
 - [x] Add a 4,096-set reverse-ordered empty-Coverage regression case in existing `font_gdef_test.go`.
 - [x] Commit directly to `main`: `8e379e0f`, `fe90382f`, `0fe2a2a8`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — optimized sibling-boundary lookup and large-set regression coverage are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — optimized sibling-boundary lookup and the 4,096-set regression passed the user's full-suite run.
 
 **Acceptance:** GDEF MarkGlyphSets with many independently referenced Coverage tables preserve set order and strict sibling boundaries without quadratic boundary lookup.
 
