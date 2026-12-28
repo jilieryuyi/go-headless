@@ -52319,3 +52319,27 @@ func TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically(t *tes
 		}
 	})
 }
+
+func TestOpenTypeGPOSContextualLookupValidatesReservedFlagsBeforeEmptyRunNoOps(t *testing.T) {
+	t.Run("selected contextual lookup with empty run", func(t *testing.T) {
+		lookups := []gposPairLookup{{
+			lookupListIndex: 4,
+			lookupFlag:      0x0020, // Reserved LookupFlag bit 5.
+			contextual:      []gposContextRule{{Input: [][]uint16{{10}}}},
+		}}
+		if err := applyGPOSContextualLookup(nil, lookups, 4, 1); err == nil {
+			t.Fatal("empty contextual run suppressed reserved LookupFlag validation")
+		}
+	})
+
+	t.Run("nested referenced lookup with missing target", func(t *testing.T) {
+		lookups := []gposPairLookup{{
+			lookupListIndex: 7,
+			lookupFlag:      0x0020, // Reserved LookupFlag bit 5.
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 5}},
+		}}
+		if err := applyGPOSReferencedLookupAt(nil, lookups, 7, 0, 1, make(map[gposContextualExecutionKey]bool), 0); err == nil {
+			t.Fatal("missing nested target suppressed reserved LookupFlag validation")
+		}
+	})
+}

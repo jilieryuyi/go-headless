@@ -1,5 +1,20 @@
 
 
+## Font Stage 4282 — Validate GPOS LookupFlags before empty-run and missing-target no-ops (2026-12-28)
+
+- [x] Extend the existing `font_test.go` module test file; no new test file.
+- [x] Add a top-level selected contextual Lookup regression proving an empty cluster run cannot bypass reserved LookupFlag validation.
+- [x] Add a nested referenced Lookup regression proving an out-of-range target cannot bypass validation of the referenced LookupList entry.
+- [x] Keep the cases on the production execution entry points, rather than testing the low-level flag validator alone.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run focused Stage 4281 and Stage 4282 GPOS contextual flag tests.
+- [ ] Run adjacent GPOS empty-run, missing-target, nested rollback, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression coverage committed to `main`; local formatting and execution remain pending.
+
+**Acceptance:** Both top-level and referenced GPOS LookupFlags are validated before their respective empty-run or invalid-target early returns.
+
+
 ## Font Stage 4281 — Reject reserved LookupFlags in selected and nested GPOS contextual execution (2026-12-28)
 
 - [x] Extend the existing `font_test.go` module test file; no new test file.
