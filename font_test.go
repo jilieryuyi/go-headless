@@ -20350,29 +20350,40 @@ func BenchmarkOpenTypeGPOSAnchorVariationCache(b *testing.B) {
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
-		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: make([][]int32, 32)}},
 	}
-	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
-	anchor := &gposMarkBaseAnchor{X: 10, Y: 20, XDevice: device}
-	for _, tc := range []struct {
-		name string
-		shared bool
-	}{
-		{name: "per_anchor"},
-		{name: "lookup_shared", shared: true},
-	} {
-		b.Run(tc.name, func(b *testing.B) {
+	for i := range store.Data[0].Deltas {
+		store.Data[0].Deltas[i] = []int32{int32(i + 1)}
+	}
+	for _, unique := range []int{1, 4, 16, 32} {
+		anchors := make([]*gposMarkBaseAnchor, 16)
+		for i := range anchors {
+			anchors[i] = &gposMarkBaseAnchor{
+				X: 10, Y: 20,
+				XDevice: &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: uint16(i % unique)},
+			}
+		}
+		b.Run(fmt.Sprintf("unique_%d/per_anchor", unique), func(b *testing.B) {
+			context := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				for j, anchor := range anchors {
+					if _, _, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, context, 2); err != nil {
+						b.Fatalf("resolve anchor %d: %v", j, err)
+					}
+				}
+			}
+		})
+		b.Run(fmt.Sprintf("unique_%d/lookup_scope_context", unique), func(b *testing.B) {
 			baseContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				lookupContext := baseContext
-				if tc.shared {
-					// Exercise the same private-context creation used by production
-					// attachment/cursive Lookup execution, including its setup cost.
-					lookupContext = gposLookupDeviceContext(baseContext)
-				}
-				for j := 0; j < 16; j++ {
+				// Include the production private-context/cache setup in each
+				// measured 16-anchor Lookup iteration.
+				lookupContext := gposLookupDeviceContext(baseContext)
+				for j, anchor := range anchors {
 					if _, _, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, lookupContext, 2); err != nil {
 						b.Fatalf("resolve anchor %d: %v", j, err)
 					}
