@@ -43387,6 +43387,30 @@ func TestGPOSContextualDependencyHashSlotMixesLowBitPatterns(t *testing.T) {
 }
 
 
+func TestBuildGPOSContextualDependenciesIndexThreshold(t *testing.T) {
+	for _, recordCount := range []int{gposContextualLinearDependencyLimit, gposContextualLinearDependencyLimit + 1} {
+		t.Run(fmt.Sprintf("records_%d", recordCount), func(t *testing.T) {
+			records := make([]gposLookupRecord, recordCount)
+			for i := range records {
+				records[i] = gposLookupRecord{LookupListIndex: uint16(i % 3)}
+			}
+			dependencies, mapping, slots, _, _ := buildGPOSContextualDependencies(records)
+			if len(dependencies) != 3 || len(mapping) != recordCount {
+				t.Fatalf("dependencies=%d mapping=%d, want 3 and %d", len(dependencies), len(mapping), recordCount)
+			}
+			wantIndexed := recordCount > gposContextualLinearDependencyLimit
+			if gotIndexed := len(slots) != 0; gotIndexed != wantIndexed {
+				t.Fatalf("indexed strategy = %t with %d slots, want %t", gotIndexed, len(slots), wantIndexed)
+			}
+			for i, dependencyIndex := range mapping {
+				if dependencyIndex != uint16(i%3) {
+					t.Fatalf("mapping[%d] = %d, want %d", i, dependencyIndex, i%3)
+				}
+			}
+		})
+	}
+}
+
 func TestBuildGPOSContextualDependenciesPreservesUniqueOrderAndRecordMapping(t *testing.T) {
 	for _, uniqueCount := range []int{1, 4, 16, 128, 1024} {
 		t.Run(fmt.Sprintf("unique_%d", uniqueCount), func(t *testing.T) {
