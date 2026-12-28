@@ -1,3 +1,17 @@
+## Font Stage 4217 — Isolate MarkToMark VariationIndex caches per Lookup (2026-12-28)
+
+- [x] Trace MarkToMark aggregate execution and identify that it passed the caller's device context directly to every selected Lookup.
+- [x] Give each distinct LookupList entry its own copied device context/cache while sharing it across sibling subtables.
+- [x] Add a regression with a deliberately pre-populated caller cache; assert the real VariationIndex delta is used and caller cache remains unchanged.
+- [ ] Run focused MarkToMark VariationIndex/cache and rollback regressions locally.
+- [ ] Run the supplied contextual LookupFlag regressions, CursivePos, SinglePos/PairPos, and full-suite local tests.
+
+**Status:** IN PROGRESS — implementation and regression committed; the user's latest contextual tests passed, but this new regression remains unexecuted locally. CI results remain ignored.
+
+**Acceptance:** MarkToMark never reads or mutates caller-owned cache state and cache lifetime is scoped to one LookupList entry.
+
+---
+
 ## Font Stage 4216 — Validate LookupFlags at standalone CursivePos boundary (2026-12-28)
 
 - [x] Trace selected-pass and standalone CursivePos wrappers; the selected pass inherits the base/attachment preflight, but direct wrapper callers do not.
