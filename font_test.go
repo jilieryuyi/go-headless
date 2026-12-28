@@ -20514,6 +20514,84 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 }
 
 
+
+var gposVariationCacheInitializationBenchmarkSink uint32
+
+func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
+	const capacity = 32
+	type variationKey struct {
+		outer uint16
+		inner uint16
+	}
+	for _, count := range []int{1, 4, 16, 32} {
+		b.Run(fmt.Sprintf("entries_%d", count), func(b *testing.B) {
+			b.Run("append_arrays", func(b *testing.B) {
+				var outer [capacity]uint16
+				var inner [capacity]uint16
+				var values [capacity]uint32
+				b.ReportAllocs()
+				b.ResetTimer()
+				var checksum uint32
+				for n := 0; n < b.N; n++ {
+					used := 0
+					for i := count - 1; i >= 0; i-- {
+						outer[used] = uint16(i / 8)
+						inner[used] = uint16(i % 8)
+						values[used] = uint32(i + 1)
+						used++
+					}
+					checksum += values[used-1]
+				}
+				gposVariationCacheInitializationBenchmarkSink = checksum
+			})
+			b.Run("sorted_insert", func(b *testing.B) {
+				var outer [capacity]uint16
+				var inner [capacity]uint16
+				var values [capacity]uint32
+				b.ReportAllocs()
+				b.ResetTimer()
+				var checksum uint32
+				for n := 0; n < b.N; n++ {
+					used := 0
+					for i := count - 1; i >= 0; i-- {
+						key := variationKey{outer: uint16(i / 8), inner: uint16(i % 8)}
+						low, high := 0, used
+						for low < high {
+							middle := low + (high-low)/2
+							if outer[middle] < key.outer || (outer[middle] == key.outer && inner[middle] < key.inner) {
+								low = middle + 1
+							} else {
+								high = middle
+							}
+						}
+						copy(outer[low+1:used+1], outer[low:used])
+						copy(inner[low+1:used+1], inner[low:used])
+						copy(values[low+1:used+1], values[low:used])
+						outer[low], inner[low], values[low] = key.outer, key.inner, uint32(i+1)
+						used++
+					}
+					checksum += values[0]
+				}
+				gposVariationCacheInitializationBenchmarkSink = checksum
+			})
+			b.Run("map_create_fill", func(b *testing.B) {
+				b.ReportAllocs()
+				b.ResetTimer()
+				var checksum uint32
+				for n := 0; n < b.N; n++ {
+					cache := make(map[variationKey]uint32, count)
+					for i := count - 1; i >= 0; i-- {
+						key := variationKey{outer: uint16(i / 8), inner: uint16(i % 8)}
+						cache[key] = uint32(i + 1)
+					}
+					checksum += cache[variationKey{}]
+				}
+				gposVariationCacheInitializationBenchmarkSink = checksum
+			})
+		})
+	}
+}
+
 func TestGPOSVariationCacheLookupStrategyCandidatesAgree(t *testing.T) {
 	const capacity = 32
 	var outerIndices [capacity]uint16
