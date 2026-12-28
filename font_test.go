@@ -37296,6 +37296,33 @@ func FuzzOpenTypeCoverageFormat1(f *testing.F) {
 		if err != nil || !reflect.DeepEqual(glyphs, again) {
 			t.Fatalf("Coverage Format 1 parsing is not deterministic: first=%v second=%v err=%v data=%x", glyphs, again, err, data)
 		}
+
+		// Re-encode the same ordered glyph set as Format 2 contiguous runs.
+		ranges := make([][3]uint16, 0, len(glyphs))
+		for i := 0; i < len(glyphs); {
+			start, end := glyphs[i], glyphs[i]
+			next := i + 1
+			for next < len(glyphs) && uint32(glyphs[next]) == uint32(end)+1 {
+				end = glyphs[next]
+				next++
+			}
+			ranges = append(ranges, [3]uint16{start, end, uint16(i)})
+			i = next
+		}
+		format2 := make([]byte, 4+len(ranges)*6)
+		binary.BigEndian.PutUint16(format2[0:2], 2)
+		binary.BigEndian.PutUint16(format2[2:4], uint16(len(ranges)))
+		for i, record := range ranges {
+			encoded := format2[4+i*6 : 10+i*6]
+			binary.BigEndian.PutUint16(encoded[0:2], record[0])
+			binary.BigEndian.PutUint16(encoded[2:4], record[1])
+			binary.BigEndian.PutUint16(encoded[4:6], record[2])
+		}
+		format2Glyphs, format2Err := parseOpenTypeCoverage(format2, glyphCount)
+		if format2Err != nil || !reflect.DeepEqual(glyphs, format2Glyphs) {
+			t.Fatalf("Coverage Format 1/2 differential mismatch: format1=%v format2=%v err=%v data=%x",
+				glyphs, format2Glyphs, format2Err, data)
+		}
 	})
 }
 
