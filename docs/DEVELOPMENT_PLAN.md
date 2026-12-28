@@ -1,3 +1,15 @@
+## Stage 285 — Seed GPOS Coverage Format 2 fuzzing with maximum record count (2026-12-28)
+
+- [ ] Add a generated Format 2 fuzz seed containing 65,535 ordered one-glyph ranges for glyph IDs 0 through 65,534.
+- [ ] Assign each range its matching sequential `StartCoverageIndex` and use `glyphCount=65535`.
+- [ ] Reuse the existing `FuzzOpenTypeCoverageFormat2` invariants for range bounds, ordering, index continuity, deterministic decoding, and alternate segmentation.
+- [ ] Keep the generated seed in the existing `font_test.go`; no new test file, production change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — maximum record count has a focused regression, but the equivalent case is not yet included in the Format 2 fuzz corpus.
+
+**Acceptance:** The generated maximum-record-count seed is accepted by the Format 2 fuzz target and satisfies every existing parser invariant.
+
 ## Stage 284 — Exercise the maximum valid GPOS Coverage Format 2 record count (2026-12-28)
 
 - [x] Add a valid Format 2 table with 65,535 one-glyph ranges, one for every glyph ID from 0 through 65,534.
@@ -5,9 +17,9 @@
 - [x] Assert successful expansion to the complete ascending glyph domain and verify both endpoints and exact length.
 - [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency.
 - [x] Commit directly to `main`: `9d17acf4`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — maximum-record-count regression is implemented; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — maximum-record-count expansion and all 65,535 sequential coverage indices passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** The parser accepts 65,535 ordered one-glyph ranges with continuous coverage indices and returns exactly glyph IDs 0..65534.
 
@@ -17,9 +29,9 @@
 - [x] Require the parser to reject the table rather than accepting duplicate glyph coverage or inconsistent coverage indices.
 - [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
 - [x] Commit directly to `main`: `a39f578b`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — the immediately-over-limit duplicate-range rejection regression is implemented; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the over-fragmented duplicate-range rejection regression passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** A Format 2 table whose final one-glyph range duplicates the preceding terminal glyph must be rejected.
 
