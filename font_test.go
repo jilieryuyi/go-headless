@@ -53192,6 +53192,11 @@ func TestGPOSReferencedLookupValidatesEntryBeforeAbsentTargetNoOp(t *testing.T) 
 			want: "LookupFlag has reserved bits set",
 		},
 		{
+			name:  "missing lookup entry on out-of-range target",
+			entry: nil,
+			want:  "was not parsed",
+		},
+		{
 			name: "unsupported sibling on filtered target",
 			entry: []gposPairLookup{
 				{lookupListIndex: 11, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
