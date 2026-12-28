@@ -55605,6 +55605,107 @@ func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy(t *testin
 	}
 }
 
+// TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph verifies
+// that a top-level ChainContextPos Lookup applies its own LookupFlag to the
+// first input glyph before matching the contextual rule.
+func TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph(t *testing.T) {
+	tests := []struct {
+		name        string
+		flag        uint16
+		gdef        *gposGlyphDefinition
+		markSet     uint16
+		wantApplied bool
+	}{
+		{
+			name: "ignore marks",
+			flag: 0x0008,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				hasGlyphClassDef: true,
+			},
+		},
+		{
+			name: "mark attachment type mismatch",
+			flag: 0x0200,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 1},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+		},
+		{
+			name: "mark filtering set excludes nonmember",
+			flag: 0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				markGlyphSets:    [][]uint16{{1}},
+				hasGlyphClassDef: true,
+			},
+			markSet: 0,
+		},
+		{
+			name: "mark filtering set accepts member",
+			flag: 0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				markGlyphSets:    [][]uint16{{2}},
+				hasGlyphClassDef: true,
+			},
+			markSet:     0,
+			wantApplied: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}}
+			lookup := gposPairLookup{
+				lookupListIndex:  0,
+				lookupFlag:       tt.flag,
+				markFilteringSet: tt.markSet,
+				glyphDefinition:  tt.gdef,
+				chainedContextual: []gposContextRule{{
+					Input:   [][]uint16{{2}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			}
+			lookups := []gposPairLookup{
+				lookup,
+				{
+					lookupListIndex: 1,
+					single:          map[uint16]gposPairAdjustment{2: {XPlacement: 29}},
+				},
+			}
+			wantIgnored := !tt.wantApplied
+			if got := gposLookupIgnoresGlyph(lookup, clusters[0].GlyphID); got != wantIgnored {
+				t.Fatalf("fixture exclusion = %v, want %v (flag=%#x)", got, wantIgnored, tt.flag)
+			}
+
+			control := append([]ShapedCluster(nil), clusters...)
+			lookups[0].lookupFlag = 0
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+				t.Fatalf("execute unfiltered top-level ChainContextPos control: %v", err)
+			}
+			if control[0].XOffset != 29 {
+				t.Fatalf("unfiltered ChainContextPos XOffset = %g, want 29", control[0].XOffset)
+			}
+
+			lookups[0] = lookup
+			got := append([]ShapedCluster(nil), clusters...)
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+				t.Fatalf("execute top-level ChainContextPos with LookupFlag: %v", err)
+			}
+			if tt.wantApplied {
+				if got[0].XOffset != 29 {
+					t.Fatalf("eligible mark did not execute its PosLookupRecord: XOffset = %g, want 29", got[0].XOffset)
+				}
+			} else if !reflect.DeepEqual(got, clusters) {
+				t.Fatalf("top-level ChainContextPos LookupFlag failed to filter its start glyph: got %#v, want %#v", got, clusters)
+			}
+		})
+	}
+}
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
