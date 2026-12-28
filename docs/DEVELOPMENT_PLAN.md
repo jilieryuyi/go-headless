@@ -12279,3 +12279,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — repeated-match benchmark committed; runtime measurements are pending.
 
 **Acceptance:** Obtain comparable ns/op and B/op across increasing match counts. Any subsequent dependency-plan reuse must preserve per-call transaction isolation and avoid mutating parsed rule data or introducing shared mutable caches.
+
+
+## Font Stage 4153 — Repair GPOS build regressions reported by local tests (2026-12-28)
+
+- [x] Use the all-Lookup slice consistently inside the validated-entry contextual executor when resolving sparse and nested PosLookupRecord dependencies.
+- [x] Match the current single-result `gposLookupDeviceContext` helper signature at cursive, MarkToBase, and MarkToMark call sites.
+- [x] Compare `ShapedCluster` values containing slice fields with `reflect.DeepEqual` rather than invalid Go struct equality.
+- [x] Convert the maximum parsed LookupList index explicitly to `uint16` in the boundary assertion.
+- [x] Keep all regression-test repairs in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused GPOS tests and full-suite build/test results; CI results are ignored.
+
+**Status:** IN_PROGRESS — reported compile errors corrected in source and tests; local compiler verification is pending.
+
+**Acceptance:** The repository must compile, focused contextual GPOS tests must execute, and all existing rollback/variation-cache assertions must remain intact.
