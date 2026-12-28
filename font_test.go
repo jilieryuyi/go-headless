@@ -62016,3 +62016,49 @@ func TestOpenTypeCursivePositioningMarkFilterPrecedence(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOpenTypeCursivePositioningLTRPreservesEarlierMatchedPair(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 5},
+		{GlyphID: 2, HasGlyph: true, Advance: 10, XOffset: 77, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 10, XOffset: 7, YOffset: 40},
+	}}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		2: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}, Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		3: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}},
+	}}
+	const earlierPair = uint64(0)<<32 | 1
+	flags := &gposPairLookup{
+		matchedCursivePairs: map[uint64]bool{earlierPair: true},
+	}
+
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply LTR CursivePos after an earlier matched pair: %v", err)
+	}
+	if got := shaped.Clusters[0]; got.XOffset != 3 || got.YOffset != 5 {
+		t.Fatalf("unrelated first glyph changed: %+v", got)
+	}
+	if got := shaped.Clusters[1]; got.XOffset != 77 || got.YOffset != 20 {
+		t.Fatalf("previously matched pair's right glyph changed: %+v", got)
+	}
+	// The new pair starts at the preserved second glyph's existing origin:
+	// X = 77 + 10 + exit(2) - entry(1), Y = 20 + exit(3) - entry(7).
+	if got := shaped.Clusters[2].XOffset; got != 88 {
+		t.Fatalf("new LTR pair's right glyph XOffset = %v, want 88; clusters=%+v", got, shaped.Clusters)
+	}
+	if got := shaped.Clusters[2].YOffset; got != 16 {
+		t.Fatalf("new LTR pair's right glyph YOffset = %v, want 16; clusters=%+v", got, shaped.Clusters)
+	}
+	if !flags.matchedCursivePairs[earlierPair] {
+		t.Fatalf("previously matched LTR pair state was lost: %+v", flags.matchedCursivePairs)
+	}
+	const newPair = uint64(1)<<32 | 2
+	if !flags.matchedCursivePairs[newPair] {
+		t.Fatalf("new LTR pair was not recorded: %+v", flags.matchedCursivePairs)
+	}
+	if len(flags.matchedCursivePairs) != 2 {
+		t.Fatalf("LTR matched pair count = %d, want 2: %+v", len(flags.matchedCursivePairs), flags.matchedCursivePairs)
+	}
+}
