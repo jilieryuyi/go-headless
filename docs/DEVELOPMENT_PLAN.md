@@ -1,3 +1,18 @@
+## Stage 435 — Measure GPOS VariationIndex cache construction costs (2026-12-28)
+
+- [x] Add initialization benchmarks for fixed-array append, sorted-array insertion, and map creation/fill at 1, 4, 16, and 32 distinct keys.
+- [x] Include per-iteration fixed-array initialization in the timed region; use reverse-ordered keys to exercise sorted insertion and movement costs.
+- [x] Add a regression verifying sorted insertion preserves lexicographic outer/inner key order and associated values.
+- [x] Keep all benchmarks and tests in the existing `font_test.go`; no new test file and no production cache representation change.
+- [x] Commit initialization benchmark: `14c54103`; include array initialization in timed work: `4b775139`; sorted insertion regression: `666269a1`.
+- [ ] Obtain `BenchmarkOpenTypeGPOSVariationCacheInitialization` results with `-benchmem -count=10`, then compare with Stage 434 lookup-only and Stage 432/433 end-to-end measurements.
+
+**Status:** CACHE CONSTRUCTION COSTS ARE NOW MEASURABLE — the benchmark includes fixed-array initialization and append, sorted insertion with reverse-ordered keys, and map allocation/fill. The regression checks sorted key/value preservation. No production strategy has been selected; local benchmark evidence is still pending.
+
+**Acceptance:** Each strategy builds equivalent 1/4/16/32-key sets; setup is included in the timed region; sorted outer/inner key order and values are verified; strategy selection remains deferred until initialization, lookup, allocation, and real Anchor Lookup costs are considered together.
+
+---
+
 ## Stage 434 — Compare bounded GPOS VariationIndex cache lookup strategies (2026-12-28)
 
 - [x] Add a focused microbenchmark comparing linear scan, sorted-array binary search, and prebuilt map lookup at 32 entries.
