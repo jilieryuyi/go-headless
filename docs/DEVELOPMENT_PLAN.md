@@ -3,11 +3,11 @@
 - [x] Re-read the sparse contextual transaction's retained-child snapshot and rollback path.
 - [x] Add a regression where an existing child Lookup successfully extends its VariationIndex cache, then a later child Lookup fails on an invalid VariationIndex.
 - [x] Assert the sparse transaction restores cluster values, the original child context pointer, the original cache pointer and contents, and the original cache-coordinate backing storage.
-- [x] Assert the later failed child context is removed from the rule-scoped registry.
+- [x] Assert the later failed child context restores the caller's original nil registry entry instead of deleting or retaining the temporary context.
 - [ ] Run gofmt and the focused sparse retained-cache rollback test on the exact current `main` checkout.
 - [ ] Run the broader contextual sparse-rollback, referenced Lookup cache-rollback, VariationIndex cache, and GPOS regression groups locally. Ignore CI results.
 
-**Status:** Regression coverage committed to `main` in `font_test.go` (`07ce8a687b2956b455f73c8cbbe1a6f3b54627e7`). The current production rollback code already snapshots retained cache values and coordinate storage, restores the original cache pointer, and removes child contexts created by the failed rule. This stage adds direct coverage for the combined success-then-failure sequence; no production behavior was changed. Local gofmt and runtime validation remain pending because this execution environment has GitHub repository access but no local Go checkout/test runner.
+**Status:** Regression coverage committed to `main` in `font_test.go` (`07ce8a687b2956b455f73c8cbbe1a6f3b54627e7`; nil registry-entry shape follow-up `24e6ae0ce4e56df5d3b5cb15587318c9b6939b30`). The current production rollback code already snapshots retained cache values and coordinate storage, restores the original cache pointer, and removes child contexts created by the failed rule. This stage adds direct coverage for the combined success-then-failure sequence; no production behavior was changed. Local gofmt and runtime validation remain pending because this execution environment has GitHub repository access but no local Go checkout/test runner.
 
 **Acceptance:** A later referenced Lookup failure restores every retained child cache to its pre-rule state without replacing caller-owned context/cache objects or coordinate backing storage, removes only contexts created by the failed rule, and restores all journaled clusters.
 
