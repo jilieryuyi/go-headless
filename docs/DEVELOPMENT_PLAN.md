@@ -12858,9 +12858,10 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Build a synthetic LookupList entry represented by two subtables with the same `lookupListIndex`.
 - [x] Make MarkToBase match and position a mark before the MarkToLigature subtable is visited.
 - [x] Give MarkToLigature a deliberately different anchor result so an accidental second application is observable.
-- [x] Assert the first matching attachment wins and the later same-Lookup subtable cannot replace the mark's offsets.
+- [x] Assert the first matching attachment wins and the later same-Lookup subtable cannot replace the mark's offsets; expected X was corrected from `-1` to `9` after recomputing `20 - 1 - 10 = 9` from the fixture's base anchor, mark anchor, and preceding advance.
 - [x] Reuse `font_test.go`; no new test file or dependency.
 - [x] Commit regression directly to `main`: `56d8f4b922c805da127932bc0976ea8e1bc0cb14`.
+- [x] Correct the fixture's arithmetic expectation directly on `main`: `064cf6517246693d53777f2cd9ad0e3f34f93749`.
 - [ ] Await focused and full local test feedback. CI results are ignored.
 
 **Status:** IN PROGRESS — same-Lookup cross-type Mark attachment match-state regression committed; local verification pending.
