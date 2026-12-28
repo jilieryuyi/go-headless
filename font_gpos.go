@@ -3253,16 +3253,9 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 			return gposPairLookup{}, errors.New("goheadless: GPOS PairPos Device offset overlaps Coverage or ClassDef")
 		}
 	}
-	siblingEnd := func(offset int) int {
-		for _, next := range allOffsets {
-			if next > offset {
-				return next
-			}
-		}
-		return len(data)
-	}
+	// allOffsets is sorted once, including the structural and Device tables.
 	tableData := func(offset int) []byte {
-		return data[offset:siblingEnd(offset)]
+		return data[offset:contextualSiblingEnd(offset, allOffsets, len(data))]
 	}
 
 	coverage, err := parseOpenTypeCoverageAt(tableData(coverageOffset), 0, glyphCount)
@@ -3283,26 +3276,30 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	}
 	result.class1Count, result.class2Count = class1Count, class2Count
 
+	// Device tables are immutable after parsing. Decode each distinct offset
+	// once, even when many class-matrix cells or both ValueRecords share it.
+	devices := make(map[uint16]*gposDeviceTable, len(deviceOffsets))
+	for _, offset := range deviceOffsets {
+		end := contextualSiblingEnd(offset, allOffsets, len(data))
+		deviceSize, sizeErr := openTypeDeviceTableSize(data[offset:end])
+		if sizeErr != nil {
+			return gposPairLookup{}, sizeErr
+		}
+		if deviceSize > end-offset {
+			return gposPairLookup{}, errors.New("goheadless: GPOS PairPos Device table crosses its next sibling")
+		}
+		device, parseErr := parseOpenTypeDeviceTable(data[offset : offset+deviceSize])
+		if parseErr != nil {
+			return gposPairLookup{}, parseErr
+		}
+		devices[uint16(offset)] = &device
+	}
 	for i := range result.classMatrix {
 		value := &result.classMatrix[i]
 		for field, rawOffset := range value.DeviceOffsets {
-			if rawOffset == 0 {
-				continue
+			if rawOffset != 0 {
+				value.Devices[field] = devices[rawOffset]
 			}
-			offset := int(rawOffset)
-			end := siblingEnd(offset)
-			deviceSize, sizeErr := openTypeDeviceTableSize(data[offset:end])
-			if sizeErr != nil {
-				return gposPairLookup{}, sizeErr
-			}
-			if deviceSize > end-offset {
-				return gposPairLookup{}, errors.New("goheadless: GPOS PairPos Device table crosses its next sibling")
-			}
-			device, parseErr := parseOpenTypeDeviceTable(data[offset : offset+deviceSize])
-			if parseErr != nil {
-				return gposPairLookup{}, parseErr
-			}
-			value.Devices[field] = &device
 		}
 	}
 	return result, nil
