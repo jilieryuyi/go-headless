@@ -50169,6 +50169,31 @@ func TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache(t *testing
 	if parentCache.count != 0 {
 		t.Fatalf("contextual CursivePos child leaked %d entries into the parent cache, want zero", parentCache.count)
 	}
+
+	// A distinct child Lookup gets a distinct cache even when it resolves the
+	// same VariationIndex against the same parent device context.
+	secondEntry := []gposPairLookup{{
+		lookupListIndex: 8,
+		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 10, Y: 5, XDevice: device}},
+			2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+		}},
+	}}
+	if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, append(entry, secondEntry...), secondEntry, 8, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 1, lookupContexts, parentContext,
+	); err != nil {
+		t.Fatalf("execute distinct contextual CursivePos child Lookup: %v", err)
+	}
+	if lookupContexts[8] == nil || lookupContexts[8].variationCache == nil {
+		t.Fatal("distinct child CursivePos Lookup did not retain its own cache")
+	}
+	if lookupContexts[8] == lookupContexts[7] || lookupContexts[8].variationCache == lookupContexts[7].variationCache {
+		t.Fatal("distinct child CursivePos Lookups shared one VariationIndex cache")
+	}
+	if lookupContexts[8].variationCache.count != 1 || lookupContexts[7].variationCache.count != 1 {
+		t.Fatalf("distinct child caches have counts %d and %d, want one each", lookupContexts[8].variationCache.count, lookupContexts[7].variationCache.count)
+	}
 }
 
 func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t *testing.T) {
