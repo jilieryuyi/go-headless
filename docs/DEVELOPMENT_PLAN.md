@@ -1,3 +1,16 @@
+## Stage 309 — Preserve Format 2 structural validation with zero class bounds (2026-12-28)
+
+- [x] Extend the existing malformed sparse-range test with zero-bound contextual cases for truncated records, reversed ranges, overlapping ranges, and descending ranges.
+- [x] Assert contextual `classCount=0` rejects malformed structure even though it disables class-ID upper-bound validation.
+- [x] Exercise the generic offset-aware parser on the same malformed tables at a nonzero offset and verify prefix/suffix guard bytes remain unchanged.
+- [x] Keep coverage in existing `font_test.go`; no production behavior or new test files.
+- [x] Commit directly to `main`: `2b64932f`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — structural-validation regression coverage is committed; awaiting local full-suite validation.
+
+**Acceptance:** A zero contextual class bound bypasses only class-ID upper-bound checks; malformed Format 2 records and ranges remain rejected by both contextual and offset-aware generic parsers without modifying surrounding bytes.
+
 ## Stage 308 — Correct ClassDef zero-count parser contract assertions (2026-12-28)
 
 - [x] Diagnose the reported failure: generic GPOS ClassDef treats `classCount` as a strict exclusive upper bound, while contextual ClassDef treats zero as an unbounded sentinel (used by GDEF MarkAttachClassDef).
