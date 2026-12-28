@@ -1,3 +1,18 @@
+## Font Stage 4210 — Scope MarkToBase advance-history reset to replaced occurrences (2026-12-28)
+
+- [x] Trace the per-occurrence MarkToBase history journal through distinct MarkToBase and MarkToLigature Lookups.
+- [x] Add a regression with two occurrences of the same mark glyph, where a later MarkToLigature Lookup replaces only the first occurrence.
+- [x] Follow the partial replacement with another MarkToBase Lookup and assert that only the replaced occurrence starts a fresh advance history while the untouched occurrence compensates its prior advance.
+- [x] Keep the regression in `font_test.go`; no new test file, dependency, or production-code change.
+- [ ] Run the focused occurrence-history and MarkToLigature replacement tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — occurrence-selective regression committed directly to `main`. Expected results are (105,233) for the occurrence replaced by MarkToLigature and (87,105) for the occurrence that retains its earlier MarkToBase history. These values exercise distinct preceding advances (10 and 6) and verify that history reset is keyed by shaped-cluster occurrence rather than glyph ID. Local verification is pending; CI results are ignored.
+
+**Acceptance:** A successful MarkToLigature replacement clears MarkToBase advance history only for the specific mark occurrences it actually matches. Unmatched occurrences with the same glyph ID retain their history and receive the correct compensation on later MarkToBase Lookups.
+
+---
+
 ## Font Stage 4127 — Index selected GSUB Lookup and subtable boundaries (2026-12-28)
 
 - [x] Binary-search selected GSUB Lookup sibling ends.

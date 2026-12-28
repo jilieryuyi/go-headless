@@ -47927,3 +47927,76 @@ func TestGPOSMarkToLigatureReplacesEarlierLigatureAcrossDistinctLookups(t *testi
 		t.Fatalf("successive MarkToLigature attachment = (%g,%g), want replacement (285,394)", got.XOffset, got.YOffset)
 	}
 }
+
+// TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence verifies that a MarkToLigature replacement clears prior
+// MarkToBase advance history only for the mark occurrence it actually attaches.
+func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	firstBaseLookup := gposPairLookup{
+		lookupListIndex: 101,
+		featureSelected: true,
+		markBase: &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 1, X: 20, Y: 30}},
+				3: {{AnchorFormat: 1, X: 40, Y: 50}},
+			},
+			classCount: 1,
+		},
+	}
+	ligatureLookup := gposPairLookup{
+		lookupListIndex: 102,
+		featureSelected: true,
+		markLigature: &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				1: {Components: [][]*gposMarkBaseAnchor{
+					{{AnchorFormat: 1, X: 100, Y: 200}},
+				}},
+			},
+			classCount: 1,
+		},
+	}
+	secondBaseLookup := gposPairLookup{
+		lookupListIndex: 103,
+		featureSelected: true,
+		markBase: &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 1, X: 30, Y: 40}},
+				3: {{AnchorFormat: 1, X: 50, Y: 60}},
+			},
+			classCount: 1,
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, []gposPairLookup{
+		firstBaseLookup, ligatureLookup, secondBaseLookup,
+	}, 1, nil); err != nil {
+		t.Fatalf("apply interleaved MarkToBase/MarkToLigature Lookups: %v", err)
+	}
+
+	// The ligature Lookup can attach only the first occurrence: glyph 1 is
+	// a ligature, while glyph 3 is an ordinary base. Its replacement clears
+	// only occurrence 1's prior MarkToBase advance history. The final
+	// MarkToBase Lookup therefore subtracts the ten-unit run advance again
+	// for occurrence 1, but compensates the six-unit advance already included
+	// for occurrence 3.
+	if got := shaped.Clusters[1]; got.XOffset != 105 || got.YOffset != 233 {
+		t.Fatalf("ligature-replaced occurrence after MarkToBase = (%g,%g), want (105,233)", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
+		t.Fatalf("unreplaced occurrence after MarkToBase = (%g,%g), want (87,105)", got.XOffset, got.YOffset)
+	}
+}
+
