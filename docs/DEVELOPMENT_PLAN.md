@@ -1,3 +1,14 @@
+## Stage 255 — Exercise populated ChainContextPos fuzz seeds (2026-12-28)
+
+- [x] Add a valid Format 3 seed with distinct backtrack, input and lookahead Coverage tables and a lookup record.
+- [x] Add a shared-Coverage seed with multiple input positions and lookup records, using offsets after the complete record array.
+- [x] Keep the seeds in the existing `FuzzOpenTypeChainContextPositionFormat3` target in `font_test.go`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — populated seeds are committed to exercise the Stage 254 exclusive-bound checks during ordinary seed execution. Local validation is pending.
+
+**Acceptance:** Both populated seeds parse successfully and exercise the glyph and lookup exclusive-bound invariants without adding a test file.
+
 ## Stage 254 — Differential-fuzz ChainContextPos Format 3 exclusive bounds (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeChainContextPositionFormat3` target with a metamorphic glyph-count check.
