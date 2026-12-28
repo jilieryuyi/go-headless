@@ -1962,7 +1962,7 @@
 - [x] Add a regression where a contextual rule applies one valid nested SinglePos lookup and then references a missing LookupList entry.
 - [x] Assert the operation returns an error and preserves the caller's original XOffset and Advance.
 - [x] Keep the regression beside existing GPOS contextual cycle/depth tests in `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
@@ -1974,7 +1974,7 @@
 - [x] Replace the GSUB-specific `openTypeSubstitutionLookupRecord` fixture slices with the GPOS-specific `gposLookupRecord` type in `TestAppendGPOSContextLookupReferencesPreservesFirstSeenOrder`.
 - [x] Preserve the test's record order, duplicate suppression, and preselected queue assertions unchanged.
 - [x] Keep the correction in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
@@ -1986,7 +1986,7 @@
 - [x] Declare the two dependency record arrays explicitly as `[]gposLookupRecord` before assigning them to `gposContextRule.Records`.
 - [x] Preserve first-seen ordering, duplicate suppression, and preselected queue assertions.
 - [x] Recheck the complete current `main` test function; no GSUB record type remains in this test.
-- [ ] Obtain a fresh user-local `go test ./... -json -timeout=300s` run against the latest `main` commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
@@ -1998,7 +1998,7 @@
 - [x] Cover empty and multiple-record arrays, preserving record order and both encoded indices.
 - [x] Reject negative counts, truncated records, trailing bytes, out-of-range SequenceIndex values, and out-of-range LookupListIndex values.
 - [x] Keep the table-driven parser regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
@@ -2008,7 +2008,7 @@
 
 - [x] Move the format and Lookup subtable-offset assertions until after the ChainContextPos Format 3 bytes have been written.
 - [x] Keep the same offsets and expected values; the regression now validates the completed fixture rather than its zero-initialized buffer.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
@@ -2019,7 +2019,7 @@
 - [x] Make `parseOpenTypePositionLookupRecords` reject negative `inputCount` explicitly before decoding record indices.
 - [x] Add a regression case proving a syntactically sized record cannot be accepted with a negative matched-input bound.
 - [x] Keep the change in the existing GPOS parser and `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
