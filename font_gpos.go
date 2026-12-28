@@ -4373,10 +4373,12 @@ func expandOpenTypeClassGlyphs(classes []uint16) map[uint16][]uint16 {
 // parseOpenTypeContextClassDefinition expands a bounded ClassDef table into a
 // glyph-indexed class array. Unspecified glyphs belong to class zero.
 func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uint16) ([]uint16, error) {
-	classes := make([]uint16, int(glyphCount))
 	if len(data) < 4 {
 		return nil, errors.New("goheadless: truncated GPOS ContextPos ClassDef")
 	}
+	// Allocate only after validating the format-specific header and extent.
+	// A malformed short table must not allocate a glyph-count-sized array.
+	var classes []uint16
 	switch format := binary.BigEndian.Uint16(data[:2]); format {
 	case 1:
 		if len(data) < 6 {
@@ -4387,6 +4389,7 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 		if start > int(glyphCount) || count > int(glyphCount)-start || count > (len(data)-6)/2 {
 			return nil, errors.New("goheadless: invalid GPOS ContextPos ClassDef format 1 range")
 		}
+		classes = make([]uint16, int(glyphCount))
 		for i := 0; i < count; i++ {
 			classID := binary.BigEndian.Uint16(data[6+i*2:])
 			if classCount != 0 && int(classID) >= int(classCount) {
@@ -4399,6 +4402,7 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 		if rangeCount > (len(data)-4)/6 {
 			return nil, errors.New("goheadless: truncated GPOS ContextPos ClassDef ranges")
 		}
+		classes = make([]uint16, int(glyphCount))
 		previousEnd := -1
 		for i := 0; i < rangeCount; i++ {
 			record := data[4+i*6:]
