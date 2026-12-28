@@ -26313,6 +26313,70 @@ func TestOpenTypeGSUBMixedNestedContextCycleRollsBack(t *testing.T) {
 }
 
 
+
+func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleLigatures(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true},
+		{GlyphID: 5, Text: "e", HasGlyph: true},
+		{GlyphID: 6, Text: "f", HasGlyph: true},
+	}
+	root := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}, {5}, {6}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	nestedChain := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}, {5}, {6}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 8},
+			{SequenceIndex: 2, LookupListIndex: 9},
+			{SequenceIndex: 5, LookupListIndex: 10},
+		},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(0, 0)
+	if err != nil { t.Fatalf("enter root lookup: %v", err) }
+	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, root,
+		map[uint16]openTypeSingleSubstitutionLookup{
+			10: {6: 16},
+		},
+		nil,
+		map[uint16]openTypeLigatureSubstitutionLookup{
+			8: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+			9: {3: {{OutputGlyph: 13, Components: []uint16{4}}}},
+		},
+		nil,
+		nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{7: {nestedChain}},
+		0, 0, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0}, nil,
+		&path, 0,
+	)
+	leave()
+	if applyErr != nil {
+		t.Fatalf("execute nested ChainContextSubst with two ligatures and trailing SingleSubst: %v", applyErr)
+	}
+	if !matched {
+		t.Fatal("root ContextSubst did not match")
+	}
+	wantGlyphs := []uint16{11, 13, 5, 16}
+	wantTexts := []string{"ab", "cd", "e", "f"}
+	if len(clusters) != len(wantGlyphs) {
+		t.Fatalf("nested mixed ligatures produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
+	}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Fatalf("cluster %d = %#v, want glyph %d text %q; all clusters %#v", i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+		}
+	}
+	if len(removed) != 2 {
+		t.Fatalf("nested mixed ligature removals = %v, want two removed entries", removed)
+	}
+}
+
 func TestApplyOpenTypeChainContextRemapsAfterNestedContextLigature(t *testing.T) {
 	for _, nestedKind := range []string{"ContextSubst", "ChainContextSubst"} {
 		t.Run(nestedKind, func(t *testing.T) {
