@@ -15123,3 +15123,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** BLOCKED ON SOURCE-REVISION RECONCILIATION — the supplied assertion diagnostic is absent from the latest committed test source, so a code change based on it would be speculative. Current `main` already contains the Stage 4298 correction that expects `matched == false` when nested execution returns an error. Local tests cannot be executed from this GitHub editing environment; CI remains excluded.
 
 **Relevant current main commits:** `f71a097018d58ea5fde0a1dbe9054dd2e31fdf67` (error-result contract regression); `ad510629e0778b61265a5c8f97ee4e7f4912de87` (latest plan update).
+
+
+## Font Stage 4314 — Verify selected GPOS rollback after MarkToLigature replacement (2026-12-28)
+
+- [x] Add an integrated selected-GPOS regression with two distinct MarkToLigature LookupList entries replacing the same parent mark origin.
+- [x] Establish a successful two-Lookup control and assert the final replacement origin.
+- [x] Append a MarkToMark Lookup with an unsupported point anchor, forcing a late positioning-phase error after the ligature replacements.
+- [x] Assert the failed selected-GPOS transaction restores every caller-owned cluster, including the previously replaced parent origin and the child mark's original offsets.
+- [ ] Run the focused rollback regression, adjacent MarkToLigature/MarkToMark transaction tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending; do not mark complete until local test feedback confirms the fixture compiles and passes.
+
+**Commit:** `e72367cad5161e23264cfe3264db5cccfbbedecf`.
+
+**Acceptance:** Successful MarkToLigature replacements are visible in the control path; if a later selected MarkToMark Lookup fails while resolving its anchor, the selected positioning pass returns the explicit error and leaves the original cluster slice contents unchanged.
