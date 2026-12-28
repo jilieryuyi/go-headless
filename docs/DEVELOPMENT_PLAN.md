@@ -5,15 +5,35 @@
 - [x] Assert every cluster offset is rolled back, including the earlier RTL pair's staged cross-stream adjustment.
 - [x] Assert the caller-owned match journal preserves its pre-existing entry and receives no partial pair records.
 - [x] Assert the caller-owned VariationIndex cache pointer, contents, and coordinate backing storage remain unchanged.
-- [ ] Run `gofmt -w font_test.go`, the focused Stage 4469 regression, related RTL CursivePos/direct rollback and VariationIndex tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`, the focused Stage 4469 regression, related RTL CursivePos/direct rollback and VariationIndex tests, and `go test ./... -json -timeout=300s`; user reported all commands passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+**Task status:** COMPLETED (user reported formatting, the focused RTL rollback regression, related CursivePos/GPOS tests, and the full suite all passed on 2026-12-29).
 
 **Implementation commit:** `7257858abd15e977e6353473d3b79036a0bf7e39`.
 
 **Rationale:** Stage 4468 protects the direct LTR wrapper's atomic commit boundary. RTL CursivePos resolves cross-stream attachments in reverse pair order and has a separate horizontal-origin pass, so it needs an explicit late-failure regression proving that an already processed RTL pair cannot leak mutations when an earlier pair fails afterward.
 
 **Acceptance:** A malformed anchor on the later-visited RTL pair returns an error while all original glyph positions, caller match-journal state, and caller-owned VariationIndex cache state remain unchanged.
+
+---
+
+## Font Stage 4470 — verify RTL CursivePos rollback when the horizontal-origin pass overflows (2026-12-29)
+
+- [x] Add a regression to the existing `font_test.go`; do not create a new test file.
+- [x] Arrange a three-glyph RTL chain whose reverse cross-stream pass succeeds, then whose first horizontal-origin adjustment positions a GDEF mark as the source of the next pair.
+- [x] Force the second horizontal-origin adjustment to overflow while accumulating the newly positioned mark origin and its advance.
+- [x] Assert the direct wrapper restores every original cluster and preserves the caller's pre-existing CursivePos match journal exactly.
+- [ ] Run `gofmt -w font_test.go`, the focused Stage 4470 regression, related RTL CursivePos chain/rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+
+**Implementation commit:** `8e34126ccd7af8e8197b59c0664fdfd1bcdd54c4`.
+
+**Rationale:** Stage 4469 exercises rollback when an invalid VariationIndex is encountered during RTL reverse pair traversal. RTL CursivePos has a second, left-to-right horizontal-origin pass that can fail independently after it has already staged an earlier pair's XOffset. A mark's newly resolved origin is intentionally used as the source pen for the following pair, so overflow in that later calculation must not leak the earlier horizontal adjustment or match records.
+
+**Acceptance:** The reverse pass completes, the horizontal pass fails on the later mark-source pen overflow, and the public direct-call wrapper leaves caller clusters and match-journal state unchanged.
+
+---
 
 ---
 
