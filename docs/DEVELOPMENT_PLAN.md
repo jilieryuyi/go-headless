@@ -1,12 +1,24 @@
+Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
+
+- [x] Add generic parser seeds for offsets spanning in-buffer positions, end-of-buffer, beyond-buffer, and maximum uint16 values for both formats.
+- [x] Add every incomplete header prefix for Format 1 and Format 2 to both generic and contextual fuzz targets.
+- [x] Reuse existing parser rejection, determinism, class-bound, and differential invariants in `font_test.go`.
+- [x] Commit directly to `main`: `7c44dbdb`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — ClassDef header and offset boundary corpus seeds are committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
+
 Stage 315 — Fuzz ClassDef Format 2 declared range-count boundaries (2026-12-28)
 
 - [x] Add paired generic/contextual seeds for zero declared records with trailing bytes, complete declared prefixes with sibling bytes, and declared counts exceeding available records.
 - [x] Cover undeclared trailing ranges separately from incomplete declared records.
 - [x] Reuse parser determinism, generic/contextual differential, class bounds, and offset/guard-byte invariants in existing `font_test.go`.
 - [x] Commit directly to `main`: `3f05a0ce`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — declared-count boundary corpus seeds are committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — declared Format 2 range-count boundaries passed the user's full-suite run.
 
 **Acceptance:** Both ClassDef parsing entry points handle declared range counts without reading beyond the declared records, accepting truncated declared payloads, or allowing trailing sibling records to alter the decoded mapping.
 
