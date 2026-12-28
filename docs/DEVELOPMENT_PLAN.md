@@ -13,18 +13,31 @@
 
 ## Stage 380 — Measure the GPOS Coverage membership crossover by candidate-set size (2026-12-28)
 
-- [x] Extend the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`; do not create another test file.
+- [x] Extend the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`; no new test file.
 - [x] Add paired binary/linear workloads for 1, 2, 4, 8, 16, 32, 64, 128, and 256 candidates.
-- [x] Expand the matrix to cover first, middle, and last hits plus misses, while keeping the two strategies on identical ascending candidate sets.
-- [x] Assert exact original cluster indices for hits and an explicit no-match result for misses before timing.
-- [x] Record ten user-local runs of the existing 256-entry linear control: 792.2–797.9 ns/op; median 794.1 ns/op; 24 B/op; 1 alloc/op.
-- [ ] Obtain user-local full-suite validation after the expanded matrix change.
-- [ ] Obtain five or preferably ten benchmark samples for the matrix on the same machine.
-- [ ] Use measured crossover data—not assumptions—to decide whether a small-set linear threshold is worthwhile; retain current behavior unless a repeatable win is demonstrated.
+- [x] Expand benchmark source to cover first, middle, and last hits plus misses, with identical ascending candidate sets and correctness assertions.
+- [x] Record user-local full-suite validation: `go test ./... -json -timeout=300s` passes.
+- [x] Record five-run candidate-size medians on Windows amd64 / Intel i5-8500 (ns/op; both strategies report 24 B/op and 1 alloc/op):
 
-**Status:** EXPANDED MATRIX COMMITTED — the study now distinguishes best-case, midpoint, worst-case, and unsuccessful membership probes. The 256-entry linear control is stable, but the cardinality/distribution matrix has not yet been run locally. No threshold or hybrid strategy is justified yet.
+  | Candidates | Binary median | Linear median | Linear / binary |
+  |---:|---:|---:|---:|
+  | 1 | 66.00 | 59.47 | 0.90× |
+  | 2 | 73.93 | 62.43 | 0.84× |
+  | 4 | 73.86 | 71.54 | 0.97× |
+  | 8 | 81.21 | 81.79 | 1.01× |
+  | 16 | 89.29 | 104.60 | 1.17× |
+  | 32 | 96.05 | 148.20 | 1.54× |
+  | 64 | 105.10 | 260.60 | 2.48× |
+  | 128 | 113.40 | 471.00 | 4.15× |
+  | 256 | 125.50 | 795.00 | 6.33× |
 
-**Acceptance:** Every matrix fixture passes its correctness assertion; timing/allocation data identifies whether binary search should remain universal for parser-proven sorted sets or whether a measured small-set threshold is justified.
+- [ ] Re-run the updated three-level benchmark names (`coverage_size_N/hit_first|hit_middle|hit_last|miss/binary|linear`) to obtain distribution-specific timing. The supplied output contains only `coverage_size_N/binary|linear`, so it does not include the distribution-level sub-benchmarks present in the committed source.
+- [ ] Repeat the size 4/8/16 comparison with ten runs before selecting a threshold; verify that any gain is not just a hit-position artifact.
+
+**Status:** CARDINALITY RESULTS RECORDED — current measurements favor linear search for sizes 1–4, are effectively tied at size 8, and favor binary search from size 16 onward. This supports a focused follow-up experiment, not an immediate production threshold: the supplied output does not include hit-distribution timing.
+
+**Acceptance:** Validate distribution-specific fixtures and obtain repeatable crossover measurements before altering production membership lookup.
+
 ## Stage 379 — Lock down the linear wide-Coverage matcher control (2026-12-28)
 
 - [x] Reuse the existing wide-Coverage correctness fixture in `font_test.go`; no new test file.
