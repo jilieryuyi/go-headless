@@ -3229,6 +3229,13 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 	if shaped == nil {
 		return nil
 	}
+	// Direct callers may bypass the selected-pass preflight. Validate the
+	// lookup's filtering metadata before staging or mutating glyph positions.
+	if flags != nil {
+		if err := validateGPOSLookupExecutionFlag(*flags); err != nil {
+			return err
+		}
+	}
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	// Match bookkeeping is part of the operation's observable state. Stage it
 	// alongside glyph positions so a later pair failure cannot leave earlier
