@@ -42742,44 +42742,62 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	}
 
 	// Measure the membership-strategy crossover across realistic Coverage
-	// cardinalities. Every candidate set is ascending and the matching glyph
-	// is deliberately last, keeping the binary and linear workloads identical.
+	// cardinalities and hit distributions. Each strategy sees identical sorted
+	// candidate sets; only the parser-proven sorted-set hint differs.
 	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256} {
-		for _, strategy := range []struct {
-			name   string
-			sorted bool
-		}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
-			b.Run(fmt.Sprintf("coverage_size_%d/%s", size, strategy.name), func(b *testing.B) {
-				clusters := make([]ShapedCluster, 64)
-				for i := range clusters {
-					clusters[i] = ShapedCluster{GlyphID: 1000, HasGlyph: true}
-				}
-				position := 24
-				wideSet := func() []uint16 {
-					set := make([]uint16, size)
-					for i := 0; i < size-1; i++ {
-						set[i] = uint16(i)
+		for _, distribution := range []struct {
+			name    string
+			glyph   uint16
+			matches bool
+		}{
+			{name: "hit_first", glyph: 0, matches: true},
+			{name: "hit_middle", glyph: uint16(size / 2), matches: true},
+			{name: "hit_last", glyph: uint16(size - 1), matches: true},
+			{name: "miss", glyph: uint16(size), matches: false},
+		} {
+			// Avoid duplicate first/middle/last cases for a singleton.
+			if size == 1 && distribution.name != "hit_first" && distribution.name != "miss" {
+				continue
+			}
+			for _, strategy := range []struct {
+				name   string
+				sorted bool
+			}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
+				b.Run(fmt.Sprintf("coverage_size_%d/%s/%s", size, distribution.name, strategy.name), func(b *testing.B) {
+					clusters := make([]ShapedCluster, 64)
+					for i := range clusters {
+						clusters[i] = ShapedCluster{GlyphID: distribution.glyph, HasGlyph: true}
 					}
-					set[size-1] = 1000
-					return set
-				}
-				rule := gposContextRule{
-					Backtrack: [][]uint16{wideSet(), wideSet()},
-					Input: [][]uint16{wideSet(), wideSet(), wideSet()},
-					Lookahead: [][]uint16{wideSet(), wideSet()},
-					sortedGlyphSets: strategy.sorted,
-				}
-				indices, matched := matchOpenTypeContextRuleWithLookup(clusters, position, rule, nil)
-				want := []int{position, position + 1, position + 2}
-				if !matched || !reflect.DeepEqual(indices, want) {
-					b.Fatalf("coverage size %d %s fixture = %v, matched=%v; want %v", size, strategy.name, indices, matched, want)
-				}
-				b.ReportAllocs()
-				b.ResetTimer()
-				for i := 0; i < b.N; i++ {
-					benchmarkOpenTypeContextMatchIndices, _ = matchOpenTypeContextRuleWithLookup(clusters, position, rule, nil)
-				}
-			})
+					position := 24
+					wideSet := func() []uint16 {
+						set := make([]uint16, size)
+						for i := range set {
+							set[i] = uint16(i)
+						}
+						return set
+					}
+					rule := gposContextRule{
+						Backtrack:       [][]uint16{wideSet(), wideSet()},
+						Input:           [][]uint16{wideSet(), wideSet(), wideSet()},
+						Lookahead:       [][]uint16{wideSet(), wideSet()},
+						sortedGlyphSets: strategy.sorted,
+					}
+					indices, matched := matchOpenTypeContextRuleWithLookup(clusters, position, rule, nil)
+					want := []int{position, position + 1, position + 2}
+					if distribution.matches {
+						if !matched || !reflect.DeepEqual(indices, want) {
+							b.Fatalf("coverage size %d %s %s fixture = %v, matched=%v; want %v", size, distribution.name, strategy.name, indices, matched, want)
+						}
+					} else if matched || len(indices) != 0 {
+						b.Fatalf("coverage size %d %s %s fixture = %v, matched=%v; want no match", size, distribution.name, strategy.name, indices, matched)
+					}
+					b.ReportAllocs()
+					b.ResetTimer()
+					for i := 0; i < b.N; i++ {
+						benchmarkOpenTypeContextMatchIndices, _ = matchOpenTypeContextRuleWithLookup(clusters, position, rule, nil)
+					}
+				})
+			}
 		}
 	}
 
