@@ -42097,6 +42097,32 @@ func TestOpenTypeLayoutSiblingBoundaryIndexScale(t *testing.T) {
 		}
 	}
 
+	t.Run("AlternateSubst reverse payloads", func(t *testing.T) {
+		const headerEnd = 6 + count*2
+		const coverageSize = 4 + count*2
+		data := make([]byte, headerEnd+count*4+coverageSize)
+		binary.BigEndian.PutUint16(data, 1)
+		binary.BigEndian.PutUint16(data[2:], uint16(headerEnd+count*4))
+		binary.BigEndian.PutUint16(data[4:], count)
+		for i := 0; i < count; i++ {
+			relative := headerEnd + (count-1-i)*4
+			binary.BigEndian.PutUint16(data[6+i*2:], uint16(relative))
+			binary.BigEndian.PutUint16(data[relative:], 1)
+			binary.BigEndian.PutUint16(data[relative+2:], uint16(2048+i))
+		}
+		coverage := data[headerEnd+count*4:]
+		binary.BigEndian.PutUint16(coverage, 1)
+		binary.BigEndian.PutUint16(coverage[2:], count)
+		for i := 0; i < count; i++ { binary.BigEndian.PutUint16(coverage[4+i*2:], uint16(i)) }
+		got, err := parseOpenTypeAlternateSubstitutionSubtable(data, 4096)
+		if err != nil { t.Fatalf("parse %d reverse-ordered AlternateSets: %v", count, err) }
+		for i := 0; i < count; i++ {
+			if !reflect.DeepEqual(got[uint16(i)], []uint16{uint16(2048+i)}) {
+				t.Fatalf("AlternateSet %d = %v, want [%d]", i, got[uint16(i)], 2048+i)
+			}
+		}
+	})
+
 	t.Run("FeatureList reverse payloads", func(t *testing.T) {
 		const recordSize = 6
 		headerEnd := 2 + count*recordSize
