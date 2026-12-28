@@ -59285,6 +59285,66 @@ func TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances(t *te
 }
 
 
+// TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs verifies
+// that CursivePos uses GDEF glyph classes when traversing the eligible glyph
+// stream, while preserving advances from skipped and non-glyph clusters.
+func TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs(t *testing.T) {
+	tests := []struct {
+		name       string
+		lookupFlag uint16
+		skippedID  uint16
+		class      uint16
+	}{
+		{name: "IgnoreBaseGlyphs", lookupFlag: 0x0002, skippedID: 1, class: 1},
+		{name: "IgnoreLigatures", lookupFlag: 0x0004, skippedID: 2, class: 2},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			glyphClasses := make([]uint16, 21)
+			glyphClasses[tt.skippedID] = tt.class
+			flags := &gposPairLookup{
+				lookupFlag: tt.lookupFlag,
+				glyphDefinition: &gposGlyphDefinition{
+					glyphClasses:     glyphClasses,
+					hasGlyphClassDef: true,
+				},
+				matchedCursivePairs: make(map[uint64]bool),
+			}
+			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				10: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5}},
+				20: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+			}}
+			shaped := &ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true, Advance: 10},
+				{GlyphID: tt.skippedID, HasGlyph: true, Advance: 3},
+				{Advance: 4},
+				{GlyphID: 20, HasGlyph: true, Advance: 5},
+			}}
+			beforeSkipped := shaped.Clusters[1]
+
+			if err := applyOpenTypeCursivePositioningWithLookup(shaped, lookup, flags, 1); err != nil {
+				t.Fatalf("apply CursivePos with %s: %v", tt.name, err)
+			}
+			if got, want := shaped.Clusters[3].XOffset, float64(25); got != want {
+				t.Errorf("right glyph XOffset = %v, want %v (including skipped advances)", got, want)
+			}
+			if got, want := shaped.Clusters[3].YOffset, float64(4); got != want {
+				t.Errorf("right glyph YOffset = %v, want %v", got, want)
+			}
+			if !reflect.DeepEqual(shaped.Clusters[1], beforeSkipped) {
+				t.Errorf("filtered glyph was modified: got %+v, want %+v", shaped.Clusters[1], beforeSkipped)
+			}
+			if shaped.Clusters[2].XOffset != 0 || shaped.Clusters[2].YOffset != 0 {
+				t.Errorf("non-glyph cluster was repositioned: %+v", shaped.Clusters[2])
+			}
+			if !flags.matchedCursivePairs[uint64(3)] {
+				t.Errorf("CursivePos did not record the eligible pair (0,3): %+v", flags.matchedCursivePairs)
+			}
+		})
+	}
+}
+
 func TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair(t *testing.T) {
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 5},
