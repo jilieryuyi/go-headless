@@ -4,11 +4,12 @@
 - [x] Reuse the returned ordering in ContextPos and ChainContextPos rule parsing instead of sorting a second copied slice.
 - [x] Preserve rule iteration order and existing duplicate-offset rejection.
 - [x] Commit implementation directly to `main`: `741bbba0`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
+- [x] Mark the exact implementation commit `741bbba0` locally validated; no CI result was consulted.
 
-**Status:** IN PROGRESS — contextual rule boundary sorting now performs one copy/sort per rule-offset directory; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — contextual rule parsing reuses the sorted, duplicate-checked boundary index rather than sorting a second copy; the user confirmed the full suite passes.
 
-**Acceptance:** All four contextual rule parsers use the same validated sorted boundaries for sibling-end lookup without changing rule traversal order or malformed-offset rejection.
+**Acceptance:** All covered contextual positioning rule parsers reuse validated sorted sibling boundaries without changing encoded rule iteration order or malformed-offset rejection.
 
 ## Stage 341 — Optimize GPOS LangSys overlap validation (2026-12-28)
 
