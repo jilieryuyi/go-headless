@@ -28581,4 +28581,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep all cases table-driven in `font_gdef_test.go`; no new test file or production behavior change.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — GDEF-dependent referenced-lookup regressions committed; awaiting local validation. CI is ignored.
+- [x] Fix the extra closing delimiter reported by the user's compiler output; the error was a test-file syntax issue, not a GPOS runtime failure.
+- [ ] Re-run user-reported `go test ./... -json -timeout=300s` after the syntax correction.
+
+**Status:** IN_PROGRESS — the compiler-reported stray `})` was removed and committed; awaiting a fresh full-suite result. CI is ignored.
