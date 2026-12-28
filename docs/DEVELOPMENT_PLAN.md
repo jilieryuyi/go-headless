@@ -1,3 +1,22 @@
+## Font Stage 4450 — verify nil-path cycle rollback after a successful sibling (2026-12-29)
+
+- [x] Extend the nil active-path regression in the existing `font_test.go` recursion-boundary test.
+- [x] Make the first sibling execute a valid SinglePos adjustment before a second sibling enters a self-referential contextual Lookup.
+- [x] Invoke the top-level contextual executor with a nil active-path map and require an explicit cycle error.
+- [x] Assert the original caller-owned cluster remains byte-for-byte equivalent at the Go value level after the later sibling fails.
+- [ ] Run gofmt and the focused recursion-boundary test locally.
+- [ ] Run the nested contextual cycle, depth-boundary, and rollback tests locally.
+- [ ] Run the complete Go test suite locally; ignore all CI results.
+- [ ] Fix any local failures before marking this stage complete.
+
+**Task status:** IN_PROGRESS (regression test committed to main; local formatting and execution remain pending).
+
+**Rationale:** The previous nil-map cycle case failed on its first child, so it proved cycle detection but did not exercise rollback of work already staged by an earlier sibling. The expanded graph uses a successful SinglePos child followed by a self-referential ContextPos child. It verifies that lazy active-path initialization works through nested dispatch and that the enclosing full-run transaction does not publish the earlier sibling's adjustment after the cycle error.
+
+**Acceptance:** The call must return the contextual cycle error, and every field in the caller-owned cluster slice must match its pre-call snapshot.
+
+---
+
 ## Font Stage 4449 — make contextual GPOS execution safe with an absent active-path map (2026-12-29)
 
 - [x] Treat a nil contextual execution-path map as an empty invocation-local path at the validated recursive entry.
