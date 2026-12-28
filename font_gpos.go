@@ -2288,18 +2288,27 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 	// A new Lookup replaces a prior base/ligature attachment for marks it
 	// matches. Recompute from the offsets that entered this phase rather than
 	// subtracting a derived delta: anchor evaluation itself reads mark offsets.
-	for first := 0; first < len(lookups); {
-		last := first + 1
-		for last < len(lookups) && lookups[last].lookupListIndex == lookups[first].lookupListIndex {
-			last++
+	// Parsed Lookup subtables are normally adjacent, but callers may supply
+	// a sparse/interleaved worklist. Group by LookupListIndex rather than by
+	// adjacency so every subtable shares one first-match journal and a later
+	// Lookup cannot be accidentally split into a second transaction.
+	processedLookups := make(map[int]bool)
+	for first := range lookups {
+		lookupIndex := lookups[first].lookupListIndex
+		if processedLookups[lookupIndex] {
+			continue
 		}
+		processedLookups[lookupIndex] = true
 		for i := range shaped.Clusters {
 			previous[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
 			shaped.Clusters[i].XOffset = original[i].x
 			shaped.Clusters[i].YOffset = original[i].y
 		}
 		matched := make(map[int]bool)
-		for i := first; i < last; i++ {
+		for i := range lookups {
+			if lookups[i].lookupListIndex != lookupIndex {
+				continue
+			}
 			pairs := lookups[i]
 			if !pairs.featureSelected || (pairs.markBase == nil && pairs.markLigature == nil) {
 				continue
@@ -2330,7 +2339,6 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 				shaped.Clusters[i].YOffset = previous[i].y
 			}
 		}
-		first = last
 	}
 	return nil
 }
