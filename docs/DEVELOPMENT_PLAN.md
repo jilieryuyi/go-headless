@@ -1,3 +1,15 @@
+## Stage 306 — Assert populated zero-bound Format 2 mappings in both parsers (2026-12-28)
+
+- [x] Extend the existing `TestOpenTypeClassDefinitionFormat2` with a populated two-range Format 2 table whose explicit entries all use class zero and whose gaps remain implicit class zero.
+- [x] Assert the exact eight-glyph result from both generic and contextual parsers with `classCount=0`.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production behavior change, or dependency.
+- [x] Commit directly to `main`: `8e8433f3`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — explicit zero-bound Format 2 semantics now have direct assertions in addition to fuzz seeds; awaiting local full-suite validation.
+
+**Acceptance:** Both parsers return exactly eight class-zero entries for a populated Format 2 table when the exclusive class bound is zero.
+
 ## Stage 305 — Cover populated Format 2 ClassDef tables with a zero class bound (2026-12-28)
 
 - [x] Add a nonempty Format 2 seed containing two explicit class-zero ranges separated by an implicit default-class gap.
