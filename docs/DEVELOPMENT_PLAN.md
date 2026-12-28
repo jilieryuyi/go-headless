@@ -1,11 +1,12 @@
 ## Stage 287 — Cover every truncation point in the final GPOS Coverage Format 2 record (2026-12-28)
 
-- [ ] Add table-driven regressions for payloads missing 1 through 6 bytes of the final declared one-glyph range record at the maximum 65,535-record count.
-- [ ] Verify every incomplete final record is rejected, including a payload ending exactly before the final record.
-- [ ] Reuse `font_test.go`; do not add a test file or production changes unless a defect is exposed.
+- [x] Add table-driven regressions for payloads missing 1 through 6 bytes of the final declared one-glyph range record at the maximum 65,535-record count.
+- [x] Verify every incomplete final record is rejected, including a payload ending exactly before the final record.
+- [x] Reuse `font_test.go`; do not add a test file or production changes unless a defect is exposed.
+- [x] Commit directly to `main`: `90cb2126`.
 - [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — the one-byte truncation case is covered; the remaining final-record truncation boundaries are not yet explicit.
+**Status:** IN_PROGRESS — all six final-record truncation boundaries are covered; user-local full-suite validation remains pending.
 
 **Acceptance:** All six possible incomplete suffix lengths for the final six-byte record are rejected.
 
