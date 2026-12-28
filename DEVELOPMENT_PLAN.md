@@ -28833,3 +28833,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI is ignored. Stage 4135 remains pending local validation as well.
 
 **Status:** IN_PROGRESS — fuzz regression committed; local validation pending. The fuzz oracle also detects false rejection of valid arrays, including empty arrays.
+
+
+## Font Stage 4137 — Strengthen contextual Coverage sibling fuzz oracle (2026-12-28)
+
+- [x] Extend existing FuzzOpenTypeContextCoverageSiblings with an independent, unsorted sibling-boundary oracle.
+- [x] Check acceptance and rejection, and compare each decoded Coverage against its bounded source, including repeated offsets.
+- [x] Retain existing determinism, reordered-offset and boundary-reduction checks.
+- [x] Commit directly to main (4c1da3d9); no new test files or dependencies.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI is ignored. Stages 4135 and 4136 remain pending.
+
+**Status:** IN_PROGRESS — regression enhancement committed; local validation pending.
