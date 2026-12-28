@@ -1,3 +1,19 @@
+## Font Stage 4425 — nested ChainContextPos mark filters across context zones (2026-12-29)
+
+- [x] Review existing nested GPOS tests for MarkAttachmentType and MarkFilteringSet; prior cases covered child start-glyph filtering, while three-zone nested coverage was missing.
+- [x] Add `TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones` to the existing `font_test.go`.
+- [x] Cover Backtrack, subsequent Input, and Lookahead for both MarkAttachmentType and UseMarkFilteringSet (six subtests).
+- [x] Include unfiltered controls proving the intervening Mark blocks each nested context match.
+- [x] Verify each child Lookup applies its own filter, reaches the intended SinglePos target, and leaves the skipped Mark unchanged.
+- [ ] Run gofmt and the focused Stage 4424/4425 GPOS nested-context tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added six focused cases that extend nested ChainContextPos filtering coverage from the invocation/start glyph to all three context zones. MarkAttachmentType 2 excludes the intervening Mark by its attachment class; MarkFilteringSet 0 excludes the same Mark because it is outside the selected set. Each case has an unfiltered control and checks that the child SinglePos reaches the expected target without modifying the skipped Mark. Committed as `2040eb608fcfbecacf65076e183ff526f7252f45`. Local formatting and execution remain pending because no local Go checkout/test runner is available in this session; CI results are intentionally ignored.
+
+**Acceptance:** A referenced ChainContextPos Lookup applies its own MarkAttachmentType and UseMarkFilteringSet consistently to Backtrack, Input, and Lookahead, without inheriting the parent Lookup's filtering policy or changing SequenceIndex target identity.
+
+---
+
 ## Font Stage 4424 — nested ChainContextPos IgnoreMarks across context zones (2026-12-29)
 
 - [x] Review existing nested GPOS IgnoreMarks start-glyph and mark-filtering-set coverage.
