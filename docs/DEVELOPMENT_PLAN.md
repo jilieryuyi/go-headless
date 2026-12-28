@@ -1,3 +1,14 @@
+## Stage 391 — Restore referenced-lookup device context (2026-12-28)
+
+- [x] Fix the compile regression in applyGPOSReferencedLookupAt: resolve its optional variadic device context through firstGPOSDeviceContext before forwarding it to nested contextual lookups, ValueRecord application, PairPos, attachment, and cursive executors.
+- [x] Keep the public/internal variadic call shape unchanged and preserve nil behavior when no device context is supplied.
+- [ ] Obtain user-local focused contextual tests and full-suite validation.
+- [ ] Resume Stage 390 allocation diagnosis only after the build is green.
+
+**Status:** COMPILE FIX IMPLEMENTED ON MAIN — The user reported undefined deviceContext at seven call sites. No local Go toolchain validation was performed here.
+
+---
+
 ## Stage 390 — Isolate contextual transaction allocations (2026-12-28)
 
 - [x] Record user-provided whole-Lookup benchmark evidence: SinglePos remains at approximately 6.2 KB / 90.2 KB / 1.442 MB per operation for 64 / 1,024 / 16,384 clusters, so the expected allocation reduction is not demonstrated.

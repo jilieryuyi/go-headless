@@ -1476,6 +1476,7 @@ func validateGPOSLookupExecutionFlag(lookup gposPairLookup) error {
 }
 
 func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
+	deviceContext := firstGPOSDeviceContext(deviceContexts)
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
