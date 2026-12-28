@@ -2711,30 +2711,15 @@ func cloneGPOSAttachmentLookupFlags(flags *gposPairLookup) *gposPairLookup {
 }
 
 func commitGPOSAttachmentLookupFlags(destination, staged *gposPairLookup) {
-	if destination == nil || staged == nil { return }
-	if destination.matchedAttachmentGlyphs == nil {
-		destination.matchedAttachmentGlyphs = staged.matchedAttachmentGlyphs
-	} else {
-		for index := range destination.matchedAttachmentGlyphs {
-			delete(destination.matchedAttachmentGlyphs, index)
-		}
-		for index, matched := range staged.matchedAttachmentGlyphs {
-			destination.matchedAttachmentGlyphs[index] = matched
-		}
+	if destination == nil || staged == nil {
+		return
 	}
-	// Commit the cross-Lookup attachment journal independently. The
-	// per-Lookup match journal may be nil for callers that only stage
-	// priorMarkToBaseAttachments; it must not short-circuit this commit.
-	if destination.priorMarkToBaseAttachments == nil {
-		destination.priorMarkToBaseAttachments = staged.priorMarkToBaseAttachments
-	} else {
-		for index := range destination.priorMarkToBaseAttachments {
-			delete(destination.priorMarkToBaseAttachments, index)
-		}
-		for index, matched := range staged.priorMarkToBaseAttachments {
-			destination.priorMarkToBaseAttachments[index] = matched
-		}
-	}
+	// Commit each journal as an independent replacement. Cloning preserves
+	// nil as the cleared state and prevents the committed destination from
+	// aliasing a still-live staging map.
+	committed := cloneGPOSAttachmentLookupFlags(staged)
+	destination.matchedAttachmentGlyphs = committed.matchedAttachmentGlyphs
+	destination.priorMarkToBaseAttachments = committed.priorMarkToBaseAttachments
 }
 
 func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
