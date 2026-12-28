@@ -3700,7 +3700,7 @@ func sortOpenTypeContextSiblingOffsetsOwned(offsets []int) ([]int, error) {
 }
 
 func validateOpenTypeContextSiblingOffsets(offsets []int) error {
-	_, err := sortOpenTypeContextSiblingOffsetsOwned(offsets)
+	_, err := sortedOpenTypeContextSiblingOffsets(offsets)
 	return err
 }
 
