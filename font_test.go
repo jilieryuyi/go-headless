@@ -56475,6 +56475,130 @@ func TestGPOSFourLevelContextualPairVariationCacheRollsBackOnDeepFailure(t *test
 	}
 }
 
+// TestGPOSFourLevelRepeatedPairLookupSharesVariationCacheAndRollsBack verifies
+// repeated references to one PairPos Lookup reuse its child cache across
+// overlapping pairs, while a later deep record failure rolls back the whole run.
+func TestGPOSFourLevelRepeatedPairLookupSharesVariationCacheAndRollsBack(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{
+			Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}},
+		}},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{4}},
+		}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	makeLookups := func(includeFailure bool) []gposPairLookup {
+		records := []gposLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 3},
+			{SequenceIndex: 1, LookupListIndex: 3},
+		}
+		if includeFailure {
+			records = append(records, gposLookupRecord{
+				SequenceIndex: 2, LookupListIndex: 99,
+			})
+		}
+		pairAdjustment := gposPairAdjustment{
+			XPlacement: 41,
+			SecondXPlacement: 43,
+			Devices: [8]*gposDeviceTable{nil, nil, device},
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}, {12}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				chainedContextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}, {12}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}, {12}},
+					Records: records,
+				}},
+			},
+			{
+				lookupListIndex: 3,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(10)<<16 | uint32(11): pairAdjustment,
+					uint32(11)<<16 | uint32(12): pairAdjustment,
+				},
+			},
+		}
+	}
+	makeContext := func() (*gposDeviceContext, *gposVariationDeviceCache, gposVariationDeviceCache, *float64) {
+		cache := &gposVariationDeviceCache{
+			outerIndices: [32]uint16{9},
+			innerIndices: [32]uint16{9},
+			values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+			count:        1,
+			store:        store,
+			coordinates:  []float64{0.25},
+			contextSet:   true,
+		}
+		before := *cache
+		before.coordinates = append([]float64(nil), cache.coordinates...)
+		cacheCoordinate := &cache.coordinates[0]
+		context := &gposDeviceContext{
+			Store: store, Coordinates: []float64{0.5}, variationCache: cache,
+		}
+		return context, cache, before, cacheCoordinate
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 12, XOffset: 3, YOffset: -4},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+		{GlyphID: 12, HasGlyph: true, Advance: 6, XOffset: 7, YOffset: 8},
+	}
+
+	// Two records invoke the same child Lookup at sequence indices 0 and 1.
+	// Their overlapping pairs prove the child context remains reusable while
+	// PairPos applies both device deltas and both glyph placement records.
+	control := append([]ShapedCluster(nil), initial...)
+	controlContext, controlCache, beforeControlCache, _ := makeContext()
+	if err := applyGPOSContextualLookup(control, makeLookups(false), 0, 1, controlContext); err != nil {
+		t.Fatalf("four-level repeated PairPos success control: %v", err)
+	}
+	if got := []float64{
+		control[0].XOffset, control[1].XOffset, control[2].XOffset,
+		control[0].Advance, control[1].Advance, control[2].Advance,
+	}; !reflect.DeepEqual(got, []float64{44, 89, 49, 16, 12, 6}) {
+		t.Fatalf("four-level repeated PairPos result = %v, want [44 89 49 16 12 6]", got)
+	}
+	if !reflect.DeepEqual(*controlCache, beforeControlCache) {
+		t.Fatalf("successful repeated PairPos Lookup mutated caller cache: got %+v, want %+v", *controlCache, beforeControlCache)
+	}
+
+	// The third record fails only after both overlapping PairPos applications
+	// have succeeded in the staged run. Nothing from either application may
+	// escape, and the caller's cache storage must remain untouched.
+	got := append([]ShapedCluster(nil), initial...)
+	beforeClusters := append([]ShapedCluster(nil), got...)
+	context, callerCache, beforeCache, cacheCoordinate := makeContext()
+	err := applyGPOSContextualLookup(got, makeLookups(true), 0, 1, context)
+	if err == nil || !strings.Contains(err.Error(), "LookupList index 99") {
+		t.Fatalf("repeated PairPos descendant error = %v, want missing LookupList index 99", err)
+	}
+	if !reflect.DeepEqual(got, beforeClusters) {
+		t.Fatalf("repeated PairPos failure escaped four-level transaction: got %#v, want %#v", got, beforeClusters)
+	}
+	if !reflect.DeepEqual(*callerCache, beforeCache) {
+		t.Fatalf("repeated PairPos failure mutated caller cache: got %+v, want %+v", *callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) != 1 || &callerCache.coordinates[0] != cacheCoordinate {
+		t.Fatal("repeated PairPos failure replaced caller cache coordinate storage")
+	}
+}
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
