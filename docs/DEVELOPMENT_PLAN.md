@@ -1,3 +1,17 @@
+## Font Stage 4213 — Preflight selected LookupFlags before attachment positioning (2026-12-28)
+
+- [x] Trace the selected GPOS pass ordering and identify that MarkToBase/MarkToLigature positioning runs before the contextual executor validates the same LookupList entry.
+- [x] Validate every selected LookupList entry, including all sibling subtables, before the base/ligature attachment phase mutates any cluster.
+- [x] Add a regression to the existing `font_test.go` proving a reserved LookupFlag on a selected MarkToBase lookup is rejected and leaves the full cluster slice unchanged.
+- [ ] Run the focused regression locally.
+- [ ] Run MarkToBase/MarkToLigature, contextual GPOS, and full-suite local tests.
+
+**Status:** IN PROGRESS — the validation gap is closed in source and a regression is added. Local execution is still required before marking the code task complete. The GitHub-hosted editing environment cannot execute Go tests; do not substitute CI results (which remain ignored).
+
+**Acceptance:** Selected GPOS LookupList entries are fully LookupFlag-validated before any positioning phase can mutate glyph state. Invalid flags return an explicit error and preserve the original cluster slice.
+
+---
+
 ## Font Stage 4212 — Reject unsupported LookupFlags in every contextual execution path (2026-12-28)
 
 - [ ] Reproduce the reported `TestOpenTypeGPOSContextualLookupFlagsFailExplicitly` failure against the current `main` implementation.
