@@ -20393,6 +20393,93 @@ func BenchmarkOpenTypeGPOSAnchorVariationCache(b *testing.B) {
 	}
 }
 
+
+func BenchmarkOpenTypeGPOSVariationCacheLookupPosition(b *testing.B) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: make([][]int32, 33)}},
+	}
+	for i := range store.Data[0].Deltas {
+		store.Data[0].Deltas[i] = []int32{int32(i + 1)}
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	devices := make([]*gposDeviceTable, 33)
+	for i := range devices {
+		devices[i] = &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: uint16(i)}
+	}
+	for _, tc := range []struct {
+		name string
+		index int
+	}{
+		{name: "hit_first", index: 0},
+		{name: "hit_middle", index: 15},
+		{name: "hit_last", index: 31},
+		{name: "miss_at_capacity", index: 32},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			var cache gposVariationDeviceCache
+			for i := 0; i < 32; i++ {
+				if _, err := cache.evaluate(devices[i], context); err != nil {
+					b.Fatalf("prime cache entry %d: %v", i, err)
+				}
+			}
+			if cache.count != len(cache.outerIndices) {
+				b.Fatalf("primed cache count = %d, want %d", cache.count, len(cache.outerIndices))
+			}
+			device := devices[tc.index]
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, err := cache.evaluate(device, context); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: make([][]int32, 33)}},
+	}
+	for i := range store.Data[0].Deltas {
+		store.Data[0].Deltas[i] = []int32{int32(i + 1)}
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	var cache gposVariationDeviceCache
+	for i := 0; i < len(cache.outerIndices); i++ {
+		device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: uint16(i)}
+		if _, err := cache.evaluate(device, context); err != nil {
+			t.Fatalf("fill cache entry %d: %v", i, err)
+		}
+	}
+	if cache.count != len(cache.outerIndices) {
+		t.Fatalf("cache count = %d, want capacity %d", cache.count, len(cache.outerIndices))
+	}
+	overflowDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 32}
+	first, err := cache.evaluate(overflowDevice, context)
+	if err != nil {
+		t.Fatalf("evaluate overflow entry: %v", err)
+	}
+	if first.Delta != 33 || cache.count != len(cache.outerIndices) {
+		t.Fatalf("first overflow evaluation = %+v, cache count = %d", first, cache.count)
+	}
+	store.Data[0].Deltas[32][0] = 99
+	second, err := cache.evaluate(overflowDevice, context)
+	if err != nil {
+		t.Fatalf("reevaluate overflow entry: %v", err)
+	}
+	if second.Delta != 99 {
+		t.Fatalf("overflow entry was unexpectedly cached: second delta = %v, want 99", second.Delta)
+	}
+	if cache.count != len(cache.outerIndices) {
+		t.Fatalf("overflow evaluation changed cache count to %d", cache.count)
+	}
+}
+
 func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
