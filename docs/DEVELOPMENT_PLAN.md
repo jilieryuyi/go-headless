@@ -1,3 +1,16 @@
+## Stage 362 — Complete owned-slice routing for GPOS ContextPos format 1 (2026-12-28)
+
+- [x] Route ContextPos format 1 RuleSet and PosRule temporary offset slices through the ownership-explicit in-place sort helper.
+- [x] Add direct coverage proving the owned helper sorts the transferred slice without allocating a replacement and still rejects duplicates.
+- [x] Preserve the general helper's caller-input immutability regression and existing format 1 parser behavior.
+- [x] Keep all tests in `font_test.go`; no new test file.
+- [x] Commit implementation and regression directly to `main`: `2f15dfa1`, `5618b51a`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — format 1 parser paths now use the owned-slice fast path, with an explicit regression for its ownership contract; awaiting complete local validation.
+
+**Acceptance:** ContextPos format 1 avoids redundant sibling-offset copies while the general helper remains immutable and both helper contracts are covered.
+
 ## Stage 361 — Avoid redundant copies in owned GPOS sibling indexes (2026-12-28)
 
 - [x] Keep `sortedOpenTypeContextSiblingOffsets` and `validateOpenTypeContextSiblingOffsets` input-immutable for general callers by copying once.
