@@ -1,12 +1,24 @@
+## Stage 260 — Use logarithmic sibling bounds for GPOS anchor tables (2026-12-28)
+
+- [ ] Replace linear next-anchor scans with sorted-sibling binary search in CursivePos, MarkToBase, MarkToLigature and MarkToMark parsing.
+- [ ] Preserve each parser's coverage, record-array and anchor overlap bounds, including absent-anchor semantics.
+- [ ] Add large existing-file regression coverage for physically ordered anchor arrays and malformed sibling boundaries.
+- [ ] Commit production code, tests and plan directly to `main`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — repeated linear anchor-boundary scans identified; implementation and local validation are pending.
+
+**Acceptance:** Anchor parsing uses logarithmic next-sibling lookup while retaining all existing accepted/rejected table semantics.
+
 ## Stage 259 — Reuse bounded SinglePos and PairPos Format 1 Device tables (2026-12-28)
 
 - [x] Cache successfully decoded Device and VariationIndex tables by offset within each subtable, without sharing caches across subtables.
 - [x] Preserve the existing sibling, inline-record and Coverage overlap checks before reusing a cached target.
 - [x] Extend existing font tests for shared references across SinglePos Format 2 records and PairPos Format 1 pairs, including distinct targets and malformed boundaries.
 - [x] Commit directly to `main`: `eddf6c57` (production), `7ea4ced5` (regression).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — per-subtable bounded Device reuse and regression coverage are committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — per-subtable Device reuse and shared-reference boundary regressions passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Repeated references in one subtable reuse the same immutable decoded Device while invalid offsets and truncated or overlapping siblings remain rejected.
 
