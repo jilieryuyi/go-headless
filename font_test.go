@@ -52366,6 +52366,46 @@ func TestGPOSVariationDeviceCacheInvalidatesAcrossEvaluationContexts(t *testing.
 	}
 }
 
+func TestGPOSVariationDeviceCacheSortsReverseEncounterOrder(t *testing.T) {
+	const count = 12
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: make([][]int32, count)}},
+	}
+	for i := range store.Data[0].Deltas {
+		store.Data[0].Deltas[i] = []int32{int32(i + 1)}
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	var cache gposVariationDeviceCache
+	for i := count - 1; i >= 0; i-- {
+		device := &gposDeviceTable{VariationIndex: true, OuterIndex: uint16(i / 4), InnerIndex: uint16(i % 4)}
+		got, err := cache.evaluate(device, context)
+		if err != nil {
+			t.Fatalf("evaluate reverse key %d: %v", i, err)
+		}
+		if got.Delta != float64(i+1) {
+			t.Fatalf("reverse key %d delta = %v, want %d", i, got.Delta, i+1)
+		}
+	}
+	if cache.count != count {
+		t.Fatalf("cache count = %d, want %d", cache.count, count)
+	}
+	for i := 0; i < count; i++ {
+		wantOuter, wantInner := uint16(i/4), uint16(i%4)
+		if cache.outerIndices[i] != wantOuter || cache.innerIndices[i] != wantInner {
+			t.Fatalf("cache key %d = (%d,%d), want (%d,%d)", i, cache.outerIndices[i], cache.innerIndices[i], wantOuter, wantInner)
+		}
+	}
+	got, err := cache.evaluate(&gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}, context)
+	if err != nil {
+		t.Fatalf("reuse first sorted entry: %v", err)
+	}
+	if got.Delta != 1 {
+		t.Fatalf("reused delta = %v, want 1", got.Delta)
+	}
+}
+
 func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
