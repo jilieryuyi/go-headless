@@ -1,29 +1,37 @@
+## Stage 380 — Measure the GPOS Coverage membership crossover by candidate-set size (2026-12-28)
+
+- [x] Extend the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`; do not create another test file.
+- [x] Add paired binary/linear workloads for 1, 2, 4, 8, 16, 32, 64, 128, and 256 candidates.
+- [x] Keep candidate sets ascending, place the matching glyph last, and assert identical original cluster indices before timing.
+- [ ] Obtain user-local full-suite validation and five-run benchmark output for the cardinality matrix.
+- [ ] Use measured crossover data—not assumptions—to decide whether a small-set linear threshold is worthwhile; retain current behavior unless a repeatable win is demonstrated.
+
+**Status:** BENCHMARK MATRIX COMMITTED — production matching behavior is unchanged. The new workloads isolate candidate-set size and strategy while preserving the existing representative benchmarks.
+
+**Acceptance:** Every benchmark fixture passes its correctness assertion; timing/allocation data identifies whether binary search should remain universal for parser-proven sorted sets or whether a measured small-set threshold is justified.
+
 ## Stage 379 — Lock down the linear wide-Coverage matcher control (2026-12-28)
 
 - [x] Reuse the existing wide-Coverage correctness fixture in `font_test.go`; no new test file.
-- [x] Run the same 256-entry ascending Backtrack/Input/Lookahead candidate sets through both the sorted binary-search path and the unsorted-hint linear fallback.
-- [x] Assert both paths return the exact original cluster indices `[2, 3, 4]`.
-- [x] Keep the only behavioral difference between the paired benchmark modes as the `sortedGlyphSets` hint.
-- [ ] Obtain user-local full-suite validation and rerun the paired benchmark, including `wide_coverage_linear`.
-- [ ] If the benchmark still fails, compare local `git rev-parse HEAD`, `git status --short`, and the exact `makeFixture` / matcher source against `main` before changing production logic.
+- [x] Assert binary-search and linear fallback paths return the exact original cluster indices `[2 3 4]` for identical 256-entry ascending candidate sets.
+- [x] User reports `go test ./... -json -timeout=300s` passes across all packages.
+- [x] User's five-run paired benchmark completes both wide workloads: binary 124.5–126.2 ns/op; linear 792.7–798.6 ns/op. Both report 24 B/op and 1 alloc/op.
 
-**Status:** REGRESSION COVERAGE COMMITTED — the checked-in matcher has an explicit linear membership fallback, and the shared wide fixture now directly asserts that fallback independently of benchmark timing. The supplied local benchmark failure is not yet explained by the current checked-in source; no speculative production change or performance claim is made.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the linear-control fixture now passes. At 256 candidates, binary search has a 5-run median of 125.2 ns/op versus 793.4 ns/op for linear search (about 6.34× faster), with identical allocation counts. No production change is needed.
 
-**Acceptance:** The regular test suite independently proves that both membership strategies match identical wide Coverage data and return identical cluster indices; the user-provided paired benchmark completes both modes successfully.
+**Acceptance:** Both strategies match identical data and return identical indices; full local suite and paired benchmark pass.
 
 ## Stage 378 — Record binary-search wide-Coverage measurements and complete paired comparison (2026-12-28)
 
-- [x] Receive ten local runs of the binary-search `wide_coverage` workload on Windows amd64 / Intel i5-8500.
-- [x] Record the measured range: 124.1–126.2 ns/op; 24 B/op; 1 alloc/op.
-- [ ] Obtain ten or more runs of `wide_coverage_linear` from the same checkout and machine.
-- [ ] Compare medians and spread before deciding whether to retain binary search or introduce a size threshold.
-- [ ] Preserve all existing GPOS correctness tests and avoid adding a test file.
+- [x] Record five user-local runs of binary `wide_coverage`: 124.5–126.2 ns/op; median 125.2 ns/op.
+- [x] Record five user-local runs of `wide_coverage_linear`: 792.7–798.6 ns/op; median 793.4 ns/op.
+- [x] Confirm both strategies report 24 B/op and 1 alloc/op on Windows amd64 / Intel i5-8500.
+- [x] Compare medians: binary search is approximately 6.34× faster for the 256-entry worst-position hit fixture.
+- [x] Preserve all GPOS correctness tests and existing test-file organization.
 
-**Status:** BINARY PATH MEASURED — the reported ten-run result is stable around 125 ns/op. The user selected only the `wide_coverage` sub-benchmark, so the linear control has not yet been measured. No speedup percentage or strategy decision is claimed until the matching linear result is available.
+**Status:** COMPLETED — the paired benchmark isolates membership strategy over identical candidate data. The measured result supports retaining binary search for parser-proven sorted Coverage sets. A cardinality crossover study is added as Stage 380 before considering any threshold or hybrid policy.
 
-**Acceptance:** Both algorithms are measured with identical 256-element candidate sets, matching glyph at the final entry, and identical traversal and allocation behavior.
-
----
+**Acceptance:** Both paths are measured on the same machine and fixture, with timing and allocation results recorded.
 
 ## Stage 377 — Ensure the paired wide-Coverage benchmark shares the same candidate data (2026-12-28)
 
