@@ -1,3 +1,19 @@
+## Font Stage 4323 — Reuse child GPOS cache in sparse contextual execution (2026-12-28)
+
+- [x] Trace the Stage 4322 cache registry through both contextual execution strategies and identify that the SinglePos/PairPos sparse fast path bypassed it.
+- [x] Move the rule-scoped child Lookup context registry to the matched-rule boundary shared by sparse and complex execution.
+- [x] Reuse one isolated child context across repeated sparse PosLookupRecords targeting the same LookupList entry.
+- [x] Add a regression to the existing `font_test.go` that exercises the sparse executor, verifies one shared VariationIndex cache entry, and confirms parent-cache isolation.
+- [ ] Run focused sparse/repeated-child GPOS cache tests, related contextual GPOS/VariationIndex regressions, and the full local Go suite. CI results are ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commits:** `53a0f6c16e1d386cb1d9f98ae4a074c627b135a3` (implementation); `162a417f5c32afbdf997dfaac5b8525ab5efea99` (regression).
+
+**Acceptance:** Every matched contextual parent rule uses one child-context registry regardless of whether its dependencies run through sparse or complex execution; repeated child Lookup references reuse the child's private VariationIndex cache, while parent and separate-rule state remain isolated.
+
+---
+
 ## Font Stage 4322 — Reuse child GPOS cache across repeated PosLookupRecords (2026-12-28)
 
 - [x] Scope a child-Lookup context registry to one matched contextual parent rule.
