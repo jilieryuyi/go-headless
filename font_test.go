@@ -14003,8 +14003,8 @@ func TestSelectedGPOSSinglePositioningCoverageFormat2(t *testing.T) {
 // TestOpenTypeClassDefinitionFormat2 verifies ordered class ranges and
 // implicit class-zero assignments for glyphs outside explicit ranges.
 func TestOpenTypeClassDefinitionFormat2(t *testing.T) {
-	// Explicit class-zero ranges remain valid even when the exclusive class
-	// bound is zero; gaps between and around ranges retain the default class.
+	// Explicit class-zero ranges remain valid for the contextual parser's
+	// unbounded zero sentinel; generic parsing requires a positive exclusive bound.
 	zeroBound := []byte{
 		0, 2, 0, 2,
 		0, 1, 0, 2, 0, 0,
