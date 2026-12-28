@@ -3,11 +3,11 @@
 - [x] Scan the complete `font_test.go` for non-leading tabs embedded in source lines after the reported vertical-origin syntax repair.
 - [x] Split the joined `put16(data, 28, 0)` and `put16(data, featureList, 1)` calls in the OpenType feature fixture builder.
 - [x] Restore the missing newline before the `maxFragmented` allocation in the maximum-coverage fuzz seed; the allocation had been swallowed by a line comment.
-- [x] Confirm the only remaining internal-tab occurrence is a valid comma-separated keyed struct literal, not a joined statement.
+- [x] Normalize that keyed struct literal as well; a complete follow-up scan now finds zero embedded tabs after the first non-whitespace source character.
 - [ ] Run `gofmt` on `font_test.go` and verify the affected OpenType feature and maximum-coverage tests locally.
 - [ ] Run the full Go test suite locally.
 
-**Status:** IN PROGRESS — two additional source-line joins repaired and committed directly to `main` in `5609a7d0ea4a89f303b79f1a349678e81f226387`; local Go execution remains pending. CI results remain ignored.
+**Status:** IN PROGRESS — two additional source-line joins repaired in `5609a7d0ea4a89f303b79f1a349678e81f226387`, and the remaining keyed struct literal normalized in `8d83ca0ae9a66bfa5b6ea45d77c880293af22bf0`; a complete follow-up scan reports zero embedded tabs after the first non-whitespace source character. Local Go execution remains pending. CI results remain ignored.
 
 **Acceptance:** The OpenType feature fixture builder contains two separate statements, the maximum-fragmentation fuzz seed declares its backing slice outside the comment, and the complete font test package compiles locally.
 
