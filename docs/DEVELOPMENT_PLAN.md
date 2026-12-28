@@ -1,11 +1,25 @@
+## Stage 370 — Establish a measured baseline before further GPOS matcher optimization (2026-12-28)
+
+- [ ] Add focused benchmarks for contextual matching with representative input, backtrack, lookahead, ignored glyphs, and non-glyph clusters; keep them in the existing `font_test.go`.
+- [ ] Capture baseline allocations and throughput for the restored visible-stream matcher.
+- [ ] Evaluate any replacement matcher against the same benchmark and full semantic regression set; retain the current implementation unless both correctness and measured performance improve.
+- [ ] Avoid speculative cursor-only rewrites; preserve LookupFlag semantics and original cluster indices.
+- [ ] Commit directly to `main`; ignore CI results.
+
+**Status:** PLANNED — Stage 369 is locally validated. The previously attempted directional scan reduced temporary allocations but caused 14 contextual lookup failures; the next optimization must be benchmark-driven and correctness-first.
+
+**Acceptance:** Reproducible benchmark coverage exists in the existing test module, the restored matcher has a recorded baseline, and no optimization is accepted without passing the complete local test command and improving measured results.
+
+---
+
 ## Stage 369 — Revert GPOS contextual directional-scan regression (2026-12-28)
 
 - [x] Compare the failing matcher against the pre-optimization implementation from commit `ae4cf071`.
 - [x] Restore the proven lookup-visible glyph stream matcher, including original-cluster index mapping and LookupFlag treatment of the current glyph.
 - [x] Keep all ChainContextPos Format 1/2/3 and referenced-lookup regressions in the existing `font_test.go`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] Obtain user local validation with `go test ./... -json -timeout=300s`; user confirmed all tests pass. CI is ignored.
 
-**Status:** IN_PROGRESS — reverted the directional cursor matcher after the user's repeated 14-failure report. Stage 368's lookahead cursor adjustment did not resolve the failures; the matcher is now restored to the earlier full visible-stream implementation rather than layering further speculative cursor changes.
+**Status:** COMPLETED AND LOCALLY VALIDATED — restoring the proven full visible-stream matcher resolved the reported ChainContextPos Format 1/2/3 and referenced-lookup regressions.
 
 **Acceptance:** Selected ChainContextPos Format 1/2/3 matches and referenced SinglePos dispatch pass; LookupFlag-skipped glyphs, non-glyph clusters, backtrack ordering, and original cluster indices retain their established behavior.
 
@@ -17,9 +31,10 @@
 - [x] Keep the allocation-free directional glyph scan introduced in Stage 366.
 - [x] Reset the lookahead scan to the cluster immediately after the final matched input glyph, rather than reusing the backtrack cursor.
 - [x] Preserve original cluster indices for nested PosLookupRecord dispatch and LookupFlag filtering.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] Reverted this cursor-only correction after it failed to resolve the user's reported regressions; see Stage 369.
+- [x] User subsequently confirmed all tests pass after restoring the proven visible-stream matcher.
 
-**Status:** IN_PROGRESS — targeted source correction committed; awaiting the user's complete local test result. The reported failures are consistent with lookahead being checked from the wrong cursor after backtrack matching.
+**Status:** REVERTED — the directional-cursor implementation was not retained; the successful fix was to restore the prior complete visible-stream matcher.
 
 **Acceptance:** ChainContextPos Format 1/2/3 matches backtrack, full input, and lookahead in their distinct sequence regions; referenced positioning lookups execute at the original input-cluster indices. Existing regression cases remain in `font_test.go`; no new test file.
 
@@ -47,7 +62,7 @@
 - [x] Commit implementation and regression directly to `main`: `a24d1431`, `5d181842`, `c4949cd9`.
 - [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — GPOS contextual matching now walks visible glyphs on demand and no longer allocates a temporary visible-index slice per candidate rule; awaiting complete local validation.
+**Status:** REVERTED — the directional scan optimization was later found to regress ChainContextPos Format 1/2/3 matching and was removed in Stage 369. The earlier visible-stream implementation is restored; do not count the allocation reduction as retained.
 
 **Acceptance:** Matching order, LookupFlag semantics, and original cluster-index results remain unchanged while removing the temporary visible-stream allocation.
 
