@@ -3620,10 +3620,26 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
-	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+	parentDeviceContext := firstGPOSDeviceContext(deviceContexts)
+	deviceContext := parentDeviceContext
+	var stagedVariationCache gposVariationDeviceCache
+	if parentDeviceContext != nil {
+		contextCopy := *parentDeviceContext
+		if parentDeviceContext.variationCache != nil {
+			stagedVariationCache = *parentDeviceContext.variationCache
+		}
+		contextCopy.variationCache = &stagedVariationCache
+		deviceContext = &contextCopy
+	}
 	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil { return err }
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
+	if parentDeviceContext != nil {
+		if parentDeviceContext.variationCache == nil {
+			parentDeviceContext.variationCache = &gposVariationDeviceCache{}
+		}
+		*parentDeviceContext.variationCache = stagedVariationCache
+	}
 	return nil
 }
 
