@@ -1,3 +1,19 @@
+## Font Stage 4248 — Verify rollback across mixed nested contextual lookup cycles (2026-12-28)
+
+- [x] Add a mixed GSUB graph regression in the existing `font_test.go`: root ContextSubst dispatches ChainContextSubst, which performs a SingleSubst before dispatching a ContextSubst back to the active lookup path.
+- [x] Assert the cross-kind cycle is rejected rather than recursing indefinitely.
+- [x] Assert the earlier successful SingleSubst is rolled back and the original glyph and text are restored.
+- [x] Keep the regression in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `b8dfd16c08d97b4e9d7a3121ecaa0240106a56b9`.
+- [ ] Run `gofmt -w font_test.go` and focused mixed nested-cycle tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — mixed cross-kind cycle rollback coverage is committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** A cycle that crosses ContextSubst and ChainContextSubst is detected by the shared nested-lookup path, and all mutations performed earlier in the same parent transaction are reverted.
+
+---
+
 ## Font Stage 4247 — Exercise mixed nested ContextSubst and ChainContextSubst graphs (2026-12-28)
 
 - [x] Add a mixed-kind nested GSUB regression in the existing `font_test.go`.
