@@ -1,3 +1,18 @@
+## Font Stage 4154 — Remove per-call allocation from record-free contextual GPOS matching (2026-12-28)
+
+- [x] Trace the reported one-allocation regression to filtered Lookup-entry materialization in the single-position contextual executor.
+- [x] Reuse the original Lookup slice and filter by LookupListIndex during the single-position scan, avoiding a temporary entry slice.
+- [x] Preserve the preselected-entry path for whole-Lookup execution, where one entry is reused across all cluster positions.
+- [x] Keep the change in the existing GPOS implementation; no new source, test file, or dependency.
+- [ ] Verify `TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy` reports zero allocations.
+- [ ] Re-run focused contextual GPOS tests and the repeated sparse-rule benchmark; record ns/op, B/op, and allocs/op.
+
+**Status:** IN_PROGRESS — allocation path removed in commit `dd0d26e2`; user-local validation is pending. CI results are ignored.
+
+**Acceptance:** A successful record-free contextual match performs zero allocations per call while preserving LookupListIndex filtering, subtable order, recursion detection, and the existing whole-Lookup reuse optimization.
+
+---
+
 ## Stage 467 — Verify contextual RTL CursivePos child rollback on a later PosLookupRecord failure
 
 - [x] Add a three-glyph contextual rule whose first PosLookupRecord invokes an RTL CursivePos child Lookup at the first input glyph.
