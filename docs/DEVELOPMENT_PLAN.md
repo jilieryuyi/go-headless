@@ -1,3 +1,17 @@
+## Stage 420 — Exercise dependency-index growth boundaries (2026-12-28)
+
+- [x] Extend the existing dependency-order/mapping test with unique counts immediately below and above table-growth boundaries: 8/9, 16/17, 32/33, and 64/65.
+- [x] Reuse the existing assertions for unique ordering, record mapping, power-of-two capacity, load factor, and probe-table reachability.
+- [x] Keep the coverage in `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `77c95faf`.
+- [ ] Obtain focused and full-suite local test feedback.
+
+**Status:** GROWTH-BOUNDARY COVERAGE ADDED — this extends correctness checks across repeated capacity transitions; no runtime or allocation claim is made.
+
+**Acceptance:** Every tested cardinality preserves dependency order and record mapping, with all dependencies reachable in a power-of-two table at no more than 50% load.
+
+---
+
 ## Stage 419 — Verify rehashed dependency slot entries (2026-12-28)
 
 - [x] Correct the rehash insertion to explicitly convert the dependency ordinal to the slot table's `uint32` representation.
