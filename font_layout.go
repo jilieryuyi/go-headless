@@ -568,11 +568,8 @@ func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag strin
 	}
 	for i, absolute := range starts {
 		featureEnd := len(data)
-		for _, next := range orderedStarts {
-			if next > absolute {
-				featureEnd = next
-				break
-			}
+		if next := sort.Search(len(orderedStarts), func(j int) bool { return orderedStarts[j] > absolute }); next < len(orderedStarts) {
+			featureEnd = orderedStarts[next]
 		}
 		feature := data[absolute:featureEnd]
 		if len(feature) < 4 {
@@ -631,11 +628,8 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 	}
 	for i, absolute := range starts {
 		scriptEnd := len(data)
-		for _, next := range orderedStarts {
-			if next > absolute {
-				scriptEnd = next
-				break
-			}
+		if next := sort.Search(len(orderedStarts), func(j int) bool { return orderedStarts[j] > absolute }); next < len(orderedStarts) {
+			scriptEnd = orderedStarts[next]
 		}
 		script := data[absolute:scriptEnd]
 		if len(script) < 4 {
@@ -682,11 +676,8 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 		orderedLangStarts = uniqueLangStarts
 		for j, langStart := range langStarts {
 			langEnd := len(script)
-			for _, next := range orderedLangStarts {
-				if next > langStart {
-					langEnd = next
-					break
-				}
+			if next := sort.Search(len(orderedLangStarts), func(k int) bool { return orderedLangStarts[k] > langStart }); next < len(orderedLangStarts) {
+				langEnd = orderedLangStarts[next]
 			}
 			if err := validateOpenTypeLangSys(script[langStart:langEnd], featureCount); err != nil {
 				return fmt.Errorf("goheadless: invalid %s table: Script %d LangSys %d: %w", tag, i, j, err)
