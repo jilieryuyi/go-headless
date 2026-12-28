@@ -1,3 +1,16 @@
+## Font Stage 4382 — reject stale metadata in unbound GPOS cache state (2026-12-29)
+
+- [x] Complete the unbound-cache invariant: when `contextSet` is false, count must be zero and both the store pointer and coordinate snapshot must be nil.
+- [x] Reject stale store metadata, non-empty coordinate snapshots, and even non-nil empty coordinate slices before evaluation.
+- [x] Add table-driven regressions that verify each malformed state is rejected without changing the cache.
+- [ ] Run gofmt and the focused unbound-metadata regression locally.
+- [ ] Run the complete malformed-cache, reuse, capacity, context-switch, and rollback regression set. CI results remain ignored.
+
+**Status:** PRODUCTION GUARD AND REGRESSION TESTS COMMITTED TO MAIN; local Go formatting/runtime validation pending.
+
+**Acceptance:** An unbound cache is exactly the zero-context state; no stale context metadata may be silently repaired or used.
+
+---
 ## Font Stage 4381 — validate complete bound GPOS cache generations (2026-12-29)
 
 - [x] Tighten the cache invariant: a bound VariationIndex generation must have a non-nil ItemVariationStore and at least one successfully memoized entry.
