@@ -21362,8 +21362,8 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *tes
 				}},
 			}
 			if _, err := store.evaluateDelta(0, 0, []float64{1}); err == nil ||
-				!strings.Contains(err.Error(), "delta row") {
-				t.Fatalf("evaluateDelta error = %v, want malformed delta row error", err)
+				!strings.Contains(err.Error(), "ItemVariationData outer index 0 inner index 0 delta row") {
+				t.Fatalf("evaluateDelta error = %v, want malformed delta row error identifying outer index 0 and inner index 0", err)
 			}
 		})
 	}
