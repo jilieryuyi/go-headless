@@ -10,6 +10,19 @@
 **Acceptance:** Each rollback regression must fail for the intended unresolved outline point and prove that no earlier attachment escapes the transaction.
 
 ---
+### Stage 4206 — Cover spec-valid same-type MarkToBase subtable rollback (2026-12-28)
+
+- [x] Audit OpenType GPOS Lookup structure: a LookupList entry has one lookup type, so mixed MarkToBase/MarkToLigature entries under one index are not a spec-valid font fixture.
+- [x] Retain the prior mixed-type synthetic case as a helper-level defensive rollback test and document that it is not a valid OpenType Lookup encoding.
+- [x] Add a spec-valid same-Lookup regression with two MarkToBase subtables: the first attaches one mark, the second fails resolving Anchor Format 2 for another mark.
+- [x] Assert the exact outline-context error and full cluster rollback; keep all tests in `font_test.go`.
+- [ ] Run focused same-Lookup and cross-Lookup attachment tests, then the full local Go test suite.
+
+**Status:** IN PROGRESS — regression and fixture clarification committed directly to `main`; local Go verification is pending. CI results are ignored.
+
+**Acceptance:** Two subtables of the same MarkToBase Lookup must share first-match state, and any later subtable error must leave caller-owned clusters unchanged.
+
+---
 ### Stage 4205 — Roll back mixed MarkToBase/MarkToLigature subtables atomically (2026-12-28)
 
 - [x] Identify the uncovered same-Lookup path: a successful MarkToBase subtable followed by a failing MarkToLigature subtable.
