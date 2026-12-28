@@ -12,6 +12,7 @@
 - [x] Verify nested referenced ContextPos and ChainContextPos Lookups also accept RightToLeft and successfully execute their SinglePos descendants.
 - [x] Reuse the existing repeated-target and repeated-reference regressions (`TestOpenTypeGPOSContextualRecordsAccumulateRepeatedTargetLookups` and `TestGPOSContextualSiblingRecordsReuseNestedLookupState`) rather than duplicating their coverage.
 - [x] Add mixed nested ContextPos -> ChainContextPos and ChainContextPos -> ContextPos regressions, each executing a terminal SinglePos child.
+- [x] Add mixed nested ContextPos/ChainContextPos rollback regressions: a terminal SinglePos succeeds inside the child, then a later descendant reference fails; assert the original full cluster state is preserved for both nesting directions.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, MarkFilteringSet, and combined-flag precedence tests locally.
 - [ ] Run the full local Go test suite.
