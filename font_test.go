@@ -42671,7 +42671,7 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			clusters[26].GlyphID = 14
 			clusters[27].GlyphID = 16
 			clusters[28].GlyphID = 18
-		case "wide_coverage":
+		case "wide_coverage", "wide_coverage_linear":
 			for i := 22; i <= 28; i++ {
 				clusters[i].GlyphID = 1000
 			}
@@ -42703,9 +42703,9 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			Lookahead: [][]uint16{{16}, {18}},
 		}
 		if mode == "wide_coverage" {
-			// Put each matching glyph at the end of a wide Coverage-like list
-			// to measure the linear membership-check worst case without
-			// changing the cluster traversal workload.
+			// Use the same ascending 256-entry candidate lists for both wide
+			// modes. wide_coverage enables binary search; the linear control
+			// keeps the identical data and traversal but disables the hint.
 			wideSet := func(glyph uint16) []uint16 {
 				set := make([]uint16, 256)
 				for i := 0; i < len(set)-1; i++ {
@@ -42717,12 +42717,12 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			rule.Backtrack = [][]uint16{wideSet(1000), wideSet(1000)}
 			rule.Input = [][]uint16{wideSet(1000), wideSet(1000), wideSet(1000)}
 			rule.Lookahead = [][]uint16{wideSet(1000), wideSet(1000)}
-			rule.sortedGlyphSets = true
+			rule.sortedGlyphSets = mode == "wide_coverage"
 		}
 		return clusters, rule, lookup, position
 	}
 
-	for _, mode := range []string{"dense", "non_glyph_clusters", "ignore_marks_and_non_glyphs", "wide_coverage"} {
+	for _, mode := range []string{"dense", "non_glyph_clusters", "ignore_marks_and_non_glyphs", "wide_coverage", "wide_coverage_linear"} {
 		b.Run(mode, func(b *testing.B) {
 			clusters, rule, lookup, position := makeFixture(mode)
 			indices, ok := matchOpenTypeContextRuleWithLookup(clusters, position, rule, lookup)

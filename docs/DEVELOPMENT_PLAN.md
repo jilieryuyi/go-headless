@@ -1,3 +1,17 @@
+## Stage 376 — Compare sorted GPOS Coverage membership strategies on identical fixtures (2026-12-28)
+
+- [x] Add `wide_coverage_linear` beside `wide_coverage` in the existing benchmark; both use identical clusters and ascending 256-glyph candidate sets with the match at the final entry.
+- [x] Enable the sorted-set hint only for `wide_coverage`; force the linear fallback for `wide_coverage_linear`.
+- [x] Keep the comparison in the existing `font_test.go`; no new test file and no production algorithm change.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`.
+- [ ] Obtain five-run benchmark results for both wide modes and compare time and allocations under identical conditions.
+
+**Status:** BENCHMARK CONTROL ADDED ON MAIN — corrects the earlier comparison by measuring binary and linear membership over identical valid sorted data. No speedup claim is made until the paired measurements arrive.
+
+**Acceptance:** Paired benchmark results isolate the membership strategy rather than changing candidate ordering, match position, or cluster traversal.
+
+---
+
 ## Stage 375 — Use binary search for parser-proven sorted GPOS contextual glyph sets (2026-12-28)
 
 - [x] Confirm Coverage-derived and ClassDef-expanded contextual candidate slices are produced in ascending glyph order.
@@ -8,7 +22,7 @@
 - [x] Obtain user local validation with `go test ./... -json -timeout=300s`; user reports all packages passed.
 - [x] Record five-run measurements: dense 56.27–58.05 ns/op; non-glyph 57.53–60.51 ns/op; IgnoreMarks 142.5–143.7 ns/op; wide Coverage 786.1–795.9 ns/op; all remain 24 B/op and 1 alloc/op.
 
-**Status:** CORRECTNESS VALIDATED — user reports the full suite passes. The reported wide-Coverage timing (786.1–795.9 ns/op) is statistically indistinguishable from the prior 785.5–789.3 ns/op linear baseline, while the other workloads remain stable. The result does not demonstrate the expected binary-search speedup; local HEAD/source identity and benchmark fixture execution must be verified before further algorithm changes.
+**Status:** CORRECTNESS VALIDATED — user reports the full suite passes. The earlier 785.5–789.3 ns/op measurement is not a valid linear baseline: inspection found that the target glyph also appeared at the first candidate position. Stage 376 adds a paired benchmark with identical sorted candidate data to measure the actual strategy difference.
 
 **Acceptance:** All parser-generated candidate sets remain sorted; unsorted manually constructed rules preserve compatibility; sorted wide Coverage uses logarithmic membership search without additional allocations.
 
