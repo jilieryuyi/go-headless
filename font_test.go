@@ -43472,6 +43472,9 @@ func BenchmarkBuildGPOSContextualDependencies(b *testing.B) {
 				for i := range records {
 					lookupListIndex := 0
 					switch pattern {
+					case "repeated":
+						// Reuse each dependency across a short run of records.
+						lookupListIndex = (i / 8) % uniqueCount
 					case "sequential":
 						lookupListIndex = i % uniqueCount
 					case "low_bit_correlated":
