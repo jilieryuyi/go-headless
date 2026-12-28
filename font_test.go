@@ -52481,6 +52481,18 @@ func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 			name: "non-finite value",
 			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{{Delta: math.NaN(), Variation: true}}, count: 1, store: store, coordinates: []float64{0.5}, contextSet: true},
 		},
+		{
+			name: "non-finite cached coordinate",
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{validEntry}, count: 1, store: store, coordinates: []float64{math.NaN()}, contextSet: true},
+		},
+		{
+			name: "out-of-range cached coordinate",
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{validEntry}, count: 1, store: store, coordinates: []float64{1.01}, contextSet: true},
+		},
+		{
+			name: "cached coordinate axis count mismatch",
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{validEntry}, count: 1, store: store, coordinates: []float64{0.5, 0.25}, contextSet: true},
+		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			cache := tt.cache
