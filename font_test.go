@@ -17186,31 +17186,47 @@ func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
 }
 
 
-func TestOpenTypeGPOSContextualLookupDoesNotValidateLaterMatchedSubtable(t *testing.T) {
-	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
-	lookups := []gposPairLookup{
-		{
-			lookupListIndex: 0,
-			contextual: []gposContextRule{{
+func TestOpenTypeGPOSContextualLookupPreservesCrossTypeSubtableOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name             string
+		firstChained     bool
+		wantOffset       float64
+	}{
+		{name: "earlier ChainContextPos precedes later ContextPos", firstChained: true, wantOffset: 4},
+		{name: "earlier ContextPos precedes later ChainContextPos", firstChained: false, wantOffset: 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+			first := gposPairLookup{lookupListIndex: 0}
+			second := gposPairLookup{lookupListIndex: 0}
+			firstRule := gposContextRule{
 				Input:   [][]uint16{{10}},
 				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
-			}},
-		},
-		{
-			lookupListIndex: 0,
-			lookupFlag:      0x0010, // MarkFilteringSet requires compatible GDEF data.
-			contextual: []gposContextRule{{
-				Input: [][]uint16{{10}},
-			}},
-		},
-		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 6}}},
-	}
-
-	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
-		t.Fatalf("later unmatched subtable metadata was evaluated after first match: %v", err)
-	}
-	if got := clusters[0].XOffset; got != 6 {
-		t.Fatalf("first matching subtable offset = %v, want 6", got)
+			}
+			secondRule := gposContextRule{
+				Input:   [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}
+			if tc.firstChained {
+				first.chainedContextual = []gposContextRule{firstRule}
+				second.contextual = []gposContextRule{secondRule}
+			} else {
+				first.contextual = []gposContextRule{firstRule}
+				second.chainedContextual = []gposContextRule{secondRule}
+			}
+			lookups := []gposPairLookup{
+				first,
+				second,
+				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 4}}},
+				{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 9}}},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("apply contextual lookup: %v", err)
+			}
+			if got := clusters[0].XOffset; got != tc.wantOffset {
+				t.Fatalf("first matching subtable offset = %v, want %v", got, tc.wantOffset)
+			}
+		})
 	}
 }
 
