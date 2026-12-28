@@ -1,3 +1,16 @@
+## Font Stage 4379 — preserve consumed CursivePos pairs while retrying unmatched pairs (2026-12-29)
+
+- [x] Extend the false-state regression with a separate previously consumed pair in the same retained child context.
+- [x] Verify the unmatched target pair is positioned and promoted to `true` without dropping the already-consumed pair.
+- [x] Assert the persistent match-state map retains exactly both entries after successful re-entry.
+- [ ] Run gofmt and the focused CursivePos match-state regression locally.
+- [ ] Run repeated-record, RTL, child-context, and rollback CursivePos tests. CI results remain ignored.
+
+**Status:** REGRESSION STRENGTHENED AND COMMITTED TO MAIN; local Go formatting and runtime validation remain pending.
+
+**Acceptance:** A successful retry of a false-valued pair must transition only that pair to consumed while preserving previously consumed child-context pairs and map cardinality.
+
+---
 ## Font Stage 4378 — honor false CursivePos match-state entries (2026-12-29)
 
 - [x] Trace referenced CursivePos execution and confirm that copying map keys without checking boolean values turns explicit `false` entries into consumed pairs.
