@@ -12819,3 +12819,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — nested MarkToLigature rollback regression committed; local verification pending.
 
 **Acceptance:** A later PosLookupRecord failure must not expose offsets produced by an earlier nested MarkToLigature child Lookup.
+
+
+
+### Stage 4190 — Verify base/ligature attachment phase rollback across LookupList entries (2026-12-28)
+
+- [x] Add a successful MarkToBase control proving the first Lookup changes the earlier mark's offsets.
+- [x] Follow the successful MarkToBase Lookup with a MarkToLigature Lookup whose Anchor format-2 resolution fails without an outline context.
+- [x] Assert the complete base/ligature attachment phase restores every original cluster, including the earlier successful MarkToBase result.
+- [x] Reuse \`font_test.go\`; no new test file or dependency.
+- [x] Commit regression directly to \`main\`: \`4dfaac36acb9a50715b5e73b92b03c599baa86cb\`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — cross-Lookup attachment-phase rollback regression committed; local verification pending.
+
+**Acceptance:** A failure in a later MarkToLigature Lookup must not expose earlier MarkToBase positioning from the same base/ligature attachment phase.
