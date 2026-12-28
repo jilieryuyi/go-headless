@@ -1,3 +1,17 @@
+## Font Stage 4334 follow-up — verify child cache isolation at Anchor boundary (2026-12-28)
+
+- [x] Strengthen the Anchor format 3 cache regression to obtain its context through `gposLookupDeviceContext`, rather than constructing a child cache directly.
+- [x] Assert the child context and cache are distinct from the parent, repeated anchor resolution retains one child VariationIndex entry, and the parent cache remains untouched.
+- [ ] Run the isolated Anchor/cache test locally.
+- [ ] Run the repeated MarkToBase attachment regression against this exact `main` revision and use its enriched diagnostics to locate the remaining fault.
+- [ ] Fix the confirmed production layer and verify related rollback/reuse regressions before closing Stage 4334.
+
+**Status:** CHILD-CACHE ISOLATION COVERAGE STRENGTHENED; runtime validation pending. This proves the helper-level test now exercises the same child-context constructor used by contextual GPOS dispatch, but it does not establish that the dispatcher passes that context correctly. No local Go test was run; CI remains excluded.
+
+**Commit:** `60df665bd1c9c043fc0683f37a4abfab4c3a21c5`.
+
+---
+
 ## Font Stage 4334 follow-up — isolate Anchor VariationIndex cache behavior (2026-12-28)
 
 - [x] Add a focused unit regression in the existing `font_test.go` that calls the Anchor format 3 resolution helper twice with the same child Lookup context.
