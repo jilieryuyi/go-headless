@@ -46766,6 +46766,53 @@ func TestGPOSMarkToMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 }
 
 
+func TestGPOSBaseMarkAndLigatureSubtablesRollbackTogetherOnFailure(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 8},
+		{GlyphID: 11, HasGlyph: true, Advance: 2, XOffset: 3, YOffset: 4},
+		{GlyphID: 20, HasGlyph: true, Advance: 7, LigatureComponents: []string{"f", "i"}},
+		{GlyphID: 21, HasGlyph: true, Advance: 1, XOffset: 5, YOffset: 6},
+	}}
+	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 90,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					11: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					10: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 90,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					21: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					20: {Components: [][]*gposMarkBaseAnchor{
+						{nil, {AnchorFormat: 2, PointIndex: 0}},
+					}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
+		t.Fatalf("same-Lookup MarkToLigature error = %v, want unresolved Anchor Format 2 point", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("failed mixed attachment Lookup retained earlier MarkToBase offsets: got %#v, want %#v", shaped.Clusters, before)
+	}
+}
+
 func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 4, YOffset: -2},
