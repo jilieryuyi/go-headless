@@ -53530,6 +53530,48 @@ func TestGPOSReferencedCursiveLookupStopsAfterFirstMatchingSubtable(t *testing.T
 	}
 }
 
+
+func TestGPOSReferencedCursiveLookupContinuesAfterNonmatchingSubtable(t *testing.T) {
+	const lookupIndex = 11
+	// The first subtable has an exit anchor for the left glyph but no entry
+	// anchor for the right glyph, so it cannot consume this pair.
+	entry := []gposPairLookup{
+		{
+			lookupListIndex: lookupIndex,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 80, Y: 40}},
+			}},
+		},
+		{
+			lookupListIndex: lookupIndex,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 8, Y: 4}},
+				3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+			}},
+		},
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 2, HasGlyph: true, Advance: 10},
+		{GlyphID: 3, HasGlyph: true, Advance: 5},
+	}
+	contexts := make(map[int]*gposDeviceContext)
+
+	if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, entry, entry, lookupIndex, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 1, contexts,
+	); err != nil {
+		t.Fatalf("continue to matching CursivePos sibling subtable: %v", err)
+	}
+	if clusters[1].XOffset != 16 || clusters[1].YOffset != 3 {
+		t.Fatalf("later matching CursivePos result = (%v,%v), want (16,3)",
+			clusters[1].XOffset, clusters[1].YOffset)
+	}
+	child := contexts[lookupIndex]
+	if child == nil || !child.cursiveMatchState[uint64(1)] {
+		t.Fatalf("later matching CursivePos pair was not retained in child context: %#v", child)
+	}
+}
+
 func TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed(t *testing.T) {
 	const lookupIndex = 11
 	const pairKey = uint64(1)
