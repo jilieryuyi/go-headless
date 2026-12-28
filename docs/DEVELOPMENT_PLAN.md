@@ -1991,3 +1991,15 @@
 **Status:** IN_PROGRESS — fixture typing made explicit in a follow-up commit; full-suite validation is pending.
 
 **Acceptance:** Both record arrays are statically typed as `gposLookupRecord`, the test compiles, and its original ordering/deduplication assertions remain intact.
+
+
+## Stage 249 — Add deterministic GPOS PosLookupRecord parser boundary matrix (2026-12-28)
+
+- [x] Cover empty and multiple-record arrays, preserving record order and both encoded indices.
+- [x] Reject negative counts, truncated records, trailing bytes, out-of-range SequenceIndex values, and out-of-range LookupListIndex values.
+- [x] Keep the table-driven parser regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — deterministic boundary coverage added to `main`; local full-suite validation is pending.
+
+**Acceptance:** GPOS PosLookupRecord arrays are accepted only when their byte length exactly matches the declared count and every SequenceIndex/LookupListIndex is within its respective bound.

@@ -40338,3 +40338,56 @@ func TestAppendGPOSContextLookupReferencesPreservesFirstSeenOrder(t *testing.T) 
 		t.Fatalf("seen contextual lookup set has %d entries, want %d: %v", len(seen), len(want), seen)
 	}
 }
+
+
+// TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength covers
+// the fixed-width GPOS PosLookupRecord array boundary and index constraints.
+func TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength(t *testing.T) {
+	validRecords := make([]byte, 8)
+	binary.BigEndian.PutUint16(validRecords[0:], 2)
+	binary.BigEndian.PutUint16(validRecords[2:], 4)
+	binary.BigEndian.PutUint16(validRecords[4:], 0)
+	binary.BigEndian.PutUint16(validRecords[6:], 1)
+
+	truncated := append([]byte(nil), validRecords[:7]...)
+	extra := append(append([]byte(nil), validRecords...), 0, 0, 0, 0)
+	badSequence := append([]byte(nil), validRecords[:4]...)
+	binary.BigEndian.PutUint16(badSequence[0:], 3)
+	badLookup := append([]byte(nil), validRecords[:4]...)
+	binary.BigEndian.PutUint16(badLookup[2:], 5)
+
+	tests := []struct {
+		name       string
+		data       []byte
+		count      int
+		inputCount int
+		lookupCount uint16
+		want       []gposLookupRecord
+		wantError  bool
+	}{
+		{name: "empty array", data: []byte{}, count: 0, inputCount: 1, lookupCount: 1, want: []gposLookupRecord{}},
+		{name: "ordered records", data: validRecords, count: 2, inputCount: 3, lookupCount: 5, want: []gposLookupRecord{
+			{SequenceIndex: 2, LookupListIndex: 4},
+			{SequenceIndex: 0, LookupListIndex: 1},
+		}},
+		{name: "negative count", data: []byte{}, count: -1, inputCount: 1, lookupCount: 1, wantError: true},
+		{name: "truncated record", data: truncated, count: 2, inputCount: 3, lookupCount: 5, wantError: true},
+		{name: "trailing bytes", data: extra, count: 2, inputCount: 3, lookupCount: 5, wantError: true},
+		{name: "sequence index out of range", data: badSequence, count: 1, inputCount: 3, lookupCount: 5, wantError: true},
+		{name: "lookup index out of range", data: badLookup, count: 1, inputCount: 3, lookupCount: 5, wantError: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseOpenTypePositionLookupRecords(tc.data, tc.count, tc.inputCount, tc.lookupCount)
+			if (err != nil) != tc.wantError {
+				t.Fatalf("parseOpenTypePositionLookupRecords error = %v, wantError %v", err, tc.wantError)
+			}
+			if err != nil {
+				return
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("parsed PosLookupRecords = %#v, want %#v", got, tc.want)
+			}
+		})
+	}
+}
