@@ -1,11 +1,13 @@
 ## Font Stage 4307 — Verify chained CursivePos Lookups feed final MarkToMark origins (2026-12-28)
 
 - [x] Confirm the selected GPOS pipeline executes all CursivePos/ordinary positioning before the final MarkToMark attachment phase; a MarkToMark-then-CursivePos sequence is not a valid phase path in this implementation.
-- [ ] Add a selected-pass regression where one CursivePos Lookup positions a mark and a later CursivePos Lookup uses that positioned mark as its source.
-- [ ] Attach a child mark to the final cursive-positioned parent in MarkToMark and assert the child inherits the complete chained origin.
+- [x] Add a selected-pass regression where one CursivePos Lookup positions a mark and a later CursivePos Lookup uses that positioned mark as its source.
+- [x] Attach a child mark to the final cursive-positioned parent in MarkToMark and assert the child inherits the complete chained origin.
 - [ ] Run focused chained GPOS tests, related cursive/mark attachment regressions, and the full local Go suite. CI results are ignored.
 
-**Status:** IN PROGRESS — execution order inspected; regression pending.
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `5c780905e853fb579a0f3fd12e0f2e1553c9c3c8`.
 
 **Acceptance:** Chained CursivePos Lookup offsets flow forward into the final MarkToMark phase without stale origins or double-counted advances.
 
