@@ -431,13 +431,24 @@ func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float6
 		values[0] * scale, values[1] * scale,
 		values[2] * scale, values[3] * scale,
 	}
-	targets := [4]*float64{&updated.XOffset, &updated.YOffset, &updated.Advance, &updated.YAdvance}
 	for i, delta := range baseDeltas {
 		if math.IsNaN(delta) || math.IsInf(delta, 0) {
 			return errors.New("goheadless: GPOS ValueRecord scaled adjustment overflow")
 		}
-		*targets[i] += delta
-		if math.IsNaN(*targets[i]) || math.IsInf(*targets[i], 0) {
+		switch i {
+		case 0:
+			updated.XOffset += delta
+		case 1:
+			updated.YOffset += delta
+		case 2:
+			updated.Advance += delta
+		case 3:
+			updated.YAdvance += delta
+		}
+		if math.IsNaN(updated.XOffset) || math.IsInf(updated.XOffset, 0) ||
+			math.IsNaN(updated.YOffset) || math.IsInf(updated.YOffset, 0) ||
+			math.IsNaN(updated.Advance) || math.IsInf(updated.Advance, 0) ||
+			math.IsNaN(updated.YAdvance) || math.IsInf(updated.YAdvance, 0) {
 			return errors.New("goheadless: GPOS ValueRecord base adjustment overflow")
 		}
 	}
@@ -459,8 +470,20 @@ func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float6
 		if math.IsNaN(delta) || math.IsInf(delta, 0) {
 			return errors.New("goheadless: GPOS ValueRecord Device adjustment overflow")
 		}
-		*targets[i] += delta
-		if math.IsNaN(*targets[i]) || math.IsInf(*targets[i], 0) {
+		switch i {
+		case 0:
+			updated.XOffset += delta
+		case 1:
+			updated.YOffset += delta
+		case 2:
+			updated.Advance += delta
+		case 3:
+			updated.YAdvance += delta
+		}
+		if math.IsNaN(updated.XOffset) || math.IsInf(updated.XOffset, 0) ||
+			math.IsNaN(updated.YOffset) || math.IsInf(updated.YOffset, 0) ||
+			math.IsNaN(updated.Advance) || math.IsInf(updated.Advance, 0) ||
+			math.IsNaN(updated.YAdvance) || math.IsInf(updated.YAdvance, 0) {
 			return errors.New("goheadless: GPOS ValueRecord Device accumulation overflow")
 		}
 	}
