@@ -10144,6 +10144,85 @@ func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T)
 	}
 }
 
+func TestApplyOpenTypeContextEmptyMultipleSubstRemapsLaterSequenceIndexes(t *testing.T) {
+	t.Run("deletes input and skips repeated action", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 3, Text: "a", HasGlyph: true},
+			{GlyphID: 5, Text: "b", HasGlyph: true},
+			{GlyphID: 6, Text: "c", HasGlyph: true},
+		}
+		rule := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{3}, {5}, {6}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 4},
+				// The deleted original input has no surviving target. This
+				// action must not accidentally substitute the following glyph.
+				{SequenceIndex: 0, LookupListIndex: 7},
+				{SequenceIndex: 1, LookupListIndex: 5},
+				{SequenceIndex: 2, LookupListIndex: 6},
+			},
+		}
+		multiples := map[uint16]openTypeMultipleSubstitutionLookup{
+			4: {{3: {}}},
+		}
+		substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+			7: {{5: 70}},
+			5: {{5: 9}},
+			6: {{6: 10}},
+		}
+		matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, rule, substitutions, multiples, nil, nil, nil, nil,
+			0, 0, nil, nil, nil, nil, 0,
+		)
+		if err != nil {
+			t.Fatalf("execute empty MultipleSubst: %v", err)
+		}
+		if !matched || !reflect.DeepEqual(removed, []int{0}) {
+			t.Fatalf("empty MultipleSubst match/removals = %v/%v, want true/[0]", matched, removed)
+		}
+		if len(clusters) != 2 || clusters[0].GlyphID != 9 || clusters[1].GlyphID != 10 ||
+			clusters[0].Text != "b" || clusters[1].Text != "c" {
+			t.Fatalf("empty MultipleSubst target remapping = %#v, want glyphs [9 10] with texts [b c]", clusters)
+		}
+	})
+
+	t.Run("deletes one descendant but preserves original source", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 3, Text: "a", HasGlyph: true},
+			{GlyphID: 5, Text: "b", HasGlyph: true},
+		}
+		rule := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{3}, {5}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 4},
+				{SequenceIndex: 0, LookupListIndex: 5},
+				{SequenceIndex: 1, LookupListIndex: 6},
+			},
+		}
+		multiples := map[uint16]openTypeMultipleSubstitutionLookup{
+			4: {{3: {7, 8}}},
+			5: {{7: {}}},
+		}
+		substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+			6: {{5: 9}},
+		}
+		matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, rule, substitutions, multiples, nil, nil, nil, nil,
+			0, 0, nil, nil, nil, nil, 0,
+		)
+		if err != nil {
+			t.Fatalf("delete one MultipleSubst descendant: %v", err)
+		}
+		if !matched || len(removed) != 0 {
+			t.Fatalf("partial descendant deletion match/removals = %v/%v, want true/[]", matched, removed)
+		}
+		if len(clusters) != 2 || clusters[0].GlyphID != 8 || clusters[1].GlyphID != 9 ||
+			clusters[0].Text != "" || clusters[1].Text != "b" {
+			t.Fatalf("partial descendant deletion remapping = %#v, want glyphs [8 9]", clusters)
+		}
+	})
+}
+
 func TestApplyOpenTypeContextConsumedSequenceIndexRemapsToLigature(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 3, Text: "a", HasGlyph: true},
