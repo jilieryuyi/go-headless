@@ -51274,6 +51274,66 @@ func TestGPOSMarkToBaseAccumulatesAfterEarlierMarkToLigatureAcrossLookups(t *tes
 }
 
 
+func TestSelectedGPOSMarkToMarkUsesReplacedLigatureParentOrigin(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 3.5, XOffset: 4, YOffset: -2, LigatureComponents: []string{"a", "b"}},
+		{Text: "b", Advance: -1.25, LigatureSpanContinuation: true},
+		{GlyphID: 2, HasGlyph: true, Advance: 0.75, XOffset: 7, YOffset: -3},
+		{GlyphID: 3, HasGlyph: true, Advance: 0.5, XOffset: 90, YOffset: 91},
+	}}
+	makeLigatureLookup := func(index int, baseX, baseY, markX, markY int16) gposPairLookup {
+		return gposPairLookup{
+			lookupListIndex: index,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: markX, Y: markY}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{
+						{{AnchorFormat: 1, X: baseX, Y: baseY}},
+						{{AnchorFormat: 1, X: baseX, Y: baseY}},
+					}},
+				},
+				classCount: 1,
+			},
+		}
+	}
+	lookups := []gposPairLookup{
+		makeLigatureLookup(130, 100, 200, 3, 4),
+		makeLigatureLookup(131, 300, 400, 5, 6),
+		{
+			lookupListIndex: 132,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					2: {{AnchorFormat: 1, X: 8, Y: 9}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply replaced MarkToLigature parent followed by MarkToMark: %v", err)
+	}
+	// The second ligature Lookup replaces the first parent attachment:
+	// parent = (7+4+300-5-(3.5-1.25), -3-2+400-6) = (303.75,389).
+	if got := shaped.Clusters[2]; got.XOffset != 303.75 || got.YOffset != 389 {
+		t.Fatalf("replaced ligature parent origin = (%g,%g), want (303.75,389)", got.XOffset, got.YOffset)
+	}
+	// MarkToMark must consume that final parent origin, then subtract the
+	// parent's own advance exactly once: child = (303.75+8-2-0.75, 389+9-3).
+	if got := shaped.Clusters[3]; got.XOffset != 309 || got.YOffset != 395 {
+		t.Fatalf("child MarkToMark origin = (%g,%g), want (309,395) from replaced parent", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[1]; got.HasGlyph || got.Advance != -1.25 || !got.LigatureSpanContinuation || got.XOffset != 0 || got.YOffset != 0 {
+		t.Fatalf("source-only continuation was modified: %+v", got)
+	}
+}
+
 func TestGPOSMarkToLigatureReplacementRebasesFractionalSourceSpan(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 3.5, XOffset: 4, YOffset: -2, LigatureComponents: []string{"a", "b"}},
