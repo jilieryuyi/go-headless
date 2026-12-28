@@ -1,3 +1,17 @@
+## Stage 355 — Avoid a duplicate GPOS Lookup start index (2026-12-28)
+
+- [x] Remove the original-order `starts` slice from selected GPOS Lookup preparation.
+- [x] Read each selected Lookup's start directly from `LookupListOffset + LookupOffsets[index]`.
+- [x] Retain one sorted absolute-start slice for sibling-boundary lookup across the complete LookupList.
+- [x] Preserve LookupList canonical execution order, selected-index validation, sibling boundaries, and subtable-vs-later-Lookup clipping.
+- [x] Reuse existing selected GPOS lookup, extension lookup, contextual dependency, and malformed-boundary tests in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `9f385244`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — duplicate start-index allocation removed; awaiting user local validation.
+
+**Acceptance:** Selected GPOS Lookup parsing stores only the sorted sibling-boundary index and derives each selected Lookup's original start from the parsed LookupList offsets without changing bounds or execution behavior.
+
 ## Stage 354 — Reuse one indexed offset slice for GDEF MarkGlyphSets (2026-12-28)
 
 - [x] Replace the original-order offset slice, copied/sorted sibling-offset slice, and duplicate-detection map with one offset/index record slice.
@@ -7,9 +21,9 @@
 - [x] Preserve offset bounds, duplicate rejection, reverse-physical-order handling, glyph validation, and per-set error attribution.
 - [x] Reuse FuzzOpenTypeGDEFMarkGlyphSets seeds and existing MarkGlyphSets parser regressions in font_test.go; no new test file.
 - [x] Commit implementation directly to main: 11132aa3; deterministic tie ordering: 2acaeda7.
-- [ ] Obtain user local validation with go test ./... -json -timeout=300s; CI is ignored.
+- [x] User confirmed go test ./... -json -timeout=300s passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — single indexed-offset implementation committed; awaiting user local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the complete suite passes after the single-index MarkGlyphSets implementation.
 
 **Acceptance:** MarkGlyphSets sibling boundaries and duplicate detection use one sorted offset/index allocation instead of three temporary indexing structures, while decoded sets retain encoded order.
 
@@ -19,10 +33,10 @@
 - [x] Compact nonzero offsets in place, then sort only the populated prefix for sibling-boundary lookup.
 - [x] Preserve GDEF 1.0/1.2/1.3 offset selection, ItemVariationStore's stricter minimum-size validation, zero-offset semantics, duplicate rejection, and bounded child parsing.
 - [x] Reuse the existing GDEF 1.0/1.2/1.3 parser, malformed-offset, duplicate-offset, MarkGlyphSets, and ItemVariationStore regressions in `font_test.go`; no new test file was needed.
-- [ ] Obtain user local validation with the full test suite after the Stage 353 change and this compile-fix commit; CI is ignored.
+- [x] User confirmed go test ./... -json -timeout=300s passed on 2026-12-28 after the GDEF fixed-array change and ValueRecord test correction; CI is ignored.
 - [x] Commit implementation directly to `main`: `bf91ad6f`.
 
-**Status:** IN_PROGRESS — fixed-array implementation committed; awaiting user local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the complete suite passes after the fixed-array GDEF child directory change.
 
 **Acceptance:** GDEF child-directory preparation uses no heap-backed offset slices while preserving all version-specific bounds, alias rejection, and sibling boundaries.
 
