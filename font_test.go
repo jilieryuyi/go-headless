@@ -37891,6 +37891,20 @@ func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 		if err != nil || !reflect.DeepEqual(got, again) {
 			t.Fatalf("context Coverage sibling parse is not deterministic: data=%x offsets=%v: %v", data, offsets, err)
 		}
+		reversedOffsets := append([]int(nil), offsets...)
+		for left, right := 0, len(reversedOffsets)-1; left < right; left, right = left+1, right-1 {
+			reversedOffsets[left], reversedOffsets[right] = reversedOffsets[right], reversedOffsets[left]
+		}
+		reversed, err := parseOpenTypeContextCoverageSiblings(data, reversedOffsets, glyphCount)
+		if err != nil || len(reversed) != len(got) {
+			t.Fatalf("reordered contextual Coverage siblings failed to parse: data=%x offsets=%v: %v", data, reversedOffsets, err)
+		}
+		for index := range got {
+			if !reflect.DeepEqual(got[index], reversed[len(got)-1-index]) {
+				t.Fatalf("Coverage sibling order changed decoded association at index %d: original=%v reversed=%v data=%x",
+					index, got[index], reversed[len(got)-1-index], data)
+			}
+		}
 		for i, coverage := range got {
 			if len(coverage) == 0 {
 				t.Fatalf("accepted empty Coverage at sibling %d", i)
