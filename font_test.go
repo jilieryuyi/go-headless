@@ -47210,6 +47210,25 @@ func TestGPOSMarkToBaseAndLigatureSubtablesShareLookupMatchState(t *testing.T) {
 }
 
 
+func TestGPOSAttachmentLookupFlagsCommitIndependentJournals(t *testing.T) {
+	destination := &gposPairLookup{
+		priorMarkToBaseAttachments: map[int]bool{1: true},
+	}
+	staged := &gposPairLookup{
+		matchedAttachmentGlyphs:    map[int]bool{2: true},
+		priorMarkToBaseAttachments: map[int]bool{3: true},
+	}
+
+	commitGPOSAttachmentLookupFlags(destination, staged)
+
+	if !destination.matchedAttachmentGlyphs[2] || len(destination.matchedAttachmentGlyphs) != 1 {
+		t.Fatalf("matched attachment journal = %v, want only mark 2", destination.matchedAttachmentGlyphs)
+	}
+	if !destination.priorMarkToBaseAttachments[3] || len(destination.priorMarkToBaseAttachments) != 1 {
+		t.Fatalf("prior MarkToBase journal = %v, want only mark 3", destination.priorMarkToBaseAttachments)
+	}
+}
+
 func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
