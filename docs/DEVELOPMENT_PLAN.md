@@ -1,3 +1,14 @@
+## Stage 271 — Verify GPOS ClassDef offset-window isolation (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeClassDefinition` target to exercise multiple nonzero prefix lengths and distinct prefix/suffix guard bytes.
+- [x] Compare every offset-based parse against the accepted generic mapping and the contextual parser result.
+- [x] Keep the regression in `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — offset-window metamorphic coverage is added; user-local full-suite validation is pending.
+
+**Acceptance:** A valid ClassDef must decode identically at multiple table offsets when surrounded by guard bytes, without depending on bytes outside its table window.
+
 ## Stage 270 — Differential-check generic and contextual GPOS ClassDef parsers (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeClassDefinition` target to compare the generic offset-based parser with the contextual ClassDef parser.
@@ -5,9 +16,9 @@
 - [x] Compare both decoded glyph-class arrays for accepted inputs with a nonzero exclusive class bound.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Commit directly to `main`: `2b7e8d35`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — cross-parser equivalence and nonzero-offset coverage are added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — generic/contextual parser equivalence and nonzero-offset coverage passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** For every accepted ClassDef with a nonzero class bound, the generic offset-based parser and contextual parser must produce identical glyph-class mappings.
 
@@ -18,9 +29,9 @@
 - [x] Retain the compact Format 2 run encoding and Format 1/2 round-trip assertions.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Commit directly to `main`: `4cb5eb0b`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — alternate Format 2 segmentation and explicit class-zero coverage are added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — alternate Format 2 segmentation and explicit class-zero coverage passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** A ClassDef Format 2 mapping encoded as compact non-default runs or as adjacent one-glyph ranges (including explicit class-zero entries) must decode to the same glyph-indexed class array.
 
