@@ -1672,13 +1672,20 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		validated       bool
 		hasPairPos      bool
 	}
-	dependencies := make([]dependency, 0, len(records))
-	recordDependencies := make([]int, len(records))
 	// Tiny contextual rules are common and cheaper to resolve with a short
 	// linear scan than to allocate a probe table. Larger uint16-bounded record
 	// lists use open addressing to avoid quadratic dependency discovery.
 	const linearDependencyLimit = 8
 	useDependencyIndex := len(records) > linearDependencyLimit
+	dependencyCapacity := len(records)
+	if useDependencyIndex && dependencyCapacity > 16 {
+		// The record-to-dependency mapping is record-sized, but the unique
+		// dependency descriptors often are not. Let this slice grow with the
+		// number of distinct LookupList indices instead of reserving per record.
+		dependencyCapacity = 16
+	}
+	dependencies := make([]dependency, 0, dependencyCapacity)
+	recordDependencies := make([]int, len(records))
 	var dependencySlots []int
 	tableMask := 0
 	hashShift := 0
