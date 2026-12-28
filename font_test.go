@@ -34301,7 +34301,6 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 		{GlyphID: 2, HasGlyph: true, Advance: 9},
 		{GlyphID: 3, HasGlyph: true, Advance: 8},
 	}
-	beforeClusters := append([]ShapedCluster(nil), clusters...)
 	cache := &gposVariationDeviceCache{
 		outerIndices: [32]uint16{7},
 		innerIndices: [32]uint16{8},
@@ -34311,9 +34310,6 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 		coordinates:  []float64{0.25},
 		contextSet:   true,
 	}
-	cacheBefore := *cache
-	cacheBefore.coordinates = append([]float64(nil), cache.coordinates...)
-	cacheCoordinates := &cache.coordinates[0]
 	matchState := map[uint64]bool{77: true}
 	child := &gposDeviceContext{
 		Store: store, Coordinates: []float64{0.5},
@@ -34323,36 +34319,54 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
 	active := make(map[gposContextualExecutionKey]bool)
 
-	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+	// The first PosLookupRecord successfully consumes pair (0,1) and
+	// establishes the retained cache/match-state baseline for re-entry.
+	if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
 		clusters, lookupEntry, lookupEntry, 11, 0, 1, active, 1, contexts, parent,
+	); err != nil {
+		t.Fatalf("first child CursivePos pair: %v", err)
+	}
+	if !matchState[uint64(0)<<32|1] {
+		t.Fatalf("first child pair was not retained as matched: %#v", matchState)
+	}
+	afterFirstClusters := append([]ShapedCluster(nil), clusters...)
+	afterFirstCache := *cache
+	afterFirstCache.coordinates = append([]float64(nil), cache.coordinates...)
+	afterFirstCacheCoordinates := &cache.coordinates[0]
+	afterFirstMatches := map[uint64]bool{77: true, uint64(0)<<32 | 1: true}
+
+	// Re-enter the same child Lookup for pair (1,2). Its valid first pair
+	// remains consumed, while this pair fails on the invalid exit anchor.
+	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, lookupEntry, lookupEntry, 11, 1, 1, active, 1, contexts, parent,
 	)
 	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
-		t.Fatalf("first child CursivePos execution error = %v, want VariationIndex failure", err)
+		t.Fatalf("second child CursivePos pair error = %v, want VariationIndex failure", err)
 	}
 	if contexts[11] != child {
-		t.Fatal("failed child execution replaced its retained context")
+		t.Fatal("failed child re-entry replaced its retained context")
 	}
-	if child.variationCache != cache || !reflect.DeepEqual(*cache, cacheBefore) {
-		t.Fatalf("failed child execution changed retained cache: got %+v, want %+v", *cache, cacheBefore)
+	if child.variationCache != cache || !reflect.DeepEqual(*cache, afterFirstCache) {
+		t.Fatalf("failed child re-entry changed retained cache: got %+v, want %+v", *cache, afterFirstCache)
 	}
-	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
-		t.Fatal("failed child execution replaced retained cache coordinate storage")
+	if len(cache.coordinates) == 0 || &cache.coordinates[0] != afterFirstCacheCoordinates {
+		t.Fatal("failed child re-entry replaced retained cache coordinate storage")
 	}
-	if child.cursiveMatchState != matchState || !reflect.DeepEqual(matchState, map[uint64]bool{77: true}) {
-		t.Fatalf("failed child execution changed retained cursive state: %#v", matchState)
+	if child.cursiveMatchState != matchState || !reflect.DeepEqual(matchState, afterFirstMatches) {
+		t.Fatalf("failed child re-entry changed retained cursive state: %#v", matchState)
 	}
-	if !reflect.DeepEqual(clusters, beforeClusters) {
-		t.Fatalf("failed child execution changed clusters: got %#v, want %#v", clusters, beforeClusters)
+	if !reflect.DeepEqual(clusters, afterFirstClusters) {
+		t.Fatalf("failed child re-entry changed clusters: got %#v, want %#v", clusters, afterFirstClusters)
 	}
 	if len(active) != 0 {
-		t.Fatalf("failed child execution left active contextual path entries: %#v", active)
+		t.Fatalf("failed child re-entry left active contextual path entries: %#v", active)
 	}
 
 	// Repair the bad anchor and retry through the exact same registry, active
 	// path map, and retained child context.
 	invalidDevice.OuterIndex = 0
 	if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
-		clusters, lookupEntry, lookupEntry, 11, 0, 1, active, 1, contexts, parent,
+		clusters, lookupEntry, lookupEntry, 11, 1, 1, active, 1, contexts, parent,
 	); err != nil {
 		t.Fatalf("retry child CursivePos after repairing VariationIndex: %v", err)
 	}
@@ -34365,8 +34379,8 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	if !matchState[77] || !matchState[uint64(0)<<32|1] || !matchState[uint64(1)<<32|2] {
 		t.Fatalf("successful retry did not retain both cursive pair matches: %#v", matchState)
 	}
-	if reflect.DeepEqual(clusters, beforeClusters) {
-		t.Fatal("successful retry did not apply CursivePos positioning")
+	if reflect.DeepEqual(clusters, afterFirstClusters) {
+		t.Fatal("successful retry did not apply the second CursivePos pair")
 	}
 	if len(active) != 0 {
 		t.Fatalf("successful retry left active contextual path entries: %#v", active)
