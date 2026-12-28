@@ -12220,3 +12220,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — ordered/reversed allocation benchmark committed; local runtime measurements are pending.
 
 **Acceptance:** The benchmark provides directly comparable ns/op and B/op measurements for the monotonic fast path and sorting fallback at small, threshold, medium, and wide cardinalities. No performance claim is considered proven until user-local measurements are available.
+
+
+## Font Stage 4149 — Remove sorting-index allocation from monotonic Coverage offsets (2026-12-28)
+
+- [x] Detect monotonic offsets before constructing any indexed sorting scratch.
+- [x] Parse monotonic sibling groups directly from the caller's offset slice, scattering Coverage values by their unchanged input indices.
+- [x] Retain stack/heap indexed sorting only for genuinely non-monotonic input.
+- [x] Preserve duplicate-offset decode reuse, physical sibling bounds, empty-Coverage rejection, and original output order.
+- [x] Keep existing regression and ordered/reversed allocation benchmarks in `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused tests, full suite, and ordered/reversed allocation benchmark measurements; CI results are ignored.
+
+**Status:** IN_PROGRESS — direct monotonic path committed; local correctness and performance validation are pending.
+
+**Acceptance:** Monotonic inputs must not allocate an indexed-offset scratch slice, including inputs wider than the stack threshold. Non-monotonic inputs must retain the existing sorted-boundary semantics and original result ordering.
