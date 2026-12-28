@@ -43539,18 +43539,25 @@ func TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange(t *testing.
 	if len(dependencies) != count || len(mapping) != count {
 		t.Fatalf("built dependencies=%d mapping=%d, want %d each", len(dependencies), len(mapping), count)
 	}
-	if mapping[0] != 0 || mapping[len(mapping)-1] != ^uint16(0) {
-		t.Fatalf("mapping boundary values = (%d, %d), want (0, 65535)", mapping[0], mapping[len(mapping)-1])
+	for i := range dependencies {
+		if dependencies[i].lookupListIndex != i {
+			t.Fatalf("dependency[%d] LookupListIndex = %d, want %d", i, dependencies[i].lookupListIndex, i)
+		}
+		if mapping[i] != uint16(i) {
+			t.Fatalf("mapping[%d] = %d, want %d", i, mapping[i], i)
+		}
 	}
 	if len(slots) < count*2 || len(slots)&(len(slots)-1) != 0 {
 		t.Fatalf("slot count = %d, want power of two >= %d", len(slots), count*2)
 	}
-	lastSlot := gposContextualDependencyHashSlot(dependencies[count-1].lookupListIndex, mask, shift)
-	for probes := 0; slots[lastSlot] != uint32(count); probes++ {
-		if slots[lastSlot] == 0 || probes >= len(slots) {
-			t.Fatalf("last dependency index %d missing from probe table", count-1)
+	for dependencyIndex, dependency := range dependencies {
+		slot := gposContextualDependencyHashSlot(dependency.lookupListIndex, mask, shift)
+		for probes := 0; slots[slot] != uint32(dependencyIndex+1); probes++ {
+			if slots[slot] == 0 || probes >= len(slots) {
+				t.Fatalf("dependency index %d missing from probe table", dependencyIndex)
+			}
+			slot = (slot + 1) & mask
 		}
-		lastSlot = (lastSlot + 1) & mask
 	}
 }
 
