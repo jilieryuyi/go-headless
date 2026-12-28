@@ -1823,8 +1823,13 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedClust
 		if depth > 0 && gposLookupIgnoresGlyph(parent, clusters[position].GlyphID) {
 			continue
 		}
-		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
-		for _, rules := range ruleSets {
+		// Keep the encoded rule-set precedence without constructing a
+		// temporary slice for every parent lookup at every cluster position.
+		for ruleSetIndex := 0; ruleSetIndex < 2; ruleSetIndex++ {
+			rules := parent.contextual
+			if ruleSetIndex == 1 {
+				rules = parent.chainedContextual
+			}
 			for _, rule := range rules {
 				inputIndices, lastInput, matched := matchOpenTypeContextRuleWithLookupMode(clusters, position, rule, &parent, len(rule.Records) != 0)
 				if !matched {

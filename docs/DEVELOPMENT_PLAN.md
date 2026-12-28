@@ -1,3 +1,17 @@
+## Stage 399 — Remove per-position contextual rule-set slice construction (2026-12-28)
+
+- [x] Replace the temporary two-element rule-set slice with direct ordered iteration over contextual then chained-contextual rules.
+- [x] Preserve first-match behavior, contextual-before-chained precedence, and all existing early-return/error semantics.
+- [x] Keep the change in `font_gpos.go`; reuse existing ordering and first-match regression coverage in `font_test.go`.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark whole-Lookup transactions and compare allocation counts and latency with the Stage 395–396 baseline.
+
+**Status:** IMPLEMENTED ON MAIN — removed a short-lived rule-set slice from the per-position/per-parent hot path without changing the matching order. Local validation and end-to-end performance measurement are pending.
+
+**Acceptance:** Contextual rule matching preserves all existing ordering semantics while avoiding temporary rule-set slice construction for every parent lookup.
+
+---
+
 ## Stage 398 — Reuse contextual parent-entry slices across cluster positions (2026-12-28)
 
 - [x] Collect the ordered subtables for the top-level LookupList entry once per whole contextual lookup.
@@ -5,10 +19,11 @@
 - [x] Retain the complete lookup slice for nested PosLookupRecord resolution and dependency execution.
 - [x] Preserve subtable order, direct-call defensive wrappers, sparse journal behavior, and complex full-run staging.
 - [x] Keep implementation in `font_gpos.go`; no new test file or dependency.
-- [ ] Obtain user-local focused contextual and full-suite validation.
+- [x] Obtain user-local focused `TestGPOSContextual` validation; user reports all tests pass.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation; user reports all packages pass.
 - [ ] Benchmark whole-Lookup transactions at 64, 1,024, and 16,384 clusters to measure the reduced repeated filtering cost.
 
-**Status:** IMPLEMENTED ON MAIN — the whole-Lookup path now selects its contextual parent subtables once instead of filtering the complete lookup slice at every cluster position. Local validation and transaction benchmark comparison are pending.
+**Status:** CORRECTNESS VALIDATED BY USER — focused contextual tests and the full local suite pass after this change. The user also reports the single-position journal benchmark remains stable at approximately 395–411 ns/op and 104 B/op / 2 allocs across 64, 1,024, and 16,384 clusters. Whole-Lookup transaction benchmark comparison remains pending. CI is ignored.
 
 **Acceptance:** Whole-Lookup contextual matching traverses only the selected entry's subtables at each position, without changing nested lookup resolution or transaction semantics.
 
