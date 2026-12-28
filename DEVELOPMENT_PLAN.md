@@ -1,3 +1,14 @@
+## Font Regression Follow-up 4116 — Diagnose final LookupList entry bounds (2026-12-28)
+
+- [x] Add explicit fixture-side validation that LookupList entry 2 resolves to the intended third SinglePos Lookup and remains within the GPOS table.
+- [x] Add trailing padding after the final Lookup so validation of its six-byte header is not sensitive to an exact table-end boundary.
+- [x] Keep the fixture and assertion in the existing `font_test.go`.
+- [ ] Await `go test ./... -json -timeout=300s` feedback. If the same parser error remains, use the fixture-side assertion and exact parser boundary calculation to isolate the common layout validator rather than changing more offsets blindly.
+
+**Status:** IN_PROGRESS — diagnostic fixture change committed; full-suite validation pending. CI is ignored.
+
+---
+
 ## Font/Runtime Regression Follow-up 4115 — Align ChainContextPos subtable offset (2026-12-28)
 
 - [x] Audit the newly added Stage 4113 binary fixture against the Lookup header's actual size.
