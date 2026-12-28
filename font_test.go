@@ -53020,8 +53020,8 @@ func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.
 	store := &itemVariationStore{AxisCount: 1}
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	for _, tt := range []struct {
-		name        string
-		coordinates []float64
+		name           string
+		coordinates    []float64
 		wantValidation string
 	}{
 		{name: "NaN", coordinates: []float64{math.NaN()}, wantValidation: "invalid normalized variation coordinate at axis 0"},
