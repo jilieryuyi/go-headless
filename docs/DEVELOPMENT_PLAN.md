@@ -1,3 +1,21 @@
+## Font Stage 4257 — Handle empty MultipleSubst output in contextual lookup remapping (2026-12-28)
+
+- [x] Identify that a MultipleSubst mapping to an empty sequence deletes its target cluster, while the contextual executor previously remapped only positive expansion deltas.
+- [x] Update contextual SequenceIndex positions after deletion; mark the deleted input as having no surviving target so later records for that same input are skipped instead of redirected to a neighboring glyph.
+- [x] Remove the deleted descendant from the source-origin map and report an original source coordinate as removed only when no expanded descendant for that source remains.
+- [x] Add regressions for deletion followed by repeated and later SequenceIndex actions, and for deleting only one descendant of an earlier expansion.
+- [x] Keep tests in the existing `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `7690fffb005d14fa840a34bc5907ca9d5d5e6e70`.
+- [x] Commit regressions directly to `main`: `29b509871cdb86bbeaa8762d716275254e4cb899`.
+- [ ] Run `gofmt -w font_shaper.go font_test.go` and focused contextual MultipleSubst tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — implementation and regressions committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Empty MultipleSubst output removes exactly the targeted descendant, later original SequenceIndexes remain aligned, repeated actions against the deleted input do not affect adjacent glyphs, and source-removal reporting remains accurate when sibling descendants survive.
+
+---
+
 ## Font Stage 4256 — Verify rollback after repeated same-index contextual expansion (2026-12-28)
 
 - [x] Add a regression in the existing `font_test.go` that performs two ordered MultipleSubst expansions at the same SequenceIndex.
