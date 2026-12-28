@@ -1,3 +1,16 @@
+## Font Stage 4377 — preserve full GPOS cache generations on failed context switches (2026-12-29)
+
+- [x] Audit capacity-bound cache behavior and existing context-switch rollback coverage; identify that the rollback regression used only a one-entry generation.
+- [x] Extend the existing capacity regression to populate the entire fixed-size cache, switch to a different ItemVariationStore, and force the first lookup to fail.
+- [x] Assert that failed replacement-store evaluation preserves the prior store, count, sorted keys, values, coordinate snapshot, and coordinate backing storage.
+- [x] Verify a subsequent successful lookup replaces the old full generation with exactly one entry from the new store.
+- [ ] Run gofmt and the focused capacity/context-switch rollback tests locally.
+- [ ] Run the full GPOS VariationIndex cache regression group. CI results remain ignored.
+
+**Status:** TRANSACTIONAL CAPACITY-BOUNDARY REGRESSION COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no test file was added.
+
+**Acceptance:** A failed first lookup in a replacement context cannot mutate or evict any entry from a full existing cache generation; a successful retry replaces the generation atomically.
+
 ## Font Stage 4376 — make nil-receiver handling explicit before context validation (2026-12-29)
 
 - [x] Trace the reported nil-receiver panic to the early evaluation guard ordering and verify the nil Device no-op contract.
