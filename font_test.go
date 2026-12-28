@@ -48470,3 +48470,51 @@ func TestOpenTypeGPOSMixedNestedContextualFormsExecuteInEitherDirection(t *testi
 		}
 	}
 }
+
+// TestOpenTypeGPOSMixedNestedContextualFormsRollbackOnDescendantError verifies
+// a successful terminal action in a mixed nested contextual chain is not
+// committed when a later descendant PosLookupRecord fails.
+func TestOpenTypeGPOSMixedNestedContextualFormsRollbackOnDescendantError(t *testing.T) {
+	for _, parentChained := range []bool{false, true} {
+		name := "ContextPos->ChainContextPos"
+		if parentChained {
+			name = "ChainContextPos->ContextPos"
+		}
+		t.Run(name, func(t *testing.T) {
+			makeRule := func(records ...gposLookupRecord) gposContextRule {
+				return gposContextRule{Input: [][]uint16{{10}}, Records: records}
+			}
+			parent := gposPairLookup{lookupListIndex: 0}
+			child := gposPairLookup{lookupListIndex: 1}
+			if parentChained {
+				parent.chainedContextual = []gposContextRule{makeRule(gposLookupRecord{SequenceIndex: 0, LookupListIndex: 1})}
+				child.contextual = []gposContextRule{makeRule(
+					gposLookupRecord{SequenceIndex: 0, LookupListIndex: 2},
+					gposLookupRecord{SequenceIndex: 0, LookupListIndex: 99},
+				)}
+			} else {
+				parent.contextual = []gposContextRule{makeRule(gposLookupRecord{SequenceIndex: 0, LookupListIndex: 1})}
+				child.chainedContextual = []gposContextRule{makeRule(
+					gposLookupRecord{SequenceIndex: 0, LookupListIndex: 2},
+					gposLookupRecord{SequenceIndex: 0, LookupListIndex: 99},
+				)}
+			}
+			terminal := gposPairLookup{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 19}},
+			}
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 3, YOffset: -4, Advance: 12}}
+			before := append([]ShapedCluster(nil), clusters...)
+			_, _, err := applyGPOSContextualLookupAt(
+				clusters, []gposPairLookup{parent, child, terminal}, 0, 0, 1,
+				make(map[gposContextualExecutionKey]bool), 0,
+			)
+			if err == nil {
+				t.Fatal("mixed nested contextual lookup unexpectedly ignored missing descendant reference")
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("descendant failure escaped mixed contextual transaction: got %#v, want %#v", clusters, before)
+			}
+		})
+	}
+}
