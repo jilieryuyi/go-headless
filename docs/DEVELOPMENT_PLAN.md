@@ -1,3 +1,17 @@
+## Stage 439 — Verify failed GPOS VariationIndex evaluations do not poison the cache (2026-12-28)
+
+- [x] Add a regression for a VariationIndex evaluation that initially fails because the ItemVariationStore is unavailable.
+- [x] Verify the failed evaluation leaves the bounded cache empty.
+- [x] Retry the same key with a valid ItemVariationStore and verify the exact delta is evaluated and cached.
+- [x] Keep the test in the existing `font_test.go`; no new test file and no production behavior change.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — the test now protects the cache's success-only insertion invariant. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** An evaluation error must not create a cache entry or prevent a later successful evaluation of the same key; the successful retry must produce the expected variation delta and exactly one cached entry.
+
+---
+
 ## Stage 438 — Assert exact GPOS VariationIndex cache workload values (2026-12-28)
 
 - [x] Strengthen the combined build-and-lookup benchmark to assert the exact expected value for every hit, not merely a nonzero result.
