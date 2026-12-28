@@ -1,3 +1,17 @@
+## Stage 335 — Index GSUB LigatureSubst sibling boundaries (2026-12-28)
+
+- [x] Replace Coverage's next-sibling scan with binary search over sorted Coverage/LigatureSet offsets.
+- [x] Replace each LigatureSet sibling-end scan with binary search while preserving Coverage-before/after-payload layouts.
+- [x] Replace per-Ligature record sibling-end scans with binary search over sorted Ligature offsets.
+- [x] Add a 2,048-glyph reverse-physical-order LigatureSet regression in existing `font_test.go`, validating every output and component glyph.
+- [x] Commit implementation directly to `main`: `53804c14`.
+- [x] Commit scale regression directly to `main`: `328a2443`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — GSUB LigatureSubst sibling boundaries now use logarithmic next-offset lookup; awaiting user-local full-suite validation.
+
+**Acceptance:** Large reverse-ordered LigatureSet payloads preserve Coverage-to-set mapping, Ligature rule boundaries, and decoded glyphs without quadratic sibling scans.
+
 ## Stage 334 — Index OpenType Script and Feature sibling boundaries (2026-12-28)
 
 - [x] Replace FeatureList validation's per-Feature linear scan of sorted sibling starts with binary search.
