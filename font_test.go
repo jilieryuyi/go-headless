@@ -43245,6 +43245,49 @@ func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 // contextual-lookup transaction boundary, including its run-wide atomicity
 // staging. The lower-level At benchmark isolates per-match execution; this
 // benchmark prevents that microbenchmark from hiding an outer full-run copy.
+func TestGPOSContextualSparseClassifierAcceptsSinglePosDependency(t *testing.T) {
+	lookups := []gposPairLookup{
+		{lookupListIndex: 0, contextual: []gposContextRule{{
+			Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+		}}},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}}},
+	}
+	ok, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, 0)
+	if err != nil || !ok || !hasRecords {
+		t.Fatalf("sparse classifier = (%v, %v, %v), want (true, true, nil)", ok, hasRecords, err)
+	}
+	entryOK, err := gposLookupEntryIsSparsePositioningOnly(lookups, 1)
+	if err != nil || !entryOK {
+		t.Fatalf("SinglePos dependency classifier = (%v, %v), want (true, nil)", entryOK, err)
+	}
+}
+
+func BenchmarkOpenTypeContextualLookupAtWithJournal(b *testing.B) {
+	for _, size := range []int{64, 1024, 16384} {
+		b.Run(fmt.Sprintf("clusters_%d/single_pos_match", size), func(b *testing.B) {
+			clusters := make([]ShapedCluster, size)
+			for i := range clusters { clusters[i] = ShapedCluster{GlyphID: 6, HasGlyph: true} }
+			clusters[0].GlyphID = 5
+			lookups := []gposPairLookup{
+				{lookupListIndex: 0, contextual: []gposContextRule{{
+					Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}}},
+				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}}},
+			}
+			active := make(map[gposContextualExecutionKey]bool)
+			journal := make(map[int]ShapedCluster)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				clusters[0].XOffset = 0
+				clear(journal)
+				matched, _, err := applyGPOSContextualLookupAtWithJournal(clusters, lookups, 0, 0, 1, active, 0, nil, journal)
+				if err != nil || !matched { b.Fatalf("AtWithJournal result = (%v, %v), want match", matched, err) }
+			}
+		})
+	}
+}
+
 func BenchmarkOpenTypeContextualWholeLookupTransaction(b *testing.B) {
 	for _, size := range []int{64, 1024, 16384} {
 		b.Run(fmt.Sprintf("clusters_%d/single_pos_match", size), func(b *testing.B) {

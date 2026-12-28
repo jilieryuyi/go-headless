@@ -1,3 +1,18 @@
+## Stage 390 — Isolate contextual transaction allocations (2026-12-28)
+
+- [x] Record user-provided whole-Lookup benchmark evidence: SinglePos remains at approximately 6.2 KB / 90.2 KB / 1.442 MB per operation for 64 / 1,024 / 16,384 clusters, so the expected allocation reduction is not demonstrated.
+- [x] Add a classifier regression ensuring the SinglePos-only dependency graph selects the sparse path.
+- [x] Add an AtWithJournal-only benchmark at the same run sizes to separate per-match execution allocations from whole-Lookup traversal.
+- [ ] Obtain focused/full-suite validation and both isolated plus whole-Lookup ten-run benchmark output.
+- [ ] Based on measurements, eliminate the remaining run-size-proportional allocation before marking sparse transaction performance as validated.
+- [ ] Confirm PairPos whole-Lookup sub-benchmark appears and collect its measurements; previous user output contained only SinglePos sub-benchmarks.
+
+**Status:** DIAGNOSTIC INSTRUMENTATION IMPLEMENTED ON MAIN — Correctness tests for prior stages are user-validated, but whole-Lookup allocation reduction is not yet proven. Do not mark performance acceptance complete.
+
+**Acceptance:** Isolated benchmark data identifies whether the run-sized allocation originates inside AtWithJournal or in the outer Lookup traversal; the subsequent fix must make successful sparse SinglePos/PairPos operations allocate proportionally to touched glyphs rather than total run length.
+
+---
+
 ## Stage 389 — Extend sparse contextual transactions to PairPos (2026-12-28)
 
 - [x] Generalize the sparse dependency classifier to SinglePos and PairPos-only LookupList entries.
