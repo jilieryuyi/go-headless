@@ -3,11 +3,12 @@
 - [x] Trace top-level and nested ContextPos/ChainContextPos start-glyph filtering.
 - [x] Apply the current contextual Lookup's LookupFlag to its first input glyph at every recursion depth.
 - [x] Add a regression proving a top-level IgnoreMarks contextual Lookup does not execute on a mark start glyph.
-- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Run the focused contextual LookupFlag tests locally.
+- [x] Add a nested PosLookupRecord regression proving a referenced contextual Lookup applies its own IgnoreMarks flag to the target glyph; include a no-flag control that reaches the SinglePos child.
+- [x] Keep both regressions in the existing `font_test.go`; no new test file or dependency.
+- [ ] Run the focused top-level and nested contextual LookupFlag tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — implementation and regression are committed directly to `main`; local Go verification is pending because this execution environment cannot resolve GitHub for a repository checkout. CI results are ignored.
+**Status:** IN PROGRESS — the top-level implementation and regression are committed; nested contextual coverage is now added directly to `main` as `96421a5f7ddd0adb600a45ba1e1266906ecf897a`. The latest user-provided focused run covers attachment history and replacement, not these contextual LookupFlag tests. Focused contextual and full-suite local verification remain pending. CI results are ignored.
 
 **Acceptance:** A ContextPos/ChainContextPos Lookup must not match when its first input glyph is excluded by that Lookup's own LookupFlag. This rule applies equally to top-level and referenced contextual Lookups.
 
