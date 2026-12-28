@@ -21307,7 +21307,7 @@ func TestGPOSPairValueRecordsShareVariationIndexCache(t *testing.T) {
 	value := gposPairAdjustment{
 		XAdvance: 1,
 		SecondYPlacement: 2,
-		Devices: [8]*gposDeviceTable{nil, nil, device, nil, nil, device, nil, nil},
+		Devices: [8]*gposDeviceTable{nil, nil, nil, nil, nil, device, device, nil},
 	}
 	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 2, context); err != nil {
 		t.Fatalf("apply PairPos ValueRecords: %v", err)
