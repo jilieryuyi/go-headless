@@ -15624,3 +15624,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** FIXTURE SEMANTICS CLARIFIED; runtime validation remains pending. The previously reported zero-cache result cannot be treated as resolved solely by source inspection. No production behavior was changed and no tests were weakened. CI remains ignored.
 
 **Commit:** `d4935fbe1eafce5899e45ebbe92bc13f4948a463`.
+
+
+## Font Stage 4343 — defer attachment cache publication until operation commit (2026-12-28)
+
+- [x] Identify that the public MarkToBase, MarkToLigature, and MarkToMark wrappers eagerly installed a new cache pointer into a caller context before the staged positioning operation completed.
+- [x] Add a shared attachment-operation context helper: reuse an existing Lookup-owned cache pointer, but place a newly allocated cache on a shallow operation-context copy until success.
+- [x] Apply the staged publication rule consistently to MarkToBase, MarkToLigature, and MarkToMark; restore the cache snapshot on error and publish a newly allocated cache only after successful positioning.
+- [x] Add a regression to the existing `font_test.go` proving successful MarkToBase publishes and retains a populated cache, while a later invalid VariationIndex rolls back the staged glyph changes and leaves a nil caller cache nil.
+- [ ] Run the focused new MarkToBase cache-publication regression and existing attachment wrapper/cache-sharing/rollback tests locally.
+- [ ] Run the full local Go suite; CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; local formatting/runtime validation pending. Existing non-nil child-cache identity and successful reuse behavior are preserved. No new test file was added and no assertions were weakened.
+
+**Commits:** `9effe204d791cc6f2efcd6dc518fac0e9267234d` (implementation); `772c9a9e55da2fcff39c9e9d0678abeb042fec10` (regression).
