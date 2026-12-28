@@ -50174,6 +50174,80 @@ func TestGPOSBaseMarkSubtablesRollbackWithinLookup(t *testing.T) {
 	}
 }
 
+func TestGPOSBaseMarkAttachmentPassRollsBackAfterLigatureReplacement(t *testing.T) {
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 3.5, XOffset: 4, YOffset: -2, LigatureComponents: []string{"a"}},
+			{GlyphID: 2, HasGlyph: true, Advance: 1.25, XOffset: 7, YOffset: -3},
+		}
+	}
+	firstBase := gposPairLookup{
+		lookupListIndex: 111,
+		featureSelected: true,
+		markBase: &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 1, X: 20, Y: 30}},
+			},
+			classCount: 1,
+		},
+	}
+	replaceWithLigature := gposPairLookup{
+		lookupListIndex: 112,
+		featureSelected: true,
+		markLigature: &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				1: {Components: [][]*gposMarkBaseAnchor{
+					{{AnchorFormat: 1, X: 100, Y: 200}},
+				}},
+			},
+			classCount: 1,
+		},
+	}
+	// The final MarkToBase Lookup reaches a covered mark and matching base,
+	// then fails while resolving its unsupported point anchor.
+	failingBase := gposPairLookup{
+		lookupListIndex: 113,
+		featureSelected: true,
+		markBase: &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 1, X: 30, Y: 40}},
+			},
+			classCount: 1,
+		},
+	}
+
+	control := &ShapedText{Clusters: makeClusters()}
+	if err := applyGPOSBaseMarkAttachments(control, []gposPairLookup{firstBase, replaceWithLigature}, 1, nil); err != nil {
+		t.Fatalf("successful MarkToBase then MarkToLigature control: %v", err)
+	}
+	// The later ligature Lookup replaces the first attachment from the
+	// phase-entry origin: X=7+4+100-3-3.5=104.5; Y=-3-2+200-4=191.
+	if got := control.Clusters[1]; got.XOffset != 104.5 || got.YOffset != 191 {
+		t.Fatalf("replacement control offset = (%g,%g), want (104.5,191)", got.XOffset, got.YOffset)
+	}
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	err := applyGPOSBaseMarkAttachments(&ShapedText{Clusters: clusters}, []gposPairLookup{
+		firstBase, replaceWithLigature, failingBase,
+	}, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
+		t.Fatalf("later MarkToBase Lookup error = %v, want unresolved Anchor format 2 point", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed post-replacement MarkToBase Lookup leaked earlier attachment changes: got %#v want %#v", clusters, before)
+	}
+}
+
 func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 4, YOffset: -2},
