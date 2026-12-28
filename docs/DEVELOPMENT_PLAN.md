@@ -1,16 +1,16 @@
-## Font Stage 4373 — correct non-finite cache immutability fixture (2026-12-29)
+## Font Stage 4373 — bitwise cache immutability checks for corrupt entries (2026-12-29)
 
-- [x] Trace `TestGPOSVariationDeviceCacheRejectsCorruptEntries` and confirm `evaluate` rejects NaN before mutating the cache.
-- [x] Identify that `reflect.DeepEqual` reports two otherwise unchanged structs as unequal when either contains NaN, because NaN is not equal to itself.
-- [x] Replace the fixture's NaN payload with positive infinity: it remains non-finite and is still rejected, while the existing whole-cache `reflect.DeepEqual` assertion can correctly verify immutability.
+- [x] Trace `TestGPOSVariationDeviceCacheRejectsCorruptEntries` and confirm `evaluate` rejects non-finite cached deltas before mutating the cache.
+- [x] Confirm the original failure was caused by `reflect.DeepEqual` treating an unchanged NaN payload as unequal to itself.
+- [x] Retain the NaN fixture so the test continues to exercise the exact corrupt value, and compare every cached delta using `math.Float64bits`; compare all remaining cache fields explicitly.
 - [ ] Run gofmt and the focused corrupt-entry / VariationIndex cache regression tests locally.
 - [ ] Run the related GPOS VariationIndex cache and contextual rollback tests after the focused test passes. CI results remain ignored.
 
-**Status:** TEST FIX COMMITTED TO `main`; local runtime validation is pending user feedback. No production cache behavior was changed. The regression remains in the existing `font_test.go`; no test file was added.
+**Status:** CORRECTED TEST ASSERTION COMMITTED TO `main`; local runtime validation is pending user feedback. No production cache behavior was changed. The regression remains in the existing `font_test.go`; no test file was added.
 
-**Commit:** `2451098263323b3b2cf7fe25f16ccab249787bb1`.
+**Superseding commit:** `03feea22146575c87d0bce3cf73251faf92b941a`. This supersedes the earlier temporary positive-infinity fixture in `2451098263323b3b2cf7fe25f16ccab249787bb1`.
 
-**Acceptance:** All corrupt cache variants, including a non-finite cached delta, are rejected without changing any cache field; the immutability assertion itself must be valid for its chosen floating-point payload.
+**Acceptance:** The actual NaN cache entry is rejected without changing any cache field, and the snapshot assertion detects even bit-level changes to floating-point payloads.
 
 ## Font Stage 4372 — isolate retained cursive state from target pair
 
