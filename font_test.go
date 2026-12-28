@@ -29028,6 +29028,33 @@ func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualWholeLookupPairPosJournalRollsBackAcrossMatches(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, XOffset: 1},
+		{GlyphID: 6, HasGlyph: true, XOffset: 2},
+		{GlyphID: 7, HasGlyph: true, XOffset: 3},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{{
+		lookupListIndex: 0,
+		contextual: []gposContextRule{
+			{Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}},
+			{Input: [][]uint16{{7}}, Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}}},
+		},
+	}, {
+		lookupListIndex: 1,
+		format1: map[uint32]gposPairAdjustment{
+			uint32(5)<<16 | uint32(6): {XPlacement: 8, SecondXPlacement: 9},
+		},
+	}}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil || !strings.Contains(err.Error(), "SequenceIndex 1 exceeds matched input") {
+		t.Fatalf("later contextual match error = %v, want invalid SequenceIndex", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("whole-Lookup PairPos journal failed to restore both glyphs: got %#v, want %#v", clusters, before)
+	}
+}
+
 func TestGPOSContextualWholeLookupSinglePosJournalRollsBackAcrossMatches(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true, XOffset: 2},

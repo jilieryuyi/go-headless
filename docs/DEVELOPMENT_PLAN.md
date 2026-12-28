@@ -1,3 +1,18 @@
+## Stage 389 — Extend sparse contextual transactions to PairPos (2026-12-28)
+
+- [x] Generalize the sparse dependency classifier to SinglePos and PairPos-only LookupList entries.
+- [x] Journal the PosLookupRecord target and each possible next non-ignored PairPos glyph before execution.
+- [x] Preserve per-record rollback and run-wide rollback across later contextual matches.
+- [x] Add a regression proving both PairPos glyphs are restored when a later match fails.
+- [x] Keep tests in the existing font_test.go.
+- [ ] Obtain user-local focused/full-suite validation and whole-Lookup benchmark results; CI is ignored.
+
+**Status:** IMPLEMENTED ON MAIN — Sparse contextual transactions now support SinglePos and PairPos dependency graphs; attachment, cursive, and nested contextual graphs retain full-run staging. Local validation and performance measurements are pending.
+
+**Acceptance:** PairPos changes to both glyph clusters are rolled back after any later Lookup failure, while successful sparse paths avoid copying the complete Cluster run.
+
+---
+
 ## Stage 388 — Journal SinglePos mutations across the whole contextual Lookup (2026-12-28)
 
 - [x] Prove every referenced dependency entry is present and structurally SinglePos-only before entering the sparse whole-Lookup path; defer LookupFlag validation until a matching PosLookupRecord is executed.

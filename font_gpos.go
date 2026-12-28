@@ -1579,31 +1579,32 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 	return nil
 }
 
-// applyGPOSContextualSingleRecords executes the common SinglePos-only
-// dependency case with a sparse rollback journal. SinglePos can mutate only
-// its target cluster, so copying the complete shaped run is unnecessary.
-// The caller falls back to full staging for pair, attachment, cursive, or
-// nested contextual dependencies.
-func gposLookupEntryIsSinglePosOnly(lookups []gposPairLookup, lookupListIndex int) (bool, error) {
+// applyGPOSContextualSparseRecords executes SinglePos and PairPos-only
+// dependency graphs with a sparse rollback journal. SinglePos mutates its
+// target cluster; PairPos mutates the target and the next non-ignored glyph.
+// The caller retains full staging for attachment, cursive, and nested
+// contextual dependencies.
+func gposLookupEntryIsSparsePositioningOnly(lookups []gposPairLookup, lookupListIndex int) (bool, error) {
 	found := false
 	for _, lookup := range lookups {
 		if lookup.lookupListIndex != lookupListIndex { continue }
 		found = true
-		if lookup.unsupported || lookup.single == nil || lookup.format1 != nil || lookup.classMatrix != nil ||
+		pairPos := lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil
+		if lookup.unsupported || (lookup.single == nil && !pairPos) ||
 			lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
 			len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 { return false, nil }
 	}
 	return found, nil
 }
 
-func gposContextualLookupSinglePosOnly(lookups []gposPairLookup, lookupListIndex int) (singleOnly, hasRecords bool, err error) {
+func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupListIndex int) (singleOnly, hasRecords bool, err error) {
 	for _, parent := range lookups {
 		if parent.lookupListIndex != lookupListIndex { continue }
 		for _, rules := range [][]gposContextRule{parent.contextual, parent.chainedContextual} {
 			for _, rule := range rules {
 				for _, record := range rule.Records {
 					hasRecords = true
-					ok, validationErr := gposLookupEntryIsSinglePosOnly(lookups, int(record.LookupListIndex))
+					ok, validationErr := gposLookupEntryIsSparsePositioningOnly(lookups, int(record.LookupListIndex))
 					if validationErr != nil { return false, true, validationErr }
 					if !ok { return false, true, nil }
 				}
@@ -1613,7 +1614,7 @@ func gposContextualLookupSinglePosOnly(lookups []gposPairLookup, lookupListIndex
 	return true, hasRecords, nil
 }
 
-func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
+func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
 	for _, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
 		found := false
@@ -1622,7 +1623,7 @@ func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPa
 			found = true
 			if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return false, err }
 		}
-		ok, err := gposLookupEntryIsSinglePosOnly(lookups, lookupListIndex)
+		ok, err := gposLookupEntryIsSparsePositioningOnly(lookups, lookupListIndex)
 		if err != nil { return false, err }
 		if !found || !ok { return false, nil }
 	}
@@ -1638,7 +1639,25 @@ func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPa
 		if transactionJournal != nil {
 			if _, exists := transactionJournal[target]; !exists { transactionJournal[target] = clusters[target] }
 		}
-		undo = append(undo, undoEntry{index: target, value: clusters[target]})
+		touched := map[int]ShapedCluster{target: clusters[target]}
+		// PairPos may also update the next glyph accepted by each subtable's
+		// LookupFlag. Snapshot those exact neighbors before executing the record.
+		for _, lookup := range lookups {
+			if lookup.lookupListIndex != int(record.LookupListIndex) ||
+				(lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil) {
+				continue
+			}
+			right := nextGPOSLookupGlyph(clusters, target+1, lookup)
+			if right >= 0 {
+				if _, exists := touched[right]; !exists { touched[right] = clusters[right] }
+			}
+		}
+		for index, value := range touched {
+			if transactionJournal != nil {
+				if _, exists := transactionJournal[index]; !exists { transactionJournal[index] = value }
+			}
+			undo = append(undo, undoEntry{index: index, value: value})
+		}
 		if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 			for i := len(undo)-1; i >= 0; i-- {
 				clusters[undo[i].index] = undo[i].value
@@ -1723,7 +1742,7 @@ func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []
 				}
 				// SinglePos-only dependency graphs touch only their record
 				// targets; use a compact undo journal instead of cloning the run.
-				handledSingle, journalErr := applyGPOSContextualSingleRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext, transactionJournal)
+				handledSingle, journalErr := applyGPOSContextualSparseRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext, transactionJournal)
 				if journalErr != nil {
 					return false, position, journalErr
 				}
@@ -1753,7 +1772,7 @@ func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
-	if singleOnly, hasRecords, err := gposContextualLookupSinglePosOnly(lookups, lookupListIndex); err != nil {
+	if singleOnly, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, lookupListIndex); err != nil {
 		return err
 	} else if singleOnly {
 		var journal map[int]ShapedCluster
