@@ -45412,7 +45412,7 @@ func TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet(t *testing.T) {
 	}{
 		{
 			name:         "filtered intermediate mark is skipped by child MarkToMark lookup",
-			markGlyphSet: []uint16{3},
+			markGlyphSet: []uint16{1, 3},
 			wantXOffset:  6,
 		},
 		{
