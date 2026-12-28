@@ -12,7 +12,7 @@
 
 **Acceptance:** A referenced ChainContextPos Lookup applies its own MarkAttachmentType and UseMarkFilteringSet consistently to Backtrack, Input, and Lookahead, without inheriting the parent Lookup's filtering policy or changing SequenceIndex target identity.
 
-**Compile-failure correction:** The local compiler feedback reported four type errors because both Stage 4424/4425 tests passed an `int` start index where `applyGPOSContextualLookup` requires a `float64` scale. All four calls now pass `1.0`; the redundant `startIndex` test fields were removed. The helper scans the complete Lookup across positions, so the explicit start-index argument was unnecessary. Fixed in commit `d84ca52dc4c0b6461c87b1e4ee4a591a724ee7d1`.
+**Compile-failure correction:** The local compiler feedback reported four type errors because both Stage 4424/4425 tests passed an `int` start index where `applyGPOSContextualLookup` requires a `float64` scale. All four calls now pass `1.0`; the redundant `startIndex` test fields were removed. The helper scans the complete Lookup across positions, so the explicit start-index argument was unnecessary. Fixed in commit `d84ca52dc4c0b6461c87b1e4ee4a591a724ee7d1`. A subsequent compile report exposed four stale `startIndex` struct-literal fields left in the Stage 4425 table after its field declaration was removed. Removed all four remaining initializers in `font_test.go`, commit `3d8ac7c33a249b3ff3159017b1c909649e4eabdb`; this is test-only cleanup and does not alter GPOS implementation.
 
 ---
 
