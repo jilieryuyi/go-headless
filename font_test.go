@@ -42369,3 +42369,23 @@ func TestOpenTypePositioningLangSysRangeScale(t *testing.T) {
 		t.Fatalf("selected feature indices = %v, want none without a default LangSys", indices)
 	}
 }
+
+
+func TestOpenTypeContextSiblingOffsetsSortAndValidateOnce(t *testing.T) {
+	offsets := []int{48, 12, 36, 24}
+	got, err := sortedOpenTypeContextSiblingOffsets(offsets)
+	if err != nil {
+		t.Fatalf("sort valid contextual sibling offsets: %v", err)
+	}
+	want := []int{12, 24, 36, 48}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("sorted contextual sibling offsets = %v, want %v", got, want)
+	}
+	if !reflect.DeepEqual(offsets, []int{48, 12, 36, 24}) {
+		t.Fatalf("helper mutated caller offsets: %v", offsets)
+	}
+
+	if _, err := sortedOpenTypeContextSiblingOffsets([]int{24, 12, 24}); err == nil {
+		t.Fatal("duplicate contextual sibling offset was accepted")
+	}
+}
