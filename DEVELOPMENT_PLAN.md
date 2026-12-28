@@ -1,3 +1,15 @@
+## Font Stage 4427 — correct repeated nested GPOS child success fixture (2026-12-29)
+
+- [x] Trace the reported assertion: the second child SinglePos entry added an unintended explicit `XAdvance: 8` on top of the initial advance and the VariationIndex delta.
+- [x] Change the success-control adjustment to `int16(0)`, so both glyphs receive only the intended VariationIndex delta and reach advance 12.
+- [x] Preserve the failure branch's `XAdvance: -20`; the second invocation must still fail after its VariationIndex adjustment and exercise rollback of the first invocation.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused and full-suite test results. Go tests cannot be executed in this environment; CI results are ignored.
+
+**Status:** FIX COMMITTED TO MAIN; the runtime assertion and rollback behavior remain pending user-local validation. No test pass is claimed.
+
+---
+
 ## Font Stage 4426 — reconcile repeated stale GPOS fixture compiler report (2026-12-29)
 
 - [x] Re-fetch the exact current `main` source at the reported test location.
