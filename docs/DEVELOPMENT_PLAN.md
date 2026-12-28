@@ -1,3 +1,21 @@
+## Font Stage 4447 — nested reserved GPOS LookupFlag rolls back prior sibling work (2026-12-29)
+
+- [x] Add `TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation` to the existing `font_test.go`; no additional test file.
+- [x] Add a valid control proving the parent contextual Lookup executes two sibling records in order and both SinglePos adjustments are visible.
+- [x] Make the second sibling enter a nested ChainContextPos carrying reserved LookupFlag bit `0x0020`.
+- [x] Assert the nested validation error is returned and the first sibling's already-staged positioning does not escape the outer contextual transaction.
+- [ ] Run gofmt and the focused nested LookupFlag tests locally.
+- [ ] Run the complete Go test suite locally; ignore all CI results.
+- [ ] Fix any compile or behavioral failures from local execution before marking this stage complete.
+
+**Task status:** IN PROGRESS (regression test committed to main; local formatting and execution pending).
+
+**Status:** Existing coverage validates reserved flags at a contextual Lookup's own subtable level, while nested GPOS coverage emphasizes filtering and missing-lookup rollback. This stage adds the cross-boundary case where a valid first sibling has already staged a SinglePos mutation before a later nested ChainContextPos rejects a reserved flag. The test checks both the successful control and full caller-visible cluster rollback on the nested validation error. No production behavior change or local test pass is claimed.
+
+**Acceptance:** The valid control must apply both sibling adjustments; the invalid nested child flag must return an error and leave every caller-owned cluster field equal to its initial value.
+
+---
+
 ## Font Stage 4446 — three-level GPOS filtering rollback across context zones (2026-12-29)
 
 - [x] Extend the existing `TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones` in `font_test.go`; no new test file.
