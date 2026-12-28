@@ -1,3 +1,23 @@
+## Font Stage 4448 — make three-level GPOS rollback failure independent of deep filtering (2026-12-29)
+
+- [x] Reproduce the reported failure in the existing three-level context-zone fixture by tracing its LookupFlag path.
+- [x] Move the synthetic missing LookupList reference from the deepest ContextPos rule to a later sibling record in the already-matched middle ChainContextPos rule.
+- [x] Keep the valid descendant record first, so eligible deep SinglePos positioning is staged before the missing sibling is reached.
+- [x] Ensure the missing reference is still reached when the deepest Lookup filters its start glyph as a Base; the rollback assertion now tests every Backtrack/Input/Lookahead variant without depending on a child match.
+- [x] Preserve the successful filtering assertions and full-cluster rollback comparison.
+- [ ] Run gofmt and the reported three-level test locally.
+- [ ] Run the related nested LookupFlag tests and the complete Go test suite locally; ignore all CI results.
+- [ ] Address any further local failures before closing this stage.
+
+**Task status:** IN PROGRESS (fixture correction committed to main; local formatting and execution pending).
+
+**Failure analysis:** The prior fixture appended LookupList index 99 to the deepest ContextPos rule. In the three `deep base is filtered` cases, that deepest Lookup correctly ignored its starting glyph and therefore never entered its own contextual rule; its malformed record was unreachable, so the test observed a nil error. This was a test-fixture control-flow error, not evidence that the production rollback path failed.
+
+**Correction:** The invalid record now follows the descendant record in the matched middle ChainContextPos rule. The middle rule is known to match in all three zones. Thus the missing-reference error is reached regardless of whether the deepest Lookup applies SinglePos or filters its target, while eligible deep positioning still happens before the error. The existing full-slice equality assertion checks that any staged descendant mutation is rolled back.
+
+**Acceptance:** All six Backtrack/Input/Lookahead subcases must reach the intended missing-lookup error and preserve the initial cluster slice on failure; the three eligible-Ligature controls must continue to apply the expected positioning.
+
+---
 ## Font Stage 4447 — nested reserved GPOS LookupFlag rolls back prior sibling work (2026-12-29)
 
 - [x] Add `TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation` to the existing `font_test.go`; no additional test file.
