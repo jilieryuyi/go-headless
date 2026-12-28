@@ -32520,6 +32520,59 @@ func TestGPOSAttachmentMatchStateIsScopedToLookup(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToLigatureMatchStateIsScopedToLookup(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, LigatureComponents: []string{"a"}},
+		{GlyphID: 20, HasGlyph: true},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 21,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					10: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 10}}}},
+				},
+			},
+		},
+		{
+			// Same Lookup: the second subtable cannot replace the first match.
+			lookupListIndex: 21,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 100}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					10: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 50}}}},
+				},
+			},
+		},
+		{
+			// A distinct LookupList entry can attach the same mark again.
+			lookupListIndex: 22,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					10: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 20}}}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToLigature Lookup subtables: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 17 {
+		t.Fatalf("MarkToLigature mark offset = %g, want 17 (first and third Lookup only)", got)
+	}
+}
+
 func TestGPOSMarkToMarkMatchStateIsScopedToLookup(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 20, HasGlyph: true},
