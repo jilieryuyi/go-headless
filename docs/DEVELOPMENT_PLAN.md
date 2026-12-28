@@ -1,3 +1,17 @@
+## Font Stage 4216 — Validate LookupFlags at standalone CursivePos boundary (2026-12-28)
+
+- [x] Trace selected-pass and standalone CursivePos wrappers; the selected pass inherits the base/attachment preflight, but direct wrapper callers do not.
+- [x] Validate supplied CursivePos LookupFlag metadata before staging or applying pair positioning.
+- [x] Add a regression proving a reserved flag is rejected without changing clusters or caller-owned matched-pair state.
+- [ ] Run focused CursivePos and LookupFlag regressions locally.
+- [ ] Run attachment, contextual, SinglePos/PairPos, and full-suite local tests.
+
+**Status:** IN PROGRESS — implementation and regression committed; local Go execution remains required. CI results remain ignored.
+
+**Acceptance:** Standalone CursivePos rejects reserved LookupFlag bits before any glyph or match-state mutation.
+
+---
+
 ## Font Stage 4215 — Preflight LookupFlags in standalone MarkToMark phase (2026-12-28)
 
 - [x] Confirm the standalone MarkToMark attachment helper had its own transaction but did not independently validate selected LookupFlags.
