@@ -19973,8 +19973,10 @@ func TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance(t *testing.T) {
 			if got := shaped.Clusters[2].XOffset; got != 16 {
 				t.Errorf("first visible successor XOffset = %v, want 16 including filtered-mark advance", got)
 			}
-			if got := shaped.Clusters[3].XOffset; got != 11 {
-				t.Errorf("second visible successor XOffset = %v, want 11", got)
+			// The second pair starts from glyph 3's newly attached origin:
+			// 16 + 10 + exit 2 - entry 1 = 27.
+			if got := shaped.Clusters[3].XOffset; got != 27 {
+				t.Errorf("second visible successor XOffset = %v, want 27 from the chained origin", got)
 			}
 			if got := shaped.Clusters[2].YOffset; got != -4 {
 				t.Errorf("first visible successor YOffset = %v, want -4", got)
