@@ -1,3 +1,19 @@
+## Font Stage 4258 — Preserve filtered SequenceIndex mapping across MultipleSubst expansion (2026-12-28)
+
+- [x] Add a ChainContextSubst regression with an IgnoreMarks-filtered glyph between visible input positions.
+- [x] Expand the first visible input through nested MultipleSubst, then target a later original visible input by its encoded SequenceIndex.
+- [x] Assert the ignored mark remains in place, expansion descendants preserve source text semantics, and the later original input receives the intended SingleSubst.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `f9fcf0c1badf0c02f6a78b3b90e94cb1a1a1b31f`.
+- [ ] Run `gofmt -w font_test.go` and the focused filtered-sequence contextual test locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** ChainContextSubst SequenceIndex values remain anchored to the original visible input sequence when lookup filtering skips intervening glyphs and an earlier nested MultipleSubst expands its target.
+
+---
+
 ## Font Stage 4257 — Enforce the OpenType prohibition on empty MultipleSubst sequences (2026-12-28)
 
 - [x] Inspect the contextual executor's handling of zero-output MultipleSubst entries and verify the normative OpenType rule before changing behavior.
