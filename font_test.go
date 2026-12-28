@@ -47741,6 +47741,64 @@ func TestGPOSMarkToBaseAdvanceHistoryIsScopedToMarkOccurrence(t *testing.T) {
 }
 
 
+func TestGPOSMarkToBaseFirstMatchPreventsSameLookupMarkToLigatureRebase(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 73,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 74,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 74,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{
+						{{AnchorFormat: 1, X: 100, Y: 200}},
+					}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply ordered mixed attachment subtables: %v", err)
+	}
+	// The MarkToBase subtable in Lookup 74 matches first. The following
+	// MarkToLigature subtable must neither rebase nor replace that result.
+	if got := shaped.Clusters[1]; got.XOffset != 27 || got.YOffset != 45 {
+		t.Fatalf("same-Lookup MarkToBase first match = (%g,%g), want additive result (27,45)", got.XOffset, got.YOffset)
+	}
+}
+
 func TestGPOSMarkToLigatureReplacesEarlierMarkToBaseAcrossLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
