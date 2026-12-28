@@ -1,3 +1,16 @@
+## Font Stage 4334 follow-up — expose anchor execution state (2026-12-28)
+
+- [x] Re-trace MarkToBase dispatch, wrapper staging, Anchor format dispatch, and VariationIndex cache evaluation from current `main`.
+- [x] Extend the existing repeated-attachment regression diagnostic with the target mark's resulting offsets, mark record, base anchor, and VariationIndex device record. This distinguishes a skipped attachment/anchor from a cache write that is subsequently lost.
+- [ ] Obtain a focused local run against current `main` and use the enriched diagnostic to isolate the remaining defect.
+- [ ] Fix only the confirmed production path; preserve child cache identity, parent cache isolation, repeated-record reuse, and rollback.
+
+**Status:** DIAGNOSTIC COVERAGE EXTENDED; production fix remains unproven. No Go tests were run in this environment. CI remains excluded; tests stay in `font_test.go`.
+
+**Commit:** `e520834d514364fd007972301ee91b47f1501823`.
+
+---
+
 ## Font Stage 4334 follow-up — verify local test source revision (2026-12-28)
 
 - [x] Re-read the current `main` test source and confirm the old final-only failure string `repeated attachment child Lookup cached` is absent.
