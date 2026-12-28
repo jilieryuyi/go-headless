@@ -1,3 +1,16 @@
+## Font Stage 4337 — isolate remaining MarkToLigature repeat failure (2026-12-28)
+
+- [x] Consume the latest focused test result: MarkToMark no longer appears among failures; only `TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState` remains.
+- [x] Inspect the exact current `main` source around the failing assertion. Immediately before the repeat call, it explicitly restores `XOffset=3` and `YOffset=4`; the assertion then expects `(6,22)`.
+- [x] Inspect the implementation arithmetic: with the restored input, base anchor `(14,20)`, mark anchor `(1,2)`, and preceding advance `10`, the result is `(3+14-1-10, 4+20-2)=(6,22)`. The reported `(3,18)` is exactly the result for a zero input origin.
+- [x] Verify commit `d6c23dbf1cc3878f2f943bbd3d2f2dd16cffd552` contains the two-line test correction; current `main` is `25968561a4c65decfa3a404ac2570306567e8b4e`.
+- [ ] Reconcile the local checkout with current `main` and confirm the actual source immediately before the second call is `(3,4)`. If it is `(3,4)` yet output remains `(3,18)`, capture the local implementation of `applyOpenTypeMarkToLigatureWithLookupInPlace` and investigate local production-code divergence.
+- [ ] Rerun the focused MarkToLigature rollback test, then the six-test selection and full Go suite.
+
+**Status:** REMOTE TEST FIX VERIFIED; REMAINING FAILURE MATCHES THE PRE-FIX ZERO-OFFSET INPUT; LOCAL SOURCE/IMPLEMENTATION DIVERGENCE MUST BE RECONCILED BEFORE A PRODUCTION CHANGE. No local Go test execution is available here; CI is excluded.
+
+---
+
 ## Font Stage 4336 — reconcile repeated local failures with committed main (2026-12-28)
 
 - [x] Recheck the reported MarkToMark assertion against the current remote `main`: the committed fixture explicitly expects `3`, not `13`, because its parent has Advance 10 and the implementation subtracts that advance once.
