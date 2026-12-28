@@ -5,9 +5,9 @@
 - [x] Retain exclusive glyph/class bound checks and deterministic parsing assertions.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Commit directly to `main`: `b3c35ce6`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — ClassDef Format 1/2 differential round-trip checks are added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — ClassDef Format 1/2 differential round-trips passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Every accepted ClassDef mapping must round-trip through both OpenType ClassDef encodings without changing any glyph's class assignment, while preserving existing bound and determinism invariants.
 
