@@ -12570,3 +12570,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [ ] Await test output produced after synchronizing the local checkout to the latest `main`.
 
 **Status:** REMOTE MAIN IS COMPILE-FIXED FOR THE REPORTED EXPRESSIONS. The repeated diagnostics still describe the pre-fix source snapshot and cannot validate the current remote commit.
+
+
+### Stage 4171 — GPOS entry-point validation and transaction guard (2026-12-28)
+
+- [x] Inspect the outer GPOS positioning transaction and confirm Base/Ligature plus MarkToMark work is staged before the final cluster commit.
+- [x] Reject a non-empty GPOS positioning request when `SFNTShaper.Font` is nil, returning a descriptive error instead of dereferencing a nil receiver.
+- [x] Add a regression in the existing `font_test.go` asserting the missing-font error and unchanged caller clusters.
+- [x] Keep the implementation and regression on `main`; no new test file or dependency.
+- [ ] Await user-local focused and full-suite validation; CI results are ignored.
+
+**Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
+
+**Acceptance:** A non-empty GPOS positioning request without a font returns an explicit error and leaves the supplied shaped text unchanged; nil/empty shaped input remains a no-op.
