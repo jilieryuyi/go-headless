@@ -1,3 +1,15 @@
+## Font Stage 4123 — Precompute OpenType Lookup sibling boundaries (2026-12-28)
+
+- [x] Precompute exclusive Lookup sibling ends with binary search.
+- [x] Reuse cached ends during sibling-header overlap validation.
+- [x] Increase the reverse-payload-order integration test from 256 to 1,024 Lookup records.
+- [x] Commit directly to `main`: `eadfec6e`, `49ff45ed`.
+- [ ] Obtain user-local full-suite validation; CI is ignored.
+
+**Status:** IN_PROGRESS — Lookup boundary precomputation and 1,024-record regression are committed; awaiting local test confirmation.
+
+---
+
 ## Font Stage 4122 — Reject malformed GPOS LookupList offsets (2026-12-28)
 
 - [x] Add duplicate LookupList Offset16 coverage.
