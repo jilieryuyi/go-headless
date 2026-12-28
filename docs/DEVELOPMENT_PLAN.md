@@ -1,3 +1,19 @@
+## Stage 396 — Avoid repeated referenced LookupFlag validation during sparse record execution (2026-12-28)
+
+- [x] Keep the public/internal defensive referenced-lookup entry point validating every subtable's LookupFlag.
+- [x] Add a validated execution helper for callers that already preflighted the complete LookupList entry.
+- [x] Route sparse SinglePos/PairPos PosLookupRecord execution through the validated helper, avoiding another full LookupFlag scan per record.
+- [x] Preserve depth checks, invalid target no-op behavior, missing lookup errors, unsupported lookup errors, and the staged fallback's validating wrapper.
+- [x] Keep the implementation in `font_gpos.go`; no new test file or dependency.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark repeated-reference contextual rules and the existing whole-Lookup transaction benchmarks.
+
+**Status:** IMPLEMENTED ON MAIN — sparse records reuse the complete dependency preflight from Stage 395 instead of validating the same referenced LookupList entry again for every PosLookupRecord. Local validation and performance evidence are pending.
+
+**Acceptance:** Every referenced entry's LookupFlags are checked before its first mutation; direct/staged callers retain defensive validation; sparse repeated-record execution avoids redundant flag scans.
+
+---
+
 ## Stage 395 — Deduplicate contextual dependency preflight (2026-12-28)
 
 - [x] Cache sparse-positioning classification by referenced LookupList index during whole-Lookup dependency preflight.

@@ -1482,15 +1482,33 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
 	}
+	for _, lookup := range allLookups {
+		if lookup.lookupListIndex != lookupListIndex {
+			continue
+		}
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return err
+		}
+	}
+	return applyGPOSReferencedLookupAtValidated(clusters, allLookups, lookupListIndex, target, scale, active, depth, deviceContexts...)
+}
+
+// applyGPOSReferencedLookupAtValidated is used only after the complete
+// referenced LookupList entry has passed LookupFlag validation. The sparse
+// contextual transaction preflights each distinct dependency once per rule.
+func applyGPOSReferencedLookupAtValidated(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
+	if depth > maxGPOSContextualLookupDepth {
+		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+	}
+	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
+		return nil
+	}
 	found := false
 	for _, lookup := range allLookups {
 		if lookup.lookupListIndex != lookupListIndex {
 			continue
 		}
 		found = true
-		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
-			return err
-		}
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
@@ -1672,7 +1690,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			}
 			undo = append(undo, undoEntry{index: right, value: clusters[right]})
 		}
-		if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
+		if err := applyGPOSReferencedLookupAtValidated(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 			for i := len(undo)-1; i >= 0; i-- {
 				clusters[undo[i].index] = undo[i].value
 			}
