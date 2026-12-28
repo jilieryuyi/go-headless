@@ -48246,6 +48246,58 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 			markSet:     0,
 			wantApplied: true,
 		},
+		{
+			name: "context filtering set takes precedence over attachment type",
+			flag: 0x0210,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 1},
+				markGlyphSets:         [][]uint16{{2}},
+				hasGlyphClassDef:     true,
+				hasMarkAttachClassDef: true,
+			},
+			markSet:     0,
+			wantApplied: true,
+		},
+		{
+			name: "chained filtering set takes precedence over attachment type",
+			chained: true,
+			flag:    0x0210,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 1},
+				markGlyphSets:         [][]uint16{{2}},
+				hasGlyphClassDef:     true,
+				hasMarkAttachClassDef: true,
+			},
+			markSet:     0,
+			wantApplied: true,
+		},
+		{
+			name: "context filtering set excludes despite matching attachment type",
+			flag: 0x0210,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 2},
+				markGlyphSets:         [][]uint16{{1}},
+				hasGlyphClassDef:     true,
+				hasMarkAttachClassDef: true,
+			},
+			markSet: 0,
+		},
+		{
+			name: "chained filtering set excludes despite matching attachment type",
+			chained: true,
+			flag:    0x0210,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 2},
+				markGlyphSets:         [][]uint16{{1}},
+				hasGlyphClassDef:     true,
+				hasMarkAttachClassDef: true,
+			},
+			markSet: 0,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
