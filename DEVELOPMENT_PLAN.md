@@ -28880,3 +28880,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation and benchmark feedback; CI ignored. Stages 4135–4140 remain pending.
 
 **Status:** IN_PROGRESS — allocation reduction committed; local validation pending.
+
+## Font Stage 4142 — Reduce ContextPos format 2 sibling-boundary allocations (2026-12-28)
+
+- [x] Replace the temporary ClassSet-offset slice plus copied combined slice with one pre-sized sibling-boundary allocation (522f9bc3).
+- [x] Preserve child-offset validation, sorted boundaries, and duplicate-offset rejection.
+- [x] Reuse existing ContextPos format 2 fuzz seeds and many-ClassSet regression coverage; no new test file.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation and benchmark feedback; CI ignored. Stages 4135–4141 remain pending.
+
+**Status:** IN_PROGRESS — allocation reduction committed; local validation pending.
