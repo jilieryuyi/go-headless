@@ -1,3 +1,19 @@
+## Font Stage 4159 — Apply base/ligature mark attachment per Lookup transaction (2026-12-28)
+
+- [x] Replace post-hoc attachment-delta subtraction with Lookup-group execution.
+- [x] Before executing a distinct LookupList entry, temporarily remove the previous base/ligature attachment contribution so new anchor calculations use the pre-attachment mark origin.
+- [x] Preserve one shared matched-glyph map across subtables of the same Lookup, retaining first-matching-subtable behavior.
+- [x] Commit a new contribution only for marks matched by the current Lookup; restore the previous contribution for unmatched marks.
+- [x] Keep implementation in `font_gpos.go` and reuse the existing `font_test.go` regression.
+- [ ] Verify `TestGPOSMarkToLigatureMatchStateIsScopedToLookup` and the full seven-test focused regression command locally.
+- [ ] Confirm no ordering assumption is violated by the parsed Lookup/subtable sequence; if callers can interleave LookupList indices, group by stable Lookup identity without changing application order.
+
+**Status:** IN_PROGRESS — implementation committed as `72bd607e` and cleanup as `b7f483d0`. The earlier post-hoc correction was insufficient; this version removes prior attachment contribution before anchor evaluation. Local verification is pending. CI results are ignored.
+
+**Acceptance:** same-Lookup subtables retain first-match wins; a later distinct Lookup computes from the pre-attachment mark origin and replaces only marks it actually matches; unmatched marks retain their prior attachment.
+
+---
+
 ## Font Stage 4158 — Correct PairPos variation fixture and cross-Lookup mark replacement (2026-12-28)
 
 - [x] Correct the PairPos VariationIndex fixture: XAdvance's Device field is slot 6; ValueRecord2 YPlacement remains slot 5. The earlier slot-2 fixture tested XPlacement and could not affect Advance.
