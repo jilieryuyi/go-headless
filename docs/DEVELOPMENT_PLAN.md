@@ -1,5 +1,21 @@
 
 
+## Font Stage 4285 — Verify parent SequenceIndex behavior for consumed nested ligature inputs (2026-12-28)
+
+- [x] Extend the existing nested ChainContextSubst ligature-remapping regression in `font_test.go`; no new test file.
+- [x] Add a parent lookup record targeting the second input after it has been consumed into the ligature.
+- [x] Assert that the consumed SequenceIndex maps to and substitutes the ligature glyph, while the later surviving SequenceIndex still targets the original third input.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused nested ChainContextSubst ligature-remapping and parent ContextSubst ligature-consumption tests.
+- [ ] Run related nested GSUB deletion, expansion, ligature, rollback, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression extension committed to `main`; local formatting and execution remain pending.
+
+**Commit:** `d35ebd28da4cad4b86b35a7551eefa28004bca06`.
+
+**Acceptance:** A parent record for an input consumed by a nested LigatureSubst is mapped to the resulting ligature, while later records for surviving inputs retain their correct source mapping.
+
+
 ## Font Stage 4284 — Remap parent GSUB SequenceIndex after nested ChainContext empty MultipleSubst (2026-12-28)
 
 - [x] Extend the existing `font_test.go` test module; no new test file.
