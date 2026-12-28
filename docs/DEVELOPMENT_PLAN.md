@@ -11,7 +11,7 @@
 
 **Status:** IN_PROGRESS — activation-safe cleanup and regression committed directly to `main`; local formatting and runtime validation are pending.
 
-**Commits:** `8ac78fbb4b82c6327c8b6631d80125fbbd15e8de` (activation-token implementation); `ba51d06e7eb984446c3b623aafb80dba189fad89` (stale-release regression).
+**Commits:** `8ac78fbb4b82c6327c8b6631d80125fbbd15e8de` (activation-token implementation); `a2fc5e3bf61a9d3846b80dc8a1ceba72913bf665` (use non-zero-sized unique token); `ba51d06e7eb984446c3b623aafb80dba189fad89` (stale-release regression).
 
 **Acceptance:** A leave callback is idempotent with respect to its own activation and cannot erase a later activation of the same LookupList index; ordinary cycle detection, nested cleanup, and sibling reuse remain unchanged.
 
