@@ -1,13 +1,25 @@
+## Stage 282 — Seed GPOS Coverage Format 2 fuzzing with maximum fragmentation (2026-12-28)
+
+- [ ] Add a generated Format 2 fuzz seed containing 32,768 ordered one-glyph ranges across the valid even-glyph domain (0..65534).
+- [ ] Use `glyphCount=65535` and sequential `StartCoverageIndex` values so the seed exercises the largest valid range count and expanded output.
+- [ ] Reuse the existing `FuzzOpenTypeCoverageFormat2` invariants for bounds, ordering, index continuity, deterministic decoding, and alternate segmentation.
+- [ ] Keep the seed in the existing `font_test.go`; no new test file, production change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — the maximum-fragmentation fixture currently runs as a regression test but is not yet part of the Format 2 fuzz corpus.
+
+**Acceptance:** The generated seed must be accepted by the existing Format 2 fuzz target and satisfy all of its parser invariants.
+
 ## Stage 281 — Stress GPOS Coverage Format 2 maximum fragmentation (2026-12-28)
 
 - [x] Add a sparse Coverage fixture with the maximum valid alternating-glyph fragmentation under `glyphCount=65535` (32,768 one-glyph ranges covering even glyph IDs through 65,534).
 - [x] Differential-check the expanded Format 2 result against an equivalent Format 1 glyph array.
 - [x] Assert exact range count, coverage-index continuity, output length, strict ordering, and terminal glyph without weakening parser validation.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Run focused local font tests and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 - [x] Commit directly to `main`: `9cfc7aeb`.
 
-**Status:** IN_PROGRESS — maximum-fragmentation differential regression is implemented in the existing font test module; focused and full local validation remain pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — maximum-fragmentation Format 2 decoding matches the equivalent Format 1 sequence and passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** A valid maximally fragmented Format 2 table must expand to exactly 32,768 ordered even glyph IDs, and its decoded result must exactly match the equivalent Format 1 representation.
 
