@@ -1,3 +1,18 @@
+## Stage 422 — Verify every dependency at the full uint16 boundary (2026-12-28)
+
+- [x] Strengthen `TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange` to verify all 65,536 dependency descriptors preserve their LookupListIndex order.
+- [x] Verify every record maps to its exact uint16 dependency ordinal, including ordinal 65,535.
+- [x] Verify every dependency ordinal is reachable through the open-addressing probe table after all growth steps.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `a31a289c`.
+- [ ] Obtain focused and full-suite local test feedback.
+
+**Status:** FULL UINT16 DOMAIN ASSERTIONS ADDED — this verifies all entries rather than only the first and last mapping values and the final hash slot.
+
+**Acceptance:** All 65,536 distinct uint16 keys retain insertion order, exact record mapping, and successful probe-chain lookup in the final grown table.
+
+---
+
 ## Stage 421 — Extend contextual dependency benchmarks to high cardinality (2026-12-28)
 
 - [x] Extend the existing 16,384-record builder benchmark to 4,096, 8,192, and 16,384 unique dependencies.
