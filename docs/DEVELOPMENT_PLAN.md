@@ -1,3 +1,17 @@
+## Font Stage 4324 — Correct MarkToLigature VariationIndex anchor fixture (2026-12-28)
+
+- [x] Trace the recent MarkToLigature replacement/rollback regression and confirm the VariationIndex adjustment was attached to an Anchor Format 1 fixture.
+- [x] Correct the synthetic anchor to Format 3, the OpenType anchor format that carries X/Y Device tables; preserve the production format validation.
+- [ ] Run `TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure` and adjacent selected MarkToLigature/MarkToMark rollback regressions locally.
+
+**Status:** TEST FIX COMMITTED — local runtime validation pending.
+
+**Commit:** `3e538d66ddda637dd1ed67b7cad339a1310ab9d2`.
+
+**Acceptance:** The control path applies the VariationIndex delta through a valid Format 3 anchor, and the later MarkToMark error still proves the selected GPOS pass rolls back earlier positioning and caller-owned cache state atomically.
+
+---
+
 ## Font Stage 4323 — Reuse child GPOS cache in sparse contextual execution (2026-12-28)
 
 - [x] Trace the Stage 4322 cache registry through both contextual execution strategies and identify that the SinglePos/PairPos sparse fast path bypassed it.
