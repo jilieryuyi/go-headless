@@ -8,18 +8,34 @@
 
 ---
 
+## Font Stage 4453 — preserve sparse child-context registry shape on rollback (2026-12-29)
+
+- [ ] Extend an existing GPOS contextual sparse-transaction test in `font_test.go`; do not create a test file.
+- [ ] Seed the child Lookup context registry with an explicit nil entry for a referenced LookupList index.
+- [ ] Execute a valid sparse child record, then force a later sibling record to fail after the first child context has been created.
+- [ ] Assert rollback restores the registry's original nil-entry shape (rather than deleting the key or retaining a newly created context).
+- [ ] Add a successful retry control using the same registry and cluster slice.
+- [ ] Run gofmt, the focused sparse contextual rollback test, related PairPos/SinglePos rollback tests, and the complete Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (next regression selected; implementation and local validation pending).
+
+**Rationale:** `applyGPOSContextualSparseRecords` distinguishes an absent child-context registry key from a key that is present with a nil value. Its rollback path deliberately restores those two states differently. Existing coverage exercises retained and newly created child contexts, but the explicit nil-entry case makes that map-shape contract observable and protects subsequent retries from stale context ownership.
+
+**Acceptance:** After a later sibling failure, all cluster values and the exact pre-call registry shape must be restored; a retry must execute successfully without inheriting a context created by the failed attempt.
+
+---
+
 ## Font Stage 4452 — allow sequential reuse of a completed child with a nil active path (2026-12-29)
 
 - [x] Extend the existing `TestGPOSContextualLookupRecursionDepthBoundary` in `font_test.go`; do not create a test file.
 - [x] Add two sibling PosLookupRecords that invoke the same SinglePos child Lookup at the same input position.
 - [x] Invoke the parent contextual Lookup with a nil active-path map.
 - [x] Assert both child activations execute and their positioning adjustments accumulate, proving the completed first activation is removed before the second sibling enters.
-- [ ] Run gofmt on `font_test.go` locally.
-- [ ] Run the focused recursion-boundary regression locally.
-- [ ] Run related contextual sibling-reuse, cycle-detection, and depth-boundary tests locally.
-- [ ] Run the complete Go test suite locally; ignore all CI results.
+- [ ] Run gofmt on `font_test.go` locally (not separately reported).
+- [x] Run the focused recursion-boundary regression locally; user reported pass on 2026-12-29.
+- [x] Run the complete Go test suite locally; user reported `go test ./... -json -timeout=300s` passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; awaiting local formatting and test feedback).
+**Task status:** COMPLETED (focused regression and full-suite passes were explicitly reported by the user; standalone gofmt was not separately reported).
 
 **Rationale:** The nil-path success test covers one child activation, while the nil-path rollback tests cover a later distinct child and a cycle. They do not directly prove that a lazily initialized invocation-local active-path map releases a successfully completed child before a sibling invokes the exact same `(LookupListIndex, position)` key. This regression makes stale active-path entries observable as a false cycle and verifies sequential sibling semantics without weakening cycle detection.
 
