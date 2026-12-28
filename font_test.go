@@ -42234,3 +42234,40 @@ func TestOpenTypeContextSubstitutionFormat3CoverageBoundaryIndexScale(t *testing
 		}
 	}
 }
+
+
+func TestOpenTypeMultipleSubstitutionSequenceBoundaryIndexScale(t *testing.T) {
+	const count = 2048
+	headerEnd := 6 + count*2
+	sequenceSize := 4
+	coverageOffset := headerEnd + count*sequenceSize
+	data := make([]byte, coverageOffset+4+count*2)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
+	binary.BigEndian.PutUint16(data[4:], count)
+	for i := 0; i < count; i++ {
+		offset := headerEnd + (count-1-i)*sequenceSize
+		binary.BigEndian.PutUint16(data[6+i*2:], uint16(offset))
+		binary.BigEndian.PutUint16(data[offset:], 1)
+		binary.BigEndian.PutUint16(data[offset+2:], uint16(count+i))
+	}
+	coverage := data[coverageOffset:]
+	binary.BigEndian.PutUint16(coverage[0:], 1)
+	binary.BigEndian.PutUint16(coverage[2:], count)
+	for i := 0; i < count; i++ {
+		binary.BigEndian.PutUint16(coverage[4+i*2:], uint16(i))
+	}
+	result, err := parseOpenTypeMultipleSubstitutionSubtable(data, count*2)
+	if err != nil {
+		t.Fatalf("parse %d reverse-ordered Sequences: %v", count, err)
+	}
+	if len(result) != count {
+		t.Fatalf("got %d substitutions, want %d", len(result), count)
+	}
+	for i := 0; i < count; i++ {
+		got := result[uint16(i)]
+		if len(got) != 1 || got[0] != uint16(count+i) {
+			t.Fatalf("substitution %d = %v, want [%d]", i, got, count+i)
+		}
+	}
+}
