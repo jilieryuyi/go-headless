@@ -13522,13 +13522,12 @@ func TestSelectedGPOSLookupSiblingBoundsScale(t *testing.T) {
 	put(10, 1)
 	copy(gpos[12:16], "DFLT")
 	put(16, 8)
-	put(18, 0) // No default LangSys.
-	put(20, 1)
-	copy(gpos[22:26], "kern")
-	put(26, 4)
-	put(30, 0xffff) // Required feature is absent.
-	put(32, 1)
-	put(34, 0)
+	put(18, 4) // Default LangSys follows the Script header.
+	put(20, 0) // No language-specific systems.
+	put(22, 0) // LookupOrder.
+	put(24, 0xffff) // Required feature is absent.
+	put(26, 1)
+	put(28, 0) // Select the kern feature.
 	put(36, 8)
 	put(38, 0) // FeatureParams.
 	put(40, count)
