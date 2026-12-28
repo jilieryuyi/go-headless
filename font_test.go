@@ -42772,7 +42772,7 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 				name   string
 				sorted bool
 			}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
-				b.Run(fmt.Sprintf("coverage_size_%d/%s/%s", size, distribution.name, strategy.name), func(b *testing.B) {
+				b.Run(fmt.Sprintf("coverage_size_%d_%s_%s", size, distribution.name, strategy.name), func(b *testing.B) {
 					clusters := make([]ShapedCluster, 64)
 					for i := range clusters {
 						clusters[i] = ShapedCluster{GlyphID: distribution.glyph, HasGlyph: true}
