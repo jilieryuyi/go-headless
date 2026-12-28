@@ -39945,6 +39945,9 @@ func TestOpenTypeContextPositionFormat2SharesImmutableClassGlyphLists(t *testing
 		t.Fatalf("unexpected decoded ContextPos rules: %+v", rules)
 	}
 	for ruleIndex := range rules {
+		if !rules[ruleIndex].sortedGlyphSets {
+			t.Fatalf("rule %d ClassDef expansion was not marked sorted for binary membership", ruleIndex)
+		}
 		if !reflect.DeepEqual(rules[ruleIndex].Input[0], []uint16{0}) ||
 			!reflect.DeepEqual(rules[ruleIndex].Input[1], []uint16{1, 2}) {
 			t.Fatalf("rule %d input classes = %v, want [[0] [1 2]]", ruleIndex, rules[ruleIndex].Input)
@@ -40591,6 +40594,9 @@ func TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets(t *testing.T)
 		!reflect.DeepEqual(rules[0].Input[1], []uint16{5}) {
 		t.Fatalf("unexpected ContextPos Format 3 shared Coverage result: %+v", rules)
 	}
+	if !rules[0].sortedGlyphSets {
+		t.Fatal("ContextPos Format 3 Coverage lists were not marked sorted for binary membership")
+	}
 }
 
 func TestOpenTypeChainContextCoverageFormat3HandlesManySharedOffsets(t *testing.T) {
@@ -40633,6 +40639,9 @@ func TestOpenTypeChainContextPositionFormat3AllowsSharedCoverageOffsets(t *testi
 		!reflect.DeepEqual(rules[0].Input[0], []uint16{5}) ||
 		!reflect.DeepEqual(rules[0].Input[1], []uint16{5}) {
 		t.Fatalf("unexpected ChainContextPos Format 3 shared Coverage result: %+v", rules)
+	}
+	if !rules[0].sortedGlyphSets {
+		t.Fatal("ChainContextPos Format 3 Coverage lists were not marked sorted for binary membership")
 	}
 }
 
