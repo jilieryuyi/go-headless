@@ -61547,3 +61547,64 @@ func TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors(t *testing.T) {
 		})
 	}
 }
+
+// TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence verifies that
+// UseMarkFilteringSet takes precedence over MarkAttachmentType when both
+// LookupFlag bits are set, including sparse PairPos endpoint journaling.
+func TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:          make([]uint16, 14),
+		markAttachClasses:     make([]uint16, 14),
+		markGlyphSets:         [][]uint16{{13}},
+		hasGlyphClassDef:      true,
+		hasMarkAttachClassDef: true,
+	}
+	gdef.glyphClasses[13] = 3
+	// This mark does not match attachment type 2, but it belongs to the
+	// selected filtering set and therefore remains eligible for PairPos.
+	gdef.markAttachClasses[13] = 1
+
+	lookup := gposPairLookup{
+		lookupListIndex:  1,
+		lookupFlag:       0x0210, // UseMarkFilteringSet + MarkAttachmentType 2.
+		markFilteringSet: 0,
+		glyphDefinition:  gdef,
+		format1: map[uint32]gposPairAdjustment{
+			uint32(11)<<16 | uint32(13): {XAdvance: 2, SecondXAdvance: -100},
+		},
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 11, XOffset: 1},
+		{Text: "non-glyph cluster before filtered PairPos neighbor"},
+		{GlyphID: 13, HasGlyph: true, Advance: 4, XOffset: 6},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+	}
+	failed := append([]ShapedCluster(nil), initial...)
+	journal := make(map[int]ShapedCluster)
+
+	matched, err := applyGPOSContextualSparseRecords(
+		failed, []gposPairLookup{lookup},
+		[]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+		[]int{1}, 1, nil, 0, nil, journal,
+	)
+	if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("sparse PairPos with both mark filters = (matched=%v, err=%v), want included mark right-neighbor failure", matched, err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("precedence-filtered sparse PairPos leaked endpoint mutations: got %#v, want %#v", failed, initial)
+	}
+	if len(journal) != 2 {
+		t.Fatalf("precedence-filtered sparse PairPos journal has %d entries, want target and included mark: %#v", len(journal), journal)
+	}
+	for _, index := range []int{1, 3} {
+		if got, ok := journal[index]; !ok || !reflect.DeepEqual(got, initial[index]) {
+			t.Fatalf("journal[%d] = (%#v, %v), want original participating endpoint %#v", index, got, ok, initial[index])
+		}
+	}
+	for _, excluded := range []int{2, 4} {
+		if _, ok := journal[excluded]; ok {
+			t.Fatalf("precedence-filtered sparse PairPos unexpectedly journaled excluded/non-glyph cluster %d: %#v", excluded, journal)
+		}
+	}
+}
