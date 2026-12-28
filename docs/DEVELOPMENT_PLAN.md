@@ -1,13 +1,14 @@
-## Font Stage 4219 — Repair CursivePos rollback test declaration placement (2026-12-28)
+## Font Stage 4219 — Remove duplicate orphaned CursivePos test body (2026-12-28)
 
-- [x] Trace the reported parser error at font_test.go:48929 to an orphaned CursivePos rollback test body at package scope.
-- [x] Remove the accidentally inserted nested function declaration and keep the rollback test body inside its existing TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure declaration.
+- [x] Trace the persistent parser error at font_test.go:48929 to a second copy of the CursivePos rollback test body emitted at package scope.
+- [x] Confirm the intended TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure test already has its own valid declaration earlier in font_test.go.
+- [x] Restore the complete font_test.go from the pre-corruption main commit and remove only the duplicate orphaned body; preserve the original declared test and all unrelated tests.
 - [ ] Run gofmt on font_test.go and execute the focused CursivePos rollback test.
 - [ ] Re-run the user's contextual LookupFlag regression command and the full Go test suite locally.
 
-**Status:** IN PROGRESS — syntax repair committed; local Go execution remains pending. CI results remain ignored.
+**Status:** IN PROGRESS — duplicate body removed and complete test file restored in commit d4b95ce; local Go execution remains pending. CI results remain ignored.
 
-**Acceptance:** font_test.go parses as valid Go source and the sibling-subtable CursivePos rollback regression is executable as a normal test.
+**Acceptance:** font_test.go contains one declared CursivePos rollback regression and no package-scope statements.
 
 ---
 
