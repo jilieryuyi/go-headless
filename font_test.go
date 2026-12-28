@@ -51919,6 +51919,51 @@ func TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters(t *testing.T)
 }
 
 
+// TestOpenTypeGSUBNestedChainContextSkipsOnlyChildIgnoredInputs verifies
+// that a nested ChainContextSubst applies its own IgnoreMarks filter while
+// leaving the parent's matching and the skipped mark cluster untouched.
+func TestOpenTypeGSUBNestedChainContextSkipsOnlyChildIgnoredInputs(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "mark", HasGlyph: true},
+		{GlyphID: 6, Text: "b", HasGlyph: true},
+	}
+	parent := &openTypeContextSubstitutionRule{
+		Input:   [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+	}
+	child := &openTypeChainContextSubstitutionRule{
+		Input:   [][]uint16{{1}, {6}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 3}},
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 1, 3, 1, 1, 1, 1},
+		hasGlyphClassDef: true,
+	}
+	matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, parent,
+		map[uint16]openTypeSingleSubstitutionLookup{3: {{6: 60}}},
+		nil, nil,
+		nil, nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{1: {child}},
+		0, 0, gdef,
+		map[uint16]uint16{1: 0x0008, 3: 0}, nil,
+		nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute nested ChainContextSubst with child IgnoreMarks: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ContextSubst did not match its Base input")
+	}
+	if len(clusters) != 3 || clusters[0].GlyphID != 1 ||
+		clusters[1].GlyphID != 2 || clusters[1].Text != "mark" ||
+		clusters[2].GlyphID != 60 || clusters[2].Text != "b" {
+		t.Fatalf("nested child IgnoreMarks result = %#v, want Base(1), preserved Mark(2), substituted Base(60)", clusters)
+	}
+}
+
+
 // TestOpenTypeGSUBChainContextRejectsEveryIgnoredStartClass verifies that
 // ChainContextSubst never advances from an ignored or glyphless starting
 // cluster to a later visible glyph, and leaves the complete cluster stream intact.
