@@ -57143,3 +57143,76 @@ func TestGPOSMarkToLigaturePreflightRejectsSelectedReservedSiblingFlag(t *testin
 		}
 	})
 }
+
+func TestGPOSContextualSparseRecordsRollBackRetainedChildCacheOnLaterError(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4, 8}}}},
+	}
+	coordinates := []float64{0.5}
+	cache := &gposVariationDeviceCache{
+		outerIndices: [32]uint16{0},
+		innerIndices: [32]uint16{0},
+		values:       [32]gposDeviceAdjustment{{Delta: 4, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  coordinates,
+		contextSet:   true,
+	}
+	cacheBefore := *cache
+	cacheBefore.coordinates = append([]float64(nil), cache.coordinates...)
+	cacheCoordinates := &cache.coordinates[0]
+	child := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5},
+		variationCache: cache,
+	}
+	contexts := map[int]*gposDeviceContext{1: child}
+
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	lookups := []gposPairLookup{
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{
+			5: {Devices: [8]*gposDeviceTable{nil, nil, validDevice}},
+		}},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{
+			5: {Devices: [8]*gposDeviceTable{nil, nil, invalidDevice}},
+		}},
+	}
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 0, LookupListIndex: 2},
+	}
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 2}}
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
+	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+
+	matched, err := applyGPOSContextualSparseRecords(
+		clusters, lookups, records, []int{0}, 1,
+		make(map[gposContextualExecutionKey]bool), 0, parent, make(map[int]ShapedCluster), contexts,
+	)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
+		t.Fatalf("later child VariationIndex error = %v, want invalid VariationIndex failure", err)
+	}
+	if !matched {
+		t.Fatal("sparse transaction did not execute before the later child failed")
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("failed sparse transaction retained earlier positioning: got %#v, want %#v", clusters, beforeClusters)
+	}
+	if contexts[1] != child {
+		t.Fatal("failed sparse transaction replaced the caller-owned child context")
+	}
+	if child.variationCache != cache {
+		t.Fatal("failed sparse transaction replaced the caller-owned VariationIndex cache")
+	}
+	if !reflect.DeepEqual(*cache, cacheBefore) {
+		t.Fatalf("failed sparse transaction retained earlier cache writes: got %+v, want %+v", *cache, cacheBefore)
+	}
+	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
+		t.Fatal("failed sparse transaction replaced the caller-owned cache coordinate storage")
+	}
+	if _, exists := contexts[2]; exists {
+		t.Fatalf("failed sparse transaction retained the later failed child context: %#v", contexts[2])
+	}
+}
