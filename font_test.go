@@ -16491,6 +16491,12 @@ func TestOpenTypeGPOSMarkToLigaturePreservesFractionalSignedSkippedAdvances(t *t
 // verifies that a late MarkToMark anchor error cannot leak earlier successful
 // MarkToLigature replacements from the selected positioning transaction.
 func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *testing.T) {
+	variationStore := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	variationDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	newShaped := func() *ShapedText {
 		return &ShapedText{Clusters: []ShapedCluster{
 			{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 4, LigatureComponents: []string{"a"}},
@@ -16520,7 +16526,7 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
 				},
 				ligatures: map[uint16]gposMarkLigatureAttach{
-					1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 8, Y: 9}}}},
+					1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 8, Y: 9, XDevice: variationDevice}}}},
 				},
 				classCount: 1,
 			},
@@ -16543,19 +16549,29 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 	// Establish that both ligature Lookups successfully replace the same
 	// parent mark origin when the later failing MarkToMark Lookup is absent.
 	control := newShaped()
-	if err := applySelectedGPOSPositioningPass(control, lookups[:2], 1, nil); err != nil {
+	controlContext := &gposDeviceContext{Store: variationStore, Coordinates: []float64{0.5}}
+	if err := applySelectedGPOSPositioningPass(control, lookups[:2], 1, controlContext); err != nil {
 		t.Fatalf("apply successful MarkToLigature replacement control: %v", err)
 	}
-	// Replacement discards the earlier Lookup's attachment, but preserves
-	// the mark's phase-entry local offset and the ligature parent's origin.
-	if got := control.Clusters[1]; got.XOffset != 70 || got.YOffset != 91 {
-		t.Fatalf("final MarkToLigature parent origin = (%g,%g), want (70,91)", got.XOffset, got.YOffset)
+	// The second Lookup's VariationIndex adds four design units to X.
+	// Replacement still preserves the mark's phase-entry local offset and
+	// the ligature parent's origin.
+	if got := control.Clusters[1]; got.XOffset != 74 || got.YOffset != 91 {
+		t.Fatalf("final MarkToLigature parent origin = (%g,%g), want (74,91)", got.XOffset, got.YOffset)
 	}
 
 	shaped := newShaped()
 	before := append([]ShapedCluster(nil), shaped.Clusters...)
 	originalStorage := &shaped.Clusters[0]
-	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	deviceContext := &gposDeviceContext{Store: variationStore, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, deviceContext)
 	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
 		t.Fatalf("selected GPOS pass error = %v, want unsupported MarkToMark point-anchor error", err)
 	}
@@ -16564,6 +16580,9 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed MarkToMark retained earlier MarkToLigature replacements: got %#v, want %#v", shaped.Clusters, before)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed selected GPOS pass mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
 	}
 }
 
