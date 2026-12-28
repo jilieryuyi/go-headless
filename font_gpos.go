@@ -531,7 +531,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 	}
 	featureListOffset := int(layout.FeatureListOffset)
 	featureCount := int(binary.BigEndian.Uint16(data[featureListOffset:]))
-	featureOffsets, orderedFeatureOffsets, featureOffsetErr := openTypeFeatureTableOffsets(data, featureListOffset)
+	orderedFeatureOffsets, featureOffsetErr := openTypeFeatureTableOffsets(data, featureListOffset)
 	if featureOffsetErr != nil {
 		return nil, featureOffsetErr
 	}
@@ -546,7 +546,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 	// dependencies appended later in this pass.
 	featureSelected := make([]bool, len(layout.LookupOffsets))
 	for _, featureIndex := range featureIndices {
-		feature, featureErr := openTypeFeatureTableWithOffsets(data, featureListOffset, featureIndex, featureOffsets, orderedFeatureOffsets)
+		feature, featureErr := openTypeFeatureTableWithOffsets(data, featureListOffset, featureIndex, orderedFeatureOffsets)
 		if featureErr != nil {
 			return nil, featureErr
 		}
@@ -740,40 +740,46 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 }
 
 // openTypeFeatureTableOffsets validates the complete FeatureList offset
-// directory once and returns offsets in record order plus a sorted boundary
-// index. Selected-feature parsing reuses this index instead of rescanning all
-// FeatureRecords for every selected feature.
-func openTypeFeatureTableOffsets(data []byte, featureListOffset int) ([]int, []int, error) {
+// directory once and returns a sorted sibling-boundary index. A selected
+// record's own offset is read directly from the FeatureRecord when needed.
+func openTypeFeatureTableOffsets(data []byte, featureListOffset int) ([]int, error) {
 	if featureListOffset < 0 || featureListOffset > len(data)-2 {
-		return nil, nil, errors.New("goheadless: invalid GPOS FeatureList offset")
+		return nil, errors.New("goheadless: invalid GPOS FeatureList offset")
 	}
 	count := int(binary.BigEndian.Uint16(data[featureListOffset:]))
 	recordsEnd := 2 + count*6
 	if recordsEnd > len(data)-featureListOffset {
-		return nil, nil, errors.New("goheadless: truncated GPOS FeatureList records")
+		return nil, errors.New("goheadless: truncated GPOS FeatureList records")
 	}
 	available := len(data) - featureListOffset
-	offsets := make([]int, count)
 	ordered := make([]int, count)
-	for i := range offsets {
+	for i := range ordered {
 		record := data[featureListOffset+2+i*6 : featureListOffset+8+i*6]
 		offset := int(binary.BigEndian.Uint16(record[4:6]))
 		if offset < recordsEnd || offset > available-4 {
-			return nil, nil, errors.New("goheadless: GPOS FeatureList contains an invalid Feature offset")
+			return nil, errors.New("goheadless: GPOS FeatureList contains an invalid Feature offset")
 		}
-		offsets[i], ordered[i] = offset, offset
+		ordered[i] = offset
 	}
 	sort.Ints(ordered)
-	return offsets, ordered, nil
+	return ordered, nil
 }
 
-// openTypeFeatureTableWithOffsets resolves one Feature table using a validated
-// record-order offset slice and its sorted sibling-boundary index.
-func openTypeFeatureTableWithOffsets(data []byte, featureListOffset, featureIndex int, offsets, ordered []int) ([]byte, error) {
-	if featureIndex < 0 || featureIndex >= len(offsets) || len(ordered) != len(offsets) {
+// openTypeFeatureTableWithOffsets resolves one Feature table using its
+// validated FeatureRecord offset and the sorted sibling-boundary index.
+func openTypeFeatureTableWithOffsets(data []byte, featureListOffset, featureIndex int, ordered []int) ([]byte, error) {
+	if featureListOffset < 0 || featureListOffset > len(data)-2 {
+		return nil, errors.New("goheadless: invalid GPOS FeatureList offset")
+	}
+	count := int(binary.BigEndian.Uint16(data[featureListOffset:]))
+	if featureIndex < 0 || featureIndex >= count || len(ordered) != count {
 		return nil, errors.New("goheadless: selected GPOS feature index out of range")
 	}
-	relative := offsets[featureIndex]
+	recordOffset := featureListOffset + 2 + featureIndex*6
+	if recordOffset < 0 || recordOffset > len(data)-6 {
+		return nil, errors.New("goheadless: truncated GPOS FeatureList records")
+	}
+	relative := int(binary.BigEndian.Uint16(data[recordOffset+4 : recordOffset+6]))
 	available := len(data) - featureListOffset
 	end := available
 	if next := sort.Search(len(ordered), func(i int) bool { return ordered[i] > relative }); next < len(ordered) {
@@ -785,11 +791,11 @@ func openTypeFeatureTableWithOffsets(data []byte, featureListOffset, featureInde
 // openTypeFeatureTable resolves a FeatureList index without allowing its
 // relative offset to point into the FeatureRecord array or beyond the table.
 func openTypeFeatureTable(data []byte, featureListOffset, featureIndex int) ([]byte, error) {
-	offsets, ordered, err := openTypeFeatureTableOffsets(data, featureListOffset)
+	ordered, err := openTypeFeatureTableOffsets(data, featureListOffset)
 	if err != nil {
 		return nil, err
 	}
-	return openTypeFeatureTableWithOffsets(data, featureListOffset, featureIndex, offsets, ordered)
+	return openTypeFeatureTableWithOffsets(data, featureListOffset, featureIndex, ordered)
 }
 
 
