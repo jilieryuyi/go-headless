@@ -37351,6 +37351,8 @@ func FuzzOpenTypeGDEF(f *testing.F) {
 		{0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		{0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		{0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0},
+		// GDEF 1.1 is not a standardized table version.
+		{0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0},
 		{0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
 		// GDEF 1.0 with a valid MarkAttachClassDef Format 1 table.
 		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 1, 0, 5, 0, 2, 0, 7, 0, 7},
@@ -37375,7 +37377,7 @@ func FuzzOpenTypeGDEF(f *testing.F) {
 		}
 		major := binary.BigEndian.Uint16(data[:2])
 		minor := binary.BigEndian.Uint16(data[2:4])
-		if major != 1 || minor > 3 {
+		if major != 1 || (minor != 0 && minor != 2 && minor != 3) {
 			t.Fatalf("GDEF decoder accepted unsupported version %d.%d", major, minor)
 		}
 		minimumHeader := 12
