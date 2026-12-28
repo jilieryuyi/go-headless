@@ -1041,11 +1041,8 @@ func resolveOpenTypeValueRecordDevicesBounded(subtable []byte, value *gposPairAd
 		if coverageOffset > offset {
 			end = coverageOffset
 		}
-		for _, next := range deviceOffsets {
-			if next > offset && next < end {
-				end = next
-			}
-		}
+		// Callers supply sorted sibling offsets; aliases may be present.
+		end = contextualSiblingEnd(offset, deviceOffsets, end)
 		size, err := openTypeDeviceTableSize(subtable[offset:end])
 		if err != nil {
 			return err
@@ -1210,17 +1207,10 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 			return nil, errors.New("goheadless: duplicate GPOS PairPos Coverage or PairSet offset")
 		}
 	}
-	siblingEnd := func(offset int, offsets []int) int {
-		end := len(data)
-		for _, next := range offsets {
-			if next > offset && next < end {
-				end = next
-			}
-		}
-		return end
-	}
+	// baseOffsets and allOffsets are sorted, so each sibling boundary can
+	// be found without rescanning every PairSet or Device offset.
 	siblingData := func(offset int, offsets []int) []byte {
-		return data[offset:siblingEnd(offset, offsets)]
+		return data[offset:contextualSiblingEnd(offset, offsets, len(data))]
 	}
 
 	recordSize1 := bits.OnesCount16(valueFormat1) * 2
@@ -1288,15 +1278,21 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 	deviceOffsets = uniqueDeviceOffsets
 	allOffsets := append(append([]int(nil), baseOffsets...), deviceOffsets...)
 	sort.Ints(allOffsets)
+	// PairSets can be stored in any physical order. Their inline ranges
+	// are disjoint because each was parsed within its next sibling boundary.
+	// Sweep sorted ranges and sorted Device offsets once to detect overlap.
+	sort.Slice(pairRanges, func(i, j int) bool { return pairRanges[i][0] < pairRanges[j][0] })
+	rangeIndex := 0
 	for _, offset := range deviceOffsets {
-		for _, pairRange := range pairRanges {
-			if offset >= pairRange[0] && offset < pairRange[1] {
-				return nil, errors.New("goheadless: GPOS PairPos Device overlaps PairSet records")
-			}
+		for rangeIndex < len(pairRanges) && pairRanges[rangeIndex][1] <= offset {
+			rangeIndex++
+		}
+		if rangeIndex < len(pairRanges) && offset >= pairRanges[rangeIndex][0] {
+			return nil, errors.New("goheadless: GPOS PairPos Device overlaps PairSet records")
 		}
 	}
 
-	coverageEnd := siblingEnd(coverageOffset, allOffsets)
+	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
 	coverageData := data[coverageOffset:coverageEnd]
 	coverageSize, err := openTypeCoverageTableSize(coverageData)
 	if err != nil {
