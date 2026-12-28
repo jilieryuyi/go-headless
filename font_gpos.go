@@ -1769,8 +1769,8 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 		var cursiveEntriesBefore map[uint64]bool
 		if cursiveStateBefore != nil {
 			cursiveEntriesBefore = make(map[uint64]bool, len(cursiveStateBefore))
-			for pair := range cursiveStateBefore {
-				cursiveEntriesBefore[pair] = true
+			for pair, matched := range cursiveStateBefore {
+				cursiveEntriesBefore[pair] = matched
 			}
 		}
 		defer func() {
@@ -1785,8 +1785,8 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 				return
 			}
 			clear(cursiveStateBefore)
-			for pair := range cursiveEntriesBefore {
-				cursiveStateBefore[pair] = true
+			for pair, matched := range cursiveEntriesBefore {
+				cursiveStateBefore[pair] = matched
 			}
 			lookupDeviceContext.cursiveMatchState = cursiveStateBefore
 		}()
