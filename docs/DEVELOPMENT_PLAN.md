@@ -1,3 +1,18 @@
+## Stage 414 — Benchmark contextual dependency index distributions (2026-12-28)
+
+- [x] Extend the existing dependency-construction benchmark with repeated, sequential, and low-bit-correlated LookupList index distributions.
+- [x] Cover 16,384 records with 1, 4, 64, 1,024, and 2,048 unique dependencies; keep generated indices within the uint16 domain.
+- [x] Keep benchmark coverage in the existing `font_test.go`; do not add a test file.
+- [x] Commit benchmark coverage directly to `main`: `623ee713`.
+- [ ] Obtain user-local `-benchmem -count=10` results and compare pattern sensitivity and allocations.
+- [ ] Use measured results to decide whether the current hash mixer and adaptive growth strategy need further tuning.
+
+**Status:** BENCHMARK COVERAGE ADDED — the benchmark now separates repeated-key allocation behavior from sequential and low-bit-correlated hash distributions. No performance conclusion is claimed until user-local measurements are available.
+
+**Acceptance:** All three patterns report stable dependency/mapping counts and allocation metrics; the low-bit-correlated workload exercises the hash-mixing path without overflowing LookupListIndex.
+
+---
+
 ## Stage 413 — Compact contextual dependency probe slots (2026-12-28)
 
 - [x] Store dependency slot values as `uint32` rather than platform-sized `int`; zero remains the empty-slot sentinel and 65536 remains representable.
