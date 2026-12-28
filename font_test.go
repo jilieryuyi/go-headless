@@ -11209,6 +11209,23 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 				Input:   [][]uint16{{tt.glyph}},
 				Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
 			}
+			// First prove the same nested reference can reach the target when
+			// its LookupFlag is cleared; otherwise an unchanged glyph would not
+			// distinguish filtering from a malformed or non-executable fixture.
+			control := []ShapedCluster{{GlyphID: tt.glyph, Text: "target", HasGlyph: true}}
+			_, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+				&control, 0, root,
+				map[uint16]openTypeSingleSubstitutionLookup{1: {{tt.glyph: 99}}},
+				nil, nil, nil, nil, nil, 0, 0, tt.gdef,
+				map[uint16]uint16{1: 0}, tt.markSet, nil, 0,
+			)
+			if err != nil {
+				t.Fatalf("execute unfiltered nested ContextSubst control for %s: %v", tt.name, err)
+			}
+			if control[0].GlyphID != 99 {
+				t.Fatalf("unfiltered nested %s control glyph = %d, want 99", tt.name, control[0].GlyphID)
+			}
+
 			matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
 				&clusters, 0, root,
 				map[uint16]openTypeSingleSubstitutionLookup{1: {{tt.glyph: 99}}},
