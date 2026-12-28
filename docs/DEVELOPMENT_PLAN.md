@@ -1,3 +1,19 @@
+## Font Stage 4229 — Validate contextual GPOS metadata for empty runs (2026-12-28)
+
+- [x] Identify an early-return gap in `applyGPOSContextualLookup`: empty cluster slices returned before the selected parent LookupList entry's LookupFlags were validated.
+- [x] Move the empty-run no-op after complete parent-entry LookupFlag validation; valid empty runs remain no-ops, while malformed metadata now fails closed.
+- [x] Extend the existing `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` in `font_test.go` with malformed and valid empty-run cases; no new test file added.
+- [x] Commit the production fix directly to `main`: `665b92ff33b351028ac9c5e554751162f09455cf`.
+- [x] Commit the regression coverage directly to `main`: `2a7d158b3cebaf5a782185a3a3e787fee4f7876d`.
+- [ ] Run `gofmt` on `font_gpos.go` and `font_test.go`, then execute the focused contextual GPOS LookupFlag tests locally.
+- [ ] Run adjacent sparse dependency/rollback regressions and the full Go test suite. CI results remain ignored.
+
+**Status:** IN PROGRESS — production ordering and regression coverage are committed; local formatting, compilation, and test execution remain pending.
+
+**Acceptance:** An empty glyph stream does not bypass validation of malformed selected contextual GPOS LookupFlags, and valid empty runs preserve their no-op behavior.
+
+---
+
 ## Font Stage 4228 — Cover parent GPOS contextual preflight for absent targets (2026-12-28)
 
 - [x] Extend the existing contextual LookupFlag regression to verify parent LookupList entries are validated before target-position checks.
