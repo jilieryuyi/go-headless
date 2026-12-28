@@ -3553,9 +3553,8 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 				return nil, errors.New("goheadless: GPOS ContextPos PosRule offset out of bounds")
 			}
 		}
-		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil { return nil, err }
-		ruleBoundaries := append([]int(nil), ruleOffsets...)
-		sort.Ints(ruleBoundaries)
+		ruleBoundaries, err := sortedOpenTypeContextSiblingOffsets(ruleOffsets)
+		if err != nil { return nil, err }
 		for _, ruleOffset := range ruleOffsets {
 			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, end)
 			if ruleOffset > ruleEnd-4 { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule") }
@@ -3580,13 +3579,20 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	return rules,nil
 }
 
-func validateOpenTypeContextSiblingOffsets(offsets []int) error {
-	ordered:=append([]int(nil),offsets...)
+func sortedOpenTypeContextSiblingOffsets(offsets []int) ([]int, error) {
+	ordered := append([]int(nil), offsets...)
 	sort.Ints(ordered)
-	for i:=1;i<len(ordered);i++ {
-		if ordered[i]==ordered[i-1] { return errors.New("goheadless: duplicate GPOS contextual sibling offset") }
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i] == ordered[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS contextual sibling offset")
+		}
 	}
-	return nil
+	return ordered, nil
+}
+
+func validateOpenTypeContextSiblingOffsets(offsets []int) error {
+	_, err := sortedOpenTypeContextSiblingOffsets(offsets)
+	return err
 }
 
 // contextualSiblingEnd finds the next child-table boundary in a sorted
@@ -3679,11 +3685,10 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 				return nil, errors.New("goheadless: GPOS ContextPos PosClassRule offset out of bounds")
 			}
 		}
-		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil {
+		ruleBoundaries, err := sortedOpenTypeContextSiblingOffsets(ruleOffsets)
+		if err != nil {
 			return nil, err
 		}
-		ruleBoundaries := append([]int(nil), ruleOffsets...)
-		sort.Ints(ruleBoundaries)
 		for _, ruleOffset := range ruleOffsets {
 			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, end)
 			if ruleOffset > ruleEnd-4 {
