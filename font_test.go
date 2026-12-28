@@ -45980,7 +45980,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 			},
 		}
 		nestedRule := &openTypeChainContextSubstitutionRule{
-			Input: [][]uint16{{1}, {4}},
+			Input: [][]uint16{{1}, {5}},
 			Records: []openTypeSubstitutionLookupRecord{
 				{SequenceIndex: 1, LookupListIndex: 10},
 			},
@@ -45995,7 +45995,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 				hasGlyphClassDef: true,
 				hasMarkAttachClassDef: true,
 			},
-			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{4: 40}}},
+			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{5: 50}}},
 			NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
 				9: {nestedRule},
 			},
@@ -46064,9 +46064,10 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 			{GlyphID: 1, HasGlyph: true},
 			{GlyphID: 3, HasGlyph: true}, // Ignored mark, absent from filtering set.
 			{GlyphID: 4, HasGlyph: true}, // Ignored mark, present in filtering set.
+			{GlyphID: 5, HasGlyph: true}, // Visible base glyph targeted by the nested action.
 		}
 		parentRule := &openTypeChainContextSubstitutionRule{
-			Input: [][]uint16{{1}, {3}, {4}},
+			Input: [][]uint16{{1}, {3}, {4}, {5}},
 			Records: []openTypeSubstitutionLookupRecord{
 				{SequenceIndex: 0, LookupListIndex: 9},
 			},
@@ -46100,8 +46101,8 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 		if err != nil {
 			t.Fatalf("apply nested ChainContext with all mark filters: %v", err)
 		}
-		if !matched || clusters[2].GlyphID != 40 {
-			t.Fatalf("nested IgnoreMarks precedence result = matched %v, clusters %#v; want both marks ignored and glyph 4 substituted", matched, clusters)
+		if !matched || clusters[3].GlyphID != 50 || clusters[1].GlyphID != 3 || clusters[2].GlyphID != 4 {
+			t.Fatalf("nested IgnoreMarks precedence result = matched %v, clusters %#v; want both marks ignored and visible glyph 5 substituted", matched, clusters)
 		}
 	})
  
@@ -46169,7 +46170,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 			LookupIndex: 8,
 			ChainRules:  []*openTypeChainContextSubstitutionRule{rule},
 			GlyphDefinition: &gposGlyphDefinition{
-				glyphClasses:      []uint16{0, 1, 3, 1},
+				glyphClasses:      []uint16{0, 1, 0, 3},
 				hasGlyphClassDef: true,
 			},
 			Substitutions:       map[uint16]openTypeSingleSubstitutionLookup{9: {{3: 30}}},
@@ -50454,11 +50455,11 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	newMixedContinuationCase("flattened then source-only", []ShapedCluster{
 		{Text: "bc\uFE0F", LigatureComponents: []string{"b", "c\uFE0F"}, LigatureSpanContinuation: true},
 		{Text: "d\uFE0F", LigatureSpanContinuation: true},
-	}, 146, 256)
+	}, 147, 256)
 	newMixedContinuationCase("source-only then flattened", []ShapedCluster{
 		{Text: "b", LigatureSpanContinuation: true},
 		{Text: "c\uFE0Fd", LigatureComponents: []string{"c\uFE0F", "d"}, LigatureSpanContinuation: true},
-	}, 146, 256)
+	}, 147, 256)
 }
 
 
