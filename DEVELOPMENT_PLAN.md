@@ -1,3 +1,18 @@
+## Font Stage 4215 — Preserve MarkToBase history on invalid flattened ligature mappings (2026-12-28)
+
+- [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
+- [x] Cover flattened continuation metadata that does not reproduce the continuation cluster's source text.
+- [x] Cover flattened continuation metadata that matches its source text but overruns the GSUB ligature component list.
+- [x] Verify both rejected attachments preserve the prior MarkToBase offsets for the continuation mark and the independent mark.
+- [x] Keep all regression coverage in the existing font test file; no production-code change or new dependency.
+- [ ] Run focused MarkToBase/MarkToLigature occurrence-history tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — tests committed directly to `main` (`3ee22a45`, fixture correction `2c24f702`). Both malformed flattened mappings must be rejected without clearing occurrence-scoped MarkToBase history. Expected offsets remain (47,65) and (87,105). Local validation is pending; CI results are ignored.
+
+**Acceptance:** Flattened continuation metadata must agree with source text and map fully within the GSUB component list before a MarkToLigature attachment can replace earlier history.
+
+---
 ## Font Stage 4214 — Preserve MarkToBase history when ligature continuation text mismatches (2026-12-28)
 
 - [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
