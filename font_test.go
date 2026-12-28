@@ -52497,6 +52497,7 @@ func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			cache := tt.cache
 			before := cache
+			before.coordinates = append([]float64(nil), cache.coordinates...)
 			if _, err := cache.evaluate(device, context); err == nil {
 				t.Fatal("corrupt VariationIndex cache unexpectedly accepted")
 			}
@@ -52508,7 +52509,14 @@ func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 				cache.count == before.count &&
 				cache.store == before.store &&
 				cache.contextSet == before.contextSet &&
-				reflect.DeepEqual(cache.coordinates, before.coordinates)
+				len(cache.coordinates) == len(before.coordinates) &&
+				(cache.coordinates == nil) == (before.coordinates == nil)
+			for i := range cache.coordinates {
+				if math.Float64bits(cache.coordinates[i]) != math.Float64bits(before.coordinates[i]) {
+					unchanged = false
+					break
+				}
+			}
 			for i := range cache.values {
 				if math.Float64bits(cache.values[i].Delta) != math.Float64bits(before.values[i].Delta) ||
 					cache.values[i].Variation != before.values[i].Variation {
