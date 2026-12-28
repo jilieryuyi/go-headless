@@ -42771,4 +42771,14 @@ func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 	if !ok || !reflect.DeepEqual(indices, want) {
 		t.Fatalf("wide Coverage contextual match = %v, matched=%v; want %v", indices, ok, want)
 	}
+
+	// Keep the linear fallback covered by the same wide, ascending candidate
+	// sets. This is also the correctness precondition for the paired benchmark:
+	// only the sorted-set hint may differ between the two execution paths.
+	linearRule := rule
+	linearRule.sortedGlyphSets = false
+	linearIndices, linearMatched := matchOpenTypeContextRuleWithLookup(clusters, 2, linearRule, nil)
+	if !linearMatched || !reflect.DeepEqual(linearIndices, want) {
+		t.Fatalf("wide Coverage linear contextual match = %v, matched=%v; want %v", linearIndices, linearMatched, want)
+	}
 }
