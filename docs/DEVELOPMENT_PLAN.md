@@ -1,3 +1,15 @@
+## Stage 273 — Verify GPOS Coverage table offset invariance (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeCoverageSizeMatchesDecoder` target to relocate accepted Coverage tables behind multiple nonzero prefixes.
+- [x] Surround relocated tables with distinct guard bytes and compare decoded glyph sequences.
+- [x] Retain decoder/preflight agreement, encoded-size, ordering, and glyph-bound assertions.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — guarded offset-relocation metamorphic coverage is added; user-local full-suite validation is pending.
+
+**Acceptance:** Every accepted Coverage table must decode to the same glyph sequence when relocated to different offsets in a buffer with unrelated surrounding bytes.
+
 ## Stage 272 — Verify contextual GPOS Coverage sibling offset invariance (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeContextCoverageSiblings` target to relocate the complete Coverage payload behind multiple nonzero prefixes.
