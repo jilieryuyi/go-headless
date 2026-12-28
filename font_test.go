@@ -55460,6 +55460,10 @@ func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph(t *testing.T) {
 			single:          map[uint16]gposPairAdjustment{2: {XPlacement: 17}},
 		},
 	}
+	if !gposLookupIgnoresGlyph(lookups[0], clusters[0].GlyphID) {
+		t.Fatalf("test fixture does not classify the contextual start glyph as an ignored mark: glyph=%d class=%d flag=%#x",
+			clusters[0].GlyphID, gdef.glyphClasses[clusters[0].GlyphID], lookups[0].lookupFlag)
+	}
 	before := append([]ShapedCluster(nil), clusters...)
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
 		t.Fatalf("execute contextual lookup with ignored start glyph: %v", err)
