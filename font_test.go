@@ -13858,6 +13858,7 @@ func TestOpenTypeGPOSPairValueRecordsRollbackPreservesPreviousCacheGeneration(t 
 	if err != nil || initial.Delta != 8 {
 		t.Fatalf("prime original cache generation: delta=%v err=%v", initial.Delta, err)
 	}
+	cacheCoordinatesStorage := &context.variationCache.coordinates[0]
 
 	context.Coordinates[0] = 0.75
 	left := &ShapedCluster{Advance: 7, XOffset: 2}
@@ -13880,6 +13881,9 @@ func TestOpenTypeGPOSPairValueRecordsRollbackPreservesPreviousCacheGeneration(t 
 		t.Fatalf("failed PairPos generation switch did not restore original cache: count=%d contextSet=%t coordinates=%v values=%+v keys=(%d,%d)",
 			cache.count, cache.contextSet, cache.coordinates, cache.values[:cache.count],
 			cache.outerIndices[0], cache.innerIndices[0])
+	}
+	if &cache.coordinates[0] != cacheCoordinatesStorage {
+		t.Fatal("failed PairPos replaced the previous cache coordinate backing array")
 	}
 	context.Coordinates[0] = 0.5
 	reused, err := cache.evaluate(valid, context)
@@ -13936,6 +13940,7 @@ func TestOpenTypeGPOSValueRecordRollbackPreservesPreviousCacheGeneration(t *test
 	if initial.Delta != 8 {
 		t.Fatalf("original generation delta = %v, want 8", initial.Delta)
 	}
+	cacheCoordinatesStorage := &context.variationCache.coordinates[0]
 
 	// A failed ValueRecord in a new coordinate generation must restore the
 	// previous successful generation, not leave the cache bound to the new
@@ -13961,6 +13966,9 @@ func TestOpenTypeGPOSValueRecordRollbackPreservesPreviousCacheGeneration(t *test
 			cache.outerIndices[0], cache.innerIndices[0])
 	}
 
+	if &cache.coordinates[0] != cacheCoordinatesStorage {
+		t.Fatal("failed SinglePos replaced the previous cache coordinate backing array")
+	}
 	context.Coordinates[0] = 0.5
 	reused, err := cache.evaluate(valid, context)
 	if err != nil {
