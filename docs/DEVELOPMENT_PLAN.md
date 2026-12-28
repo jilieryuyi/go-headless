@@ -1,3 +1,17 @@
+## Font Stage 4334 follow-up — isolate Anchor VariationIndex cache behavior (2026-12-28)
+
+- [x] Add a focused unit regression in the existing `font_test.go` that calls the Anchor format 3 resolution helper twice with the same child Lookup context.
+- [x] Assert the resolved coordinates include the VariationIndex delta and that the second resolution reuses exactly one cache entry.
+- [ ] Run the isolated anchor-cache test locally to establish whether cache evaluation itself is correct independently of MarkToBase dispatch.
+- [ ] Run the repeated MarkToBase attachment regression with the enriched dispatch diagnostics and fix the confirmed layer only.
+- [ ] Preserve transactional cache rollback and parent/child cache separation; do not close Stage 4334 until focused and related tests pass.
+
+**Status:** LAYER-ISOLATION TEST COMMITTED; runtime validation pending. This test isolates Anchor/cache behavior from MarkToBase scanning and contextual dispatch. No local Go test was run here; CI remains excluded and all font tests remain in `font_test.go`.
+
+**Commit:** `c4661e68157e29485f4596ca3e3da1f3696c61de`.
+
+---
+
 ## Font Stage 4334 follow-up — expose anchor execution state (2026-12-28)
 
 - [x] Re-trace MarkToBase dispatch, wrapper staging, Anchor format dispatch, and VariationIndex cache evaluation from current `main`.
