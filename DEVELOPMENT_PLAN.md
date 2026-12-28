@@ -5,9 +5,9 @@
 - [x] Preserve malformed-sibling diagnostic precedence and permit interleaved payloads.
 - [x] Increase the existing GPOS integration regression to 2,048 Lookup records.
 - [x] Commit directly to `main`: `43fa22ca`, `7a77b110`.
-- [ ] Obtain user-local full-suite validation; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — indexed sibling-header overlap validation is committed; awaiting local test confirmation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — indexed sibling-header overlap validation and the 2,048-Lookup regression pass in the user's full-suite run.
 
 ---
 
