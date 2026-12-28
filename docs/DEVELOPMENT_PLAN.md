@@ -2,7 +2,7 @@
 
 - Repository: `jilieryuyi/go-headless`; target branch: `main` (no development branch created).
 - Latest GPOS code commits: `346918dbc77451f6cf4bfaa1a1ccec313f8c99ff` (selected MarkToMark execution boundary) and `67efae62d00fdea4058fbfae73b14f447a4a2e9d` (selected CursivePos execution boundary).
-- Current active work: Font Stages 4327–4331. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback and nested attachment tests plus the relevant broader local suite pass.
+- Current active work: Font Stages 4327–4332. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback and nested attachment tests plus the relevant broader local suite pass.
 - Related unverified transaction regressions: Stages 4325–4326 (caller Lookup-journal rollback and CursivePos rollback when later MarkToMark fails).
 - Test organization constraint: keep all font regressions in the existing `font_test.go`; do not add per-feature test files.
 - CI is explicitly excluded from progress decisions.
@@ -10,6 +10,20 @@
 
 ---
 
+
+## Font Stage 4332 — Cover nested contextual grandchild cache reuse (2026-12-28)
+
+- [x] Audit rule-local child Lookup registries across recursive ContextPos/ChainContextPos execution.
+- [x] Add an integrated three-level regression: root ContextPos references a child ContextPos, whose two PosLookupRecords reference the same grandchild SinglePos Lookup.
+- [x] Verify both grandchild targets receive the VariationIndex adjustment and the caller-owned parent cache remains unchanged.
+- [ ] Run the focused nested contextual cache, repeated attachment cache, and nested rollback tests locally.
+- [ ] Run the broader local Go suite before accepting Stages 4327–4332.
+
+**Status:** REGRESSION COMMITTED — local gofmt, compilation, and runtime validation pending. The test exercises the recursive production entry point rather than manually supplying a child-context registry. It extends the existing `font_test.go`; no new test file was created. CI remains excluded.
+
+**Commit:** `261b0022cf43126bd304200f064c4132a584a932`.
+
+---
 
 ## Font Stage 4331 — Verify nested attachment Lookup cache reuse (2026-12-28)
 
