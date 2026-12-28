@@ -15,7 +15,7 @@
 - [x] Use the next test report to determine whether the wrong bytes are authored by the fixture or resolved by LookupList parsing; then fix the root cause.
 - [x] Re-run acceptance through user-reported `go test ./... -json -timeout=300s`.
 
-**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.nostics committed; all affected font stages remain unverified. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 ---
 
@@ -25,7 +25,7 @@
 - [x] Preserve the existing bounds checks and validation behavior; this is diagnostic-only production code.
 - [x] Await the next full-suite test report to identify the exact failing offset arithmetic.
 
-**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.nostic enhancement committed; awaiting local test feedback. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 ---
 
@@ -36,7 +36,7 @@
 - [x] Keep the fixture and assertion in the existing `font_test.go`.
 - [x] Await `go test ./... -json -timeout=300s` feedback. If the same parser error remains, use the fixture-side assertion and exact parser boundary calculation to isolate the common layout validator rather than changing more offsets blindly.
 
-**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.nostic fixture change committed; full-suite validation pending. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 ---
 
@@ -46,9 +46,9 @@
 - [x] Place the ChainContextPos subtable at Lookup-relative offset 8, immediately after the 8-byte header for a one-subtable Lookup; the previous fixture placed its payload at +10 while encoding offset 8.
 - [x] Preserve the Format 3 backtrack/input/lookahead coverage and all positive/negative matching cases.
 - [x] Keep changes in existing `font_test.go`; no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for Stages 4111–4115.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation for Stages 4111–4115.
 
-**Status:** IN_PROGRESS — binary fixture alignment correction committed; awaiting full-suite validation. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 ---
 
@@ -58,9 +58,9 @@
 - [x] Move Lookup 0 from the minimum legal LookupList offset (8) to offset 10, with the Lookup body and both ContextPos subtables shifted together. This provides a two-byte guard gap after the three-entry offset array and avoids relying on the exact minimum boundary in this integration fixture.
 - [x] Keep the fixture's three LookupList entries and both distinct SinglePos dependencies intact.
 - [x] Keep all regression coverage in the existing `font_test.go`.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — fixture alignment adjustment committed; awaiting the next full-suite result. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 **Acceptance:** The ContextPos first-match fixture parses Lookup 0 from its explicitly encoded offset and applies only the first matching subtable's dependency.
 
@@ -72,9 +72,9 @@
 - [x] Verify a complete context match invokes the referenced SinglePos lookup on the input glyph.
 - [x] Add negative controls proving a backtrack mismatch and a lookahead mismatch do not apply positioning.
 - [x] Keep the integration coverage in existing `font_test.go`; no new test file or production change.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — binary integration regression committed; awaiting user-local full-suite validation. The earlier Stage 4111/4112 fixture and timer-panic corrections remain pending the same full-suite feedback.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 **Acceptance:** ChainContextPos Format 3 must match all three context regions, and must not execute PosLookupRecords if either the backtrack or lookahead coverage fails.
 
@@ -85,9 +85,9 @@
 - [x] Re-check the prior Stage 4111 fixture after the reported out-of-bounds failure.
 - [x] Correct the remaining `parentLookup` constant to point at the first Lookup body at `lookupListOffset + 8`; the Offset16 entry itself is at `+2`, not the body.
 - [x] Keep the repair in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for the Stage 4111 and 4112 changes together.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation for the Stage 4111 and 4112 changes together.
 
-**Status:** IN_PROGRESS — the remaining binary fixture pointer is corrected and committed; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 **Acceptance:** The first Lookup body starts at the location referenced by LookupList entry 0, and the ContextPos binary integration test parses and executes both encoded subtables.
 
@@ -100,9 +100,9 @@
 - [x] Make the timer-panic regression wait for the wake queued by clearing timer hooks before asserting the owner is idle; this prevents a valid subsequent wake callback from racing the observation.
 - [x] Confirm timer dispatch already clears `executing` unconditionally in its deferred cleanup; no production change is justified by this failure.
 - [x] Keep tests in existing `font_test.go` and `javascript_test.go`; no new test files.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — both reported failures have targeted test corrections committed; awaiting local full-suite validation. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 **Acceptance:** The binary GPOS fixture uses valid LookupList-relative offsets, and the timer callback panic test observes the owner only after queued wake work has settled.
 
