@@ -28692,3 +28692,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation, including `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` and the Browser.Close OnChange lifecycle case.
 
 **Status:** IN_PROGRESS — owner state classification, Page notification logic, and regression assertion committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+---
+
+## Page Stage 4132 — Make deadline callback execution-state publication explicit (2026-12-28)
+
+- [x] Revisit the repeated `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` failure after Stage 4131; remove the indirection through `invokeCallbackWhileExecuting` specifically for deadline lookup.
+- [x] Publish `deadlineLookup=true` and `executing=true` immediately before invoking the deadline provider, then restore both states with a panic-safe defer.
+- [x] Retain the shared panic-containment wrapper around the provider so a deadline panic remains isolated and the owner loop survives.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation, especially `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated`.
+
+**Status:** IN_PROGRESS — explicit execution-state publication committed to `main`; awaiting user-local full-suite validation. CI is ignored.
