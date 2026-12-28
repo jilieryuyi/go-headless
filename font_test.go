@@ -37872,6 +37872,25 @@ func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 		if len(got) != len(offsets) {
 			t.Fatalf("decoded %d sibling coverages, want %d", len(got), len(offsets))
 		}
+		var maxGlyph uint16
+		hasGlyph := false
+		for _, sibling := range got {
+			for _, glyph := range sibling {
+				if !hasGlyph || glyph > maxGlyph {
+					maxGlyph = glyph
+				}
+				hasGlyph = true
+			}
+		}
+		if hasGlyph {
+			if _, err := parseOpenTypeContextCoverageSiblings(data, offsets, maxGlyph); err == nil {
+				t.Fatalf("accepted Coverage after reducing exclusive glyph bound to %d: data=%x offsets=%v", maxGlyph, data, offsets)
+			}
+		}
+		again, err := parseOpenTypeContextCoverageSiblings(data, offsets, glyphCount)
+		if err != nil || !reflect.DeepEqual(got, again) {
+			t.Fatalf("context Coverage sibling parse is not deterministic: data=%x offsets=%v: %v", data, offsets, err)
+		}
 		for i, coverage := range got {
 			if len(coverage) == 0 {
 				t.Fatalf("accepted empty Coverage at sibling %d", i)
