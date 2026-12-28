@@ -1,3 +1,20 @@
+## Font Stage 4251 — Verify deep nested GSUB expansion, ligature metadata, and rollback (2026-12-28)
+
+- [x] Add a three-level contextual dispatch regression in the existing `font_test.go`: root ContextSubst → ChainContextSubst → nested ContextSubst.
+- [x] Execute MultipleSubst expansion, LigatureSubst consumption, and a trailing SingleSubst from the deepest context rule while retaining original SequenceIndex semantics.
+- [x] Assert resulting glyph order and source text, consumed source positions, two-component `LigatureComponents`, and trailing `BreakAfter`.
+- [x] Add a failure-path regression where the deepest context rule fails after expansion and ligature mutation; assert the complete original cluster slice and source metadata are restored.
+- [x] Keep both regressions in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `e1bc48332676203e1ca4e40fa808b272dded102e` and `41d30baf049e2456ee086905c5cab9b45eb1bdc0`.
+- [ ] Run `gofmt -w font_test.go` and the focused deep nested GSUB tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — deep nested success and rollback regressions are committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Contextual dispatch across three lookup levels preserves original SequenceIndex mapping through expansion and ligature deletion, carries ligature/source-boundary metadata, and rolls back all cluster mutations if a later nested action fails.
+
+---
+
 ## Font Stage 4250 — Validate MultipleSubst expansion followed by LigatureSubst in mixed nested contexts (2026-12-28)
 
 - [x] Add coverage in the existing `font_test.go` for a root ContextSubst dispatching to a nested ChainContextSubst.
