@@ -34419,6 +34419,68 @@ func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing
 }
 
 
+func TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	parentState := map[uint64]bool{
+		uint64(1)<<32 | 2: true,
+		uint64(3)<<32 | 4: false,
+	}
+	parentCache := &gposVariationDeviceCache{
+		outerIndices: [32]uint16{7},
+		innerIndices: [32]uint16{8},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
+	}
+	parentCoordinates := []float64{0.5}
+	parent := &gposDeviceContext{
+		Store: store, Coordinates: parentCoordinates,
+		variationCache: parentCache, cursiveMatchState: parentState,
+	}
+	child := gposLookupDeviceContext(parent)
+	if child == nil {
+		t.Fatal("lookup context factory returned nil for non-nil parent")
+	}
+	if child == parent {
+		t.Fatal("lookup context factory reused the parent Context")
+	}
+	if child.variationCache == nil || child.variationCache == parentCache {
+		t.Fatal("lookup context did not receive a fresh VariationIndex cache")
+	}
+	if child.variationCache.count != 0 || child.variationCache.contextSet {
+		t.Fatalf("new lookup cache inherited parent entries or binding: %+v", *child.variationCache)
+	}
+	if child.cursiveMatchState != nil {
+		t.Fatalf("new lookup context inherited parent Cursive match state: %#v", child.cursiveMatchState)
+	}
+	if len(child.Coordinates) != len(parentCoordinates) || &child.Coordinates[0] == &parentCoordinates[0] {
+		t.Fatal("lookup context did not snapshot parent normalized coordinates")
+	}
+	if child.Coordinates[0] != parentCoordinates[0] || parentCache.coordinates[0] != 0.25 {
+		t.Fatalf("lookup context changed coordinate snapshots: child=%v parent=%v cache=%v",
+			child.Coordinates, parentCoordinates, parentCache.coordinates)
+	}
+	// The parent remains the owner of both its original cache and match map.
+	const ownershipProbe = uint64(5)<<32 | 6
+	parentState[ownershipProbe] = true
+	if !parent.cursiveMatchState[ownershipProbe] {
+		t.Fatal("parent Cursive match-state map ownership unexpectedly changed")
+	}
+	delete(parentState, ownershipProbe)
+	if parent.variationCache != parentCache || parentCache.count != 1 {
+		t.Fatal("lookup context creation changed the parent VariationIndex cache")
+	}
+	if got := gposLookupDeviceContext(nil); got != nil {
+		t.Fatalf("nil parent lookup context = %#v, want nil", got)
+	}
+}
+
 func TestGPOSReferencedCursiveSeparateRegistriesDoNotShareMatchStateOrCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
