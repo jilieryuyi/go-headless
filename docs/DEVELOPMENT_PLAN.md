@@ -1,3 +1,11 @@
+### Stage 4325 follow-up — Align rollback snapshot with transaction boundary
+
+- [x] Move the caller Lookup journal snapshot to immediately before the failing selected GPOS pass, after the successful control pass.
+- [x] Keep the seeded `matchedAttachmentGlyphs`, `priorMarkToBaseAttachments`, and `matchedCursivePairs` maps isolated from the control execution.
+- [ ] Re-run the focused MarkToLigature/MarkToMark rollback regression locally.
+
+**Commit:** `097eb4a37e9dc767af0f552e6f01a545691ac123`.
+
 ## Font Stage 4325 — Verify selected GPOS failure preserves caller Lookup journals (2026-12-28)
 
 - [x] Extend the existing MarkToLigature-then-MarkToMark failure regression with pre-seeded caller-owned attachment/cursive journal maps.
