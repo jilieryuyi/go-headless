@@ -3967,43 +3967,60 @@ func parseOpenTypeChainContextPositionFormat3(data []byte, glyphCount, lookupCou
 	if len(data) < 8 || binary.BigEndian.Uint16(data[:2]) != 3 {
 		return nil, errors.New("goheadless: unsupported or truncated GPOS ChainContextPos format 3")
 	}
+
+	// First validate the variable-length header and remember each offset
+	// region. A second pass can then fill one exact-sized owned slice instead
+	// of allocating three section slices and copying them into a fourth.
 	position := 2
-	readCoverageOffsets := func(count int, label string) ([]int, error) {
-		if count < 0 || count > (len(data)-position)/2 {
-			return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s coverage offsets", label)
-		}
-		values := make([]int, count)
-		for i := range values {
-			values[i] = int(binary.BigEndian.Uint16(data[position+i*2:]))
-		}
-		position += count*2
-		return values, nil
-	}
 	backCount := int(binary.BigEndian.Uint16(data[position:]))
 	position += 2
-	backOffsets, err := readCoverageOffsets(backCount, "backtrack")
-	if err != nil { return nil, err }
-	if position > len(data)-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos input count") }
+	backStart := position
+	if backCount > (len(data)-position)/2 {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos backtrack coverage offsets")
+	}
+	position += backCount * 2
+	if position > len(data)-2 {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos input count")
+	}
 	inputCount := int(binary.BigEndian.Uint16(data[position:]))
 	position += 2
-	if inputCount == 0 { return nil, errors.New("goheadless: GPOS ChainContextPos input glyph count is zero") }
-	inputOffsets, err := readCoverageOffsets(inputCount, "input")
-	if err != nil { return nil, err }
-	if position > len(data)-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos lookahead count") }
+	if inputCount == 0 {
+		return nil, errors.New("goheadless: GPOS ChainContextPos input glyph count is zero")
+	}
+	inputStart := position
+	if inputCount > (len(data)-position)/2 {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos input coverage offsets")
+	}
+	position += inputCount * 2
+	if position > len(data)-2 {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos lookahead count")
+	}
 	lookaheadCount := int(binary.BigEndian.Uint16(data[position:]))
 	position += 2
-	lookaheadOffsets, err := readCoverageOffsets(lookaheadCount, "lookahead")
-	if err != nil { return nil, err }
-	if position > len(data)-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosLookupRecord count") }
+	lookaheadStart := position
+	if lookaheadCount > (len(data)-position)/2 {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos lookahead coverage offsets")
+	}
+	position += lookaheadCount * 2
+	if position > len(data)-2 {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosLookupRecord count")
+	}
 	recordCount := int(binary.BigEndian.Uint16(data[position:]))
 	position += 2
 	if recordCount > (len(data)-position)/4 {
 		return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosLookupRecords")
 	}
-	allOffsets := make([]int, 0, backCount+inputCount+lookaheadCount)
-	allOffsets = append(allOffsets, backOffsets...)
-	allOffsets = append(allOffsets, inputOffsets...)
-	allOffsets = append(allOffsets, lookaheadOffsets...)
+
+	allOffsets := make([]int, backCount+inputCount+lookaheadCount)
+	readOffsets := func(dst []int, start int) {
+		for i := range dst {
+			dst[i] = int(binary.BigEndian.Uint16(data[start+i*2:]))
+		}
+	}
+	readOffsets(allOffsets[:backCount], backStart)
+	readOffsets(allOffsets[backCount:backCount+inputCount], inputStart)
+	readOffsets(allOffsets[backCount+inputCount:], lookaheadStart)
+
 	recordsEnd := position + recordCount*4
 	for _, offset := range allOffsets {
 		if offset < recordsEnd || offset > len(data)-4 {
@@ -4011,13 +4028,16 @@ func parseOpenTypeChainContextPositionFormat3(data []byte, glyphCount, lookupCou
 		}
 	}
 	coverages, err := parseOpenTypeContextCoverageSiblings(data, allOffsets, glyphCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	back := coverages[:backCount]
-	inputStart := backCount
-	input := coverages[inputStart:inputStart+inputCount]
-	lookahead := coverages[inputStart+inputCount:]
-	records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, inputCount, lookupCount)
-	if err != nil { return nil, err }
+	input := coverages[backCount : backCount+inputCount]
+	lookahead := coverages[backCount+inputCount:]
+	records, err := parseOpenTypePositionLookupRecords(data[position:recordsEnd], recordCount, inputCount, lookupCount)
+	if err != nil {
+		return nil, err
+	}
 	return []gposContextRule{{Backtrack: back, Input: input, Lookahead: lookahead, Records: records, sortedGlyphSets: true}}, nil
 }
 
