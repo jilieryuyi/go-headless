@@ -1722,20 +1722,39 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	// PairPos only changes positioning fields, never glyph identity. Resolve
 	// each subtable's accepted right neighbor before execution so the journal
 	// can reserve its exact size without overallocating when no neighbor exists.
-	recordPairOffsets := make([]int, len(records)+1)
-	pairRightIndices := make([]int, 0)
-	for recordIndex, record := range records {
-		target := inputIndices[int(record.SequenceIndex)]
-		dependency := &dependencies[recordDependencies[recordIndex]]
-		for _, lookup := range dependency.entry {
-			if lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil {
-				continue
-			}
-			if right := nextGPOSLookupGlyph(clusters, target+1, lookup); right >= 0 {
-				pairRightIndices = append(pairRightIndices, right)
+	// SinglePos-only transactions do not need either PairPos index slice.
+	hasPairPos := false
+	for _, record := range records {
+		dependency := &dependencies[recordDependencies[len(dependencies)*0]]
+		_ = dependency
+	}
+	for recordIndex := range records {
+		for _, lookup := range dependencies[recordDependencies[recordIndex]].entry {
+			if lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil {
+				hasPairPos = true
+				break
 			}
 		}
-		recordPairOffsets[recordIndex+1] = len(pairRightIndices)
+		if hasPairPos {
+			break
+		}
+	}
+	var recordPairOffsets, pairRightIndices []int
+	if hasPairPos {
+		recordPairOffsets = make([]int, len(records)+1)
+		for recordIndex, record := range records {
+			target := inputIndices[int(record.SequenceIndex)]
+			dependency := &dependencies[recordDependencies[recordIndex]]
+			for _, lookup := range dependency.entry {
+				if lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil {
+					continue
+				}
+				if right := nextGPOSLookupGlyph(clusters, target+1, lookup); right >= 0 {
+					pairRightIndices = append(pairRightIndices, right)
+				}
+			}
+			recordPairOffsets[recordIndex+1] = len(pairRightIndices)
+		}
 	}
 	undo := make([]undoEntry, 0, len(records)+len(pairRightIndices))
 	for recordIndex, record := range records {
@@ -1750,13 +1769,15 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		// PairPos may also update the accepted right neighbor. Keep duplicate
 		// snapshots in subtable order so reverse replay restores intermediate
 		// values exactly, without a per-record deduplication map.
-		for _, right := range pairRightIndices[recordPairOffsets[recordIndex]:recordPairOffsets[recordIndex+1]] {
-			if transactionJournal != nil {
-				if _, exists := transactionJournal[right]; !exists {
-					transactionJournal[right] = clusters[right]
+		if hasPairPos {
+			for _, right := range pairRightIndices[recordPairOffsets[recordIndex]:recordPairOffsets[recordIndex+1]] {
+				if transactionJournal != nil {
+					if _, exists := transactionJournal[right]; !exists {
+						transactionJournal[right] = clusters[right]
+					}
 				}
+				undo = append(undo, undoEntry{index: right, value: clusters[right]})
 			}
-			undo = append(undo, undoEntry{index: right, value: clusters[right]})
 		}
 		if err := applyGPOSReferencedLookupAtValidatedEntry(clusters, lookups, dependency.entry, dependency.lookupListIndex, target, scale, active, depth+1, deviceContext); err != nil {
 			for i := len(undo) - 1; i >= 0; i-- {
