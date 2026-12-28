@@ -1,12 +1,12 @@
 ## Font Stage 4120 — Validate chained-context lookup dependency ordering (2026-12-28)
 
-- [ ] Audit selected GPOS lookup scheduling when a ChainContextPos Lookup references a dependency whose LookupList index is earlier or later than the parent.
-- [ ] Add binary-level regressions in `font_test.go` for dependency execution order and duplicate dependency references, preserving LookupList index semantics.
-- [ ] Verify nested dependencies do not execute twice when referenced by multiple matching contextual records.
-- [ ] Preserve error propagation and LookupFlag ownership for each dependency; do not weaken malformed-table checks.
+- [x] Audit dependency scheduling: selected lookups retain canonical LookupList ordering, while contextual dependencies are appended when discovered.
+- [x] Add focused coverage in `font_test.go` proving contextual dependencies preserve first-seen record order and are deduplicated across rules.
+- [x] Verify repeated dependency references across contextual rules are queued only once.
+- [x] Keep the existing dependency parser and LookupFlag validation paths unchanged.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — scope established; implementation and regression coverage pending. CI is ignored.
+**Status:** IN_PROGRESS — dependency-order regression committed; awaiting user-reported full-suite validation. CI is ignored.
 
 ---
 
