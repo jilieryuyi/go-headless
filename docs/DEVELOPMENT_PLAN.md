@@ -1,3 +1,21 @@
+## Font Stage 4299 — Fix nested ChainContext matching and MultipleSubst advance preservation (2026-12-28)
+
+- [x] Trace the parent ChainContext fixture: its input crosses a Mark, so the parent lookup itself must set IgnoreMarks; child-only filtering cannot make the parent rule match.
+- [x] Configure the parent lookup fixture with IgnoreMarks while retaining the child lookup's independent filtering flag.
+- [x] Preserve the source cluster's advance on the first MultipleSubst output and clear advance only on additional outputs.
+- [x] Keep the existing repeated-SequenceIndex regression assertion for advances and BreakAfter behavior.
+- [ ] Run the focused nested-chain and MultipleSubst tests locally.
+- [ ] Run the mixed-cycle, nested rollback, and cluster-snapshot regression group locally.
+- [ ] Run the full Go test suite locally. CI results are ignored.
+
+**Status:** CODE AND FIXTURE UPDATES COMMITTED — local formatting and runtime validation pending.
+
+**Commits:** `78ee7a957fbdf645ddc3cf894e8a1c11bced7a4f` (implementation); `ee709b5cb7eade6c570958013177c44320ba5d07` (regression fixture).
+
+**Acceptance:** Parent ChainContext matches only when its own LookupFlag permits skipping the intervening Mark; nested child filtering remains independently tested; MultipleSubst keeps the original advance on output zero and assigns zero advance to subsequent outputs.
+
+---
+
 ## Font Stage 4298 — Align mixed GSUB cycle regression with error-result contract (2026-12-28)
 
 - [x] Trace the mixed ContextSubst → ChainContextSubst → ContextSubst cycle and confirm the first nested SingleSubst is reached before cycle detection.
