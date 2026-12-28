@@ -1,3 +1,17 @@
+## Font Stage 4265 — Preserve filtering between ContextSubst input positions (2026-12-28)
+
+- [x] Add a focused regression for a valid ContextSubst starting glyph followed by an ignored Mark and a later visible input glyph.
+- [x] Assert the later SequenceIndex action targets the visible input after filtering while the intervening Mark remains unchanged.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production change.
+- [ ] Run gofmt and the focused Stage 4264–4265 ContextSubst LookupFlag regressions locally.
+- [ ] Run adjacent ChainContextSubst filtering tests and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and execution remain unverified.
+
+**Acceptance:** ContextSubst rejects ignored starting glyphs but continues to skip ignored glyphs between later input positions, preserving original SequenceIndex semantics.
+
+---
+
 ## Font Stage 4264 — ContextSubst must not skip an ignored starting glyph (2026-12-28)
 
 - [x] Trace GSUB ContextSubst matching and compare its start-glyph behavior with ChainContextSubst.
@@ -6,6 +20,7 @@
 - [x] Add a regression to the existing `font_test.go` covering both ignored-start rejection and valid visible-base substitution.
 - [x] Keep the change in existing `font_shaper.go` and `font_test.go`; no new files.
 - [x] Commit directly to `main`: production `e76ed6a7ded7e6f8e0983e6d0595f415fc9fea0c`, regression `e831337bffde795121ea23e3346a02a8fd03e5c2`, plan `7594ecd81c25716f22b926dcef75d3efa3662756`.
+- [x] User-reported `gofmt -w font_test.go` passed (this does not establish production-file formatting or compilation).
 - [ ] Run `gofmt -w font_shaper.go font_test.go` and the focused regression locally.
 - [ ] Run adjacent GSUB ContextSubst/ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
 
