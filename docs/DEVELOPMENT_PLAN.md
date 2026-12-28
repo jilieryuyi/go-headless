@@ -1,5 +1,6 @@
 ## Font Stage 4434 — nested GPOS SequenceIndex mapping across non-glyph clusters (2026-12-29)
 
+- [x] Run gofmt on the newly added test block; no formatting changes were required.
 - [x] Add `TestGPOSNestedChainLookupPreservesSequenceIndicesAcrossNonGlyphClusters` to the existing `font_test.go`; no new test file.
 - [x] Interleave two non-glyph layout clusters and two ignored Marks between the parent ContextPos input glyphs.
 - [x] Verify the nested ChainContextPos independently filters Marks in its Input and Lookahead while resolving child SequenceIndex 1 to glyph 11.
