@@ -4,9 +4,9 @@
 - [x] Assert the exact eight-glyph result from both generic and contextual parsers with `classCount=0`.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production behavior change, or dependency.
 - [x] Commit directly to `main`: `8e8433f3`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after this commit on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — explicit zero-bound Format 2 semantics now have direct assertions in addition to fuzz seeds; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — direct generic/contextual zero-bound Format 2 assertions passed the user's full-suite run.
 
 **Acceptance:** Both parsers return exactly eight class-zero entries for a populated Format 2 table when the exclusive class bound is zero.
 
