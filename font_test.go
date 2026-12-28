@@ -43426,7 +43426,7 @@ func TestBuildGPOSContextualDependenciesPreservesUniqueOrderAndRecordMapping(t *
 				}
 				for i, dependency := range dependencies {
 					slot := gposContextualDependencyHashSlot(dependency.lookupListIndex, mask, shift)
-					for probes := 0; slots[slot] != i+1; probes++ {
+					for probes := 0; slots[slot] != uint32(i+1); probes++ {
 						if slots[slot] == 0 || probes >= len(slots) {
 							t.Fatalf("dependency %d missing from probe table", i)
 						}
@@ -43455,7 +43455,7 @@ func TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange(t *testing.
 		t.Fatalf("slot count = %d, want power of two >= %d", len(slots), count*2)
 	}
 	lastSlot := gposContextualDependencyHashSlot(dependencies[count-1].lookupListIndex, mask, shift)
-	for probes := 0; slots[lastSlot] != count; probes++ {
+	for probes := 0; slots[lastSlot] != uint32(count); probes++ {
 		if slots[lastSlot] == 0 || probes >= len(slots) {
 			t.Fatalf("last dependency index %d missing from probe table", count-1)
 		}
