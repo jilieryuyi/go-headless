@@ -49931,6 +49931,50 @@ func TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair(t *testing.T) {
+	makeLookups := func(records []gposLookupRecord) []gposPairLookup {
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{1}, {2}},
+					Records: records,
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+					1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5}},
+					2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+				}},
+			},
+		}
+	}
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10},
+			{GlyphID: 2, HasGlyph: true, Advance: 8},
+		}
+	}
+	oneRecord := makeClusters()
+	if err := applyGPOSContextualLookup(oneRecord, makeLookups([]gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+	}), 0, 1); err != nil {
+		t.Fatalf("execute one contextual CursivePos record: %v", err)
+	}
+
+	repeatedRecord := makeClusters()
+	if err := applyGPOSContextualLookup(repeatedRecord, makeLookups([]gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 0, LookupListIndex: 1},
+	}), 0, 1); err != nil {
+		t.Fatalf("execute repeated contextual CursivePos records: %v", err)
+	}
+	if !reflect.DeepEqual(repeatedRecord, oneRecord) {
+		t.Fatalf("repeated contextual CursivePos record reapplied the same pair: got %#v, single application %#v", repeatedRecord, oneRecord)
+	}
+}
+
 func TestGPOSContextualSiblingAttachmentRecordsKeepIndependentTargetState(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 5},
