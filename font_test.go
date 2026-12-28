@@ -19066,7 +19066,7 @@ func TestOpenTypeGPOSFilteredIntermediateMarkDoesNotConsumeAttachmentMatchState(
 func TestOpenTypeGPOSMarkToMarkAttachmentTypeFilteredGlyphDoesNotConsumeMatchState(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses: []uint16{0, 3, 3, 3},
-		markAttachClasses: []uint16{0, 1, 1, 2},
+		markAttachClasses: []uint16{0, 2, 1, 2},
 		hasGlyphClassDef: true,
 		hasMarkAttachClassDef: true,
 	}
