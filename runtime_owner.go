@@ -279,6 +279,8 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 	appliedCompletions := make(map[uint64]struct{})
 	var highestCompletionID uint64
 	var ownerTimer *time.Timer
+	var ownerTimerDue time.Time
+	var ownerTimerScheduled bool
 	defer func() {
 		if ownerTimer != nil {
 			ownerTimer.Stop()
@@ -337,6 +339,8 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				continue
 			}
 			if deadlineErr == nil && ok {
+				ownerTimerDue = due
+				ownerTimerScheduled = true
 				delay := time.Until(due)
 				if delay < 0 {
 					delay = 0
@@ -356,18 +360,22 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					ownerTimer.Reset(delay)
 				}
 				timerC = ownerTimer.C
-			} else if ownerTimer != nil {
-				if !ownerTimer.Stop() {
+			} else {
+				ownerTimerScheduled = false
+				ownerTimerDue = time.Time{}
+				if ownerTimer != nil && !ownerTimer.Stop() {
 					select {
 					case <-ownerTimer.C:
 					default:
 					}
 				}
 			}
-		} else if ownerTimer != nil {
+		} else {
+			ownerTimerScheduled = false
+			ownerTimerDue = time.Time{}
 			// Removing the deadline hook must also cancel the previously
 			// scheduled timer; otherwise a stale callback can still be selected.
-			if !ownerTimer.Stop() {
+			if ownerTimer != nil && !ownerTimer.Stop() {
 				select {
 				case <-ownerTimer.C:
 				default:
@@ -404,6 +412,8 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		}
 		select {
 		case <-timerC:
+			ownerTimerScheduled = false
+			ownerTimerDue = time.Time{}
 			dispatchTimer()
 		case completion := <-o.completions:
 			discard := func(err error) {
@@ -502,10 +512,28 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			// wake callback and its interrupt watcher first, then dispatch the
 			// ready timer before another deadline lookup can replace its due
 			// state with a later deadline.
-			select {
-			case <-timerC:
+			// A zero-duration timer is not guaranteed to have delivered on
+			// its channel yet when this wake branch runs. Compare the recorded
+			// deadline as well as the channel so a second deadline lookup cannot
+			// move an already-due timer into the future.
+			if ownerTimerScheduled && !time.Now().Before(ownerTimerDue) {
+				ownerTimerScheduled = false
+				ownerTimerDue = time.Time{}
+				if ownerTimer != nil && !ownerTimer.Stop() {
+					select {
+					case <-ownerTimer.C:
+					default:
+					}
+				}
 				dispatchTimer()
-			default:
+			} else {
+				select {
+				case <-timerC:
+					ownerTimerScheduled = false
+					ownerTimerDue = time.Time{}
+					dispatchTimer()
+				default:
+				}
 			}
 		case request := <-o.requests:
 			select {
