@@ -1723,34 +1723,6 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 	var classifiedSmall [8]int
 	classifiedCount := 0
 	var classifiedLarge map[int]struct{}
-	isClassified := func(index int) bool {
-		if classifiedLarge != nil {
-			_, ok := classifiedLarge[index]
-			return ok
-		}
-		for i := 0; i < classifiedCount; i++ {
-			if classifiedSmall[i] == index {
-				return true
-			}
-		}
-		return false
-	}
-	markClassified := func(index int) {
-		if classifiedLarge != nil {
-			classifiedLarge[index] = struct{}{}
-			return
-		}
-		if classifiedCount < len(classifiedSmall) {
-			classifiedSmall[classifiedCount] = index
-			classifiedCount++
-			return
-		}
-		classifiedLarge = make(map[int]struct{}, classifiedCount*2)
-		for i := 0; i < classifiedCount; i++ {
-			classifiedLarge[classifiedSmall[i]] = struct{}{}
-		}
-		classifiedLarge[index] = struct{}{}
-	}
 	for _, parent := range lookups {
 		if parent.lookupListIndex != lookupListIndex {
 			continue
@@ -1764,7 +1736,18 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 				for _, record := range rule.Records {
 					hasRecords = true
 					dependencyIndex := int(record.LookupListIndex)
-					if isClassified(dependencyIndex) {
+					classified := false
+					if classifiedLarge != nil {
+						_, classified = classifiedLarge[dependencyIndex]
+					} else {
+						for i := 0; i < classifiedCount; i++ {
+							if classifiedSmall[i] == dependencyIndex {
+								classified = true
+								break
+							}
+						}
+					}
+					if classified {
 						continue
 					}
 					ok, validationErr := gposLookupEntryIsSparsePositioningOnly(lookups, dependencyIndex)
@@ -1774,14 +1757,24 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 					if !ok {
 						return false, true, nil
 					}
-					markClassified(dependencyIndex)
+					if classifiedLarge != nil {
+						classifiedLarge[dependencyIndex] = struct{}{}
+					} else if classifiedCount < len(classifiedSmall) {
+						classifiedSmall[classifiedCount] = dependencyIndex
+						classifiedCount++
+					} else {
+						classifiedLarge = make(map[int]struct{}, classifiedCount*2)
+						for i := 0; i < classifiedCount; i++ {
+							classifiedLarge[classifiedSmall[i]] = struct{}{}
+						}
+						classifiedLarge[dependencyIndex] = struct{}{}
+					}
 				}
 			}
 		}
 	}
 	return true, hasRecords, nil
 }
-
 // gposContextualDependencyHashSlot mixes the low, bounded LookupList index
 // bits before selecting a power-of-two probe-table bucket. This avoids
 // clustering when valid indices share the table's low-bit pattern.
