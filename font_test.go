@@ -38537,8 +38537,8 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 			}
 
 			// Exercise several table starts and guard bytes on both sides. The
-			// offset parser must decode only the selected table window, regardless
-			// of the amount or contents of unrelated surrounding data.
+			// offset parser must decode the same valid table bytes regardless of
+			// the amount or contents of surrounding guard data.
 			for _, prefix := range [][]byte{
 				{0xa5},
 				{0xa5, 0x5a, 0xc3},
