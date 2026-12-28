@@ -31,12 +31,14 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Factor timer execution into one owner-loop dispatch path shared by the timer and wake branches.
 - [x] After processing a wake, finish its interrupt watcher and clear its Runtime interrupt before checking and dispatching an already-ready timer.
 - [x] Retain the timer-hook generation guard so an obsolete handler is never dispatched.
-- [x] Commit directly to `main`: `64ca2d5d`, `8daade09`.
+- [x] Close the zero-duration timer delivery race: after a wake, compare the recorded due time as well as the timer channel before allowing another deadline lookup to replace it.
+- [x] Commit the deadline-based arbitration correction directly to `main`: `fc5a1e8e`.
+- [x] Commit the wake/timer dispatch implementation directly to `main`: `64ca2d5d`, `8daade09`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — replacement-wake/timer arbitration fix is committed; awaiting local regression and full-suite validation.
+**Status:** IN PROGRESS — the wake path now dispatches a timer whose recorded deadline has elapsed even if the timer channel has not delivered yet; awaiting user-local regression and full-suite validation.
 
-**Acceptance:** When replacing hooks while the old deadline provider is blocked, a queued replacement wake cannot cause a newly ready immediate timer to be skipped or postponed by a second deadline lookup; the old handler remains suppressed.
+**Acceptance:** When replacing hooks while the old deadline provider is blocked, a queued replacement wake cannot cause a newly due immediate timer to be skipped or postponed by a second deadline lookup, including the interval before a zero-duration timer value becomes readable from its channel; the old handler remains suppressed.
 
 ## Stage 324 — Scale GDEF MarkGlyphSets sibling-boundary lookup (2026-12-28)
 
