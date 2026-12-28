@@ -28103,6 +28103,33 @@ func TestGPOSContextualLookupUsesFirstMatchingRule(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualLookupDoesNotFallThroughAfterEmptyMatchedRule(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 2}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{Input: [][]uint16{{10}}},
+				{
+					Input:   [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 1,
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+		},
+	}
+
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute contextual lookup with an empty first matching rule: %v", err)
+	}
+	if got := clusters[0].XOffset; got != 2 {
+		t.Fatalf("empty first matching rule fell through to a later rule: XOffset = %v, want unchanged 2", got)
+	}
+}
+
 func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing.T) {
 	base := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 3}}
 	makeContextLookup := func(index, dependency int) gposPairLookup {
