@@ -2,7 +2,7 @@
 
 - Repository: `jilieryuyi/go-headless`; target branch: `main` (no development branch created).
 - Latest GPOS code commits: `346918dbc77451f6cf4bfaa1a1ccec313f8c99ff` (selected MarkToMark execution boundary) and `67efae62d00fdea4058fbfae73b14f447a4a2e9d` (selected CursivePos execution boundary).
-- Current active work: Font Stages 4327–4329. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback tests and the relevant broader local suite pass.
+- Current active work: Font Stages 4327–4330. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback tests and the relevant broader local suite pass.
 - Related unverified transaction regressions: Stages 4325–4326 (caller Lookup-journal rollback and CursivePos rollback when later MarkToMark fails).
 - Test organization constraint: keep all font regressions in the existing `font_test.go`; do not add per-feature test files.
 - CI is explicitly excluded from progress decisions.
@@ -10,6 +10,20 @@
 
 ---
 
+
+## Font Stage 4330 — Make selected base/ligature attachment boundaries explicit (2026-12-28)
+
+- [x] Audit the MarkToBase/MarkToLigature phase and confirm it already creates one isolated device context per LookupList entry and reuses it across sibling subtables.
+- [x] Add explicit in-place execution boundaries for selected MarkToBase and MarkToLigature subtables; production dispatch now passes the phase-owned Lookup context through these boundaries.
+- [x] Extend the existing `TestGPOSBaseMarkSubtablesShareVariationIndexCache` to exercise the production MarkToBase boundary and retain the repeated VariationIndex cache-count assertion.
+- [ ] Run focused MarkToBase cache reuse, MarkToLigature replacement/rollback, MarkToMark cache reuse, and selected GPOS transaction tests locally.
+- [ ] Run the broader local Go suite before accepting Stages 4327–4330.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local gofmt, compilation, and runtime validation pending. Both attachment subtable boundaries preserve the existing per-Lookup cache and outer staged transaction. The cache regression now calls the selected MarkToBase boundary used by production. No new test file was added; CI remains excluded.
+
+**Commits:** `0a2e0292a027c1bb87a33eba7b4258ba127981e9` (production boundaries); `0c03f3fd6545798e95754bc0e5575b18e0009ef5` (regression).
+
+---
 
 ## Font Stage 4329 — Make selected MarkToMark cache reuse explicit (2026-12-28)
 
