@@ -20526,13 +20526,13 @@ func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 	for _, count := range []int{1, 4, 16, 32} {
 		b.Run(fmt.Sprintf("entries_%d", count), func(b *testing.B) {
 			b.Run("append_arrays", func(b *testing.B) {
-				var outer [capacity]uint16
-				var inner [capacity]uint16
-				var values [capacity]uint32
 				b.ReportAllocs()
 				b.ResetTimer()
 				var checksum uint32
 				for n := 0; n < b.N; n++ {
+					var outer [capacity]uint16
+					var inner [capacity]uint16
+					var values [capacity]uint32
 					used := 0
 					for i := count - 1; i >= 0; i-- {
 						outer[used] = uint16(i / 8)
@@ -20540,18 +20540,18 @@ func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 						values[used] = uint32(i + 1)
 						used++
 					}
-					checksum += values[used-1]
+					checksum += uint32(outer[used-1]) + uint32(inner[used-1]) + values[used-1]
 				}
 				gposVariationCacheInitializationBenchmarkSink = checksum
 			})
 			b.Run("sorted_insert", func(b *testing.B) {
-				var outer [capacity]uint16
-				var inner [capacity]uint16
-				var values [capacity]uint32
 				b.ReportAllocs()
 				b.ResetTimer()
 				var checksum uint32
 				for n := 0; n < b.N; n++ {
+					var outer [capacity]uint16
+					var inner [capacity]uint16
+					var values [capacity]uint32
 					used := 0
 					for i := count - 1; i >= 0; i-- {
 						key := variationKey{outer: uint16(i / 8), inner: uint16(i % 8)}
@@ -20570,7 +20570,7 @@ func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 						outer[low], inner[low], values[low] = key.outer, key.inner, uint32(i+1)
 						used++
 					}
-					checksum += values[0]
+					checksum += uint32(outer[0]) + uint32(inner[0]) + values[0]
 				}
 				gposVariationCacheInitializationBenchmarkSink = checksum
 			})
