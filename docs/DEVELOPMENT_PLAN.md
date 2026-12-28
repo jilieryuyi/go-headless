@@ -16578,6 +16578,20 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4409 — preserve nil child Lookup registry entries on failed execution (2026-12-29)
+
+- [x] Review the Stage 4408 nil-entry initialization path and identify that failure cleanup deleted a pre-existing nil map entry instead of restoring the caller's original registry state.
+- [x] Track whether the child Lookup registry contained an explicit nil entry before initialization.
+- [x] Restore that nil entry on execution failure; continue deleting entries that were genuinely absent before the attempt.
+- [x] Add `TestGPOSReferencedLookupFailurePreservesNilChildContextRegistryEntry` to the existing `font_test.go` file.
+- [x] Assert a failing VariationIndex evaluation preserves both the explicit nil map entry and the original glyph clusters.
+- [ ] Run gofmt and the focused nil-entry success/failure regressions locally.
+- [ ] Run referenced Lookup failure/retention and contextual sparse/nested GPOS regression groups locally. Ignore all CI results.
+
+**Status:** NIL-ENTRY ROLLBACK PRESERVATION FIX AND REGRESSION COMMITTED TO `main`; local runtime validation pending user feedback. No new test file was added.
+
+**Commits:** implementation `b44d5495f29d4b57a5d4462c1faebe5402d80f49`; regression `61275baf61f783c164e518ec6593fc0caab40eff`.
+
 ## Font Stage 4408 — treat nil child Lookup registry entries as uninitialized (2026-12-29)
 
 - [x] Inspect the retained child-context lookup path and identify that a present map key with a nil value was incorrectly treated as an initialized context.
