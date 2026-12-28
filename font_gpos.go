@@ -1664,44 +1664,76 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	}
 	dependencies := make([]dependency, 0, len(records))
 	recordDependencies := make([]int, len(records))
-	// ContextPos/ChainContextPos record counts are uint16-bounded. A compact
-	// open-addressed index keeps first-record dependency order while avoiding
-	// the quadratic scans over records and the parsed LookupList.
-	tableSize := 1
-	for tableSize < len(records)*2 {
-		tableSize <<= 1
+	// Tiny contextual rules are common and cheaper to resolve with a short
+	// linear scan than to allocate a probe table. Larger uint16-bounded record
+	// lists use open addressing to avoid quadratic dependency discovery.
+	const linearDependencyLimit = 8
+	useDependencyIndex := len(records) > linearDependencyLimit
+	var dependencySlots []int
+	tableMask := 0
+	if useDependencyIndex {
+		tableSize := 1
+		for tableSize < len(records)*2 {
+			tableSize <<= 1
+		}
+		dependencySlots = make([]int, tableSize)
+		tableMask = tableSize - 1
 	}
-	dependencySlots := make([]int, tableSize)
-	tableMask := tableSize - 1
 	for recordIndex, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
-		slot := lookupListIndex & tableMask
-		for dependencySlots[slot] != 0 {
-			dependencyIndex := dependencySlots[slot] - 1
-			if dependencies[dependencyIndex].lookupListIndex == lookupListIndex {
-				break
+		dependencyIndex := -1
+		if useDependencyIndex {
+			slot := lookupListIndex & tableMask
+			for dependencySlots[slot] != 0 {
+				dependencyIndex = dependencySlots[slot] - 1
+				if dependencies[dependencyIndex].lookupListIndex == lookupListIndex {
+					break
+				}
+				slot = (slot + 1) & tableMask
 			}
-			slot = (slot + 1) & tableMask
-		}
-		dependencyIndex := dependencySlots[slot] - 1
-		if dependencySlots[slot] == 0 {
-			dependencyIndex = len(dependencies)
-			dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
-			dependencySlots[slot] = dependencyIndex + 1
+			if dependencySlots[slot] == 0 {
+				dependencyIndex = len(dependencies)
+				dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
+				dependencySlots[slot] = dependencyIndex + 1
+			}
+		} else {
+			for i := range dependencies {
+				if dependencies[i].lookupListIndex == lookupListIndex {
+					dependencyIndex = i
+					break
+				}
+			}
+			if dependencyIndex < 0 {
+				dependencyIndex = len(dependencies)
+				dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
+			}
 		}
 		recordDependencies[recordIndex] = dependencyIndex
 	}
-	// Iterate parsed lookups once, appending each to its indexed dependency.
-	// This preserves original subtable order without a per-dependency scan.
+	// Attach parsed lookups in source order. Large rules use the same probe
+	// index; tiny rules avoid the index allocation and use bounded linear work.
 	for _, lookup := range lookups {
-		slot := lookup.lookupListIndex & tableMask
-		for dependencySlots[slot] != 0 {
-			dependencyIndex := dependencySlots[slot] - 1
-			if dependencies[dependencyIndex].lookupListIndex == lookup.lookupListIndex {
-				dependencies[dependencyIndex].entry = append(dependencies[dependencyIndex].entry, lookup)
-				break
+		dependencyIndex := -1
+		if useDependencyIndex {
+			slot := lookup.lookupListIndex & tableMask
+			for dependencySlots[slot] != 0 {
+				candidate := dependencySlots[slot] - 1
+				if dependencies[candidate].lookupListIndex == lookup.lookupListIndex {
+					dependencyIndex = candidate
+					break
+				}
+				slot = (slot + 1) & tableMask
 			}
-			slot = (slot + 1) & tableMask
+		} else {
+			for i := range dependencies {
+				if dependencies[i].lookupListIndex == lookup.lookupListIndex {
+					dependencyIndex = i
+					break
+				}
+			}
+		}
+		if dependencyIndex >= 0 {
+			dependencies[dependencyIndex].entry = append(dependencies[dependencyIndex].entry, lookup)
 		}
 	}
 	hasPairPos := false
