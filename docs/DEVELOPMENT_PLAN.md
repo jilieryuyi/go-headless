@@ -6,7 +6,7 @@
 - [x] Commit directly to `main`: `eca2f3c7`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — the contradictory fixture coordinates are corrected; full-suite local validation is pending.
+**Status:** IN_PROGRESS — the fixture is now built in two independent passes (logical records, then physical Anchor payload), with raw-offset/coordinate sanity checks before parser invocation. The previous single-pass adjustment did not resolve the user's local failure; full-suite local validation is pending.
 
 **Acceptance:** The first and last logical Mark/Base entries resolve to the intended `511` and `-512` X coordinates while offsets remain physically reversed, and malformed record-array offsets continue to be rejected.
 
