@@ -134,7 +134,10 @@ func cloneOpenTypeShapedClusters(clusters []ShapedCluster) []ShapedCluster {
 	cloned := make([]ShapedCluster, len(clusters))
 	copy(cloned, clusters)
 	for i := range cloned {
-		cloned[i].LigatureComponents = append([]string(nil), clusters[i].LigatureComponents...)
+		if clusters[i].LigatureComponents != nil {
+			cloned[i].LigatureComponents = make([]string, len(clusters[i].LigatureComponents))
+			copy(cloned[i].LigatureComponents, clusters[i].LigatureComponents)
+		}
 	}
 	return cloned
 }
