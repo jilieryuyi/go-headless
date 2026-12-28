@@ -12583,3 +12583,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
 
 **Acceptance:** A non-empty GPOS positioning request without a font returns an explicit error and leaves the supplied shaped text unchanged; nil/empty shaped input remains a no-op.
+
+
+### Stage 4172 — cross-phase GPOS transaction regression (2026-12-28)
+
+- [x] Extract the selected GPOS execution/commit boundary into `applySelectedGPOSPositioningPass`; the SFNT entry point still owns font parsing and device/variation context construction.
+- [x] Keep staging and final caller-slice commit inside the extracted helper so Base/Pair/Context/Cursive/Single/MarkToMark phases share one all-or-nothing boundary.
+- [x] Add a synthetic regression where MarkToBase successfully changes a parent mark, then a later MarkToMark anchor fails because its glyph-outline context is unavailable.
+- [x] Assert the original caller clusters remain byte-for-byte equivalent at the Go value level after the later phase fails.
+- [x] Reuse the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused and full-suite validation; CI results are ignored.
+
+**Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
+
+**Acceptance:** A failure in MarkToMark after successful BaseMark positioning must not expose any earlier phase's offsets to the caller; successful passes still commit the staged clusters once at the end.
