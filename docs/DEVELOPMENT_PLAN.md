@@ -3,6 +3,7 @@
 - [x] Audit the contextual matcher and identify the unconditional `Input` index-slice allocation before Input, Backtrack, and Lookahead validation.
 - [x] Validate the complete contextual rule before allocating the returned Input indices; materialize the short Input sequence only after a successful match.
 - [x] Add allocation regressions to the existing `font_test.go` for first/middle Input misses and Backtrack/Lookahead misses, covering both linear and parser-proven binary membership.
+- [x] Audit existing successful-match regressions for exact returned indices when IgnoreMarks, MarkFilteringSet, MarkAttachmentType, and non-glyph clusters skip intervening clusters; the second pass uses the same visibility helper.
 - [ ] Obtain user-local focused and full-suite validation; CI is ignored.
 - [ ] Obtain the Stage 380 expanded ten-run distribution benchmark to quantify successful-match re-scan cost and failed-match allocation reduction.
 
