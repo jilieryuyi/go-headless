@@ -57271,6 +57271,18 @@ func TestGPOSContextualSparseLaterRuleFailureRollsBackEarlierPosition(t *testing
 	}
 	beforeClusters := append([]ShapedCluster(nil), clusters...)
 
+	// Prove the first rule and its distinct child Lookup succeed independently
+	// before the later rule exercises whole-Lookup rollback.
+	controlClusters := append([]ShapedCluster(nil), clusters...)
+	controlLookups := append([]gposPairLookup(nil), lookups[:2]...)
+	controlLookups[0].contextual = controlLookups[0].contextual[:1]
+	if err := applyGPOSContextualLookup(controlClusters, controlLookups, 0, 1, context); err != nil {
+		t.Fatalf("first contextual rule control: %v", err)
+	}
+	if controlClusters[0].Advance != 14 {
+		t.Fatalf("first contextual rule advance = %v, want 14 after VariationIndex delta", controlClusters[0].Advance)
+	}
+
 	err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context)
 	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
 		t.Fatalf("later contextual rule VariationIndex error = %v, want invalid VariationIndex failure", err)
