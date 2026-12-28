@@ -20448,7 +20448,7 @@ func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.
 	for i := range store.Data[0].Deltas {
 		store.Data[0].Deltas[i] = []int32{int32(i + 1)}
 	}
-	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
 	var cache gposVariationDeviceCache
 	for i := 0; i < len(cache.outerIndices); i++ {
 		device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: uint16(i)}
