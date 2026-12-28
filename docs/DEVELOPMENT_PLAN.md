@@ -16578,6 +16578,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4403 — isolate sparse child caches across independent rule executions (2026-12-29)
+
+- [x] Add a regression in the existing font test module; no new test file.
+- [x] Execute the same child LookupList entry through two independent rule-scoped child Context registries.
+- [x] Use distinct normalized coordinates and assert the resulting VariationIndex adjustments differ as expected.
+- [x] Assert each registry owns a distinct child Context and VariationIndex cache.
+- [x] Assert each child retains its own normalized-coordinate snapshot and backing storage.
+- [x] Assert parent coordinate snapshots remain unchanged.
+- [ ] Run gofmt and the focused independent-rule cache-isolation test locally.
+- [ ] Run sparse contextual cache-sharing/isolation, nested contextual rollback, mixed retained/created child rollback, referenced Lookup retry, and full Go tests. Ignore all CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Reusing the same LookupList index in separate rule-scoped registries must not share child Contexts, VariationIndex caches, or normalized-coordinate snapshots.
+
 ## Font Stage 4402 — preserve retained child state on nested grandchild failure (2026-12-29)
 
 - [x] Add a focused three-level GPOS regression in the existing font test module; no new test file.
