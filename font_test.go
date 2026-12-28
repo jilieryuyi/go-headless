@@ -47277,6 +47277,29 @@ func TestGPOSAttachmentLookupFlagsCommitIndependentJournals(t *testing.T) {
 	}
 }
 
+func TestGPOSAttachmentLookupFlagsCloneDeepCopiesJournals(t *testing.T) {
+	source := &gposPairLookup{
+		matchedAttachmentGlyphs:    map[int]bool{1: true},
+		priorMarkToBaseAttachments: map[int]bool{2: true},
+	}
+
+	cloned := cloneGPOSAttachmentLookupFlags(source)
+	if cloned == nil {
+		t.Fatal("cloneGPOSAttachmentLookupFlags returned nil")
+	}
+	cloned.matchedAttachmentGlyphs[1] = false
+	cloned.matchedAttachmentGlyphs[3] = true
+	cloned.priorMarkToBaseAttachments[2] = false
+	cloned.priorMarkToBaseAttachments[4] = true
+
+	if !source.matchedAttachmentGlyphs[1] || source.matchedAttachmentGlyphs[3] {
+		t.Fatalf("source matched journal changed through clone: %v", source.matchedAttachmentGlyphs)
+	}
+	if !source.priorMarkToBaseAttachments[2] || source.priorMarkToBaseAttachments[4] {
+		t.Fatalf("source prior MarkToBase journal changed through clone: %v", source.priorMarkToBaseAttachments)
+	}
+}
+
 func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
