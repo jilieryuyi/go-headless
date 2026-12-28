@@ -1,3 +1,18 @@
+## Font Stage 4235 — Verify nested GSUB ChainContext MarkFilteringSet isolation (2026-12-28)
+
+- [x] Continue the nested contextual-lookup audit from Stage 4234 and trace nested type-6 ChainContext dispatch through its own `NestedLookupFlags` and `NestedMarkFilteringSets` metadata.
+- [x] Add a regression to the existing `font_test.go` proving a parent ChainContext may match a mark while the nested ChainContext independently excludes that mark through `UseMarkFilteringSet`.
+- [x] Keep the test focused on the nested filter target and preserve the parent's successful match; no production change or new test file.
+- [x] Commit the regression directly to `main`: `a840be5a516720275d98ead1cda5ee0004de57f2`.
+- [ ] Run `gofmt -w font_gpos.go font_test.go` and the focused nested GSUB ChainContext/LookupFlag tests locally.
+- [ ] Run the full local Go test suite after the focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — regression source is committed; formatting was reported passed for `font_gpos.go` and `font_test.go` before this additional test was inserted, so the updated test file still requires formatting and local execution. Compilation and runtime behavior are not yet verified.
+
+**Acceptance:** The outer ChainContext uses its own LookupFlag to match the parent context; a referenced nested ChainContext uses its own LookupFlag and MarkFilteringSet, skips an excluded mark target, and does not apply the nested substitution.
+
+---
+
 ## Font Stage 4234 — Verify GSUB ChainContext lookup filtering (2026-12-28)
 
 - [x] Continue the GSUB contextual-filter audit through ChainContextSubst: verify that the outer LookupFlag filters Backtrack, Input, and Lookahead as one visible glyph stream.
