@@ -50021,6 +50021,54 @@ func TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, YOffset: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 8, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 6, YOffset: 40},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			lookupFlag: 0x0001,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}, {3}},
+				// RTL CursivePos records are ordered from the rightmost
+				// attachment pair toward the leftmost pair.
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 0, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			lookupFlag: 0x0001,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5}},
+				2: {
+					Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1},
+					Exit:  &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5},
+				},
+				3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+			}},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute RTL contextual CursivePos records: %v", err)
+	}
+	for i, want := range []float64{34, 37, 40} {
+		if got := clusters[i].YOffset; got != want {
+			t.Errorf("RTL contextual CursivePos glyph %d YOffset = %v, want %v; clusters=%+v", i+1, got, want, clusters)
+		}
+	}
+	for i, want := range []float64{0, 18, 16} {
+		if got := clusters[i].XOffset; got != want {
+			t.Errorf("RTL contextual CursivePos glyph %d XOffset = %v, want %v; clusters=%+v", i+1, got, want, clusters)
+		}
+	}
+}
+
 func TestGPOSContextualSiblingAttachmentRecordsKeepIndependentTargetState(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 5},
