@@ -3,9 +3,9 @@
 - [x] Add duplicate LookupList Offset16 coverage.
 - [x] Add offsets into the LookupList offset array and beyond the bounded list.
 - [x] Keep regression cases in existing `font_test.go`; commit `852a164c`.
-- [ ] Obtain user-local full-suite validation; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — LookupList offset regressions are committed; awaiting local test confirmation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — duplicate, self-overlapping, and out-of-range LookupList offset regressions pass in the user's full-suite run.
 
 ---
 
