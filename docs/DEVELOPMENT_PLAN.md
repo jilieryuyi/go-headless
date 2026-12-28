@@ -1,3 +1,20 @@
+## Font Stage 4160 — Recompute attachment candidates from phase-entry offsets (2026-12-28)
+
+- [x] Remove the delta-accounting approach from Stage 4159; it did not fix the repeated MarkToLigature offset (26 vs 17).
+- [x] Snapshot each cluster's offsets on entry to base/ligature attachment processing.
+- [x] For each contiguous LookupList entry, evaluate all its subtables from the phase-entry offsets, sharing one matched-glyph map across those subtables.
+- [x] Keep the prior completed result for marks not matched by the current Lookup; retain the newly computed result only for matched marks.
+- [x] Restore the previous cluster offsets if a subtable returns an error.
+- [ ] Verify `TestGPOSMarkToLigatureMatchStateIsScopedToLookup` locally; the prior two implementations both remained at 26 and are superseded.
+- [ ] Verify same-Lookup first-match behavior, cross-Lookup replacement, and attachment rollback regressions together.
+- [ ] Confirm lookup entries are contiguous by LookupListIndex in every caller; preserve source order if a future caller supplies interleaved entries.
+
+**Status:** IN_PROGRESS — replacement committed as `935427ac`. This version resets candidate offsets to the phase-entry snapshot before each Lookup instead of trying to subtract a computed contribution. Local verification pending. CI results are ignored.
+
+**Acceptance:** the test's first and third Lookup produce the third Lookup's independently computed offset (17), while the second subtable in the first Lookup remains suppressed; unmatched marks keep their prior result and errors restore the pre-Lookup offsets.
+
+---
+
 ## Font Stage 4159 — Apply base/ligature mark attachment per Lookup transaction (2026-12-28)
 
 - [x] Replace post-hoc attachment-delta subtraction with Lookup-group execution.
