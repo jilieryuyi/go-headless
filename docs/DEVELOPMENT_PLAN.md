@@ -1,17 +1,28 @@
+## Stage 371 — Remove the full visible-index allocation from GPOS contextual matching (2026-12-28)
+
+- [x] Replace full-run visible-index materialization with sequential forward/backward scans using the existing LookupFlag-aware visible-glyph helper.
+- [x] Preserve the current glyph as eligible even when the lookup's flags would otherwise filter its glyph class.
+- [x] Preserve nearest-first Backtrack ordering, Input order, Lookahead start after the final matched Input glyph, and original cluster indices returned for nested lookup dispatch.
+- [x] Add a focused regression with ignored marks and non-glyph clusters across Backtrack, Input, and Lookahead.
+- [ ] Run the full local test suite and all three contextual matcher benchmarks; record post-change ns/op, B/op, and allocs/op.
+- [ ] Compare post-change results with Stage 370 and retain the scan implementation only if semantic tests pass and the measured results improve.
+
+**Status:** IN_PROGRESS — implementation and regression coverage are committed. Expected allocation reduction is a hypothesis, not yet a measured result; local validation is pending.
+
+**Acceptance:** All contextual GPOS/GPOS nested-lookup tests pass, returned indices remain exact, and the benchmark demonstrates a repeatable improvement over the Stage 370 baseline.
+
 ## Stage 370 — Establish a measured baseline before further GPOS matcher optimization (2026-12-28)
 
 - [x] Add focused benchmarks for contextual matching with representative input, backtrack, lookahead, ignored marks, and non-glyph clusters in the existing `font_test.go`.
 - [x] Cover three distinct workloads: dense glyph streams, non-glyph clusters without lookup filtering, and IgnoreMarks combined with non-glyph clusters.
 - [x] Assert exact original cluster indices for every benchmark fixture before timing.
-- [x] Compare the reported benchmark failure diagnostic with current `main`: the reported `benchmark fixture did not match` text belongs to the earlier fixture revision; current `main` has the corrected dense glyph sequence and exact-index assertion.
-- [ ] Capture baseline allocations and throughput for the current matcher using `go test ./... -run '^$' -bench '^BenchmarkOpenTypeContextRuleMatching$' -benchmem -count=5`.
-- [ ] Evaluate any replacement matcher against the same benchmark and full semantic regression set; retain the current implementation unless both correctness and measured performance improve.
+- [x] Record the user's five-run baseline for the two reported scenarios: dense 397.6–404.6 ns/op, 536 B/op, 2 allocs/op; IgnoreMarks plus non-glyph clusters 1113–1129 ns/op, 536 B/op, 2 allocs/op.
+- [ ] Capture the omitted `non_glyph_clusters` scenario baseline; it is present in current benchmark source but absent from the supplied output.
+- [x] Identify the allocation target: the prior implementation materialized a full visible-index slice (512 bytes for the 64-cluster fixture) plus the returned input-index slice (24 bytes).
 - [x] Avoid speculative cursor-only rewrites; preserve LookupFlag semantics and original cluster indices.
 - [x] Commit benchmark coverage directly to `main`; ignore CI results.
 
-**Status:** IN_PROGRESS — the benchmark failure supplied by the user came from a pre-correction fixture revision (its diagnostic text is absent from current `main`). The user also confirms the complete local test suite passes. The current three-scenario benchmark revision still needs to be run locally; no complete timing/allocation baseline has been supplied. No matcher optimization will be attempted until those measurements are available.
-
-**Acceptance:** The existing test module contains reproducible dense, sparse, and lookup-filtered workloads; the current matcher has a recorded baseline; no optimization is accepted without passing the complete local test command and improving measured results.
+**Status:** BASELINE PARTIALLY RECORDED — user supplied five samples for dense and IgnoreMarks workloads. The non-glyph-only workload result was not included in the output, so Stage 370 remains open for that measurement. These figures are the pre-optimization baseline.
 
 ## Stage 369 — Revert GPOS contextual directional-scan regression (2026-12-28)
 
