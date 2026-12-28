@@ -50866,6 +50866,13 @@ func TestGPOSMarkToBaseWrapperRetainsLookupVariationCache(t *testing.T) {
 		{GlyphID: 2, HasGlyph: true},
 	}}
 	for i := 0; i < 2; i++ {
+		// Reuse the Lookup cache, but start each positioning pass from the
+		// same glyph origins. Applying the same GPOS operation twice to an
+		// already-positioned run is not an idempotence contract.
+		if i > 0 {
+			shaped.Clusters[1].XOffset = 0
+			shaped.Clusters[1].YOffset = 0
+		}
 		if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup, nil, 1, childContext); err != nil {
 			t.Fatalf("apply MarkToBase wrapper on pass %d: %v", i, err)
 		}

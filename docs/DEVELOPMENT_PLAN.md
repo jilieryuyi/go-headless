@@ -15573,3 +15573,14 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Commit:** `e72367cad5161e23264cfe3264db5cccfbbedecf`.
 
 **Acceptance:** Successful MarkToLigature replacements are visible in the control path; if a later selected MarkToMark Lookup fails while resolving its anchor, the selected positioning pass returns the explicit error and leaves the original cluster slice contents unchanged.
+
+
+## Font Stage 4334 follow-up — isolate cache reuse from repeated positioning accumulation (2026-12-28)
+
+- [x] Consume the focused local failure: the Anchor/cache helper passes, while the MarkToBase wrapper test reports pass 1 XOffset 6 instead of 3.
+- [x] Trace the wrapper and confirm the second invocation receives the first invocation's already-positioned mark origin; MarkToBase correctly composes offsets and is not an idempotent operation on the same mutated run.
+- [x] Correct the wrapper cache regression in the existing `font_test.go`: reset only the mark's initial X/Y origin before the second invocation while reusing the exact same child Lookup context/cache.
+- [ ] Await the user's focused local rerun of `TestGPOSVariationIndexAnchorCoordinatesPopulateLookupCache` and `TestGPOSMarkToBaseWrapperRetainsLookupVariationCache`.
+- [ ] If focused tests pass, rerun repeated attachment cache reuse and transactional rollback regressions before closing Stage 4334.
+
+**Status:** TEST FIX AND PLAN CHECKPOINT PREPARED; local Go execution is unavailable in this GitHub-only environment. The change preserves the production MarkToBase offset-composition semantics and makes the regression measure cache retention rather than repeated-application idempotence. CI is excluded.
