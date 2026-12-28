@@ -1,3 +1,17 @@
+## Font Stage 4166 — Apply replacement semantics to later MarkToLigature Lookups (2026-12-28)
+
+- [x] Distinguish attachment semantics exposed by existing regressions: MarkToBase offsets accumulate across distinct Lookups; MarkToLigature recomputes the covered mark from its phase-entry offset when a later Lookup matches.
+- [x] Rebase only glyphs covered by a selected MarkToLigature subtable, leaving unrelated marks and MarkToBase-only results untouched.
+- [x] Keep same-Lookup subtables under one first-match journal and preserve per-Lookup rollback snapshots.
+- [x] Reuse `TestGPOSMarkToLigatureMatchStateIsScopedToLookup` and `TestGPOSMarkToLigatureInterleavedSubtablesStayInOneLookup`; no new test file.
+- [ ] Verify expected MarkToLigature offset 17 and MarkToBase offset 35 locally; run all attachment-state tests and full suite.
+
+**Status:** IN_PROGRESS — later MarkToLigature Lookup now rebases covered marks to the attachment phase's initial offsets before matching; committed as `b500d55f`. This is a targeted correction based on the two reported expected-value contracts and remains unverified locally. CI results are ignored.
+
+**Acceptance:** A later MarkToLigature Lookup replaces the earlier attachment (rather than adding the previous derived displacement), while MarkToBase retains the explicitly tested additive behavior across Lookups.
+
+---
+
 ## Font Stage 4165 — Keep attachment offsets and first-match journal in one Lookup transaction (2026-12-28)
 
 - [x] Remove the extra clone/copy wrapper from the internal MarkToBase and MarkToLigature worklist path; invoke their in-place helpers under the existing per-Lookup offset snapshot.
