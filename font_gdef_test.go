@@ -333,6 +333,31 @@ func TestGDEFMarkGlyphSetsDefAcceptsEmptySetList(t *testing.T) {
 	}
 }
 
+func TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets(t *testing.T) {
+	// Set 0 points to an empty Format 1 Coverage at the end of the table.
+	// Set 1 points backward to a Format 2 Coverage containing glyphs 5 and 6.
+	data := make([]byte, 26)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], 2)
+	binary.BigEndian.PutUint32(data[4:], 22)
+	binary.BigEndian.PutUint32(data[8:], 12)
+	binary.BigEndian.PutUint16(data[12:], 2)
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 5)
+	binary.BigEndian.PutUint16(data[18:], 6)
+	binary.BigEndian.PutUint16(data[20:], 0)
+	binary.BigEndian.PutUint16(data[22:], 1)
+	binary.BigEndian.PutUint16(data[24:], 0)
+
+	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, 8)
+	if err != nil {
+		t.Fatalf("parse mixed empty/Format 2 MarkGlyphSets: %v", err)
+	}
+	if len(sets) != 2 || len(sets[0]) != 0 || !reflect.DeepEqual(sets[1], []uint16{5, 6}) {
+		t.Fatalf("MarkGlyphSets = %#v, want [[], [5 6]]", sets)
+	}
+}
+
 func TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF(t *testing.T) {
 	// Two GSUB lookups: ChainContextSubst format 3 matches glyphs 0 and 1
 	// across an ignored mark, then invokes SingleSubst on the second input.
