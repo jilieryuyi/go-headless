@@ -51183,7 +51183,6 @@ func TestGPOSMarkToBaseWrapperRetainsLookupVariationCache(t *testing.T) {
 }
 
 func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *testing.T) {
-	t.Log("GPOS attachment cache diagnostic revision: 8397242")
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
@@ -51206,6 +51205,7 @@ func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *
 				4: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
 			},
 			bases: map[uint16][]*gposMarkBaseAnchor{
+				// VariationIndex adjustments belong to Anchor format 3.
 				1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: device}},
 				3: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: device}},
 			},
