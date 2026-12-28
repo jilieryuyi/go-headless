@@ -1,3 +1,17 @@
+## Font Stage 4334 follow-up — verify local test source revision (2026-12-28)
+
+- [x] Re-read the current `main` test source and confirm the old final-only failure string `repeated attachment child Lookup cached` is absent.
+- [x] Confirm the current test checks the cache immediately after each target and reports child/parent context and cache identities.
+- [x] Add an explicit `t.Log` revision marker (`GPOS attachment cache diagnostic revision: 8397242`) so the next local run can distinguish the diagnostic test source from an older checkout.
+- [ ] Require the next focused run to show the revision marker and, if failing, the new `after attachment target ...` diagnostic before changing production code.
+- [ ] Once source synchronization is confirmed, use observed cache identity/count state to fix the real ownership or dispatch defect; rerun the focused and related transaction tests.
+
+**Status:** SOURCE-REVISION CHECK COMMITTED; production defect remains unresolved. The user's latest output still contains the pre-diagnostic failure text, which does not match the current `main` test source. No Go compilation or runtime test was executed in this environment; no passing claim is made. CI remains excluded.
+
+**Revision marker commit:** `5c6aa52cf84b6a256413cf5192e33a00d7c4c077`.
+
+---
+
 ## Font Stage 4334 follow-up — instrument attachment cache ownership (2026-12-28)
 
 - [x] Consume the latest local regression result: repeated MarkToBase child cache still reports zero entries after the prior cache-pointer-preservation patch; that patch is therefore insufficient and is not accepted as a fix.
