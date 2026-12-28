@@ -13409,15 +13409,18 @@ func TestGPOSVariationDeviceCacheReusesRepeatedVariationIndex(t *testing.T) {
 	if err != nil {
 		t.Fatalf("evaluate first VariationIndex: %v", err)
 	}
-	second, err := cache.evaluate(device, context)
+	// A separately decoded Device table with the same VariationIndex
+	// must reuse the result even though its pointer differs.
+	duplicate := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	second, err := cache.evaluate(duplicate, context)
 	if err != nil {
 		t.Fatalf("evaluate repeated VariationIndex: %v", err)
 	}
 	if first != second {
 		t.Fatalf("cached adjustment = %+v, first adjustment = %+v", second, first)
 	}
-	if cache.count != 1 || cache.devices[0] != device {
-		t.Fatalf("cache entries = %d, first device = %p; want one entry for %p", cache.count, cache.devices[0], device)
+	if cache.count != 1 || cache.outerIndices[0] != 0 || cache.innerIndices[0] != 0 {
+		t.Fatalf("cache entries = %d, first index = (%d,%d); want one entry for (0,0)", cache.count, cache.outerIndices[0], cache.innerIndices[0])
 	}
 }
 
