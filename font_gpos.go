@@ -1664,29 +1664,44 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	}
 	dependencies := make([]dependency, 0, len(records))
 	recordDependencies := make([]int, len(records))
+	// ContextPos/ChainContextPos record counts are uint16-bounded. A compact
+	// open-addressed index keeps first-record dependency order while avoiding
+	// the quadratic scans over records and the parsed LookupList.
+	tableSize := 1
+	for tableSize < len(records)*2 {
+		tableSize <<= 1
+	}
+	dependencySlots := make([]int, tableSize)
+	tableMask := tableSize - 1
 	for recordIndex, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
-		dependencyIndex := -1
-		for i := range dependencies {
-			if dependencies[i].lookupListIndex == lookupListIndex {
-				dependencyIndex = i
+		slot := lookupListIndex & tableMask
+		for dependencySlots[slot] != 0 {
+			dependencyIndex := dependencySlots[slot] - 1
+			if dependencies[dependencyIndex].lookupListIndex == lookupListIndex {
 				break
 			}
+			slot = (slot + 1) & tableMask
 		}
-		if dependencyIndex < 0 {
+		dependencyIndex := dependencySlots[slot] - 1
+		if dependencySlots[slot] == 0 {
 			dependencyIndex = len(dependencies)
 			dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
+			dependencySlots[slot] = dependencyIndex + 1
 		}
 		recordDependencies[recordIndex] = dependencyIndex
 	}
-	// One lookup-list pass preserves the encoded subtable order for each
-	// dependency without allocating a map keyed by LookupList index.
+	// Iterate parsed lookups once, appending each to its indexed dependency.
+	// This preserves original subtable order without a per-dependency scan.
 	for _, lookup := range lookups {
-		for i := range dependencies {
-			if dependencies[i].lookupListIndex == lookup.lookupListIndex {
-				dependencies[i].entry = append(dependencies[i].entry, lookup)
+		slot := lookup.lookupListIndex & tableMask
+		for dependencySlots[slot] != 0 {
+			dependencyIndex := dependencySlots[slot] - 1
+			if dependencies[dependencyIndex].lookupListIndex == lookup.lookupListIndex {
+				dependencies[dependencyIndex].entry = append(dependencies[dependencyIndex].entry, lookup)
 				break
 			}
+			slot = (slot + 1) & tableMask
 		}
 	}
 	hasPairPos := false
