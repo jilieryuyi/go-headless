@@ -26805,6 +26805,70 @@ func TestApplyOpenTypeChainContextRollsBackLigatureExpansionOnLaterFailure(t *te
 	}
 }
 
+func TestOpenTypeGSUBNestedMarkFilteringSetRemapsMultipleLookupRecords(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 3, Text: "\u0301", HasGlyph: true}, // Excluded by the nested MarkFilteringSet.
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 4, Text: "c", HasGlyph: true},
+		{GlyphID: 5, Text: "d", HasGlyph: true},
+	}
+	parentRule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {3}, {2}, {4}, {5}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 4, LookupListIndex: 8},
+		},
+	}
+	nestedRule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 9},
+			{SequenceIndex: 2, LookupListIndex: 10},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 6,
+		ChainRules: []*openTypeChainContextSubstitutionRule{parentRule},
+		GlyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 1, 1, 3, 1, 1},
+			markGlyphSets: [][]uint16{{6}},
+			hasGlyphClassDef: true,
+		},
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+			7: {nestedRule},
+		},
+		NestedLookupFlags: map[uint16]uint16{7: 0x0010},
+		NestedMarkFilteringSets: map[uint16]uint16{7: 0},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			9: {{1: []uint16{10, 11}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			8:  {{5: 50}},
+			10: {{4: 40}},
+		},
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, parentRule, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+	)
+	if err != nil {
+		t.Fatalf("apply nested MarkFilteringSet with multiple lookup records: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ChainContextSubst did not match")
+	}
+	wantGlyphs := []uint16{10, 11, 3, 2, 40, 50}
+	wantTexts := []string{"a", "", "\u0301", "b", "c", "d"}
+	if len(clusters) != len(wantGlyphs) {
+		t.Fatalf("nested MarkFilteringSet multiple records produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
+	}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Fatalf("cluster %d = %#v, want glyph %d text %q; all clusters: %#v", i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+		}
+	}
+}
+
 func TestOpenTypeGSUBNestedMarkFilteringSetExpansionRemapsParentSequenceIndexes(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
