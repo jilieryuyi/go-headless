@@ -200,6 +200,9 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			maxLookupType = 9
 		}
 		if lookupType == 0 || lookupType > maxLookupType {
+			if tag == "GSUB" && lookupType > maxLookupType {
+				return nil, fmt.Errorf("goheadless: unsupported GSUB lookup type %d", lookupType)
+			}
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has reserved type %d", tag, i, lookupType)
 		}
 		extra := 0
