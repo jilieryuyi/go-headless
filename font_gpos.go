@@ -2001,7 +2001,14 @@ func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextu
 	return dependencies, recordDependencies, dependencySlots, tableMask, hashShift
 }
 
-func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster, childLookupContexts map[int]*gposDeviceContext) (bool, error) {
+func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster, childLookupContextRegistries ...map[int]*gposDeviceContext) (bool, error) {
+	var childLookupContexts map[int]*gposDeviceContext
+	if len(childLookupContextRegistries) != 0 {
+		childLookupContexts = childLookupContextRegistries[0]
+	}
+	if childLookupContexts == nil {
+		childLookupContexts = make(map[int]*gposDeviceContext)
+	}
 	// Keep dependency descriptors in first-record order; parsed lookups are
 	// attached below in source order.
 	dependencies, recordDependencies, dependencySlots, tableMask, hashShift := buildGPOSContextualDependencies(records)
