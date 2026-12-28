@@ -1,3 +1,17 @@
+## Stage 440 — Verify VariationIndex cache isolation across Lookup coordinate contexts (2026-12-28)
+
+- [x] Add a regression using one VariationIndex key evaluated under two different normalized-coordinate vectors.
+- [x] Verify each Lookup receives a distinct cache and computes its own coordinate-dependent delta.
+- [x] Verify the first Lookup retains its own cached result after a later Lookup evaluates the same key at different coordinates.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production cache change.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — lookup-scoped cache isolation is now explicitly covered against cross-lookup stale-value reuse. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** Reusing the same VariationIndex key across Lookup contexts with different normalized coordinates must produce each context's correct delta without cross-contaminating either cache.
+
+---
+
 ## Stage 439 — Verify failed GPOS VariationIndex evaluations do not poison the cache (2026-12-28)
 
 - [x] Add a regression for a VariationIndex evaluation that initially fails because the ItemVariationStore is unavailable.
