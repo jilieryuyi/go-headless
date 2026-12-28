@@ -5,6 +5,7 @@
 - [x] Add allocation regressions to the existing `font_test.go` for first/middle Input misses and Backtrack/Lookahead misses, covering both linear and parser-proven binary membership.
 - [x] Audit existing successful-match regressions for exact returned indices when IgnoreMarks, MarkFilteringSet, MarkAttachmentType, and non-glyph clusters skip intervening clusters; the second pass uses the same visibility helper.
 - [x] Extend the zero-allocation miss regression through an IgnoreMarks-filtered mark and a non-glyph cluster before the first visible Input mismatch.
+- [x] Add paired binary/linear benchmark cases for filtered Input misses after IgnoreMarks and non-glyph cluster skipping; keep fixture setup outside the timed loop.
 - [ ] Obtain user-local focused and full-suite validation; CI is ignored.
 - [ ] Obtain the Stage 380 expanded ten-run distribution benchmark to quantify successful-match re-scan cost and failed-match allocation reduction.
 
