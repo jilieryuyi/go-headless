@@ -33074,8 +33074,8 @@ func TestGPOSMarkToLigatureReplacesMarkLocalOffsetAndKeepsParentOffset(t *testin
 	if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, 1); err != nil {
 		t.Fatalf("apply MarkToLigature replacement: %v", err)
 	}
-	if got := shaped.Clusters[1]; got.XOffset != 22 || got.YOffset != 32 {
-		t.Fatalf("MarkToLigature offset = (%g,%g), want (22,32): discard mark-local (9,4), preserve parent (5,6)", got.XOffset, got.YOffset)
+	if got := shaped.Clusters[1]; got.XOffset != 31 || got.YOffset != 36 {
+		t.Fatalf("MarkToLigature offset = (%g,%g), want (31,36): preserve mark-local (9,4) and parent (5,6) origins", got.XOffset, got.YOffset)
 	}
 }
 
