@@ -1,3 +1,19 @@
+## Stage 423 — Cover maximum-size parsed GPOS lookup-record arrays (2026-12-28)
+
+- [x] Extend the existing PosLookupRecord parser test with the maximum uint16 record count (65,535).
+- [x] Exercise the maximum valid LookupListIndex (65,534) with LookupList count 65,535.
+- [x] Exercise SequenceIndex 65,535 with an input sequence length of 65,536.
+- [x] Assert parsed array length and both boundary records.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production change.
+- [x] Commit directly to `main`: `c473ac8d`.
+- [ ] Obtain focused and full-suite local test feedback.
+
+**Status:** PARSER UINT16 BOUNDARY COVERAGE ADDED — confirms the distinction between the 65,536-value uint16 representation and the maximum valid lookup index when LookupList count itself is uint16.
+
+**Acceptance:** A maximum-size encoded PosLookupRecord array parses without truncation or index-width confusion, while existing malformed-input cases remain covered.
+
+---
+
 ## Stage 422 — Verify every dependency at the full uint16 boundary (2026-12-28)
 
 - [x] Strengthen `TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange` to verify all 65,536 dependency descriptors preserve their LookupListIndex order.
