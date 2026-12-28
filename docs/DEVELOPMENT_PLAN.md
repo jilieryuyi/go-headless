@@ -1,3 +1,15 @@
+## Font Stage 4370 — harden child-context rollback regression fixture
+
+- [x] Replace the sibling-subtable fixture with a reachable same-Lookup sequence: MarkToBase succeeds, then MarkToLigature fails on VariationIndex evaluation.
+- [x] Assert the earlier successful anchor cache write is rolled back.
+- [x] Assert the existing child context, cache coordinate backing storage, and cursive match-state map remain owned by the caller.
+- [ ] Run gofmt and the focused child-context rollback test locally.
+- [ ] Run related MarkToBase/MarkToLigature and contextual GPOS tests. CI results remain ignored.
+
+**Status:** REGRESSION FIXTURE CORRECTED AND COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** The regression reaches the intended partial-success-then-error path within a single Lookup, rather than relying on later subtables that Lookup execution may never visit.
+
 ## Font Stage 4369 — make failed child Lookup re-entry restore owned state
 
 - [x] Snapshot an existing child Lookup's VariationIndex cache before re-entry.
