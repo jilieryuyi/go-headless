@@ -26612,6 +26612,35 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 }
 
 
+func TestOpenTypeGSUBContextMismatchRestoresPositionMap(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+	}
+	originalClusters := append([]ShapedCluster(nil), clusters...)
+	positionMap := []int{7, 9, 11}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {99}},
+	}
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraphWithMapping(
+		&clusters, 0, rule, nil, nil, nil, nil, nil, nil,
+		0, 0, nil, nil, nil, nil, 0, &positionMap,
+	)
+	if err != nil {
+		t.Fatalf("match ContextSubst rule: %v", err)
+	}
+	if matched || len(removed) != 0 {
+		t.Fatalf("ContextSubst mismatch = matched %v, removed %#v; want no match", matched, removed)
+	}
+	if !reflect.DeepEqual(clusters, originalClusters) {
+		t.Fatalf("clusters changed after ContextSubst mismatch: got %#v, want %#v", clusters, originalClusters)
+	}
+	if !reflect.DeepEqual(positionMap, []int{7, 9, 11}) {
+		t.Fatalf("position map after ContextSubst mismatch = %v, want [7 9 11]", positionMap)
+	}
+}
+
+
 func TestOpenTypeGSUBContextFailureRestoresPositionMap(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
