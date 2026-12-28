@@ -1,3 +1,16 @@
+## Font Stage 4348 — verify nested contextual attachment cache storage rollback (2026-12-28)
+
+- [x] Strengthen the existing contextual whole-Lookup MarkToBase regression with a caller-owned cache already bound to a different variation-coordinate context.
+- [x] Deep-snapshot the caller cache coordinate slice and retain its original backing-storage pointer.
+- [x] Keep the successful nested attachment control proving the first contextual record evaluates the VariationIndex and changes glyph positioning before a later sibling record references a missing LookupList entry.
+- [x] Assert the parent contextual transaction restores glyph state, cache values/context, and the caller's original coordinate backing storage after the descendant failure.
+- [x] Keep the regression in `font_test.go`; no new test file and no production code change.
+- [ ] Run focused nested contextual attachment/cache tests and the full suite on local `main`.
+
+**Status:** REGRESSION COVERAGE COMMITTED; LOCAL GO TESTS NOT RUN in this execution environment. CI excluded.
+
+---
+
 ## Font Stage 4347 — cover Selected GPOS BaseMark-to-MarkToMark cache rollback (2026-12-28)
 
 - [x] Strengthen the existing selected-pass rollback regression: the successful BaseMark Lookup now resolves a real VariationIndex anchor before the later MarkToMark Lookup fails on an unsupported point anchor.

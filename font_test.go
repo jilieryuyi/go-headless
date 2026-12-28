@@ -50288,8 +50288,13 @@ func TestGPOSContextualWholeLookupRollsBackNestedAttachmentVariationIndexOnLater
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
 	}
 	beforeCache := callerCache
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	callerCoordinates := &callerCache.coordinates[0]
 	context := makeContext()
 	context.variationCache = &callerCache
 	if err := applyGPOSContextualLookup(clusters, []gposPairLookup{parent, attachment}, 0, 1, context); err == nil || !strings.Contains(err.Error(), "LookupList index 99 was not parsed") {
@@ -50300,6 +50305,9 @@ func TestGPOSContextualWholeLookupRollsBackNestedAttachmentVariationIndexOnLater
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("failed contextual attachment mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != callerCoordinates {
+		t.Fatal("failed contextual attachment replaced caller cache coordinate storage")
 	}
 }
 
