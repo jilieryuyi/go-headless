@@ -56353,6 +56353,128 @@ func TestGPOSFourLevelMixedContextualPairRollbackOnDeepRecordFailure(t *testing.
 	}
 }
 
+// TestGPOSFourLevelContextualPairVariationCacheRollsBackOnDeepFailure verifies
+// that a deep PairPos can populate its transaction-local VariationIndex cache
+// and mutate both pair participants, yet commits neither when a later
+// descendant record fails.
+func TestGPOSFourLevelContextualPairVariationCacheRollsBackOnDeepFailure(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{
+			Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}},
+		}},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{4}},
+		}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	makeLookups := func(includeFailure bool) []gposPairLookup {
+		records := []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}}
+		if includeFailure {
+			records = append(records, gposLookupRecord{
+				SequenceIndex: 1, LookupListIndex: 99,
+			})
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				chainedContextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: records,
+				}},
+			},
+			{
+				lookupListIndex: 3,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(10)<<16 | uint32(11): {
+						XPlacement: 41,
+						SecondXPlacement: 43,
+						Devices: [8]*gposDeviceTable{nil, nil, validDevice},
+					},
+				},
+			},
+		}
+	}
+	makeContext := func() (*gposDeviceContext, *gposVariationDeviceCache, gposVariationDeviceCache, *float64, *float64) {
+		cache := &gposVariationDeviceCache{
+			outerIndices: [32]uint16{9},
+			innerIndices: [32]uint16{9},
+			values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+			count:        1,
+			store:        store,
+			coordinates:  []float64{0.25},
+			contextSet:   true,
+		}
+		before := *cache
+		before.coordinates = append([]float64(nil), cache.coordinates...)
+		cacheCoordinate := &cache.coordinates[0]
+		coordinates := []float64{0.5}
+		contextCoordinate := &coordinates[0]
+		context := &gposDeviceContext{
+			Store: store, Coordinates: coordinates, variationCache: cache,
+		}
+		return context, cache, before, cacheCoordinate, contextCoordinate
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 12, XOffset: 3, YOffset: -4},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+	}
+
+	// The control confirms that the four-level leaf PairPos applies its
+	// placement to both glyphs and evaluates the VariationIndex delta.
+	control := append([]ShapedCluster(nil), initial...)
+	controlContext, controlCache, controlBeforeCache, _, _ := makeContext()
+	if err := applyGPOSContextualLookup(control, makeLookups(false), 0, 1, controlContext); err != nil {
+		t.Fatalf("four-level VariationIndex PairPos control: %v", err)
+	}
+	if got := []float64{
+		control[0].XOffset, control[1].XOffset, control[0].Advance,
+	}; !reflect.DeepEqual(got, []float64{44, 48, 16}) {
+		t.Fatalf("four-level VariationIndex PairPos control = %v, want [44 48 16]", got)
+	}
+	if !reflect.DeepEqual(*controlCache, controlBeforeCache) {
+		t.Fatalf("successful contextual Lookup mutated caller cache: got %+v, want %+v", *controlCache, controlBeforeCache)
+	}
+
+	// In the failing run the leaf PairPos succeeds first, then the same deep
+	// contextual Lookup references a missing sibling. Glyph state and all
+	// caller-owned cache/coordinate storage must remain unchanged.
+	got := append([]ShapedCluster(nil), initial...)
+	beforeClusters := append([]ShapedCluster(nil), got...)
+	context, callerCache, beforeCache, cacheCoordinate, contextCoordinate := makeContext()
+	err := applyGPOSContextualLookup(got, makeLookups(true), 0, 1, context)
+	if err == nil || !strings.Contains(err.Error(), "LookupList index 99") {
+		t.Fatalf("deep VariationIndex descendant error = %v, want missing LookupList index 99", err)
+	}
+	if !reflect.DeepEqual(got, beforeClusters) {
+		t.Fatalf("deep VariationIndex failure escaped four-level transaction: got %#v, want %#v", got, beforeClusters)
+	}
+	if !reflect.DeepEqual(*callerCache, beforeCache) {
+		t.Fatalf("deep VariationIndex failure mutated caller cache: got %+v, want %+v", *callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) != 1 || &callerCache.coordinates[0] != cacheCoordinate {
+		t.Fatal("deep VariationIndex failure replaced caller cache coordinate storage")
+	}
+	if len(context.Coordinates) != 1 || &context.Coordinates[0] != contextCoordinate || context.Coordinates[0] != 0.5 {
+		t.Fatal("deep VariationIndex failure replaced or mutated caller normalized-coordinate storage")
+	}
+}
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
