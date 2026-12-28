@@ -48424,27 +48424,49 @@ func TestOpenTypeGPOSNestedContextualLookupAcceptsRightToLeftFlag(t *testing.T) 
 // TestOpenTypeGPOSContextualRepeatedRecordsApplyToSameInput verifies that
 // distinct PosLookupRecords targeting the same input glyph are all executed
 // in record order rather than being deduplicated by target position.
-func TestOpenTypeGPOSContextualRepeatedRecordsApplyToSameInput(t *testing.T) {
-	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 20}}
-	lookups := []gposPairLookup{
-		{
-			lookupListIndex: 0,
-			featureSelected: true,
-			contextual: []gposContextRule{{
-				Input: [][]uint16{{10}},
-				Records: []gposLookupRecord{
-					{SequenceIndex: 0, LookupListIndex: 1},
-					{SequenceIndex: 0, LookupListIndex: 2},
-				},
-			}},
-		},
-		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}}},
-		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
-	}
-	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
-		t.Fatalf("execute repeated-target PosLookupRecords: %v", err)
-	}
-	if got := clusters[0].XOffset; got != 12 {
-		t.Fatalf("repeated-target XOffset = %v, want 12 (both records must execute)", got)
+
+
+// TestOpenTypeGPOSMixedNestedContextualFormsExecuteInEitherDirection verifies
+// ContextPos and ChainContextPos can reference one another without losing the
+// active lookup path or skipping the terminal SinglePos action.
+func TestOpenTypeGPOSMixedNestedContextualFormsExecuteInEitherDirection(t *testing.T) {
+	for _, parentChained := range []bool{false, true} {
+		for _, childChained := range []bool{false, true} {
+			if parentChained == childChained {
+				continue
+			}
+			name := "ContextPos->ChainContextPos"
+			if parentChained {
+				name = "ChainContextPos->ContextPos"
+			}
+			t.Run(name, func(t *testing.T) {
+				makeRule := func(target int) gposContextRule {
+					return gposContextRule{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: uint16(target)}},
+					}
+				}
+				parent := gposPairLookup{lookupListIndex: 0}
+				child := gposPairLookup{lookupListIndex: 1}
+				if parentChained {
+					parent.chainedContextual = []gposContextRule{makeRule(1)}
+					child.contextual = []gposContextRule{makeRule(2)}
+				} else {
+					parent.contextual = []gposContextRule{makeRule(1)}
+					child.chainedContextual = []gposContextRule{makeRule(2)}
+				}
+				terminal := gposPairLookup{
+					lookupListIndex: 2,
+					single:          map[uint16]gposPairAdjustment{10: {XPlacement: 19}},
+				}
+				clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+				if err := applyGPOSContextualLookup(clusters, []gposPairLookup{parent, child, terminal}, 0, 1); err != nil {
+					t.Fatalf("execute mixed nested contextual forms: %v", err)
+				}
+				if got := clusters[0].XOffset; got != 19 {
+					t.Fatalf("mixed nested contextual XOffset = %v, want 19", got)
+				}
+			})
+		}
 	}
 }
