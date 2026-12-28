@@ -1,3 +1,19 @@
+## Font Stage 4413 — verify ChainContextPos mark filtering across context zones (2026-12-29)
+
+- [x] Add a backtrack regression proving IgnoreMarks skips an intervening mark while finding the preceding context glyph.
+- [x] Add a subsequent-input regression proving IgnoreMarks skips an intervening mark between matched input glyphs and preserves the PosLookupRecord SequenceIndex target.
+- [x] Add a lookahead regression proving IgnoreMarks skips an intervening mark before the lookahead glyph.
+- [x] Include unfiltered controls demonstrating that the same mark visibly breaks each context sequence when IgnoreMarks is disabled.
+- [x] Keep all cases in the existing `font_test.go` module test suite.
+- [ ] Run gofmt and focused ChainContextPos / contextual LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs` in commit `bcb1571b2ff2e22fc63df3038219d94de2a27b60`. The regression covers Backtrack, the remaining Input sequence, and Lookahead using one ignored mark fixture per subtest. Each unfiltered control confirms the intervening mark blocks the rule; enabling IgnoreMarks allows the rule and its SinglePos PosLookupRecord to execute. The test also verifies the ignored mark itself remains unchanged. No production code or new test files were added. Local formatting and runtime verification remain pending because this session has GitHub repository access but no available local Go checkout/test runner; CI results remain excluded.
+
+**Acceptance:** GPOS ChainContextPos matching applies the parent LookupFlag consistently while traversing backtrack, input, and lookahead glyph sequences, without changing the PosLookupRecord input-sequence index mapping.
+
+---
+
 ## Font Stage 4412 — cover top-level ChainContextPos LookupFlag filtering (2026-12-29)
 
 - [x] Add a top-level ChainContextPos regression for IgnoreMarks on the first input glyph.
