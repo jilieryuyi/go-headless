@@ -1,3 +1,19 @@
+## Font Stage 4236 — Verify nested GSUB ChainContext filtering across all context sequences (2026-12-28)
+
+- [x] Continue Stage 4235 after the user confirmed `gofmt -w font_test.go` passed; do not treat formatting as test execution.
+- [x] Extend the existing `TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences` with a nested type-6 lookup whose own `IgnoreMarks` flag must independently filter Backtrack, Input, and Lookahead.
+- [x] Construct the parent context so it explicitly matches the intervening mark glyphs, while the nested ChainContext sees the filtered visible sequence; assert its nested SingleSubst acts on the correct input glyph.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `55ecfe7a99625ae3af9be7e8c2e34f08ac450d1f`.
+- [ ] Run `gofmt -w font_test.go` and the focused ChainContext/LookupFlag tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — the regression is committed; formatting, compilation, and runtime behavior of this newly added case have not yet been reported.
+
+**Acceptance:** Parent ChainContext matching remains unfiltered, while the referenced nested ChainContext independently skips ignored marks in its Backtrack, Input, and Lookahead sequences and applies its nested action to the expected visible glyph.
+
+---
+
 ## Font Stage 4235 — Verify nested GSUB ChainContext MarkFilteringSet isolation (2026-12-28)
 
 - [x] Continue the nested contextual-lookup audit from Stage 4234 and trace nested type-6 ChainContext dispatch through its own `NestedLookupFlags` and `NestedMarkFilteringSets` metadata.
