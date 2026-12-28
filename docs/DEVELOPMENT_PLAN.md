@@ -5,9 +5,9 @@
 - [x] Cover a declared subtable count that would extend the header into the next Lookup, plus a truncated optional MarkFilteringSet field.
 - [x] Keep all regression cases in the existing `font_test.go`; no new test file or production behavior change.
 - [x] Commit directly to `main`: `62ecb693`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — malformed Lookup header and relative-offset regressions are committed; awaiting the user's local full-suite result.
+**Status:** COMPLETED AND LOCALLY VALIDATED — malformed Lookup header and relative-offset regression cases pass in the user's full-suite run.
 
 **Acceptance:** Selected GPOS parsing rejects truncated Lookup headers, offsets that overlap the Lookup header or a sibling Lookup header, and offsets outside the declared LookupList region without accepting partial positioning data.
 
