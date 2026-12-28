@@ -288,18 +288,21 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				if enterErr != nil { return false, nil, enterErr }
 			}
 			for _, nestedRule := range rules {
+				parentSequencePositions := append([]int(nil), sequencePositions...)
+				parentPositionMap := []int(nil)
+				if positionMap != nil { parentPositionMap = append([]int(nil), (*positionMap)...)}
 				childPositionMap := []int(nil)
 				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedReverseChains, nestedChainContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1, &childPositionMap)
 				if nestedErr != nil { leave(); return false, nil, nestedErr }
 				if matched {
 					remapAfterRemoval(nestedRemoved, target)
-					for i, currentPosition := range sequencePositions {
+					for i, currentPosition := range parentSequencePositions {
 						if currentPosition >= 0 && currentPosition < len(childPositionMap) {
 							sequencePositions[i] = childPositionMap[currentPosition]
 						}
 					}
 					if positionMap != nil {
-						for i, currentPosition := range *positionMap {
+						for i, currentPosition := range parentPositionMap {
 							if currentPosition >= 0 && currentPosition < len(childPositionMap) {
 								(*positionMap)[i] = childPositionMap[currentPosition]
 							}
@@ -319,18 +322,21 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				GlyphDefinition: gdef, NestedLookupFlags: nestedFlags, NestedMarkFilteringSets: nestedMarkSets,
 			}
 			for _, nestedRule := range chainRules {
+				parentSequencePositions := append([]int(nil), sequencePositions...)
+				parentPositionMap := []int(nil)
+				if positionMap != nil { parentPositionMap = append([]int(nil), (*positionMap)...)}
 				childPositionMap := []int(nil)
 				matched, nestedRemoved, nestedErr := applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters, target, nestedRule, nestedLookup, path, depth+1, &childPositionMap)
 				if nestedErr != nil { return false, nil, nestedErr }
 				if matched {
 					remapAfterRemoval(nestedRemoved, target)
-					for i, currentPosition := range sequencePositions {
+					for i, currentPosition := range parentSequencePositions {
 						if currentPosition >= 0 && currentPosition < len(childPositionMap) {
 							sequencePositions[i] = childPositionMap[currentPosition]
 						}
 					}
 					if positionMap != nil {
-						for i, currentPosition := range *positionMap {
+						for i, currentPosition := range parentPositionMap {
 							if currentPosition >= 0 && currentPosition < len(childPositionMap) {
 								(*positionMap)[i] = childPositionMap[currentPosition]
 							}
