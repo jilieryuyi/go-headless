@@ -44882,6 +44882,54 @@ func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 // contextual-lookup transaction boundary, including its run-wide atomicity
 // staging. The lower-level At benchmark isolates per-match execution; this
 // benchmark prevents that microbenchmark from hiding an outer full-run copy.
+func TestGPOSContextualSparseClassifierSmallAndPromotedDependencySet(t *testing.T) {
+	makeParent := func(records []gposLookupRecord) gposPairLookup {
+		return gposPairLookup{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{Input: [][]uint16{{5}}, Records: records}},
+		}
+	}
+	for _, uniqueCount := range []int{1, 8, 9, 16} {
+		t.Run(fmt.Sprintf("unique_%d", uniqueCount), func(t *testing.T) {
+			records := make([]gposLookupRecord, uniqueCount*2)
+			for i := range records {
+				records[i] = gposLookupRecord{
+					SequenceIndex: 0,
+					LookupListIndex: uint16(i % uniqueCount),
+				}
+			}
+			parent := makeParent(records)
+			// Exercise both rule collections and duplicate classification
+			// across the contextual/chained boundary.
+			parent.chainedContextual = []gposContextRule{{Input: [][]uint16{{5}}, Records: records[:1]}}
+			lookups := []gposPairLookup{parent}
+			for i := 0; i < uniqueCount; i++ {
+				lookups = append(lookups, gposPairLookup{
+					lookupListIndex: i,
+					single: map[uint16]gposPairAdjustment{5: {XPlacement: 1}},
+				})
+			}
+			ok, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, 0)
+			if err != nil || !ok || !hasRecords {
+				t.Fatalf("classifier with %d dependencies = (%v, %v, %v), want (true, true, nil)", uniqueCount, ok, hasRecords, err)
+			}
+		})
+	}
+	lookups := []gposPairLookup{
+		makeParent([]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}}),
+	}
+	for i := 0; i < 9; i++ {
+		lookups = append(lookups, gposPairLookup{
+			lookupListIndex: i,
+			single: map[uint16]gposPairAdjustment{5: {XPlacement: 1}},
+		})
+	}
+	lookups = append(lookups, gposPairLookup{lookupListIndex: 9, cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{}}})
+	if ok, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, 0); err != nil || ok || !hasRecords {
+		t.Fatalf("classifier accepted non-sparse dependency after promotion: (%v, %v, %v)", ok, hasRecords, err)
+	}
+}
+
 func TestGPOSContextualSparseClassifierAcceptsSinglePosDependency(t *testing.T) {
 	lookups := []gposPairLookup{
 		{lookupListIndex: 0, contextual: []gposContextRule{{
