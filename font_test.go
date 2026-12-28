@@ -44412,6 +44412,55 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 		}
 	})
  
+	t.Run("nested IgnoreMarks filters its own backtrack input and lookahead", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true}, // Nested backtrack mark.
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 4, HasGlyph: true}, // Nested input mark.
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true}, // Nested lookahead mark.
+			{GlyphID: 7, HasGlyph: true},
+		}
+		parentRule := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{1}, {3}, {2}, {4}, {5}, {6}, {7}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 2, LookupListIndex: 9},
+			},
+		}
+		nestedRule := &openTypeChainContextSubstitutionRule{
+			Backtrack: [][]uint16{{1}},
+			Input: [][]uint16{{2}, {5}},
+			Lookahead: [][]uint16{{7}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 1, LookupListIndex: 10},
+			},
+		}
+		lookup := openTypeContextSubstitutionLookup{
+			LookupIndex: 8,
+			ChainRules: []*openTypeChainContextSubstitutionRule{parentRule},
+			GlyphDefinition: &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 1, 1, 3, 3, 1, 3, 1},
+				hasGlyphClassDef: true,
+			},
+			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{5: 50}}},
+			NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+				9: {nestedRule},
+			},
+			NestedLookupFlags: map[uint16]uint16{9: 0x0008},
+			NestedMarkFilteringSets: map[uint16]uint16{},
+		}
+		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+			&clusters, 0, parentRule, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+		)
+		if err != nil {
+			t.Fatalf("apply nested ChainContext with IgnoreMarks across all sequences: %v", err)
+		}
+		if !matched || clusters[4].GlyphID != 50 {
+			t.Fatalf("nested filtered ChainContext result = matched %v, clusters %#v; want nested match and glyph 50", matched, clusters)
+		}
+	})
+ 
 	t.Run("nested IgnoreMarks applies to its own action target", func(t *testing.T) {
 		clusters := []ShapedCluster{
 			{GlyphID: 1, HasGlyph: true},
