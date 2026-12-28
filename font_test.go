@@ -59458,3 +59458,128 @@ func TestGPOSNestedChainCombinedLookupFlagsPreserveFilteringAndRollback(t *testi
 		t.Fatalf("combined-filter deep failure escaped nested transaction: got %#v, want %#v", failed, initial)
 	}
 }
+
+
+// TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions verifies
+// the same referenced ChainContextPos Lookup is called by parents with
+// conflicting GDEF classifications and LookupFlags, without inheriting either
+// parent's filtering state or retaining stale VariationIndex cache values.
+func TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	tests := []struct {
+		name          string
+		parentIndex   int
+		parentFlag    uint16
+		parentClass   uint16
+		coordinate    float64
+		wantAdvance   float64
+	}{
+		{
+			name: "parent ignores ligature using its own GDEF",
+			parentIndex: 0, parentFlag: 0x0004, parentClass: 2,
+			coordinate: 0.25, wantAdvance: 14,
+		},
+		{
+			name: "parent ignores base using its own GDEF",
+			parentIndex: 1, parentFlag: 0x0002, parentClass: 1,
+			coordinate: 0.5, wantAdvance: 18,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parentGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 0, tt.parentClass},
+				hasGlyphClassDef: true,
+			}
+			childGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 0, 1},
+				hasGlyphClassDef: true,
+			}
+			if err := validateGPOSLookupFlag(tt.parentFlag, 0, parentGDEF); err != nil {
+				t.Fatalf("parent GDEF fixture does not satisfy LookupFlag %#x: %v", tt.parentFlag, err)
+			}
+			if err := validateGPOSLookupFlag(0x0002, 0, childGDEF); err != nil {
+				t.Fatalf("child GDEF fixture does not satisfy IgnoreBaseGlyphs: %v", err)
+			}
+
+			makeLookups := func(includeFailure bool) []gposPairLookup {
+				childRecords := []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 3}}
+				if includeFailure {
+					childRecords = append(childRecords, gposLookupRecord{
+						SequenceIndex: 1, LookupListIndex: 99,
+					})
+				}
+				parent := func(index int, flag uint16, gdef *gposGlyphDefinition) gposPairLookup {
+					return gposPairLookup{
+						lookupListIndex: index,
+						lookupFlag:      flag,
+						glyphDefinition: gdef,
+						chainedContextual: []gposContextRule{{
+							Input: [][]uint16{{10}, {11}},
+							Records: []gposLookupRecord{{
+								SequenceIndex: 0, LookupListIndex: 2,
+							}},
+						}},
+					}
+				}
+				return []gposPairLookup{
+					parent(0, 0x0004, &gposGlyphDefinition{
+						glyphClasses: []uint16{0, 0, 0, 2}, hasGlyphClassDef: true,
+					}),
+					parent(1, 0x0002, &gposGlyphDefinition{
+						glyphClasses: []uint16{0, 0, 0, 1}, hasGlyphClassDef: true,
+					}),
+					{
+						lookupListIndex:   2,
+						lookupFlag:        0x0002,
+						glyphDefinition:   childGDEF,
+						chainedContextual: []gposContextRule{{
+							Input:   [][]uint16{{10}, {11}},
+							Records: childRecords,
+						}},
+					},
+					{
+						lookupListIndex: 3,
+						single: map[uint16]gposPairAdjustment{
+							11: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+						},
+					},
+				}
+			}
+
+			initial := []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true, Advance: 10},
+				{GlyphID: 3, HasGlyph: true}, // Parent classifications conflict; child classifies it as Base.
+				{GlyphID: 11, HasGlyph: true, Advance: 10},
+			}
+			parentContext := &gposDeviceContext{
+				Store: store, Coordinates: []float64{tt.coordinate},
+			}
+			success := append([]ShapedCluster(nil), initial...)
+			if err := applyGPOSContextualLookup(success, makeLookups(false), tt.parentIndex, 1, parentContext); err != nil {
+				t.Fatalf("execute shared child Lookup from parent %d: %v", tt.parentIndex, err)
+			}
+			if got := success[2].Advance; got != tt.wantAdvance {
+				t.Fatalf("parent %d target Advance = %g, want %g at coordinate %g; clusters=%+v",
+					tt.parentIndex, got, tt.wantAdvance, tt.coordinate, success)
+			}
+			if success[1].Advance != initial[1].Advance {
+				t.Fatalf("parent %d/child filtering modified the intervening Base: %+v", tt.parentIndex, success)
+			}
+
+			failed := append([]ShapedCluster(nil), initial...)
+			if err := applyGPOSContextualLookup(failed, makeLookups(true), tt.parentIndex, 1, parentContext); err == nil ||
+				!strings.Contains(err.Error(), "LookupList index 99") {
+				t.Fatalf("parent %d deep child error = %v, want missing LookupList index 99", tt.parentIndex, err)
+			}
+			if !reflect.DeepEqual(failed, initial) {
+				t.Fatalf("parent %d deep child failure leaked positioning: got %#v, want %#v", tt.parentIndex, failed, initial)
+			}
+		})
+	}
+}
