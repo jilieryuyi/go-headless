@@ -48710,3 +48710,53 @@ func TestGPOSNestedContextualPairPosVariationErrorRollsBackParent(t *testing.T) 
 		t.Fatalf("failed parent transaction changed caller VariationIndex cache: got %+v, want %+v", callerCache, beforeCache)
 	}
 }
+
+func TestGPOSContextualSiblingPairPosLookupsIsolateVariationCaches(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10},
+		{GlyphID: 6, HasGlyph: true, Advance: 9},
+		{GlyphID: 7, HasGlyph: true, Advance: 8},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}, {7}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(6): {Devices: [8]*gposDeviceTable{nil, nil, device}},
+				uint32(6)<<16 | uint32(7): {Devices: [8]*gposDeviceTable{nil, nil, device}},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err != nil {
+		t.Fatalf("execute sibling PairPos references: %v", err)
+	}
+	if got := []float64{clusters[0].Advance, clusters[1].Advance, clusters[2].Advance}; !reflect.DeepEqual(got, []float64{14, 13, 8}) {
+		t.Fatalf("sibling PairPos VariationIndex advances = %v, want [14 13 8]", got)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("sibling child lookups mutated caller VariationIndex cache: got %+v, want %+v", callerCache, beforeCache)
+	}
+}
