@@ -20860,6 +20860,48 @@ func TestGPOSVariationDeviceCacheDoesNotRetainFailedEvaluation(t *testing.T) {
 	}
 }
 
+func TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.25, End: 0.75}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{10}}}},
+	}
+	original := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+
+	firstLookup := gposLookupDeviceContext(original)
+	first, err := firstLookup.variationCache.evaluate(device, firstLookup)
+	if err != nil {
+		t.Fatalf("evaluate first lookup coordinates: %v", err)
+	}
+	if first.Delta != 10 {
+		t.Fatalf("first lookup delta = %v, want 10", first.Delta)
+	}
+
+	original.Coordinates[0] = 0.5
+	secondLookup := gposLookupDeviceContext(original)
+	if secondLookup.variationCache == firstLookup.variationCache {
+		t.Fatal("separate lookups unexpectedly share a VariationIndex cache")
+	}
+	second, err := secondLookup.variationCache.evaluate(device, secondLookup)
+	if err != nil {
+		t.Fatalf("evaluate second lookup coordinates: %v", err)
+	}
+	if second.Delta != 5 {
+		t.Fatalf("second lookup delta = %v, want 5 for updated normalized coordinates", second.Delta)
+	}
+
+	// The first lookup retains its own cached result; the new lookup must not
+	// inherit it even though both lookups evaluate the same VariationIndex key.
+	firstAgain, err := firstLookup.variationCache.evaluate(device, firstLookup)
+	if err != nil {
+		t.Fatalf("reevaluate first lookup cache: %v", err)
+	}
+	if firstAgain.Delta != 10 {
+		t.Fatalf("first lookup cached delta changed to %v, want 10", firstAgain.Delta)
+	}
+}
+
 func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
