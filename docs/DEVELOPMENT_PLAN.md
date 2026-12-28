@@ -1,3 +1,19 @@
+## Font Stage 4246 — Verify LookupFlag isolation across multiple nested ContextSubst levels (2026-12-28)
+
+- [x] Extend nested GSUB LookupFlag coverage from a single contextual child to a multi-level ContextSubst chain.
+- [x] Add a regression in the existing `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles`: the intermediate contextual Lookup must match across an intervening GDEF mark only when its own `IgnoreMarks` flag is set, then dispatch a leaf contextual Lookup and SingleSubst.
+- [x] Include the no-flag control to prove the intermediate contextual rule does not match across the mark, while the outer rule still matches.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `a15edcf19d04b00fa8dd7f6c656e554ad78eb51e`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested-context/LookupFlag tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — the multi-level LookupFlag regression and its control are committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** An intermediate nested ContextSubst applies its own LookupFlag when matching its input sequence; the flag neither leaks from the root Lookup nor disappears before the leaf nested Lookup executes.
+
+---
+
 ## Font Stage 4245 — Complete nested ContextSubst LookupFlag filter coverage (2026-12-28)
 
 - [x] Compare the existing nested ContextSubst coverage with the broader nested ChainContextSubst LookupFlag matrix.
