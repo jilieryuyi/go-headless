@@ -1,3 +1,22 @@
+## Font Stage 4465 — cover LTR CursivePos mark filtering and chain advances (2026-12-29)
+
+- [x] Add table-driven LTR CursivePos regressions to the existing `font_test.go`; do not add a test file.
+- [x] Cover `MarkAttachmentType` excluding a mark whose attachment class does not match.
+- [x] Cover `UseMarkFilteringSet` excluding a mark outside the selected set.
+- [x] Verify the filtered mark remains unchanged while its advance contributes to the next eligible glyph's origin.
+- [x] Verify both visible cursive pairs are recorded and chained offsets remain correct.
+- [ ] Run gofmt, the focused Stage 4465 regression, related LTR/RTL CursivePos and GPOS LookupFlag tests, and the full Go suite locally. Ignore all CI results.
+
+**Task status:** TEST IMPLEMENTATION COMMITTED; local formatting and runtime validation pending user feedback. No test pass is claimed.
+
+**Implementation commit:** pending validation.
+
+**Rationale:** Existing GDEF mark-filter CursivePos coverage primarily exercises RTL chain resolution. The LTR path computes successor offsets directly while walking eligible glyphs, so it needs equivalent coverage for both MarkAttachmentType and MarkFilteringSet, including preservation of filtered-mark advances and chained attachment state.
+
+**Acceptance:** Each mark filter independently removes the mark from the attachment sequence without removing its advance from the pen calculation; the visible chain receives the expected X/Y offsets, the filtered mark remains untouched, and exactly the two eligible pairs are recorded.
+
+---
+
 ## Font Stage 4463 — cover IgnoreBaseGlyphs and IgnoreLigatures in sparse PairPos rollback (2026-12-29)
 
 - [x] Add table-driven regressions to the existing `font_test.go`; no new test file was created.
@@ -20,13 +39,13 @@
 - [x] Place the ignored glyph class between two cursive-eligible glyphs and verify traversal links the visible pair across the skipped glyph.
 - [x] Assert the successor receives the expected cursive offsets while the skipped glyph and non-glyph cluster remain unchanged.
 - [x] Run gofmt, the focused Stage 4464 regression, and related GPOS LookupFlag/CursivePos tests locally; user reported all passed.
-- [ ] Re-run the full Go suite after correcting the stale ignored-glyph advance expectation. Ignore all CI results.
+- [x] Re-run the full Go suite after correcting the stale ignored-glyph advance expectation; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IMPLEMENTATION COMMITTED; formatting, focused regression, and related tests passed per user feedback. Full-suite validation pending after the stale expectation correction.
+**Task status:** COMPLETED (user reported gofmt, focused Stage 4464 tests, related GPOS tests, and the full Go suite all passed on 2026-12-29).
 
 **Implementation commits:** prior regression `3cbee6a96304ac0e010008ca0feed30ef6b95702`; expanded independent Base/Ligature cases `0d5879cb2a4d160c252772c10c9aca29480b9cf2`.
 
-**Validation update (2026-12-29):** User reported `gofmt`, the focused Stage 4464 test, and related CursivePos/LookupFlag/attachment tests passed. The full suite exposed a pre-existing CursivePos Base/Ligature regression assertion that expected `15` despite the ignored glyph contributing an advance of `7`; the correct successor offset is `22` (`5 + 7 + 10`). Updated that assertion and documented the arithmetic. Full-suite validation remains pending.
+**Validation update (2026-12-29):** User reported `gofmt`, the focused Stage 4464 test, and related CursivePos/LookupFlag/attachment tests passed. The full suite exposed a pre-existing CursivePos Base/Ligature regression assertion that expected `15` despite the ignored glyph contributing an advance of `7`; the correct successor offset is `22` (`5 + 7 + 10`). Updated that assertion and documented the arithmetic. The user subsequently reported the corrected focused tests, related GPOS tests, and full suite all passed on 2026-12-29.
 
 **Rationale:** The shared GPOS glyph traversal is used by CursivePos as well as PairPos. Existing Cursive LookupFlag coverage demonstrated IgnoreMarks but did not independently exercise GDEF base and ligature filtering. This regression protects the distinct cursive attachment path and confirms skipped advances remain part of the pen calculation.
 
