@@ -2355,6 +2355,78 @@ func TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags(t *testing
 }
 
 
+
+// TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags verifies
+// that the parent ContextPos and its referenced MarkToBase lookup each apply
+// their own GDEF MarkFilteringSet while retaining original cluster indices.
+func TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags(t *testing.T) {
+	anchor := func(x, y int16) *gposMarkBaseAnchor { return &gposMarkBaseAnchor{X: x, Y: y} }
+	gdef := &gposGlyphDefinition{
+		glyphClasses:      []uint16{0, 1, 3, 3},
+		markGlyphSets:     [][]uint16{{3}}, // Glyph 2 is excluded; glyph 3 is included.
+		hasGlyphClassDef: true,
+	}
+	newClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, Text: "base", HasGlyph: true, Advance: 500},
+			{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+			{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+		}
+	}
+	newLookups := func(contextFlag, attachmentFlag uint16) []gposPairLookup {
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				lookupFlag:      contextFlag,
+				markFilteringSet: 0,
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Backtrack: [][]uint16{{1}},
+					Input:     [][]uint16{{3}},
+					Records:   []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				lookupFlag:      attachmentFlag,
+				markFilteringSet: 0,
+				glyphDefinition: gdef,
+				markBase: &gposMarkBaseLookup{
+					marks: map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: *anchor(5, 6)}},
+					bases: map[uint16][]*gposMarkBaseAnchor{1: {anchor(30, 40)}},
+				},
+			},
+		}
+	}
+	tests := []struct {
+		name           string
+		contextFlag    uint16
+		attachmentFlag uint16
+		wantX, wantY   float64
+	}{
+		{name: "both lookups independently filter intermediate mark", contextFlag: 0x0010, attachmentFlag: 0x0010, wantX: -475, wantY: 34},
+		{name: "context filters but nested attachment does not", contextFlag: 0x0010, attachmentFlag: 0, wantX: 0, wantY: 0},
+		{name: "nested attachment filters but context does not match", contextFlag: 0, attachmentFlag: 0x0010, wantX: 0, wantY: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := newClusters()
+			if err := applyGPOSContextualLookup(clusters, newLookups(tt.contextFlag, tt.attachmentFlag), 0, 1); err != nil {
+				t.Fatalf("apply contextual lookup with nested MarkToBase and MarkFilteringSet: %v", err)
+			}
+			filtered := clusters[1]
+			if filtered.GlyphID != 2 || filtered.Text != "filtered-intermediate-mark" || filtered.XOffset != 7 || filtered.YOffset != 8 {
+				t.Fatalf("intermediate filtered mark changed: %+v", filtered)
+			}
+			mark := clusters[2]
+			if mark.XOffset != tt.wantX || mark.YOffset != tt.wantY {
+				t.Fatalf("eligible mark offset = (%v,%v), want (%v,%v); clusters=%+v", mark.XOffset, mark.YOffset, tt.wantX, tt.wantY, clusters)
+			}
+		})
+	}
+}
+
+
 // TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences verifies
 // that one ContextPos rule dispatches multiple nested attachment lookups to
 // their own SequenceIndex targets without collapsing the glyph indices.
