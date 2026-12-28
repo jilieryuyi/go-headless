@@ -1,3 +1,16 @@
+## Font Stage 4103 — Verify later overlapping GPOS rules are not evaluated after a match (2026-12-28)
+
+- [x] Add a regression where the first ContextPos rule matches and applies a valid positioning lookup, while a later overlapping rule contains an invalid SequenceIndex.
+- [x] Assert the lookup succeeds and commits only the first rule's positioning instead of surfacing the later rule's unreachable error.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production-code change, or dependency.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. This checks that first-match selection is a true short circuit, not merely a choice of which successful positioning result to retain.
+
+**Acceptance:** Once an earlier ContextPos rule matches, later overlapping rules are not evaluated, including their PosLookupRecord validation and execution.
+
+---
+
 ## Font Stage 4102 — Verify contextual GPOS continues past non-matching earlier rules (2026-12-28)
 
 - [x] Add a regression with an earlier rule that does not match and a later rule that does.
