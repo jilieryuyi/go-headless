@@ -2849,11 +2849,12 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 		if err != nil { return err }
 		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark.GlyphID)
 		if err != nil { return err }
-		// MarkToLigature establishes a replacement attachment origin. Do not
-		// carry the mark's previous local offset into the new anchor result;
-		// retain only the ligature parent's already-positioned origin.
-		newXOffset := base.XOffset
-		newYOffset := base.YOffset
+		// Preserve both glyph origins while resolving this attachment. The
+		// outer Lookup executor rebases covered marks to the phase-entry
+		// snapshot before a later MarkToLigature Lookup, so replacement across
+		// Lookups does not require dropping the mark's original local offset.
+		newXOffset := mark.XOffset + base.XOffset
+		newYOffset := mark.YOffset + base.YOffset
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
 			return errors.New("goheadless: GPOS MarkToLigature parent-offset validation overflow")
 		}
