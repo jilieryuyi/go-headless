@@ -1,3 +1,21 @@
+## Font Stage 4436 — nested PairPos neighbor mutation rollback (2026-12-29)
+
+- [x] Add `TestGPOSNestedPairPosNeighborMutationRollsBackAfterLaterChildFailure` to the existing `font_test.go`; no new test file.
+- [x] Exercise a parent ContextPos whose first PosLookupRecord invokes a PairPos child for glyphs 11 and 12, with a non-glyph cluster between their physical cluster indices.
+- [x] Verify the PairPos child applies ValueRecord1 and ValueRecord2 to both original neighboring glyph clusters while leaving the intervening non-glyph cluster unchanged.
+- [x] Invoke a second child at parent SequenceIndex 1 that targets glyph 12 and fails with a negative horizontal advance.
+- [x] Assert that the enclosing contextual transaction restores both glyphs' PairPos mutations and the complete original cluster slice after the later child fails.
+- [ ] Run gofmt and the focused Stage 4435–4436 nested GPOS rollback tests locally.
+- [ ] Run the broader nested GPOS regression group and the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (PairPos neighbor rollback regression committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a control and failure path to the existing font test module. The parent ContextPos matches glyphs 11 and 12 even though a layout-only cluster separates their physical indices. Its first record applies PairPos to both glyphs (ValueRecord1 adjusts glyph 11; ValueRecord2 adjusts glyph 12); its second record targets glyph 12 with SinglePos. The success control confirms the two PairPos records and later placement accumulate on the correct clusters. The failure control applies a negative horizontal advance in the second child and asserts that the PairPos changes to both neighbors are rolled back together, including preservation of the intervening non-glyph cluster. Test commit: `202ed71a7d9a41d51d4093f3ccf47d68867f5299`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** A contextual PairPos child may mutate both physical neighbor clusters; if a later PosLookupRecord fails, the enclosing contextual Lookup must restore every PairPos mutation atomically, even when glyph indices are non-contiguous in the shaped-cluster slice.
+
+---
+
 ## Font Stage 4435 — repeated nested GPOS rollback across non-glyph clusters (2026-12-29)
 
 - [x] Extend the existing `TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure`; do not create a new test file.
