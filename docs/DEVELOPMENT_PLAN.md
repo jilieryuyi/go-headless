@@ -1943,3 +1943,15 @@
 **Status:** IN_PROGRESS — deterministic Format 1 parser regression matrix added; awaiting user-local full-suite validation. CI is ignored.
 
 **Acceptance:** Coverage Format 1 accepts empty and strictly increasing in-range glyph arrays and rejects malformed lengths, duplicate/descending IDs, and out-of-font glyph IDs.
+
+
+## Stage 245 — Correct LookupList diagnostics and contextual GPOS fixture failure scope (2026-12-28)
+
+- [x] Preserve detailed LookupList offset diagnostics while including the stable `lookup N offset out of bounds` classification expected by callers and regression tests.
+- [x] Pass the active subtest's `*testing.T` into the ChainContextPos Format 3 fixture builder so fixture failures cannot invoke `FailNow` on the parent test.
+- [x] Keep regression coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — both reported failure causes have targeted code/test changes on `main`; full local validation remains pending. The GPOS test change corrects failure ownership and will expose any remaining fixture or execution assertion in its own subtest.
+
+**Acceptance:** Malformed LookupList entries report a stable out-of-bounds classification with diagnostic details; contextual GPOS fixture failures are scoped to the active subtest and never terminate its parent test.

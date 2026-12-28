@@ -40047,7 +40047,7 @@ func TestOpenTypeGSUBNestedChainContextErrorReleasesActiveLookupPath(t *testing.
 // first-match short-circuiting across real type-8 ChainContextPos subtables.
 
 func TestSelectedGPOSChainContextPositionFormat3MatchesBacktrackAndLookahead(t *testing.T) {
-	buildFont := func(backtrackGlyph, inputGlyph, lookaheadGlyph uint16) *FontContainer {
+	buildFont := func(t *testing.T, backtrackGlyph, inputGlyph, lookaheadGlyph uint16) *FontContainer {
 		put16 := func(data []byte, offset int, value uint16) {
 			binary.BigEndian.PutUint16(data[offset:offset+2], value)
 		}
@@ -40157,7 +40157,7 @@ func TestSelectedGPOSChainContextPositionFormat3MatchesBacktrackAndLookahead(t *
 		{name: "lookahead does not match", backtrack: 9, input: 10, lookahead: 12},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			font := buildFont(9, 10, 11)
+			font := buildFont(t, 9, 10, 11)
 			shaped := ShapedText{Clusters: []ShapedCluster{
 				{GlyphID: tc.backtrack, HasGlyph: true},
 				{GlyphID: tc.input, HasGlyph: true},

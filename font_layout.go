@@ -121,7 +121,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		absolute := int(lookupOffset) + int(offset)
 		minimumLookupOffset := 2 + 2*lookupCount
 		if int(offset) < minimumLookupOffset || absolute < int(lookupOffset) || absolute > len(lookupData)-6 {
-			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d offset %d resolves to %d outside LookupList bounds (minimum offset %d, table length %d)", tag, i, offset, absolute, minimumLookupOffset, len(lookupData))
+			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d offset out of bounds (offset %d resolves to %d; minimum offset %d, table length %d)", tag, i, offset, absolute, minimumLookupOffset, len(lookupData))
 		}
 		offsets[i] = offset
 		lookupStarts[i] = absolute
