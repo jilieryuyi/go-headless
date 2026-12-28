@@ -42740,8 +42740,50 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			}
 		})
 	}
-}
 
+	// Measure the membership-strategy crossover across realistic Coverage
+	// cardinalities. Every candidate set is ascending and the matching glyph
+	// is deliberately last, keeping the binary and linear workloads identical.
+	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256} {
+		for _, strategy := range []struct {
+			name   string
+			sorted bool
+		}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
+			b.Run(fmt.Sprintf("coverage_size_%d/%s", size, strategy.name), func(b *testing.B) {
+				clusters := make([]ShapedCluster, 64)
+				for i := range clusters {
+					clusters[i] = ShapedCluster{GlyphID: 1000, HasGlyph: true}
+				}
+				position := 24
+				wideSet := func() []uint16 {
+					set := make([]uint16, size)
+					for i := 0; i < size-1; i++ {
+						set[i] = uint16(i)
+					}
+					set[size-1] = 1000
+					return set
+				}
+				rule := gposContextRule{
+					Backtrack: [][]uint16{wideSet(), wideSet()},
+					Input: [][]uint16{wideSet(), wideSet(), wideSet()},
+					Lookahead: [][]uint16{wideSet(), wideSet()},
+					sortedGlyphSets: strategy.sorted,
+				}
+				indices, matched := matchOpenTypeContextRuleWithLookup(clusters, position, rule, nil)
+				want := []int{position, position + 1, position + 2}
+				if !matched || !reflect.DeepEqual(indices, want) {
+					b.Fatalf("coverage size %d %s fixture = %v, matched=%v; want %v", size, strategy.name, indices, matched, want)
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					benchmarkOpenTypeContextMatchIndices, _ = matchOpenTypeContextRuleWithLookup(clusters, position, rule, nil)
+				}
+			})
+		}
+	}
+
+}
 func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1000, HasGlyph: true},
