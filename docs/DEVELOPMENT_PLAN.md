@@ -1,3 +1,16 @@
+## Stage 327 — Reject malformed GPOS LookupList offset entries (2026-12-28)
+
+- [x] Extend the existing 256-Lookup integration fixture with duplicate LookupList offsets.
+- [x] Cover an Offset16 that resolves into the LookupList's own count/offset array.
+- [x] Cover an Offset16 that resolves beyond the bounded LookupList region.
+- [x] Assert malformed tables fail through the selected-GPOS entry point; keep tests in `font_test.go`.
+- [x] Commit directly to `main`: `852a164c`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — LookupList index-table boundary regressions are committed; awaiting local full-suite validation.
+
+**Acceptance:** Duplicate, self-overlapping, and out-of-range LookupList Offset16 entries are rejected before selected GPOS lookups can be consumed.
+
 ## Stage 326 — Reject malformed GPOS Lookup header and subtable boundaries (2026-12-28)
 
 - [x] Extend the existing 256-Lookup sibling-boundary integration test with malformed selected Lookup header cases.
