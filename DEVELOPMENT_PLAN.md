@@ -1,3 +1,15 @@
+## Font Stage 4120 — Validate chained-context lookup dependency ordering (2026-12-28)
+
+- [ ] Audit selected GPOS lookup scheduling when a ChainContextPos Lookup references a dependency whose LookupList index is earlier or later than the parent.
+- [ ] Add binary-level regressions in `font_test.go` for dependency execution order and duplicate dependency references, preserving LookupList index semantics.
+- [ ] Verify nested dependencies do not execute twice when referenced by multiple matching contextual records.
+- [ ] Preserve error propagation and LookupFlag ownership for each dependency; do not weaken malformed-table checks.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — scope established; implementation and regression coverage pending. CI is ignored.
+
+---
+
 ## Font Regression Follow-up 4119 — Consolidate GPOS/GSUB regression acceptance (2026-12-28)
 
 - [x] Record user-reported full-suite success for the latest ChainContextPos Format 3 fixture and diagnostics changes.
@@ -128,9 +140,9 @@
 - [x] Give each subtable a distinct SinglePos dependency and adjustment so the winning subtable is observable.
 - [x] Assert only the first encoded matching ChainContextPos subtable executes and the later dependency does not alter positioning.
 - [x] Keep the regression in the existing `font_test.go`; no production-code change or new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — binary-level ChainContextPos first-match regression committed; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.
 
 **Acceptance:** For a valid GPOS type-8 Lookup with multiple matching ChainContextPos subtables, the first matching subtable in encoded order applies exactly one referenced positioning action; later matching subtables are not executed.
 
