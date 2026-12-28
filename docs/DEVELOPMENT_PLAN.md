@@ -2,13 +2,14 @@
 
 - [x] Audit nested contextual execution staging and confirm the per-match clone preserves atomicity for direct helper callers as well as nested PosLookupRecords.
 - [x] Skip the full-run staging clone when a matched contextual rule has no PosLookupRecords; the rule still consumes its matched Input sequence without mutating clusters.
+- [x] Skip materializing Input indices for matched rules without PosLookupRecords; the matcher now returns the consumed endpoint directly, with a zero-allocation regression assertion.
 - [x] Validate all matched PosLookupRecord SequenceIndex values before staging, so an invalid later record fails without cloning the full Cluster run or executing earlier records.
 - [x] Add an invalid-SequenceIndex benchmark across 64, 1,024, and 16,384 Clusters to quantify the rejected transaction's allocation cost.
 - [x] Add paired match/miss benchmarks at 64, 1,024, and 16,384 clusters to isolate full-run staging cost; fixture setup stays outside the timed loop.
 - [ ] Obtain user-local focused and full-suite validation; CI is ignored.
 - [ ] Obtain ten-run benchmark results and quantify allocation/latency scaling before considering any transactional redesign.
 
-**Status:** TWO SAFE FAST PATHS AND BENCHMARKS ADDED ON MAIN — record-free matches skip staging, and matched rules with invalid SequenceIndex values are rejected before staging or executing records. Valid rules with records retain transactional staging. Local test and benchmark validation is pending.
+**Status:** THREE SAFE FAST PATHS AND BENCHMARKS ADDED ON MAIN — record-free matches skip both Input-index materialization and staging; invalid SequenceIndex values are rejected before staging or executing records. Valid rules with records retain transactional staging. Local test and benchmark validation is pending.
 
 **Acceptance:** Match/miss measurements expose the incremental full-run copy cost at increasing cluster counts; any future optimization must preserve direct-call and nested transaction rollback guarantees.
 
