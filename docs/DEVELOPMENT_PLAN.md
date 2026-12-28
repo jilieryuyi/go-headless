@@ -1,3 +1,16 @@
+## Stage 361 — Avoid redundant copies in owned GPOS sibling indexes (2026-12-28)
+
+- [x] Keep `sortedOpenTypeContextSiblingOffsets` input-immutable for general callers by copying once.
+- [x] Add an ownership-explicit parser helper that sorts and validates transferred temporary slices in place.
+- [x] Route parser call sites using freshly allocated Rule offsets, RuleSet offsets, and assembled child-offset lists through the owned helper, avoiding the wrapper's second copy.
+- [x] Preserve duplicate-offset rejection and existing parser/test coverage in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `fe72744f`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — parser-owned temporary slices now avoid redundant defensive copies while the general helper preserves caller immutability; awaiting complete local validation.
+
+**Acceptance:** Existing immutability tests continue to pass, and parser call sites sort their own temporary buffers in place without an additional full-slice copy.
+
 ## Stage 360 — Preserve caller-owned GPOS contextual offset slices (2026-12-28)
 
 - [x] Restore copy-before-sort behavior in `sortedOpenTypeContextSiblingOffsets`; return a sorted independent slice without mutating caller input.
