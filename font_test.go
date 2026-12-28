@@ -42160,3 +42160,44 @@ func TestOpenTypeLayoutSiblingBoundaryIndexScale(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeLigatureSiblingBoundaryIndexScale(t *testing.T) {
+	const count = 2048
+	headerEnd := 6 + count*2
+	coverageOffset := headerEnd
+	coverageLength := 4 + count*2
+	data := make([]byte, headerEnd+coverageLength+count*10)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
+	binary.BigEndian.PutUint16(data[4:], count)
+	binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], count)
+	for i := 0; i < count; i++ {
+		binary.BigEndian.PutUint16(data[coverageOffset+4+i*2:], uint16(i+1))
+		// Keep payloads in reverse physical order to exercise sibling indexing
+		// independently from Coverage order.
+		setRelative := coverageOffset + coverageLength + (count-1-i)*10
+		binary.BigEndian.PutUint16(data[6+i*2:], uint16(setRelative))
+		set := data[setRelative : setRelative+10]
+		binary.BigEndian.PutUint16(set[0:], 1)
+		binary.BigEndian.PutUint16(set[2:], 4)
+		binary.BigEndian.PutUint16(set[4:], uint16(30000+i))
+		binary.BigEndian.PutUint16(set[6:], 2)
+		binary.BigEndian.PutUint16(set[8:], uint16(40000+i))
+	}
+	got, err := parseOpenTypeLigatureSubtable(data, 50000)
+	if err != nil {
+		t.Fatalf("parse %d reverse-ordered ligature sets: %v", count, err)
+	}
+	if len(got) != count {
+		t.Fatalf("got %d ligature sets, want %d", len(got), count)
+	}
+	for i := 0; i < count; i++ {
+		glyph := uint16(i + 1)
+		rules := got[glyph]
+		if len(rules) != 1 || rules[0].OutputGlyph != uint16(30000+i) || len(rules[0].Components) != 1 || rules[0].Components[0] != uint16(40000+i) {
+			t.Fatalf("glyph %d has unexpected ligature rules: %+v", glyph, rules)
+		}
+	}
+}
