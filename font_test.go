@@ -38509,6 +38509,25 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 		if err != nil {
 			return
 		}
+		if classCount != 0 {
+			var maxClass uint16
+			for _, classID := range classes {
+				if classID > maxClass {
+					maxClass = classID
+				}
+			}
+			// classCount is exclusive: the highest referenced class must
+			// become invalid when the bound is reduced to that class ID.
+			if maxClass > 0 {
+				if _, err := parseOpenTypeContextClassDefinition(data, glyphCount, maxClass); err == nil {
+					t.Fatalf("accepted ClassDef after reducing exclusive class bound to %d: %x", maxClass, data)
+				}
+			}
+		}
+		again, err := parseOpenTypeContextClassDefinition(data, glyphCount, classCount)
+		if err != nil || !reflect.DeepEqual(classes, again) {
+			t.Fatalf("contextual ClassDef parse is not deterministic: %x: %v", data, err)
+		}
 		if len(classes) != int(glyphCount) {
 			t.Fatalf("accepted contextual ClassDef produced %d classes, want %d", len(classes), glyphCount)
 		}
