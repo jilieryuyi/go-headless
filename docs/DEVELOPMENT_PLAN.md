@@ -6,7 +6,7 @@
 - [ ] Obtain user-local focused and full-suite validation; CI is ignored.
 - [ ] Obtain ten-run benchmark results and quantify allocation/latency scaling before considering any transactional redesign.
 
-**Status:** BENCHMARK ADDED ON MAIN — no production behavior changed. The per-match staging copy remains in place because existing tests assert that direct contextual execution rolls back earlier records when a later record fails.
+**Status:** OPTIMIZATION AND BENCHMARK ADDED ON MAIN — matched rules with no PosLookupRecords now return their consumed Input endpoint without cloning the cluster run. Rules with records retain transactional staging to preserve rollback guarantees. Local test and benchmark validation is pending.
 
 **Acceptance:** Match/miss measurements expose the incremental full-run copy cost at increasing cluster counts; any future optimization must preserve direct-call and nested transaction rollback guarantees.
 
