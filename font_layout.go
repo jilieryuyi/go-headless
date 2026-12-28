@@ -2689,18 +2689,17 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(
 		glyphDefinition, err = parseOpenTypeGDEF(gdefData, metrics.GlyphCount)
 		if err != nil { return nil, err }
 	}
+	nextBoundary := func(sorted []int, target, fallback int) int {
+		next := sort.Search(len(sorted), func(i int) bool { return sorted[i] > target })
+		if next < len(sorted) { return sorted[next] }
+		return fallback
+	}
 	for _, lookupIndex := range lookupIndices {
 		if lookupIndex < 0 || lookupIndex >= lookupCount {
 			return nil, errors.New("goheadless: selected GSUB lookup index out of range")
 		}
 		start := lookupStarts[lookupIndex]
-		end := len(data)
-		for _, next := range sortedStarts {
-			if next > start {
-				end = next
-				break
-			}
-		}
+		end := nextBoundary(sortedStarts, start, len(data))
 		if start < 0 || start > end-6 {
 			return nil, errors.New("goheadless: invalid selected GSUB lookup bounds")
 		}
@@ -2766,17 +2765,11 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(
 				if target < start || target > len(data)-8 {
 					return nil, errors.New("goheadless: selected GSUB extension target out of bounds")
 				}
-				subEnd := len(data)
-				for _, nextStart := range sortedStarts {
-					if nextStart > target && nextStart < subEnd {
-						subEnd = nextStart
-					}
-				}
-				for _, nextOffset := range ordered {
-					nextTarget := start + nextOffset
-					if nextOffset > subOffset && nextTarget > target && nextTarget < subEnd {
-						subEnd = nextTarget
-					}
+				subEnd := nextBoundary(sortedStarts, target, len(data))
+				nextSubtable := nextBoundary(ordered, subOffset, int(^uint(0)>>1))
+				if nextSubtable != int(^uint(0)>>1) {
+					nextTarget := start + nextSubtable
+					if nextTarget > target && nextTarget < subEnd { subEnd = nextTarget }
 				}
 				var extensionErr error
 				effectiveType, subtable, extensionErr = parseOpenTypeGSUBExtensionSubtable(data[target:subEnd])
@@ -2797,17 +2790,11 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(
 				}
 			} else {
 				target := start + subOffset
-				subEnd := len(data)
-				for _, nextStart := range sortedStarts {
-					if nextStart > target && nextStart < subEnd {
-						subEnd = nextStart
-					}
-				}
-				for _, next := range ordered {
-					nextTarget := start + next
-					if next > subOffset && nextTarget > target && nextTarget < subEnd {
-						subEnd = nextTarget
-					}
+				subEnd := nextBoundary(sortedStarts, target, len(data))
+				nextSubtable := nextBoundary(ordered, subOffset, int(^uint(0)>>1))
+				if nextSubtable != int(^uint(0)>>1) {
+					nextTarget := start + nextSubtable
+					if nextTarget > target && nextTarget < subEnd { subEnd = nextTarget }
 				}
 				subtable = data[target:subEnd]
 			}
