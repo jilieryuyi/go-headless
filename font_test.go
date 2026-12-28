@@ -48518,3 +48518,66 @@ func TestOpenTypeGPOSMixedNestedContextualFormsRollbackOnDescendantError(t *test
 		})
 	}
 }
+
+// TestGPOSContextualPairPosJournalRollsBackOverlappingPairWindows verifies
+// rollback when consecutive PairPos records share a glyph: the first record
+// changes glyphs 5/6, the second changes 6/7, and the third fails on a
+// VariationIndex. Reverse journal replay must restore every original cluster.
+func TestGPOSContextualPairPosJournalRollsBackOverlappingPairWindows(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
+		{GlyphID: 6, HasGlyph: true, Advance: 9, XOffset: 3, YOffset: 4},
+		{GlyphID: 7, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+		{GlyphID: 8, HasGlyph: true, Advance: 7, XOffset: 7, YOffset: 8},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}, {7}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 2},
+					{SequenceIndex: 2, LookupListIndex: 3},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(6): {XPlacement: 11, SecondXPlacement: 12},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(6)<<16 | uint32(7): {XPlacement: 13, SecondXPlacement: 14},
+			},
+		},
+		{
+			lookupListIndex: 3,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(7)<<16 | uint32(8): {
+					Devices: [8]*gposDeviceTable{nil, nil, invalid},
+				},
+			},
+			},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil {
+		t.Fatal("contextual PairPos unexpectedly succeeded with an invalid third-record VariationIndex")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("overlapping PairPos journal failed to restore all glyphs: got %#v, want %#v", clusters, before)
+	}
+	if context.variationCache != nil && context.variationCache.count != 0 {
+		t.Fatalf("failed overlapping PairPos transaction retained %d variation-cache entries", context.variationCache.count)
+	}
+}
