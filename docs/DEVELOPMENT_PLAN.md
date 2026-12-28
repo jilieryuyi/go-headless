@@ -12,6 +12,8 @@
 
 **Acceptance:** Invalid normalized coordinates are still rejected and now identify the exact VariationIndex row; the original validation error remains available through Go error unwrapping.
 
+**Follow-up diagnosis:** The reported rerun still expected the obsolete `goheadless: coordinate count` text. Commit `00ba1c5e2868697ee18c4679e755064706988d9a` changes the exact assertion in this test to `goheadless: variation coordinate count`; current `main` was re-read and contains that corrected string. This output therefore came from a checkout that had not incorporated that commit. No additional production or test change is warranted until the local checkout is synchronized.
+
 ## Font Stage 4389 — retain VariationIndex context for invalid region references (2026-12-29)
 
 - [x] Extend ItemVariationStore evaluation diagnostics so an out-of-range region reference identifies its VariationIndex outer/inner indices and region slot.
