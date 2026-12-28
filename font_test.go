@@ -39816,6 +39816,27 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+func TestExpandOpenTypeClassGlyphsPreallocatesSortedMembership(t *testing.T) {
+	classes := []uint16{2, 1, 2, 0, 1, 2, 0}
+	got := expandOpenTypeClassGlyphs(classes)
+	want := map[uint16][]uint16{
+		0: {3, 6},
+		1: {1, 4},
+		2: {0, 2, 5},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("expanded class glyphs = %v, want %v", got, want)
+	}
+	for classID, glyphs := range got {
+		if cap(glyphs) != len(glyphs) {
+			t.Errorf("class %d glyph slice capacity = %d, want exact length %d", classID, cap(glyphs), len(glyphs))
+		}
+	}
+	if got := expandOpenTypeClassGlyphs(nil); len(got) != 0 {
+		t.Fatalf("empty ClassDef expansion = %v, want empty map", got)
+	}
+}
+
 func TestOpenTypeContextPositionFormat2SharesImmutableClassGlyphLists(t *testing.T) {
 	// Two rules in one class set use the same first-position coverage class
 	// and the same secondary input class. The decoded glyph lists are immutable
