@@ -16656,6 +16656,52 @@ func TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark(t *testing.T) {
 	}
 }
 
+func TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	makeSubtable := func(leftGlyph, rightGlyph uint16) *gposCursiveLookup {
+		return &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			leftGlyph:  {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 10, Y: 5, XDevice: device}},
+			rightGlyph: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+		}}
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 5},
+		{GlyphID: 3, HasGlyph: true, Advance: 8},
+		{GlyphID: 4, HasGlyph: true, Advance: 2},
+	}}
+	lookups := []gposPairLookup{
+		{lookupListIndex: 73, featureSelected: true, cursive: makeSubtable(1, 2)},
+		{lookupListIndex: 73, featureSelected: true, cursive: makeSubtable(3, 4)},
+	}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, context); err != nil {
+		t.Fatalf("apply selected CursivePos subtables in one Lookup: %v", err)
+	}
+	if got := shaped.Clusters[1]; got.XOffset != 22 || got.YOffset != 4 {
+		t.Fatalf("first CursivePos subtable result = (%g,%g), want (22,4)", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[3]; got.XOffset != 20 || got.YOffset != 4 {
+		t.Fatalf("second CursivePos subtable result = (%g,%g), want (20,4)", got.XOffset, got.YOffset)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("selected CursivePos mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+}
+
 func TestSelectedGPOSCursiveMatchStateIsScopedPerLookup(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
