@@ -1,3 +1,19 @@
+## Font Stage 4424 — nested ChainContextPos IgnoreMarks across context zones (2026-12-29)
+
+- [x] Review existing nested GPOS IgnoreMarks start-glyph and mark-filtering-set coverage.
+- [x] Identify the missing composition: IgnoreMarks was not directly exercised across Backtrack, subsequent Input, and Lookahead in a referenced GPOS ChainContextPos Lookup.
+- [x] Add `TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones` to the existing `font_test.go`.
+- [x] Include unfiltered controls proving an intervening Mark blocks each context-zone match.
+- [x] Verify the nested Lookup's IgnoreMarks flag skips only the Mark and still applies the child SinglePos to the intended glyph.
+- [ ] Run gofmt and the focused nested GPOS IgnoreMarks test locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added three focused cases for Backtrack, subsequent Input, and Lookahead. Each case compares an unfiltered control with a nested ChainContextPos Lookup using IgnoreMarks and verifies that the intervening GDEF Mark remains unmodified while the PosLookupRecord reaches the intended target. The test is committed as `484fc588b20cf1ccc6e2d8cb499a18c2a564515b`. Local formatting and runtime validation remain pending because this session has GitHub repository operations but no local Go checkout/test runner; CI results are intentionally ignored.
+
+**Acceptance:** A referenced ChainContextPos Lookup applies its own IgnoreMarks policy consistently to all three context zones, without positioning or consuming the ignored Mark and without shifting the PosLookupRecord target.
+
+---
+
 ## Font Stage 4423 — repeated four-level PairPos Lookup cache reuse (2026-12-29)
 
 - [x] Audit rule-scoped child Lookup context reuse and existing repeated-record PairPos/cache regressions.
