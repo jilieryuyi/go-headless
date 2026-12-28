@@ -49701,7 +49701,6 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := unmatchedShaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
 		t.Fatalf("unmatched ligature Lookup changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
-}
 	// A matching ligature base with a missing component anchor is also an
 	// unsuccessful attachment and must preserve the earlier MarkToBase history.
 	missingAnchorShaped := &ShapedText{Clusters: []ShapedCluster{
@@ -49729,6 +49728,7 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := missingAnchorShaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
 		t.Fatalf("missing component anchor changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
+}
 
 
 
