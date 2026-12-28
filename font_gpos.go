@@ -2431,6 +2431,9 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
 	}
+	if s.Font == nil {
+		return errors.New("goheadless: GPOS positioning requires a font")
+	}
 	lookups, err := s.Font.parseSelectedGPOSPairLookupsForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag)
 	if err != nil {
 		return err
