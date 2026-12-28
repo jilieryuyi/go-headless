@@ -1669,12 +1669,13 @@ type gposContextualDependency struct {
 	hasPairPos      bool
 }
 
+const gposContextualLinearDependencyLimit = 8
+
 func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextualDependency, []uint16, []uint32, int, int) {
 	// Tiny contextual rules are common and cheaper to resolve with a short
 	// linear scan than to allocate a probe table. Larger uint16-bounded record
 	// lists use open addressing to avoid quadratic dependency discovery.
-	const linearDependencyLimit = 8
-	useDependencyIndex := len(records) > linearDependencyLimit
+	useDependencyIndex := len(records) > gposContextualLinearDependencyLimit
 	dependencyCapacity := len(records)
 	if useDependencyIndex && dependencyCapacity > 16 {
 		// The record-to-dependency mapping is record-sized, but the unique
@@ -1749,7 +1750,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	// Keep dependency descriptors in first-record order; parsed lookups are
 	// attached below in source order.
 	dependencies, recordDependencies, dependencySlots, tableMask, hashShift := buildGPOSContextualDependencies(records)
-	useDependencyIndex := len(records) > 8
+	useDependencyIndex := len(records) > gposContextualLinearDependencyLimit
 	// Attach parsed lookups in source order. Large rules use the same probe
 	// index; tiny rules avoid the index allocation and use bounded linear work.
 	for _, lookup := range lookups {
