@@ -6,9 +6,9 @@
 - [x] Add a 2,048-glyph reverse-physical-order LigatureSet regression in existing `font_test.go`, validating every output and component glyph.
 - [x] Commit implementation directly to `main`: `53804c14`.
 - [x] Commit scale regression directly to `main`: `328a2443`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — GSUB LigatureSubst sibling boundaries now use logarithmic next-offset lookup; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — GSUB LigatureSubst sibling boundaries use logarithmic next-offset lookup; the user confirmed the full suite passes.
 
 **Acceptance:** Large reverse-ordered LigatureSet payloads preserve Coverage-to-set mapping, Ligature rule boundaries, and decoded glyphs without quadratic sibling scans.
 
