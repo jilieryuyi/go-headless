@@ -33312,7 +33312,21 @@ func TestGPOSContextualWholeLookupRollsBackNestedPairVariationCacheOnLaterError(
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
 		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
 	}
-	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
+	}
+	beforeCache := callerCache
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	cacheCoordinates := &callerCache.coordinates[0]
+	contextCoordinates := []float64{0.5}
+	contextCoordinate := &contextCoordinates[0]
+	context := &gposDeviceContext{Store: store, Coordinates: contextCoordinates, variationCache: &callerCache}
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	clusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 2},
@@ -33349,8 +33363,14 @@ func TestGPOSContextualWholeLookupRollsBackNestedPairVariationCacheOnLaterError(
 	if !reflect.DeepEqual(clusters, before) {
 		t.Fatalf("failed contextual Lookup changed glyphs: got %#v, want %#v", clusters, before)
 	}
-	if context.variationCache != nil && context.variationCache.count != 0 {
-		t.Fatalf("failed contextual Lookup mutated caller cache: count=%d", context.variationCache.count)
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed contextual Lookup mutated caller-owned cache: got %+v, want %+v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != cacheCoordinates {
+		t.Fatal("failed contextual Lookup replaced caller cache coordinate storage")
+	}
+	if len(context.Coordinates) == 0 || &context.Coordinates[0] != contextCoordinate || context.Coordinates[0] != 0.5 {
+		t.Fatal("failed contextual Lookup replaced or mutated caller normalized coordinates")
 	}
 }
 

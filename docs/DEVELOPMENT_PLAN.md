@@ -1,3 +1,16 @@
+## Font Stage 4356 — preserve caller cache ownership on nested contextual failure (2026-12-29)
+
+- [x] Audit parent/child/grandchild GPOS Lookup cache creation and confirm each referenced Lookup uses a private cache and copied normalized-coordinate vector.
+- [x] Strengthen the existing nested PairPos rollback regression with a populated caller-owned cache from a different coordinate generation.
+- [x] Assert a descendant failure rolls back glyph changes while preserving every caller cache field and the original cache coordinate backing array.
+- [x] Assert the caller's normalized-coordinate slice remains the same storage and retains its value.
+- [ ] Run gofmt and focused nested contextual rollback, grandchild cache sharing, sibling cache isolation, and VariationIndex generation tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; the execution path already creates private child caches. Local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A failed nested contextual PairPos transaction cannot replace or mutate a populated caller cache or its coordinate storage. Regression remains in `font_test.go`.
+
 ## Font Stage 4355 — protect VariationIndex cache generations during failed context changes (2026-12-28)
 
 - [x] Audit `gposVariationDeviceCache.evaluate` and confirm that context rebinding must happen only after a VariationIndex evaluation succeeds.
