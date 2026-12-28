@@ -41169,6 +41169,10 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 // FuzzOpenTypeContextClassDefinition checks bounded contextual ClassDef
 // expansion, implicit class-zero membership, and optional class-count limits.
 func FuzzOpenTypeContextClassDefinition(f *testing.F) {
+	// Late invalid records must be rejected even after valid earlier records.
+	f.Add([]byte{0, 1, 0, 0, 0, 2, 0, 1, 0, 2}, uint16(65535), uint16(2))
+	f.Add([]byte{0, 2, 0, 2, 0, 0, 0, 1, 0, 1, 0, 2, 0, 3, 0, 2}, uint16(65535), uint16(2))
+	f.Add([]byte{0, 2, 0, 2, 0, 0, 0, 1, 0, 1, 0, 1, 0, 3, 0, 1}, uint16(65535), uint16(2))
 	// Header failures must reject even with the largest glyph domain, before
 	// allocating a glyph-indexed ClassDef array.
 	f.Add([]byte{0, 1, 0, 0, 0, 1}, uint16(65535), uint16(2))
