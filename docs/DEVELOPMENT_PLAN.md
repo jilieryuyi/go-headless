@@ -2,6 +2,8 @@
 
 - [x] Treat a nil contextual execution-path map as an empty invocation-local path at the validated recursive entry.
 - [x] Add a regression case to the existing `font_test.go` recursion-boundary test; do not create a new test file.
+- [x] Verify that a nil active-path map still detects self-referential lookups and rolls back cluster mutations.
+- [x] Check the recursion-depth guard before allocating a replacement active-path map.
 - [ ] Run gofmt on the modified Go files locally.
 - [ ] Run the focused recursion-boundary and nested contextual GPOS tests locally.
 - [ ] Run the complete Go test suite locally; ignore all CI results.
