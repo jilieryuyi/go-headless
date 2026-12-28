@@ -5,9 +5,9 @@
 - [x] Reuse existing parser validation and determinism/round-trip invariants; keep production parsing unchanged.
 - [x] Keep additions in existing `font_test.go`; no new test file or dependency.
 - [x] Commit directly to `main`: `e0d74413`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after this commit on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — populated zero-bound Format 2 seeds are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — populated zero-bound Format 2 seeds passed the user's full-suite run.
 
 **Acceptance:** Both ClassDef fuzz targets cover a populated Format 2 mapping whose explicit and implicit entries all resolve to class zero while the exclusive class bound is zero.
 
