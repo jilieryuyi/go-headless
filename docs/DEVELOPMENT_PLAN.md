@@ -1,3 +1,16 @@
+## Stage 304 — Fuzz explicit class-zero Format 2 ranges and implicit gaps (2026-12-28)
+
+- [x] Add a Format 2 seed with explicit class-zero ranges before and after a non-default class-one range, leaving implicit class-zero gaps between ranges.
+- [x] Add matching seeds to generic and contextual ClassDef fuzz targets using glyphCount 9 and classCount 2.
+- [x] Reuse existing determinism, parser-differential, glyph/class-bound, and Format 1/Format 2 round-trip invariants, including split-range coverage.
+- [x] Keep additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
+- [x] Commit directly to `main`: `efb6b044`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — explicit Format 2 class-zero range seeds are committed; awaiting the user's local full-suite result. Stage 303 remains independently pending validation.
+
+**Acceptance:** Both ClassDef fuzz entry points exercise explicit class-zero Format 2 ranges interleaved with a non-default range and implicit default gaps, and accepted mappings retain exact semantics through existing round-trip checks.
+
 ## Stage 303 — Cover explicit class-zero Format 1 ranges and implicit gaps (2026-12-28)
 
 - [x] Add a populated Format 1 seed whose explicit range begins at glyph 3 and assigns four glyphs to class zero, with implicit class-zero gaps before and after the range.
