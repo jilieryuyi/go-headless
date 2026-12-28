@@ -1,3 +1,16 @@
+## Font Stage 4382 — preserve caller cache storage across sparse contextual rollback (2026-12-29)
+
+- [x] Extend the existing sparse-contextual later-match failure regression with a valid, already-bound caller VariationIndex cache generation.
+- [x] Capture the caller cache coordinate backing-array identity and the caller normalized-coordinate backing-array identity before execution.
+- [x] Assert the successful first-rule control and the later-rule failure both preserve caller cache values and backing storage.
+- [x] Assert whole-rule rollback preserves the caller normalized-coordinate slice storage and value.
+- [ ] Run gofmt and the focused sparse contextual later-match rollback test locally.
+- [ ] Run sparse/contextual nested and sibling VariationIndex cache rollback regressions. CI results remain ignored.
+
+**Status:** REGRESSION STRENGTHENED AND COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no test file was added.
+
+**Acceptance:** A successful sparse child Lookup followed by a later sparse-rule failure cannot replace or mutate either the caller's bound cache coordinate snapshot or its normalized-coordinate storage.
+
 ## Font Stage 4381 — verify contextual later-match rollback preserves cache storage (2026-12-29)
 
 - [x] Review the existing regression where an earlier contextual match successfully evaluates PairPos VariationIndex and a later match fails.

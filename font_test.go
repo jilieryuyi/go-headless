@@ -51892,9 +51892,16 @@ func TestGPOSSparseContextualRulesRollbackAcrossLaterMatchFailure(t *testing.T) 
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
 	}
 	beforeCache := callerCache
-	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	cacheCoordinateStorage := &callerCache.coordinates[0]
+	coordinates := []float64{0.5}
+	contextCoordinateStorage := &coordinates[0]
+	context := &gposDeviceContext{Store: store, Coordinates: coordinates, variationCache: &callerCache}
 	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
 	clusters := []ShapedCluster{
@@ -51940,6 +51947,12 @@ func TestGPOSSparseContextualRulesRollbackAcrossLaterMatchFailure(t *testing.T) 
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("later sparse rule failure mutated caller cache: got %+v, want %+v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) != 1 || &callerCache.coordinates[0] != cacheCoordinateStorage {
+		t.Fatal("later sparse rule failure replaced caller cache coordinate backing storage")
+	}
+	if len(context.Coordinates) != 1 || &context.Coordinates[0] != contextCoordinateStorage || context.Coordinates[0] != 0.5 {
+		t.Fatal("later sparse rule failure replaced or mutated caller normalized-coordinate storage")
 	}
 }
 
