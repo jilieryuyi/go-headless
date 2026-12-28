@@ -42297,3 +42297,39 @@ func TestOpenTypeMultipleSubstitutionSequenceBoundaryIndexScale(t *testing.T) {
 		}
 	}
 }
+
+func TestOpenTypePositioningFeatureListReversePayloadScale(t *testing.T) {
+	const count = 2048
+	const scriptListSize = 18
+	const featureListSize = 2 + count*6
+	const featureOffset = scriptListSize
+	data := make([]byte, featureOffset+featureListSize+count*4)
+
+	// One DFLT Script selects Feature 0. All FeatureRecords are validated,
+	// although only the first one is selected for the returned lookup list.
+	binary.BigEndian.PutUint16(data[0:], 1)
+	copy(data[2:6], "DFLT")
+	binary.BigEndian.PutUint16(data[6:], 8)
+	binary.BigEndian.PutUint16(data[8:], 4) // default LangSys
+	binary.BigEndian.PutUint16(data[10:], 0)
+	binary.BigEndian.PutUint16(data[12:], 0) // lookupOrder
+	binary.BigEndian.PutUint16(data[14:], 0xffff)
+	binary.BigEndian.PutUint16(data[16:], 1)
+	binary.BigEndian.PutUint16(data[18:], 0) // selected FeatureIndex 0
+
+	binary.BigEndian.PutUint16(data[featureOffset:], count)
+	payloadStart := featureOffset+featureListSize
+	for i := 0; i < count; i++ {
+		record := data[featureOffset+2+i*6:]
+		copy(record[:4], "kern")
+		relative := featureListSize+(count-1-i)*4
+		binary.BigEndian.PutUint16(record[4:6], uint16(relative))
+		binary.BigEndian.PutUint16(data[featureOffset+relative+2:], 0)
+	}
+	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
+	if err != nil { t.Fatalf("select from %d reverse-ordered GPOS Features: %v", count, err) }
+	if !reflect.DeepEqual(indices, []int{0}) {
+		t.Fatalf("selected GPOS feature indices = %v, want [0]", indices)
+	}
+	_ = payloadStart
+}
