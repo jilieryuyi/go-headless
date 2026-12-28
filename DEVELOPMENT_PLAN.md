@@ -1,3 +1,17 @@
+## Font Stage 4450 — preflight matched nested GPOS rules at dispatch (2026-12-29)
+
+- [x] Reproduce the reported unchanged three-zone failure from the user's latest local run against the Stage 4449 commit.
+- [x] Add a dedicated preflight at the referenced-Lookup dispatch boundary: match the first rule for the actual target under that Lookup's own LookupFlag/GDEF, then validate all SequenceIndex and child LookupList references before dispatching descendants.
+- [x] Preserve the executor-side preflight for direct top-level contextual execution and keep staged mutation/undo-journal behavior unchanged.
+- [x] Keep production changes in font_gpos.go; reuse the existing font test module.
+- [ ] Run gofmt and the focused nested-context regression locally.
+- [ ] Run the three-zone GDEF test, nested flag/rollback controls, and full local Go suite. Ignore all CI results.
+
+**Status:** IMPLEMENTATION COMMITTED; local runtime verification pending. Stage 4449's executor-only preflight did not resolve the user's reported failure. Stage 4450 moves an additional validation boundary to recursive child dispatch so a matched intermediate Lookup's malformed sibling record is checked before a deeper filtered target can short-circuit execution.
+
+**Acceptance:** All three deep-base-filtered cases report missing LookupList index 99, all three eligible-ligature controls remain successful, and failed execution leaves clusters unchanged. Existing contextual LookupFlag and rollback tests must pass.
+
+---
 ## Font Stage 4449 — preflight all matched contextual PosLookupRecord dependencies (2026-12-29)
 
 - [x] Trace the supplied three-zone failure through the matched-rule execution path; local reproduction remains pending.

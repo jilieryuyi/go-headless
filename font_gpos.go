@@ -1757,6 +1757,60 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 	return applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, allLookups, lookupEntry, lookupListIndex, target, scale, active, depth, nil, deviceContexts...)
 }
 
+// validateMatchedGPOSContextualDependencies preflights the first rule that
+// the referenced Lookup would execute at target. Doing this at the recursive
+// dispatch boundary ensures a filtered grandchild cannot hide a malformed
+// sibling PosLookupRecord in its matched parent rule.
+func validateMatchedGPOSContextualDependencies(clusters []ShapedCluster, allLookups, lookupEntry []gposPairLookup, target int) error {
+	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
+		return nil
+	}
+	for parentIndex := range lookupEntry {
+		parent := &lookupEntry[parentIndex]
+		if len(parent.contextual) == 0 && len(parent.chainedContextual) == 0 {
+			continue
+		}
+		if gposLookupIgnoresGlyph(*parent, clusters[target].GlyphID) {
+			continue
+		}
+		for ruleSetIndex := 0; ruleSetIndex < 2; ruleSetIndex++ {
+			rules := parent.contextual
+			if ruleSetIndex == 1 {
+				rules = parent.chainedContextual
+			}
+			for _, rule := range rules {
+				inputIndices, _, matched := matchOpenTypeContextRuleWithLookupMode(clusters, target, rule, parent, len(rule.Records) != 0)
+				if !matched {
+					continue
+				}
+				for _, record := range rule.Records {
+					sequence := int(record.SequenceIndex)
+					if sequence >= len(inputIndices) {
+						return fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
+					}
+				}
+				for _, record := range rule.Records {
+					childIndex := int(record.LookupListIndex)
+					childEntry := collectGPOSLookupEntry(allLookups, childIndex)
+					if len(childEntry) == 0 {
+						return fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", childIndex)
+					}
+					for _, child := range childEntry {
+						if err := validateGPOSLookupExecutionFlag(child); err != nil {
+							return err
+						}
+						if child.unsupported {
+							return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", child.lookupListIndex)
+						}
+					}
+				}
+				// Execution stops at the first matching rule in this Lookup.
+				return nil
+			}
+		}
+	}
+	return nil
+}
 func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedCluster, allLookups, lookupEntry []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, lookupContexts map[int]*gposDeviceContext, deviceContexts ...*gposDeviceContext) (resultErr error) {
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
@@ -1779,6 +1833,9 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 	}
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
+	}
+	if err := validateMatchedGPOSContextualDependencies(clusters, allLookups, lookupEntry, target); err != nil {
+		return err
 	}
 	// Every referenced LookupList entry owns a cache distinct from its parent.
 	// The rule-scoped registry retains that context across repeated
