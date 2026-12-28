@@ -1,3 +1,16 @@
+Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
+
+- [x] Add Format 2 seeds for the final valid glyph (`0xfffe`), first out-of-domain glyph (`0xffff`), ranges crossing the domain edge, reversed endpoints, and explicit class zero.
+- [x] Add Format 1 seeds for a final valid start, an out-of-domain start, and a glyph span crossing the 65,535-glyph boundary.
+- [x] Route the new seeds through existing generic/contextual differential, deterministic, offset, and class-bound invariants.
+- [x] Keep additions in existing `font_test.go`; no production behavior, new test file, or dependency.
+- [x] Commit directly to `main`: `82a49bb9`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — uint16 glyph-domain boundary seeds are committed; awaiting local full-suite validation.
+
+**Acceptance:** Both valid final-glyph encodings and malformed/out-of-domain boundary encodings are safely handled by the existing parser differential and bounds invariants without arithmetic wraparound or panic.
+
 ## Stage 311 — Match contextual ClassDef Format 2 maximum-record fuzz coverage (2026-12-28)
 
 - [x] Add a contextual Format 2 seed containing the maximum 65,535 ordered one-glyph ranges, matching the generic ClassDef fuzz target.
@@ -5,9 +18,9 @@
 - [x] Reuse existing contextual parser invariants for deterministic output, glyph/class bounds, and Format 1/Format 2 round trips.
 - [x] Keep additions in existing `font_test.go`; no production behavior, new test file, or dependency.
 - [x] Commit directly to `main`: `ed83b3fd`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — maximum-record contextual Format 2 seed and every final-record truncation suffix are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — contextual Format 2 maximum-record parsing and every final-record truncation suffix are covered.
 
 **Acceptance:** The contextual parser accepts the complete maximum-record Format 2 table and rejects each truncation that removes 1–6 bytes from the final record without panicking or producing a partial mapping.
 
