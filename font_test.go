@@ -16700,6 +16700,35 @@ func TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext(t *testing.T) 
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("selected CursivePos mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
 	}
+
+	// Exercise the exact in-place boundary used by the selected pass with its
+	// single Lookup-scoped context. Both sibling subtables reference the same
+	// VariationIndex; the second evaluation must hit the first subtable's cache.
+	lookupContext := gposLookupDeviceContext(context)
+	cacheProbe := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 5},
+		{GlyphID: 3, HasGlyph: true, Advance: 8},
+		{GlyphID: 4, HasGlyph: true, Advance: 2},
+	}}
+	firstFlags := gposPairLookup{lookupListIndex: 73}
+	secondFlags := gposPairLookup{lookupListIndex: 73}
+	if err := applySelectedGPOSCursiveSubtableInPlace(cacheProbe, makeSubtable(1, 2), &firstFlags, 1, lookupContext); err != nil {
+		t.Fatalf("apply first selected CursivePos subtable through shared context: %v", err)
+	}
+	if err := applySelectedGPOSCursiveSubtableInPlace(cacheProbe, makeSubtable(3, 4), &secondFlags, 1, lookupContext); err != nil {
+		t.Fatalf("apply second selected CursivePos subtable through shared context: %v", err)
+	}
+	if lookupContext.variationCache == nil || lookupContext.variationCache.count != 1 {
+		got := 0
+		if lookupContext.variationCache != nil {
+			got = lookupContext.variationCache.count
+		}
+		t.Fatalf("sibling CursivePos subtables retained %d VariationIndex cache entries, want one shared entry", got)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("shared selected CursivePos context mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
 }
 
 func TestSelectedGPOSCursiveMatchStateIsScopedPerLookup(t *testing.T) {
