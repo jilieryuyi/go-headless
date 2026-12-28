@@ -1,3 +1,19 @@
+## Font Stage 4421 — four-level PairPos neighbor rollback (2026-12-29)
+
+- [x] Review existing nested PairPos neighbor and VariationIndex rollback regressions.
+- [x] Identify the remaining depth gap: existing neighbor rollback coverage reaches two nested contextual levels, while four-level coverage previously exercised SinglePos only.
+- [x] Add `TestGPOSFourLevelMixedContextualPairRollbackOnDeepRecordFailure` to the existing `font_test.go`.
+- [x] Include a successful four-level PairPos control that proves both the target glyph and its right neighbor are modified.
+- [x] Trigger a missing LookupList reference in a later record at the deepest contextual level and assert the entire original run is restored.
+- [ ] Run gofmt and the focused four-level PairPos rollback test locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added a four-level ContextPos → ChainContextPos → ContextPos → PairPos regression. The successful control verifies both PairPos participants receive their expected XOffset adjustments; the failure case executes that PairPos first, then fails on descendant LookupList index 99, and checks the complete cluster slice against its pre-transaction snapshot. No production-code change is justified unless this regression exposes a defect. Local gofmt and tests remain pending.
+
+**Acceptance:** A descendant PairPos must not leak either its target-glyph or neighboring-glyph mutations when a later record fails at the same deep contextual level.
+
+---
+
 ## Font Stage 4420 — verify four-level mixed contextual rollback (2026-12-29)
 
 - [x] Audit existing sparse and staged GPOS contextual transaction paths and nearby rollback regressions.
