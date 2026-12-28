@@ -15,23 +15,19 @@
 
 ## Font Stage 4464 — cover GDEF base/ligature filtering in CursivePos traversal (2026-12-29)
 
-- [ ] Extend the existing `font_test.go` GPOS LookupFlag attachment-traversal coverage; do not add a test file.
-- [ ] Add independent `IgnoreBaseGlyphs` and `IgnoreLigatures` CursivePos cases with GDEF GlyphClassDef data.
-- [ ] Place the ignored glyph class between two cursive-eligible glyphs and verify traversal links the visible pair across the skipped glyph.
-- [ ] Assert the successor receives the expected cursive offset while the skipped glyph remains unchanged.
-- [ ] Run gofmt, the focused Stage 4464 regression, related GPOS LookupFlag/CursivePos tests, and the full Go suite. Ignore all CI results.
+- [x] Extend the existing `font_test.go` GPOS LookupFlag attachment-traversal coverage; no test file added.
+- [x] Add independent `IgnoreBaseGlyphs` and `IgnoreLigatures` CursivePos cases with GDEF GlyphClassDef data.
+- [x] Place the ignored glyph class between two cursive-eligible glyphs and verify traversal links the visible pair across the skipped glyph.
+- [x] Assert the successor receives the expected cursive offsets while the skipped glyph and non-glyph cluster remain unchanged.
+- [ ] Run gofmt, the focused Stage 4464 regression, related GPOS LookupFlag/CursivePos tests, and the full Go suite locally. Ignore all CI results.
 
-**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending.
+**Task status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation pending user feedback. No test pass is claimed.
 
-**Implementation commit:** `3cbee6a96304ac0e010008ca0feed30ef6b95702`.
+**Implementation commits:** prior regression `3cbee6a96304ac0e010008ca0feed30ef6b95702`; expanded independent Base/Ligature cases `0d5879cb2a4d160c252772c10c9aca29480b9cf2`.
 
-**Rationale:** Sparse PairPos now has direct coverage for both remaining GDEF class filters. The shared GPOS glyph traversal is also used by CursivePos, but the existing Cursive LookupFlag regression only demonstrates IgnoreMarks. Exercise base and ligature filtering on this distinct positioning path to guard against a future divergence between pair positioning and cursive attachment traversal.
+**Rationale:** The shared GPOS glyph traversal is used by CursivePos as well as PairPos. Existing Cursive LookupFlag coverage demonstrated IgnoreMarks but did not independently exercise GDEF base and ligature filtering. This regression protects the distinct cursive attachment path and confirms skipped advances remain part of the pen calculation.
 
-**Acceptance:** Each flag independently skips its matching GDEF class between two cursive-eligible glyphs; the successor receives the expected cursive offset, and the skipped glyph remains unchanged.
-
-**Rationale:** Stages 4459–4462 verify sparse PairPos endpoint discovery across non-glyph clusters and mark-specific LookupFlag policies. The remaining GDEF class-based filtering bits, `IgnoreBaseGlyphs` and `IgnoreLigatures`, must be shown to exclude their respective glyph classes consistently in both PairPos execution and sparse rollback journaling.
-
-**Acceptance:** Each flag independently skips its matching GDEF class, selects the later eligible glyph, rolls back all cluster mutations after the right ValueRecord fails, and journals exactly the two participating endpoints.
+**Acceptance:** Each flag independently skips its matching GDEF class, selects the later eligible glyph, preserves skipped-cluster state and intervening advances, and positions the visible cursive pair correctly.
 
 ---
 
