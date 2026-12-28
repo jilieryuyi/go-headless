@@ -1,11 +1,22 @@
+## Stage 257 — Bound PairPos and ValueRecord sibling-boundary lookup cost (2026-12-28)
+
+- [ ] Use sorted sibling boundaries for logarithmic next-offset lookup in PairPos Format 1 and ValueRecord Device resolution.
+- [ ] Replace the nested Device-versus-PairSet overlap scan with a sorted interval check, preserving rejection of overlapping inline records.
+- [ ] Add regression coverage in the existing `font_test.go` for many PairSets and shared Device references, including unsorted physical offsets and overlap rejection.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — bounded lookup optimization and regression coverage are being implemented.
+
+**Acceptance:** PairPos Format 1 retains existing parsing and overlap semantics while avoiding repeated linear scans over sorted sibling boundaries.
+
 ## Stage 256 — SinglePos exclusive bounds and device determinism (2026-12-28)
 
 - [x] Extend existing SinglePos fuzz target to reject each decoded glyph at its exclusive glyph-count boundary.
 - [x] Compare device data as well as positioning values on repeated parsing.
 - [x] Retain coverage in `font_test.go` without new files or dependencies.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — checks committed; local validation pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — exclusive glyph bounds and device determinism checks passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** Accepted SinglePos data rejects a glyph-count bound equal to any decoded glyph and produces identical device values on repeated parsing.
 
