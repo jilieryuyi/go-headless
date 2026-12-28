@@ -1,3 +1,17 @@
+## Font Stage 4402 — cover GDEF-dependent LookupFlags in sparse dependency preflight (2026-12-29)
+
+- [x] Inspect the sparse SinglePos/PairPos dependency preflight and confirm every distinct dependency's complete Lookup entry is validated before cluster journaling or mutation.
+- [x] Expand the existing TestGPOSContextualSparseRecordsPreflightAllDependenciesBeforeMutation in font_test.go to cover reserved bits, IgnoreMarks without GlyphClassDef, MarkAttachmentType without MarkAttachClassDef, and an out-of-range MarkFilteringSet on a later sibling subtable.
+- [x] Keep the earlier valid dependency first in record order and assert that every later metadata failure leaves clusters and the transaction journal untouched.
+- [ ] Run gofmt and the focused sparse preflight regression locally.
+- [ ] Run sparse GPOS preflight, LookupFlag, rollback/cache, and full Go test groups. Ignore all CI results.
+
+**Status:** REGRESSION COVERAGE COMMITTED DIRECTLY TO main: 67550f2e91df84be8ea0d0b7730ed058466b2e2b. Static inspection confirms the preflight validates each dependency's full sibling entry before creating the undo journal or applying any record. The regression now exercises all four LookupFlag validation classes against a later sibling subtable and asserts no cluster or journal mutation. Local gofmt and runtime validation remain pending.
+
+**Acceptance:** A malformed GDEF-dependent LookupFlag in any referenced sibling subtable is rejected during preflight, before earlier valid dependencies can mutate positioning or transaction state.
+
+---
+
 ## Font Stage 4401 — validate referenced GPOS Lookup metadata before absent-target no-op (2026-12-29)
 
 - [x] Trace the validated-entry executor and identify that its early absent-target return bypassed the complete Lookup-entry validation performed by the public referenced-Lookup path.
