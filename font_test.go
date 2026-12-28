@@ -44369,6 +44369,49 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 		}
 	})
 
+	t.Run("nested MarkFilteringSet applies to its own ChainContext target", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true},
+		}
+		parentRule := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{1}, {3}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 1, LookupListIndex: 9},
+			},
+		}
+		nestedRule := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{3}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 10},
+			},
+		}
+		lookup := openTypeContextSubstitutionLookup{
+			LookupIndex: 8,
+			ChainRules: []*openTypeChainContextSubstitutionRule{parentRule},
+			GlyphDefinition: &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 1, 3, 3, 0},
+				markGlyphSets: [][]uint16{{4}},
+				hasGlyphClassDef: true,
+			},
+			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{3: 30}}},
+			NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+				9: {nestedRule},
+			},
+			NestedLookupFlags: map[uint16]uint16{9: 0x0010},
+			NestedMarkFilteringSets: map[uint16]uint16{9: 0},
+		}
+		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+			&clusters, 0, parentRule, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+		)
+		if err != nil {
+			t.Fatalf("apply nested ChainContext with MarkFilteringSet: %v", err)
+		}
+		if !matched || clusters[1].GlyphID != 3 {
+			t.Fatalf("nested MarkFilteringSet ChainContext result = matched %v, clusters %#v; want parent match and unchanged mark glyph 3", matched, clusters)
+		}
+	})
+ 
 	t.Run("nested IgnoreMarks applies to its own action target", func(t *testing.T) {
 		clusters := []ShapedCluster{
 			{GlyphID: 1, HasGlyph: true},
