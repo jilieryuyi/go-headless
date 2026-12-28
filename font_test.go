@@ -51342,3 +51342,50 @@ func TestOpenTypeGSUBContextSubstitutionSkipsIgnoredInterveningGlyphs(t *testing
 		t.Fatalf("filtered ContextSubst result = matched %v, clusters %#v; want [1, 3, 20]", matched, clusters)
 	}
 }
+
+
+// TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass verifies
+// that ContextSubst applies all LookupFlag filters to its invocation glyph,
+// including glyphless clusters, rather than skipping forward to a later base.
+func TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 1, 2, 3, 3, 3, 1},
+		markAttachClasses: []uint16{0, 0, 0, 0, 1, 0, 0},
+		markGlyphSets: [][]uint16{{6}},
+		hasGlyphClassDef: true,
+		hasMarkAttachClassDef: true,
+	}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{6}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{7: {{6: 60}}}
+	cases := []struct {
+		name string
+		start ShapedCluster
+		flag uint16
+		markSet uint16
+	}{
+		{name: "IgnoreBaseGlyphs", start: ShapedCluster{GlyphID: 1, HasGlyph: true}, flag: 0x0002},
+		{name: "IgnoreLigatures", start: ShapedCluster{GlyphID: 2, HasGlyph: true}, flag: 0x0004},
+		{name: "IgnoreMarks", start: ShapedCluster{GlyphID: 3, HasGlyph: true}, flag: 0x0008},
+		{name: "MarkAttachmentType", start: ShapedCluster{GlyphID: 4, HasGlyph: true}, flag: 0x0200},
+		{name: "MarkFilteringSet", start: ShapedCluster{GlyphID: 5, HasGlyph: true}, flag: 0x0010, markSet: 0},
+		{name: "glyphless cluster", start: ShapedCluster{Text: "source-only"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{tc.start, {GlyphID: 6, Text: "a", HasGlyph: true}}
+			matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+				&clusters, 0, rule, substitutions, nil, nil, nil, nil, nil,
+				tc.flag, tc.markSet, gdef, nil, nil, nil, 0,
+			)
+			if err != nil {
+				t.Fatalf("execute ContextSubst from filtered start: %v", err)
+			}
+			if matched || clusters[0] != tc.start || clusters[1].GlyphID != 6 {
+				t.Fatalf("filtered starting cluster triggered ContextSubst: matched=%v clusters=%#v", matched, clusters)
+			}
+		})
+	}
+}
