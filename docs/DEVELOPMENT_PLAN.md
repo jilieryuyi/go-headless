@@ -12734,3 +12734,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — production fix committed; local verification pending.
 
 **Acceptance:** Failed SinglePos and Anchor Device evaluations leave an initially unbound Lookup cache unbound and empty; successful VariationIndex evaluations bind the context and populate one cache entry.
+
+
+### Stage 4183 — Cover rollback across a populated GPOS cache-generation switch (2026-12-28)
+
+- [x] Add a regression to the existing `font_test.go` verifying that a failed SinglePos after a coordinate change restores the previous successful cache generation, including Store/coordinate identity, VariationIndex key, and cached delta.
+- [x] Verify the failed positioning operation leaves the target cluster unchanged and that the restored cache remains reusable.
+- [x] Reuse the existing font test module; no new test file.
+- [x] Commit directly to `main`: `9a2821f301a447998f004de3b7626565e8ee01c1`.
+- [ ] Await local focused and full-suite test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — regression committed; local verification pending.
+
+**Acceptance:** A failed operation during a coordinate-generation transition restores the previous cache snapshot exactly and does not commit partial positioning changes.
