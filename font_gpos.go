@@ -1716,6 +1716,14 @@ func gposLookupEntryIsSparsePositioningOnly(lookups []gposPairLookup, lookupList
 }
 
 func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupListIndex int) (singleOnly, hasRecords bool, err error) {
+	entry := collectGPOSLookupEntry(lookups, lookupListIndex)
+	return gposContextualLookupSparsePositioningOnlyEntry(lookups, entry)
+}
+
+// gposContextualLookupSparsePositioningOnlyEntry classifies dependencies for
+// an already collected parent Lookup entry. The whole-Lookup executor reuses
+// its entry slice here instead of scanning all parsed lookups a second time.
+func gposContextualLookupSparsePositioningOnlyEntry(lookups, entry []gposPairLookup) (singleOnly, hasRecords bool, err error) {
 	// Most rules reference only a few distinct dependencies. Keep those keys
 	// inline and promote to a map only when the ninth unique dependency is
 	// encountered; repeated records then avoid rescanning the same LookupList
@@ -1723,10 +1731,7 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 	var classifiedSmall [8]int
 	classifiedCount := 0
 	var classifiedLarge map[int]struct{}
-	for _, parent := range lookups {
-		if parent.lookupListIndex != lookupListIndex {
-			continue
-		}
+	for _, parent := range entry {
 		for ruleSetIndex := 0; ruleSetIndex < 2; ruleSetIndex++ {
 			rules := parent.contextual
 			if ruleSetIndex == 1 {
@@ -2164,14 +2169,16 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 	if len(clusters) == 0 {
 		return nil
 	}
-	sparseOnly, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, lookupListIndex)
+	// Collect the parent Lookup once and share it between sparse-path
+	// classification, flag validation, and the per-position executor.
+	entry := collectGPOSLookupEntry(lookups, lookupListIndex)
+	sparseOnly, hasRecords, err := gposContextualLookupSparsePositioningOnlyEntry(lookups, entry)
 	if err != nil {
 		return err
 	}
 	// LookupFlags are invariant for a LookupList entry. Validate them once
 	// per complete Lookup instead of rescanning every sibling subtable at
 	// every cluster position.
-	entry := collectGPOSLookupEntry(lookups, lookupListIndex)
 	for _, lookup := range entry {
 		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
 			return err
