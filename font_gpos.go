@@ -1618,15 +1618,15 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
 		for _, rules := range ruleSets {
 			for _, rule := range rules {
-				inputIndices, matched := matchOpenTypeContextRuleWithLookup(clusters, position, rule, &parent)
+				inputIndices, lastInput, matched := matchOpenTypeContextRuleWithLookupMode(clusters, position, rule, &parent, len(rule.Records) != 0)
 				if !matched {
 					continue
 				}
 				// A matched rule without PosLookupRecords only consumes its
-				// input sequence; it cannot mutate clusters, so avoid cloning the
-				// complete run for an empty transaction.
+				// input sequence; it needs neither Input indices nor a staged
+				// cluster copy.
 				if len(rule.Records) == 0 {
-					return true, inputIndices[len(inputIndices)-1], nil
+					return true, lastInput, nil
 				}
 				// Validate every record's SequenceIndex before staging the full
 				// run. A malformed later record must not force a cluster clone or
@@ -1651,7 +1651,7 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 				// The outer lookup cursor advances beyond the final glyph in the
 				// matched input sequence. Chained lookahead is deliberately not
 				// consumed; the caller will visit it as a possible next start.
-				return true, inputIndices[len(inputIndices)-1], nil
+				return true, lastInput, nil
 			}
 		}
 	}
@@ -4176,8 +4176,16 @@ func nextVisibleOpenTypeContextGlyph(clusters []ShapedCluster, from, step int, l
 }
 
 func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, rule gposContextRule, lookup *gposPairLookup) ([]int, bool) {
+	indices, _, matched := matchOpenTypeContextRuleWithLookupMode(clusters, position, rule, lookup, true)
+	return indices, matched
+}
+
+// matchOpenTypeContextRuleWithLookupMode validates a complete contextual
+// candidate and optionally materializes Input indices for PosLookupRecords.
+// Callers that only need the consumed endpoint can avoid that allocation.
+func matchOpenTypeContextRuleWithLookupMode(clusters []ShapedCluster, position int, rule gposContextRule, lookup *gposPairLookup, collectInputIndices bool) ([]int, int, bool) {
 	if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph || len(rule.Input) == 0 {
-		return nil, false
+		return nil, position, false
 	}
 	containsGlyph := func(allowed []uint16, glyph uint16) bool {
 		if rule.sortedGlyphSets {
@@ -4201,17 +4209,15 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 	}
 
 	// Validate the complete context before allocating the Input index slice.
-	// Failed rules are common while walking a run, and none of their callers
-	// need partial indices. Keep only the final successful Input indices.
 	if !containsGlyph(rule.Input[0], clusters[position].GlyphID) {
-		return nil, false
+		return nil, position, false
 	}
 
 	inputCursor := position
 	for i := 1; i < len(rule.Input); i++ {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, inputCursor+1, 1, lookup)
 		if !ok || !containsGlyph(rule.Input[i], clusters[clusterIndex].GlyphID) {
-			return nil, false
+			return nil, position, false
 		}
 		inputCursor = clusterIndex
 	}
@@ -4220,7 +4226,7 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 	for _, allowed := range rule.Backtrack {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, backtrackCursor-1, -1, lookup)
 		if !ok || !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
-			return nil, false
+			return nil, position, false
 		}
 		backtrackCursor = clusterIndex
 	}
@@ -4229,26 +4235,28 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 	for _, allowed := range rule.Lookahead {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, lookaheadCursor+1, 1, lookup)
 		if !ok || !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
-			return nil, false
+			return nil, position, false
 		}
 		lookaheadCursor = clusterIndex
 	}
 
-	// The first pass established that every Input glyph matched. Re-scan that
-	// short sequence only on success to materialize the indices required by
-	// PosLookupRecords; failed candidates now return without heap allocation.
+	if !collectInputIndices {
+		return nil, inputCursor, true
+	}
+
+	// Only successful callers that execute PosLookupRecords need this slice.
 	inputIndices := make([]int, len(rule.Input))
 	inputIndices[0] = position
 	inputCursor = position
 	for i := 1; i < len(rule.Input); i++ {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, inputCursor+1, 1, lookup)
 		if !ok {
-			return nil, false
+			return nil, position, false
 		}
 		inputIndices[i] = clusterIndex
 		inputCursor = clusterIndex
 	}
-	return inputIndices, true
+	return inputIndices, inputCursor, true
 }
 
 type gposDeviceAdjustment struct {
