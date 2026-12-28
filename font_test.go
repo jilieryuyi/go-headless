@@ -28978,6 +28978,25 @@ func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
 	if !reflect.DeepEqual(clusters, before) {
 		t.Fatalf("record-free contextual rule changed clusters: got %#v, want %#v", clusters, before)
 	}
+
+	active := make(map[gposContextualExecutionKey]bool)
+	var allocationError error
+	allocations := testing.AllocsPerRun(100, func() {
+		matched, lastInput, err := applyGPOSContextualLookupAt(clusters, lookups, 4, 0, 1, active, 0)
+		if err != nil {
+			allocationError = err
+			return
+		}
+		if !matched || lastInput != 1 {
+			allocationError = fmt.Errorf("unexpected record-free result: matched=%v lastInput=%d", matched, lastInput)
+		}
+	})
+	if allocationError != nil {
+		t.Fatalf("measure record-free contextual allocations: %v", allocationError)
+	}
+	if allocations != 0 {
+		t.Fatalf("record-free contextual match allocated %.2f objects per call; want zero", allocations)
+	}
 }
 
 func TestGPOSContextualReferencedLookupValidationIsAtomic(t *testing.T) {
