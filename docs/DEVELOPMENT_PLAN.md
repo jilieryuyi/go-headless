@@ -1,3 +1,16 @@
+## Font Stage 4305 — Isolate CursivePos match state per LookupList entry (2026-12-28)
+
+- [x] Inspect selected GPOS pass state ownership and confirm cursive pair journals are keyed by original LookupList index.
+- [ ] Add a regression with two distinct selected CursivePos LookupList entries matching the same glyph-pair occurrence.
+- [ ] Assert the later Lookup executes independently and its positioning is applied in LookupList order rather than being suppressed by an earlier match.
+- [ ] Run focused selected CursivePos tests, GPOS attachment/cursive regressions, and the full local Go suite. CI results are ignored.
+
+**Status:** IN PROGRESS — state ownership verified; regression pending.
+
+**Acceptance:** A pair matched in one CursivePos Lookup remains eligible for an independent match in a different LookupList entry; same-Lookup subtable match suppression remains intact.
+
+---
+
 ## Font Stage 4304 — Cover RTL CursivePos across no-glyph source clusters (2026-12-28)
 
 - [x] Inspect RTL CursivePos eligible-glyph construction and confirm no-glyph clusters are excluded from pairing but retained in intervening advance accumulation.
