@@ -1,3 +1,19 @@
+## Stage 465 — Verify CursivePos VariationIndex failure rolls back earlier pair positioning
+
+- [x] Add a three-glyph CursivePos chain where the first pair uses a valid anchor VariationIndex and the later pair uses an invalid VariationIndex.
+- [x] Add a two-glyph successful control proving the first pair applies both horizontal and cross-stream anchor positioning with the valid variation delta.
+- [x] Assert that a later-pair VariationIndex failure restores the entire original cluster slice, including both offsets on the earlier pair.
+- [x] Assert that `matchedCursivePairs` and the caller-owned VariationIndex cache remain unchanged after failure.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `5a8f4277`.
+- [ ] Run the focused CursivePos VariationIndex rollback regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** CursivePos must stage the full chain atomically. If a later pair cannot resolve its anchor VariationIndex, earlier pair offsets and match bookkeeping must not escape, and caller-owned variation cache state must remain unchanged.
+
+---
+
 ## Stage 464 — Verify nested attachment VariationIndex rollback after a later PosLookupRecord error
 
 - [x] Add a contextual MarkToBase fixture whose base anchor uses a GDEF-style VariationIndex device adjustment.
