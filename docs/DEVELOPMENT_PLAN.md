@@ -1,11 +1,13 @@
 ## Font Stage 4304 — Cover RTL CursivePos across no-glyph source clusters (2026-12-28)
 
 - [x] Inspect RTL CursivePos eligible-glyph construction and confirm no-glyph clusters are excluded from pairing but retained in intervening advance accumulation.
-- [ ] Extend the existing RTL CursivePos ignored-mark regression to include a no-glyph source cluster between eligible glyphs.
-- [ ] Assert RTL X alignment includes both ignored-mark and no-glyph advances, while cross-stream Y placement and skipped-cluster state remain unchanged.
+- [x] Extend the existing RTL CursivePos ignored-mark regression to include a no-glyph source cluster between eligible glyphs.
+- [x] Assert RTL X alignment includes both ignored-mark and no-glyph advances, while cross-stream Y placement and skipped-cluster state remain unchanged.
 - [ ] Run focused RTL CursivePos, related GPOS cursive chain, and full local Go tests. CI results are ignored.
 
-**Status:** IN PROGRESS — implementation inspection complete; regression extension pending.
+**Status:** REGRESSION COMMITTED — implementation inspection confirms the existing advance loop covers the added case; local formatting and runtime validation pending.
+
+**Commit:** `dbe46a245fd22bd47c1c572bb02900f8de4e27dd`.
 
 **Acceptance:** RTL cursive pair positioning crosses ignored glyphs and no-glyph source clusters without dropping their horizontal advances or mutating skipped clusters.
 
