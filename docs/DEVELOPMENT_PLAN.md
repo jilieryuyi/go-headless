@@ -1,3 +1,10 @@
+## Local test feedback — 2026-12-28
+
+- [x] User reported the combined focused test command passed (`exit 0`): `TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph`, `TestOpenTypeGSUBContextSubstitutionSkipsIgnoredInterveningGlyphs`, `TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass`, `TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent`, `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles`, `TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences`, and `TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence`.
+- [ ] The command does not include the dedicated Stage 4277/4278 regressions (`TestOpenTypeGSUBNestedChainContextPreservesParentSequenceIndex` and `TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval`); keep both acceptance checks pending their direct execution.
+- [ ] It also does not include Stage 4275's nested ChainContextSubst every-ignored-start-class matrix or Stage 4276's synthetic reserved-LookupFlag execution regression; those remain pending.
+
+---
 ## Additional local test feedback — 2026-12-28
 
 - [x] User reported `go test ./... -run '^TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph$' -count=1 -v -timeout=120s` passed (`exit 0`). This confirms the direct ContextSubst ignored-start regression only; it does not validate the newer nested ChainContextSubst SequenceIndex/ligature-remapping tests.
