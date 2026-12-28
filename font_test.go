@@ -51520,8 +51520,8 @@ func TestGPOSMarkToMarkWrapperPublishesNilCacheOnSuccess(t *testing.T) {
 	if context.variationCache == nil || context.variationCache.count != 1 {
 		t.Fatalf("successful MarkToMark did not publish its memoized cache: %#v", context.variationCache)
 	}
-	if shaped.Clusters[1].XOffset != 13 {
-		t.Fatalf("successful MarkToMark mark XOffset = %v, want 13", shaped.Clusters[1].XOffset)
+	if shaped.Clusters[1].XOffset != 3 {
+		t.Fatalf("successful MarkToMark mark XOffset = %v, want 3 after parent advance and anchor adjustment", shaped.Clusters[1].XOffset)
 	}
 	markMarkCache := context.variationCache
 	shaped.Clusters[1].XOffset = 0
@@ -51535,8 +51535,8 @@ func TestGPOSMarkToMarkWrapperPublishesNilCacheOnSuccess(t *testing.T) {
 	if context.variationCache != markMarkCache || cacheCount != 1 {
 		t.Fatalf("repeated MarkToMark replaced or duplicated its Lookup cache: pointer=%p want=%p count=%d", context.variationCache, markMarkCache, cacheCount)
 	}
-	if shaped.Clusters[1].XOffset != 13 {
-		t.Fatalf("repeated MarkToMark mark XOffset = %v, want 13", shaped.Clusters[1].XOffset)
+	if shaped.Clusters[1].XOffset != 3 {
+		t.Fatalf("repeated MarkToMark mark XOffset = %v, want 3 after parent advance and anchor adjustment", shaped.Clusters[1].XOffset)
 	}
 }
 
