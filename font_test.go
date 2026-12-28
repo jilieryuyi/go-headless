@@ -49758,6 +49758,37 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := mismatchedComponentsShaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
 		t.Fatalf("mismatched component count changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
+	// A source-only continuation whose text does not match the next GSUB
+	// ligature component must not consume or replace the mark's prior history.
+	componentTextMismatchShaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a", "b"}},
+		{Text: "x", LigatureSpanContinuation: true},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, LigatureSpanContinuation: true},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	componentTextMismatchLookup := ligatureLookup
+	componentTextMismatchLookup.markLigature = &gposMarkLigatureLookup{
+		marks: ligatureLookup.markLigature.marks,
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			1: {Components: [][]*gposMarkBaseAnchor{
+				{{AnchorFormat: 1, X: 100, Y: 200}},
+				{{AnchorFormat: 1, X: 120, Y: 220}},
+			}},
+		},
+		classCount: 1,
+	}
+	if err := applyGPOSBaseMarkAttachments(componentTextMismatchShaped, []gposPairLookup{
+		firstBaseLookup, componentTextMismatchLookup, secondBaseLookup,
+	}, 1, nil); err != nil {
+		t.Fatalf("apply MarkToLigature Lookup with mismatched continuation text: %v", err)
+	}
+	if got := componentTextMismatchShaped.Clusters[2]; got.XOffset != 47 || got.YOffset != 65 {
+		t.Fatalf("continuation text mismatch cleared prior MarkToBase history: (%g,%g), want (47,65)", got.XOffset, got.YOffset)
+	}
+	if got := componentTextMismatchShaped.Clusters[4]; got.XOffset != 87 || got.YOffset != 105 {
+		t.Fatalf("continuation text mismatch changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
+	}
 }
 
 
