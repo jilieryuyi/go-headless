@@ -6,6 +6,21 @@
 
 **Commit:** `097eb4a37e9dc767af0f552e6f01a545691ac123`.
 
+## Font Stage 4327 — Reuse the selected CursivePos Lookup device context (2026-12-28)
+
+- [x] Trace the selected GPOS CursivePos call path and identify that it re-entered the public transactional wrapper for every subtable.
+- [x] Execute selected CursivePos subtables through the in-place helper using the already isolated per-Lookup device context; the outer selected GPOS transaction remains responsible for rollback.
+- [x] Add a selected-pass regression with two CursivePos subtables sharing one LookupList index, VariationIndex anchors, and a caller-owned cache isolation assertion in existing `font_test.go`.
+- [ ] Run focused selected CursivePos context/cache/rollback tests and adjacent GPOS regressions locally.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending. The previous wrapper cloned the supplied per-Lookup context for each subtable, discarding the cache after each call. The selected pass now reuses its single Lookup-scoped context, while direct public calls retain their own transactional wrapper and cache isolation.
+
+**Commits:** `4c076a178af536b73ec84b6412c473bf6ce543b1` (implementation); `305b04cb68394172c5eeeb0ad8d2d4cbed4e02aa` (regression).
+
+**Acceptance:** Multiple selected CursivePos subtables belonging to one Lookup execute against one isolated device context; the caller's VariationIndex cache remains unchanged, and outer-pass failure rollback remains covered by Stage 4326.
+
+---
+
 ## Font Stage 4326 — Roll back CursivePos when a later MarkToMark lookup fails (2026-12-28)
 
 - [x] Extend the existing selected GPOS transaction regression with a successful CursivePos Lookup between MarkToLigature and the deliberately failing MarkToMark Lookup.
