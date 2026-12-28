@@ -1,10 +1,25 @@
+## Font Stage 4267 — Keep parent and nested ContextSubst LookupFlags independent (2026-12-28)
+
+- [x] Add a focused nested ContextSubst regression where the parent lookup has IgnoreMarks but the referenced child lookup does not.
+- [x] Make the child context explicitly consume a following Mark and route its LookupRecord to a leaf SingleSubst.
+- [x] Assert the parent matches its Base input and the child substitutes the Mark that only the child's own LookupFlag permits.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Run gofmt and the focused Stage 4264–4267 GSUB ContextSubst/ChainContextSubst regressions locally.
+- [ ] Run the nested contextual lookup flag tests and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and execution remain unverified.
+
+**Acceptance:** A nested contextual lookup uses its own LookupFlag rather than inheriting the parent's filtering policy; parent matching still uses the parent's filter.
+
+---
+
 ## Font Stage 4266 — Reject all filtered ContextSubst starting-glyph classes (2026-12-28)
 
 - [x] Extend the Stage 4264 start-position invariant across IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, MarkFilteringSet, and glyphless clusters.
 - [x] Add one table-driven regression in the existing `font_test.go`; no new test file.
 - [x] Assert each filtered start leaves both the start cluster and the following visible base unchanged and does not report a match.
 - [x] Commit regression directly to `main`: `bb31a1ba242f2803ec19d5055d7401c11c9b7a07`; follow-up assertion correction `d1324053b4d4b6eb88362642ad89bd9ed9a276df`.
-- [ ] Run gofmt and the focused Stage 4264–4266 ContextSubst regressions locally.
+- [x] User-reported `gofmt -w font_test.go` passed (formatting only; compilation and runtime remain unverified).
 - [ ] Run adjacent ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
 
 **Status:** IN_PROGRESS — regression committed; local formatting, compilation, and execution remain unverified.
