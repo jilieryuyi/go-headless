@@ -1,16 +1,37 @@
+## Font Stage 4457 — preserve preexisting caller journal entries during sparse PairPos rollback (2026-12-29)
+
+- [x] Extend the existing `font_test.go` suite; do not create a new test file.
+- [x] Seed the caller transaction journal with an earlier snapshot for the PairPos target glyph.
+- [x] Execute a PairPos child that mutates its target and right neighbor, followed by a failing SinglePos sibling at a separate target.
+- [x] Assert sparse rollback restores the in-flight cluster state, preserves the caller's older snapshot, and records pre-sparse values for newly touched indices.
+- [ ] Run formatting, the focused caller-journal regression, related sparse rollback tests, and the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+
+**Implementation commit:** `ac75893f9d8188908f01e4500039e5961974eb1a`.
+
+**Rationale:** Stage 4456 proves the sparse transaction journal captures original values for overlapping PairPos target/right-neighbor mutations. A separate transaction-composition boundary remains: callers may already have journaled a glyph before entering a sparse child transaction. The child must not replace that earlier outer snapshot with its own entry-state value, while still recording the pre-sparse state for any newly touched right neighbor and later sibling target.
+
+**Acceptance:** On a failing sparse PairPos transaction, the cluster slice returns to its pre-sparse state; an existing caller journal entry remains semantically unchanged; and all newly affected indices receive their pre-sparse values.
+
+---
+
 ## Font Stage 4456 — rollback overlapping PairPos neighbor mutations (2026-12-29)
 
 - [x] Extend the existing `font_test.go` suite; do not create a new test file.
 - [x] Build two consecutive PairPos child records whose target/right-neighbor pairs overlap on the middle glyph.
 - [x] Force a later SinglePos child record to fail after both PairPos records have modified the shared cluster stream.
 - [x] Assert every cluster is restored and the caller transaction journal retains each affected glyph's original pre-transaction value.
-- [ ] Run `gofmt -w font_test.go`, the focused overlapping PairPos rollback regression, related sparse rollback tests, and the full Go test suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success on 2026-12-29.
+- [x] Run the focused `TestGPOSSparseRollbackRestoresOverlappingPairPosNeighbors`; user reported success on 2026-12-29.
+- [x] Run related `TestGPOSSparseRollback|TestGPOSContextual.*Pair|TestOpenTypePairPosition` regressions; user reported success on 2026-12-29.
+- [x] Run the complete Go test suite with `go test ./... -json -timeout=300s`; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; local formatting and test feedback pending).
+**Task status:** COMPLETED (formatting, focused regression, related PairPos/sparse rollback regressions, and full-suite passes were explicitly reported by the user on 2026-12-29).
 
 **Implementation commit:** `81fb5283e975db17b5f5590eae3987f7e4879e23`.
 
-**Compile-fix commit:** `7d88caf6766d4bb971f42ac9c993f06aed1342aa` (replace an invalid direct comparison of `ShapedCluster` values, which contain a slice, with `reflect.DeepEqual`). The user-reported focused, related, and full-suite commands initially stopped at compile time on that assertion; rerun validation after this fix. Formatting was reported successful.
+**Compile-fix commit:** `7d88caf6766d4bb971f42ac9c993f06aed1342aa` (replace an invalid direct comparison of `ShapedCluster` values, which contain a slice, with `reflect.DeepEqual`). The user subsequently reported that formatting, focused, related, and full-suite tests all passed.
 
 **Rationale:** Stages 4454–4455 cover retained VariationIndex cache restoration across distinct and repeated child Lookup records. The sparse transaction journal also has a separate PairPos responsibility: one record can mutate its target and right neighbor, and a following record can target that same neighbor and mutate the next glyph. A later failure must reverse overlapping snapshots in exact reverse execution order while the outer transaction journal retains the original value only once per affected cluster.
 
