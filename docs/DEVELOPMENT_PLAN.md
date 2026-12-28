@@ -12,6 +12,19 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 
 **Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
 
+## Stage 319 — Align Runtime timer-hook lifecycle test with versioned snapshots (2026-12-28)
+
+- [x] Fix all three stale two-value assignments in `TestPageRuntimeOwnerReleasesTimerHooksOnClose`; `timerHooks` returns deadline, handler, and version.
+- [x] Assert installation advances the hook version and shutdown clears callbacks without changing the snapshot version.
+- [x] Assert a late hook update against a closed owner neither restores callbacks nor changes its version.
+- [x] Keep the correction in the existing `javascript_test.go`; no production API change or new test file.
+- [x] Commit directly to `main`: `7c516a1f`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — compile-blocking test signature mismatch is corrected; awaiting user-local full-suite validation.
+
+**Acceptance:** The package compiles, timer-hook cleanup remains verified, and post-close updates cannot restore callbacks or advance the hook version.
+
 ## Stage 318 — Reject undefined GDEF minor version 1 (2026-12-28)
 
 - [x] Restrict the GDEF parser to standardized versions 1.0, 1.2, and 1.3; reject 1.1 instead of silently interpreting it as a 1.0-shaped header.
