@@ -21267,6 +21267,12 @@ func TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates(t *testing.T) {
 	if firstLookup.variationCache.values[0].Delta != 10 {
 		t.Fatalf("first lookup cached value mutated to %v, want 10", firstLookup.variationCache.values[0].Delta)
 	}
+	if firstLookup.variationCache.outerIndices[0] != device.OuterIndex ||
+		firstLookup.variationCache.innerIndices[0] != device.InnerIndex {
+		t.Fatalf("first lookup cached VariationIndex key = (%d,%d), want (%d,%d)",
+			firstLookup.variationCache.outerIndices[0], firstLookup.variationCache.innerIndices[0],
+			device.OuterIndex, device.InnerIndex)
+	}
 
 	// Verify the complete cache identity immediately before the final hit.
 	// This distinguishes an unexpected cache reset from a corrupted memoized
