@@ -33261,13 +33261,8 @@ func TestGPOSContextualWholeLookupKeepsCallerVariationCacheIsolatedOnSuccess(t *
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
-		store:        store,
-		coordinates:  []float64{0.25},
-		contextSet:   true,
 	}
 	beforeCache := callerCache
-	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
-	callerCoordinates := &callerCache.coordinates[0]
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	clusters := []ShapedCluster{
@@ -53605,8 +53600,13 @@ func TestGPOSNestedContextualPairPosVariationErrorRollsBackParent(t *testing.T) 
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
 	}
 	beforeCache := callerCache
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	callerCoordinates := &callerCache.coordinates[0]
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
 	valid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
@@ -53658,20 +53658,6 @@ func TestGPOSNestedContextualPairPosVariationErrorRollsBackParent(t *testing.T) 
 	}
 	if controlClusters[0].Advance != 14 {
 		t.Fatalf("nested PairPos control advance = %v, want 14 after VariationIndex delta", controlClusters[0].Advance)
-	}
-	// The three-level control proves the grandchild Lookup resolves its
-	// VariationIndex and changes the first pair before the parent's later
-	// sibling record is allowed to fail.
-	controlClusters := append([]ShapedCluster(nil), clusters...)
-	controlLookups := append([]gposPairLookup(nil), lookups...)
-	controlLookups[0].contextual = append([]gposContextRule(nil), lookups[0].contextual...)
-	controlLookups[0].contextual[0].Records = append([]gposLookupRecord(nil), lookups[0].contextual[0].Records[:1]...)
-	controlContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
-	if err := applyGPOSContextualLookup(controlClusters, controlLookups, 0, 1, controlContext); err != nil {
-		t.Fatalf("three-level grandchild success control: %v", err)
-	}
-	if controlClusters[0].Advance != 14 {
-		t.Fatalf("three-level grandchild control advance = %v, want 14 after VariationIndex delta", controlClusters[0].Advance)
 	}
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil {
 		t.Fatal("parent contextual Lookup unexpectedly succeeded with an invalid later PairPos VariationIndex")

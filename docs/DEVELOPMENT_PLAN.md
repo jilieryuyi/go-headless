@@ -1,11 +1,12 @@
-## Font Stage 4349 — verify three-level contextual PairPos cache rollback (2026-12-28)
+## Font Stage 4350 — correct and verify three-level contextual PairPos cache rollback (2026-12-28)
 
-- [x] Strengthen the existing parent → child ContextPos → grandchild PairPos regression so the caller cache starts bound to a different variation-coordinate context.
+- [x] Correct the regression fixture so the parent → child ContextPos → grandchild PairPos test owns the caller cache pre-bound to a different variation-coordinate context; leave the unrelated success-isolation fixture unchanged.
 - [x] Deep-snapshot caller cache coordinates and retain the original backing-storage pointer.
-- [x] Add a successful three-level control proving the grandchild PairPos resolves its VariationIndex and mutates the target glyph before the parent proceeds to its later failing sibling record.
+- [x] Retain the existing successful three-level control proving the grandchild PairPos resolves its VariationIndex and mutates the target glyph before the parent proceeds to its later failing sibling record.
 - [x] Verify the later descendant VariationIndex error rolls back all glyph mutations and preserves caller cache values, context, and coordinate backing storage.
 - [x] Keep the regression in `font_test.go`; no new test file and no production code change.
 - [ ] Run focused three-level contextual rollback/cache tests and the full suite on local `main`.
+- [x] Review the committed diff and remove an accidental fixture edit and duplicate control block before finalizing this stage.
 
 **Status:** REGRESSION COVERAGE COMMITTED; LOCAL GO TESTS NOT RUN in this execution environment. CI excluded.
 
