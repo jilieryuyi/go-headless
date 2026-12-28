@@ -1,3 +1,18 @@
+## Font Stage 4232 — Cover nested GSUB LookupFlag filtering (2026-12-28)
+
+- [x] Audit nested GSUB contextual execution: each action resolves its own LookupFlag and MarkFilteringSet rather than inheriting the parent contextual lookup's filter.
+- [x] Extend the existing `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles` test to assert that a nested `IgnoreMarks` flag prevents a SingleSubst action from changing a GDEF-classified mark.
+- [x] Keep the regression in the existing `font_test.go`; no test file added.
+- [x] Commit the regression directly to `main`: `69431f6f2b233b30dede3a8609134f90f262a5d7`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested GSUB contextual/LookupFlag tests locally.
+- [ ] Run the full Go test suite. The user-reported adjacent GPOS nested LookupFlag/filter-precedence tests passed; CI results remain ignored.
+
+**Status:** IN PROGRESS — nested GSUB flag behavior is covered by a regression test; local formatting, compilation, and execution remain pending.
+
+**Acceptance:** A nested GSUB action obeys its own LookupFlag even when the contextual parent lookup permits the target glyph.
+
+---
+
 ## Font Stage 4231 — Reject unknown selected GSUB LookupTypes (2026-12-28)
 
 - [x] Continue the empty-run GSUB metadata audit and identify that the selected-lookup parser silently skipped LookupTypes outside its supported set, allowing invalid LookupType values to pass even when no glyphs were present.
