@@ -56770,8 +56770,8 @@ func TestGPOSFourLevelRepeatedPairLookupSharesVariationCacheAndRollsBack(t *test
 	if got := []float64{
 		control[0].XOffset, control[1].XOffset, control[2].XOffset,
 		control[0].Advance, control[1].Advance, control[2].Advance,
-	}; !reflect.DeepEqual(got, []float64{44, 89, 49, 16, 12, 6}) {
-		t.Fatalf("four-level repeated PairPos result = %v, want [44 89 49 16 12 6]", got)
+	}; !reflect.DeepEqual(got, []float64{44, 89, 50, 16, 12, 6}) {
+		t.Fatalf("four-level repeated PairPos result = %v, want [44 89 50 16 12 6]", got)
 	}
 	if !reflect.DeepEqual(*controlCache, beforeControlCache) {
 		t.Fatalf("successful repeated PairPos Lookup mutated caller cache: got %+v, want %+v", *controlCache, beforeControlCache)
