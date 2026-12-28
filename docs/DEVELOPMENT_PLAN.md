@@ -1,3 +1,18 @@
+## Font Stage 4268 — Nested ContextSubst applies child filtering between inputs (2026-12-28)
+
+- [x] Add a nested ContextSubst regression whose child lookup uses IgnoreMarks while the parent lookup does not.
+- [x] Place a GDEF Mark between the child's two visible Base inputs and route the second input to a leaf SingleSubst.
+- [x] Assert the child skips only its ignored intervening Mark, preserves the source cluster, and substitutes the later Base.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `17efe2f3d04063e2a45bf543c3d65fec1541e2b6`.
+- [ ] Run gofmt, focused nested ContextSubst LookupFlag regressions, adjacent ChainContextSubst tests, and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; compilation and runtime remain unverified. The user has reported `gofmt -w font_test.go` passed, but the previously reported compile error shows their local source still needs synchronization with the fix already present on `main`.
+
+**Acceptance:** A nested ContextSubst matches later visible inputs using its own LookupFlag, preserves skipped marks, and does not inherit the parent's filter.
+
+---
+
 ## Font Stage 4267 — Keep parent and nested ContextSubst LookupFlags independent (2026-12-28)
 
 - [x] Add a focused nested ContextSubst regression where the parent lookup has IgnoreMarks but the referenced child lookup does not.
@@ -5,10 +20,11 @@
 - [x] Assert the parent matches its Base input and the child substitutes the Mark that only the child's own LookupFlag permits.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: test `c9771399999fdc72dd57e9f0e9c3a56c422df019`, plan `b0d307d800619adff31291f1d09aec5ece035478`.
-- [ ] Run gofmt and the focused Stage 4264–4267 GSUB ContextSubst/ChainContextSubst regressions locally.
+- [x] User-reported `gofmt -w font_test.go` passed (formatting only).
+- [ ] Run the focused Stage 4264–4268 GSUB ContextSubst/ChainContextSubst regressions locally.
 - [ ] Run the nested contextual lookup flag tests and the full local suite. CI results are ignored.
 
-**Status:** IN_PROGRESS — regression committed; user reported a local compile failure in the Stage 4266 assertion (`clusters[0] != tc.start`). The current `main` version at line 51386 already compares individual fields and contains no struct comparison (fix commit `d1324053b4d4b6eb88362642ad89bd9ed9a276df`). The reported failure therefore appears to come from a local checkout predating that correction; synchronize with latest `main` before rerunning. Stage 4267 formatting, compilation, and execution remain unverified.
+**Status:** IN_PROGRESS — regression committed; user reported a local compile failure in the Stage 4266 assertion (`clusters[0] != tc.start`). The current `main` version at line 51386 already compares individual fields and contains no struct comparison (fix commit `d1324053b4d4b6eb88362642ad89bd9ed9a276df`). The reported failure therefore appears to come from a local checkout predating that correction; synchronize with latest `main` before rerunning. Stage 4267 formatting was user-reported as passed; compilation and execution remain unverified. Stage 4268 is committed and awaits local validation.
 
 **Acceptance:** A nested contextual lookup uses its own LookupFlag rather than inheriting the parent's filtering policy; parent matching still uses the parent's filter.
 
