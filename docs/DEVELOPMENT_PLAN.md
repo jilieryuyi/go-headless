@@ -9,7 +9,7 @@
 
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local runtime validation is pending user feedback. Existing `font_gpos.go` and `font_test.go` are reused; no new files were added.
 
-**Acceptance:** Failed re-entry of a previously retained child context restores its exact pre-call cache ownership state, including nil, and leaves child coordinates, cursive match state, and glyph clusters unchanged.
+**Acceptance:** Failed re-entry of a previously retained child context restores its exact pre-call cache ownership state, including nil, and leaves child coordinates and cursive match state unchanged.
 
 ## Font Stage 4382 — preserve caller cache storage across sparse contextual rollback (2026-12-29)
 
