@@ -52049,7 +52049,7 @@ func TestGPOSReferencedLookupFailurePreservesExistingChildContext(t *testing.T) 
 	}
 }
 
-func TestGPOSReferencedLookupFailureRestoresExistingContextAfterEarlierSubtable(t *testing.T) {
+func TestGPOSReferencedLookupFailureAfterEarlierNonmatchingSubtablePreservesExistingContext(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
@@ -52074,15 +52074,18 @@ func TestGPOSReferencedLookupFailureRestoresExistingContextAfterEarlierSubtable(
 	contexts := map[int]*gposDeviceContext{11: child}
 	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
-	// The MarkToBase subtable first writes a valid VariationIndex result.
-	// CursivePos then resolves its exit anchor successfully before the entry
-	// anchor fails, proving that re-entry rollback covers writes from earlier
-	// subtable work in the same child Lookup.
+	// OpenType Lookup execution stops after the first matching subtable.
+	// Keep MarkToBase earlier in the Lookup but make it a non-match, so
+	// CursivePos is reached and exercises its own partial-anchor failure:
+	// the valid exit anchor writes a VariationIndex result before the invalid
+	// entry anchor fails.
 	entry := []gposPairLookup{{
 		lookupListIndex: 11,
 		markBase: &gposMarkBaseLookup{
+			// Glyph 2 is the current target, but this earlier subtable only
+			// covers glyph 99 and therefore must not consume the Lookup.
 			marks: map[uint16]gposMarkBaseRecord{
-				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				99: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
 			},
 			bases: map[uint16][]*gposMarkBaseAnchor{
 				1: {{AnchorFormat: 3, X: 8, Y: 9, XDevice: validDevice}},
