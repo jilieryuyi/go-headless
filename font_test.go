@@ -39161,6 +39161,18 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 1, 0xff, 0xfe, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
 	f.Add([]byte{0, 1, 0xff, 0xff, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
 	f.Add([]byte{0, 1, 0xff, 0xfe, 0, 2, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	// Class values use an exclusive uint16 bound: pin the highest representable
+	// valid class and the first value that cannot fit any uint16 class count.
+	for _, classValue := range []uint16{0xfffe, 0xffff} {
+		format1 := []byte{0, 1, 0, 0, 0, 1, byte(classValue >> 8), byte(classValue)}
+		format2 := []byte{0, 2, 0, 1, 0, 0, 0, 0, byte(classValue >> 8), byte(classValue)}
+		f.Add(format1, uint16(0), uint16(2), uint16(0xffff))
+		f.Add(format1, uint16(0), uint16(2), uint16(classValue))
+		f.Add(format2, uint16(0), uint16(2), uint16(0xffff))
+		f.Add(format2, uint16(0), uint16(2), uint16(classValue))
+	}
+	f.Add([]byte{0, 1, 0, 0, 0, 1, 0xff, 0xff}, uint16(0), uint16(2), uint16(0))
+	f.Add([]byte{0, 2, 0, 1, 0, 0, 0, 0, 0xff, 0xff}, uint16(0), uint16(2), uint16(0))
 	// ClassDef Format 2 ranges must be strictly ordered and non-overlapping.
 	// Exercise duplicate, descending, overlapping, adjacent, and out-of-domain pairs.
 	for _, seed := range [][]byte{
@@ -39275,6 +39287,17 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 		f.Add(fullFormat2[:len(fullFormat2)-missing], uint16(65535), uint16(2))
 	}
 
+	// Mirror exclusive class-boundary cases at the contextual parser entry point.
+	for _, classValue := range []uint16{0xfffe, 0xffff} {
+		format1 := []byte{0, 1, 0, 0, 0, 1, byte(classValue >> 8), byte(classValue)}
+		format2 := []byte{0, 2, 0, 1, 0, 0, 0, 0, byte(classValue >> 8), byte(classValue)}
+		f.Add(format1, uint16(2), uint16(0xffff))
+		f.Add(format1, uint16(2), classValue)
+		f.Add(format2, uint16(2), uint16(0xffff))
+		f.Add(format2, uint16(2), classValue)
+	}
+	f.Add([]byte{0, 1, 0, 0, 0, 1, 0xff, 0xff}, uint16(2), uint16(0))
+	f.Add([]byte{0, 2, 0, 1, 0, 0, 0, 0, 0xff, 0xff}, uint16(2), uint16(0))
 	// Mirror malformed and boundary-sensitive Format 2 range ordering seeds
 	// directly through the contextual entry point.
 	for _, seed := range [][]byte{
