@@ -4051,7 +4051,16 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 		offset int
 		index  int
 	}
-	ordered := make([]indexedOffset, len(offsets))
+	// Most contextual rules reference only a handful of Coverage tables.
+	// Keep their sort index on the stack and allocate only for unusually wide
+	// rules, while preserving the caller's offset order.
+	var small [32]indexedOffset
+	var ordered []indexedOffset
+	if len(offsets) <= len(small) {
+		ordered = small[:len(offsets)]
+	} else {
+		ordered = make([]indexedOffset, len(offsets))
+	}
 	for index, offset := range offsets {
 		ordered[index] = indexedOffset{offset: offset, index: index}
 	}
