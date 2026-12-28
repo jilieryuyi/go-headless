@@ -1,3 +1,18 @@
+## Font Stage 4157 — Eliminate contextual parent lookup escape allocation (2026-12-28)
+
+- [x] Trace the remaining record-free contextual allocation past the earlier Lookup-entry slice and local predicate closure removals.
+- [x] Stop passing the address of the per-iteration range copy (`&parent`) into the contextual matcher; pass the address of the stable parent element in the selected/original Lookup slice instead.
+- [x] Preserve parent Lookup order, LookupListIndex filtering, and the same LookupFlag data observed by input/backtrack/lookahead matching.
+- [x] Reuse the existing `TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy` allocation assertion; no new test file.
+- [ ] Verify the focused `TestGPOSContextual` tests and confirm the record-free matcher now reports zero allocations locally.
+- [ ] If one allocation remains, obtain compiler escape-analysis output or a focused allocation profile before making another optimization.
+
+**Status:** IN_PROGRESS — suspected per-call escape source removed in `6d919543`; local validation pending. This is a source-level allocation diagnosis, not yet a confirmed zero-allocation result. CI results are ignored.
+
+**Acceptance:** Record-free contextual matches allocate zero objects per call while preserving recursion protection, LookupFlag filtering, rule precedence, and whole-Lookup behavior.
+
+---
+
 ## Font Stage 4156 — Correct contextual parser diagnostics and remove matcher closure overhead (2026-12-28)
 
 - [x] Detect duplicate ContextPos RuleSet offsets before merging Coverage boundaries and preserve the explicit `duplicate GPOS ContextPos RuleSet offset` diagnostic.
