@@ -1,3 +1,12 @@
+## Font Stage 4374 — fix Go map comparison in GPOS rollback regression (2026-12-29)
+
+- [x] Fix the compile error in the retained-context regression: Go maps are not comparable except to nil.
+- [x] Compare the retained Cursive match-state contents with `reflect.DeepEqual`, while keeping the sentinel-entry and cardinality assertions.
+- [ ] Run gofmt and the focused regression locally.
+- [ ] Run the package/full local test suite after focused validation. CI results remain ignored.
+
+**Status:** COMPILE-ERROR FIX COMMITTED; runtime validation pending user local test feedback.
+
 ## Font Stage 4373 — correct referenced Lookup sibling-subtable failure fixture (2026-12-29)
 
 - [x] Trace the reported nil error to the regression fixture: its earlier MarkToBase subtable successfully matched the target, so the GPOS Lookup correctly stopped before the later CursivePos subtable.
