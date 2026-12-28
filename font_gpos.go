@@ -509,6 +509,28 @@ type gposVariationDeviceCache struct {
 	innerIndices [32]uint16
 	values       [32]gposDeviceAdjustment
 	count        int
+	store        *itemVariationStore
+	coordinates  []float64
+	contextSet   bool
+}
+
+func (cache *gposVariationDeviceCache) resetForContext(context *gposDeviceContext) {
+	*cache = gposVariationDeviceCache{
+		store: context.Store, coordinates: append([]float64(nil), context.Coordinates...),
+		contextSet: true,
+	}
+}
+
+func (cache *gposVariationDeviceCache) matchesContext(context *gposDeviceContext) bool {
+	if !cache.contextSet || cache.store != context.Store || len(cache.coordinates) != len(context.Coordinates) {
+		return false
+	}
+	for i, coordinate := range context.Coordinates {
+		if math.Float64bits(cache.coordinates[i]) != math.Float64bits(coordinate) {
+			return false
+		}
+	}
+	return true
 }
 
 func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context *gposDeviceContext) (gposDeviceAdjustment, error) {
@@ -523,6 +545,16 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 	}
 	if !device.VariationIndex {
 		return evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
+	}
+	if cache.count < 0 || cache.count > len(cache.outerIndices) {
+		return gposDeviceAdjustment{}, errors.New("goheadless: invalid GPOS VariationIndex cache state")
+	}
+	// Outer/inner indices are meaningful only within one ItemVariationStore
+	// and one normalized coordinate vector. Contexts can be reused by callers
+	// or have their coordinate slice updated, so invalidate stale entries
+	// before looking up the VariationIndex key.
+	if !cache.matchesContext(context) {
+		cache.resetForContext(context)
 	}
 	for i := 0; i < cache.count; i++ {
 		if cache.outerIndices[i] == device.OuterIndex && cache.innerIndices[i] == device.InnerIndex {
