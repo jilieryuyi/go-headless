@@ -60336,10 +60336,10 @@ func TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrence(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("repeated physical pair offsets = %v, want %v; clusters=%+v", got, want, shaped.Clusters)
 	}
-	if !before[1].HasGlyph || before[5].HasGlyph {
-		// The source slice is intentionally not modified by the positioning pass.
-		if !reflect.DeepEqual(shaped.Clusters[1], initial[1]) || !reflect.DeepEqual(shaped.Clusters[5], initial[5]) {
-			t.Fatal("non-glyph clusters changed while matching repeated physical pairs")
-		}
+	if !reflect.DeepEqual(shaped.Clusters[1], initial[1]) || !reflect.DeepEqual(shaped.Clusters[5], initial[5]) {
+		t.Fatal("non-glyph clusters changed while matching repeated physical pairs")
+	}
+	if !reflect.DeepEqual(initial, before) {
+		t.Fatal("positioning pass mutated the caller-owned source clusters")
 	}
 }
