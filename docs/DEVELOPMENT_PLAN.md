@@ -1,3 +1,16 @@
+## Font Stage 4369 — make failed child Lookup re-entry restore owned state
+
+- [x] Snapshot an existing child Lookup's VariationIndex cache before re-entry.
+- [x] Snapshot cursive pair-consumption state while preserving the original map identity on rollback.
+- [x] Restore both snapshots when any later sibling subtable fails; preserve newly-created-context cleanup behavior.
+- [x] Add a regression where a valid sibling subtable writes a VariationIndex cache entry before a later sibling fails.
+- [ ] Run gofmt and focused child-context / VariationIndex rollback tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** Failed re-entry leaves an existing child Lookup context, its cache storage, and its cursive match state exactly as they were before the call.
+
 ## Font Stage 4368 — roll back rule-scoped child contexts with sparse records
 
 - [x] Track child Lookup contexts first created by a sparse contextual rule.

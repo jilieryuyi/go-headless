@@ -1755,6 +1755,41 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 				}
 			}()
 		}
+	} else {
+		// Re-entering a child Lookup can update its VariationIndex memoization
+		// and cursive pair-consumption state before a later sibling subtable
+		// fails. Preserve the pre-call state so a failed re-entry is atomic
+		// without replacing the caller-owned context or its backing storage.
+		var cacheBefore gposVariationDeviceCache
+		hasCache := lookupDeviceContext.variationCache != nil
+		if hasCache {
+			cacheBefore = *lookupDeviceContext.variationCache
+		}
+		cursiveStateBefore := lookupDeviceContext.cursiveMatchState
+		var cursiveEntriesBefore map[uint64]bool
+		if cursiveStateBefore != nil {
+			cursiveEntriesBefore = make(map[uint64]bool, len(cursiveStateBefore))
+			for pair := range cursiveStateBefore {
+				cursiveEntriesBefore[pair] = true
+			}
+		}
+		defer func() {
+			if resultErr == nil {
+				return
+			}
+			if hasCache {
+				*lookupDeviceContext.variationCache = cacheBefore
+			}
+			if cursiveStateBefore == nil {
+				lookupDeviceContext.cursiveMatchState = nil
+				return
+			}
+			clear(cursiveStateBefore)
+			for pair := range cursiveEntriesBefore {
+				cursiveStateBefore[pair] = true
+			}
+			lookupDeviceContext.cursiveMatchState = cursiveStateBefore
+		}()
 	}
 	for _, lookup := range lookupEntry {
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
