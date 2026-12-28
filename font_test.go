@@ -22312,6 +22312,39 @@ func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.
 	if cache.count != len(cache.outerIndices) {
 		t.Fatalf("overflow evaluation changed cache count to %d", cache.count)
 	}
+	// A failed first lookup in a replacement store must not discard a full
+	// prior generation. The successful retry may then atomically replace it.
+	replacementStore := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{77}}}},
+	}
+	previous := cache
+	previousCoordinates := append([]float64(nil), cache.coordinates...)
+	previousCoordinateStorage := &cache.coordinates[0]
+	context.Store = replacementStore
+	invalidReplacement := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	if _, err := cache.evaluate(invalidReplacement, context); err == nil {
+		t.Fatal("invalid first lookup in replacement store unexpectedly succeeded")
+	}
+	if cache.count != previous.count || cache.store != previous.store ||
+		cache.contextSet != previous.contextSet ||
+		!reflect.DeepEqual(cache.outerIndices, previous.outerIndices) ||
+		!reflect.DeepEqual(cache.innerIndices, previous.innerIndices) ||
+		!reflect.DeepEqual(cache.values, previous.values) ||
+		!reflect.DeepEqual(cache.coordinates, previousCoordinates) ||
+		len(cache.coordinates) == 0 || &cache.coordinates[0] != previousCoordinateStorage {
+		t.Fatal("failed replacement-store lookup changed the full prior cache generation")
+	}
+
+	validReplacement := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	replaced, err := cache.evaluate(validReplacement, context)
+	if err != nil {
+		t.Fatalf("retry valid replacement-store lookup: %v", err)
+	}
+	if replaced.Delta != 77 || cache.store != replacementStore || cache.count != 1 {
+		t.Fatalf("successful replacement = %+v, store=%p count=%d; want delta 77 and one new entry", replaced, cache.store, cache.count)
+	}
 }
 
 func TestGPOSVariationDeviceCacheRejectsNilReceiver(t *testing.T) {
