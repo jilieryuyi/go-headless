@@ -60147,3 +60147,69 @@ func TestGPOSNestedPairPosRollbackSkipsIgnoredMarkAndNonGlyphClusters(t *testing
 			failed, initial)
 	}
 }
+
+
+// TestGPOSRepeatedPairPosChildLookupProcessesOverlappingRecordWindows verifies that repeated PosLookupRecords invoking one shared
+// PairPos child process overlapping windows independently: glyph 12 is the
+// second member of the first pair and the first member of the second pair.
+func TestGPOSRepeatedPairPosChildLookupProcessesOverlappingRecordWindows(t *testing.T) {
+	makeLookups := func(failThird bool) []gposPairLookup {
+		third := gposPairAdjustment{XPlacement: 13, SecondXPlacement: 17}
+		if failThird {
+			third = gposPairAdjustment{XAdvance: -20}
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{11}, {12}, {13}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 1, LookupListIndex: 1},
+						{SequenceIndex: 2, LookupListIndex: 1},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(11)<<16 | uint32(12): {XPlacement: 3, SecondXPlacement: 5},
+					uint32(12)<<16 | uint32(13): {XPlacement: 7, SecondXPlacement: 11},
+					uint32(13)<<16 | uint32(14): third,
+				},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 1},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+		{GlyphID: 13, HasGlyph: true, Advance: 8, XOffset: 3},
+		{GlyphID: 14, HasGlyph: true, Advance: 8, XOffset: 4},
+	}
+
+	success := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("execute repeated shared PairPos child: %v", err)
+	}
+	if got := []float64{success[1].XOffset, success[2].XOffset, success[3].XOffset, success[4].XOffset}; !reflect.DeepEqual(got, []float64{4, 14, 27, 21}) {
+		t.Fatalf("overlapping repeated child PairPos offsets = %v, want [4 14 27 21]; clusters=%+v", got, success)
+	}
+
+	failed := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1); err == nil ||
+		!strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("third shared PairPos child failure = %v, want negative-advance error", err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("third shared PairPos child failure leaked earlier overlapping windows: got %#v, want %#v", failed, initial)
+	}
+
+	retry := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(retry, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("retry repeated shared PairPos child after rollback: %v", err)
+	}
+	if got := []float64{retry[1].XOffset, retry[2].XOffset, retry[3].XOffset, retry[4].XOffset}; !reflect.DeepEqual(got, []float64{4, 14, 27, 21}) {
+		t.Fatalf("repeated shared PairPos retry offsets = %v, want [4 14 27 21]; clusters=%+v", got, retry)
+	}
+}
