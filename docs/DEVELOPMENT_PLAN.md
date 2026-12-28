@@ -1,3 +1,20 @@
+## Font Stage 4431 — retry repeated nested ChainContextPos after transaction rollback (2026-12-29)
+
+- [x] Extend the existing `TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure` in `font_test.go`; no new test file.
+- [x] After the second shared child invocation fails, retry the same parent Lookup with the same caller-owned `gposDeviceContext`.
+- [x] Verify both repeated child applications succeed on retry and both VariationIndex-derived advances equal 12.
+- [x] Verify successful retry leaves the caller-owned VariationIndex cache contents and coordinate backing storage unchanged.
+- [ ] Run gofmt and focused Stage 4430–4431 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (retry regression coverage committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a same-context retry after the existing second-child failure/rollback assertion. This checks that a failed repeated nested ChainContextPos execution does not poison a subsequent execution through stale child-context state or staged VariationIndex cache data. The existing successful control, second-child failure, full cluster rollback, caller-cache rollback, and coordinate-storage identity checks remain intact. Test commit: `8d1e8556e4e6494e91b84061e10e854366e2f7e5`. No production code changed. Local gofmt and runtime validation are still required; no test pass is claimed.
+
+**Acceptance:** After a nested GPOS transaction fails on a later repeated child invocation, the same caller device context can be reused for a successful retry, with correct per-glyph VariationIndex results and no mutation of caller-owned cache state.
+
+---
+
 ## Font Stage 4430 — repeated nested child Lookup cache reuse and second-call rollback (2026-12-29)
 
 - [x] Review existing repeated PairPos child-record and nested VariationIndex rollback coverage.
