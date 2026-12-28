@@ -309,7 +309,7 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				if positionMap != nil { parentPositionMap = append([]int(nil), (*positionMap)...)}
 				childPositionMap := []int(nil)
 				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedReverseChains, nestedChainContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1, &childPositionMap)
-				if nestedErr != nil { leave(); return false, nil, nestedErr }
+				if nestedErr != nil { return false, nil, nestedErr }
 				if matched {
 					remapAfterRemoval(nestedRemoved, target)
 					for i, currentPosition := range parentSequencePositions {
@@ -330,12 +330,6 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 			leave()
 		}
 		if chainRules, ok := nestedChainContexts[record.LookupListIndex]; ok {
-			leave := func() {}
-			if path != nil {
-				var enterErr error
-				leave, enterErr = path.enter(record.LookupListIndex, depth+1)
-				if enterErr != nil { return false, nil, enterErr }
-			}
 			nestedLookup := openTypeContextSubstitutionLookup{
 				LookupIndex: int(record.LookupListIndex), ChainRules: chainRules,
 				Substitutions: substitutions, Multiples: multiples, Ligatures: ligatures,
@@ -367,7 +361,6 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 					break
 				}
 			}
-			leave()
 		}
 	}
 	return true, removedOrigins, nil
@@ -843,12 +836,8 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			if lookup == nil { continue }
 			for start := 0; start < len(shaped.Clusters); start++ {
 				for _, rule := range lookup.ChainRules {
-					var path openTypeGSUBNestedLookupPath
-					leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
-					if pathErr != nil { return pathErr }
 					before := append([]ShapedCluster(nil), shaped.Clusters...)
-					matched, applyErr := applyOpenTypeChainContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, *lookup, &path, 0)
-					leave()
+					matched, applyErr := applyOpenTypeChainContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, *lookup, nil, 0)
 					if applyErr != nil { shaped.Clusters = before; return applyErr }
 					if matched { break }
 				}
