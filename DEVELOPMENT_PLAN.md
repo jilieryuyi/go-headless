@@ -28552,10 +28552,10 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 ## Font Stage 4121 — Harden contextual lookup dependency graph validation (2026-12-28)
 
-- [ ] Audit GPOS ContextPos and ChainContextPos dependency discovery for invalid indices, repeated references, self-reference, and multi-lookup cycles.
-- [ ] Add table-driven regression coverage to the existing font test module for valid shared dependencies and malformed dependency indices.
-- [ ] Verify dependency discovery remains bounded and deterministic without recursively expanding font-controlled lookup graphs.
-- [ ] Preserve canonical LookupList order for selected lookups and first-seen order for contextual dependencies.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Audit GPOS ContextPos and ChainContextPos dependency discovery: parser-side LookupList indices are range-checked, repeated references are deduplicated, and runtime recursion has cycle/depth guards.
+- [x] Extend the existing `TestGPOSContextualExecutionGuards` in `font_gdef_test.go` with a two-lookup cycle regression and transactional no-mutation assertion.
+- [x] Confirm the existing dependency worklist remains iterative and preserves deterministic first-seen order; no recursive font-controlled graph expansion was introduced.
+- [x] Preserve canonical LookupList order for selected lookups and first-seen order for contextual dependencies.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for the new regression.
 
-**Status:** TODO — next focused parser/runtime hardening task. CI is ignored.
+**Status:** IN_PROGRESS — multi-lookup cycle regression committed; awaiting user-reported local validation. CI is ignored.
