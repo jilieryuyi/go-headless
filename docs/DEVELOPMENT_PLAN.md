@@ -16578,6 +16578,22 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4405 — verify fresh Lookup Context ownership at the factory boundary (2026-12-29)
+
+- [x] Add a focused factory-level regression to existing `font_test.go`; no new test file.
+- [x] Seed the parent Context with a populated VariationIndex cache and non-empty Cursive match-state map.
+- [x] Assert `gposLookupDeviceContext` returns a distinct child with a fresh, unbound cache and no inherited Cursive match state.
+- [x] Assert normalized coordinates are snapshotted into independent storage and parent cache/state remain unchanged.
+- [x] Cover the nil-parent contract.
+- [ ] Run gofmt and the focused factory-boundary regression locally.
+- [ ] Run the Stage 4402 nested rollback test, Stage 4403/4404 registry-isolation tests, referenced-Cursive retry tests, and full Go suite. Ignore all CI results.
+
+**Status:** FACTORY-BOUNDARY REGRESSION COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Every new Lookup Context begins with a private empty VariationIndex cache, no inherited Cursive match state, and an independent normalized-coordinate snapshot; a nil parent remains nil.
+
+**Checkout diagnosis:** The reported Stage 4402 map-comparison compiler error is absent from current remote `main`. The current `font_test.go` has no `retainedChild.cursiveMatchState != cursiveState` expression and instead uses a mutation-observation probe. If that exact compiler error persists locally, the local checkout has not incorporated commit `f2b823a06269617cc3cdddb089e7842fc4a2d06a` (or a later commit containing it); verify `git rev-parse HEAD` and `git show HEAD:font_test.go` before treating it as a current-main defect.
+
 ## Font Stage 4404 — isolate CursivePos child state across independent rule executions (2026-12-29)
 
 - [x] Add a CursivePos regression in the existing font test module; no new test file.
