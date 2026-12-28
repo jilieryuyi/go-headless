@@ -2432,6 +2432,7 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
+	deviceContext, _ = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
@@ -2921,6 +2922,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 	if len(deviceContexts) > 0 {
 		deviceContext = deviceContexts[0]
 	}
+	deviceContext, _ = gposLookupDeviceContext(deviceContext)
 
 	// RIGHT_TO_LEFT changes which glyph receives cross-stream placement.
 	// Build the eligible sequence once so RTL chains can be resolved from the
@@ -3207,6 +3209,7 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 	if len(deviceContexts) > 0 {
 		deviceContext = deviceContexts[0]
 	}
+	deviceContext, _ = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] {
@@ -3585,6 +3588,7 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
+	deviceContext, _ = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
@@ -4779,6 +4783,18 @@ func effectiveGPOSAnchorPositionForGlyph(anchor *gposMarkBaseAnchor, context *gp
 	return effectiveGPOSAnchorCoordinates(anchor, float64(point.X), float64(point.Y), context, scale)
 }
 
+// gposLookupDeviceContext gives one attachment/cursive Lookup a private
+// VariationIndex cache while preserving all immutable font/device inputs.
+func gposLookupDeviceContext(context *gposDeviceContext) (*gposDeviceContext, gposVariationDeviceCache) {
+	var cache gposVariationDeviceCache
+	if context == nil {
+		return nil, cache
+	}
+	lookupContext := *context
+	lookupContext.variationCache = &cache
+	return &lookupContext, cache
+}
+
 func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY float64, context *gposDeviceContext, scale float64) (float64, float64, error) {
 	if math.IsNaN(scale) || math.IsInf(scale, 0) {
 		return 0, 0, errors.New("goheadless: GPOS Anchor scale must be finite")
@@ -4797,8 +4813,13 @@ func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY
 		}
 		return x, y, nil
 	}
+	var localCache gposVariationDeviceCache
+	cache := context.variationCache
+	if cache == nil {
+		cache = &localCache
+	}
 	for _, adjustment := range []struct { device *gposDeviceTable; target *float64 }{{anchor.XDevice, &x}, {anchor.YDevice, &y}} {
-		value, err := evaluateOpenTypeDeviceAdjustment(adjustment.device, context.PPEM, context.Store, context.Coordinates)
+		value, err := cache.evaluate(adjustment.device, context)
 		if err != nil { return 0, 0, err }
 		if value.Variation { *adjustment.target += value.Delta * scale } else { *adjustment.target += value.Delta }
 	}
