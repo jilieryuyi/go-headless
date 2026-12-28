@@ -1,3 +1,21 @@
+## Font Stage 4297 — Repair stale GSUB nested-rollback test fixtures (2026-12-28)
+
+- [x] Update the cycle-path fixtures to use the activation-token map type introduced by Stage 4293.
+- [x] Keep the active-cycle fixture populated with a non-nil activation token and the depth fixture empty.
+- [x] Correct the SingleSubst fixture to provide the ordered subtable slice required by `openTypeSingleSubstitutionLookup`.
+- [x] Match the two-result return contract of `applyOpenTypeChainContextSubstitutionRuleGraph`.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the two affected nested rollback tests and adjacent cycle/depth regressions.
+- [ ] Run the GSUB nested lookup regression group and full local tests. CI results are ignored.
+
+**Status:** COMPILE FIX COMMITTED — corrected test fixtures are on `main`; local formatting and runtime validation remain pending.
+
+**Commit:** `210810025379fad5e6c9d41dea922cc40c98af69`.
+
+**Acceptance:** The regression suite compiles against the current activation-token path representation, ordered SingleSubst table representation, and ChainContextSubst API.
+
+---
+
 ## Font Stage 4296 — Isolate GSUB snapshot slices across cluster entries (2026-12-28)
 
 - [x] Extend the existing snapshot regression in `font_test.go`; do not create a new test file.
