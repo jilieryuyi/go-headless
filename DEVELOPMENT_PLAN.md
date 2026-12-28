@@ -28705,9 +28705,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 ---
 
-
----
-
 ## Page Stage 4133 — Reject stale Runtime timer handlers after hook replacement (2026-12-28)
 
 - [x] Add a monotonically increasing timer-hook generation protected by `timerHooksMu`; increment it on every hook update, including hook removal.
