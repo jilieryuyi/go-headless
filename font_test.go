@@ -56944,3 +56944,72 @@ func TestGPOSBaseMarkAttachmentPreflightsSelectedLookupFlagsBeforeMutation(t *te
 		t.Fatalf("invalid later selected LookupFlag allowed earlier MarkToBase mutation: got %#v, want %#v", shaped.Clusters, before)
 	}
 }
+
+// TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags verifies
+// that attachment phases reject malformed selected siblings before publishing
+// offsets from an earlier valid attachment Lookup.
+func TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags(t *testing.T) {
+	t.Run("MarkToMark phase", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 5, YOffset: 6},
+			{GlyphID: 2, HasGlyph: true, Advance: 0, XOffset: 7, YOffset: 8},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		markLookup := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+			},
+			mark2: map[uint16][]*gposMarkBaseAnchor{
+				1: {{X: 20, Y: 30}},
+			},
+			classCount: 1,
+		}
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, featureSelected: true, markMark: markLookup},
+			{lookupListIndex: 1, featureSelected: true, lookupFlag: 0x0020},
+		}
+		err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil)
+		if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+			t.Fatalf("MarkToMark preflight error = %v, want reserved LookupFlag rejection", err)
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) {
+			t.Fatalf("invalid sibling LookupFlag allowed MarkToMark mutation: got %#v, want %#v", shaped.Clusters, before)
+		}
+	})
+
+	t.Run("CursivePos sibling in selected positioning pass", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 5, YOffset: 6},
+			{GlyphID: 2, HasGlyph: true, Advance: 0, XOffset: 7, YOffset: 8},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		markLookup := &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{X: 20, Y: 30}},
+			},
+			classCount: 1,
+		}
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, featureSelected: true, markBase: markLookup},
+			{
+				lookupListIndex: 1,
+				featureSelected: true,
+				lookupFlag:      0x0020,
+				cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+					1: {Exit: &gposMarkBaseAnchor{X: 5, Y: 7}},
+					2: {Entry: &gposMarkBaseAnchor{X: 2, Y: 3}},
+				}},
+			},
+		}
+		err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
+		if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+			t.Fatalf("CursivePos sibling preflight error = %v, want reserved LookupFlag rejection", err)
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) {
+			t.Fatalf("invalid CursivePos sibling LookupFlag published earlier MarkToBase mutation: got %#v, want %#v", shaped.Clusters, before)
+		}
+	})
+}
