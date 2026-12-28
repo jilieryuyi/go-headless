@@ -4,9 +4,9 @@
 - [x] Add a 2,048-record reverse-physical-order GPOS FeatureList regression to existing `font_test.go`; verify complete directory validation and selected feature output.
 - [x] Commit implementation directly to `main`: `c99d9ad4`.
 - [x] Commit scale regression directly to `main`: `eb759410` (fixture layout corrected in follow-up).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — GPOS FeatureList overlap validation now uses an O(n log n) sorted interval sweep; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — GPOS FeatureList overlap validation uses an O(n log n) sorted interval sweep; the user confirmed the full suite passes.
 
 **Acceptance:** All GPOS FeatureRecords are validated in reverse physical order, overlapping intervals remain rejected, and large valid FeatureLists avoid quadratic pairwise comparisons.
 
