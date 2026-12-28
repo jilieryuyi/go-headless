@@ -1,3 +1,19 @@
+## Stage 398 — Reuse contextual parent-entry slices across cluster positions (2026-12-28)
+
+- [x] Collect the ordered subtables for the top-level LookupList entry once per whole contextual lookup.
+- [x] Reuse the compact entry slice for whole-entry LookupFlag validation and every cluster-position contextual match.
+- [x] Retain the complete lookup slice for nested PosLookupRecord resolution and dependency execution.
+- [x] Preserve subtable order, direct-call defensive wrappers, sparse journal behavior, and complex full-run staging.
+- [x] Keep implementation in `font_gpos.go`; no new test file or dependency.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark whole-Lookup transactions at 64, 1,024, and 16,384 clusters to measure the reduced repeated filtering cost.
+
+**Status:** IMPLEMENTED ON MAIN — the whole-Lookup path now selects its contextual parent subtables once instead of filtering the complete lookup slice at every cluster position. Local validation and transaction benchmark comparison are pending.
+
+**Acceptance:** Whole-Lookup contextual matching traverses only the selected entry's subtables at each position, without changing nested lookup resolution or transaction semantics.
+
+---
+
 ## Stage 397 — Index referenced GPOS lookup entries within sparse rule execution (2026-12-28)
 
 - [x] Build ordered slices for only the LookupList entries referenced by a matched sparse rule, using one pass over parsed lookups.

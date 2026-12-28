@@ -1763,6 +1763,38 @@ func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []
 // whole-Lookup path validates once before scanning cluster positions, while
 // recursive references continue to use the validating wrapper above.
 func applyGPOSContextualLookupAtWithJournalValidated(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
+	entry := collectGPOSLookupEntry(lookups, lookupListIndex)
+	return applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters, lookups, entry, lookupListIndex, position, scale, active, depth, deviceContext, transactionJournal)
+}
+
+// collectGPOSLookupEntry returns the ordered subtables for one LookupList
+// entry. The two-pass allocation avoids growing a temporary slice while
+// preserving parsed subtable order.
+func collectGPOSLookupEntry(lookups []gposPairLookup, lookupListIndex int) []gposPairLookup {
+	count := 0
+	for _, lookup := range lookups {
+		if lookup.lookupListIndex == lookupListIndex {
+			count++
+		}
+	}
+	if count == 0 {
+		return nil
+	}
+	entry := make([]gposPairLookup, count)
+	next := 0
+	for _, lookup := range lookups {
+		if lookup.lookupListIndex == lookupListIndex {
+			entry[next] = lookup
+			next++
+		}
+	}
+	return entry
+}
+
+// applyGPOSContextualLookupAtWithJournalValidatedEntry scans only the
+// preselected subtables for the current LookupList entry. allLookups remains
+// available for resolving nested PosLookupRecords.
+func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedCluster, allLookups, entry []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
 	if depth > maxGPOSContextualLookupDepth {
 		return false, position, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -1773,8 +1805,8 @@ func applyGPOSContextualLookupAtWithJournalValidated(clusters []ShapedCluster, l
 	active[key] = true
 	defer delete(active, key)
 
-	for _, parent := range lookups {
-		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
+	for _, parent := range entry {
+		if len(parent.contextual) == 0 && len(parent.chainedContextual) == 0 {
 			continue
 		}
 		// LookupFlag applies to the glyph at the PosLookupRecord target too.
@@ -1855,10 +1887,8 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 	// LookupFlags are invariant for a LookupList entry. Validate them once
 	// per complete Lookup instead of rescanning every sibling subtable at
 	// every cluster position.
-	for _, lookup := range lookups {
-		if lookup.lookupListIndex != lookupListIndex {
-			continue
-		}
+	entry := collectGPOSLookupEntry(lookups, lookupListIndex)
+	for _, lookup := range entry {
 		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
 			return err
 		}
@@ -1870,7 +1900,7 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 		}
 		active := make(map[gposContextualExecutionKey]bool)
 		for position := 0; position < len(clusters); position++ {
-			matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidated(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext, journal)
+			matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters, lookups, entry, lookupListIndex, position, scale, active, 0, deviceContext, journal)
 			if err != nil {
 				for index, original := range journal {
 					clusters[index] = original
@@ -1888,7 +1918,7 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 	staged := append([]ShapedCluster(nil), clusters...)
 	active := make(map[gposContextualExecutionKey]bool)
 	for position := 0; position < len(staged); position++ {
-		matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidated(staged, lookups, lookupListIndex, position, scale, active, 0, deviceContext, nil)
+		matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidatedEntry(staged, lookups, entry, lookupListIndex, position, scale, active, 0, deviceContext, nil)
 		if err != nil {
 			return err
 		}
