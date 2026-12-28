@@ -1,12 +1,33 @@
+## Font Stage 4456 — rollback overlapping PairPos neighbor mutations (2026-12-29)
+
+- [x] Extend the existing `font_test.go` suite; do not create a new test file.
+- [x] Build two consecutive PairPos child records whose target/right-neighbor pairs overlap on the middle glyph.
+- [x] Force a later SinglePos child record to fail after both PairPos records have modified the shared cluster stream.
+- [x] Assert every cluster is restored and the caller transaction journal retains each affected glyph's original pre-transaction value.
+- [ ] Run `gofmt -w font_test.go`, the focused overlapping PairPos rollback regression, related sparse rollback tests, and the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; local formatting and test feedback pending).
+
+**Implementation commit:** `81fb5283e975db17b5f5590eae3987f7e4879e23`.
+
+**Rationale:** Stages 4454–4455 cover retained VariationIndex cache restoration across distinct and repeated child Lookup records. The sparse transaction journal also has a separate PairPos responsibility: one record can mutate its target and right neighbor, and a following record can target that same neighbor and mutate the next glyph. A later failure must reverse overlapping snapshots in exact reverse execution order while the outer transaction journal retains the original value only once per affected cluster.
+
+**Acceptance:** Two overlapping PairPos records followed by a failing sibling must restore the complete cluster slice, and the transaction journal must contain the original values for all affected indices (including the shared middle glyph and final right neighbor).
+
+---
+
 ## Font Stage 4455 — restore retained cache across repeated sparse records (2026-12-29)
 
 - [x] Extend the existing `font_test.go` suite; do not create a new test file.
 - [x] Seed a retained child Lookup context with a populated VariationIndex cache and a different normalized coordinate vector.
 - [x] Execute a successful first PosLookupRecord and a failing second PosLookupRecord that reference the same child LookupList entry.
 - [x] Assert the outer sparse transaction restores all clusters, the retained context/cache pointer identities, cache contents, and the original coordinate backing storage.
-- [ ] Run `gofmt -w font_test.go`, the focused repeated-record regression, related sparse rollback/cache tests, and the full Go test suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success on 2026-12-29.
+- [x] Run the focused `TestGPOSSparseRollbackRestoresRetainedVariationCacheAcrossRepeatedLookupRecords`; user reported success on 2026-12-29.
+- [x] Run related `TestGPOSSparseRollback` and `TestGPOSLookupVariationCacheIsSharedAcrossValueRecords` regressions; user reported success on 2026-12-29.
+- [x] Run the complete Go test suite with `go test ./... -json -timeout=300s`; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; local formatting and test feedback pending).
+**Task status:** COMPLETED (formatting, focused regression, related sparse rollback/cache tests, and full-suite passes were explicitly reported by the user).
 
 **Implementation commit:** `9e9ede5a0b7b48937110134f4e412134b158d0b3`.
 
