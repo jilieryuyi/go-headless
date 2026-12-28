@@ -22,10 +22,10 @@
 - [x] Rebase only covered marks not already matched by an earlier subtable in the same Lookup.
 - [x] Add a regression where an earlier Lookup attaches a mark, then a mixed Lookup has MarkToBase before MarkToLigature for that same mark.
 - [x] Keep the regression in `font_test.go`; no new test file or dependency.
-- [ ] Run focused mixed-subtable, MarkToLigature replacement, and MarkToBase accumulation tests locally.
+- [x] Run the focused MarkToLigature replacement/history and MarkToBase accumulation tests locally; the user's 2026-12-28 run passed.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — production fix and regression committed directly to `main`. The new regression expects the same-Lookup MarkToBase first match to retain its additive result (27,45), while existing coverage continues to require a later MarkToLigature-only Lookup to replace an earlier MarkToBase attachment. Local verification remains pending. The user's combined focused command timed out after 5m15s without a test assertion or stack trace; `testing: warning: no tests to run` from unrelated subpackages is expected because the filter targets only the root font tests. Split the root-package tests to isolate build time from test execution. CI results are ignored.
+**Status:** IN PROGRESS — production fix and regression are committed directly to `main`. The latest user-provided focused run passed the occurrence-scoped history reset, cross-Lookup MarkToBase accumulation `(27,45)`, and MarkToLigature replacement/history cases. The separate mixed-subtable first-match regression and full-suite verification remain pending. The earlier combined run timeout was resolved by splitting the focused test command; no assertion failure was reported. CI results are ignored.
 
 **Acceptance:** A later MarkToLigature subtable replaces prior-Lookup attachment state only when it actually wins first-match for that mark; it cannot erase an earlier MarkToBase subtable's successful match within the same Lookup.
 
@@ -37,10 +37,10 @@
 - [x] Add a regression with two occurrences of the same mark glyph: the first Lookup attaches only the first occurrence, while the next Lookup attaches both.
 - [x] Assert that the earlier occurrence compensates its previously subtracted base-to-mark advance, while the newly attached occurrence subtracts the six-unit advance of its immediately preceding base glyph exactly once.
 - [x] Keep the regression in `font_test.go`; no new test file, production dependency, or production-code change.
-- [ ] Run the focused occurrence-history and distinct-Lookup MarkToBase tests locally.
+- [x] Run the focused occurrence-history and distinct-Lookup MarkToBase tests locally; the user's 2026-12-28 run passed.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — the reported failure exposed an incorrect test expectation, not a production defect: the second mark is immediately preceded by base glyph 3, so its six-unit advance yields (40 - 2 - 6, 50 - 3) = (32,47). The earlier occurrence still yields (27,45) after compensating its prior ten-unit advance. The fixture expectations and explanation are corrected; local Go verification is pending. Stage 4207's focused and full-suite verification also remains pending. The user's combined focused command timed out after 5m15s without a test assertion or stack trace; no test failure has been established. `testing: warning: no tests to run` from unrelated subpackages is expected. Split the root-package tests to isolate build time from test execution. CI results are ignored.
+**Status:** IN PROGRESS — the fixture's second mark is immediately preceded by base glyph 3, so its six-unit advance yields `(32,47)`; the earlier occurrence yields `(27,45)` after compensating its prior ten-unit advance. The latest user-provided focused run passed both occurrence-history and distinct-Lookup tests. Stage 4207's separate first-match regression and the full-suite verification remain pending. CI results are ignored.
 
 **Acceptance:** MarkToBase advance-compensation history must be tracked per shaped mark occurrence, never shared merely because two occurrences have the same glyph ID.
 
@@ -13119,10 +13119,10 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Subtract the preceding run advance only for the first MarkToBase attachment of a mark; later MarkToBase Lookups compensate the prior run-advance term and add their own base/mark anchor delta.
 - [x] Preserve same-Lookup first-match state, MarkToLigature replacement behavior, and the existing outer transaction staging.
 - [x] Update the existing regression in `font_test.go`; no new test file or dependency.
-- [ ] Run focused same-Lookup and cross-Lookup MarkToBase/MarkToLigature tests locally.
+- [x] Run the focused cross-Lookup MarkToBase accumulation and MarkToLigature replacement/history tests locally; the user's 2026-12-28 run passed.
 - [ ] Run the full local Go test suite and address any regressions.
 
-**Status:** IN_PROGRESS — initial implementation committed as `d1169e8676b52703dc7a058225622ccaddbdeb47`, regression expectation update as `7cb5d5d33c17ae4710763445a2ca14b676366f41`, and follow-up compensation/lookup-state fixes as `32cd7b914a8305b7fe0f6a373acd0c9f41a081a2`, `3fa76d6e994d845747474cc318a16f49797c5ed3`, and fixture-comment clarification `d0b4da82ac9a27035f0e37625f0a785ff9fa9f69`. Local verification is pending; CI results are ignored.
+**Status:** IN PROGRESS — implementation and focused regressions are committed directly to `main`; the user's latest focused run passed, including the additive MarkToBase result `(27,45)` and occurrence-scoped MarkToLigature history expectations. Full-suite verification remains pending. CI results are ignored.
 
 **Acceptance:** Two distinct MarkToBase Lookups with fixture anchors (10,20)/(1,2) then (20,30)/(2,3) produce (27,45): the first lookup subtracts the run advance once, and the second contributes the anchor delta plus the run-advance compensation (28,27), yielding (27,45). A later MarkToLigature Lookup still replaces a prior base attachment for covered marks.
 
