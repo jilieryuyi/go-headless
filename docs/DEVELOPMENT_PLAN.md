@@ -16578,6 +16578,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4408 — treat nil child Lookup registry entries as uninitialized (2026-12-29)
+
+- [x] Inspect the retained child-context lookup path and identify that a present map key with a nil value was incorrectly treated as an initialized context.
+- [x] Update `applyGPOSReferencedLookupAtValidatedEntryWithContexts` so absent and nil registry values both enter the child-context creation path.
+- [x] Add `TestGPOSReferencedLookupInitializesNilChildContextRegistryEntry` to the existing `font_test.go` file.
+- [x] Verify the regression asserts successful child Lookup execution, replacement of the nil entry with a distinct child context, child-owned VariationIndex cache initialization, and expected glyph placement.
+- [ ] Run gofmt and the focused nil-registry regression locally.
+- [ ] Run referenced Lookup failure/retention tests and sparse/nested contextual GPOS regression groups locally. Ignore all CI results.
+
+**Status:** NIL-ENTRY INITIALIZATION FIX AND REGRESSION COMMITTED TO `main`; local runtime validation pending user feedback. No new test file was added.
+
+**Commits:** implementation `87134e39a32049e218d5247e0173b302cb61d906`; regression `c5e94cede533b94f0dddac6b9a7671d5408bdb13`.
+
 ## Font Stage 4407 — preflight every sibling subtable LookupFlag before contextual execution (2026-12-29)
 
 - [x] Review the referenced Lookup entry validation path and confirm it validates each subtable before child-context creation/execution.
