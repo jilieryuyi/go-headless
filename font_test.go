@@ -16063,6 +16063,36 @@ func TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance(
 	if !flags.matchedCursivePairs[uint64(0)<<32|2] || !flags.matchedCursivePairs[uint64(2)<<32|3] {
 		t.Fatalf("RTL CursivePos pairs across ignored mark were not both matched: %+v", flags.matchedCursivePairs)
 	}
+
+	// A no-glyph source cluster contributes advance just like an ignored
+	// glyph, although it is absent from the eligible cursive sequence.
+	withNoGlyph := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{Advance: 3, YOffset: 17},
+		{GlyphID: 2, HasGlyph: true, Advance: 5, YOffset: 100},
+		{GlyphID: 3, HasGlyph: true, Advance: 10, YOffset: 20},
+		{GlyphID: 4, HasGlyph: true, Advance: 10, YOffset: 40},
+	}}
+	noGlyphFlags := *flags
+	noGlyphFlags.matchedCursivePairs = make(map[uint64]bool)
+	if err := applyOpenTypeCursivePositioningWithLookup(&withNoGlyph, lookup, &noGlyphFlags, 1); err != nil {
+		t.Fatalf("apply RTL CursivePos across no-glyph and ignored-mark clusters: %v", err)
+	}
+	if got := withNoGlyph.Clusters[3].XOffset; got != 19 {
+		t.Errorf("glyph 3 XOffset across skipped clusters = %v, want 19", got)
+	}
+	if got := withNoGlyph.Clusters[4].XOffset; got != 11 {
+		t.Errorf("glyph 4 XOffset after RTL chain = %v, want 11", got)
+	}
+	if got := withNoGlyph.Clusters[1]; got.HasGlyph || got.Advance != 3 || got.YOffset != 17 || got.XOffset != 0 {
+		t.Errorf("no-glyph source cluster was modified: %+v", got)
+	}
+	if got := withNoGlyph.Clusters[2]; got.XOffset != 0 || got.YOffset != 100 || got.Advance != 5 {
+		t.Errorf("ignored mark was modified: %+v", got)
+	}
+	if !noGlyphFlags.matchedCursivePairs[uint64(0)<<32|3] || !noGlyphFlags.matchedCursivePairs[uint64(3)<<32|4] {
+		t.Fatalf("RTL CursivePos pairs across no-glyph source were not both matched: %+v", noGlyphFlags.matchedCursivePairs)
+	}
 }
 
 func TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster(t *testing.T) {
