@@ -27106,6 +27106,8 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedLigatureConsumption(t *testin
 		Input: [][]uint16{{1}, {2}, {3}, {4}},
 		Records: []openTypeSubstitutionLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 1, LookupListIndex: 10},
+			{SequenceIndex: 1, LookupListIndex: 11},
 			{SequenceIndex: 2, LookupListIndex: 12},
 		},
 	}
@@ -27122,7 +27124,11 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedLigatureConsumption(t *testin
 	}
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
-		map[uint16]openTypeSingleSubstitutionLookup{12: {{3: 30}}},
+		map[uint16]openTypeSingleSubstitutionLookup{
+			10: {{10: 11}},
+			11: {{11: 12}},
+			12: {{3: 30}},
+		},
 		nil,
 		map[uint16]map[uint16][]openTypeLigatureRule{
 			9: {1: {{Components: []uint16{2}, OutputGlyph: 10}}},
@@ -27143,7 +27149,7 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedLigatureConsumption(t *testin
 	if len(removed) != 1 || removed[0] != 1 {
 		t.Fatalf("nested ligature removed source positions %v, want [1]", removed)
 	}
-	wantGlyphs := []uint16{10, 30, 4}
+	wantGlyphs := []uint16{12, 30, 4}
 	wantTexts := []string{"ab", "c", "d"}
 	if len(clusters) != len(wantGlyphs) {
 		t.Fatalf("nested ligature produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
