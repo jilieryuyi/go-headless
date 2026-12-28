@@ -16412,3 +16412,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** NESTED GRANDCHILD ROLLBACK REGRESSION ADDED; production implementation unchanged pending local validation. No new test file was added.
 
 **Commit:** `10f377e741efb69b5278db92561cd0b42ecbe829`.
+
+
+## Font Stage 4392 — retry retained CursivePos child Lookup after rollback (2026-12-29)
+
+- [x] Review existing cycle-retry and retained-child rollback tests; identify the missing same-registry retry after a child CursivePos transaction fails.
+- [x] Add a two-pair CursivePos regression: the first pair succeeds, the second pair fails while evaluating a VariationIndex anchor.
+- [x] Verify the failed execution restores clusters, retained child context identity, cache pointer/content/backing storage, cursive match-state map identity/content, and the active contextual path.
+- [x] Repair the invalid VariationIndex and retry with the exact same context registry and active-path map.
+- [x] Verify retry applies both pairs and refreshes the retained child cache without replacing the retained context.
+- [ ] Run gofmt and the focused retry regression locally.
+- [ ] Run CursivePos rollback/retry, referenced Lookup context, nested contextual rollback, and the full local Go suite. Ignore all CI results.
+
+**Status:** RETAINED-CONTEXT FAILURE/RETRY REGRESSION ADDED; production implementation unchanged pending local validation. No new test file was added.
+
+**Commit:** pending.
