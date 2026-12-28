@@ -7,7 +7,7 @@
 - [ ] Run the focused MarkToBase/MarkToLigature occurrence-history tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — negative-control regression committed directly to `main` (`6e338494`). Expected offsets are (47,65) and (87,105): a MarkToLigature Lookup that finds no matching ligature must not clear either occurrence's prior MarkToBase advance history. Local verification is pending; CI results are ignored.
+**Status:** IN PROGRESS — negative-control regression committed directly to `main` (`6e338494`); a follow-up syntax-boundary correction is committed as `0a706633`. Expected offsets are (47,65) and (87,105): a MarkToLigature Lookup that finds no matching ligature must not clear either occurrence's prior MarkToBase advance history. Local verification is pending; CI results are ignored.
 
 **Acceptance:** Prior MarkToBase history is cleared only for mark occurrences successfully attached by MarkToLigature. A covered mark that cannot be attached to a matching ligature retains its prior history for subsequent MarkToBase Lookups.
 
