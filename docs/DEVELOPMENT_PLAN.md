@@ -1,14 +1,14 @@
 ## Stage 429 — Reuse repeated VariationIndex evaluations within a positioning transaction (2026-12-28)
 
-- [x] Add a fixed-capacity, allocation-free cache for VariationIndex Device evaluations keyed by the parsed Device table pointer.
+- [x] Add a fixed-capacity, allocation-free cache for VariationIndex Device evaluations keyed by the VariationIndex outer/inner indices, so separately decoded references to the same variation data also reuse results.
 - [x] Scope cache lifetime to one SinglePos ValueRecord or one atomic PairPos two-glyph transaction; no cross-font, cross-PPEM, or cross-coordinate reuse.
 - [x] Share the cache between both PairPos ValueRecords so repeated references across either glyph are evaluated once.
 - [x] Leave ordinary ppem Device deltas uncached; they are inexpensive direct indexed reads and have no VariationIndex store evaluation cost.
 - [x] Add a regression test proving repeated references return the same cached adjustment and occupy one cache entry in `font_test.go`.
-- [x] Commit implementation: `5ba04492`; helper call-site update: `a8c7468a`; cache regression: `778aff5a`.
+- [x] Commit implementation: `5ba04492`; helper call-site update: `a8c7468a`; cache regression: `778aff5a`; index-key refinement: `d86b45d2`; duplicate-decoding regression: `283261dd`.
 - [ ] Obtain focused VariationIndex/PairPos/ValueRecord tests, full-suite local validation, and SinglePos/PairPos benchmarks with `-benchmem -count=10`.
 
-**Status:** TRANSACTION-LOCAL VARIATIONINDEX REUSE IMPLEMENTED — repeated references to the same VariationIndex Device object now share one evaluation inside a ValueRecord or PairPos transaction. The cache uses fixed arrays and is discarded at the end of that transaction. Ordinary ppem Device tables continue through the direct evaluator. Performance impact remains unverified pending local benchmark results.
+**Status:** TRANSACTION-LOCAL VARIATIONINDEX REUSE IMPLEMENTED — repeated references to the same VariationIndex outer/inner pair now share one evaluation, even when decoded into separate Device objects inside a ValueRecord or PairPos transaction. The cache uses fixed arrays and is discarded at the end of that transaction. Ordinary ppem Device tables continue through the direct evaluator. Performance impact remains unverified pending local benchmark results.
 
 **Acceptance:** Repeated VariationIndex references are evaluated once per transaction; separate transactions never share cached values; malformed store/index errors still propagate; PairPos atomicity remains intact; local measurements quantify cache overhead and benefit.
 
