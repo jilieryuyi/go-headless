@@ -1,3 +1,18 @@
+## Font Stage 4211 — Preserve MarkToBase history when MarkToLigature does not attach (2026-12-28)
+
+- [x] Reuse the existing occurrence-scoped MarkToBase/MarkToLigature integration fixture in `font_test.go`.
+- [x] Add a negative control where the MarkToLigature Lookup covers the mark glyph but its ligature-base coverage cannot match either preceding base.
+- [x] Assert that the unsuccessful replacement preserves prior MarkToBase advance history for both same-glyph mark occurrences.
+- [x] Keep the regression in the existing `font_test.go`; no new test file, dependency, or production-code change.
+- [ ] Run the focused MarkToBase/MarkToLigature occurrence-history tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — negative-control regression committed directly to `main` (`6e338494`). Expected offsets are (47,65) and (87,105): a MarkToLigature Lookup that finds no matching ligature must not clear either occurrence's prior MarkToBase advance history. Local verification is pending; CI results are ignored.
+
+**Acceptance:** Prior MarkToBase history is cleared only for mark occurrences successfully attached by MarkToLigature. A covered mark that cannot be attached to a matching ligature retains its prior history for subsequent MarkToBase Lookups.
+
+---
+
 ## Font Stage 4210 — Scope MarkToBase advance-history reset to replaced occurrences (2026-12-28)
 
 - [x] Trace the per-occurrence MarkToBase history journal through distinct MarkToBase and MarkToLigature Lookups.
