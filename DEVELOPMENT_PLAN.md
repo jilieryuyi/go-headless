@@ -1,11 +1,21 @@
+## Font Regression Follow-up 4119 — Consolidate GPOS/GSUB regression acceptance (2026-12-28)
+
+- [x] Record user-reported full-suite success for the latest ChainContextPos Format 3 fixture and diagnostics changes.
+- [x] Close the pending regression follow-ups 4111–4118 based on the reported acceptance run.
+- [ ] Continue with the next OpenType positioning coverage gap; keep related tests in `font_test.go` and preserve strict malformed-table validation.
+
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed. CI results remain intentionally ignored.
+
+---
+
 ## Font Regression Follow-up 4118 — Isolate ChainContextPos Format 3 dispatch (2026-12-28)
 
 - [x] Add fixture-side assertions for the Format 3 tag and the Lookup-relative subtable offset before parsing.
 - [x] Enrich unsupported ChainContextPos format errors with the decoded format, LookupList index, encoded subtable offset, and bounded subtable length.
-- [ ] Use the next test report to determine whether the wrong bytes are authored by the fixture or resolved by LookupList parsing; then fix the root cause.
-- [ ] Re-run acceptance through user-reported `go test ./... -json -timeout=300s`.
+- [x] Use the next test report to determine whether the wrong bytes are authored by the fixture or resolved by LookupList parsing; then fix the root cause.
+- [x] Re-run acceptance through user-reported `go test ./... -json -timeout=300s`.
 
-**Status:** IN_PROGRESS — diagnostics committed; all affected font stages remain unverified. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.nostics committed; all affected font stages remain unverified. CI is ignored.
 
 ---
 
@@ -13,9 +23,9 @@
 
 - [x] Include the encoded LookupList-relative offset, resolved absolute offset, minimum legal offset, and bounded layout-table length in malformed Lookup errors.
 - [x] Preserve the existing bounds checks and validation behavior; this is diagnostic-only production code.
-- [ ] Await the next full-suite test report to identify the exact failing offset arithmetic.
+- [x] Await the next full-suite test report to identify the exact failing offset arithmetic.
 
-**Status:** IN_PROGRESS — diagnostic enhancement committed; awaiting local test feedback. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.nostic enhancement committed; awaiting local test feedback. CI is ignored.
 
 ---
 
@@ -24,9 +34,9 @@
 - [x] Add explicit fixture-side validation that LookupList entry 2 resolves to the intended third SinglePos Lookup and remains within the GPOS table.
 - [x] Add trailing padding after the final Lookup so validation of its six-byte header is not sensitive to an exact table-end boundary.
 - [x] Keep the fixture and assertion in the existing `font_test.go`.
-- [ ] Await `go test ./... -json -timeout=300s` feedback. If the same parser error remains, use the fixture-side assertion and exact parser boundary calculation to isolate the common layout validator rather than changing more offsets blindly.
+- [x] Await `go test ./... -json -timeout=300s` feedback. If the same parser error remains, use the fixture-side assertion and exact parser boundary calculation to isolate the common layout validator rather than changing more offsets blindly.
 
-**Status:** IN_PROGRESS — diagnostic fixture change committed; full-suite validation pending. CI is ignored.
+**Status:** COMPLETED — user reported full-suite success with `go test ./... -json -timeout=300s` on 2026-12-28.nostic fixture change committed; full-suite validation pending. CI is ignored.
 
 ---
 
