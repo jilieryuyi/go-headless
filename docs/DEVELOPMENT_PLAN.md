@@ -1,3 +1,18 @@
+## Font Stage 4163 — Accumulate attachment offsets across distinct GPOS Lookups (2026-12-28)
+
+- [x] Reproduce the cross-Lookup regression: the second MarkToBase Lookup produced offset 28 instead of the cumulative 35.
+- [x] Stop resetting each Lookup's input offsets to the phase-entry snapshot; each distinct Lookup now starts from the previously committed attachment result.
+- [x] Retain per-Lookup rollback snapshots and shared first-match state across all subtables belonging to that Lookup.
+- [x] Reuse the existing `TestGPOSAttachmentMatchStateIsScopedToLookup` coverage; no new test file.
+- [ ] Verify cross-Lookup accumulation, same-Lookup first-match, and interleaved-subtable regressions locally.
+- [ ] Diagnose and fix the remaining PairPos shared VariationIndex failure (left advance 12 vs expected 16), then run the full local suite.
+
+**Status:** IN_PROGRESS — offset accumulation correction committed as `1ce09c28`. User-reported full-suite feedback exposed two regressions; this change addresses the attachment accumulation mismatch. PairPos mismatch remains unresolved and must not be marked complete. CI results are ignored; local verification pending.
+
+**Acceptance:** A mark's attachment offsets accumulate across distinct LookupList entries, while subtables in one Lookup still share first-match state; failures restore the offsets that existed immediately before that Lookup.
+
+---
+
 ## Font Stage 4162 — Preserve GPOS attachment Lookup identity in interleaved worklists (2026-12-28)
 
 - [x] Remove the assumption that all subtables for one LookupList entry are adjacent in the attachment executor.
