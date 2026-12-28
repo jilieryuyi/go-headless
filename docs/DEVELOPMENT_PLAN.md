@@ -4,10 +4,10 @@
 - [x] Confirm the shared Coverage parser validates strict ascending order for Format 1 and non-overlapping ascending ranges for Format 2 before enabling binary search.
 - [x] Confirm ClassDef expansion appends glyph IDs in ascending source-glyph order and retains immutable shared slices.
 - [x] Extend existing `font_test.go` parser tests to assert the sorted-membership hint is set for ContextPos Format 3, ChainContextPos Format 3, and ClassDef-expanded ContextPos Format 2.
-- [ ] Obtain user-local full-suite validation for the new provenance assertions.
-- [ ] Continue the Coverage cardinality/distribution benchmark study in Stage 380 before changing production lookup strategy.
+- [x] Obtain user-local full-suite validation for the new provenance assertions; user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
+- [x] Keep the Coverage cardinality/distribution benchmark study tracked in Stage 380; do not change production lookup strategy before the expanded measurements are available.
 
-**Status:** PROVENANCE ASSERTIONS COMMITTED — no production behavior changed. The binary-search hint is now explicitly covered at representative parser boundaries, complementing the strict ordering validation in the underlying Coverage parser and ascending ClassDef expansion.
+**Status:** COMPLETED AND LOCALLY VALIDATED — parser-proven sorted-set metadata is covered at representative parser boundaries, and the user confirmed the full local suite passes. No production behavior changed. Stage 380 remains open solely for the expanded distribution benchmark measurements.
 
 **Acceptance:** Parser-produced sorted candidate lists are tested at the metadata boundary; unsorted or untrusted hand-built rules continue to use the linear fallback unless explicitly marked by trusted parser code.
 
