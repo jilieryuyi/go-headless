@@ -2509,6 +2509,7 @@ func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup
 	// staged run itself supplies the transaction boundary.
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	matchedByLookup := make(map[int]map[int]bool)
+	deviceContextsByLookup := make(map[int]*gposDeviceContext)
 	for _, pairs := range lookups {
 		if !pairs.featureSelected || pairs.markMark == nil {
 			continue
@@ -2519,7 +2520,12 @@ func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup
 			matchedByLookup[pairs.lookupListIndex] = matched
 		}
 		pairs.matchedAttachmentGlyphs = matched
-		if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, pairs.markMark, &pairs, scale, deviceContext); err != nil {
+		lookupContext, exists := deviceContextsByLookup[pairs.lookupListIndex]
+		if !exists {
+			lookupContext = gposLookupDeviceContext(deviceContext)
+			deviceContextsByLookup[pairs.lookupListIndex] = lookupContext
+		}
+		if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, pairs.markMark, &pairs, scale, lookupContext); err != nil {
 			return err
 		}
 	}
