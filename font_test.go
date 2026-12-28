@@ -38947,7 +38947,10 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 		binary.BigEndian.PutUint16(fullFormat2[offset+4:offset+6], 1)
 	}
 	f.Add(fullFormat2, uint16(0), uint16(65535), uint16(2))
-	f.Add(fullFormat2[:len(fullFormat2)-1], uint16(0), uint16(65535), uint16(2))
+	// Exercise every incomplete suffix length of the final six-byte record.
+	for missing := 1; missing <= 6; missing++ {
+		f.Add(fullFormat2[:len(fullFormat2)-missing], uint16(0), uint16(65535), uint16(2))
+	}
 	f.Fuzz(func(t *testing.T, data []byte, rawOffset, glyphCount, classCount uint16) {
 		classes, err := parseOpenTypeClassDefinition(data, int(rawOffset), glyphCount, classCount)
 		if err != nil {
