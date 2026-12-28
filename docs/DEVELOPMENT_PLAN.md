@@ -1,3 +1,14 @@
+## Font Stage 4279 — Nested ChainContextSubst child-only IgnoreMarks filtering (2026-12-28)
+
+- [x] Add a regression in existing `font_test.go`: parent ContextSubst matches its Base start, nested ChainContextSubst uses its own `IgnoreMarks` flag to match across an intervening Mark, and its leaf SingleSubst changes only the later Base.
+- [x] Assert that the Mark glyph/text and cluster count are preserved while the child target is substituted.
+- [x] Commit test directly to `main`: `8621d2869f198c567e079a0fd0ee478ae8c4105a`.
+- [ ] Run `gofmt -w font_test.go` and the exact new regression locally.
+- [ ] Run the adjacent nested ContextSubst/ChainContextSubst LookupFlag, SequenceIndex mapping, cycle/depth, and full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting and execution have not yet been reported.
+
+---
 ## Additional local test feedback — 2026-12-28
 
 - [x] User reported `go test ./... -run 'TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences|TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence' -count=1 -v -timeout=120s` passed (`exit 0`). This confirms the visible-sequence filtering regression for ChainContextSubst and the GPOS MarkToLigature history-reset regression.
