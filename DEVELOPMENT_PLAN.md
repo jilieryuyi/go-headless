@@ -28823,3 +28823,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation; ignore CI results.
 
 **Status:** IN PROGRESS — immutable class membership is shared across parsed rules; awaiting user-local full-suite validation. CI is ignored.
+
+
+## Font Stage 4136 — Strengthen GPOS PosLookupRecord fuzz invariants (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypePositionLookupRecordBounds` target in `font_test.go` with an independent acceptance oracle for exact byte extent, uint16 record count, and both index bounds.
+- [x] Verify every decoded record preserves both encoded fields and their order, in addition to deterministic repeat parsing.
+- [x] Commit the regression directly to `main` (3b1b2321); no new test file or dependency.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI is ignored. Stage 4135 remains pending local validation as well.
+
+**Status:** IN_PROGRESS — fuzz regression committed; local validation pending. The fuzz oracle also detects false rejection of valid arrays, including empty arrays.
