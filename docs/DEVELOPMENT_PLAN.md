@@ -5,11 +5,12 @@
 - [x] Add a regression proving a top-level IgnoreMarks contextual Lookup does not execute on a mark start glyph.
 - [x] Add a nested PosLookupRecord regression proving a referenced ContextPos Lookup applies its own IgnoreMarks flag to the target glyph; include a no-flag control that reaches the SinglePos child.
 - [x] Add the equivalent nested ChainContextPos regression to cover the chained contextual execution path and its first input glyph.
+- [x] Add table-driven nested ContextPos/ChainContextPos regressions for MarkAttachmentType and UseMarkFilteringSet, each with an unfiltered execution control.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
-- [ ] Run the focused top-level, nested ContextPos, and nested ChainContextPos LookupFlag tests locally.
+- [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, and MarkFilteringSet LookupFlag tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — the top-level implementation and regression are committed; nested ContextPos coverage is committed as `96421a5f7ddd0adb600a45ba1e1266906ecf897a`, and nested ChainContextPos coverage is committed as `dea732687e93887f9d32b27a40245bb3053c6d58`. The latest user-provided focused run covers attachment history and replacement, not these contextual LookupFlag tests. Focused contextual and full-suite local verification remain pending. CI results are ignored.
+**Status:** IN PROGRESS — top-level and nested ContextPos/ChainContextPos IgnoreMarks regressions are committed. The latest nested mark-specific matrix is committed as `4b692d3abc2dd2bd3d7028cb6e080287e516c26a`, covering MarkAttachmentType and UseMarkFilteringSet in both contextual lookup forms. The latest user-provided local run predates these tests; focused contextual and full-suite verification remain pending. CI results are ignored.
 
 **Acceptance:** A ContextPos/ChainContextPos Lookup must not match when its first input glyph is excluded by that Lookup's own LookupFlag. This rule applies equally to top-level and referenced contextual Lookups.
 
