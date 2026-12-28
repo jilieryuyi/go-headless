@@ -1,5 +1,20 @@
 
 
+## Font Stage 4284 — Remap parent GSUB SequenceIndex after nested ChainContext empty MultipleSubst (2026-12-28)
+
+- [x] Extend the existing `font_test.go` test module; no new test file.
+- [x] Add a parent ContextSubst whose first nested ChainContextSubst action deletes its target using an empty MultipleSubst sequence.
+- [x] Assert the later parent SequenceIndex still substitutes the original third input glyph after compaction.
+- [x] Assert removed source positions and surviving source metadata remain consistent.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused Stage 4284 test plus existing nested empty-MultipleSubst and parent-remapping tests.
+- [ ] Run mixed nested GSUB rollback and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed to `main`; local formatting and execution remain pending.
+
+**Acceptance:** Empty MultipleSubst deletion inside a nested ChainContextSubst updates the parent source-position mapping, so subsequent parent SequenceIndex actions target the correct surviving glyph and preserve source metadata.
+
+
 ## Font Stage 4283 — Verify nested ChainContextSubst filtering across backtrack and lookahead (2026-12-28)
 
 - [x] Extend the existing `font_test.go` module test file; no new test file.

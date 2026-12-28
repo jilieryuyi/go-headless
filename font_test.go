@@ -52412,3 +52412,63 @@ func TestOpenTypeGSUBNestedChainContextFiltersBacktrackAndLookahead(t *testing.T
 		}
 	}
 }
+
+// TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple verifies
+// that deleting a nested ChainContextSubst input is reflected in the parent's
+// source-to-current position map before later parent SequenceIndex records run.
+func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true, Advance: 11, BreakAfter: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true, Advance: 12},
+		{GlyphID: 3, Text: "c", HasGlyph: true, Advance: 13},
+	}
+	parent := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 2, LookupListIndex: 9},
+		},
+	}
+	child := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 8},
+		},
+	}
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, parent,
+		nil,
+		map[uint16]openTypeMultipleSubstitutionLookup{
+			8: {{1: {}}},
+		},
+		nil,
+		nil,
+		nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{7: {child}},
+		0, 0, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0}, nil,
+		nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute parent ContextSubst after nested ChainContextSubst deletion: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ContextSubst did not match its three input glyphs")
+	}
+	if !reflect.DeepEqual(removed, []int{0}) {
+		t.Fatalf("removed source positions = %v, want [0]", removed)
+	}
+	if len(clusters) != 2 {
+		t.Fatalf("nested empty MultipleSubst produced %d clusters, want 2: %#v", len(clusters), clusters)
+	}
+	if clusters[0].GlyphID != 2 || clusters[0].Text != "b" ||
+		clusters[1].GlyphID != 30 || clusters[1].Text != "c" {
+		t.Fatalf("parent SequenceIndex after nested deletion = %#v, want [2:b 30:c]", clusters)
+	}
+	if clusters[0].Advance != 12 || clusters[1].Advance != 13 {
+		t.Fatalf("nested deletion/parent remap corrupted source advances: %#v", clusters)
+	}
+	if !clusters[0].BreakAfter {
+		t.Fatalf("deletion did not preserve boundary metadata on the preceding surviving cluster: %#v", clusters)
+	}
+}
