@@ -17186,6 +17186,34 @@ func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
 }
 
 
+func TestOpenTypeGPOSContextualLookupDoesNotValidateLaterMatchedSubtable(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input:   [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 0,
+			lookupFlag:      0x0010, // MarkFilteringSet requires compatible GDEF data.
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 6}}},
+	}
+
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("later unmatched subtable metadata was evaluated after first match: %v", err)
+	}
+	if got := clusters[0].XOffset; got != 6 {
+		t.Fatalf("first matching subtable offset = %v, want 6", got)
+	}
+}
+
 func TestOpenTypeGPOSContextualLookupAdvancesPastMatchedInputButNotLookahead(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true},
