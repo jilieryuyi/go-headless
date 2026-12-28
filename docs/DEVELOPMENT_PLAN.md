@@ -10,7 +10,7 @@
 
 **Status:** CROSS-LOOKUP REGRESSION COMMITTED — local formatting and runtime validation pending.
 
-**Commit:** `622154db3ad48221ee1d48008f0f4eb4b10363e9`.
+**Commits:** `622154db3ad48221ee1d48008f0f4eb4b10363e9` (cross-Lookup regression); `931219a104a8d180e56abefe13d29d61a1344049` (keep the regression inside its test function).
 
 **Acceptance:** A MarkToMark chain split across distinct LookupList entries resolves each child from the immediately preceding parent's final positioned origin; a later Lookup must neither lose the earlier parent offset nor accumulate the child's stale local offset.
 
