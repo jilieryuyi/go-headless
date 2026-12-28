@@ -34446,6 +34446,44 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	if len(active) != 0 {
 		t.Fatalf("successful retry left active contextual path entries: %#v", active)
 	}
+
+	// A later failure must roll back to the successful retry's state, not to
+	// the state from before the earlier failed attempt. This exercises repeated
+	// reuse of the same child context across failure -> success -> failure.
+	afterRetryClusters := append([]ShapedCluster(nil), clusters...)
+	afterRetryCache := *cache
+	afterRetryCache.coordinates = append([]float64(nil), cache.coordinates...)
+	afterRetryCoordinateStorage := &cache.coordinates[0]
+	afterRetryMatches := make(map[uint64]bool, len(matchState))
+	for pair, matched := range matchState {
+		afterRetryMatches[pair] = matched
+	}
+	invalidDevice.OuterIndex = 9
+	invalidDevice.InnerIndex = 0
+	err = applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, lookupEntry, lookupEntry, 11, 2, 1, active, 1, contexts, parent,
+	)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
+		t.Fatalf("third child CursivePos pair error = %v, want VariationIndex failure", err)
+	}
+	if contexts[11] != child {
+		t.Fatal("failed post-retry re-entry replaced its retained context")
+	}
+	if child.variationCache != cache || !reflect.DeepEqual(*cache, afterRetryCache) {
+		t.Fatalf("failed post-retry re-entry changed successful cache state: got %+v, want %+v", *cache, afterRetryCache)
+	}
+	if len(cache.coordinates) == 0 || &cache.coordinates[0] != afterRetryCoordinateStorage {
+		t.Fatal("failed post-retry re-entry replaced successful cache coordinate storage")
+	}
+	if !reflect.DeepEqual(matchState, afterRetryMatches) {
+		t.Fatalf("failed post-retry re-entry changed successful cursive state: %#v", matchState)
+	}
+	if !reflect.DeepEqual(clusters, afterRetryClusters) {
+		t.Fatalf("failed post-retry re-entry changed clusters: got %#v, want %#v", clusters, afterRetryClusters)
+	}
+	if len(active) != 0 {
+		t.Fatalf("failed post-retry re-entry left active contextual path entries: %#v", active)
+	}
 }
 
 func TestGPOSContextualCycleReleasesActivePathForRetry(t *testing.T) {
