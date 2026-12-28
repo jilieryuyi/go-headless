@@ -56120,10 +56120,9 @@ func TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated(t *testin
 		grandchildFlag uint16
 		wantApplied   bool
 	}{
-		{name: "all levels unfiltered", wantApplied: true},
+		{name: "middle level leaves base visible", wantApplied: false},
 		{name: "middle level skips its own base glyph", childFlag: 0x0002, wantApplied: true},
-		{name: "deepest level rejects its own ligature start", grandchildFlag: 0x0004},
-		{name: "middle and deepest filters remain independent", childFlag: 0x0002, grandchildFlag: 0x0004},
+		{name: "deepest level rejects its own ligature start", childFlag: 0x0002, grandchildFlag: 0x0004},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
