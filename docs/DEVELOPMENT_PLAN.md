@@ -1,3 +1,20 @@
+## Font Stage 4247 — Exercise mixed nested ContextSubst and ChainContextSubst graphs (2026-12-28)
+
+- [x] Add a mixed-kind nested GSUB regression in the existing `font_test.go`.
+- [x] Cover `ContextSubst → ChainContextSubst → ContextSubst → SingleSubst`, verifying the leaf replacement is reached through both contextual lookup kinds.
+- [x] Cover the reverse alternating path `ChainContextSubst → ContextSubst → ChainContextSubst → SingleSubst`.
+- [x] Assert both root contextual forms report a match and produce the expected final glyph without spurious removals.
+- [x] Keep coverage in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `bec0c6eba00c16e15166dda89ad90ac6e524059a`.
+- [ ] Run `gofmt -w font_test.go` and focused mixed nested-context tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — both alternating nested-lookup regressions are committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** ContextSubst and ChainContextSubst can alternate across nested lookup levels in either direction, and execution reaches the leaf SingleSubst without losing the nested lookup graph.
+
+---
+
 ## Font Stage 4246 — Verify LookupFlag isolation across multiple nested ContextSubst levels (2026-12-28)
 
 - [x] Extend nested GSUB LookupFlag coverage from a single contextual child to a multi-level ContextSubst chain.
