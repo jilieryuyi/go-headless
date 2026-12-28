@@ -53022,12 +53022,13 @@ func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.
 	for _, tt := range []struct {
 		name        string
 		coordinates []float64
+		wantValidation string
 	}{
-		{name: "NaN", coordinates: []float64{math.NaN()}},
-		{name: "positive infinity", coordinates: []float64{math.Inf(1)}},
-		{name: "below normalized range", coordinates: []float64{-1.01}},
-		{name: "above normalized range", coordinates: []float64{1.01}},
-		{name: "axis count mismatch", coordinates: []float64{0.25, 0.5}},
+		{name: "NaN", coordinates: []float64{math.NaN()}, wantValidation: "invalid normalized variation coordinate at axis 0"},
+		{name: "positive infinity", coordinates: []float64{math.Inf(1)}, wantValidation: "invalid normalized variation coordinate at axis 0"},
+		{name: "below normalized range", coordinates: []float64{-1.01}, wantValidation: "invalid normalized variation coordinate at axis 0"},
+		{name: "above normalized range", coordinates: []float64{1.01}, wantValidation: "invalid normalized variation coordinate at axis 0"},
+		{name: "axis count mismatch", coordinates: []float64{0.25, 0.5}, wantValidation: "variation coordinate count 2 does not match ItemVariationStore axis count 1"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			cache := gposVariationDeviceCache{
@@ -53044,7 +53045,7 @@ func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.
 			if _, err := cache.evaluate(device, &gposDeviceContext{Store: store, Coordinates: tt.coordinates}); err == nil {
 				t.Fatal("cache hit accepted invalid normalized variation coordinates")
 			} else if !strings.Contains(err.Error(), "GPOS VariationIndex outer index 0 inner index 0 coordinates") ||
-				!strings.Contains(err.Error(), "goheadless: ") {
+				!strings.Contains(err.Error(), tt.wantValidation) {
 				t.Fatalf("cache hit coordinate error = %v, want VariationIndex outer/inner context and wrapped validation detail", err)
 			}
 			if cache.outerIndices != before.outerIndices || cache.innerIndices != before.innerIndices ||
