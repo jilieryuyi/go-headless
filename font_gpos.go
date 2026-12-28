@@ -2489,6 +2489,17 @@ func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup
 	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
 	}
+	// This phase is also callable independently of the outer selected GPOS
+	// pass. Preflight all selected subtables before the first MarkToMark
+	// attachment so a malformed sibling LookupFlag cannot follow a mutation.
+	for _, lookup := range lookups {
+		if !lookup.featureSelected {
+			continue
+		}
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return err
+		}
+	}
 
 	// Keep the complete MarkToMark pass atomic, not merely each individual
 	// Lookup subtable. A later malformed anchor must not leave earlier marks
