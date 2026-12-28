@@ -1,3 +1,15 @@
+## Font Stage 4341 — verify the executed test revision before interpreting the failure (2026-12-28)
+
+- [x] Re-fetch `font_test.go` from `main`: the direct in-place diagnostic now occupies lines 51643–51655; the repeated transactional-wrapper assertion has moved to line 51669.
+- [x] Compare the user's reported failure location (line 51647) with the current source: line 51647 is now only the declaration `direct := &ShapedText{Clusters: directClusters}`, not a failure assertion. The reported line therefore comes from a pre-Stage-4340 test revision and does not exercise the new direct in-place diagnostic.
+- [x] Confirm the production implementation blob remains `0caa557c09c6053b9cbd1e88634a36d3011e8787`; no alternate same-named implementation was found in the current source file.
+- [ ] Fast-forward local `main` to commit `8432443eefa01e82e631820de34e5ba0195fa656` or later, then rerun the focused test. Record whether the first failure is the direct in-place assertion (line 51654/51655) or wrapper assertion (line 51668/51669).
+- [ ] Only after the updated test result, change production code if the direct/wrapper split identifies a concrete faulty path; then run selected GPOS tests and the full suite.
+
+**Status:** THE REPORTED LINE NUMBER PROVES THE LATEST DIAGNOSTIC TEST WAS NOT THE TEST SOURCE THAT PRODUCED THAT RESULT. No production change is justified until the updated focused test is executed. All changes remain on `main`; CI excluded.
+
+---
+
 ## Font Stage 4340 — isolate MarkToLigature arithmetic from wrapper commit (2026-12-28)
 
 - [x] Confirm the repeated-call fixture explicitly restores and asserts input origin `(3,4)`.
