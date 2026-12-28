@@ -26805,6 +26805,58 @@ func TestApplyOpenTypeChainContextRollsBackLigatureExpansionOnLaterFailure(t *te
 	}
 }
 
+func TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndexes(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 3, Text: "\u0301", HasGlyph: true}, // Mark excluded from the filtering set.
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 5, Text: "c", HasGlyph: true},
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {5}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 2, LookupListIndex: 8},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 6,
+		LookupFlag: 0x0010, // UseMarkFilteringSet.
+		MarkFilteringSet: 0,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		GlyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 1, 3, 1, 1, 1},
+			markGlyphSets: [][]uint16{{4}},
+			hasGlyphClassDef: true,
+		},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			7: {{1: []uint16{10, 11}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			8: {{5: 50}},
+		},
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, rule, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+	)
+	if err != nil {
+		t.Fatalf("apply ChainContextSubst with MarkFilteringSet and MultipleSubst: %v", err)
+	}
+	if !matched {
+		t.Fatal("ChainContextSubst with MarkFilteringSet did not match")
+	}
+	wantGlyphs := []uint16{10, 11, 3, 2, 50}
+	wantTexts := []string{"a", "", "\u0301", "b", "c"}
+	if len(clusters) != len(wantGlyphs) {
+		t.Fatalf("MarkFilteringSet SequenceIndex expansion produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
+	}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Fatalf("cluster %d = %#v, want glyph %d text %q; all clusters: %#v", i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+		}
+	}
+}
+
 func TestOpenTypeGSUBChainContextMultipleExpansionPreservesFilteredSequenceIndexes(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
