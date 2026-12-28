@@ -3682,20 +3682,25 @@ func mergeSortedOpenTypeOffsets(first, second []int) ([]int, bool) {
 }
 
 func sortedOpenTypeContextSiblingOffsets(offsets []int) ([]int, error) {
-	// Keep the helper's input immutable: callers may retain offsets for their
-	// encoded-order semantics or reuse the same slice after boundary indexing.
+	// Preserve the helper's input-immutability contract for general callers.
 	ordered := append([]int(nil), offsets...)
-	sort.Ints(ordered)
-	for i := 1; i < len(ordered); i++ {
-		if ordered[i] == ordered[i-1] {
+	return sortOpenTypeContextSiblingOffsetsOwned(ordered)
+}
+
+// sortOpenTypeContextSiblingOffsetsOwned sorts and validates a temporary
+// offset slice whose ownership has been transferred by the parser.
+func sortOpenTypeContextSiblingOffsetsOwned(offsets []int) ([]int, error) {
+	sort.Ints(offsets)
+	for i := 1; i < len(offsets); i++ {
+		if offsets[i] == offsets[i-1] {
 			return nil, errors.New("goheadless: duplicate GPOS contextual sibling offset")
 		}
 	}
-	return ordered, nil
+	return offsets, nil
 }
 
 func validateOpenTypeContextSiblingOffsets(offsets []int) error {
-	_, err := sortedOpenTypeContextSiblingOffsets(offsets)
+	_, err := sortOpenTypeContextSiblingOffsetsOwned(offsets)
 	return err
 }
 
@@ -3737,7 +3742,7 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 		}
 		setOffsets = append(setOffsets, offset)
 	}
-	siblings, err := sortedOpenTypeContextSiblingOffsets(append(append([]int(nil), setOffsets...), coverageOffset, classDefOffset))
+	siblings, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), coverageOffset, classDefOffset))
 	if err != nil {
 		return nil, err
 	}
@@ -3788,7 +3793,7 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 				return nil, errors.New("goheadless: GPOS ContextPos PosClassRule offset out of bounds")
 			}
 		}
-		ruleBoundaries, err := sortedOpenTypeContextSiblingOffsets(ruleOffsets)
+		ruleBoundaries, err := sortOpenTypeContextSiblingOffsetsOwned(ruleOffsets)
 		if err != nil {
 			return nil, err
 		}
@@ -3906,7 +3911,7 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 		seenRuleSetOffsets[offset] = struct{}{}
 		setOffsets = append(setOffsets, offset)
 	}
-	siblings, err := sortedOpenTypeContextSiblingOffsets(append(append([]int(nil), setOffsets...), coverageOffset))
+	siblings, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), coverageOffset))
 	if err != nil {
 		return nil, err
 	}
@@ -3940,7 +3945,7 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 				return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosRule offset out of bounds")
 			}
 		}
-		ruleBoundaries, err := sortedOpenTypeContextSiblingOffsets(ruleOffsets)
+		ruleBoundaries, err := sortOpenTypeContextSiblingOffsetsOwned(ruleOffsets)
 		if err != nil {
 			return nil, err
 		}
@@ -4031,7 +4036,7 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 		}
 		setOffsets = append(setOffsets, offset)
 	}
-	siblings, err := sortedOpenTypeContextSiblingOffsets(append(append([]int(nil), setOffsets...), offsets...))
+	siblings, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), offsets...))
 	if err != nil { return nil, err }
 	readClassDef := func(offset int) ([]uint16, error) {
 		end := contextualSiblingEnd(offset, siblings, len(data))
@@ -4073,7 +4078,7 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 				return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosClassRule offset out of bounds")
 			}
 		}
-		ruleBoundaries, err := sortedOpenTypeContextSiblingOffsets(ruleOffsets)
+		ruleBoundaries, err := sortOpenTypeContextSiblingOffsetsOwned(ruleOffsets)
 		if err != nil { return nil, err }
 		for _, ruleOffset := range ruleOffsets {
 			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, setEnd)
