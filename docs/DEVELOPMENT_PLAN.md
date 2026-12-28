@@ -1,3 +1,20 @@
+## Font Stage 4156 — Correct contextual parser diagnostics and remove matcher closure overhead (2026-12-28)
+
+- [x] Detect duplicate ContextPos RuleSet offsets before merging Coverage boundaries and preserve the explicit `duplicate GPOS ContextPos RuleSet offset` diagnostic.
+- [x] Detect duplicate ChainContextPos ChainPosRuleSet offsets before merging Coverage boundaries and preserve its explicit diagnostic.
+- [x] Move contextual Coverage membership checks out of the per-call local closure into a package helper to remove a likely per-match closure allocation source.
+- [x] Correct the PairPos VariationIndex fixture: the first Device table belongs to ValueRecord1 XAdvance (field index 2), not XPlacement (field index 0); retain the second YPlacement Device at field index 5.
+- [ ] Verify parser diagnostic tests, PairPos cache test, record-free zero-allocation test, and the full suite locally.
+- [ ] Continue investigation of MarkToLigature cross-Lookup offset semantics and any remaining nested attachment failures using a synchronized `main`.
+
+**Status:** IN_PROGRESS — parser and matcher changes committed as `1cd2fbcf`, `9cadb16a`, and `dd559dd5`; PairPos fixture correction committed as `d2421fee`. Local verification pending. CI results are ignored.
+
+**Important synchronization note:** The supplied rollback-control output still expects CursivePos XOffset 20, while current `main` expects 21 after accounting for the source glyph's initial XOffset. The supplied nested MarkToBase/CursivePos results also predate the latest fixture and target-resolution commits. Re-test after pulling current `main` before treating those two failures as current.
+
+**Acceptance:** Parser rejection paths remain specific and deterministic; PairPos ValueRecord device fields are tested at their actual OpenType field indices; record-free matching is allocation-free; attachment semantics are covered without conflating stale local sources with current-main regressions.
+
+---
+
 ## Font Stage 4155 — Repair nested GPOS target semantics and regression fixtures (2026-12-28)
 
 - [x] Fix nested CursivePos execution when a PosLookupRecord target is the right endpoint: resolve the preceding glyph in the child Lookup's filtered glyph stream and execute only that pair.
