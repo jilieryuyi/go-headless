@@ -50751,6 +50751,65 @@ func TestGPOSRepeatedPosLookupRecordsShareChildVariationIndexCache(t *testing.T)
 	}
 }
 
+func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	parentCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeParentCache := parentCache
+	parentContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &parentCache}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	entry := []gposPairLookup{{
+		lookupListIndex: 7,
+		markBase: &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				4: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: device}},
+				3: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: device}},
+			},
+			classCount: 1,
+		},
+	}}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true, Advance: 10},
+		{GlyphID: 4, HasGlyph: true},
+	}
+	childContexts := make(map[int]*gposDeviceContext)
+	active := make(map[gposContextualExecutionKey]bool)
+	for _, target := range []int{1, 3} {
+		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, entry, entry, 7, target, 1, active, 1, childContexts, parentContext,
+		); err != nil {
+			t.Fatalf("execute attachment child Lookup at target %d: %v", target, err)
+		}
+	}
+	childContext := childContexts[7]
+	if childContext == nil || childContext.variationCache == nil {
+		t.Fatal("repeated attachment PosLookupRecords did not retain a child Lookup context")
+	}
+	if childContext.variationCache.count != 1 {
+		t.Fatalf("repeated attachment child Lookup cached %d VariationIndex entries, want one shared entry", childContext.variationCache.count)
+	}
+	if childContext == parentContext || childContext.variationCache == &parentCache {
+		t.Fatal("repeated attachment child Lookup reused the parent-owned context or cache")
+	}
+	if !reflect.DeepEqual(parentCache, beforeParentCache) {
+		t.Fatalf("repeated attachment child Lookup mutated parent cache: got %+v, want %+v", parentCache, beforeParentCache)
+	}
+}
+
 func TestGPOSSparseContextualRecordsShareChildVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
