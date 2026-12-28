@@ -1,3 +1,16 @@
+## Font Stage 4127 — Index selected GSUB Lookup and subtable boundaries (2026-12-28)
+
+- [x] Binary-search selected GSUB Lookup sibling ends.
+- [x] Binary-search ordinary and ExtensionSubst subtable sibling ends.
+- [x] Preserve nearest boundary across Lookup and subtable siblings.
+- [x] Retain existing selected GSUB and ExtensionSubst regression coverage.
+- [x] Commit directly to `main`: `0a9e504d`.
+- [ ] Obtain user-local full-suite validation; CI is ignored.
+
+**Status:** IN PROGRESS — selected GSUB boundary lookup is indexed; awaiting local test confirmation.
+
+---
+
 ## Font Stage 4126 — Index top-level GSUB ExtensionSubst sibling bounds (2026-12-28)
 
 - [x] Replace both top-level ExtensionSubst Lookup-start scans with binary search.
