@@ -119,8 +119,9 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	for i := 0; i < lookupCount; i++ {
 		offset := binary.BigEndian.Uint16(lookupData[int(lookupOffset)+2+i*2:])
 		absolute := int(lookupOffset) + int(offset)
-		if int(offset) < 2+2*lookupCount || absolute < int(lookupOffset) || absolute > len(lookupData)-6 {
-			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d offset out of bounds", tag, i)
+		minimumLookupOffset := 2 + 2*lookupCount
+		if int(offset) < minimumLookupOffset || absolute < int(lookupOffset) || absolute > len(lookupData)-6 {
+			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d offset %d resolves to %d outside LookupList bounds (minimum offset %d, table length %d)", tag, i, offset, absolute, minimumLookupOffset, len(lookupData))
 		}
 		offsets[i] = offset
 		lookupStarts[i] = absolute
