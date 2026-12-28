@@ -28605,6 +28605,19 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add table-driven malformed-input regressions in the existing `font_gdef_test.go` for unsupported format, truncated offset array, offsets into the header or beyond the table, maximum 32-bit offset, duplicate offsets, truncated Coverage, and out-of-range glyph IDs.
 - [x] Cover the valid zero-set MarkGlyphSetsDef case.
 - [x] Keep all tests in the existing GDEF test module; no new test file and no production behavior change.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for these parser regressions.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user reports the full suite passes (2026-12-28).
 
-**Status:** IN_PROGRESS — regression tests committed; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Malformed offsets and invalid referenced Coverage data are rejected; empty sets are accepted. CI is ignored.
+
+
+---
+
+## Font Stage 4126 — Preserve MarkGlyphSetsDef indices with unordered Coverage offsets (2026-12-28)
+
+- [x] Audit the parser's offset ordering: offsets are sorted only to derive each Coverage subtable's bounded slice; returned sets remain indexed by the original MarkGlyphSetsDef offset array.
+- [x] Add a regression in the existing `font_gdef_test.go` where set 0 points to a later Coverage subtable and set 1 points to an earlier Coverage subtable.
+- [x] Assert the decoded glyph memberships remain associated with their original set indices.
+- [x] Keep the regression in the existing GDEF test file; no production behavior change and no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this regression.
+
+**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation. CI is ignored.
