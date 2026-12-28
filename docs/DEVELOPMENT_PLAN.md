@@ -1,3 +1,19 @@
+## Stage 409 — Grow contextual dependency index on demand (2026-12-28)
+
+- [x] Replace record-count-based up-front table sizing with a small initial probe table.
+- [x] Grow the table only when the number of unique dependencies exceeds the 50% load target.
+- [x] Rehash existing dependency descriptors using the same mixed hash function and preserve descriptor indices.
+- [x] Keep tiny-rule linear resolution, first-record dependency order, and parsed subtable order unchanged.
+- [x] Commit implementation and plan directly to `main`.
+- [ ] Obtain user-local focused contextual tests and full-suite validation.
+- [ ] Benchmark high-record/repeated-dependency and high-record/distinct-dependency cases; measure allocations and runtime.
+
+**Status:** IMPLEMENTED ON MAIN — large rules begin with 16 slots and double only as unique dependencies require capacity. The worst-case distinct-dependency path retains amortized-linear insertion; repeated-dependency rules avoid record-count-proportional slot allocation. Runtime impact remains pending local validation.
+
+**Acceptance:** Probe load remains at or below 50% after each insertion, rehashing preserves dependency indices, and execution/fallback/rollback behavior remains unchanged.
+
+---
+
 ## Stage 408 — Mix contextual dependency hash slots to reduce clustering (2026-12-28)
 
 - [x] Mix the bounded LookupList index before extracting the power-of-two probe-table bucket.
