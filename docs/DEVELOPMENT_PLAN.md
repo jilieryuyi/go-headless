@@ -4,7 +4,7 @@
 - [x] Compact nonzero offsets in place, then sort only the populated prefix for sibling-boundary lookup.
 - [x] Preserve GDEF 1.0/1.2/1.3 offset selection, ItemVariationStore's stricter minimum-size validation, zero-offset semantics, duplicate rejection, and bounded child parsing.
 - [x] Reuse the existing GDEF 1.0/1.2/1.3 parser, malformed-offset, duplicate-offset, MarkGlyphSets, and ItemVariationStore regressions in `font_test.go`; no new test file was needed.
-- [ ] Obtain user local validation with the full test suite; CI is ignored.
+- [ ] Obtain user local validation with the full test suite after the Stage 353 change and this compile-fix commit; CI is ignored.
 - [x] Commit implementation directly to `main`: `bf91ad6f`.
 
 **Status:** IN_PROGRESS — fixed-array implementation committed; awaiting user local validation.
@@ -18,6 +18,7 @@
 - [x] Add a focused complete-field and truncated-record regression in the existing `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `eb4703e3`.
 - [x] Commit regression directly to `main`: `a982a16f`.
+- [x] Correct the regression's expected DeviceOffsets array width to match the eight-slot pair-adjustment representation after the user's compile feedback; commit `a735af46`.
 - [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28 after the implementation and regression commits; CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — direct ValueRecord decoding preserves all existing field and Device-offset semantics; the user confirmed the complete suite passes.
