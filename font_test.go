@@ -42425,6 +42425,24 @@ func TestOpenTypeContextSiblingOffsetsSortAndValidateOnce(t *testing.T) {
 	if _, err := sortedOpenTypeContextSiblingOffsets([]int{24, 12, 24}); err == nil {
 		t.Fatal("duplicate contextual sibling offset was accepted")
 	}
+
+	owned := []int{48, 12, 36, 24}
+	ownedResult, err := sortOpenTypeContextSiblingOffsetsOwned(owned)
+	if err != nil {
+		t.Fatalf("sort parser-owned contextual sibling offsets: %v", err)
+	}
+	if !reflect.DeepEqual(ownedResult, want) {
+		t.Fatalf("owned sorted contextual sibling offsets = %v, want %v", ownedResult, want)
+	}
+	if len(owned) == 0 || &ownedResult[0] != &owned[0] {
+		t.Fatal("owned helper allocated a replacement offset slice")
+	}
+	if !reflect.DeepEqual(owned, want) {
+		t.Fatalf("owned helper did not sort its transferred slice in place: %v", owned)
+	}
+	if _, err := sortOpenTypeContextSiblingOffsetsOwned([]int{24, 12, 24}); err == nil {
+		t.Fatal("owned helper accepted duplicate contextual sibling offsets")
+	}
 }
 
 
