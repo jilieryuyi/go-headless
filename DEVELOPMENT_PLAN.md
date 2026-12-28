@@ -28556,6 +28556,18 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Extend the existing `TestGPOSContextualExecutionGuards` in `font_gdef_test.go` with a two-lookup cycle regression and transactional no-mutation assertion.
 - [x] Confirm the existing dependency worklist remains iterative and preserves deterministic first-seen order; no recursive font-controlled graph expansion was introduced.
 - [x] Preserve canonical LookupList order for selected lookups and first-seen order for contextual dependencies.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for the new regression.
+- [x] Record user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — multi-lookup cycle regression committed; awaiting user-reported local validation. CI is ignored.
+**Status:** COMPLETED — user reported the full local test suite passed on 2026-12-28. CI results remain intentionally ignored.
+
+---
+
+## Font Stage 4122 — Enforce LookupFlag validation on referenced GPOS lookups (2026-12-28)
+
+- [x] Audit the synthetic contextual execution path: referenced Lookup entries are validated at dispatch time, independently of SFNT parser validation.
+- [x] Extend the existing `TestGPOSContextualExecutionGuards` in `font_gdef_test.go` with a referenced SinglePos lookup containing a reserved LookupFlag bit.
+- [x] Assert the invalid referenced lookup returns the reserved-bit validation error and rolls back the complete contextual run without partial positioning.
+- [x] Keep the regression in the existing font test module; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this regression.
+
+**Status:** IN_PROGRESS — referenced-lookup flag regression committed; awaiting user-reported local validation. CI is ignored.
