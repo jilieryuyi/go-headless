@@ -5173,6 +5173,10 @@ func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 		return nil
 	}
 	lookupContext := *context
+	// A Lookup's normalized coordinates are part of its execution identity.
+	// Copy the slice as well as the context struct so later caller mutations
+	// cannot silently change an in-flight Lookup's VariationIndex results.
+	lookupContext.Coordinates = append([]float64(nil), context.Coordinates...)
 	var cache gposVariationDeviceCache
 	lookupContext.variationCache = &cache
 	return &lookupContext
