@@ -4284,6 +4284,45 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 }
 
 
+// TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation verifies
+// that a later selected MarkToMark Lookup with invalid flags is rejected
+// before an earlier valid Lookup can change any mark offsets.
+func TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100, XOffset: 10, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, XOffset: 1, YOffset: 2},
+	}}
+	before := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex:  0,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					4: {{X: 50, Y: 40}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex:  1,
+			lookupFlag:       0x0020, // Reserved LookupFlag bit.
+			featureSelected: true,
+			markMark:        &gposMarkMarkLookup{},
+		},
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err == nil || !strings.Contains(err.Error(), "reserved bits set") {
+		t.Fatalf("MarkToMark preflight error = %v, want reserved LookupFlag error", err)
+	}
+	if !reflect.DeepEqual(shaped, before) {
+		t.Fatalf("invalid later LookupFlag partially changed MarkToMark offsets: got %+v, want %+v", shaped, before)
+	}
+}
+
+
 func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
 	lookup := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{
