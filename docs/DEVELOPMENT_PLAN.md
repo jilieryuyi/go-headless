@@ -14458,3 +14458,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [ ] Obtain the other three omitted failing test names and diagnostics; do not mark the suite complete based on partial failure output.
 
 **Status:** IN_PROGRESS — latest source and test fixtures re-inspected. No production-code change is claimed because the empty-run diagnostic contradicts the fetched assertion and the other two failures require runtime lookup-plan tracing; changing execution semantics without reproducing the local revision would risk introducing regressions. CI remains excluded from decisions.
+
+
+### Font Stage 4268 — Make root ChainContextSubst execution transactional (2026-12-28)
+
+- [x] Make the shared ChainContextSubst graph executor snapshot the input cluster slice before nested actions.
+- [x] Restore the original clusters and position map whenever a nested action returns an error; clear match/removal results on failure.
+- [x] Extend the existing mixed ContextSubst/ChainContextSubst cycle regression with a direct-root ChainContextSubst case that mutates a glyph before entering a nested cycle, then asserts the original cluster is restored.
+- [ ] Run `gofmt -w font_shaper.go font_test.go` and the focused mixed-cycle test locally.
+- [ ] Run the full local suite after the remaining reported failures are resolved. CI results remain ignored.
+
+**Status:** IMPLEMENTED — transactional rollback is now enforced at the ChainContextSubst graph boundary, including direct-root use. Local formatting and test execution have not been performed in this environment; do not treat the regression as passing until the user reports local results.
+
+**Commits:** `90d08a67faa71521205345a4eda7e39a2075a6cc` (implementation), `952646bda9c7b3599535a0a1dad597de46d046c8` (regression).
