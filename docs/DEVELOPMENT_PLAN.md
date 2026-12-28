@@ -3,7 +3,8 @@
 
 - [x] Keep the MarkFilteringSet case mapped to its included mark glyph 4.
 - [x] Keep the IgnoreMarks precedence case mapped to the visible Base glyph 5 after both marks are skipped.
-- [ ] Local formatting and focused/full test validation remain pending.
+- [x] Local formatting: user reported `gofmt -w font_shaper.go font_test.go` passed.
+- [ ] Focused/full test validation remains pending.
 
 
 ## Font Stage 4271 — Correct ChainContextSubst LookupFlag regression fixtures (2026-12-28)
@@ -13,7 +14,8 @@
 - [x] Size the IgnoreLigatures GDEF class definition through the tested glyph ID so glyph class 2 is represented.
 - [x] Make the nested IgnoreMarks precedence rule skip both marks and match the following visible Base glyph.
 - [x] Keep all corrections in the existing `font_test.go`; no production behavior weakened and no new test file.
-- [ ] Run gofmt and the exact focused ChainContextSubst plus GPOS mark-to-ligature regression command locally.
+- [x] Local formatting: user reported `gofmt -w font_shaper.go font_test.go` passed.
+- [ ] Run the exact focused ChainContextSubst plus GPOS mark-to-ligature regression command locally.
 - [ ] Run broader GSUB contextual lookup tests and the full local suite. CI results are ignored.
 
 **Status:** IN_PROGRESS — fixture corrections committed; local validation awaits test feedback.
