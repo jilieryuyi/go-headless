@@ -44458,6 +44458,52 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 		}
 	})
  
+	t.Run("nested IgnoreMarks supersedes both mark filters", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true}, // Ignored mark, absent from filtering set.
+			{GlyphID: 4, HasGlyph: true}, // Ignored mark, present in filtering set.
+		}
+		parentRule := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{1}, {3}, {4}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 9},
+			},
+		}
+		nestedRule := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{1}, {4}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 1, LookupListIndex: 10},
+			},
+		}
+		lookup := openTypeContextSubstitutionLookup{
+			LookupIndex: 8,
+			ChainRules: []*openTypeChainContextSubstitutionRule{parentRule},
+			GlyphDefinition: &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 1, 0, 3, 3},
+				markAttachClasses: []uint16{0, 0, 0, 2, 1},
+				markGlyphSets: [][]uint16{{4}},
+				hasGlyphClassDef: true,
+				hasMarkAttachClassDef: true,
+			},
+			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{4: 40}}},
+			NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+				9: {nestedRule},
+			},
+			NestedLookupFlags: map[uint16]uint16{9: 0x0218}, // IgnoreMarks | UseMarkFilteringSet | MarkAttachmentType 2.
+			NestedMarkFilteringSets: map[uint16]uint16{9: 0},
+		}
+		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+			&clusters, 0, parentRule, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+		)
+		if err != nil {
+			t.Fatalf("apply nested ChainContext with all mark filters: %v", err)
+		}
+		if !matched || clusters[2].GlyphID != 40 {
+			t.Fatalf("nested IgnoreMarks precedence result = matched %v, clusters %#v; want both marks ignored and glyph 4 substituted", matched, clusters)
+		}
+	})
+ 
 	t.Run("nested IgnoreMarks filters its own backtrack input and lookahead", func(t *testing.T) {
 		clusters := []ShapedCluster{
 			{GlyphID: 1, HasGlyph: true},
