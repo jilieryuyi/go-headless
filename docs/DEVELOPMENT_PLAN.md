@@ -1,3 +1,15 @@
+## Font Stage 4392 — verify nonzero VariationIndex identity on cache-hit failures (2026-12-29)
+
+- [x] Strengthen the existing cache-hit invalid-coordinate regression to use a nonzero VariationIndex pair (outer 3, inner 7).
+- [x] Seed the cache with the same nonzero key so the test exercises the exact cache-hit path if coordinate preflight were bypassed.
+- [x] Assert the diagnostic reports the actual nonzero pair, alongside the specific wrapped coordinate-validation detail.
+- [ ] Run gofmt and the focused cache-hit regression locally.
+- [ ] Run the broader VariationIndex cache and nested contextual rollback regression groups locally. CI results remain ignored.
+
+**Status:** NONZERO-INDEX REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Cache-hit coordinate failures report the actual VariationIndex outer/inner pair rather than a default or hard-coded zero pair, preserve the underlying validation detail, and leave cache contents unchanged.
+
 ## Font Stage 4391 — preserve VariationIndex identity on cache-hit coordinate failures (2026-12-29)
 
 - [x] Align the GPOS VariationIndex cache-hit preflight error path with the uncached ItemVariationStore path by adding the requested outer/inner indices.
