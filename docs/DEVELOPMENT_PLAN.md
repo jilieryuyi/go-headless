@@ -1,3 +1,18 @@
+## Font Stage 4314 — Correct the MarkToLigature replacement rollback fixture (2026-12-28)
+
+- [x] Trace the reported failure to the successful two-Lookup control assertion in `TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure`.
+- [x] Reconcile the expected result with the existing contract: a later MarkToLigature Lookup replaces the earlier attachment while preserving the mark's phase-entry local offset and the ligature parent's origin.
+- [x] Correct the control expectation from `(0,11)` to `(70,91)`; retain the subsequent MarkToMark failure assertion that verifies the entire selected GPOS pass rolls back.
+- [ ] Run the focused rollback test, related MarkToLigature replacement/origin tests, and the full local Go suite. CI results are ignored.
+
+**Status:** FIX COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `aa43a79e931a1f51e5a36ff01b5611f775305b5c` (corrected regression expectation).
+
+**Acceptance:** The successful control proves that the second MarkToLigature Lookup replaces the earlier attachment without dropping the original mark-local offset; the subsequent MarkToMark anchor failure leaves all caller-owned clusters unchanged.
+
+---
+
 ## Font Stage 4313 — Verify MarkToMark consumes the replaced MarkToLigature parent origin (2026-12-28)
 
 - [x] Add an integrated selected-GPOS regression with two distinct MarkToLigature Lookups positioning the same parent mark.
