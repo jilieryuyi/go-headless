@@ -16478,3 +16478,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Status:** DIAGNOSTIC IMPROVEMENT COMMITTED TO `main`; local formatting and runtime validation remain pending. This does not relax validation or claim that the repeated local failure is resolved; it makes the actual failing outer/inner row observable if it persists after synchronizing `main`.
 
+
+
+## Font Stage 4397 — preflight CursivePos retry VariationIndex fixture (2026-12-29)
+
+- [x] Reinspect the full Stage 4395 regression and confirm its child context receives the same one-region ItemVariationStore whose two rows are `{4}` and `{6}`.
+- [x] Add direct preflight evaluations for both VariationIndex entries before the referenced CursivePos Lookup executes.
+- [x] Assert the expected deltas (4 and 6), and include the actual row data in a fixture failure so malformed setup is distinguished from execution-context routing or mutation.
+- [x] Keep the regression in `font_test.go`; no new test file and no production validation relaxation.
+- [ ] Run gofmt and the focused CursivePos retry test locally.
+- [ ] Run referenced-Cursive, Cursive VariationIndex, contextual rollback, nested contextual, and full Go tests. Ignore all CI results.
+
+**Status:** FIXTURE PRECONDITION DIAGNOSTICS COMMITTED TO `main`; local runtime validation remains pending. The preflight does not mask the original failure: if it passes and the first pair still fails, the defect is in the execution path/context/cache rather than the declared test rows.
+
