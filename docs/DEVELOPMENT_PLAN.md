@@ -1,3 +1,18 @@
+## Font Stage 4313 — Verify MarkToMark consumes the replaced MarkToLigature parent origin (2026-12-28)
+
+- [x] Add an integrated selected-GPOS regression with two distinct MarkToLigature Lookups positioning the same parent mark.
+- [x] Follow the replacement with MarkToMark positioning of a child mark and assert it uses the final parent origin, not the superseded attachment.
+- [x] Include fractional positive/negative source-span advances and verify the parent advance is subtracted exactly once while the source-only continuation remains unchanged.
+- [ ] Run the focused integrated regression, related MarkToLigature/MarkToMark/CursivePos tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `9615faa443a4312d2bf47263d89bf8ea7fdbdef8` (integrated regression).
+
+**Acceptance:** The selected positioning pass completes all base/ligature Lookups before MarkToMark, and the child origin is calculated from the parent's final replacement origin with only the parent-to-child advance deducted.
+
+---
+
 ## Font Stage 4312 — Verify repeated MarkToLigature replacement across fractional source spans (2026-12-28)
 
 - [x] Extend the existing font module tests with two distinct MarkToLigature Lookups targeting the same mark occurrence.
