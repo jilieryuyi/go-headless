@@ -28889,3 +28889,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation and benchmark feedback; CI ignored. Stages 4135–4141 remain pending.
 
 **Status:** IN_PROGRESS — allocation reduction committed; local validation pending.
+
+## Font Stage 4143 — Consolidate Format 1 contextual sibling offsets (2026-12-28)
+
+- [x] ContextPos and ChainContextPos Format 1 now collect RuleSet and Coverage boundaries in one pre-sized owned slice.
+- [x] Remove the separate duplicate-offset maps; shared sorting rejects duplicate RuleSet offsets and RuleSet/Coverage aliasing.
+- [x] Preserve zero-offset optional RuleSets and existing bounded sibling parsing; reuse current Format 1 fuzz/regression coverage.
+- [x] Correct ContextPos boundary references in follow-up commit (6f26eecf) after the initial implementation commit (cf6e0a5d).
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI ignored. Stages 4135–4142 remain pending.
+
+**Status:** IN_PROGRESS — allocation consolidation committed; local validation pending.
