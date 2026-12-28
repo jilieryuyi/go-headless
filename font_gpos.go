@@ -4267,6 +4267,15 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 		}
 		siblings = append(siblings, offset)
 	}
+	// Duplicate offsets among RuleSet siblings have a parser-specific
+	// rejection contract. Check them before adding Coverage to the shared
+	// boundary set so this error is not obscured by the generic sorter.
+	sort.Ints(siblings)
+	for i := 1; i < len(siblings); i++ {
+		if siblings[i] == siblings[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS ContextPos offset")
+		}
+	}
 	siblings = append(siblings, coverageOffset)
 	var err error
 	siblings, err = sortOpenTypeContextSiblingOffsetsOwned(siblings)
@@ -4609,6 +4618,15 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 			return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosRuleSet offset out of bounds")
 		}
 		siblings = append(siblings, offset)
+	}
+	// Duplicate offsets among RuleSet siblings have a parser-specific
+	// rejection contract. Check them before adding Coverage to the shared
+	// boundary set so this error is not obscured by the generic sorter.
+	sort.Ints(siblings)
+	for i := 1; i < len(siblings); i++ {
+		if siblings[i] == siblings[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS ChainContextPos ChainPosRuleSet offset")
+		}
 	}
 	siblings = append(siblings, coverageOffset)
 	var err error
