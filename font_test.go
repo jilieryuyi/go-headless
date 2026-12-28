@@ -18940,6 +18940,15 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 	if err := (SFNTShaper{Font: filteredFont}).applyGSUBSubstitutions(&emptyShape, 1); err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
 		t.Fatalf("empty GSUB run hid malformed selected LookupFlag: %v", err)
 	}
+
+	// A selected LookupType outside the GSUB 1-8 range must also fail
+	// explicitly instead of being silently skipped on an empty run.
+	gsubOffset := filteredTables["GSUB"].Offset
+	binary.BigEndian.PutUint16(filteredFont.data[gsubOffset+50:], 9)
+	binary.BigEndian.PutUint16(filteredFont.data[gsubOffset+52:], 0)
+	if err := (SFNTShaper{Font: filteredFont}).applyGSUBSubstitutions(&emptyShape, 1); err == nil || !strings.Contains(err.Error(), "unsupported GSUB lookup type 9") {
+		t.Fatalf("empty GSUB run hid unsupported selected LookupType: %v", err)
+	}
 }
 
 func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
