@@ -22,7 +22,7 @@
 - [x] Commit scale regressions directly to `main`: `ef035874`.
 - [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — common GSUB/GPOS directory validation now resolves Feature, Script, and LangSys sibling ends in logarithmic time; awaiting user-local full-suite validation. User confirmed the full suite passes.
+**Status:** COMPLETED AND LOCALLY VALIDATED — common GSUB/GPOS directory validation resolves Feature, Script, and LangSys sibling ends in logarithmic time; the user confirmed the full suite passes.
 
 **Acceptance:** All three validators preserve reverse-ordered physical payload support and existing malformed-offset behavior while avoiding quadratic sibling-boundary scans.
 
@@ -36,7 +36,7 @@
 - [x] Commit regression coverage directly to `main`: `2ad2b005`.
 - [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — selected GPOS feature resolution now reuses a validated sorted offset index; awaiting user-local full-suite validation. User confirmed the full suite passes.
+**Status:** COMPLETED AND LOCALLY VALIDATED — selected GPOS feature resolution reuses a validated sorted offset index; the user confirmed the full suite passes.
 
 **Acceptance:** Resolving many selected GPOS features no longer rescans the full FeatureRecord array for each feature; all Feature offsets are validated before selection, and reverse-ordered payloads remain independently bounded.
 
