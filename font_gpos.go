@@ -516,16 +516,22 @@ func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPai
 	if context != nil && context.variationCache != nil {
 		cache = context.variationCache
 	}
+	// PairPos updates both glyphs as one transaction. Stage cache writes too:
+	// a failure in the second ValueRecord must not leave the lookup cache
+	// reflecting a partially applied pair.
+	cacheSnapshot := *cache
 	if err := applyOpenTypeGPOSValueRecordFields(&updatedLeft, [4]float64{
 		float64(value.XPlacement), float64(value.YPlacement),
 		float64(value.XAdvance), float64(value.YAdvance),
 	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, cache); err != nil {
+		*cache = cacheSnapshot
 		return err
 	}
 	if err := applyOpenTypeGPOSValueRecordFields(&updatedRight, [4]float64{
 		float64(value.SecondXPlacement), float64(value.SecondYPlacement),
 		float64(value.SecondXAdvance), float64(value.SecondYAdvance),
 	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, scale, context, cache); err != nil {
+		*cache = cacheSnapshot
 		return err
 	}
 	*left, *right = updatedLeft, updatedRight
