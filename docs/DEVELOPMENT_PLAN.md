@@ -12654,3 +12654,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — implementation and regression are committed; local runtime verification is pending because the connected GitHub repository interface does not execute Go tests.
 
 **Acceptance:** A failed SinglePos ValueRecord must leave both the caller's ShapedCluster and its Lookup-scoped VariationIndex cache unchanged; successful records must continue sharing cache entries within the Lookup.
+
+
+### Stage 4177 — Make Anchor format 3 X/Y Device evaluation cache-atomic (2026-12-28)
+
+- [x] Treat XDevice and YDevice evaluation as one operation with a single VariationIndex cache snapshot.
+- [x] Restore the full cache snapshot if either Device evaluation fails or the resulting anchor coordinates become non-finite.
+- [x] Add a regression where X VariationIndex succeeds but Y VariationIndex is invalid; assert the Lookup cache returns to its original empty state.
+- [x] Reuse the existing `font_test.go`; no new test file or dependency.
+- [x] Commit implementation and regression directly to `main`: source `64035fd6`, test `502f56e1`.
+- [ ] Run the focused Anchor cache rollback regression, existing attachment Device/cache regressions, and full local Go test suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — implementation and regression are committed; local runtime verification is pending.
+
+**Acceptance:** A failed Anchor format 3 X/Y Device evaluation must not leave partial VariationIndex memoization state in its Lookup cache; successful X/Y evaluation continues to reuse shared cache entries.
