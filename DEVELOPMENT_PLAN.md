@@ -1,3 +1,18 @@
+## Font/Runtime Regression Follow-up 4111 — Repair binary fixture and stabilize timer panic assertion (2026-12-28)
+
+- [x] Correct the three-entry GPOS LookupList fixture: Lookup 0 begins after the count plus all three Offset16 entries (relative offset 8), not offset 6.
+- [x] Preserve the ContextPos test's intended first-match behavior and distinct referenced SinglePos dependencies.
+- [x] Make the timer-panic regression wait for the wake queued by clearing timer hooks before asserting the owner is idle; this prevents a valid subsequent wake callback from racing the observation.
+- [x] Confirm timer dispatch already clears `executing` unconditionally in its deferred cleanup; no production change is justified by this failure.
+- [x] Keep tests in existing `font_test.go` and `javascript_test.go`; no new test files.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — both reported failures have targeted test corrections committed; awaiting local full-suite validation. CI is ignored.
+
+**Acceptance:** The binary GPOS fixture uses valid LookupList-relative offsets, and the timer callback panic test observes the owner only after queued wake work has settled.
+
+---
+
 ## Font Stage 4109 — Verify first-match precedence across real ContextPos binary subtables (2026-12-28)
 
 - [x] Build a real selected GPOS type-7 Lookup containing two encoded ContextPos Format 3 subtables, both matching the same glyph.
