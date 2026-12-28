@@ -184,11 +184,8 @@ func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]uint16,
 	sets := make([][]uint16, count)
 	for i, offset := range offsets {
 		end := len(data)
-		for _, next := range ordered {
-			if next > offset {
-				end = next
-				break
-			}
+		if nextIndex := sort.SearchInts(ordered, offset+1); nextIndex < len(ordered) {
+			end = ordered[nextIndex]
 		}
 		glyphs, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
 		if err != nil {
