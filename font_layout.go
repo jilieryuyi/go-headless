@@ -2697,8 +2697,15 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GSUB lookup header")
 		}
-		if lookupType != 1 && lookupType != 2 && lookupType != 3 && lookupType != 4 && lookupType != 8 && lookupType != 7 {
+		// Context and ChainContext lookups are parsed by the companion
+		// contextual-lookup reader. Every other selected LookupType must be a
+		// defined GSUB type; silently skipping an unknown type would let
+		// malformed selected metadata pass, especially for empty glyph runs.
+		if lookupType == 5 || lookupType == 6 {
 			continue
+		}
+		if lookupType < 1 || lookupType > 8 {
+			return nil, fmt.Errorf("goheadless: unsupported GSUB lookup type %d", lookupType)
 		}
 		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, subtableCount)
 		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB substitution lookup: %w", markSetErr) }
