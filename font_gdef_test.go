@@ -2293,7 +2293,6 @@ func TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags(t *testing
 	gdef := &gposGlyphDefinition{
 		glyphClasses:     []uint16{0, 1, 3, 3},
 		markAttachClasses: []uint16{0, 0, 2, 1},
-		hasMarkAttachClassDef: true,
 		hasGlyphClassDef: true,
 		hasMarkAttachClassDef: true,
 	}
@@ -2366,7 +2365,6 @@ func TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences(t *test
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{0, 1, 3, 1, 3, 1},
 		markAttachClasses: []uint16{0, 0, 1, 0, 1, 0},
-		hasMarkAttachClassDef: true,
 		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
@@ -2441,7 +2439,6 @@ func TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering(t *testing.T) {
 		glyphClasses:      []uint16{0, 1, 3, 3, 3},
 		markAttachClasses: []uint16{0, 0, 2, 1, 1},
 		hasMarkAttachClassDef: true,
-		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
 		{GlyphID: 4, Text: "parent-mark", HasGlyph: true, XOffset: 10, YOffset: 20},
@@ -2496,7 +2493,6 @@ func TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering(t *testing.
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{0, 2, 3, 3},
 		markAttachClasses: []uint16{0, 0, 2, 1},
-		hasMarkAttachClassDef: true,
 		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
@@ -4730,7 +4726,6 @@ func TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices(t *testing.T) {
 			glyphClasses:      []uint16{0, 1, 3, 3},
 			markAttachClasses: []uint16{0, 0, 2, 1},
 		hasMarkAttachClassDef: true,
-		hasMarkAttachClassDef: true,
 		}
 		clusters := []ShapedCluster{
 			{GlyphID: 1, Text: "backtrack-base", HasGlyph: true, Advance: 500},
@@ -4805,7 +4800,6 @@ func TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder(t 
 		gdef := &gposGlyphDefinition{
 			glyphClasses:      []uint16{0, 1, 3, 1, 1, 1, 1},
 			markAttachClasses: []uint16{0, 0, 2, 0, 0, 0, 0},
-		hasMarkAttachClassDef: true,
 		hasMarkAttachClassDef: true,
 		}
 		clusters := []ShapedCluster{
