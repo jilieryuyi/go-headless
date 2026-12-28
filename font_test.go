@@ -50808,6 +50808,7 @@ func TestGPOSRepeatedPosLookupRecordsShareChildVariationIndexCache(t *testing.T)
 }
 
 func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *testing.T) {
+	t.Log("GPOS attachment cache diagnostic revision: 8397242")
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
