@@ -546,11 +546,17 @@ func (cache *gposVariationDeviceCache) matchesContext(context *gposDeviceContext
 }
 
 func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context *gposDeviceContext) (gposDeviceAdjustment, error) {
+	// Check the receiver before any context access. A nil Device remains a
+	// no-op even when no cache is available, preserving the optional-Device
+	// contract without dereferencing a nil cache receiver.
+	if cache == nil {
+		if device == nil {
+			return gposDeviceAdjustment{}, nil
+		}
+		return gposDeviceAdjustment{}, errors.New("goheadless: GPOS VariationIndex cache is unavailable")
+	}
 	if device == nil {
 		return gposDeviceAdjustment{}, nil
-	}
-	if cache == nil {
-		return gposDeviceAdjustment{}, errors.New("goheadless: GPOS VariationIndex cache is unavailable")
 	}
 	if context == nil {
 		return gposDeviceAdjustment{}, errors.New("goheadless: GPOS Device evaluation requires a positioning device context")
