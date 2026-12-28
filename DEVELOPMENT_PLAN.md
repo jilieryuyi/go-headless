@@ -1,3 +1,14 @@
+## Font Regression Follow-up 4118 — Isolate ChainContextPos Format 3 dispatch (2026-12-28)
+
+- [x] Add fixture-side assertions for the Format 3 tag and the Lookup-relative subtable offset before parsing.
+- [x] Enrich unsupported ChainContextPos format errors with the decoded format, LookupList index, encoded subtable offset, and bounded subtable length.
+- [ ] Use the next test report to determine whether the wrong bytes are authored by the fixture or resolved by LookupList parsing; then fix the root cause.
+- [ ] Re-run acceptance through user-reported `go test ./... -json -timeout=300s`.
+
+**Status:** IN_PROGRESS — diagnostics committed; all affected font stages remain unverified. CI is ignored.
+
+---
+
 ## Font Regression Follow-up 4117 — Improve LookupList bounds diagnostics (2026-12-28)
 
 - [x] Include the encoded LookupList-relative offset, resolved absolute offset, minimum legal offset, and bounded layout-table length in malformed Lookup errors.
