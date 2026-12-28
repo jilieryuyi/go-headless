@@ -4129,14 +4129,14 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	if err != nil {
 		return nil, err
 	}
-	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
+	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil { return nil, err }
 	if len(coverage) != ruleSetCount {
 		return nil, errors.New("goheadless: GPOS ContextPos Coverage count does not match RuleSet count")
 	}
 	var rules []gposContextRule
-	setBoundaries := allOffsets
+	setBoundaries := siblings
 	for i := 0; i < ruleSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
 		if offset == 0 { continue }
