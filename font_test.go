@@ -51716,6 +51716,54 @@ func TestGPOSSharedChildLookupIsolatesCachesAcrossParentContexts(t *testing.T) {
 	}
 }
 
+func TestGPOSChildLookupCoordinateSnapshotDoesNotAliasParent(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	lookups := []gposPairLookup{{
+		lookupListIndex: 1,
+		single: map[uint16]gposPairAdjustment{5: {Devices: [8]*gposDeviceTable{nil, nil, device}}},
+	}}
+	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	children := make(map[int]*gposDeviceContext)
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10}}
+	active := make(map[gposContextualExecutionKey]bool)
+
+	if err := applyGPOSReferencedLookupAtWithContexts(clusters, lookups, 1, 0, 1, active, 1, children, parent); err != nil {
+		t.Fatalf("execute child Lookup: %v", err)
+	}
+	child := children[1]
+	if child == nil || len(child.Coordinates) != 1 {
+		t.Fatalf("child Lookup context has no coordinate snapshot: %#v", child)
+	}
+	if &child.Coordinates[0] == &parent.Coordinates[0] {
+		t.Fatal("child Lookup coordinate snapshot aliases the parent coordinate storage")
+	}
+	if child.Coordinates[0] != 0.25 || clusters[0].Advance != 14 {
+		t.Fatalf("initial child result = coordinate %v, advance %v; want 0.25 and 14", child.Coordinates[0], clusters[0].Advance)
+	}
+
+	// Mutating the parent after child-context creation must not change either
+	// the child's coordinate snapshot or its already-bound VariationIndex cache.
+	parent.Coordinates[0] = 0.5
+	if child.Coordinates[0] != 0.25 {
+		t.Fatalf("parent coordinate mutation changed child snapshot to %v", child.Coordinates[0])
+	}
+	clusters[0].Advance = 10
+	if err := applyGPOSReferencedLookupAtWithContexts(clusters, lookups, 1, 0, 1, active, 1, children, parent); err != nil {
+		t.Fatalf("re-execute child Lookup after parent coordinate mutation: %v", err)
+	}
+	if clusters[0].Advance != 14 {
+		t.Fatalf("child Lookup reused parent coordinates or stale shared cache: advance = %v, want 14", clusters[0].Advance)
+	}
+	if child.Coordinates[0] != 0.25 || &child.Coordinates[0] == &parent.Coordinates[0] {
+		t.Fatalf("child coordinate snapshot changed or began aliasing parent: child=%v parent=%v", child.Coordinates, parent.Coordinates)
+	}
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,

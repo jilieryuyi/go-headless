@@ -1,3 +1,16 @@
+## Font Stage 4362 — keep child Lookup coordinate snapshots independent of parent mutation
+
+- [x] Add a regression that executes a VariationIndex-backed child Lookup and verifies its copied normalized-coordinate slice has independent backing storage.
+- [x] Mutate the parent coordinate slice after child-context creation and verify the child snapshot remains unchanged.
+- [x] Re-execute the same child Lookup registry and verify its cached VariationIndex result still reflects the child's original coordinate generation.
+- [x] Keep the regression in the existing `font_test.go` suite; do not add a new test file.
+- [ ] Run gofmt and focused child-context / VariationIndex cache ownership tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; remote source and test structure were inspected, but local formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A parent coordinate mutation cannot alter a child Lookup's coordinate snapshot, cache generation, or subsequent positioning result.
+
 ## Font Stage 4361 — isolate a shared child Lookup across parent execution contexts
 
 - [x] Add a regression that executes the same child LookupList entry from two independent parent-owned context registries.
