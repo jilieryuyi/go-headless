@@ -1,3 +1,17 @@
+## Font Stage 4214 — Preserve MarkToBase history when ligature continuation text mismatches (2026-12-28)
+
+- [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
+- [x] Cover a non-contiguous ligature mark whose source-only continuation text does not match the next GSUB component text.
+- [x] Verify the rejected MarkToLigature attachment preserves the first occurrence's prior MarkToBase history and leaves the independent second occurrence unchanged.
+- [x] Keep the regression in the existing font test file; no production-code change or new dependency.
+- [ ] Run focused MarkToBase/MarkToLigature occurrence-history tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main` (`d0a2ba33`). Component text mismatch must reject the attachment without clearing occurrence-scoped MarkToBase history. Expected offsets are (47,65) for the continuation mark and (87,105) for the independent mark. Local validation is pending; CI results are ignored.
+
+**Acceptance:** Non-contiguous component mapping is validated against the exact source component text; invalid mappings leave previous attachment history intact.
+
+---
 ## Font Stage 4213 — Preserve MarkToBase history on ligature component-count mismatch (2026-12-28)
 
 - [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
