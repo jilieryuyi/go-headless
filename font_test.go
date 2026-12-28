@@ -52293,8 +52293,13 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 		contextSet:   true,
 	}
 	cacheBefore := *cache
+	cacheBefore.coordinates = append([]float64(nil), cache.coordinates...)
 	cacheCoordinates := &cache.coordinates[0]
 	cursiveState := map[uint64]bool{
+		uint64(9)<<32 | 10: true,
+		uint64(11)<<32 | 12: false,
+	}
+	cursiveStateBefore := map[uint64]bool{
 		uint64(9)<<32 | 10: true,
 		uint64(11)<<32 | 12: false,
 	}
@@ -52331,6 +52336,7 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 		{GlyphID: 2, HasGlyph: true, Advance: 3},
 		{GlyphID: 3, HasGlyph: true, Advance: 4},
 	}
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
 
 	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
 		clusters, entry, entry, 11, 1, 1,
@@ -52349,11 +52355,8 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
 		t.Fatal("failed re-entry replaced the existing cache coordinate storage")
 	}
-	if !reflect.DeepEqual(child.cursiveMatchState, cursiveState) ||
-		len(cursiveState) != 2 ||
-		!cursiveState[uint64(9)<<32|10] ||
-		cursiveState[uint64(11)<<32|12] {
-		t.Fatalf("failed re-entry changed existing cursive match state: %v", child.cursiveMatchState)
+	if !reflect.DeepEqual(child.cursiveMatchState, cursiveStateBefore) {
+		t.Fatalf("failed re-entry changed existing cursive match state: got %v, want %v", child.cursiveMatchState, cursiveStateBefore)
 	}
 	// Content equality alone cannot detect replacement with a new map.
 	// Mutate the caller-retained map after rollback and verify the child
@@ -52364,6 +52367,9 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 		t.Fatal("failed re-entry replaced the caller-owned cursive match-state map")
 	}
 	delete(cursiveState, ownershipProbe)
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("failed re-entry changed target clusters: got %#v, want %#v", clusters, beforeClusters)
+	}
 }
 
 func TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed(t *testing.T) {

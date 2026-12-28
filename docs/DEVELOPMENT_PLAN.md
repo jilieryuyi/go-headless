@@ -16340,3 +16340,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Commit:** `b1d9a6bb1bb9bcfa028a8875e0aad29db3947e6d`.
 
+
+
+## Font Stage 4387 — strengthen rollback coverage after an earlier nonmatching CursivePos subtable (2026-12-29)
+
+- [x] Inspect the latest retained-child-context CursivePos failure regression and confirm its Lookup contains an earlier subtable that does not cover the target pair, followed by a subtable that writes a valid VariationIndex result before a later invalid VariationIndex fails.
+- [x] Snapshot the existing VariationIndex cache's coordinate contents independently, so rollback assertions detect both value changes and backing-storage replacement.
+- [x] Compare Cursive Match State against an independent pre-call snapshot, then probe map identity through the caller-retained map reference.
+- [x] Snapshot the target cluster run and assert the failed referenced Lookup restores all positioning changes made before the later VariationIndex error.
+- [x] Keep the expanded regression in the existing `font_test.go`; do not add a new test file or alter production behavior without a reproduced defect.
+- [ ] Run gofmt and the focused `TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationError` regression locally.
+- [ ] Run the related referenced-Lookup failure, CursivePos cache/state rollback, contextual transaction rollback, and full Go test groups. Ignore all CI results.
+
+**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local Go formatting and runtime validation are pending. This stage strengthens the test's independent rollback oracles and does not claim a production fix. Do not mark complete until local test feedback is received.
+
+**Commit:** pending.
