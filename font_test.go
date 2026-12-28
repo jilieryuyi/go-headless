@@ -33959,6 +33959,83 @@ func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing
 }
 
 
+func TestGPOSContextualCycleReleasesActivePathForRetry(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		lookups []gposPairLookup
+		repair func([]gposPairLookup)
+	}{
+		{
+			name: "direct cycle",
+			lookups: []gposPairLookup{
+				{lookupListIndex: 0, contextual: []gposContextRule{{
+					Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+				}}},
+				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{5: {XPlacement: 11}}},
+			},
+			repair: func(lookups []gposPairLookup) {
+				lookups[0].contextual[0].Records[0].LookupListIndex = 1
+			},
+		},
+		{
+			name: "indirect cycle",
+			lookups: []gposPairLookup{
+				{lookupListIndex: 0, contextual: []gposContextRule{{
+					Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}}},
+				{lookupListIndex: 1, contextual: []gposContextRule{{
+					Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+				}}},
+				{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{5: {XPlacement: 13}}},
+			},
+			repair: func(lookups []gposPairLookup) {
+				lookups[1].contextual[0].Records[0].LookupListIndex = 2
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 3}}
+			before := append([]ShapedCluster(nil), clusters...)
+			active := make(map[gposContextualExecutionKey]bool)
+
+			_, _, err := applyGPOSContextualLookupAt(clusters, tc.lookups, 0, 0, 1, active, 0)
+			if err == nil || !strings.Contains(err.Error(), "cyclic contextual GPOS lookup reference") {
+				t.Fatalf("cycle error = %v, want contextual cycle error", err)
+			}
+			if len(active) != 0 {
+				t.Fatalf("cycle left active lookup path entries: %#v", active)
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("cycle changed clusters: got %#v, want %#v", clusters, before)
+			}
+
+			// Reuse the exact active map after repairing only the cyclic edge.
+			// A stale descendant key would turn this valid retry into a false cycle.
+			tc.repair(tc.lookups)
+			matched, _, err := applyGPOSContextualLookupAt(clusters, tc.lookups, 0, 0, 1, active, 0)
+			if err != nil {
+				t.Fatalf("retry after repairing cycle: %v", err)
+			}
+			if !matched {
+				t.Fatal("repaired contextual graph did not match")
+			}
+			want := float64(11)
+			if tc.name == "indirect cycle" {
+				want = 13
+			}
+			if got := clusters[0].XOffset; got != 3+want {
+				t.Fatalf("retry XOffset = %v, want %v", got, 3+want)
+			}
+			if len(active) != 0 {
+				t.Fatalf("successful retry left active lookup path entries: %#v", active)
+			}
+		})
+	}
+}
+
 func TestGPOSContextualMarkToMarkUsesContextualMarkToBaseParentOffset(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true}, // Base.

@@ -1,3 +1,16 @@
+## Font Stage 4366 — prove contextual cycle paths are reusable after repair
+
+- [x] Add direct and indirect contextual-cycle cases using a caller-owned active-path map.
+- [x] Verify cycle rejection leaves no active lookup keys and does not mutate clusters.
+- [x] Repair only the cyclic edge and retry with the exact same active map; verify the valid terminal positioning executes.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run gofmt and focused contextual cycle / active-path tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** Both direct and indirect cycle failures fully release active-path state so the same execution map can safely serve a subsequent valid retry.
+
 ## Font Stage 4365 — preserve retained child context ownership on failed re-entry
 
 - [x] Add a regression that re-enters an already-registered child Lookup context and triggers an invalid VariationIndex evaluation.
