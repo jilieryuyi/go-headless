@@ -12597,3 +12597,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
 
 **Acceptance:** A failure in MarkToMark after successful BaseMark positioning must not expose any earlier phase's offsets to the caller; successful passes still commit the staged clusters once at the end.
+
+
+### Stage 4173 — selected GPOS VariationIndex cache ownership (2026-12-28)
+
+- [x] Audit the selected positioning pass and identify ordinary SinglePos/PairPos ValueRecords using the incoming device context directly, allowing an already-populated caller cache to be mutated.
+- [x] Create one isolated VariationIndex cache per LookupList entry and reuse it across that Lookup's subtables and glyph positions.
+- [x] Route selected contextual, cursive, SinglePos, and PairPos execution through the Lookup-scoped context; their specialized executors retain their own atomic cache handling where applicable.
+- [x] Add a regression using two SinglePos glyph occurrences and a sentinel caller cache; verify both VariationIndex adjustments apply while the caller cache remains unchanged.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused and full-suite validation; CI results are ignored.
+
+**Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
+
+**Acceptance:** Selected ordinary GPOS ValueRecords must share memoized VariationIndex results only within their LookupList entry, and must never mutate a caller-owned cache. Each distinct LookupList entry receives an independent cache.
