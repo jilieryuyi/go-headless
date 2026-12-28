@@ -2,11 +2,11 @@
 
 - [x] Replace the original-order offset slice, copied/sorted sibling-offset slice, and duplicate-detection map with one offset/index record slice.
 - [x] Sort records by physical Coverage offset while retaining each MarkGlyphSet's encoded index.
-- [x] Detect duplicate offsets from adjacent sorted records and report the original set indices.
+- [x] Detect duplicate offsets from adjacent sorted records and report the original set indices; use set index as a tie-breaker for deterministic diagnostics.
 - [x] Parse Coverages in physical order using the next record as the sibling boundary, then scatter decoded results back to encoded set order.
 - [x] Preserve offset bounds, duplicate rejection, reverse-physical-order handling, glyph validation, and per-set error attribution.
 - [x] Reuse FuzzOpenTypeGDEFMarkGlyphSets seeds and existing MarkGlyphSets parser regressions in font_test.go; no new test file.
-- [x] Commit implementation directly to main: 11132aa3.
+- [x] Commit implementation directly to main: 11132aa3; deterministic tie ordering: 2acaeda7.
 - [ ] Obtain user local validation with go test ./... -json -timeout=300s; CI is ignored.
 
 **Status:** IN_PROGRESS — single indexed-offset implementation committed; awaiting user local validation.
