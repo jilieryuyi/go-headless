@@ -46174,3 +46174,36 @@ func BenchmarkOpenTypeContextCoverageSiblingsOffsetOrder(b *testing.B) {
 		}
 	}
 }
+
+
+func BenchmarkGPOSContextualSparseClassifierThreshold(b *testing.B) {
+	for _, uniqueCount := range []int{1, 4, 8, 9, 16} {
+		b.Run(fmt.Sprintf("unique_dependencies_%d", uniqueCount), func(b *testing.B) {
+			records := make([]gposLookupRecord, uniqueCount*2)
+			for i := range records {
+				records[i] = gposLookupRecord{
+					SequenceIndex: 0,
+					LookupListIndex: uint16(10 + i%uniqueCount),
+				}
+			}
+			lookups := []gposPairLookup{{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{Input: [][]uint16{{5}}, Records: records}},
+			}}
+			for i := 0; i < uniqueCount; i++ {
+				lookups = append(lookups, gposPairLookup{
+					lookupListIndex: 10 + i,
+					single: map[uint16]gposPairAdjustment{5: {XPlacement: 1}},
+				})
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				ok, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, 0)
+				if err != nil || !ok || !hasRecords {
+					b.Fatalf("classifier = (%v, %v, %v)", ok, hasRecords, err)
+				}
+			}
+		})
+	}
+}
