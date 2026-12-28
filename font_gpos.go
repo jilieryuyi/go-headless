@@ -392,13 +392,15 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 	// Apply to a local copy so malformed Device data or an invalid resulting
 	// advance cannot leave the caller's shaped cluster partially modified.
 	updated := *cluster
-	baseDeltas := []float64{
+	// Fixed-size stack arrays avoid constructing temporary slice backing
+	// storage on this hot path; the four ValueRecord fields are always present.
+	baseDeltas := [4]float64{
 		float64(value.XPlacement) * scale,
 		float64(value.YPlacement) * scale,
 		float64(value.XAdvance) * scale,
 		float64(value.YAdvance) * scale,
 	}
-	targets := []*float64{&updated.XOffset, &updated.YOffset, &updated.Advance, &updated.YAdvance}
+	targets := [4]*float64{&updated.XOffset, &updated.YOffset, &updated.Advance, &updated.YAdvance}
 	for i, delta := range baseDeltas {
 		if math.IsNaN(delta) || math.IsInf(delta, 0) {
 			return errors.New("goheadless: GPOS ValueRecord scaled adjustment overflow")
