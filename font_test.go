@@ -39023,6 +39023,9 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	emptyFormat2 := []byte{0, 2, 0, 0}
 	f.Add(emptyFormat2, uint16(0), uint16(0), uint16(1))
 	f.Add(emptyFormat2, uint16(0), uint16(9), uint16(1))
+	// A zero class bound still permits the implicit default class for an empty Format 2 table.
+	f.Add(emptyFormat2, uint16(0), uint16(0), uint16(0))
+	f.Add(emptyFormat2, uint16(0), uint16(9), uint16(0))
 	// Cover the maximum Format 1 glyph domain and the final-byte truncation
 	// boundary through the generic/contextual parser differential checks.
 	fullFormat1 := make([]byte, 6+65535*2)
@@ -39113,6 +39116,9 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	emptyFormat2 := []byte{0, 2, 0, 0}
 	f.Add(emptyFormat2, uint16(0), uint16(1))
 	f.Add(emptyFormat2, uint16(9), uint16(1))
+	// Zero class-count inputs must retain the implicit default class without expansion errors.
+	f.Add(emptyFormat2, uint16(0), uint16(0))
+	f.Add(emptyFormat2, uint16(9), uint16(0))
 	// Exercise the contextual parser directly at the maximum glyph-count
 	// boundary, including a full-domain range and sparse ranges at both ends.
 	fullDomain := []byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 1}
