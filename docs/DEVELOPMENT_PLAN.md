@@ -1,3 +1,20 @@
+## Font Stage 4423 — repeated four-level PairPos Lookup cache reuse (2026-12-29)
+
+- [x] Audit rule-scoped child Lookup context reuse and existing repeated-record PairPos/cache regressions.
+- [x] Identify the missing composition: repeated references to one PairPos Lookup across overlapping glyph pairs have not been exercised through four contextual levels.
+- [x] Add `TestGPOSFourLevelRepeatedPairLookupSharesVariationCacheAndRollsBack` to the existing `font_test.go`.
+- [x] Add a successful control with two PosLookupRecords targeting the same PairPos Lookup at sequence indices 0 and 1, exercising overlapping pairs (10,11) and (11,12).
+- [x] Verify both pair placements and repeated VariationIndex advance deltas, while caller-owned cache contents remain unchanged.
+- [x] Add a third descendant record that fails on LookupList index 99 and assert complete cluster rollback plus caller cache backing-storage preservation.
+- [ ] Run gofmt and the focused repeated four-level PairPos test locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added a four-level ContextPos → ChainContextPos → ContextPos → PairPos regression. Two records re-enter the same leaf PairPos Lookup for overlapping pairs. The success control expects XOffsets [44, 89, 49] and Advances [16, 12, 6], confirming cumulative positioning and VariationIndex deltas. A later missing descendant lookup must roll back both pair applications and leave caller-owned cache state/storage unchanged. The implementation audit found existing rule-scoped child-context reuse and no production defect requiring a code change. Local gofmt and tests remain pending.
+
+**Acceptance:** Repeated PosLookupRecords referencing one child PairPos Lookup must share that rule-scoped child context, correctly apply each targeted pair, and preserve whole-transaction atomicity when a later descendant record fails.
+
+---
+
 ## Font Stage 4422 — four-level PairPos VariationIndex rollback (2026-12-29)
 
 - [x] Audit existing nested-grandchild cache rollback, whole-Lookup cache rollback, and caller-coordinate isolation tests.
