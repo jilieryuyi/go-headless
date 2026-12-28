@@ -16124,7 +16124,7 @@ func TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure(t *testing.T
 			lookupListIndex: 61,
 			featureSelected: true,
 			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
-				3: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: math.NaN(), Y: 3}},
+				3: {Exit: &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
 				4: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
 			}},
 		},
