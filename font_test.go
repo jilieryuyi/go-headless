@@ -57610,8 +57610,8 @@ func TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair
 	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
 		t.Fatalf("apply RTL CursivePos after an earlier sibling consumed the first pair: %v", err)
 	}
-	if got, want := shaped.Clusters[0], (ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 5}); got != want {
-		t.Errorf("previously matched pair's left glyph changed: got %+v, want %+v", got, want)
+	if got := shaped.Clusters[0]; got.GlyphID != 1 || !got.HasGlyph || got.Advance != 10 || got.XOffset != 3 || got.YOffset != 5 {
+		t.Errorf("previously matched pair's left glyph changed: %+v", got)
 	}
 	if got, want := shaped.Clusters[1].XOffset, float64(17); got != want {
 		t.Errorf("previously positioned middle glyph XOffset = %v, want %v", got, want)
