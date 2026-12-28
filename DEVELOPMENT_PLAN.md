@@ -1,3 +1,18 @@
+## Font Regression Follow-up 4225 — Verify MarkToMark subtable precedence and Lookup isolation (2026-12-28)
+
+- [x] Add coverage in the existing `font_gdef_test.go` for two matching MarkToMark subtables sharing one LookupList index.
+- [x] Assert the first matching subtable wins for the same child glyph occurrence.
+- [x] Add a later, distinct LookupList entry and assert its independent match state permits ordered repositioning of that same occurrence.
+- [x] Keep production code unchanged; the existing `matchedByLookup` journal is explicitly keyed by LookupList index.
+- [x] Commit directly to `main`: `4a1b1419`.
+- [ ] Await focused and full local test feedback; CI is ignored.
+
+**Status:** IN PROGRESS — regression coverage committed. Static inspection confirms that same-index subtables share attachment-match state while distinct LookupList entries receive separate state. Local Go tests were not run in this environment.
+
+**Validation:** `go test ./... -run '^TestGPOSMarkToMarkSubtablePrecedenceIsScopedToLookup$' -count=1 -v -timeout=120s`, followed by `go test ./... -json -timeout=300s`.
+
+---
+
 ## Font Regression Follow-up 4224 — Verify MarkToMark LookupFlag preflight atomicity (2026-12-28)
 
 - [x] Add a regression in the existing `font_gdef_test.go` for a valid MarkToMark Lookup followed by a selected Lookup with reserved LookupFlag bits.
