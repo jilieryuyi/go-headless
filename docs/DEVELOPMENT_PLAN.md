@@ -1,3 +1,20 @@
+## Stage 455 — Verify MarkAttachmentType filtering across mark attachment families
+
+- [x] Add MarkToBase and MarkToLigature regressions with a nonmatching-class intermediate Mark glyph.
+- [x] Add equivalent MarkToMark coverage for the same intermediate-glyph filtering boundary.
+- [x] Verify the target mark in the selected attachment class remains eligible for attachment.
+- [x] Verify filtered intermediate marks do not consume per-Lookup attachment match state.
+- [x] Verify skipped intermediate advances remain represented in attachment positioning geometry.
+- [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `6b8d5283` and `34b7860f`.
+- [ ] Run the focused MarkAttachmentType regressions and full local suite.
+
+**Status:** IN PROGRESS — coverage now exercises MarkAttachmentType filtering in MarkToBase, MarkToLigature, and MarkToMark. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** With MarkAttachmentType set, marks outside the selected GDEF attachment class must be skipped as candidates without consuming match state; eligible marks must still attach, and skipped glyph advances must remain reflected in positioning.
+
+---
+
 ## Stage 454 — Verify filtered intermediate marks in MarkToBase and MarkToLigature
 
 - [x] Add a shared regression matrix for MarkToBase and MarkToLigature attachment scans.
