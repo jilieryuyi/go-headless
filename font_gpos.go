@@ -4189,14 +4189,12 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		return false
 	}
 
-	// Keep only the original cluster indices required by the caller. Scan
-	// each context section in visible-glyph order instead of materializing a
-	// second slice containing every lookup-visible glyph in the run.
-	inputIndices := make([]int, len(rule.Input))
+	// Validate the complete context before allocating the Input index slice.
+	// Failed rules are common while walking a run, and none of their callers
+	// need partial indices. Keep only the final successful Input indices.
 	if !containsGlyph(rule.Input[0], clusters[position].GlyphID) {
 		return nil, false
 	}
-	inputIndices[0] = position
 
 	inputCursor := position
 	for i := 1; i < len(rule.Input); i++ {
@@ -4204,7 +4202,6 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		if !ok || !containsGlyph(rule.Input[i], clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
-		inputIndices[i] = clusterIndex
 		inputCursor = clusterIndex
 	}
 
@@ -4224,6 +4221,21 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 			return nil, false
 		}
 		lookaheadCursor = clusterIndex
+	}
+
+	// The first pass established that every Input glyph matched. Re-scan that
+	// short sequence only on success to materialize the indices required by
+	// PosLookupRecords; failed candidates now return without heap allocation.
+	inputIndices := make([]int, len(rule.Input))
+	inputIndices[0] = position
+	inputCursor = position
+	for i := 1; i < len(rule.Input); i++ {
+		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, inputCursor+1, 1, lookup)
+		if !ok {
+			return nil, false
+		}
+		inputIndices[i] = clusterIndex
+		inputCursor = clusterIndex
 	}
 	return inputIndices, true
 }
