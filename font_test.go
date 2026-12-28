@@ -33186,6 +33186,47 @@ func TestGPOSMarkToMarkMatchStateIsScopedToLookup(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToMarkSubtablesShareFirstMatchJournal(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 20, HasGlyph: true},
+		{GlyphID: 30, HasGlyph: true},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 41,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					20: {{AnchorFormat: 1, X: 5}},
+				},
+			},
+		},
+		{
+			// This subtable also covers glyph 30, but the first matching
+			// subtable in Lookup 41 has already claimed it.
+			lookupListIndex: 41,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 100}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					20: {{AnchorFormat: 1, X: 50}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToMark subtables in one Lookup: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 4 {
+		t.Fatalf("MarkToMark child offset = %g, want 4 from the first matching subtable", got)
+	}
+}
+
 func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 5},
