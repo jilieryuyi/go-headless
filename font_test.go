@@ -50851,6 +50851,9 @@ func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *
 			t.Fatalf("execute attachment child Lookup at target %d: %v", target, err)
 		}
 	}
+	if clusters[1].XOffset != 3 || clusters[3].XOffset != 3 {
+		t.Fatalf("repeated attachment mark offsets = (%v,%v), want (3,3)", clusters[1].XOffset, clusters[3].XOffset)
+	}
 	childContext := childContexts[7]
 	if childContext == nil || childContext.variationCache == nil {
 		t.Fatal("repeated attachment PosLookupRecords did not retain a child Lookup context")
