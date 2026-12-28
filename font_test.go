@@ -59435,13 +59435,14 @@ func TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones(t *test
 				t.Fatalf("three-level %s chain unexpectedly positioned filtered glyph 3: %+v", tt.zone, success)
 			}
 
-			// The deepest ContextPos reaches its SinglePos before the following
-			// missing reference fails. No mutation from that descendant may
-			// escape the outer parent Lookup transaction.
+			// The middle ChainContextPos executes its descendant record first, then
+			// reaches a missing sibling reference. This failure is unconditional:
+			// even when the deepest Lookup filters its start glyph, the malformed
+			// sibling must still fail and roll back any earlier descendant work.
 			failedLookups := append([]gposPairLookup(nil), lookups...)
-			failedLookups[2].contextual = append([]gposContextRule(nil), lookups[2].contextual...)
-			failedLookups[2].contextual[0].Records = append(
-				append([]gposLookupRecord(nil), lookups[2].contextual[0].Records...),
+			failedLookups[1].chainedContextual = append([]gposContextRule(nil), lookups[1].chainedContextual...)
+			failedLookups[1].chainedContextual[0].Records = append(
+				append([]gposLookupRecord(nil), lookups[1].chainedContextual[0].Records...),
 				gposLookupRecord{SequenceIndex: 0, LookupListIndex: 99},
 			)
 			failed := append([]ShapedCluster(nil), initial...)
