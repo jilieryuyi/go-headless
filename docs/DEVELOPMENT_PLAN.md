@@ -1,3 +1,16 @@
+## Stage 267 — Differential-fuzz contextual GPOS ClassDef glyph bounds (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to locate the highest glyph with a non-default decoded class.
+- [x] Verify that reducing the exclusive glyph-count bound below that glyph rejects the accepted ClassDef input.
+- [x] Retain class-count boundary checks, deterministic repeat parsing, and output-range assertions.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `2d167fd6`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — ClassDef glyph-bound metamorphic coverage is added; user-local full-suite validation is pending.
+
+**Acceptance:** Any accepted ClassDef containing a non-default class assignment at glyph G must be rejected when the exclusive glyph-count bound is reduced to G, while class-count checks and deterministic output remain intact.
+
 ## Stage 266 — Verify contextual GPOS Coverage sibling order invariance (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeContextCoverageSiblings` target with a reversed-offset metamorphic parse.
