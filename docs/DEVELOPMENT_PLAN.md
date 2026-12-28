@@ -1,19 +1,21 @@
-## Font Stage 4445 — fix nested GPOS regression compilation and expand independent filtering coverage (2026-12-29)
+## Font Stage 4445 — correct nested GPOS scale and physical backtrack fixtures (2026-12-29)
 
-- [x] Fix Stage 4443 test fixture: `applyGPOSContextualLookup` accepts a floating-point physical start coordinate, so the table's `startIndex` field is now `float64`.
-- [x] Preserve the three Backtrack/Input/Lookahead cases and all their expected physical targets.
-- [ ] Extend parent/child nested filtering coverage to IgnoreBaseGlyphs and IgnoreLigatures, with separate GDEF definitions.
-- [ ] Add a three-level contextual lookup case where each level owns a distinct LookupFlag/GDEF policy.
-- [ ] Verify SequenceIndex mapping through each filtered physical view and assert rollback after a deep descendant failure.
-- [ ] Run gofmt, focused GPOS nested LookupFlag tests, and the full Go test suite locally. Ignore all CI results.
+- [x] Fix the reported compile error: `applyGPOSContextualLookup`'s fourth argument is a scale (`float64`), not a physical cluster start index.
+- [x] Remove the misleading `startIndex` fixture fields from the Stage 4443 and Stage 4444 tests and use a neutral scale of `1.0`.
+- [x] Correct the first Stage 4444 case's nearest-first Backtrack order to match the child's own GDEF view: Mark-classified-by-parent glyph 3 is a visible Base to the child and is therefore the nearest backtrack glyph before glyph 10.
+- [x] Keep all three Stage 4443 zones and both inverse Stage 4444 parent/child policy scenarios.
+- [ ] Run gofmt and focused GPOS nested LookupFlag tests locally.
+- [ ] Run GPOS multi-level filtering, contextual rollback, PairPos, and full Go test suites locally. Ignore all CI results.
+- [ ] After local execution, address any behavioral failures before extending to another LookupFlag combination.
 
-**Task status:** IN PROGRESS (compile-type correction committed to main; further regression coverage and local validation pending).
+**Task status:** IN PROGRESS (type and fixture semantics corrected in main; local formatting and Go execution remain pending).
 
-**Status:** The user supplied a package compilation failure in Stage 4443. The reported call sites all passed an `int` table field to `applyGPOSContextualLookup`, whose start-coordinate parameter is `float64`. Corrected the field type in the existing test rather than adding casts at individual call sites. This addresses the reported type mismatch; no local compiler or test execution is available here, so additional compile/test failures remain possible.
+**Status:** The user's compiler diagnostics exposed a misleading fixture assumption: the fourth parameter of `applyGPOSContextualLookup` is `scale float64`, while the function itself iterates the run and selects physical positions. The Stage 4443 `startIndex` values were therefore not start positions at all; they incorrectly scaled the adjustments (including zero-scale cases). Stage 4444 repeated the same assumption. Both tests now use scale `1.0`, and the Stage 4444 nearest-first backtrack coverage is ordered according to the child Lookup's independent GDEF classification. Correction commit: `e796b8a39ec3b8db6f428a5b36c11298799a3bb6`. This is a source-level correction only; no local test pass is claimed.
 
-**Acceptance:** The existing three-zone test compiles with the production API's coordinate type. New nested tests must prove each GPOS Lookup independently applies its own flag/GDEF and preserve atomic rollback on descendant failure.
+**Acceptance:** Both nested LookupFlag regression tests must compile against the actual scale-based API, use scale-neutral positioning expectations, and verify filtering against each Lookup's own GDEF-visible glyph stream. Backtrack coverage must respect nearest-first ordering, and deep descendant failures must still roll back all changes.
 
 ---
+
 
 ## Font Stage 4444 — parent and child GPOS LookupFlags use independent GDEF filtering (2026-12-29)
 
