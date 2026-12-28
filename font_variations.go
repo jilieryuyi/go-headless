@@ -1181,7 +1181,7 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 		return 0, fmt.Errorf("goheadless: VariationIndex inner index %d out of range", innerIndex)
 	}
 	if err := validateNormalizedVariationCoordinates(store.AxisCount, coordinates); err != nil {
-		return 0, err
+		return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d coordinates: %w", outerIndex, innerIndex, err)
 	}
 	var result float64
 	if len(data.Deltas[innerIndex]) != len(data.RegionIndices) {
