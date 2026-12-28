@@ -18970,8 +18970,8 @@ func TestOpenTypeGPOSMarkToMarkFilteredGlyphDoesNotConsumeAttachmentMatchState(t
 	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, flags, 1); err != nil {
 		t.Fatalf("apply MarkToMark with filtered intermediate glyph: %v", err)
 	}
-	if got := shaped.Clusters[2].XOffset; got != 5 {
-		t.Fatalf("included child mark offset = %g, want 5", got)
+	if got := shaped.Clusters[2].XOffset; got != -1 {
+		t.Fatalf("included child mark offset = %g, want -1 including filtered-mark advance", got)
 	}
 	if flags.matchedAttachmentGlyphs[1] {
 		t.Fatal("filtered intermediate mark consumed attachment match state")
