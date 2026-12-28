@@ -7,7 +7,7 @@
 - [ ] Run `gofmt -w font_test.go` and the focused reserved-flag regression tests on a local Go checkout.
 - [ ] Run the broader GPOS contextual parent/child, sparse-lookup, and rollback regression groups locally. CI results remain ignored.
 
-**Status:** TEST EXPANSION COMMITTED TO `main` (`f1a9f72a1ca9c39413cbfc6a385e56b6d555447f`); runtime validation is pending because this execution environment has GitHub repository access but no local Go checkout/test runner. The previously reported failure is not enough to justify changing production validation: current `main` already rejects reserved bits 5–7 via mask `0x00e0`. The added regression now checks all three bits at both contextual execution boundaries. Keep this stage `IN_PROGRESS` until local formatting and tests are reported.
+**Status:** TEST EXPANSION COMMITTED TO `main` (`f1a9f72a1ca9c39413cbfc6a385e56b6d555447f`; follow-up formatting commit `55d90139cf407014236f08a782be7b8aa09982cd`); runtime validation is pending because this execution environment has GitHub repository access but no local Go checkout/test runner. The previously reported failure is not enough to justify changing production validation: current `main` already rejects reserved bits 5–7 via mask `0x00e0`. The added regression now checks all three bits at both contextual execution boundaries. Keep this stage `IN_PROGRESS` until local formatting and tests are reported.
 
 **Acceptance:** All six parent/child × reserved-bit cases fail explicitly before mutation; existing valid LookupFlag behavior and contextual rollback tests continue to pass.
 
