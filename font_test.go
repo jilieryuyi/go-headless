@@ -17829,6 +17829,34 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	if !reflect.DeepEqual(attachmentRun.Clusters, beforeAttachment) {
 		t.Fatalf("invalid MarkToBase LookupFlag mutated clusters: got %#v, want %#v", attachmentRun.Clusters, beforeAttachment)
 	}
+
+	// A LookupList entry may contain several alternative subtables. Even if
+	// the first subtable is a valid MarkToBase, an invalid flag on a later
+	// sibling must be discovered before that first subtable is executed.
+	siblingRun := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, XOffset: 3, YOffset: 4},
+	}}
+	siblingBefore := append([]ShapedCluster(nil), siblingRun.Clusters...)
+	siblingLookups := []gposPairLookup{
+		{
+			lookupListIndex: 8,
+			featureSelected: true,
+			markBase: invalidAttachment,
+		},
+		{
+			lookupListIndex: 8,
+			featureSelected: true,
+			lookupFlag: 0x0020,
+		},
+	}
+	siblingErr := applyGPOSBaseMarkAttachments(siblingRun, siblingLookups, 1, nil)
+	if siblingErr == nil || !strings.Contains(siblingErr.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("reserved sibling LookupFlag error = %v, want explicit rejection", siblingErr)
+	}
+	if !reflect.DeepEqual(siblingRun.Clusters, siblingBefore) {
+		t.Fatalf("invalid sibling LookupFlag allowed earlier MarkToBase mutation: got %#v, want %#v", siblingRun.Clusters, siblingBefore)
+	}
 }
 
 func TestOpenTypeGPOSContextualExecutionValidatesParentAndChildFlagsAtomically(t *testing.T) {
