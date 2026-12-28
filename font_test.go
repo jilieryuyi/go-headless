@@ -49980,9 +49980,19 @@ func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t
 	// A two-glyph control proves the first pair consumes the valid
 	// VariationIndex and changes both the horizontal and cross-stream position.
 	control := &ShapedText{Clusters: makeClusters()[:2]}
-	controlContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	controlCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{7},
+		innerIndices: [32]uint16{8},
+		values:       [32]gposDeviceAdjustment{{Delta: 123, Variation: true}},
+		count:        1,
+	}
+	beforeControlCache := controlCache
+	controlContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &controlCache}
 	if err := applyOpenTypeCursivePositioningWithLookup(control, lookup, nil, 1, controlContext); err != nil {
 		t.Fatalf("successful first-pair control: %v", err)
+	}
+	if !reflect.DeepEqual(controlCache, beforeControlCache) {
+		t.Fatalf("successful direct CursivePos call mutated caller VariationIndex cache: got %#v, want %#v", controlCache, beforeControlCache)
 	}
 	if control.Clusters[1].XOffset != 21 || control.Clusters[1].YOffset != 5 {
 		t.Fatalf("first cursive pair position = (%v,%v), want (21,5)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
