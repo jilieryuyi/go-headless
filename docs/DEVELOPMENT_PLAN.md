@@ -1,3 +1,19 @@
+## Stage 449 — Roll back MarkToBase attachment flags when a later anchor fails
+
+- [x] Clone occurrence-level attachment flags before applying a MarkToBase subtable, matching MarkToLigature and MarkToMark transaction behavior.
+- [x] Commit staged attachment flags only after the complete MarkToBase pass succeeds.
+- [x] Add a regression where an early mark attaches successfully and a later mark fails while resolving an invalid VariationIndex anchor.
+- [x] Assert both the shaped clusters and pre-existing caller-owned attachment flags remain unchanged after failure.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit production fix directly to `main`: `6b92e045`; regression: `0ec7f636`.
+- [ ] Run the focused MarkToBase rollback regression and full local suite.
+
+**Status:** IN PROGRESS — MarkToBase now stages attachment occurrence flags together with cluster updates. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** If any later MarkToBase anchor fails, no earlier attachment flag or cluster mutation from that subtable may escape; successful passes commit both atomically.
+
+---
+
 ## Stage 448 — Roll back GPOS VariationIndex cache across later contextual matches
 
 - [x] Add a multi-position contextual Lookup regression: an earlier match successfully resolves a PairPos VariationIndex, then a later match fails during SinglePos advance validation.
