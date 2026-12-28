@@ -1,12 +1,25 @@
+## Font Stage 4106 — Ensure later subtable metadata is not validated after an earlier contextual subtable matches (2026-12-28)
+
+- [x] Add a regression with two decoded-subtable representations sharing one LookupList index: the first matches and applies a valid referenced SinglePos; the later subtable carries an invalid MarkFilteringSet LookupFlag/GDEF combination.
+- [x] Assert the first matching subtable succeeds and the later subtable's unreachable metadata is not evaluated.
+- [x] Keep coverage in the existing `font_test.go`; no production-code change or new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. This extends first-matching-subtable coverage from competing successful actions to validation short-circuit behavior.
+
+**Acceptance:** Once a subtable for a GPOS Lookup matches, later subtables belonging to that same Lookup cannot cause an error through metadata that is unreachable under first-match semantics.
+
+---
+
 ## Font Stage 4105 — Verify ContextPos precedence over ChainContextPos within one GPOS lookup (2026-12-28)
 
 - [x] Add a matched ContextPos rule followed by an overlapping ChainContextPos rule whose invalid SequenceIndex would expose an incorrect fallthrough.
 - [x] Assert the matching ContextPos rule terminates rule selection before chained rules are evaluated.
 - [x] Add the complementary case: when all ContextPos rules fail to match, a matching ChainContextPos rule remains eligible.
 - [x] Keep both cases in the existing `font_test.go`; no new test file, production-code change, or dependency.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. The tests cover ordered traversal across the two contextual rule families stored on a single Lookup.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). ContextPos rules precede ChainContextPos rules within a Lookup; a true non-match permits the chained family.
 
 **Acceptance:** ContextPos rules are considered before ChainContextPos rules; the first successful match terminates selection, while a genuine non-match permits trying the chained rule family.
 
@@ -18,9 +31,9 @@
 - [x] Assert the first rule's error propagates and no later rule is attempted.
 - [x] Assert caller-visible positioning remains unchanged after the failed contextual lookup.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production-code change, or dependency.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. This distinguishes a non-match (which permits searching later rules) from a match whose selected action fails (which must propagate the error).
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). A matched rule execution error propagates without falling through, and failed execution remains atomic.
 
 **Acceptance:** A matched rule that fails during PosLookupRecord validation or execution does not fall through to a later overlapping rule, and failed execution remains atomic.
 
