@@ -13669,6 +13669,30 @@ func TestGPOSLookupVariationCacheIsSharedAcrossValueRecords(t *testing.T) {
 	}
 }
 
+func TestGPOSVariationDeviceCacheRejectsEntriesWithoutBoundContext(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{7}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	cache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{0},
+		innerIndices: [32]uint16{0},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	before := cache
+
+	if _, err := cache.evaluate(device, context); err == nil {
+		t.Fatal("VariationIndex evaluation accepted cached entries without a bound context")
+	}
+	if !reflect.DeepEqual(cache, before) {
+		t.Fatalf("invalid cache state was modified after rejection: got %+v, want %+v", cache, before)
+	}
+}
+
 func TestGPOSVariationDeviceCacheReusesRepeatedVariationIndex(t *testing.T) {
 	store, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(7))
 	if err != nil {
