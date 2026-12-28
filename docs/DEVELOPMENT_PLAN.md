@@ -16578,6 +16578,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4398 — preserve the latest successful CursivePos child state across a later failure (2026-12-29)
+
+- [x] Extend the existing referenced-CursivePos retry regression rather than creating another test file.
+- [x] Exercise the lifecycle failure → successful repair/retry → later failure using the exact same child context registry and active-path map.
+- [x] Snapshot the successful retry's clusters, cache contents and backing coordinate storage, and cursive match-state map before the later failure.
+- [x] Assert the later VariationIndex failure restores the most recent successful state without replacing caller-owned context, cache storage, or match-state identity.
+- [ ] Run gofmt and the focused referenced-CursivePos retry test locally.
+- [ ] Run referenced-Cursive, Cursive VariationIndex, contextual rollback, nested contextual, and full Go tests. Ignore all CI results.
+
+**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** After a child Lookup has successfully retried, a subsequent failure leaves its latest successful cluster/cache/match-state snapshot intact and permits further reuse of the same context.
+
 ## Font Stage 4397 — preflight CursivePos retry VariationIndex fixture (2026-12-29)
 
 - [x] Reinspect the full Stage 4395 regression and confirm its child context receives the same one-region ItemVariationStore whose two rows are `{4}` and `{6}`.
