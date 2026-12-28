@@ -60503,3 +60503,147 @@ func TestGPOSRepeatedNestedChainChildRollsBackAfterSecondSharedInvocation(t *tes
 			retry[1].XOffset, retry[3].XOffset, retry)
 	}
 }
+
+
+// TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone verifies a nested ChainContextPos applies its own IgnoreMarks
+// policy independently in Backtrack, Input, and Lookahead while physical
+// SequenceIndex targets remain stable across both ignored Marks and
+// layout-only clusters. A later descendant error must roll back the target.
+func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *testing.T) {
+	tests := []struct {
+		name        string
+		zone        string
+		clusters    []ShapedCluster
+		rule        gposContextRule
+		startIndex  int
+		targetIndex int
+		targetGlyph uint16
+		sequence    uint16
+	}{
+		{
+			name: "backtrack",
+			zone: "backtrack",
+			clusters: []ShapedCluster{
+				{GlyphID: 9, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true}, // Mark ignored by the child Lookup.
+				{Text: "layout-only cluster in backtrack"},
+				{GlyphID: 10, HasGlyph: true},
+			},
+			rule: gposContextRule{
+				Backtrack: [][]uint16{{9}},
+				Input:     [][]uint16{{10}},
+			},
+			startIndex: 3, targetIndex: 3, targetGlyph: 10, sequence: 0,
+		},
+		{
+			name: "input",
+			zone: "input",
+			clusters: []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true}, // Mark ignored by the child Lookup.
+				{Text: "layout-only cluster in input"},
+				{GlyphID: 11, HasGlyph: true},
+			},
+			rule: gposContextRule{
+				Input: [][]uint16{{10}, {11}},
+			},
+			startIndex: 0, targetIndex: 3, targetGlyph: 11, sequence: 1,
+		},
+		{
+			name: "lookahead",
+			zone: "lookahead",
+			clusters: []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true}, // Mark ignored by the child Lookup.
+				{Text: "layout-only cluster in lookahead"},
+				{GlyphID: 11, HasGlyph: true},
+			},
+			rule: gposContextRule{
+				Input:     [][]uint16{{10}},
+				Lookahead: [][]uint16{{11}},
+			},
+			startIndex: 0, targetIndex: 0, targetGlyph: 10, sequence: 0,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gdef := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 0, 3},
+				hasGlyphClassDef: true,
+			}
+			makeLookups := func(includeFailure bool) []gposPairLookup {
+				records := []gposLookupRecord{{
+					SequenceIndex: tt.sequence, LookupListIndex: 2,
+				}}
+				if includeFailure {
+					records = append(records, gposLookupRecord{
+						SequenceIndex: tt.sequence, LookupListIndex: 99,
+					})
+				}
+				rule := tt.rule
+				rule.Records = records
+				return []gposPairLookup{
+					{
+						lookupListIndex: 0,
+						contextual: []gposContextRule{{
+							Input:   [][]uint16{{10}},
+							Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+						}},
+					},
+					{
+						lookupListIndex:   1,
+						lookupFlag:        0x0008, // IgnoreMarks, owned by this nested Lookup.
+						glyphDefinition:   gdef,
+						chainedContextual: []gposContextRule{rule},
+					},
+					{
+						lookupListIndex: 2,
+						single: map[uint16]gposPairAdjustment{
+							tt.targetGlyph: {XPlacement: 41},
+						},
+					},
+				}
+			}
+
+			unfilteredLookups := makeLookups(false)
+			unfilteredLookups[1].lookupFlag = 0
+			unfiltered := append([]ShapedCluster(nil), tt.clusters...)
+			if err := applyGPOSContextualLookup(unfiltered, unfilteredLookups, 0, tt.startIndex); err != nil {
+				t.Fatalf("execute unfiltered %s control: %v", tt.zone, err)
+			}
+			if !reflect.DeepEqual(unfiltered, tt.clusters) {
+				t.Fatalf("unfiltered %s control crossed the intervening Mark: got %#v, want %#v",
+					tt.zone, unfiltered, tt.clusters)
+			}
+
+			success := append([]ShapedCluster(nil), tt.clusters...)
+			if err := applyGPOSContextualLookup(success, makeLookups(false), 0, tt.startIndex); err != nil {
+				t.Fatalf("execute nested %s with IgnoreMarks: %v", tt.zone, err)
+			}
+			if got := success[tt.targetIndex].XOffset; got != 41 {
+				t.Fatalf("nested %s target XOffset = %g, want 41; clusters=%+v",
+					tt.zone, got, success)
+			}
+			for i := range tt.clusters {
+				if i == tt.targetIndex {
+					continue
+				}
+				if !reflect.DeepEqual(success[i], tt.clusters[i]) {
+					t.Fatalf("nested %s changed non-target cluster %d: got %+v, want %+v",
+						tt.zone, i, success[i], tt.clusters[i])
+				}
+			}
+
+			failed := append([]ShapedCluster(nil), tt.clusters...)
+			if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, tt.startIndex); err == nil ||
+				!strings.Contains(err.Error(), "LookupList index 99") {
+				t.Fatalf("nested %s descendant failure = %v, want missing LookupList index 99",
+					tt.zone, err)
+			}
+			if !reflect.DeepEqual(failed, tt.clusters) {
+				t.Fatalf("nested %s descendant failure escaped transaction: got %#v, want %#v",
+					tt.zone, failed, tt.clusters)
+			}
+		})
+	}
+}
