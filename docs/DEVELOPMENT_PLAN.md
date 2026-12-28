@@ -1,3 +1,16 @@
+## Stage 384 — Measure contextual GPOS transaction-copy cost (2026-12-28)
+
+- [x] Audit nested contextual execution staging and confirm the per-match clone preserves atomicity for direct helper callers as well as nested PosLookupRecords.
+- [x] Add paired match/miss benchmarks at 64, 1,024, and 16,384 clusters to isolate full-run staging cost; fixture setup stays outside the timed loop.
+- [ ] Obtain user-local focused and full-suite validation; CI is ignored.
+- [ ] Obtain ten-run benchmark results and quantify allocation/latency scaling before considering any transactional redesign.
+
+**Status:** BENCHMARK ADDED ON MAIN — no production behavior changed. The per-match staging copy remains in place because existing tests assert that direct contextual execution rolls back earlier records when a later record fails.
+
+**Acceptance:** Match/miss measurements expose the incremental full-run copy cost at increasing cluster counts; any future optimization must preserve direct-call and nested transaction rollback guarantees.
+
+---
+
 ## Stage 382 — Avoid allocating indices for failed GPOS contextual candidates (2026-12-28)
 
 - [x] Audit the contextual matcher and identify the unconditional `Input` index-slice allocation before Input, Backtrack, and Lookahead validation.
