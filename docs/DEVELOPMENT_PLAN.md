@@ -10,6 +10,17 @@
 
 ---
 
+
+## Font Stage 4328 — Make selected CursivePos cache reuse directly observable (2026-12-28)
+
+- [x] Audit the Stage 4327 regression against the previous per-subtable-wrapper behavior.
+- [ ] Refactor the selected CursivePos subtable execution boundary so a focused test can inspect the single Lookup-scoped device context used by the production path.
+- [ ] Add an assertion in the existing `font_test.go` that repeated VariationIndex references across sibling CursivePos subtables occupy one shared cache entry, while the caller-owned cache remains unchanged.
+- [ ] Preserve the selected-pass transaction guarantee: a later subtable failure must discard staged cluster changes and must not publish internal cache state to the caller.
+- [ ] Run focused CursivePos cache/rollback tests and adjacent selected GPOS regressions locally before marking Stages 4327–4328 complete.
+
+**Status:** TEST-GAP IDENTIFIED — no production change committed in this follow-up yet. The current Stage 4327 test verifies positioning output and caller-cache isolation, but those assertions do not distinguish one shared internal cache from a fresh cache cloned for each subtable. Strengthen the test seam before accepting the cache-reuse optimization. Keep the regression in `font_test.go`; do not add a test file. CI remains excluded.
+
 ### Stage 4325 follow-up — Align rollback snapshot with transaction boundary
 
 - [x] Move the caller Lookup journal snapshot to immediately before the failing selected GPOS pass, after the successful control pass.
