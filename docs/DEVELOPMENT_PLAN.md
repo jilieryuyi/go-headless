@@ -8,7 +8,7 @@
 - [ ] Run gofmt and the focused Stage 4264–4267 GSUB ContextSubst/ChainContextSubst regressions locally.
 - [ ] Run the nested contextual lookup flag tests and the full local suite. CI results are ignored.
 
-**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and execution remain unverified.
+**Status:** IN_PROGRESS — regression committed; user reported a local compile failure in the Stage 4266 assertion (`clusters[0] != tc.start`). The current `main` version at line 51386 already compares individual fields and contains no struct comparison (fix commit `d1324053b4d4b6eb88362642ad89bd9ed9a276df`). The reported failure therefore appears to come from a local checkout predating that correction; synchronize with latest `main` before rerunning. Stage 4267 formatting, compilation, and execution remain unverified.
 
 **Acceptance:** A nested contextual lookup uses its own LookupFlag rather than inheriting the parent's filtering policy; parent matching still uses the parent's filter.
 
