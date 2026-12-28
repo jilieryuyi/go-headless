@@ -1,3 +1,20 @@
+## Stage 454 — Verify filtered intermediate marks in MarkToBase and MarkToLigature
+
+- [x] Add a shared regression matrix for MarkToBase and MarkToLigature attachment scans.
+- [x] Place a GDEF Mark glyph between the eligible base/ligature and target mark, with that intermediate mark excluded by MarkFilteringSet.
+- [x] Verify both attachment paths skip the filtered mark as a candidate without treating it as a scan boundary.
+- [x] Verify the filtered mark's advance remains included in the resulting attachment geometry.
+- [x] Verify only the successfully attached target occurrence is added to `matchedAttachmentGlyphs`.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `fe19d849` and `7769d16b`.
+- [ ] Run the focused MarkToBase/MarkToLigature filtered-intermediate regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage now spans MarkToBase, MarkToLigature, and MarkToMark for filtered intermediate-mark handling. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** For each mark attachment family, LookupFlag-filtered intermediate marks must be skipped during backward attachment search, preserve their advance contribution, and never consume attachment match state.
+
+---
+
 ## Stage 453 — Verify filtered MarkToMark glyphs do not consume attachment match state
 
 - [x] Add a MarkToMark regression with an excluded intermediate mark covered by the subtable's Mark1 Coverage.
