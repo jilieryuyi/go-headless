@@ -1,3 +1,17 @@
+## Font Stage 4266 — Reject all filtered ContextSubst starting-glyph classes (2026-12-28)
+
+- [x] Extend the Stage 4264 start-position invariant across IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, MarkFilteringSet, and glyphless clusters.
+- [x] Add one table-driven regression in the existing `font_test.go`; no new test file.
+- [x] Assert each filtered start leaves both the start cluster and the following visible base unchanged and does not report a match.
+- [ ] Run gofmt and the focused Stage 4264–4266 ContextSubst regressions locally.
+- [ ] Run adjacent ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and execution remain unverified.
+
+**Acceptance:** Every LookupFlag category supported by `gsubLookupIgnoresGlyph` prevents an ignored starting cluster from advancing into a later visible glyph; glyphless starts are rejected identically.
+
+---
+
 ## Font Stage 4265 — Preserve filtering between ContextSubst input positions (2026-12-28)
 
 - [x] Add a focused regression for a valid ContextSubst starting glyph followed by an ignored Mark and a later visible input glyph.
