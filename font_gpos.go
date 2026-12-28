@@ -2826,8 +2826,18 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
-	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
-	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil { return err }
+	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	var cacheSnapshot gposVariationDeviceCache
+	if deviceContext != nil {
+		if deviceContext.variationCache == nil {
+			deviceContext.variationCache = &gposVariationDeviceCache{}
+		}
+		cacheSnapshot = *deviceContext.variationCache
+	}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil {
+		if deviceContext != nil { *deviceContext.variationCache = cacheSnapshot }
+		return err
+	}
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
@@ -3325,8 +3335,16 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 			}
 		}
 	}
-	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	var cacheSnapshot gposVariationDeviceCache
+	if deviceContext != nil {
+		if deviceContext.variationCache == nil {
+			deviceContext.variationCache = &gposVariationDeviceCache{}
+		}
+		cacheSnapshot = *deviceContext.variationCache
+	}
 	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil {
+		if deviceContext != nil { *deviceContext.variationCache = cacheSnapshot }
 		return err
 	}
 	copy(shaped.Clusters, staged.Clusters)
@@ -4035,8 +4053,18 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
-	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
-	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil { return err }
+	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	var cacheSnapshot gposVariationDeviceCache
+	if deviceContext != nil {
+		if deviceContext.variationCache == nil {
+			deviceContext.variationCache = &gposVariationDeviceCache{}
+		}
+		cacheSnapshot = *deviceContext.variationCache
+	}
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil {
+		if deviceContext != nil { *deviceContext.variationCache = cacheSnapshot }
+		return err
+	}
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
