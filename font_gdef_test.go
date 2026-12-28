@@ -246,6 +246,67 @@ func TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF(t *testing.
 
 
 
+
+
+// TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets exercises the
+// MarkGlyphSetsDef header and its 32-bit Coverage offset boundaries directly.
+func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
+	newTable := func(count int) []byte {
+		data := make([]byte, 4+count*4)
+		binary.BigEndian.PutUint16(data[0:], 1) // MarkGlyphSetsDef format 1.
+		binary.BigEndian.PutUint16(data[2:], uint16(count))
+		return data
+	}
+	tests := []struct {
+		name string
+		data []byte
+		want string
+	}{
+		{name: "unsupported format", data: []byte{0, 2, 0, 0}, want: "unsupported or truncated GDEF MarkGlyphSetsDef"},
+		{name: "truncated offset array", data: []byte{0, 1, 0, 1, 0, 0}, want: "truncated GDEF MarkGlyphSetsDef offsets"},
+		{name: "coverage offset points into header", data: func() []byte {
+			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 4); return b
+		}(), want: "GDEF MarkGlyphSet Coverage offset out of bounds"},
+		{name: "coverage offset exceeds table", data: func() []byte {
+			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8); return b
+		}(), want: "GDEF MarkGlyphSet Coverage offset out of bounds"},
+		{name: "32-bit coverage offset cannot wrap", data: func() []byte {
+			b := newTable(1); binary.BigEndian.PutUint32(b[4:], ^uint32(0)); return b
+		}(), want: "GDEF MarkGlyphSet Coverage offset out of bounds"},
+		{name: "duplicate coverage offsets", data: func() []byte {
+			b := newTable(2)
+			binary.BigEndian.PutUint32(b[4:], 12); binary.BigEndian.PutUint32(b[8:], 12)
+			return append(b, 0, 1, 0, 0) // Empty Coverage format 1.
+		}(), want: "duplicate GDEF MarkGlyphSet Coverage offset"},
+		{name: "truncated referenced coverage", data: func() []byte {
+			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
+			return append(b, 0, 1, 0)
+		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+		{name: "invalid coverage glyph range", data: func() []byte {
+			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
+			return append(b, 0, 1, 0, 1, 0, 9)
+		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := parseOpenTypeGDEFMarkGlyphSets(tt.data, 8)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("parse MarkGlyphSetsDef error = %v, want substring %q", err, tt.want)
+			}
+		})
+	}
+}
+
+func TestGDEFMarkGlyphSetsDefAcceptsEmptySetList(t *testing.T) {
+	sets, err := parseOpenTypeGDEFMarkGlyphSets([]byte{0, 1, 0, 0}, 0)
+	if err != nil {
+		t.Fatalf("parse empty MarkGlyphSetsDef: %v", err)
+	}
+	if len(sets) != 0 {
+		t.Fatalf("empty MarkGlyphSetsDef returned %d sets, want 0", len(sets))
+	}
+}
+
 func TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF(t *testing.T) {
 	// Two GSUB lookups: ChainContextSubst format 3 matches glyphs 0 and 1
 	// across an ignored mark, then invokes SingleSubst on the second input.
