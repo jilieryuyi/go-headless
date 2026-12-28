@@ -33172,6 +33172,62 @@ func TestOpenTypeMarkToBaseFailureRollsBackEarlierAnchorAndMatchState(t *testing
 	}
 }
 
+func TestGPOSNestedContextualRecordsShareGrandchildVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	parentCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeParentCache := parentCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &parentCache}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10},
+		{GlyphID: 6, HasGlyph: true, Advance: 20},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 2},
+					{SequenceIndex: 1, LookupListIndex: 2},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{
+				5: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+				6: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err != nil {
+		t.Fatalf("execute nested contextual grandchild records: %v", err)
+	}
+	if clusters[0].Advance != 14 || clusters[1].Advance != 24 {
+		t.Fatalf("nested grandchild VariationIndex advances = (%v,%v), want (14,24)", clusters[0].Advance, clusters[1].Advance)
+	}
+	if !reflect.DeepEqual(parentCache, beforeParentCache) {
+		t.Fatalf("nested grandchild Lookup mutated parent cache: got %+v, want %+v", parentCache, beforeParentCache)
+	}
+}
+
 func TestGPOSContextualWholeLookupKeepsCallerVariationCacheIsolatedOnSuccess(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
