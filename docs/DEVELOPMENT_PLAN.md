@@ -1,3 +1,22 @@
+## Font Stage 4438 — repeated shared PairPos child over overlapping record windows (2026-12-29)
+
+- [x] Add `TestGPOSRepeatedPairPosChildLookupProcessesOverlappingRecordWindows` to the existing `font_test.go`; no new test file.
+- [x] Build a parent ContextPos with three PosLookupRecords that invoke the same PairPos child Lookup at SequenceIndex 0, 1, and 2.
+- [x] Use overlapping PairPos windows 11/12, 12/13, and 13/14 so glyph 12 is first the second ValueRecord target and then the first ValueRecord target of the next invocation.
+- [x] Verify successful repeated child execution accumulates both ValueRecords in record order on shared glyphs, with expected offsets [4, 14, 27, 21].
+- [x] Force the third shared child invocation to fail with a negative horizontal advance; assert earlier overlapping-window changes are fully rolled back.
+- [x] Retry the same parent lookup successfully and assert the same expected offsets, guarding against stale per-invocation state.
+- [ ] Run gofmt and the focused Stage 4437–4438 PairPos/LookupFlag rollback tests locally.
+- [ ] Run the nested GPOS repeated-child, overlapping PairPos, and full Go test suites locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (repeated shared PairPos child regression committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a focused test for repeated PosLookupRecords that reference the same PairPos Lookup at three successive contextual input glyphs. The child matches overlapping windows 11/12, 12/13, and 13/14. This checks that the middle glyph can receive ValueRecord2 from the first invocation and ValueRecord1 from the next invocation, rather than incorrectly carrying a run-wide consumed/matched decision across separate contextual references. A successful control checks all four endpoint offsets. A failure variant makes the third invocation produce a negative horizontal advance and asserts the earlier two windows are rolled back; a final retry confirms successful execution is unaffected by the failed attempt. Test commit: `fe3f2a36f4e080fbab0237cd83601647c77e57be`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** Each PosLookupRecord invocation of the same PairPos child must process the pair window at its own SequenceIndex, even when windows overlap; failures in later invocations must atomically undo all earlier overlapping ValueRecord changes and permit a clean retry.
+
+---
+
 ## Font Stage 4437 — PairPos rollback across ignored marks and non-glyph clusters (2026-12-29)
 
 - [x] Add `TestGPOSNestedPairPosRollbackSkipsIgnoredMarkAndNonGlyphClusters` to the existing `font_test.go`; no new test file.
