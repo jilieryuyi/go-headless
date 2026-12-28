@@ -10,6 +10,7 @@
 - [x] Cover combined UseMarkFilteringSet + MarkAttachmentType flags, proving the filtering set takes precedence for both included and excluded marks in ContextPos and ChainContextPos.
 - [x] Preserve the defined RightToLeft LookupFlag on ContextPos and ChainContextPos while keeping its direction effect scoped to cursive attachment; cover both contextual forms with SinglePos children.
 - [x] Verify nested referenced ContextPos and ChainContextPos Lookups also accept RightToLeft and successfully execute their SinglePos descendants.
+- [x] Add a repeated-target PosLookupRecord regression proving distinct referenced SinglePos Lookups both execute and accumulate their XPlacement on the same input glyph.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, MarkFilteringSet, and combined-flag precedence tests locally.
 - [ ] Run the full local Go test suite.
