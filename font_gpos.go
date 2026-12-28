@@ -3759,10 +3759,7 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 	if err != nil {
 		return nil, err
 	}
-	classGlyphs := make(map[uint16][]uint16)
-	for glyph, classID := range classes {
-		classGlyphs[classID] = append(classGlyphs[classID], uint16(glyph))
-	}
+	classGlyphs := expandOpenTypeClassGlyphs(classes)
 	coverageByClass := make([][]uint16, classSetCount)
 	for _, glyph := range coverage {
 		classID := classes[glyph]
@@ -3829,6 +3826,27 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 		}
 	}
 	return rules, nil
+}
+
+// expandOpenTypeClassGlyphs groups glyph IDs by class in ascending glyph order.
+// A counting pass gives each class an exact-sized backing slice and avoids the
+// repeated growth allocations caused by append-based expansion.
+func expandOpenTypeClassGlyphs(classes []uint16) map[uint16][]uint16 {
+	counts := make(map[uint16]int)
+	for _, classID := range classes {
+		counts[classID]++
+	}
+	result := make(map[uint16][]uint16, len(counts))
+	for classID, count := range counts {
+		result[classID] = make([]uint16, count)
+	}
+	next := make(map[uint16]int, len(counts))
+	for glyph, classID := range classes {
+		index := next[classID]
+		result[classID][index] = uint16(glyph)
+		next[classID] = index + 1
+	}
+	return result
 }
 
 // parseOpenTypeContextClassDefinition expands a bounded ClassDef table into a
@@ -4049,12 +4067,7 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 	backClasses, err := readClassDef(backClassOffset); if err != nil { return nil, err }
 	inputClasses, err := readClassDef(inputClassOffset); if err != nil { return nil, err }
 	lookClasses, err := readClassDef(lookClassOffset); if err != nil { return nil, err }
-	expand := func(classes []uint16) map[uint16][]uint16 {
-		result := make(map[uint16][]uint16)
-		for glyph, classID := range classes { result[classID] = append(result[classID], uint16(glyph)) }
-		return result
-	}
-	backGlyphs, inputGlyphs, lookGlyphs := expand(backClasses), expand(inputClasses), expand(lookClasses)
+	backGlyphs, inputGlyphs, lookGlyphs := expandOpenTypeClassGlyphs(backClasses), expandOpenTypeClassGlyphs(inputClasses), expandOpenTypeClassGlyphs(lookClasses)
 	coverageByClass := make(map[uint16][]uint16)
 	for _, glyph := range coverage {
 		classID := inputClasses[glyph]
