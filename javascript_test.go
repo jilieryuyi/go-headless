@@ -5024,6 +5024,18 @@ func TestPageRuntimeOwnerTimerCallbackPanicRestoresExecutionState(t *testing.T) 
 	if value != "owner-alive" {
 		t.Fatalf("Runtime owner request result = %v, want owner-alive", value)
 	}
+	// The timer callback clears its hooks, which queues a second wake. Wait
+	// until that independent owner task has completed before observing the
+	// idle marker; otherwise this assertion can race with valid wake handling.
+	select {
+	case <-wakeHandled:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not handle the timer callback's hook-clear wake")
+	}
+	deadline := time.Now().Add(time.Second)
+	for owner.executing.Load() && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
 	if owner.executing.Load() {
 		t.Fatal("Runtime owner remained marked as executing after timer callback panic")
 	}
