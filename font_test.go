@@ -13669,6 +13669,47 @@ func TestGPOSLookupVariationCacheIsSharedAcrossValueRecords(t *testing.T) {
 	}
 }
 
+func TestGPOSVariationDeviceCacheRejectsIncompleteBoundContext(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{7}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	validEntry := gposDeviceAdjustment{Delta: 99, Variation: true}
+	tests := []struct {
+		name  string
+		cache gposVariationDeviceCache
+	}{
+		{
+			name: "bound context without entries",
+			cache: gposVariationDeviceCache{
+				store: store, coordinates: []float64{0.5}, contextSet: true,
+			},
+		},
+		{
+			name: "bound entries without a variation store",
+			cache: gposVariationDeviceCache{
+				outerIndices: [32]uint16{0}, innerIndices: [32]uint16{0},
+				values: [32]gposDeviceAdjustment{validEntry}, count: 1,
+				coordinates: []float64{0.5}, contextSet: true,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cache := tt.cache
+			before := cache
+			if _, err := cache.evaluate(device, &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}); err == nil {
+				t.Fatal("VariationIndex evaluation accepted an incomplete bound cache context")
+			}
+			if !reflect.DeepEqual(cache, before) {
+				t.Fatalf("invalid cache state changed after rejection: got %+v, want %+v", cache, before)
+			}
+		})
+	}
+}
+
 func TestGPOSVariationDeviceCacheRejectsEntriesWithoutBoundContext(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
