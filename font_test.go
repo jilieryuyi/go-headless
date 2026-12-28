@@ -46668,6 +46668,56 @@ func TestOpenTypeGSUBNestedChainContextAcceptsLastValidDepthAndReleasesPath(t *t
 }
 
 
+func TestOpenTypeGSUBNestedContextErrorReleasesActiveLookupPath(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+	nestedRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 11}},
+	}
+	outerRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}},
+	}
+	path := &openTypeGSUBNestedLookupPath{}
+	rootLeave, err := path.enter(7, 0)
+	if err != nil {
+		t.Fatalf("enter root lookup: %v", err)
+	}
+	matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, outerRule,
+		nil, nil, nil,
+		map[uint16][]*openTypeContextSubstitutionRule{9: {nestedRule}},
+		nil, nil, 0, 0, nil,
+		map[uint16]uint16{9: 0}, nil, path, 0,
+	)
+	if applyErr == nil || !strings.Contains(applyErr.Error(), "GSUB contextual sequence index 1 out of range") {
+		rootLeave()
+		t.Fatalf("nested ContextSubst error = %v; want contextual sequence-index error", applyErr)
+	}
+	if matched {
+		rootLeave()
+		t.Fatal("outer ContextSubst unexpectedly matched after nested execution failed")
+	}
+	if _, active := path.active[9]; active {
+		rootLeave()
+		t.Fatal("nested ContextSubst lookup 9 remained active after error")
+	}
+	if _, active := path.active[7]; !active {
+		rootLeave()
+		t.Fatal("caller-owned root lookup 7 was unexpectedly removed")
+	}
+	rootLeave()
+	leave, enterErr := path.enter(9, 0)
+	if enterErr != nil {
+		t.Fatalf("nested lookup path was not reusable after error: %v", enterErr)
+	}
+	leave()
+	if len(clusters) != 1 || clusters[0].GlyphID != 1 {
+		t.Fatalf("clusters changed after nested ContextSubst error: %#v", clusters)
+	}
+}
+
+
 func TestOpenTypeGSUBNestedChainContextErrorReleasesActiveLookupPath(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
 	nestedRule := &openTypeChainContextSubstitutionRule{
