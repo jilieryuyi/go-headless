@@ -4,8 +4,9 @@
 - [x] Scope cache lifetime to one SinglePos ValueRecord or one atomic PairPos two-glyph transaction; no cross-font, cross-PPEM, or cross-coordinate reuse.
 - [x] Share the cache between both PairPos ValueRecords so repeated references across either glyph are evaluated once.
 - [x] Leave ordinary ppem Device deltas uncached; they are inexpensive direct indexed reads and have no VariationIndex store evaluation cost.
-- [x] Add a regression test proving repeated references return the same cached adjustment and occupy one cache entry in `font_test.go`.
-- [x] Commit implementation: `5ba04492`; helper call-site update: `a8c7468a`; cache regression: `778aff5a`; index-key refinement: `d86b45d2`; duplicate-decoding regression: `283261dd`.
+- [x] Add a regression test proving separately decoded references with the same outer/inner indices reuse one cache entry in `font_test.go`.
+- [x] Extend the PairPos benchmark with an eight-reference repeated VariationIndex case to measure transaction-wide reuse.
+- [x] Commit implementation: `5ba04492`; helper call-site update: `a8c7468a`; cache regression: `778aff5a`; index-key refinement: `d86b45d2`; duplicate-decoding regression: `283261dd`; repeated-index benchmark: `fdb6660c`.
 - [ ] Obtain focused VariationIndex/PairPos/ValueRecord tests, full-suite local validation, and SinglePos/PairPos benchmarks with `-benchmem -count=10`.
 
 **Status:** TRANSACTION-LOCAL VARIATIONINDEX REUSE IMPLEMENTED — repeated references to the same VariationIndex outer/inner pair now share one evaluation, even when decoded into separate Device objects inside a ValueRecord or PairPos transaction. The cache uses fixed arrays and is discarded at the end of that transaction. Ordinary ppem Device tables continue through the direct evaluator. Performance impact remains unverified pending local benchmark results.
