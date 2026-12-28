@@ -13410,10 +13410,11 @@ func TestOpenTypeGPOSPairSecondValueRecordFieldsMatchValueRecordPath(t *testing.
 	if err := applyOpenTypeGPOSValueRecord(&want, secondOpenTypeGPOSValueRecord(value), 2, context); err != nil {
 		t.Fatalf("apply materialized second ValueRecord: %v", err)
 	}
+	var variationCache gposVariationDeviceCache
 	if err := applyOpenTypeGPOSValueRecordFields(&got, [4]float64{
 		float64(value.SecondXPlacement), float64(value.SecondYPlacement),
 		float64(value.SecondXAdvance), float64(value.SecondYAdvance),
-	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, 2, context); err != nil {
+	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, 2, context, &variationCache); err != nil {
 		t.Fatalf("apply direct second ValueRecord fields: %v", err)
 	}
 	if got != want {
