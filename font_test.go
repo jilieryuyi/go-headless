@@ -42778,18 +42778,18 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 				sorted bool
 			}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
 				b.Run(fmt.Sprintf("coverage_size_%d_%s_%s", size, distribution.name, strategy.name), func(b *testing.B) {
+					position := 24
 					clusters := make([]ShapedCluster, 64)
 					for i := range clusters {
 						clusters[i] = ShapedCluster{GlyphID: distribution.glyph, HasGlyph: true}
 					}
-				if distribution.name != "hit_first" && distribution.name != "hit_middle" && distribution.name != "hit_last" {
-					clusterIndex := position + distribution.mismatchIndex
-					if distribution.name == "miss_backtrack_first" {
-						clusterIndex = position - 1
+					if distribution.name != "hit_first" && distribution.name != "hit_middle" && distribution.name != "hit_last" {
+						clusterIndex := position + distribution.mismatchIndex
+						if distribution.name == "miss_backtrack_first" {
+							clusterIndex = position - 1
+						}
+						clusters[clusterIndex].GlyphID = uint16(size)
 					}
-					clusters[clusterIndex].GlyphID = uint16(size)
-				}
-					position := 24
 					wideSet := func() []uint16 {
 						set := make([]uint16, size)
 						for i := range set {
