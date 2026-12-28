@@ -56110,6 +56110,104 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersContextZones(t *testing.T) 
 
 
 
+// TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated verifies
+// a ContextPos -> ChainContextPos -> ContextPos chain uses each lookup's own
+// GDEF class definition when filtering its context and starting glyph.
+func TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated(t *testing.T) {
+	tests := []struct {
+		name          string
+		childFlag     uint16
+		grandchildFlag uint16
+		wantApplied   bool
+	}{
+		{name: "all levels unfiltered", wantApplied: true},
+		{name: "middle level skips its own base glyph", childFlag: 0x0002, wantApplied: true},
+		{name: "deepest level rejects its own ligature start", grandchildFlag: 0x0004},
+		{name: "middle and deepest filters remain independent", childFlag: 0x0002, grandchildFlag: 0x0004},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// The parent says glyph 2 is a ligature, while the middle
+			// lookup says it is a base. The deepest lookup independently
+			// classifies glyph 3 as a ligature.
+			parentGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 2, 0},
+				hasGlyphClassDef: true,
+			}
+			middleGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 1, 0},
+				hasGlyphClassDef: true,
+			}
+			deepGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 0, 2},
+				hasGlyphClassDef: true,
+			}
+			clusters := []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true},
+				{GlyphID: 2, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true},
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					glyphDefinition: parentGDEF,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{1}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex:   1,
+					lookupFlag:        tt.childFlag,
+					glyphDefinition:   middleGDEF,
+					chainedContextual: []gposContextRule{{
+						Input:   [][]uint16{{1}, {3}},
+						Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}},
+					}},
+				},
+				{
+					lookupListIndex: 2,
+					lookupFlag:      tt.grandchildFlag,
+					glyphDefinition: deepGDEF,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{3}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+					}},
+				},
+				{
+					lookupListIndex: 3,
+					single:          map[uint16]gposPairAdjustment{3: {XPlacement: 43}},
+				},
+			}
+			if tt.childFlag != 0 {
+				if err := validateGPOSLookupFlag(tt.childFlag, 0, middleGDEF); err != nil {
+					t.Fatalf("middle GDEF fixture does not satisfy LookupFlag %#x: %v", tt.childFlag, err)
+				}
+			}
+			if tt.grandchildFlag != 0 {
+				if err := validateGPOSLookupFlag(tt.grandchildFlag, 0, deepGDEF); err != nil {
+					t.Fatalf("deep GDEF fixture does not satisfy LookupFlag %#x: %v", tt.grandchildFlag, err)
+				}
+			}
+
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("execute three-level contextual chain: %v", err)
+			}
+			if tt.wantApplied && clusters[2].XOffset != 43 {
+				t.Fatalf("deepest SinglePos XOffset = %g, want 43; clusters=%+v", clusters[2].XOffset, clusters)
+			}
+			if !tt.wantApplied && clusters[2].XOffset != 0 {
+				t.Fatalf("deepest LookupFlag failed to reject its own start glyph: XOffset = %g, want 0", clusters[2].XOffset)
+			}
+			if clusters[0].XOffset != 0 || clusters[1].XOffset != 0 {
+				t.Fatalf("nested filters modified a non-target glyph: %+v", clusters)
+			}
+		})
+	}
+}
+
+
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
