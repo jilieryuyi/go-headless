@@ -55534,10 +55534,10 @@ func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy(t *testin
 			clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}}
 			lookups := []gposPairLookup{
 				{
-					lookupListIndex: 0,
-					lookupFlag:      tt.flag,
+					lookupListIndex:  0,
+					lookupFlag:       tt.flag,
 					markFilteringSet: tt.markSet,
-					glyphDefinition: tt.gdef,
+					glyphDefinition:  tt.gdef,
 					contextual: []gposContextRule{{
 						Input:   [][]uint16{{2}},
 						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
@@ -55550,8 +55550,9 @@ func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy(t *testin
 			}
 
 			ignored := gposLookupIgnoresGlyph(lookups[0], clusters[0].GlyphID)
-			if ignored == tt.wantApplied {
-				t.Fatalf("fixture LookupFlag classification = ignored %v, want ignored %v", ignored, !tt.wantApplied)
+			wantIgnored := !tt.wantApplied
+			if ignored != wantIgnored {
+				t.Fatalf("fixture LookupFlag classification = ignored %v, want ignored %v", ignored, wantIgnored)
 			}
 
 			got := append([]ShapedCluster(nil), clusters...)
