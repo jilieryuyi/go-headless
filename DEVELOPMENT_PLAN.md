@@ -28853,3 +28853,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI ignored. Stages 4135–4137 also remain pending.
 
 **Status:** IN_PROGRESS — implementation and regression seeds committed; local validation pending.
+
+## Font Stage 4139 — Independent contextual ClassDef fuzz oracle (2026-12-28)
+
+- [x] Extend existing FuzzOpenTypeContextClassDefinition with independent Format 1 and Format 2 acceptance and expansion checks.
+- [x] Compare implicit class-zero gaps and explicit classes; retain existing determinism and exclusive-bound checks.
+- [x] Commit directly to main (75856bbe); no new test files or dependencies.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation. Stages 4135–4138 remain pending; CI ignored.
+
+**Status:** IN_PROGRESS — fuzz oracle committed; local validation pending.
