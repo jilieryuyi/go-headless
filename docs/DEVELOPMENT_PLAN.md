@@ -12946,7 +12946,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [ ] Run focused same-Lookup and cross-Lookup MarkToBase/MarkToLigature tests locally.
 - [ ] Run the full local Go test suite and address any regressions.
 
-**Status:** IN_PROGRESS — initial implementation committed as `d1169e8676b52703dc7a058225622ccaddbdeb47`, regression expectation update as `7cb5d5d33c17ae4710763445a2ca14b676366f41`, and follow-up compensation/lookup-state fixes as `32cd7b914a8305b7fe0f6a373acd0c9f41a081a2` `32cd7b914a8305b7fe0f6a373acd0c9f41a081a2`, `3fa76d6e994d845747474cc318a16f49797c5ed3`, and fixture-comment clarification `d0b4da82ac9a27035f0e37625f0a785ff9fa9f69`. Local verification is pending; CI results are ignored.
+**Status:** IN_PROGRESS — initial implementation committed as `d1169e8676b52703dc7a058225622ccaddbdeb47`, regression expectation update as `7cb5d5d33c17ae4710763445a2ca14b676366f41`, and follow-up compensation/lookup-state fixes as `32cd7b914a8305b7fe0f6a373acd0c9f41a081a2`, `3fa76d6e994d845747474cc318a16f49797c5ed3`, and fixture-comment clarification `d0b4da82ac9a27035f0e37625f0a785ff9fa9f69`. Local verification is pending; CI results are ignored.
 
 **Acceptance:** Two distinct MarkToBase Lookups with fixture anchors (10,20)/(1,2) then (20,30)/(2,3) produce (27,45): the first lookup subtracts the run advance once, and the second contributes the anchor delta plus the run-advance compensation (28,27), yielding (27,45). A later MarkToLigature Lookup still replaces a prior base attachment for covered marks.
 
@@ -12955,3 +12955,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 **Local verification constraint:** Attempted a shallow clone of the latest `main` to run the focused Go tests, but this execution environment cannot resolve `github.com` (DNS/network unavailable). No CI results were consulted. Keep Stage 4197 in progress until the focused tests and full suite are run locally against the latest commit.
+
+
+### Font Stage 4198 — Keep GPOS attachment journals independently transactional (2026-12-28)
+
+- [x] Remove the early return in `commitGPOSAttachmentLookupFlags` that skipped the cross-Lookup MarkToBase journal whenever the per-Lookup matched-glyph journal was nil.
+- [x] Commit the per-Lookup and cross-Lookup journals independently, preserving staged replacement semantics for both maps.
+- [x] Add a focused regression to the existing `font_test.go`; no new test file.
+- [ ] Run the focused journal regression and the Stage 4197 attachment tests locally.
+- [ ] Run the full local Go test suite and resolve any regressions.
+
+**Status:** IN_PROGRESS — implementation commit `fe75f8c0c252bf98e73f6da90d7cd74b27eac7df`; regression commit `7565b0bd90235ae820d113c34e2dfe7e596cb99c`. Local verification is pending; CI results are ignored.
+
+**Additional synchronization evidence (2026-12-28):** The latest user output still contains the older assertion wording `want additive result (27,45)`; current `main` uses `want additive anchor result (27,45)`. This confirms that the reported run was not built from the latest test file. Do not reinterpret this as evidence that the current implementation still returns `(7,45)`; require a fresh run against the current `main` before changing the attachment arithmetic again.
+
+**Acceptance:** When either journal starts nil, committing the other journal still persists its staged contents; the two journals are replaced independently and remain isolated on rollback.
