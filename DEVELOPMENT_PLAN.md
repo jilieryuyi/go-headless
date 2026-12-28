@@ -1,3 +1,19 @@
+## Font Stage 4451 — validate referenced GPOS dependency graphs before target filtering (2026-12-29)
+
+- [x] Reconcile the repeated three-zone failure with Stage 4449/4450: both only preflighted rules reached at the current execution target, which did not guarantee validation of filtered descendants.
+- [x] Add recursive structural validation for every PosLookupRecord reachable from a referenced Lookup entry, including missing LookupList entries, LookupFlags, and unsupported lookup types.
+- [x] Guard dependency traversal with visiting/visited LookupList-index sets and the existing contextual depth limit.
+- [x] Run graph validation before target-glyph execution can no-op due to filtering; retain matched-rule SequenceIndex validation and existing transactional execution.
+- [x] Keep implementation in font_gpos.go and retain the existing font_test.go regression; no new test file.
+- [ ] Run gofmt and the focused three-zone regression locally.
+- [ ] Run nested LookupFlag/rollback regressions and the full local Go suite. Ignore all CI results.
+
+**Status:** IMPLEMENTATION COMMITTED; local runtime validation pending. This stage changes validation from reached-rule-only preflight to structural validation of the complete referenced dependency graph. A malformed descendant reference is therefore reported even when that descendant's target glyph is filtered and its contextual rule would otherwise not execute.
+
+**Acceptance:** The three deep-base-filtered subtests report missing LookupList index 99; eligible-ligature controls still position correctly; cyclic dependency graphs terminate safely; existing LookupFlag and rollback behavior remains intact.
+
+---
+
 ## Font Stage 4450 — preflight matched nested GPOS rules at dispatch (2026-12-29)
 
 - [x] Reproduce the reported unchanged three-zone failure from the user's latest local run against the Stage 4449 commit.

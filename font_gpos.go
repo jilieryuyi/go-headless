@@ -1757,6 +1757,53 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 	return applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, allLookups, lookupEntry, lookupListIndex, target, scale, active, depth, nil, deviceContexts...)
 }
 
+// validateGPOSLookupDependencyGraph validates the structural dependency graph
+// of a referenced Lookup before executing it. A descendant Lookup can be
+// filtered at its target glyph, so validating only rules reached during
+// execution can hide malformed sibling references in that descendant.
+func validateGPOSLookupDependencyGraph(allLookups, entry []gposPairLookup, visiting, visited map[int]bool, depth int) error {
+	if depth > maxGPOSContextualLookupDepth {
+		return fmt.Errorf("goheadless: contextual GPOS lookup dependency depth exceeds %d", maxGPOSContextualLookupDepth)
+	}
+	if len(entry) == 0 {
+		return nil
+	}
+	lookupIndex := entry[0].lookupListIndex
+	if visited[lookupIndex] || visiting[lookupIndex] {
+		return nil
+	}
+	visiting[lookupIndex] = true
+	defer delete(visiting, lookupIndex)
+	for _, lookup := range entry {
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return err
+		}
+		if lookup.unsupported {
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
+		}
+		for ruleSetIndex := 0; ruleSetIndex < 2; ruleSetIndex++ {
+			rules := lookup.contextual
+			if ruleSetIndex == 1 {
+				rules = lookup.chainedContextual
+			}
+			for _, rule := range rules {
+				for _, record := range rule.Records {
+					childIndex := int(record.LookupListIndex)
+					childEntry := collectGPOSLookupEntry(allLookups, childIndex)
+					if len(childEntry) == 0 {
+						return fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", childIndex)
+					}
+					if err := validateGPOSLookupDependencyGraph(allLookups, childEntry, visiting, visited, depth+1); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	visited[lookupIndex] = true
+	return nil
+}
+
 // validateMatchedGPOSContextualDependencies preflights the first rule that
 // the referenced Lookup would execute at target. Doing this at the recursive
 // dispatch boundary ensures a filtered grandchild cannot hide a malformed
@@ -1830,6 +1877,10 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
+	}
+	visitedDependencies := make(map[int]bool)
+	if err := validateGPOSLookupDependencyGraph(allLookups, lookupEntry, make(map[int]bool), visitedDependencies, depth); err != nil {
+		return err
 	}
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
