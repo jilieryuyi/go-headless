@@ -13631,7 +13631,7 @@ func TestOpenTypeGPOSValueRecordRollbackPreservesPreviousCacheGeneration(t *test
 	if err := applyOpenTypeGPOSValueRecord(cluster, value, 1, context); err == nil {
 		t.Fatal("SinglePos unexpectedly succeeded with an invalid later Device field")
 	}
-	if *cluster != before {
+	if !reflect.DeepEqual(*cluster, before) {
 		t.Fatalf("failed SinglePos modified cluster: got %+v want %+v", *cluster, before)
 	}
 	cache := context.variationCache
