@@ -24,7 +24,7 @@
 - [ ] Obtain user-local focused contextual and full-suite validation.
 - [ ] Benchmark repeated-reference contextual rules and the existing whole-Lookup transaction benchmarks.
 
-**Status:** IMPLEMENTED ON MAIN — sparse records reuse the complete dependency preflight from Stage 395 instead of validating the same referenced LookupList entry again for every PosLookupRecord. Local validation and performance evidence are pending.
+**Status:** CORRECTNESS VALIDATED BY USER — focused contextual tests and the full local suite pass. The user's ten-run transaction benchmark confirms stable allocation counts across 64, 1,024, and 16,384 clusters; Stage 397 targets remaining whole-slice scans. CI is ignored.
 
 **Acceptance:** Every referenced entry's LookupFlags are checked before its first mutation; direct/staged callers retain defensive validation; sparse repeated-record execution avoids redundant flag scans.
 
@@ -40,7 +40,7 @@
 - [ ] Obtain user-local focused contextual and full-suite validation.
 - [ ] Benchmark repeated-reference rules to verify reduced work and ensure no regression in ordinary single-reference cases.
 
-**Status:** IMPLEMENTED ON MAIN — repeated PosLookupRecords that reference the same LookupList entry no longer trigger repeated whole-slice dependency classification and per-rule flag validation. Local validation and targeted performance evidence are pending.
+**Status:** CORRECTNESS VALIDATED BY USER — focused `TestGPOSContextual` and the full local suite pass. Ten-run whole-Lookup baseline after Stages 395–396: SinglePos 6.6–6.8 μs / 64 clusters, 100.8–103.3 μs / 1,024, 1.61–1.73 ms / 16,384; PairPos 6.9–7.0 μs, 102.5–105.8 μs, 1.63–1.69 ms respectively. Allocations remain constant at 104 B/2 allocs for SinglePos and 296 B/3 allocs for PairPos. Stage 397 will be measured against this baseline. CI is ignored.
 
 **Acceptance:** Duplicate references preserve exact execution/error semantics while each distinct dependency is preflight-classified once per top-level lookup and validated once per matched rule.
 
