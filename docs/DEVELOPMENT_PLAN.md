@@ -1,3 +1,20 @@
+## Font Stage 4296 — Isolate GSUB snapshot slices across cluster entries (2026-12-28)
+
+- [x] Extend the existing snapshot regression in `font_test.go`; do not create a new test file.
+- [x] Verify the snapshot preserves all scalar ShapedCluster fields as well as component values.
+- [x] Exercise source clusters whose `LigatureComponents` slices overlap the same backing array.
+- [x] Assert every snapshot entry is detached from the source and from sibling snapshot entries.
+- [x] Retain nil-input and non-nil-empty metadata assertions.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused snapshot test and deep ContextSubst/ChainContextSubst rollback regressions.
+- [ ] Run the complete GSUB nested lookup regression group and full local tests. CI results are ignored.
+
+**Status:** REGRESSION EXTENDED — source and test committed directly to `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Snapshot values match all source cluster fields, while overlapping source component slices cannot cause aliasing between the source and any two snapshot entries.
+
+---
+
 ## Font Stage 4295 — Deep-copy GSUB transactional cluster snapshots (2026-12-28)
 
 - [x] Add a shared ShapedCluster snapshot helper that copies every mutable `LigatureComponents` slice.
