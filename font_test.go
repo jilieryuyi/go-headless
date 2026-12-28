@@ -59728,6 +59728,102 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 }
 
 
+// TestGPOSThreeLevelContextLookupsKeepLevelLocalSequenceAcrossIgnoredMarks
+// verifies parent ContextPos, child ContextPos, and grandchild ChainContextPos
+// each resolve SequenceIndex against their own LookupFlag-filtered glyph stream.
+func TestGPOSThreeLevelContextLookupsKeepLevelLocalSequenceAcrossIgnoredMarks(t *testing.T) {
+	makeLookups := func(childFlag, grandchildFlag uint16) []gposPairLookup {
+		gdef := &gposGlyphDefinition{
+			glyphClasses:     []uint16{0, 0, 0, 3, 0, 3, 0, 0, 0, 0, 0, 0, 0},
+			hasGlyphClassDef: true,
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				lookupFlag:      0x0008,
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}, {12}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 2, LookupListIndex: 4},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				lookupFlag:      childFlag,
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{10}, {11}},
+					Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				lookupFlag:      grandchildFlag,
+				glyphDefinition: gdef,
+				chainedContextual: []gposContextRule{{
+					Backtrack: [][]uint16{{10}},
+					Input:     [][]uint16{{11}},
+					Lookahead: [][]uint16{{12}},
+					Records:   []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+				}},
+			},
+			{
+				lookupListIndex: 3,
+				single:          map[uint16]gposPairAdjustment{11: {XPlacement: 17}},
+			},
+			{
+				lookupListIndex: 4,
+				single:          map[uint16]gposPairAdjustment{12: {XPlacement: 29}},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true}, // Ignored Mark between parent/child inputs and grandchild backtrack.
+		{GlyphID: 11, HasGlyph: true},
+		{GlyphID: 5, HasGlyph: true}, // Ignored Mark before grandchild lookahead.
+		{GlyphID: 12, HasGlyph: true},
+	}
+	assertOffsets := func(label string, clusters []ShapedCluster, want11, want12 float64) {
+		t.Helper()
+		if clusters[2].XOffset != want11 || clusters[4].XOffset != want12 {
+			t.Fatalf("%s offsets for glyphs 11/12 = (%v,%v), want (%v,%v); clusters=%+v",
+				label, clusters[2].XOffset, clusters[4].XOffset, want11, want12, clusters)
+		}
+		if clusters[1].XOffset != 0 || clusters[3].XOffset != 0 {
+			t.Fatalf("%s unexpectedly positioned ignored Marks: %+v", label, clusters)
+		}
+	}
+
+	got := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(got, makeLookups(0x0008, 0x0008), 0, 1); err != nil {
+		t.Fatalf("execute three-level ContextPos/ChainContextPos: %v", err)
+	}
+	assertOffsets("all levels filter marks", got, 17, 29)
+
+	// If the child ContextPos does not skip the first Mark, its two-glyph
+	// input cannot match. The parent's later SequenceIndex 2 record still
+	// independently resolves to glyph 12.
+	childControl := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(childControl, makeLookups(0, 0x0008), 0, 1); err != nil {
+		t.Fatalf("execute child unfiltered control: %v", err)
+	}
+	assertOffsets("child filter disabled", childControl, 0, 29)
+
+	// If only the grandchild filter is disabled, the Mark immediately before
+	// glyph 11 blocks its backtrack match. The parent record for glyph 12 must
+	// remain correctly mapped after the failed grandchild match.
+	grandchildControl := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(grandchildControl, makeLookups(0x0008, 0), 0, 1); err != nil {
+		t.Fatalf("execute grandchild unfiltered control: %v", err)
+	}
+	assertOffsets("grandchild filter disabled", grandchildControl, 0, 29)
+}
+
+
 // TestGPOSNestedChainLookupPreservesParentSequenceIndexAcrossIgnoredMarks
 // verifies that a nested ChainContextPos may skip marks while matching its own
 // input/lookahead without changing the parent's SequenceIndex-to-glyph mapping.
