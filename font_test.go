@@ -37555,6 +37555,17 @@ func TestOpenTypeCoverageFormat2RejectsTruncatedMaximumRecordCount(t *testing.T)
 	}
 }
 
+func TestOpenTypeCoverageFormat2RejectsTruncatedHeaders(t *testing.T) {
+	for length := 0; length < 4; length++ {
+		t.Run(fmt.Sprintf("header_length_%d", length), func(t *testing.T) {
+			data := make([]byte, length)
+			if glyphs, err := parseOpenTypeCoverage(data, 65535); err == nil {
+				t.Fatalf("accepted truncated Coverage Format 2 header of %d bytes: %v", length, glyphs)
+			}
+		})
+	}
+}
+
 func TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation(t *testing.T) {
 	const recordCount = 65535
 	const headerSize = 4
