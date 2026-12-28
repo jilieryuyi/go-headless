@@ -7,7 +7,7 @@
 - [ ] Run focused MarkToBase/MarkToLigature occurrence-history tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — regression committed directly to `main` (`30434884`). The missing-anchor path must behave like any other unsuccessful MarkToLigature match: it must not clear prior MarkToBase history. Expected offsets remain (47,65) and (87,105). Local validation is pending; CI results are ignored.
+**Status:** IN PROGRESS — regression committed directly to `main` (`30434884`); syntax-boundary correction committed as `ff6a9620`. The missing-anchor path must behave like any other unsuccessful MarkToLigature match: it must not clear prior MarkToBase history. Expected offsets remain (47,65) and (87,105). Local validation is pending; CI results are ignored.
 
 **Acceptance:** A MarkToLigature Lookup clears prior MarkToBase advance history only after it successfully resolves a component anchor and applies an attachment. Missing anchors leave all affected occurrence history intact.
 
