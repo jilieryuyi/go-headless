@@ -15471,6 +15471,11 @@ func TestSelectedGPOSCursivePositioningCoverageFormat2(t *testing.T) {
 
 
 func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
+	chainFixture := []byte{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3}
+	chainFixture = append(chainFixture, coverage(2)...)
+	chainFixture = append(chainFixture, coverage(4)...)
+	chainFixture = append(chainFixture, coverage(9)...)
+
 	coverage := func(glyph uint16) []byte {
 		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
 	}
@@ -15534,11 +15539,6 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 		t.Fatalf("empty surrounding ChainContextPos sections decoded unexpectedly: %#v", emptyContextRules)
 	}
 
-	chain := []byte{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3}
-	chain = append(chain, coverage(2)...)
-	chain = append(chain, coverage(4)...)
-	chain = append(chain, coverage(9)...)
-
 	// Each variable-length section has an independently bounded count and
 	// payload. Truncating at every structural boundary must fail cleanly.
 	for _, truncated := range []struct {
@@ -15556,12 +15556,12 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 		{name: "PosLookupRecords", length: 19},
 	} {
 		t.Run("truncated "+truncated.name, func(t *testing.T) {
-			if _, err := parseOpenTypeChainContextPositionFormat3(chain[:truncated.length], 16, 4); err == nil {
-				t.Fatalf("accepted ChainContextPos Format 3 truncated at %s boundary: %x", truncated.name, chain[:truncated.length])
+			if _, err := parseOpenTypeChainContextPositionFormat3(chainFixture[:truncated.length], 16, 4); err == nil {
+				t.Fatalf("accepted ChainContextPos Format 3 truncated at %s boundary: %x", truncated.name, chainFixture[:truncated.length])
 			}
 		})
 	}
-	chainRules, err := parseOpenTypeChainContextPositionFormat3(chain, 16, 4)
+	chainRules, err := parseOpenTypeChainContextPositionFormat3(chainFixture, 16, 4)
 	if err != nil { t.Fatalf("parse ChainContextPos format 3: %v", err) }
 	if len(chainRules) != 1 || len(chainRules[0].Backtrack) != 1 || chainRules[0].Backtrack[0][0] != 2 || chainRules[0].Input[0][0] != 4 || chainRules[0].Lookahead[0][0] != 9 {
 		t.Fatalf("unexpected ChainContextPos rules: %#v", chainRules)
@@ -15569,12 +15569,12 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	if len(chainRules[0].Records) != 1 || chainRules[0].Records[0].LookupListIndex != 3 {
 		t.Fatalf("unexpected ChainContextPos records: %#v", chainRules[0].Records)
 	}
-	badOffset := append([]byte(nil), chain...)
+	badOffset := append([]byte(nil), chainFixture...)
 	badOffset[4], badOffset[5] = 0, 1
 	if _, err := parseOpenTypeChainContextPositionFormat3(badOffset, 16, 4); err == nil {
 		t.Fatal("expected Coverage offset overlapping ChainContextPos header to fail")
 	}
-	sharedChainCoverage := append([]byte(nil), chain...)
+	sharedChainCoverage := append([]byte(nil), chainFixture...)
 	sharedChainCoverage[8], sharedChainCoverage[9] = sharedChainCoverage[4], sharedChainCoverage[5]
 	sharedChainRules, err := parseOpenTypeChainContextPositionFormat3(sharedChainCoverage, 16, 4)
 	if err != nil {
@@ -15583,19 +15583,19 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	if sharedChainRules[0].Backtrack[0][0] != sharedChainRules[0].Input[0][0] {
 		t.Fatalf("shared ChainContextPos Coverage differs: backtrack=%v input=%v", sharedChainRules[0].Backtrack[0], sharedChainRules[0].Input[0])
 	}
-	truncatedBacktrackCoverage := append([]byte(nil), chain...)
+	truncatedBacktrackCoverage := append([]byte(nil), chainFixture...)
 	binary.BigEndian.PutUint16(truncatedBacktrackCoverage[22:], 2)
 	if _, err := parseOpenTypeChainContextPositionFormat3(truncatedBacktrackCoverage, 16, 4); err == nil {
 		t.Fatal("accepted ChainContextPos backtrack Coverage extending into its next sibling")
 	}
 	{
-		terminalChainCoverageFixture := append([]byte(nil), chain...)
+		terminalChainCoverageFixture := append([]byte(nil), chainFixture...)
 		binary.BigEndian.PutUint16(terminalChainCoverageFixture[34:], 2)
 		if _, err := parseOpenTypeChainContextPositionFormat3(terminalChainCoverageFixture, 16, 4); err == nil {
 			t.Fatal("accepted truncated terminal ChainContextPos Coverage")
 		}
 	}
-	emptyLookaheadCoverage := append([]byte(nil), chain...)
+	emptyLookaheadCoverage := append([]byte(nil), chainFixture...)
 	binary.BigEndian.PutUint16(emptyLookaheadCoverage[34:], 0)
 	if _, err := parseOpenTypeChainContextPositionFormat3(emptyLookaheadCoverage, 16, 4); err == nil {
 		t.Fatal("accepted empty ChainContextPos lookahead Coverage")
