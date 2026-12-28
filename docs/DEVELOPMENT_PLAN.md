@@ -1,3 +1,17 @@
+## Stage 372 — Attribute the persistent contextual matcher allocations (2026-12-28)
+
+- [x] Reconfirm the committed matcher source contains no full-run `visible` index slice and returns only the Input index slice.
+- [x] Record the latest five-run user measurements: dense 377.7–397.7 ns/op; non-glyph clusters 379.0–401.0 ns/op; IgnoreMarks plus non-glyph clusters 1088–1096 ns/op.
+- [x] Confirm the allocation report is unchanged across all three workloads: 536 B/op and 2 allocs/op.
+- [ ] Obtain the exact local `git rev-parse HEAD` and `git status --short` used for the benchmark.
+- [ ] Compare local `git show HEAD:font_gpos.go` around `matchOpenTypeContextRuleWithLookup` with the committed sequential-scan implementation; confirm no stale or duplicate matcher is being built.
+- [ ] If local source matches commit `6a80796e269b65c7eb3c7522f2d514e1fce21008`, run compiler escape analysis for the benchmark package and isolate the second allocation before changing matcher code.
+- [ ] Do not introduce caller-buffer APIs or further scan rewrites until the unexplained allocation is attributed and semantic tests pass.
+
+**Status:** IN PROGRESS — the repeated measurements confirm stable timing but no allocation reduction. The committed matcher has one explicit per-success allocation (the returned Input index slice); 536 B/op / 2 allocs/op remains inconsistent with that source. This stage is diagnostic-only until local source identity and the extra allocation are explained.
+
+**Acceptance:** The exact local source revision is identified; compiler/runtime evidence attributes every measured allocation; any subsequent optimization is based on that evidence and retains all GPOS contextual semantics.
+
 ## Stage 371 — Remove the full visible-index allocation from GPOS contextual matching (2026-12-28)
 
 - [x] Replace full-run visible-index materialization with sequential forward/backward scans using the existing LookupFlag-aware visible-glyph helper.
