@@ -1,3 +1,18 @@
+## Stage 363 — Share immutable ContextPos Format 2 class glyph lists (2026-12-28)
+
+- [x] Remove per-rule copies of the first-position Coverage-by-class glyph list; rules reference the parser-owned shared list.
+- [x] Remove per-rule copies of secondary ClassDef glyph lists; rules reference the shared ClassDef expansion.
+- [x] Add a regression with two rules proving both Coverage and ClassDef glyph slices share backing storage while preserving decoded contents.
+- [x] Keep coverage in `font_test.go`; no new test file.
+- [x] Commit implementation and regression directly to `main`: `5ac997e9`, `fea33efc`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — immutable class glyph lists are now shared across ContextPos Format 2 rules, eliminating duplicate per-rule glyph-slice allocations and copies; awaiting complete local validation.
+
+**Acceptance:** Multiple rules referencing the same class share decoded glyph storage, with no change to their input glyph contents or matching behavior.
+
+**Ownership note:** Shared glyph lists are parser-owned and treated as immutable by GPOS contextual matching; the rule-specific outer Input slices remain independent.
+
 ## Stage 362 — Complete owned-slice routing for GPOS ContextPos format 1 (2026-12-28)
 
 - [x] Route ContextPos format 1 RuleSet and PosRule temporary offset slices through the ownership-explicit in-place sort helper.
@@ -5,9 +20,9 @@
 - [x] Preserve the general helper's caller-input immutability regression and existing format 1 parser behavior.
 - [x] Keep all tests in `font_test.go`; no new test file.
 - [x] Commit implementation and regression directly to `main`: `2f15dfa1`, `5618b51a`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — format 1 parser paths now use the owned-slice fast path, with an explicit regression for its ownership contract; awaiting complete local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — format 1 parser paths now use the owned-slice fast path, with an explicit regression for its ownership contract; awaiting complete local validation.
 
 **Acceptance:** ContextPos format 1 avoids redundant sibling-offset copies while the general helper remains immutable and both helper contracts are covered.
 
