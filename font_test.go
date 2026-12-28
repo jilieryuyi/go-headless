@@ -38525,6 +38525,20 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 				t.Fatalf("glyph %d has class %d outside class count %d", glyph, class, classCount)
 			}
 		}
+
+		// The generic GPOS ClassDef parser and the contextual parser share
+		// the same wire formats. With a nonzero class bound, their decoded
+		// mappings must agree even when the table begins at a nonzero offset.
+		if classCount != 0 {
+			wrapped := append([]byte{0xa5, 0x5a, 0xc3}, data...)
+			fromOffset, offsetErr := parseOpenTypeClassDefinition(wrapped, 3, glyphCount, classCount)
+			fromContext, contextErr := parseOpenTypeContextClassDefinition(data, glyphCount, classCount)
+			if offsetErr != nil || contextErr != nil ||
+				!reflect.DeepEqual(classes, fromOffset) || !reflect.DeepEqual(classes, fromContext) {
+				t.Fatalf("ClassDef parser differential mismatch: offsetErr=%v contextErr=%v data=%x",
+					offsetErr, contextErr, data)
+			}
+		}
 	})
 }
 
