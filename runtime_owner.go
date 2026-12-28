@@ -494,18 +494,19 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
 				}
 			})
-			// A wake notification can race an already-due timer. Do not let
-			// the wake branch consume the iteration and force a fresh deadline
-			// lookup before dispatching that ready timer.
+			close(wakeFinished)
+			<-wakeWatcherFinished
+			cancelWake()
+			runtime.ClearInterrupt()
+			// A wake notification can race an already-due timer. Finish the
+			// wake callback and its interrupt watcher first, then dispatch the
+			// ready timer before another deadline lookup can replace its due
+			// state with a later deadline.
 			select {
 			case <-timerC:
 				dispatchTimer()
 			default:
 			}
-			close(wakeFinished)
-			<-wakeWatcherFinished
-			cancelWake()
-			runtime.ClearInterrupt()
 		case request := <-o.requests:
 			select {
 			case <-o.stop:
