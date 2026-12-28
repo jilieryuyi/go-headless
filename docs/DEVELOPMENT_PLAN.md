@@ -1,3 +1,22 @@
+## Font Stage 4295 — Deep-copy GSUB transactional cluster snapshots (2026-12-28)
+
+- [x] Add a shared ShapedCluster snapshot helper that copies every mutable `LigatureComponents` slice.
+- [x] Preserve nil versus non-nil empty component slices so rollback snapshots retain the exact metadata shape.
+- [x] Use deep snapshots in both ContextSubst and ChainContextSubst transactional rollback paths.
+- [x] Add focused regression coverage proving mutations in either direction do not cross the snapshot boundary.
+- [x] Cover nil input and non-nil empty component metadata.
+- [ ] Run `gofmt -w font_shaper.go font_test.go` locally.
+- [ ] Run the snapshot-isolation test plus deep ContextSubst/ChainContextSubst rollback and mixed nested expansion/ligature tests.
+- [ ] Run the complete GSUB nested lookup regression group and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — deep snapshot implementation and regression committed directly to `main`; local formatting and runtime validation are pending.
+
+**Commits:** `7473857873c9724eff9594a94c0b74b2f1fd68b1` (deep snapshot helper and rollback integration); `93fd49b6edfffb3dff2b15ccd814b64bfacfe464` (preserve empty metadata); `fb69476af52b0e8c97cd25ac5d9c7036204c774e` and `912036bdde17f19dc0c0e68dfc3cc0241a7eecfe` (snapshot isolation regressions).
+
+**Acceptance:** A failed nested ContextSubst or ChainContextSubst restores every cluster field and the exact ligature-component metadata state without sharing mutable backing arrays with the pre-transaction state.
+
+---
+
 ## Font Stage 4294 — Defer nested ContextSubst lookup-path release (2026-12-28)
 
 - [x] Scope each nested ContextSubst LookupList activation to the current lookup record.
