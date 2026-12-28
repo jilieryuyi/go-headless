@@ -26515,6 +26515,62 @@ func TestOpenTypeGSUBDeepNestedMixedContextRemapsExpansionAndLigature(t *testing
 	}
 }
 
+
+func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true, LigatureComponents: []string{"source-a"}},
+		{GlyphID: 2, Text: "b", HasGlyph: true, LigatureComponents: []string{"source-b"}},
+		{GlyphID: 3, Text: "c", HasGlyph: true, BreakAfter: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true},
+	}
+	original := append([]ShapedCluster(nil), clusters...)
+	for i := range original {
+		original[i].LigatureComponents = append([]string(nil), clusters[i].LigatureComponents...)
+	}
+	root := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	chain := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}},
+	}
+	inner := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 9},
+			{SequenceIndex: 1, LookupListIndex: 10},
+			{SequenceIndex: 9, LookupListIndex: 11},
+		},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(0, 0)
+	if err != nil {
+		t.Fatalf("enter root lookup: %v", err)
+	}
+	_, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, root,
+		map[uint16]openTypeSingleSubstitutionLookup{11: {4: 40}},
+		map[uint16]openTypeMultipleSubstitutionLookup{9: {{1: []uint16{10, 11}}}},
+		map[uint16]map[uint16][]openTypeLigatureRule{
+			10: {2: {{OutputGlyph: 23, Components: []uint16{3}}}},
+		},
+		map[uint16][]*openTypeContextSubstitutionRule{8: {inner}},
+		nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{7: {chain}},
+		0, 0, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0, 11: 0}, nil,
+		&path, 0,
+	)
+	leave()
+	if applyErr == nil {
+		t.Fatal("expected invalid deepest SequenceIndex to fail after expansion and ligature")
+	}
+	if !reflect.DeepEqual(clusters, original) {
+		t.Fatalf("deep nested failure did not roll back all GSUB mutations: got %#v, want %#v", clusters, original)
+	}
+}
+
 func TestApplyOpenTypeChainContextRemapsAfterNestedContextLigature(t *testing.T) {
 	for _, nestedKind := range []string{"ContextSubst", "ChainContextSubst"} {
 		t.Run(nestedKind, func(t *testing.T) {
