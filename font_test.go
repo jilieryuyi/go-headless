@@ -48092,3 +48092,55 @@ func TestGPOSNestedContextualLookupFlagFiltersStartGlyph(t *testing.T) {
 		t.Fatalf("nested contextual LookupFlag failed to ignore its start glyph: got %#v, want %#v", got, clusters)
 	}
 }
+
+
+// TestGPOSNestedChainedContextualLookupFlagFiltersStartGlyph verifies that a
+// referenced ChainContextPos Lookup applies its own LookupFlag to the first
+// input glyph at the PosLookupRecord target.
+func TestGPOSNestedChainedContextualLookupFlagFiltersStartGlyph(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 0, 3},
+		hasGlyphClassDef: true,
+	}
+	clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input:   [][]uint16{{2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			lookupFlag:      0x0008, // IgnoreMarks.
+			glyphDefinition: gdef,
+			chainedContextual: []gposContextRule{{
+				Input:   [][]uint16{{2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			single:          map[uint16]gposPairAdjustment{2: {XPlacement: 19}},
+		},
+	}
+
+	control := append([]ShapedCluster(nil), clusters...)
+	lookups[1].lookupFlag = 0
+	if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+		t.Fatalf("execute nested chained contextual control: %v", err)
+	}
+	if control[0].XOffset != 19 {
+		t.Fatalf("nested chained contextual control X offset = %g, want 19", control[0].XOffset)
+	}
+
+	lookups[1].lookupFlag = 0x0008
+	got := append([]ShapedCluster(nil), clusters...)
+	if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+		t.Fatalf("execute nested chained contextual lookup with ignored start glyph: %v", err)
+	}
+	if !reflect.DeepEqual(got, clusters) {
+		t.Fatalf("nested chained contextual LookupFlag failed to ignore its start glyph: got %#v, want %#v", got, clusters)
+	}
+}
