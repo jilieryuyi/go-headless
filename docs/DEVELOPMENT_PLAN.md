@@ -1,4 +1,4 @@
-## Stage 271 — Verify GPOS ClassDef offset-window isolation (2026-12-28)
+## Stage 271 — Verify GPOS ClassDef offset invariance (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeClassDefinition` target to exercise multiple nonzero prefix lengths and distinct prefix/suffix guard bytes.
 - [x] Compare every offset-based parse against the accepted generic mapping and the contextual parser result.
@@ -7,7 +7,7 @@
 
 **Status:** IN_PROGRESS — offset-window metamorphic coverage is added; user-local full-suite validation is pending.
 
-**Acceptance:** A valid ClassDef must decode identically at multiple table offsets when surrounded by guard bytes, without depending on bytes outside its table window.
+**Acceptance:** A valid ClassDef must decode identically at multiple table offsets when surrounded by guard bytes, without changing the decoded mapping when valid table bytes are surrounded by guard data.
 
 ## Stage 270 — Differential-check generic and contextual GPOS ClassDef parsers (2026-12-28)
 
