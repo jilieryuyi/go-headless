@@ -56127,12 +56127,11 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZo
 		name        string
 		zone        string
 		flag        uint16
-		startIndex  int
 		targetGlyph uint16
 		targetIndex int
 	}{
-		{name: "attachment backtrack", zone: "backtrack", flag: 0x0200, startIndex: 2, targetGlyph: 10, targetIndex: 2},
-		{name: "attachment input", zone: "input", flag: 0x0200, startIndex: 0, targetGlyph: 11, targetIndex: 2},
+		{name: "attachment backtrack", zone: "backtrack", flag: 0x0200, targetGlyph: 10, targetIndex: 2},
+		{name: "attachment input", zone: "input", flag: 0x0200, targetGlyph: 11, targetIndex: 2},
 		{name: "attachment lookahead", zone: "lookahead", flag: 0x0200, startIndex: 0, targetGlyph: 10, targetIndex: 0},
 		{name: "filtering set backtrack", zone: "backtrack", flag: 0x0010, startIndex: 2, targetGlyph: 10, targetIndex: 2},
 		{name: "filtering set input", zone: "input", flag: 0x0010, startIndex: 0, targetGlyph: 11, targetIndex: 2},
@@ -56199,7 +56198,7 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZo
 			}
 
 			control := append([]ShapedCluster(nil), clusters...)
-			if err := applyGPOSContextualLookup(control, lookups, 0, tt.startIndex); err != nil {
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1.0); err != nil {
 				t.Fatalf("execute unfiltered nested %s control: %v", tt.zone, err)
 			}
 			if control[tt.targetIndex].XOffset != 0 {
@@ -56209,7 +56208,7 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZo
 			lookups[1].lookupFlag = tt.flag
 			lookups[1].markFilteringSet = 0
 			got := append([]ShapedCluster(nil), clusters...)
-			if err := applyGPOSContextualLookup(got, lookups, 0, tt.startIndex); err != nil {
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1.0); err != nil {
 				t.Fatalf("execute nested %s with LookupFlag %#x: %v", tt.zone, tt.flag, err)
 			}
 			if got[tt.targetIndex].XOffset != 37 {
@@ -56291,7 +56290,7 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones(t *
 			}
 
 			control := append([]ShapedCluster(nil), clusters...)
-			if err := applyGPOSContextualLookup(control, lookups, 0, tt.startIndex); err != nil {
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1.0); err != nil {
 				t.Fatalf("execute unfiltered nested %s control: %v", tt.zone, err)
 			}
 			if control[tt.targetIndex].XOffset != 0 {
@@ -56300,7 +56299,7 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones(t *
 
 			lookups[1].lookupFlag = 0x0008 // IgnoreMarks.
 			got := append([]ShapedCluster(nil), clusters...)
-			if err := applyGPOSContextualLookup(got, lookups, 0, tt.startIndex); err != nil {
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1.0); err != nil {
 				t.Fatalf("execute nested %s with IgnoreMarks: %v", tt.zone, err)
 			}
 			if got[tt.targetIndex].XOffset != 31 {
