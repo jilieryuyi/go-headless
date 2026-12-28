@@ -1,3 +1,19 @@
+## Font Stage 4239 — Verify nested GSUB base and ligature filtering (2026-12-28)
+
+- [x] Continue the nested GSUB LookupFlag matrix after the mark-filter precedence cases in Stages 4237–4238.
+- [x] Add subtests to the existing `TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences` for nested `IgnoreBaseGlyphs` and `IgnoreLigatures`.
+- [x] Keep the parent ChainContext match valid while each nested action independently targets a GDEF-classified Base or Ligature; assert that the nested SingleSubst is skipped and the original glyph remains unchanged.
+- [x] Declare GDEF GlyphClassDef presence explicitly in the synthetic fixture; keep coverage in `font_test.go`, with no new test file or production behavior change.
+- [x] Commit directly to `main`: `87cc6cdfb9a21e5b0bebd7ec7aee9eee7ce55544`.
+- [ ] Run `gofmt -w font_test.go` and focused nested GSUB ChainContext/LookupFlag tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — nested Base and Ligature filter regressions are committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** A parent ChainContext can match a Base or Ligature target, while a nested lookup independently honors `IgnoreBaseGlyphs` or `IgnoreLigatures` and leaves that target unchanged.
+
+---
+
 ## Font Stage 4238 — Verify nested GSUB IgnoreMarks precedence over mark filters (2026-12-28)
 
 - [x] Continue nested GSUB ChainContext LookupFlag precedence coverage after Stage 4237.
