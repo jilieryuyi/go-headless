@@ -12940,12 +12940,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 - [x] Reproduce the latest local failure: the second MarkToBase Lookup re-subtracted the base-to-mark run advance, producing X=7 instead of the additive anchor result X=27.
 - [x] Track marks successfully attached by earlier distinct MarkToBase Lookups separately from the per-Lookup first-match journal.
-- [x] Subtract the preceding run advance only for the first MarkToBase attachment of a mark; later MarkToBase Lookups add their own base/mark anchor delta.
+- [x] Subtract the preceding run advance only for the first MarkToBase attachment of a mark; later MarkToBase Lookups compensate the prior run-advance term and add their own base/mark anchor delta.
 - [x] Preserve same-Lookup first-match state, MarkToLigature replacement behavior, and the existing outer transaction staging.
 - [x] Update the existing regression in `font_test.go`; no new test file or dependency.
 - [ ] Run focused same-Lookup and cross-Lookup MarkToBase/MarkToLigature tests locally.
 - [ ] Run the full local Go test suite and address any regressions.
 
-**Status:** IN_PROGRESS — implementation committed as `d1169e8676b52703dc7a058225622ccaddbdeb47`; regression expectation update committed separately. Local verification is pending; CI results are ignored.
+**Status:** IN_PROGRESS — initial implementation committed as `d1169e8676b52703dc7a058225622ccaddbdeb47`, regression expectation update as `7cb5d5d33c17ae4710763445a2ca14b676366f41`, and follow-up compensation/lookup-state fixes as `32cd7b914a8305b7fe0f6a373acd0c9f41a081a2` and `3fa76d6e994d845747474cc318a16f49797c5ed3`. Local verification is pending; CI results are ignored.
 
-**Acceptance:** Two distinct MarkToBase Lookups with fixture anchors (10,20)/(1,2) then (20,30)/(2,3) produce (27,45): the first lookup subtracts the run advance once, and the second contributes only its anchor delta (18,27). A later MarkToLigature Lookup still replaces a prior base attachment for covered marks.
+**Acceptance:** Two distinct MarkToBase Lookups with fixture anchors (10,20)/(1,2) then (20,30)/(2,3) produce (27,45): the first lookup subtracts the run advance once, and the second contributes the anchor delta plus the run-advance compensation (28,27), yielding (27,45). A later MarkToLigature Lookup still replaces a prior base attachment for covered marks.
+
+
+**Stage 4197 clarification (2026-12-28):** The user-confirmed acceptance value is `(27,45)`, not `(17,45)` or `(7,45)`. With the current fixture, Lookup 1 produces `(-1,18)`; Lookup 2 contributes `(+28,+27)` because it compensates the run-advance term already embedded by the earlier attachment, yielding `(27,45)`. The implementation now applies this compensation and clears the prior MarkToBase history only for marks newly matched by a later MarkToLigature subtable, preserving same-Lookup first-subtable precedence. Follow-up commit: `3fa76d6e994d845747474cc318a16f49797c5ed3`.
