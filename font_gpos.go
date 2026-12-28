@@ -594,9 +594,26 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 		cache.resetForContext(context)
 	}
 	if cache.count < len(cache.outerIndices) {
-		cache.outerIndices[cache.count] = device.OuterIndex
-		cache.innerIndices[cache.count] = device.InnerIndex
-		cache.values[cache.count] = value
+		// Keep the fixed-size cache ordered by its composite key. VariationIndex
+		// references are encountered in font-defined order, which is not
+		// necessarily numeric order; sorted insertion makes later validation
+		// independent of encounter order.
+		low, high := 0, cache.count
+		for low < high {
+			middle := low + (high-low)/2
+			if cache.outerIndices[middle] < device.OuterIndex ||
+				(cache.outerIndices[middle] == device.OuterIndex && cache.innerIndices[middle] < device.InnerIndex) {
+				low = middle + 1
+			} else {
+				high = middle
+			}
+		}
+		copy(cache.outerIndices[low+1:cache.count+1], cache.outerIndices[low:cache.count])
+		copy(cache.innerIndices[low+1:cache.count+1], cache.innerIndices[low:cache.count])
+		copy(cache.values[low+1:cache.count+1], cache.values[low:cache.count])
+		cache.outerIndices[low] = device.OuterIndex
+		cache.innerIndices[low] = device.InnerIndex
+		cache.values[low] = value
 		cache.count++
 	}
 	return value, nil
