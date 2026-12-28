@@ -21268,6 +21268,17 @@ func TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates(t *testing.T) {
 		t.Fatalf("first lookup cached value mutated to %v, want 10", firstLookup.variationCache.values[0].Delta)
 	}
 
+	// Verify the complete cache identity immediately before the final hit.
+	// This distinguishes an unexpected cache reset from a corrupted memoized
+	// value when lookup contexts are reused across coordinate vectors.
+	if firstLookup.variationCache.count != 1 {
+		t.Fatalf("first lookup cache entry count = %d, want 1", firstLookup.variationCache.count)
+	}
+	if !firstLookup.variationCache.matchesContext(firstLookup) {
+		t.Fatalf("first lookup cache context mismatch: cache store matches=%t cache coordinates=%v lookup coordinates=%v contextSet=%t",
+			firstLookup.variationCache.store == firstLookup.Store,
+			firstLookup.variationCache.coordinates, firstLookup.Coordinates, firstLookup.variationCache.contextSet)
+	}
 	// The first lookup retains its own cached result; the new lookup must not
 	// inherit it even though both lookups evaluate the same VariationIndex key.
 	firstAgain, err := firstLookup.variationCache.evaluate(device, firstLookup)
