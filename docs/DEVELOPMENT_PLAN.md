@@ -8,7 +8,7 @@
 
 **Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
 
-**Commit:** `c6d7a978745aa648eb079f3bdbd4eac24fdb224c`.
+**Commits:** `c6d7a978745aa648eb079f3bdbd4eac24fdb224c` (regression); `b9a5e97db27ff5a8ad16ed1a011b7552dafb81ff` (assertion guard ordering).
 
 **Acceptance:** Each GPOS Lookup context owns an immutable snapshot of normalized coordinates and an independent VariationIndex cache, even when contexts originate from caller-owned slices.
 
