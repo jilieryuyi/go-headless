@@ -43358,3 +43358,30 @@ func BenchmarkOpenTypeContextualWholeLookupTransaction(b *testing.B) {
 	}
 
 }
+
+
+// TestGPOSContextualDependencyHashSlotMixesLowBitPatterns guards against
+// pathological clustering for LookupList indices with identical low bits.
+func TestGPOSContextualDependencyHashSlotMixesLowBitPatterns(t *testing.T) {
+	const tableSize = 32
+	const tableMask = tableSize - 1
+	const hashShift = 32 - 5
+	var counts [tableSize]int
+	for i := 0; i < tableSize; i++ {
+		slot := gposContextualDependencyHashSlot(i*tableSize, tableMask, hashShift)
+		counts[slot]++
+	}
+	used := 0
+	maxBucket := 0
+	for _, count := range counts {
+		if count > 0 {
+			used++
+		}
+		if count > maxBucket {
+			maxBucket = count
+		}
+	}
+	if used < 16 || maxBucket > 2 {
+		t.Fatalf("mixed hash distribution: used buckets = %d, max bucket = %d; want at least 16 buckets and max <= 2", used, maxBucket)
+	}
+}
