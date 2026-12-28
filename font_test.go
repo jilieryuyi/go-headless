@@ -46911,3 +46911,74 @@ func TestOpenTypeMarkToMarkFailureRollsBackEarlierAnchorAndMatchState(t *testing
 		t.Fatalf("failed MarkToMark mutated caller cache: count=%d", context.variationCache.count)
 	}
 }
+
+
+func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			3: {Class: 1, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			1: {Components: [][]*gposMarkBaseAnchor{{
+				{AnchorFormat: 3, X: 10, Y: 20, XDevice: validDevice},
+				{AnchorFormat: 3, X: 12, Y: 22, XDevice: invalidDevice},
+			}}},
+		},
+		classCount: 2,
+	}
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"f"}},
+			{GlyphID: 2, HasGlyph: true, Advance: 2, XOffset: 3, YOffset: 4},
+			{GlyphID: 3, HasGlyph: true, Advance: 1, XOffset: 5, YOffset: 6},
+		}
+	}
+
+	// The isolated first mark proves its class-0 VariationIndex anchor is
+	// evaluated and attached before the later class-1 anchor is introduced.
+	control := &ShapedText{Clusters: makeClusters()[:2]}
+	controlContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	if err := applyOpenTypeMarkToLigatureWithLookup(control, lookup, nil, 1, controlContext); err != nil {
+		t.Fatalf("successful first MarkToLigature control: %v", err)
+	}
+	if control.Clusters[1].XOffset != 6 || control.Clusters[1].YOffset != 22 {
+		t.Fatalf("first ligature mark position = (%v,%v), want (6,22)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
+	}
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	matched := map[int]bool{0: false, 1: false, 77: true}
+	beforeMatched := make(map[int]bool, len(matched))
+	for index, value := range matched {
+		beforeMatched[index] = value
+	}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	flags := &gposPairLookup{matchedAttachmentGlyphs: matched}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	if err := applyOpenTypeMarkToLigatureWithLookup(&ShapedText{Clusters: clusters}, lookup, flags, 1, context); err == nil {
+		t.Fatal("MarkToLigature unexpectedly succeeded with an invalid later anchor VariationIndex")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed MarkToLigature changed earlier mark: got %#v, want %#v", clusters, before)
+	}
+	if !reflect.DeepEqual(flags.matchedAttachmentGlyphs, beforeMatched) {
+		t.Fatalf("failed MarkToLigature changed attachment match state: got %#v, want %#v", flags.matchedAttachmentGlyphs, beforeMatched)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed MarkToLigature changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+}
