@@ -1,3 +1,22 @@
+## Font Stage 4276 — Reject reserved LookupFlag bits in synthetic GSUB contextual execution (2026-12-28)
+
+- [x] Add an execution-time reserved-bit validator for GSUB contextual lookup graphs, complementing SFNT parser validation.
+- [x] Validate the top-level ContextSubst and ChainContextSubst LookupFlags before matching or mutating clusters.
+- [x] Validate each referenced nested LookupFlag before treating a glyphless or filtered target as a no-op.
+- [x] Add regression coverage for invalid top-level ContextSubst/ChainContextSubst flags and a nested invalid ChainContextSubst flag after an earlier SingleSubst action.
+- [x] Assert invalid nested metadata produces an explicit error and rolls back the earlier glyph mutation.
+- [x] Keep regressions in existing `font_test.go`; no new test file or dependency.
+- [x] Commit implementation: `a6754205b61d8247c51dabce9614b656364305f2`.
+- [x] Commit regressions: `2b26871268b068fb878b51f0990a482b2f178fd4`.
+- [ ] Run `gofmt -w font_shaper.go font_test.go` locally.
+- [ ] Run `go test ./... -run '^TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags$' -count=1 -v -timeout=120s`.
+- [ ] Run broader GSUB contextual/LookupFlag tests and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — execution-time validation and rollback regressions committed; local formatting, compilation, and runtime validation remain pending.
+
+**Acceptance:** Synthetic GSUB contextual graphs cannot execute reserved LookupFlag bits even when parsing is bypassed; nested invalid metadata is rejected before target filtering/no-op and the enclosing contextual operation restores all prior changes.
+
+---
 ## Font Stage 4275 — Cover every supported ignored start class in nested ChainContextSubst (2026-12-28)
 
 - [x] Extend the existing `font_test.go` module test suite; no new test file.
