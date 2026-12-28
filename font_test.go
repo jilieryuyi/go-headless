@@ -14003,6 +14003,35 @@ func TestSelectedGPOSSinglePositioningCoverageFormat2(t *testing.T) {
 // TestOpenTypeClassDefinitionFormat2 verifies ordered class ranges and
 // implicit class-zero assignments for glyphs outside explicit ranges.
 func TestOpenTypeClassDefinitionFormat2(t *testing.T) {
+	// Explicit class-zero ranges remain valid even when the exclusive class
+	// bound is zero; gaps between and around ranges retain the default class.
+	zeroBound := []byte{
+		0, 2, 0, 2,
+		0, 1, 0, 2, 0, 0,
+		0, 5, 0, 6, 0, 0,
+	}
+	for _, parser := range []struct {
+		name string
+		parse func() ([]uint16, error)
+	}{
+		{name: "generic", parse: func() ([]uint16, error) {
+			return parseOpenTypeClassDefinition(zeroBound, 0, 8, 0)
+		}},
+		{name: "contextual", parse: func() ([]uint16, error) {
+			return parseOpenTypeContextClassDefinition(zeroBound, 8, 0)
+		}},
+	} {
+		t.Run("explicit class zero with zero bound/"+parser.name, func(t *testing.T) {
+			classes, err := parser.parse()
+			if err != nil {
+				t.Fatalf("parse explicit class-zero ranges with zero class bound: %v", err)
+			}
+			if want := make([]uint16, 8); !reflect.DeepEqual(classes, want) {
+				t.Fatalf("class-zero mapping = %v, want %v", classes, want)
+			}
+		})
+	}
+
 	data := []byte{
 		0, 2, 0, 2,
 		0, 3, 0, 4, 0, 1,
