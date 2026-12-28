@@ -51631,8 +51631,11 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 		t.Fatalf("successful MarkToLigature did not publish its VariationIndex cache: %#v", controlContext.variationCache)
 	}
 	ligatureCache := controlContext.variationCache
-	control.Clusters[1].XOffset = 0
-	control.Clusters[1].YOffset = 0
+	// Restore the same pre-attachment origin used by the first pass.
+	// Resetting to zero would change the input geometry and therefore the
+	// resulting position; this repeat checks cache reuse, not idempotence.
+	control.Clusters[1].XOffset = 3
+	control.Clusters[1].YOffset = 4
 	if err := applyOpenTypeMarkToLigatureWithLookup(control, lookup, nil, 1, controlContext); err != nil {
 		t.Fatalf("repeat successful MarkToLigature with retained cache: %v", err)
 	}
