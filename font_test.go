@@ -37264,6 +37264,13 @@ func FuzzOpenTypeCoverageFormat1(f *testing.F) {
 	} {
 		f.Add(seed, uint16(16))
 	}
+	fullDomain := make([]byte, 4+65535*2)
+	binary.BigEndian.PutUint16(fullDomain[0:2], 1)
+	binary.BigEndian.PutUint16(fullDomain[2:4], 65535)
+	for glyph := 0; glyph < 65535; glyph++ {
+		binary.BigEndian.PutUint16(fullDomain[4+glyph*2:], uint16(glyph))
+	}
+	f.Add(fullDomain, uint16(65535))
 	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
 		if len(data) < 2 || binary.BigEndian.Uint16(data[:2]) != 1 {
 			return
@@ -37446,6 +37453,33 @@ func TestOpenTypeCoverageGlyphIndexUpperBoundary(t *testing.T) {
 				t.Fatalf("accepted boundary coverage ends at %v, want glyph 65534", glyphs)
 			}
 		})
+	}
+}
+
+func TestOpenTypeCoverageFullGlyphDomainFormatEquivalence(t *testing.T) {
+	format1 := make([]byte, 4+65535*2)
+	binary.BigEndian.PutUint16(format1[0:2], 1)
+	binary.BigEndian.PutUint16(format1[2:4], 65535)
+	for glyph := 0; glyph < 65535; glyph++ {
+		binary.BigEndian.PutUint16(format1[4+glyph*2:], uint16(glyph))
+	}
+	format2 := []byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 0}
+	glyphs1, err1 := parseOpenTypeCoverage(format1, 65535)
+	glyphs2, err2 := parseOpenTypeCoverage(format2, 65535)
+	if err1 != nil || err2 != nil {
+		t.Fatalf("full-domain Coverage parse errors: Format1=%v Format2=%v", err1, err2)
+	}
+	if len(glyphs1) != 65535 || len(glyphs2) != 65535 {
+		t.Fatalf("full-domain lengths: Format1=%d Format2=%d, want 65535", len(glyphs1), len(glyphs2))
+	}
+	if !reflect.DeepEqual(glyphs1, glyphs2) {
+		t.Fatalf("full-domain Coverage formats differ: Format1 endpoints=%d..%d Format2 endpoints=%d..%d",
+			glyphs1[0], glyphs1[len(glyphs1)-1], glyphs2[0], glyphs2[len(glyphs2)-1])
+	}
+	for i, glyph := range glyphs1 {
+		if glyph != uint16(i) {
+			t.Fatalf("Format 1 glyph[%d]=%d, want %d", i, glyph, i)
+		}
 	}
 }
 
