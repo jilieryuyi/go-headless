@@ -1,3 +1,19 @@
+## Stage 404 — Avoid PairPos bookkeeping allocations for SinglePos-only contextual transactions (2026-12-28)
+
+- [x] Detect whether the matched rule's resolved dependencies contain any PairPos subtable before constructing neighbor bookkeeping.
+- [x] Allocate and populate record-to-neighbor offsets only when PairPos execution can mutate right-hand clusters.
+- [x] Keep SinglePos-only transactions on the compact target-only journal path without allocating PairPos index slices.
+- [x] Preserve PairPos neighbor ordering, duplicate snapshots, exact journal capacity, and reverse rollback.
+- [x] Reuse existing contextual SinglePos/PairPos rollback tests and whole-Lookup benchmarks in `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local focused `TestGPOSContextual` and full `go test ./... -json -timeout=300s` validation.
+- [ ] Benchmark `BenchmarkOpenTypeContextualWholeLookupTransaction` for SinglePos and PairPos and compare allocation counts with the Stage 395 baseline.
+
+**Status:** IMPLEMENTED ON MAIN — SinglePos-only matched rules bypass PairPos neighbor-index slice construction. Correctness and allocation impact remain pending user-local validation.
+
+**Acceptance:** SinglePos-only contextual transactions allocate no PairPos-specific offset/index slices; PairPos transactions retain the exact ordered neighbor snapshots and rollback behavior.
+
+---
+
 ## Stage 403 — Resolve PairPos rollback neighbors before journal allocation (2026-12-28)
 
 - [x] Replace the pessimistic PairPos-subtable upper-bound reservation with a compact per-record offset table and a flat list of actual accepted right-neighbor indices.
