@@ -20480,13 +20480,13 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 			})
 			b.Run("binary", func(b *testing.B) {
 				var result uint32
+				outerKey, innerKey := uint16(0), uint16(tc.key)
 				b.ReportAllocs()
 				b.ResetTimer()
 				for i := 0; i < b.N; i++ {
 					low, high := 0, capacity
 					for low < high {
 						middle := low + (high-low)/2
-						outerKey, innerKey := uint16(0), uint16(tc.key)
 						if outerIndices[middle] < outerKey || (outerIndices[middle] == outerKey && innerIndices[middle] < innerKey) {
 							low = middle + 1
 						} else {
