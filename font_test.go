@@ -43408,7 +43408,7 @@ func TestBuildGPOSContextualDependenciesPreservesUniqueOrderAndRecordMapping(t *
 				}
 			}
 			for i, dependencyIndex := range recordDependencies {
-				want := i % uniqueCount
+				want := uint16(i % uniqueCount)
 				if dependencyIndex != want {
 					t.Fatalf("recordDependencies[%d] = %d, want %d", i, dependencyIndex, want)
 				}
@@ -43435,6 +43435,31 @@ func TestBuildGPOSContextualDependenciesPreservesUniqueOrderAndRecordMapping(t *
 				}
 			}
 		})
+	}
+}
+
+func TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange(t *testing.T) {
+	const count = 1 << 16
+	records := make([]gposLookupRecord, count)
+	for i := range records {
+		records[i] = gposLookupRecord{LookupListIndex: uint16(i)}
+	}
+	dependencies, mapping, slots, mask, shift := buildGPOSContextualDependencies(records)
+	if len(dependencies) != count || len(mapping) != count {
+		t.Fatalf("built dependencies=%d mapping=%d, want %d each", len(dependencies), len(mapping), count)
+	}
+	if mapping[0] != 0 || mapping[len(mapping)-1] != ^uint16(0) {
+		t.Fatalf("mapping boundary values = (%d, %d), want (0, 65535)", mapping[0], mapping[len(mapping)-1])
+	}
+	if len(slots) < count*2 || len(slots)&(len(slots)-1) != 0 {
+		t.Fatalf("slot count = %d, want power of two >= %d", len(slots), count*2)
+	}
+	lastSlot := gposContextualDependencyHashSlot(dependencies[count-1].lookupListIndex, mask, shift)
+	for probes := 0; slots[lastSlot] != count; probes++ {
+		if slots[lastSlot] == 0 || probes >= len(slots) {
+			t.Fatalf("last dependency index %d missing from probe table", count-1)
+		}
+		lastSlot = (lastSlot + 1) & mask
 	}
 }
 
