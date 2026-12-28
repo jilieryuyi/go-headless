@@ -16578,6 +16578,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4401 — rollback mixed retained and newly created child Lookup contexts (2026-12-29)
+
+- [x] Add one regression beside the existing sparse contextual cache rollback tests; no new test file.
+- [x] Start with one caller-owned child Lookup context and cache, then execute a successful mutation through that context.
+- [x] Execute a second distinct child Lookup successfully so the sparse rule creates and retains a new context.
+- [x] Force a third child Lookup to fail on an invalid VariationIndex after the earlier records have mutated state.
+- [x] Assert the rule restores clusters and the original retained cache value while preserving cache object identity and coordinate backing storage.
+- [x] Assert both contexts created during this rule (including the failing child) are removed and the active contextual path is empty.
+- [ ] Run gofmt and the focused mixed-ownership rollback test locally.
+- [ ] Run sparse contextual rollback, multiple retained-cache rollback, child-cache isolation, referenced Lookup retry, and full Go tests. Ignore all CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** A sparse contextual rule failure restores pre-existing child state and removes every child Context created by that rule, even when successful earlier records crossed both ownership classes.
+
 ## Font Stage 4400 — verify cache isolation for newly created sibling child Lookups (2026-12-29)
 
 - [x] Add a focused regression beside existing contextual GPOS cache tests; do not create a new test file.
