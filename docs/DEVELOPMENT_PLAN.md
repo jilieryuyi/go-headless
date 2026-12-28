@@ -1,4 +1,21 @@
 
+
+### Stage 4209 — Preserve mixed attachment first-match precedence across Lookups (2026-12-28)
+
+- [x] Identify that eager MarkToLigature rebasing ran before the current Lookup's subtable sequence and could erase a preceding same-Lookup MarkToBase match.
+- [x] Move replacement rebasing to the MarkToLigature subtable execution point.
+- [x] Rebase only covered marks not already matched by an earlier subtable in the same Lookup.
+- [x] Add a regression where an earlier Lookup attaches a mark, then a mixed Lookup has MarkToBase before MarkToLigature for that same mark.
+- [x] Keep the regression in `font_test.go`; no new test file or dependency.
+- [ ] Run focused mixed-subtable, MarkToLigature replacement, and MarkToBase accumulation tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — production fix and regression committed directly to `main`. The new regression expects the same-Lookup MarkToBase first match to retain its additive result (27,45), while existing coverage continues to require a later MarkToLigature-only Lookup to replace an earlier MarkToBase attachment. Local Go verification is pending; CI results are ignored.
+
+**Acceptance:** A later MarkToLigature subtable replaces prior-Lookup attachment state only when it actually wins first-match for that mark; it cannot erase an earlier MarkToBase subtable's successful match within the same Lookup.
+
+---
+
 ### Stage 4208 — Scope MarkToBase advance history to individual mark occurrences (2026-12-28)
 
 - [x] Audit the cross-Lookup MarkToBase history journal and confirm it is keyed by shaped-cluster index rather than glyph ID.
