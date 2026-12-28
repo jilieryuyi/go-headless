@@ -39169,6 +39169,17 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 	} {
 		f.Add(seed, uint16(16))
 	}
+	// Exercise the maximum Format 1 glyph-array extent and its one-byte-short
+	// boundary in the same preflight/decoder differential fuzz target.
+	fullFormat1 := make([]byte, 4+65535*2)
+	binary.BigEndian.PutUint16(fullFormat1[0:2], 1)
+	binary.BigEndian.PutUint16(fullFormat1[2:4], 65535)
+	for glyph := 0; glyph < 65535; glyph++ {
+		binary.BigEndian.PutUint16(fullFormat1[4+glyph*2:], uint16(glyph))
+	}
+	f.Add(fullFormat1, uint16(65535))
+	f.Add(fullFormat1[:len(fullFormat1)-1], uint16(65535))
+
 	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
 		_, decodeErr := parseOpenTypeCoverageAt(data, 0, glyphCount)
 		size, sizeErr := openTypeCoverageTableSize(data)
