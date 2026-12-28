@@ -1,3 +1,22 @@
+## Font Stage 4300 — Verify chained MarkToMark parent-offset propagation (2026-12-28)
+
+- [x] Extend the existing MarkToMark filtering regression in `font_test.go`; do not create a new test file.
+- [x] Exercise a two-level MarkToMark chain whose initial parent already has non-zero X/Y positioning.
+- [x] Place a MarkFilteringSet-excluded mark between the first parent and child, and verify its advance still contributes to the child origin.
+- [x] Verify the second child inherits the first child's resolved parent offset and subtracts the first child's advance exactly once.
+- [x] Verify pre-existing child offsets are replaced rather than accumulated and advances remain unchanged.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused MarkToMark filtered-intermediate and chained-parent-offset tests locally.
+- [ ] Run adjacent MarkToBase/MarkToLigature/MarkToMark attachment-state and rollback regressions, then the full Go test suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `1f9f6b4c523ae9eb972906ba128b198edc4e827b`.
+
+**Acceptance:** A MarkToMark child is positioned from the resolved parent origin, including earlier attachment offsets; filtered intermediate glyph advances are accounted for; child prior offsets are replaced; and multi-level attachment chains remain stable.
+
+---
+
 ## Font Stage 4299 — Fix nested ChainContext matching and MultipleSubst advance preservation (2026-12-28)
 
 - [x] Trace the parent ChainContext fixture: its input crosses a Mark, so the parent lookup itself must set IgnoreMarks; child-only filtering cannot make the parent rule match.
