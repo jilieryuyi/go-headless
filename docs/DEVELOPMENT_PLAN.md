@@ -1,3 +1,19 @@
+## Font Stage 4260 — Correct GDEF class indices in contextual mark-filter regressions (2026-12-28)
+
+- [x] Review the new MarkFilteringSet fixture against the GDEF GlyphClassDef indexing rule (the class array is indexed by GlyphID).
+- [x] Correct the mark classification so glyph 3, not glyph 2, is the Mark glyph in both the Stage 4258 IgnoreMarks test and Stage 4259 MarkFilteringSet test.
+- [x] Preserve the intended intervening-mark layout and selected MarkGlyphSet membership; this makes both regressions exercise the documented filtering behavior rather than a misclassified input glyph.
+- [x] Keep corrections in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `4b8d0487fc354b48d385b6f459b8c7373deae1e1`.
+- [ ] Run `gofmt -w font_test.go` and both focused contextual mark-filter tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — fixture correction committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Both contextual expansion regressions classify the intended mark glyph by its actual GlyphID and prove that IgnoreMarks and UseMarkFilteringSet independently skip the mark while retaining correct SequenceIndex mapping.
+
+---
+
 ## Font Stage 4259 — Preserve contextual SequenceIndex mapping with MarkFilteringSet (2026-12-28)
 
 - [x] Add a ChainContextSubst regression using `UseMarkFilteringSet` rather than `IgnoreMarks`.
