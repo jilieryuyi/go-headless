@@ -26344,7 +26344,7 @@ func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleLigatures(t *testing.
 			10: {6: 16},
 		},
 		nil,
-		map[uint16]openTypeLigatureSubstitutionLookup{
+		map[uint16]map[uint16][]openTypeLigatureRule{
 			8: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
 			9: {3: {{OutputGlyph: 13, Components: []uint16{4}}}},
 		},
