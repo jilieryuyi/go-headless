@@ -1,3 +1,23 @@
+## Font Stage 4430 — repeated nested child Lookup cache reuse and second-call rollback (2026-12-29)
+
+- [x] Review existing repeated PairPos child-record and nested VariationIndex rollback coverage.
+- [x] Add `TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure` to the existing `font_test.go`.
+- [x] Invoke the same child ContextPos Lookup twice from one parent Lookup at distinct SequenceIndex values.
+- [x] Route both child invocations through the same terminal SinglePos Lookup and VariationIndex.
+- [x] Verify the success control applies the same VariationIndex delta to both target glyphs.
+- [x] Make the second child invocation fail after the first succeeds and assert both glyph changes roll back.
+- [x] Verify caller-owned VariationIndex cache contents and coordinate backing storage remain unchanged.
+- [ ] Run gofmt and focused Stage 4428–4430 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (test implementation committed; local formatting and Go execution remain pending).
+
+**Status:** Added a parent ContextPos with two records that invoke the same child ContextPos Lookup at SequenceIndex 0 and 1. Both child rules route to the same terminal SinglePos Lookup, which applies the same VariationIndex to Glyphs 11 and 12. The success control expects both advances to become 12. The failure variant makes the second glyph's base XAdvance negative; the first child invocation has already succeeded, but the second must abort the entire parent transaction. Assertions verify both clusters and the pre-existing caller-owned VariationIndex cache (including coordinate backing storage) remain unchanged. Test committed in `fae063910ed2199f836cc21fbad9d0e7cdaa3e4e`; unused fixture cleanup committed in `c16184fa4e5c1da63d8d0d7d8a4c1993b3bd38a3`. Local gofmt and runtime validation remain pending because this session has no local Go workspace; CI results are intentionally ignored.
+
+**Acceptance:** Repeated records targeting the same child Lookup must reuse its transaction-local VariationIndex evaluation without leaking cache or glyph mutations when a later invocation fails.
+
+---
+
 ## Font Stage 4429 — shared nested ChainContextPos GDEF and cache isolation (2026-12-29)
 
 - [x] Review existing shared-child Lookup cache isolation and multi-level GDEF filtering tests.
