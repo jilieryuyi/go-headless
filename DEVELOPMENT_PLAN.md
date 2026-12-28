@@ -1,3 +1,13 @@
+## Font Stage 4375 — use a valid CursivePos Lookup fixture for rollback regression (2026-12-29)
+
+- [x] Trace the nil error to an invalid synthetic fixture that combined MarkToBase and CursivePos in one Lookup record, despite the Lookup type contract.
+- [x] Remove the incompatible MarkToBase field and retain a single-type CursivePos Lookup whose valid Exit anchor is evaluated before the invalid Entry VariationIndex.
+- [x] Rename the test to describe the actual CursivePos failure and retained-context rollback contract.
+- [ ] Run gofmt and the focused regression locally.
+- [ ] Run related referenced-Lookup and CursivePos VariationIndex rollback tests, then the full local suite. CI results remain ignored.
+
+**Status:** INVALID FIXTURE CORRECTED AND COMMITTED; runtime validation pending user local test feedback. No production behavior changed.
+
 ## Font Stage 4374 — fix Go map comparison in GPOS rollback regression (2026-12-29)
 
 - [x] Fix the compile error in the retained-context regression: Go maps are not comparable except to nil.
