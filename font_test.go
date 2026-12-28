@@ -13509,6 +13509,37 @@ func TestOpenTypeGPOSPairSecondValueRecordFieldsMatchValueRecordPath(t *testing.
 	}
 }
 
+func TestOpenTypeGPOSPairValueRecordsRollbackVariationCacheOnSecondRecordError(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.5}})
+	if context == nil || context.variationCache == nil {
+		t.Fatal("PairPos lookup context did not receive a VariationIndex cache")
+	}
+	valid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	left := &ShapedCluster{Advance: 7, XOffset: 2}
+	right := &ShapedCluster{Advance: 9, YOffset: 3}
+	beforeLeft, beforeRight := *left, *right
+	value := gposPairAdjustment{
+		XAdvance: 1, SecondXAdvance: 2,
+		Devices: [8]*gposDeviceTable{nil, nil, valid, nil, nil, nil, invalid, nil},
+	}
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, context); err == nil {
+		t.Fatal("PairPos unexpectedly succeeded with an invalid second-record VariationIndex")
+	}
+	if *left != beforeLeft || *right != beforeRight {
+		t.Fatalf("failed PairPos modified glyphs: left=%+v right=%+v; want originals %+v %+v",
+			*left, *right, beforeLeft, beforeRight)
+	}
+	if context.variationCache.count != 0 {
+		t.Fatalf("failed PairPos retained %d cache entries, want complete rollback", context.variationCache.count)
+	}
+}
+
 func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
 	left := &ShapedCluster{XOffset: 3, YOffset: 4, Advance: 20, YAdvance: 1}
 	right := &ShapedCluster{XOffset: math.MaxFloat64, YOffset: -2, Advance: 10, YAdvance: 0}
