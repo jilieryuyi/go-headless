@@ -1,3 +1,17 @@
+## Stage 350 — Eliminate temporary offset slices in GPOS Anchor Format 3 (2026-12-28)
+
+- [x] Read XDevice and YDevice offsets directly from the fixed-size Anchor header without allocating a field descriptor slice.
+- [x] Validate both nonzero offsets before parsing either referenced Device table.
+- [x] Derive each Device table's sibling boundary directly from the other offset, avoiding a temporary offsets slice and sorting pass.
+- [x] Preserve zero-offset handling, shared-offset aliases, reverse physical order, bounds checks, and Device table truncation errors.
+- [x] Reuse existing Anchor Format 3 and Device-table parser tests in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `95bc7466`.
+- [ ] Obtain user local validation for this allocation reduction and the complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — implementation committed; awaiting user local test feedback.
+
+**Acceptance:** Anchor Format 3 parsing performs no temporary slice allocation or sorting for its at-most-two Device offsets, without changing accepted table layouts or error behavior.
+
 ## Stage 349 — Remove redundant GPOS mark-anchor offset copies (2026-12-28)
 
 - [x] Sort MarkToBase MarkArray and BaseArray anchor-offset slices in place instead of copying them into separate ordered slices.
