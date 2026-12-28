@@ -1,3 +1,16 @@
+## Stage 268 — Differential-check contextual GPOS ClassDef formats (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to re-encode each accepted decoded mapping as ClassDef Format 1 and Format 2.
+- [x] Verify both encodings parse successfully and reproduce the exact original class array, including default-class gaps and adjacent equal-class ranges.
+- [x] Retain exclusive glyph/class bound checks and deterministic parsing assertions.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `b3c35ce6`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — ClassDef Format 1/2 differential round-trip checks are added; user-local full-suite validation is pending.
+
+**Acceptance:** Every accepted ClassDef mapping must round-trip through both OpenType ClassDef encodings without changing any glyph's class assignment, while preserving existing bound and determinism invariants.
+
 ## Stage 267 — Differential-fuzz contextual GPOS ClassDef glyph bounds (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to locate the highest glyph with a non-default decoded class.
