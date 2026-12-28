@@ -12506,3 +12506,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — reported compile errors corrected in source and tests; local compiler verification is pending.
 
 **Acceptance:** The repository must compile, focused contextual GPOS tests must execute, and all existing rollback/variation-cache assertions must remain intact.
+
+
+## Font Stage 4168 — Preserve mark-local positioning while inheriting ligature offsets (2026-12-28)
+
+- [x] Restore MarkToLigature offset composition as mark-local offset + ligature-parent offset + base anchor − mark anchor − preceding advances.
+- [x] Keep cross-Lookup replacement semantics at the orchestration layer: `applyGPOSBaseMarkAttachments` rebases marks covered by a distinct MarkToLigature Lookup to their original offsets before applying that Lookup.
+- [x] Preserve finite-offset validation after every arithmetic stage so overflowing mark-local or inherited offsets fail without committing partial state.
+- [x] Reuse the existing `font_gdef_test.go` positioned-ligature regression and `font_test.go` non-finite-offset regression; no new test file.
+- [x] Commit the implementation directly to `main`: `0ca081be`.
+- [ ] Await user-local focused tests for positioned-ligature inheritance, non-finite MarkToLigature offsets, and cross-Lookup match-state behavior, followed by the full suite. CI results are ignored.
+
+**Status:** IN PROGRESS — corrected the lower-level offset composition after the new regressions exposed that the previous formula incorrectly discarded the mark's own pre-existing positioning. Local validation is pending.
+
+**Acceptance:** Direct MarkToLigature application must preserve both mark-local and ligature-parent positioning; distinct LookupList entries must still replace prior MarkToLigature attachment results rather than accumulate stale results; all intermediate and final offsets must remain finite.
