@@ -1,3 +1,19 @@
+## Stage 413 — Compact contextual dependency probe slots (2026-12-28)
+
+- [x] Store dependency slot values as `uint32` rather than platform-sized `int`; zero remains the empty-slot sentinel and 65536 remains representable.
+- [x] Update insertion, rehash, and lookup decoding to use explicit conversions while keeping descriptor indices as `int`.
+- [x] Restore the execution-side small/large strategy flag after dependency-builder extraction so the attachment pass selects the same linear/indexed path.
+- [x] Update existing regression assertions for the compact slot representation.
+- [x] Commit implementation and test updates directly to `main`.
+- [ ] Obtain user-local focused contextual and full-suite test results.
+- [ ] Measure allocation and runtime changes with the existing dependency-construction benchmark.
+
+**Status:** IMPLEMENTED ON MAIN — on 64-bit platforms, probe-table entries now use 4 bytes instead of 8, while retaining the full 0–65536 encoded dependency range. The execution pass also explicitly derives the same >8-record indexed-path condition used by the builder. Runtime validation remains pending.
+
+**Acceptance:** Repeated and all-distinct dependency cases preserve lookup behavior, including 65536 unique dependencies; both construction and lookup use the same slot representation and strategy threshold.
+
+---
+
 ## Stage 412 — Compact contextual record dependency mapping (2026-12-28)
 
 - [x] Change the per-record dependency descriptor mapping from `[]int` to `[]uint16`, matching the OpenType LookupListIndex domain.
