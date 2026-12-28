@@ -13387,3 +13387,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — static rollback-path audit found no production defect requiring a code change. This is source-level verification only; it does not establish gofmt, compilation, or test success.
 
 **Acceptance:** A failure in a later sparse PosLookupRecord restores all cluster values touched by the contextual Lookup, including PairPos right neighbors, and does not expose partial VariationIndex cache writes. Any future production change must be justified by a failing regression or a separately demonstrated invariant violation.
+
+### Font Stage 4227 — Referenced attachment and cursive Lookup transaction audit (2026-12-28)
+
+- [x] Trace contextual child dispatch for MarkToBase, MarkToLigature, MarkToMark, and CursivePos.
+- [x] Verify each mark-attachment wrapper stages the complete cluster slice and attachment journals before committing.
+- [x] Verify CursivePos stages cluster offsets and matched-pair bookkeeping together, committing neither when a later pair fails.
+- [x] Verify the in-place anchor executors use a per-Lookup device context/cache copy, preventing partial VariationIndex memoization from escaping a failed child execution.
+- [x] Confirm complex contextual dependency graphs use full-run staging, so a later child failure discards earlier successful child positioning before the caller's cluster slice is committed.
+- [x] Keep production code unchanged; no demonstrated transaction leak was found in the inspected call paths.
+- [x] Reuse the existing plan and source files; no new test file or dependency.
+- [ ] Await focused and full local Go test feedback against the latest `main`. CI results are ignored.
+
+**Status:** IN PROGRESS — static audit found the attachment/cursive child wrappers and contextual full-run staging preserve cluster and match-state atomicity. This is not a substitute for local formatting, compilation, or test execution.
+
+**Acceptance:** A failed later anchor or cursive pair must not publish earlier staged cluster offsets, attachment/cursive match bookkeeping, or caller-owned VariationIndex cache changes.
