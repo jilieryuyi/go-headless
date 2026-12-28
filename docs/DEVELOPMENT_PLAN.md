@@ -1,3 +1,15 @@
+## Stage 301 — Fuzz empty ClassDef tables with a zero class bound (2026-12-28)
+
+- [x] Add valid empty Format 2 tables with `classCount=0` to both generic and contextual ClassDef fuzz corpora.
+- [x] Cover both zero-length and populated glyph domains, retaining the invariant that all decoded glyphs use implicit class zero.
+- [x] Keep additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
+- [x] Commit directly to `main`: `ed748070`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — the zero-class-bound seed cases are committed; awaiting local full-suite validation.
+
+**Acceptance:** Both fuzz targets exercise valid empty Format 2 tables when the exclusive class bound is zero, and any accepted result maps every glyph to implicit class zero.
+
 ## Stage 300 — Seed empty ClassDef tables in both fuzz targets (2026-12-28)
 
 - [x] Add zero-range Format 2 seeds for glyphCount zero and a populated glyph domain to the generic ClassDef fuzz target.
@@ -5,9 +17,9 @@
 - [x] Preserve the existing deterministic, bounds, parser-differential, and format round-trip fuzz invariants.
 - [x] Keep all changes in the existing `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `9a5a1a1d`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28 after this commit. CI is ignored.
 
-**Status:** IN_PROGRESS — empty-range cases are now first-class fuzz corpus seeds for both parser entry points; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — empty-range cases are first-class fuzz corpus seeds for both parser entry points; the user's subsequent full-suite pass validates this stage.
 
 **Acceptance:** Fuzzing begins with valid zero-range Format 2 tables across empty and non-empty glyph domains, while existing invariants verify deterministic mappings and parser parity.
 ## Stage 299 — Cover empty ClassDef Format 2 range tables (2026-12-28)
