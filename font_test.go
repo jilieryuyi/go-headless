@@ -20831,6 +20831,26 @@ func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.
 	}
 }
 
+func TestGPOSVariationDeviceCacheRejectsNilContext(t *testing.T) {
+	devices := []*gposDeviceTable{
+		{VariationIndex: true, OuterIndex: 0, InnerIndex: 0},
+		{StartSize: 10, EndSize: 10, DeltaFormat: 1, Deltas: []int16{2}},
+	}
+	for _, device := range devices {
+		var cache gposVariationDeviceCache
+		if _, err := cache.evaluate(device, nil); err == nil {
+			t.Fatalf("device %+v unexpectedly evaluated without a positioning context", device)
+		}
+		if cache.count != 0 {
+			t.Fatalf("device %+v populated %d cache entries without a positioning context", device, cache.count)
+		}
+	}
+	var cache gposVariationDeviceCache
+	if value, err := cache.evaluate(nil, nil); err != nil || value != (gposDeviceAdjustment{}) {
+		t.Fatalf("nil Device evaluation = (%+v, %v), want zero adjustment and no error", value, err)
+	}
+}
+
 func TestGPOSVariationDeviceCacheDoesNotCachePPEMDeviceDeltas(t *testing.T) {
 	device := &gposDeviceTable{
 		StartSize: 10,
