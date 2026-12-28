@@ -20592,6 +20592,44 @@ func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 	}
 }
 
+
+func TestGPOSVariationCacheSortedInsertionMaintainsLookupOrder(t *testing.T) {
+	const capacity = 32
+	var outer [capacity]uint16
+	var inner [capacity]uint16
+	var values [capacity]uint32
+	used := 0
+	for i := capacity - 1; i >= 0; i-- {
+		keyOuter, keyInner := uint16(i/8), uint16(i%8)
+		low, high := 0, used
+		for low < high {
+			middle := low + (high-low)/2
+			if outer[middle] < keyOuter || (outer[middle] == keyOuter && inner[middle] < keyInner) {
+				low = middle + 1
+			} else {
+				high = middle
+			}
+		}
+		copy(outer[low+1:used+1], outer[low:used])
+		copy(inner[low+1:used+1], inner[low:used])
+		copy(values[low+1:used+1], values[low:used])
+		outer[low], inner[low], values[low] = keyOuter, keyInner, uint32(i+1)
+		used++
+	}
+	if used != capacity {
+		t.Fatalf("sorted entry count = %d, want %d", used, capacity)
+	}
+	for i := 0; i < capacity; i++ {
+		wantOuter, wantInner := uint16(i/8), uint16(i%8)
+		if outer[i] != wantOuter || inner[i] != wantInner {
+			t.Fatalf("entry %d key = (%d,%d), want (%d,%d)", i, outer[i], inner[i], wantOuter, wantInner)
+		}
+		if values[i] != uint32(i+1) {
+			t.Fatalf("entry %d value = %d, want %d", i, values[i], i+1)
+		}
+	}
+}
+
 func TestGPOSVariationCacheLookupStrategyCandidatesAgree(t *testing.T) {
 	const capacity = 32
 	var outerIndices [capacity]uint16
