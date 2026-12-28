@@ -22323,6 +22323,9 @@ func TestGPOSVariationDeviceCacheRejectsNilReceiver(t *testing.T) {
 	if value, err := cache.evaluate(nil, nil); err != nil || value != (gposDeviceAdjustment{}) {
 		t.Fatalf("nil Device evaluation with nil cache = (%+v, %v), want zero adjustment and no error", value, err)
 	}
+	if _, err := cache.evaluate(device, nil); err == nil {
+		t.Fatal("VariationIndex evaluation unexpectedly succeeded with both nil cache receiver and nil context")
+	}
 }
 
 func TestGPOSVariationDeviceCacheRejectsNilContext(t *testing.T) {
