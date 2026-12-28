@@ -134,6 +134,9 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) {
 		return false, nil, nil
 	}
+	if err := validateOpenTypeGSUBLookupFlagReservedBits(lookupFlag); err != nil {
+		return false, nil, err
+	}
 	// A contextual lookup is one ordered operation: if a nested action fails,
 	// restore every substitution/removal made by this rule before returning.
 	originalClusters := append([]ShapedCluster(nil), (*clusters)...)
@@ -230,7 +233,11 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 		if int(record.SequenceIndex) >= len(sequencePositions) { return false, nil, fmt.Errorf("goheadless: GSUB contextual sequence index %d out of range", record.SequenceIndex) }
 		target := sequencePositions[record.SequenceIndex]
 		if target < 0 || target >= len(*clusters) { return false, nil, errors.New("goheadless: GSUB contextual target position out of range") }
-		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlags[record.LookupListIndex], markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
+		nestedFlag := nestedFlags[record.LookupListIndex]
+		if err := validateOpenTypeGSUBLookupFlagReservedBits(nestedFlag); err != nil {
+			return false, nil, fmt.Errorf("goheadless: invalid nested GSUB lookup %d: %w", record.LookupListIndex, err)
+		}
+		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlag, markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
 		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) { continue }
 		if rules, ok := ligatures[record.LookupListIndex]; ok {
 			updated, consumedPositions, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
@@ -381,6 +388,9 @@ func applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters *[]Shape
 	if clusters == nil || rule == nil || start < 0 || start >= len(*clusters) || len(rule.Input) == 0 {
 		return false, nil, nil
 	}
+	if err := validateOpenTypeGSUBLookupFlagReservedBits(lookup.LookupFlag); err != nil {
+		return false, nil, err
+	}
 	filter := gsubLookupFilter{lookupFlag: lookup.LookupFlag, markFilteringSet: lookup.MarkFilteringSet, glyphDefinition: lookup.GlyphDefinition}
 	ignored := func(cluster ShapedCluster) bool { return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) }
 	matches := func(position int, coverage []uint16) bool {
@@ -449,6 +459,13 @@ func (path *openTypeGSUBNestedLookupPath) enter(lookupIndex uint16, depth int) (
 	}
 	path.active[lookupIndex] = struct{}{}
 	return func() { delete(path.active, lookupIndex) }, nil
+}
+
+func validateOpenTypeGSUBLookupFlagReservedBits(flag uint16) error {
+	if flag&0x00e0 != 0 {
+		return fmt.Errorf("goheadless: GSUB LookupFlag has reserved bits set: 0x%04x", flag)
+	}
+	return nil
 }
 
 type gsubLookupFilter struct {
