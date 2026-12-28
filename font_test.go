@@ -49674,7 +49674,6 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := shaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
 		t.Fatalf("unreplaced occurrence after MarkToBase = (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
-}
 	// A MarkToLigature Lookup that covers a mark but cannot find a matching
 	// ligature base must not clear that occurrence's earlier MarkToBase history.
 	unmatchedShaped := &ShapedText{Clusters: []ShapedCluster{
