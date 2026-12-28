@@ -1,3 +1,15 @@
+## Font Stage 4338 — make repeated MarkToLigature input divergence explicit (2026-12-28)
+
+- [x] Reconfirm the current `main` fixture restores the repeated mark's origin to `(3,4)`.
+- [x] Recheck the production formula: the same input, anchor positions and preceding advance yield `(6,22)`; `(3,18)` corresponds to omitting the original mark offset.
+- [x] Add an explicit pre-call assertion immediately after restoring `(3,4)`, so a local run distinguishes fixture/input drift from behavior inside the wrapper or in-place operation.
+- [ ] Run the focused test against the updated `main`. If the pre-call assertion passes but the output is still `(3,18)`, inspect the actual local binary/source and instrument the staged mark origin and computed anchor values; do not alter positioning semantics without that evidence.
+- [ ] Run the six-test selection and full suite after the focused test is resolved.
+
+**Status:** REMOTE TEST NOW ASSERTS THE REPEATED INPUT ORIGIN; LOCAL REPRODUCTION STILL REQUIRED. No production algorithm change made. Tests remain in `font_test.go`; CI excluded.
+
+---
+
 ## Font Stage 4337 — isolate remaining MarkToLigature repeat failure (2026-12-28)
 
 - [x] Consume the latest focused test result: MarkToMark no longer appears among failures; only `TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState` remains.
