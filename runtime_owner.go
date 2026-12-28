@@ -374,15 +374,8 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				}
 			}
 		}
-		select {
-		case <-timerC:
-			// A hook update can race a ready timer and the select may choose the
-			// timer branch instead of the queued wake. Never dispatch a handler
-			// captured from an obsolete hook generation.
+		dispatchTimer := func() {
 			if handler != nil && o.timerHooksVersionMatches(hooksVersion) {
-				// Timer callbacks can execute arbitrary JavaScript. Give them the
-				// same interruption and shutdown guarantees as request, wake, and
-				// completion callbacks so a runaway timer cannot pin the owner.
 				timerCtx, cancelTimer := context.WithTimeout(ctx, scriptExecutionLimit)
 				timerFinished := make(chan struct{})
 				timerWatcherFinished := make(chan struct{})
@@ -396,20 +389,9 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					case <-timerFinished:
 					}
 				}()
-				// Timer dispatch is a top-level owner-loop task, not a nested
-				// callback. Mark it active for the entire callback/interrupt
-				// cleanup window, then unconditionally clear the marker. Restoring
-				// a previously observed true value can leak stale execution state
-				// after a recovered timer callback panic.
 				func() {
 					o.executing.Store(true)
-					// Release the interrupt watcher on every exit path, then clear
-					// Runtime interruption before publishing the owner as idle.
 					defer func() {
-						// The execution marker is a lifecycle invariant, not part of
-						// best-effort timer cleanup. Register its restoration first
-						// so it still runs if watcher shutdown or interrupt cleanup
-						// itself unexpectedly panics.
 						defer o.executing.Store(false)
 						close(timerFinished)
 						<-timerWatcherFinished
@@ -419,6 +401,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
 				}()
 			}
+		}
+		select {
+		case <-timerC:
+			dispatchTimer()
 		case completion := <-o.completions:
 			discard := func(err error) {
 				if completion.discard != nil {
@@ -508,6 +494,14 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					_ = invokePageRuntimeOwnerCallback(runtime.RunJobs)
 				}
 			})
+			// A wake notification can race an already-due timer. Do not let
+			// the wake branch consume the iteration and force a fresh deadline
+			// lookup before dispatching that ready timer.
+			select {
+			case <-timerC:
+				dispatchTimer()
+			default:
+			}
 			close(wakeFinished)
 			<-wakeWatcherFinished
 			cancelWake()
