@@ -3,11 +3,11 @@
 - [x] Preserve the existing dense, non-glyph, and IgnoreMarks benchmark workloads and their exact original-cluster-index assertions.
 - [x] Add a `wide_coverage` workload to the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`.
 - [x] Make each matching glyph the final entry in a 256-element Coverage-like candidate list, exposing the current linear membership-check cost without changing traversal semantics.
-- [ ] Obtain user validation with `go test ./... -json -timeout=300s`.
+- [x] Obtain user validation with `go test ./... -json -timeout=300s`; user reports all packages passed.
 - [ ] Obtain five benchmark samples with `go test ./... -run '^$' -bench '^BenchmarkOpenTypeContextRuleMatching$' -benchmem -count=5`.
 - [ ] Compare wide-Coverage cost and allocations against the three existing workloads before considering a production matcher change.
 
-**Status:** IMPLEMENTED ON MAIN — benchmark-only characterization added; awaiting local test and five-run performance feedback. No production matching semantics changed.
+**Status:** IMPLEMENTED ON MAIN — the full local test suite has passed according to user feedback. The supplied five-run benchmark output still contains only the three original workloads and omits `wide_coverage`, so wide-Coverage timing remains unmeasured. No production matching semantics changed.
 
 **Acceptance:** All existing and new benchmark fixture assertions pass; the wide-Coverage result is recorded; any subsequent membership optimization preserves Coverage order, LookupFlag filtering, and original cluster indices.
 
@@ -19,6 +19,7 @@
 - [x] Verify GitHub `main` points to `a8a0d178d6d6847d4a15d7fc5062f30e382b244c`; its matcher uses sequential scans and explicitly allocates only the returned Input-index slice.
 - [x] Record the earlier five-run measurements: dense 377.7–397.7 ns/op; non-glyph clusters 379.0–401.0 ns/op; IgnoreMarks plus non-glyph clusters 1088–1096 ns/op, at 536 B/op and 2 allocs/op.
 - [x] Record the latest user-reported five-run measurements: dense 57.37–58.56 ns/op; non-glyph clusters 58.07–59.22 ns/op; IgnoreMarks plus non-glyph clusters 144.6–146.3 ns/op.
+- [x] Record subsequent user confirmation that `go test ./... -json -timeout=300s` passes across all packages.
 - [x] Confirm the latest allocation report is now 24 B/op and 1 alloc/op for all three workloads, matching the single returned Input-index slice in the committed matcher.
 - [ ] Obtain the exact local `git rev-parse HEAD` and `git status --short` used for the latest benchmark; retain this as a source-identity check.
 - [x] Do not introduce caller-buffer APIs or further scan rewrites; the latest allocation evidence no longer justifies them.
