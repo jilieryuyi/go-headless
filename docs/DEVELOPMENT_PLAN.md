@@ -1,3 +1,17 @@
+## Stage 330 — Index FeatureVariations nested sibling boundaries (2026-12-28)
+
+- [x] Replace linear FeatureVariations ConditionSet/FeatureTableSubstitution sibling-end lookup with binary search over sorted nested offsets.
+- [x] Replace per-ConditionSet ConditionTable sibling scans with binary search over sorted condition offsets.
+- [x] Replace per-substitution alternate Feature table sibling scans with binary search over sorted alternate offsets.
+- [x] Add a 1,024-record FeatureVariations regression with separate empty ConditionSets and FeatureTableSubstitution tables in existing `font_test.go`.
+- [x] Preserve out-of-order sibling support and existing malformed-boundary checks.
+- [x] Commit directly to `main`: `10c2219e`, `bf38526c`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — all repeated nested sibling scans in FeatureVariations boundary validation are now binary-searched; awaiting user-local full-suite validation.
+
+**Acceptance:** Existing FeatureVariations malformed-boundary tests retain their behavior, and 1,024 valid sibling pairs validate successfully.
+
 ## Stage 329 — Index Lookup record headers for overlap validation (2026-12-28)
 
 - [x] Precompute each Lookup record's header end and validation status once.
