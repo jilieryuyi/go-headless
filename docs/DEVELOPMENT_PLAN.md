@@ -1,12 +1,24 @@
+Stage 315 — Fuzz ClassDef Format 2 declared range-count boundaries (2026-12-28)
+
+- [x] Add paired generic/contextual seeds for zero declared records with trailing bytes, complete declared prefixes with sibling bytes, and declared counts exceeding available records.
+- [x] Cover undeclared trailing ranges separately from incomplete declared records.
+- [x] Reuse parser determinism, generic/contextual differential, class bounds, and offset/guard-byte invariants in existing `font_test.go`.
+- [x] Commit directly to `main`: `3f05a0ce`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — declared-count boundary corpus seeds are committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Both ClassDef parsing entry points handle declared range counts without reading beyond the declared records, accepting truncated declared payloads, or allowing trailing sibling records to alter the decoded mapping.
+
 Stage 314 — Fuzz ClassDef uint16 class-value exclusive bounds (2026-12-28)
 
 - [x] Add paired Format 1/Format 2 seeds for class values `0xfffe` and `0xffff` in the generic and contextual fuzz targets.
 - [x] Exercise the maximum representable exclusive class count (`0xffff`), smaller exclusive bounds, and zero-bound rejection of explicit nonzero classes.
 - [x] Reuse existing class-bound, deterministic, and parser differential invariants; keep all additions in `font_test.go`.
 - [x] Commit directly to `main`: `3cedc112`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — class-value boundary seeds are committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — uint16 class-value boundaries are covered by generic and contextual ClassDef fuzz invariants.
 
 **Acceptance:** Class `0xfffe` is accepted only when the exclusive class bound exceeds it; class `0xffff` is rejected for every possible uint16 bound, and explicit nonzero classes are rejected when the bound is zero.
 
@@ -16,9 +28,9 @@ Stage 313 — Fuzz ClassDef Format 2 ordering and overlap boundaries (2026-12-28
 - [x] Route seeds through existing parser acceptance, deterministic expansion, and generic/contextual differential checks.
 - [x] Keep all corpus additions in existing `font_test.go`; no production changes or new test files.
 - [x] Commit directly to `main`: `0e3925ac`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — ordering and overlap edge-case seeds are committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — ClassDef Format 2 ordering and overlap edge cases passed the user's full-suite run.
 
 **Acceptance:** Valid adjacent ranges decode consistently, while duplicate, descending, overlapping, and out-of-domain ranges are rejected safely by both ClassDef parsing entry points.
 
