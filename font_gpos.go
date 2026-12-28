@@ -5201,12 +5201,19 @@ func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY
 	if cache == nil {
 		cache = &localCache
 	}
+	// The X/Y Device adjustments form one Anchor format 3 operation. Do not
+	// retain an X VariationIndex memoization write if the Y adjustment fails.
+	cacheSnapshot := *cache
 	for _, adjustment := range []struct { device *gposDeviceTable; target *float64 }{{anchor.XDevice, &x}, {anchor.YDevice, &y}} {
 		value, err := cache.evaluate(adjustment.device, context)
-		if err != nil { return 0, 0, err }
+		if err != nil {
+			*cache = cacheSnapshot
+			return 0, 0, err
+		}
 		if value.Variation { *adjustment.target += value.Delta * scale } else { *adjustment.target += value.Delta }
 	}
 	if math.IsNaN(x) || math.IsInf(x, 0) || math.IsNaN(y) || math.IsInf(y, 0) {
+		*cache = cacheSnapshot
 		return 0, 0, errors.New("goheadless: GPOS Anchor produced a non-finite position")
 	}
 	return x, y, nil
