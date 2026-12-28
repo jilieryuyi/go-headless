@@ -60515,7 +60515,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 		zone        string
 		clusters    []ShapedCluster
 		rule        gposContextRule
-		startIndex  int
+		startIndex  float64
 		targetIndex int
 		targetGlyph uint16
 		sequence    uint16
