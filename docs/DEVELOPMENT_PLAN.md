@@ -1,3 +1,20 @@
+## Font Stage 4445 — fix nested GPOS regression compilation and expand independent filtering coverage (2026-12-29)
+
+- [x] Fix Stage 4443 test fixture: `applyGPOSContextualLookup` accepts a floating-point physical start coordinate, so the table's `startIndex` field is now `float64`.
+- [x] Preserve the three Backtrack/Input/Lookahead cases and all their expected physical targets.
+- [ ] Extend parent/child nested filtering coverage to IgnoreBaseGlyphs and IgnoreLigatures, with separate GDEF definitions.
+- [ ] Add a three-level contextual lookup case where each level owns a distinct LookupFlag/GDEF policy.
+- [ ] Verify SequenceIndex mapping through each filtered physical view and assert rollback after a deep descendant failure.
+- [ ] Run gofmt, focused GPOS nested LookupFlag tests, and the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (compile-type correction committed to main; further regression coverage and local validation pending).
+
+**Status:** The user supplied a package compilation failure in Stage 4443. The reported call sites all passed an `int` table field to `applyGPOSContextualLookup`, whose start-coordinate parameter is `float64`. Corrected the field type in the existing test rather than adding casts at individual call sites. This addresses the reported type mismatch; no local compiler or test execution is available here, so additional compile/test failures remain possible.
+
+**Acceptance:** The existing three-zone test compiles with the production API's coordinate type. New nested tests must prove each GPOS Lookup independently applies its own flag/GDEF and preserve atomic rollback on descendant failure.
+
+---
+
 ## Font Stage 4444 — parent and child GPOS LookupFlags use independent GDEF filtering (2026-12-29)
 
 - [x] Add `TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF` to existing `font_test.go`; no new test file.
