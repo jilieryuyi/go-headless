@@ -18931,6 +18931,15 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 		filteredShape.Clusters[2].GlyphID != 4 {
 		t.Fatalf("GDEF MarkFilteringSet result = %#v, want [0 2 4] with non-member mark preserved", filteredShape.Clusters)
 	}
+
+	// Empty input skips substitution execution, but must not skip selected
+	// LookupFlag validation. Turn the selected parent flag into a reserved bit
+	// and verify the shaper still rejects the malformed GSUB table.
+	binary.BigEndian.PutUint16(filteredFont.data[52:], 0x0020)
+	emptyShape := ShapedText{}
+	if err := (SFNTShaper{Font: filteredFont}).applyGSUBSubstitutions(&emptyShape, 1); err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("empty GSUB run hid malformed selected LookupFlag: %v", err)
+	}
 }
 
 func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
