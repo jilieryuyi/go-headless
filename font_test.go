@@ -61669,3 +61669,67 @@ func TestGPOSSparseRollbackHonorsIgnoreMarksPrecedence(t *testing.T) {
 		}
 	}
 }
+
+// TestGPOSSparseRollbackHonorsBaseAndLigatureIgnoreFlags verifies that
+// GDEF class-based LookupFlag filtering is shared by PairPos execution and
+// sparse rollback endpoint journaling.
+func TestGPOSSparseRollbackHonorsBaseAndLigatureIgnoreFlags(t *testing.T) {
+	tests := []struct {
+		name      string
+		flag      uint16
+		glyphClass uint16
+	}{
+		{name: "IgnoreBaseGlyphs", flag: 0x0002, glyphClass: 1},
+		{name: "IgnoreLigatures", flag: 0x0004, glyphClass: 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gdef := &gposGlyphDefinition{
+				glyphClasses:     make([]uint16, 14),
+				hasGlyphClassDef: true,
+			}
+			gdef.glyphClasses[13] = tt.glyphClass
+			lookup := gposPairLookup{
+				lookupListIndex: 1,
+				lookupFlag:      tt.flag,
+				glyphDefinition: gdef,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(11)<<16 | uint32(12): {XAdvance: 2, SecondXAdvance: -100},
+				},
+			}
+			initial := []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true, Advance: 10},
+				{GlyphID: 11, HasGlyph: true, Advance: 11, XOffset: 1},
+				{Text: "non-glyph cluster before ignored GDEF class"},
+				{GlyphID: 13, HasGlyph: true, Advance: 4, XOffset: 6},
+				{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+			}
+			failed := append([]ShapedCluster(nil), initial...)
+			journal := make(map[int]ShapedCluster)
+			matched, err := applyGPOSContextualSparseRecords(
+				failed, []gposPairLookup{lookup},
+				[]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				[]int{1}, 1, nil, 0, nil, journal,
+			)
+			if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+				t.Fatalf("%s sparse PairPos = (matched=%v, err=%v), want later eligible right-neighbor failure", tt.name, matched, err)
+			}
+			if !reflect.DeepEqual(failed, initial) {
+				t.Fatalf("%s sparse PairPos leaked endpoint mutations: got %#v, want %#v", tt.name, failed, initial)
+			}
+			if len(journal) != 2 {
+				t.Fatalf("%s sparse PairPos journal has %d entries, want target and accepted right glyph: %#v", tt.name, len(journal), journal)
+			}
+			for _, index := range []int{1, 4} {
+				if got, ok := journal[index]; !ok || !reflect.DeepEqual(got, initial[index]) {
+					t.Fatalf("journal[%d] = (%#v, %v), want original participating endpoint %#v", index, got, ok, initial[index])
+				}
+			}
+			for _, skipped := range []int{2, 3} {
+				if _, ok := journal[skipped]; ok {
+					t.Fatalf("%s sparse PairPos unexpectedly journaled skipped cluster %d: %#v", tt.name, skipped, journal)
+				}
+			}
+		})
+	}
+}
