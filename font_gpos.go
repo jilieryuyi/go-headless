@@ -1784,6 +1784,10 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 	if len(clusters) == 0 {
 		return nil
 	}
+	sparseOnly, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, lookupListIndex)
+	if err != nil {
+		return err
+	}
 	// LookupFlags are invariant for a LookupList entry. Validate them once
 	// per complete Lookup instead of rescanning every sibling subtable at
 	// every cluster position.
@@ -1795,19 +1799,23 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 			return err
 		}
 	}
-	if sparseOnly, hasRecords, err := gposContextualLookupSparsePositioningOnly(lookups, lookupListIndex); err != nil {
-		return err
-	} else if sparseOnly {
+	if sparseOnly {
 		var journal map[int]ShapedCluster
-		if hasRecords { journal = make(map[int]ShapedCluster) }
+		if hasRecords {
+			journal = make(map[int]ShapedCluster)
+		}
 		active := make(map[gposContextualExecutionKey]bool)
 		for position := 0; position < len(clusters); position++ {
 			matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidated(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext, journal)
 			if err != nil {
-				for index, original := range journal { clusters[index] = original }
+				for index, original := range journal {
+					clusters[index] = original
+				}
 				return err
 			}
-			if matched && lastInput > position { position = lastInput }
+			if matched && lastInput > position {
+				position = lastInput
+			}
 		}
 		return nil
 	}
@@ -1817,13 +1825,16 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 	active := make(map[gposContextualExecutionKey]bool)
 	for position := 0; position < len(staged); position++ {
 		matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidated(staged, lookups, lookupListIndex, position, scale, active, 0, deviceContext, nil)
-		if err != nil { return err }
-		if matched && lastInput > position { position = lastInput }
+		if err != nil {
+			return err
+		}
+		if matched && lastInput > position {
+			position = lastInput
+		}
 	}
 	copy(clusters, staged)
 	return nil
 }
-
 func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLookup, scale float64) error {
 	seen := make(map[int]bool)
 	for _, lookup := range lookups {
