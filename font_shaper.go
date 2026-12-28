@@ -509,21 +509,30 @@ const maxOpenTypeGSUBNestedLookupDepth = 16
 // current nested-call path. A lookup may be reused by separate sibling records,
 // but re-entering it before the current call returns is a cycle.
 type openTypeGSUBNestedLookupPath struct {
-	active map[uint16]struct{}
+	active map[uint16]*struct{}
 }
 
 // enter validates and records one nested lookup. The returned leave function
-// must be called when that nested action completes.
+// releases only the activation created by this call. Keeping an activation
+// token prevents a stale or repeated leave callback from clearing a later
+// sibling activation of the same LookupList index.
 func (path *openTypeGSUBNestedLookupPath) enter(lookupIndex uint16, depth int) (func(), error) {
 	if depth >= maxOpenTypeGSUBNestedLookupDepth {
 		return nil, fmt.Errorf("goheadless: GSUB nested lookup depth exceeds limit %d", maxOpenTypeGSUBNestedLookupDepth)
 	}
-	if path.active == nil { path.active = make(map[uint16]struct{}) }
+	if path.active == nil {
+		path.active = make(map[uint16]*struct{})
+	}
 	if _, exists := path.active[lookupIndex]; exists {
 		return nil, fmt.Errorf("goheadless: cyclic GSUB nested lookup reference at index %d", lookupIndex)
 	}
-	path.active[lookupIndex] = struct{}{}
-	return func() { delete(path.active, lookupIndex) }, nil
+	activation := new(struct{})
+	path.active[lookupIndex] = activation
+	return func() {
+		if path.active[lookupIndex] == activation {
+			delete(path.active, lookupIndex)
+		}
+	}, nil
 }
 
 func validateOpenTypeGSUBLookupFlagReservedBits(flag uint16) error {
