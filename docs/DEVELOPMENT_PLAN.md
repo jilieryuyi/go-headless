@@ -1,3 +1,9 @@
+## Additional local test feedback — 2026-12-28
+
+- [x] User reported `go test ./... -run 'TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences|TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence' -count=1 -v -timeout=120s` passed (`exit 0`). This confirms the visible-sequence filtering regression for ChainContextSubst and the GPOS MarkToLigature history-reset regression.
+- [ ] This feedback does not cover the three previously corrected full-suite failures, the Stage 4277/4278 parent SequenceIndex mapping tests, Stage 4275 nested ChainContext start-class matrix, or Stage 4276 reserved-flag execution test. Keep those acceptance checks pending their direct reported runs.
+
+---
 ## Fixture scoping follow-up — 2026-12-28
 
 - [x] Ensure the recursive glyph-2 ChainContext rule is attached only to `TestOpenTypeGSUBMixedNestedContextCycleRollsBack`; keep the non-cyclic mixed lookup-kind regression unchanged.
