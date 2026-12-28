@@ -12935,3 +12935,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — no production-code change is justified by these two stale expected values. The current main test fixtures and arithmetic corrections are authoritative until a fresh run against that revision demonstrates a behavioral failure. CI results are ignored; local test feedback is still required.
 
 **Acceptance:** Both attachment-state tests pass against the same latest-main source revision used to produce the test output; any new failure is diagnosed from that synchronized source rather than applying obsolete expected values.
+
+### Font Stage 4197 — Accumulate MarkToBase anchor deltas across distinct Lookups (2026-12-28)
+
+- [x] Reproduce the latest local failure: the second MarkToBase Lookup re-subtracted the base-to-mark run advance, producing X=7 instead of the additive anchor result X=27.
+- [x] Track marks successfully attached by earlier distinct MarkToBase Lookups separately from the per-Lookup first-match journal.
+- [x] Subtract the preceding run advance only for the first MarkToBase attachment of a mark; later MarkToBase Lookups add their own base/mark anchor delta.
+- [x] Preserve same-Lookup first-match state, MarkToLigature replacement behavior, and the existing outer transaction staging.
+- [x] Update the existing regression in `font_test.go`; no new test file or dependency.
+- [ ] Run focused same-Lookup and cross-Lookup MarkToBase/MarkToLigature tests locally.
+- [ ] Run the full local Go test suite and address any regressions.
+
+**Status:** IN_PROGRESS — implementation committed as `d1169e8676b52703dc7a058225622ccaddbdeb47`; regression expectation update committed separately. Local verification is pending; CI results are ignored.
+
+**Acceptance:** Two distinct MarkToBase Lookups with fixture anchors (10,20)/(1,2) then (20,30)/(2,3) produce (27,45): the first lookup subtracts the run advance once, and the second contributes only its anchor delta (18,27). A later MarkToLigature Lookup still replaces a prior base attachment for covered marks.
