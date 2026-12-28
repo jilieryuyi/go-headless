@@ -44997,6 +44997,43 @@ func BenchmarkOpenTypeContextualLookupAtWithJournal(b *testing.B) {
 	}
 }
 
+
+func BenchmarkOpenTypeContextualRepeatedSparseRuleMatches(b *testing.B) {
+	for _, size := range []int{16, 64, 256} {
+		b.Run(fmt.Sprintf("clusters_%d/all_positions_match", size), func(b *testing.B) {
+			clusters := make([]ShapedCluster, size)
+			for i := range clusters {
+				clusters[i] = ShapedCluster{GlyphID: 5, HasGlyph: true}
+			}
+			lookups := []gposPairLookup{
+				{lookupListIndex: 0, contextual: []gposContextRule{{
+					Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}}},
+				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}}},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				b.Fatalf("repeated-match fixture: %v", err)
+			}
+			for i := range clusters {
+				if clusters[i].XOffset != 7 {
+					b.Fatalf("fixture cluster %d XOffset = %v, want 7", i, clusters[i].XOffset)
+				}
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for iteration := 0; iteration < b.N; iteration++ {
+				for i := range clusters {
+					clusters[i].XOffset = 0
+				}
+				if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+					b.Fatalf("repeated-match benchmark: %v", err)
+				}
+			}
+		})
+	}
+}
+
 func BenchmarkOpenTypeContextualWholeLookupTransaction(b *testing.B) {
 	for _, size := range []int{64, 1024, 16384} {
 		b.Run(fmt.Sprintf("clusters_%d/single_pos_match", size), func(b *testing.B) {
