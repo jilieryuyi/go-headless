@@ -1,12 +1,24 @@
+## Stage 280 — Differential-check full-domain GPOS Coverage Format 1 and Format 2 (2026-12-28)
+
+- [ ] Add a generated full-domain Format 1 seed (`0..65534`) to the existing `FuzzOpenTypeCoverageFormat1` target with `glyphCount=65535`.
+- [ ] Add a focused regression comparing full-domain Format 1 and single-range Format 2 decoding.
+- [ ] Verify both representations produce exactly 65,535 identical glyph IDs in ascending order.
+- [ ] Keep all coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — full-domain cross-format equivalence is planned; implementation and user-local validation are pending.
+
+**Acceptance:** Format 1's explicit glyph array and Format 2's single full-domain range must decode identically for the complete valid uint16 glyph domain.
+
 ## Stage 279 — Verify GPOS Coverage Format 2 full glyph-domain expansion (2026-12-28)
 
 - [x] Add a valid Format 2 seed representing the complete glyph domain `0..65534` with `glyphCount=65535`.
 - [x] Add a focused regression test requiring the parser to expand exactly 65,535 glyph IDs in ascending order, from 0 through 65,534.
 - [x] Verify the expanded result's length and terminal glyph without introducing a second test file.
 - [x] Keep coverage in the existing `font_test.go`; no production parser change or dependency unless the regression exposes a defect.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — full-domain fuzz seed and regression test are implemented; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — full 65,535-glyph Format 2 expansion and ordering checks passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** A single Format 2 range spanning glyphs `0..65534` must decode to exactly 65,535 strictly increasing glyph IDs when the exclusive glyph-count bound is 65,535.
 
