@@ -4180,10 +4180,8 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		inputIndices[i+1] = clusterIndex
 		cursor = clusterIndex + 1
 	}
-	for _, allowed := range rule.Input[:1] {
-		if !containsOpenTypeGlyph(allowed, clusters[position].GlyphID) {
-			return nil, false
-		}
+	if !containsOpenTypeGlyph(rule.Input[0], clusters[position].GlyphID) {
+		return nil, false
 	}
 
 	cursor = position - 1
