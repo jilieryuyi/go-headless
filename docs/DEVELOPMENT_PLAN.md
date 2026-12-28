@@ -1,3 +1,18 @@
+## Font Stage 4406 — verify RTL contextual CursivePos cache reuse across anchor axes (2026-12-29)
+
+- [x] Inspect existing contextual RTL CursivePos record ordering and child Lookup cache ownership tests; identify that the existing contextual cache regression exercises only an X-axis VariationIndex in LTR mode.
+- [x] Add a regression to the existing `font_test.go` suite that executes two RTL PosLookupRecords against the same child CursivePos Lookup.
+- [x] Give the cursive anchors both XDevice and YDevice VariationIndex references and assert the child cache retains exactly the two distinct entries across the reverse cross-stream pass and subsequent horizontal pass.
+- [x] Assert RTL YOffset propagation, per-pair XOffset results, both original-index pair-state entries, and isolation from the parent cache.
+- [ ] Run gofmt and the focused RTL contextual CursivePos cache regression locally.
+- [ ] Run contextual RTL CursivePos, child-cache reuse/isolation, VariationIndex rollback/retry, and full Go test groups locally. Ignore all CI results.
+
+**Status:** Regression committed directly to `main`: `3954470aa6ccdf9d716f66db7260616b6e496fc9`; expected horizontal offset corrected in `05c4b7cc0a4638f468bf9264b64e68b3904d1efa`. Existing coverage already checks RTL contextual record ordering and LTR child-cache reuse; this stage combines RTL traversal with both anchor axes so the same child Lookup must reuse X/Y VariationIndex memoization across the reverse cross-stream and left-to-right horizontal passes and across successive PosLookupRecords. The regression also checks that both pair keys remain in the child context and that the parent cache remains untouched. No production behavior was changed. Local gofmt and runtime validation remain pending because this environment exposes GitHub repository operations but no local Go checkout/test runner.
+
+**Acceptance:** RTL contextual CursivePos records share one child Lookup cache across both positioning axes and repeated records, retain both original-index consumed pairs, and never publish child VariationIndex entries into the parent cache.
+
+---
+
 ## Font Stage 4405 — preserve RTL CursivePos state across already-consumed sibling pairs (2026-12-29)
 
 - [x] Inspect existing RTL chain, mark-filter, no-glyph advance, and pair-consumption coverage to avoid duplicating established cases.
