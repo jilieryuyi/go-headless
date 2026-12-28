@@ -2,12 +2,12 @@
 
 - [x] Trace the validated-entry executor and identify that its early absent-target return bypassed the complete Lookup-entry validation performed by the public referenced-Lookup path.
 - [x] Move the absent-target no-op after empty-entry, LookupFlag, and unsupported-lookup validation, while keeping child-context publication after the no-op.
-- [x] Add regression coverage for an empty referenced entry, reserved LookupFlag, IgnoreMarks without GDEF GlyphClassDef, and out-of-range MarkFilteringSet on absent/filtered targets, plus an unsupported sibling subtable.
+- [x] Add regression coverage for an empty referenced entry, reserved LookupFlag, IgnoreMarks without GDEF GlyphClassDef, MarkAttachmentType without GDEF MarkAttachClassDef, and out-of-range MarkFilteringSet on absent/filtered targets, plus an unsupported sibling subtable.
 - [x] Add a successful control proving a valid Lookup with an absent target remains a no-op and does not publish a child execution context.
 - [ ] Run gofmt and the focused absent-target validation regression locally.
 - [ ] Run referenced Lookup validation, contextual LookupFlag, unsupported-child, cache/rollback, and full Go test groups. Ignore all CI results.
 
-**Status:** PRODUCTION FIX AND REGRESSION COMMITTED DIRECTLY TO `main`: `4b74d8dfa2f0599c515183f93d6b83fca46b44a6` (executor); `942e4e3a6efbfe9e8972dca17cb8415dd99c5d6f` (initial tests); `40665506b3d5acd029faad8f6aee8ca9f2310af1` (empty-entry case); `9c6e7d92b13f205ac0dab9885f28d6735a246100` (GDEF-dependent flag cases). Static review confirms metadata validation now precedes the absent-target return, while no-op targets still avoid child-context creation. Local gofmt and runtime validation remain pending; do not mark complete until verified.
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED DIRECTLY TO `main`: `4b74d8dfa2f0599c515183f93d6b83fca46b44a6` (executor); `942e4e3a6efbfe9e8972dca17cb8415dd99c5d6f` (initial tests); `40665506b3d5acd029faad8f6aee8ca9f2310af1` (empty-entry case); `9c6e7d92b13f205ac0dab9885f28d6735a246100` (GDEF-dependent flag cases); `7da8c08bd98f93020f9dfee666653826686d7a80` (MarkAttachmentType case). Static review confirms metadata validation now precedes the absent-target return, while no-op targets still avoid child-context creation. Local gofmt and runtime validation remain pending; do not mark complete until verified.
 
 **Acceptance:** A missing, out-of-range, or filtered target cannot conceal malformed metadata in its referenced Lookup entry; valid absent-target calls remain side-effect-free and do not allocate/publish child Lookup contexts.
 
