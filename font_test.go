@@ -13397,6 +13397,30 @@ func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	}
 }
 
+func TestGPOSVariationDeviceCacheReusesRepeatedVariationIndex(t *testing.T) {
+	store, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(7))
+	if err != nil {
+		t.Fatalf("parse ItemVariationStore fixture: %v", err)
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{1}}
+	var cache gposVariationDeviceCache
+	first, err := cache.evaluate(device, context)
+	if err != nil {
+		t.Fatalf("evaluate first VariationIndex: %v", err)
+	}
+	second, err := cache.evaluate(device, context)
+	if err != nil {
+		t.Fatalf("evaluate repeated VariationIndex: %v", err)
+	}
+	if first != second {
+		t.Fatalf("cached adjustment = %+v, first adjustment = %+v", second, first)
+	}
+	if cache.count != 1 || cache.devices[0] != device {
+		t.Fatalf("cache entries = %d, first device = %p; want one entry for %p", cache.count, cache.devices[0], device)
+	}
+}
+
 func TestOpenTypeGPOSPairSecondValueRecordFieldsMatchValueRecordPath(t *testing.T) {
 	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{-2}}
 	value := gposPairAdjustment{
