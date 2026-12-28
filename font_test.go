@@ -22246,12 +22246,23 @@ func TestGPOSPairLookupsIsolateVariationIndexCaches(t *testing.T) {
 		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{10}}}},
 	}
 	original := &gposDeviceContext{Store: store}
+	sourceCoordinates := []float64{0.25}
 	firstLookup := gposLookupDeviceContext(&gposDeviceContext{
-		Store: store, Coordinates: []float64{0.25},
+		Store: store, Coordinates: sourceCoordinates,
 	})
 	secondLookup := gposLookupDeviceContext(&gposDeviceContext{
 		Store: store, Coordinates: []float64{0.5},
 	})
+	// Each Lookup snapshots the normalized coordinates used by its cache.
+	// Mutating the caller's slice after construction must not change either
+	// the first Lookup's evaluation or the cache identity it is bound to.
+	sourceCoordinates[0] = 0.75
+	if firstLookup.Coordinates[0] != 0.25 {
+		t.Fatalf("first PairPos lookup coordinates = %v, want immutable snapshot [0.25]", firstLookup.Coordinates)
+	}
+	if &firstLookup.Coordinates[0] == &secondLookup.Coordinates[0] {
+		t.Fatal("independent PairPos lookups share a normalized-coordinate slice")
+	}
 	if firstLookup == nil || secondLookup == nil ||
 		firstLookup.variationCache == nil || secondLookup.variationCache == nil {
 		t.Fatal("PairPos lookups did not receive VariationIndex caches")
