@@ -1,3 +1,19 @@
+## Font Stage 4264 — ContextSubst must not skip an ignored starting glyph (2026-12-28)
+
+- [x] Trace GSUB ContextSubst matching and compare its start-glyph behavior with ChainContextSubst.
+- [x] Identify that ContextSubst advanced over ignored/non-glyph clusters even at SequenceIndex 0, allowing an ignored mark to trigger a rule on the following glyph.
+- [x] Reject an ignored or glyphless starting cluster while retaining LookupFlag filtering between later input positions.
+- [x] Add a regression to the existing `font_test.go` covering both ignored-start rejection and valid visible-base substitution.
+- [x] Keep the change in existing `font_shaper.go` and `font_test.go`; no new files.
+- [ ] Run `gofmt -w font_shaper.go font_test.go` and the focused regression locally.
+- [ ] Run adjacent GSUB ContextSubst/ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — implementation and regression are committed; local formatting, compilation, and execution remain unverified.
+
+**Acceptance:** ContextSubst only matches when the invocation's starting glyph is present and accepted by that lookup's LookupFlag. Ignored glyphs remain skippable between subsequent input positions, and no cluster is mutated when the start is ignored.
+
+---
+
 ## Font Stage 4263 — Nested filtered multi-record GSUB rollback is atomic (2026-12-28)
 
 - [x] Reuse the nested ChainContextSubst + MarkFilteringSet + MultipleSubst fixture from Stage 4262.
