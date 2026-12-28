@@ -9,7 +9,7 @@
 
 **Task status:** TEST IMPLEMENTATION COMMITTED; local formatting and runtime validation pending user feedback. No test pass is claimed.
 
-**Implementation commit:** pending validation.
+**Implementation commits:** initial LTR mark-filter regression `2061229385f0f374416f88082ef590095ad4dd86`; chained-origin expectation correction `6362dfe670c4f04ef07017cb4801f55b801c6f32`.
 
 **Rationale:** Existing GDEF mark-filter CursivePos coverage primarily exercises RTL chain resolution. The LTR path computes successor offsets directly while walking eligible glyphs, so it needs equivalent coverage for both MarkAttachmentType and MarkFilteringSet, including preservation of filtered-mark advances and chained attachment state.
 
