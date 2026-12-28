@@ -12682,3 +12682,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — implementation and regression are committed; local runtime verification is pending.
 
 **Acceptance:** Each GPOS Lookup context owns an immutable snapshot of normalized coordinates for its lifetime. Mutating the caller's original coordinate slice must not alter an existing Lookup's cache identity or computed VariationIndex values.
+
+
+### Stage 4179 — Bind VariationIndex cache identity at Lookup-context creation (2026-12-28)
+
+- [x] Replace the escaping local cache variable with an explicitly allocated cache owned by the returned Lookup context.
+- [x] Bind the cache's ItemVariationStore and cloned normalized-coordinate snapshot immediately when the Lookup context is created, rather than waiting for its first VariationIndex evaluation.
+- [x] Extend the coordinate-scope regression to inspect the first Lookup's cached coordinate vector and memoized delta after a second Lookup evaluates the same VariationIndex at different coordinates.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit implementation and regression directly to `main`: source `264b35c4`, test `f9145e73`.
+- [ ] Await focused and full local Go test results. CI results are ignored.
+
+**Status:** IN PROGRESS — implementation and stronger regression are committed; local runtime verification is pending.
+
+**Acceptance:** A Lookup cache is allocated and bound to its immutable store/coordinate identity before any lookup operation. A later Lookup created from a mutated caller context cannot change either the first Lookup's cache key or its memoized value.
