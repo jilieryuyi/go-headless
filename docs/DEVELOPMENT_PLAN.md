@@ -1,3 +1,19 @@
+## Font Stage 4243 — Verify mixed MultipleSubst and LigatureSubst remapping (2026-12-28)
+
+- [x] Extend contextual SequenceIndex coverage from isolated MultipleSubst expansion and LigatureSubst removal to their ordered combination.
+- [x] Add a regression in the existing `font_test.go`: expand original SequenceIndex 0 into two glyphs, ligate original SequenceIndex 1 with the following input, then apply SingleSubst to original SequenceIndex 3.
+- [x] Assert the final glyph/text sequence, entry-coordinate removal list `[2]`, and preservation of the trailing source cluster's break metadata.
+- [x] Keep the regression in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `2c23f985348eb3dbf4bb5097010bfc00c8314d3b`.
+- [ ] Run `gofmt -w font_test.go` and focused mixed-remapping tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — mixed expansion/removal regression is committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** Ordered contextual actions continue to address original SequenceIndex values correctly when an earlier MultipleSubst expands the stream and a later LigatureSubst removes an input; removal coordinates and source metadata remain stable.
+
+---
+
 ## Font Stage 4242 — Verify ChainContext rollback after nested ligature mutation (2026-12-28)
 
 - [x] Extend the ChainContext sequence-remapping transaction audit with a failure after an earlier nested action has already mutated the cluster slice.
