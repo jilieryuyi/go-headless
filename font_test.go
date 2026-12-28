@@ -16134,6 +16134,7 @@ func TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation(t *te
 }
 
 func TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure(t *testing.T) {
+func TestSelectedGPOSCursivePositioningRollsBackSiblingSubtableFailure(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
 		{GlyphID: 2, HasGlyph: true, Advance: 5, XOffset: 3, YOffset: 4},
