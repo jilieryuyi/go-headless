@@ -13,6 +13,21 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 **Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
 
 
+
+## Stage 321 — Verify GDEF MarkGlyphSets coverage region isolation (2026-12-28)
+
+- [x] Add deterministic coverage for reverse-ordered Coverage offsets and verify each set maps to its own glyph list.
+- [x] Verify a truncated Coverage cannot borrow bytes from the next sibling table.
+- [x] Reject Coverage offsets that point into the MarkGlyphSets offset array.
+- [x] Add reverse-order and sibling-boundary inputs to the existing `FuzzOpenTypeGDEFMarkGlyphSets` corpus.
+- [x] Keep tests in existing `font_gdef_test.go` and `font_test.go`; no new test files or production changes.
+- [x] Commit directly to `main`: `7fbfc0a5`, `7f8286e9`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — deterministic and fuzz boundary cases are committed; awaiting local full-suite validation.
+
+**Acceptance:** Coverage offsets are resolved relative to MarkGlyphSetsDef, decoded correctly regardless of encoded offset order, and each Coverage table is strictly bounded by the next sibling offset.
+
 ## Stage 320 — Cover GDEF top-level child-offset boundaries (2026-12-28)
 
 - [x] Add deterministic coverage for all four GDEF 1.0 Offset16 fields pointing into the header and beyond the available four-byte child prefix.
@@ -21,9 +36,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Add corresponding malformed top-level offset seeds to the existing `FuzzOpenTypeGDEF` corpus.
 - [x] Keep deterministic cases in existing `font_gdef_test.go` and fuzz seeds in existing `font_test.go`; no new test files or production behavior changes.
 - [x] Commit directly to `main`: `6b7fa8ce`, `ff89ec0b`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — deterministic and fuzz regression coverage is committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.nistic and fuzz regression coverage is committed; awaiting local full-suite validation.
 
 **Acceptance:** Every nonzero GDEF top-level child offset is rejected if it overlaps the applicable versioned header, lacks the minimum child prefix, duplicates a sibling offset, or overflows the supported 32-bit ItemVariationStore range. Valid versioned GDEF tables remain accepted.
 
@@ -34,9 +49,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Assert a late hook update against a closed owner neither restores callbacks nor changes its version.
 - [x] Keep the correction in the existing `javascript_test.go`; no production API change or new test file.
 - [x] Commit directly to `main`: `7c516a1f`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — compile-blocking test signature mismatch is corrected; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.ng test signature mismatch is corrected; awaiting user-local full-suite validation.
 
 **Acceptance:** The package compiles, timer-hook cleanup remains verified, and post-close updates cannot restore callbacks or advance the hook version.
 
@@ -47,9 +62,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Add the undefined 1.1 version to the existing GDEF fuzz corpus and assert only standardized minor versions can be accepted.
 - [x] Keep production changes localized to `font_gpos.go`; no new files or dependencies.
 - [x] Commit directly to `main`: `8091f22a`, `fe1bc4c9`, `909480b6`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — parser strictness and regression/fuzz coverage are committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.ness and regression/fuzz coverage are committed; awaiting user-local full-suite validation.
 
 **Acceptance:** GDEF 1.0, 1.2, and 1.3 parse with their respective header lengths; undefined 1.1 and unsupported 1.4 are rejected explicitly.
 
@@ -60,9 +75,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Strengthen the existing GDEF fuzz invariant: whenever MarkAttachClassDef is present and accepted, its decoded class map must cover the complete glyph domain.
 - [x] Keep all additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
 - [x] Commit directly to `main`: `f607a766`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — GDEF MarkAttachClassDef integration seeds and glyph-domain invariant are committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.ntegration seeds and glyph-domain invariant are committed; awaiting user-local full-suite validation.
 
 **Acceptance:** GDEF accepts valid embedded MarkAttachClassDef Format 1/2 tables, rejects malformed child extents/ranges safely, and every accepted MarkAttachClassDef maps exactly the configured glyph domain.
 
