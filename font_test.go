@@ -50123,6 +50123,54 @@ func TestGPOSCursiveSubtablesShareVariationIndexCache(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	entry := []gposPairLookup{{
+		lookupListIndex: 7,
+		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 10, Y: 5, XDevice: device}},
+			2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+			3: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 10, Y: 5, XDevice: device}},
+			4: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+		}},
+	}}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 8},
+		{GlyphID: 3, HasGlyph: true, Advance: 10},
+		{GlyphID: 4, HasGlyph: true, Advance: 8},
+	}
+	parentCache := gposVariationDeviceCache{}
+	parentContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &parentCache}
+	lookupContexts := make(map[int]*gposDeviceContext)
+	for _, target := range []int{0, 2} {
+		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, entry, entry, 7, target, 1,
+			make(map[gposContextualExecutionKey]bool), 1, lookupContexts, parentContext,
+		); err != nil {
+			t.Fatalf("execute contextual CursivePos child at target %d: %v", target, err)
+		}
+		childContext := lookupContexts[7]
+		if childContext == nil || childContext.variationCache == nil {
+			t.Fatalf("target %d did not retain the child CursivePos Lookup cache", target)
+		}
+		if childContext.variationCache.count != 1 {
+			t.Fatalf("after target %d child CursivePos cache has %d entries, want one shared entry", target, childContext.variationCache.count)
+		}
+	}
+	if lookupContexts[7] == nil || lookupContexts[7].variationCache.count != 1 {
+		t.Fatal("repeated contextual CursivePos records did not reuse one child Lookup cache")
+	}
+	if parentCache.count != 0 {
+		t.Fatalf("contextual CursivePos child leaked %d entries into the parent cache, want zero", parentCache.count)
+	}
+}
+
 func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
