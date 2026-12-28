@@ -51576,7 +51576,6 @@ func TestGPOSVariationDeviceCacheInvalidatesAcrossEvaluationContexts(t *testing.
 	// A successful evaluation starts a new generation by replacing, not
 	// mutating, the previous coordinate snapshot.
 	second, err := cache.evaluate(device, context)
-	second, err := cache.evaluate(device, context)
 	if err != nil { t.Fatalf("evaluate changed coordinates: %v", err) }
 	if second.Delta != 4 { t.Fatalf("changed-coordinate delta = %v, want 4", second.Delta) }
 	if cache.count != 1 || cache.coordinates[0] != 0.5 {
