@@ -14445,3 +14445,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** REGRESSION ADDED — awaiting local formatting, compilation, and execution. The previous user feedback confirmed only `gofmt -w font_test.go`; it did not confirm Go tests passed.
 
 **Commit:** `b3aaa945496dbeba4de8b180ba7c87bf792ae4bd`.
+
+
+## 2026-12-28 — repeated GSUB failure report / source-revision reconciliation
+
+- [x] Re-read the three supplied failing regressions and the current `main` implementations in `font_shaper.go`.
+- [x] Verify the empty-run test at the reported location: current `main` asserts that the error contains `reserved flag bits set`; the supplied runtime error text contains that exact substring. Therefore the reported failure is internally inconsistent with the currently fetched test source and must be treated as a stale/different local test revision or a mismatched binary until the tested commit is identified.
+- [x] Verify current contextual executor behavior: ContextSubst and ChainContextSubst share the graph executor, but their active-path entry/leave handling is implemented in separate branches. Preserve this as a targeted investigation; do not change cycle semantics without a reproducible trace.
+- [x] Verify the child-only IgnoreMarks regression fixture: the nested child ContextSubst is expected to skip an intervening mark under its own LookupFlag, while the enclosing lookup remains unfiltered. The shared graph code passes the child flag into the child matcher, so the failure needs a focused trace of selected lookup metadata and rule dispatch before a safe production edit.
+- [ ] Ask for/obtain the exact local `git rev-parse HEAD` and confirm that it includes the latest `main` commit `e9d74921eccd0745b64277652fbc637592082feb`; if not, synchronize the working tree and rerun the three focused tests.
+- [ ] If the local HEAD matches, capture complete verbose output for the three failing tests and inspect the actual selected GSUB lookup plan/records at runtime. Then fix the first confirmed defect and add a focused regression in existing `font_test.go`.
+- [ ] Obtain the other three omitted failing test names and diagnostics; do not mark the suite complete based on partial failure output.
+
+**Status:** IN_PROGRESS — latest source and test fixtures re-inspected. No production-code change is claimed because the empty-run diagnostic contradicts the fetched assertion and the other two failures require runtime lookup-plan tracing; changing execution semantics without reproducing the local revision would risk introducing regressions. CI remains excluded from decisions.
