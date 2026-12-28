@@ -37419,6 +37419,10 @@ func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
 		{0, 1, 0, 1, 0, 0, 0, 8, 0, 1, 0, 1, 0, 3},
 		{0, 1, 0, 1, 0, 0, 0, 7},
 		{0, 1, 0, 2, 0, 0, 0, 12, 0, 0, 0, 12},
+		// Reverse-ordered independent Coverage tables (offsets are relative to the definition).
+		{0, 1, 0, 2, 0, 0, 0, 18, 0, 0, 0, 12, 0, 1, 0, 1, 0, 3, 0, 1, 0, 1, 0, 9},
+		// The first Coverage ends at the next sibling offset and cannot borrow its bytes.
+		{0, 1, 0, 2, 0, 0, 0, 12, 0, 0, 0, 16, 0, 1, 0, 1, 0, 1, 0, 1, 0, 7},
 		{0, 2, 0, 0},
 		nil,
 	} {
