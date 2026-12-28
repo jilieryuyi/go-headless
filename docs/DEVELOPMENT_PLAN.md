@@ -12834,3 +12834,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — cross-Lookup attachment-phase rollback regression committed; local verification pending.
 
 **Acceptance:** A failure in a later MarkToLigature Lookup must not expose earlier MarkToBase positioning from the same base/ligature attachment phase.
+
+
+
+### Stage 4191 — Verify MarkToMark pass rollback includes VariationIndex cache isolation (2026-12-28)
+
+- [x] Add a successful control proving an initial MarkToMark Lookup evaluates a valid Anchor format-3 VariationIndex and positions its child mark.
+- [x] Follow it with a distinct MarkToMark Lookup whose parent anchor has an invalid VariationIndex.
+- [x] Assert the failed multi-Lookup pass commits none of the earlier child positioning.
+- [x] Assert a pre-populated caller-owned VariationIndex cache remains byte-for-byte unchanged after the later Lookup fails.
+- [x] Reuse \`font_test.go\`; no new test file or dependency.
+- [x] Commit regression directly to \`main\`: \`bd5429abf9023aca3120044e82fdfbefd9361936\`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — MarkToMark cross-Lookup VariationIndex rollback regression committed; local verification pending.
+
+**Acceptance:** A later MarkToMark Lookup failure must roll back earlier staged mark positions and must not mutate caller-owned VariationIndex cache state.
