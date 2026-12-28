@@ -6,7 +6,7 @@
 - [x] Include a later visible glyph covered by the child rule and a leaf SingleSubst, so incorrectly skipping the ignored start causes an observable mutation.
 - [x] Assert the parent still matches and the entire cluster slice remains unchanged after the child lookup rejects its start.
 - [x] Commit directly to `main`: `839123534b64774d5952a4d4dccfec440496ecb6`.
-- [ ] Run `gofmt -w font_test.go` locally after this addition.
+- [x] User-reported local formatting: `gofmt -w font_test.go` passed.
 - [ ] Run `go test ./... -run '^TestOpenTypeNestedChainContextRejectsEveryIgnoredStartClass$' -count=1 -v -timeout=120s`.
 - [ ] Run the Stage 4272–4274 direct and nested filtering regressions, broader nested GSUB contextual tests, and the full local suite. CI results are ignored.
 
