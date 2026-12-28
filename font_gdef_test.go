@@ -4717,6 +4717,47 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 		}
 	})
 
+	t.Run("referenced lookup validates GDEF-dependent flags", func(t *testing.T) {
+		tests := []struct {
+			name       string
+			flag       uint16
+			gdef       *gposGlyphDefinition
+			wantErr    string
+		}{
+			{name: "mark filtering set without GDEF", flag: 0x0010, wantErr: "requires a GDEF table"},
+			{name: "mark filtering set index out of range", flag: 0x0010, gdef: &gposGlyphDefinition{}, wantErr: "MarkFilteringSet index 0 out of range"},
+			{name: "ignore marks without glyph classes", flag: 0x0008, gdef: &gposGlyphDefinition{}, wantErr: "require a GDEF GlyphClassDef"},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				clusters := newCluster()
+				before := append([]ShapedCluster(nil), clusters...)
+				lookups := []gposPairLookup{
+					{
+						lookupListIndex: 0,
+						contextual: []gposContextRule{{
+							Input:   [][]uint16{{7}},
+							Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+						}},
+					},
+					{
+						lookupListIndex: 1,
+						lookupFlag:      tt.flag,
+						glyphDefinition: tt.gdef,
+						single:          map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
+					},
+				}
+				err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+					t.Fatalf("GDEF-dependent LookupFlag error = %v, want %q", err, tt.wantErr)
+				}
+				if !reflect.DeepEqual(clusters, before) {
+					t.Fatalf("invalid-flag failure partially changed clusters: got %+v, want %+v", clusters, before)
+				}
+			})
+		}
+	})
+
 	t.Run("excessive nested depth reports an error without mutation", func(t *testing.T) {
 		clusters := newCluster()
 		before := append([]ShapedCluster(nil), clusters...)
