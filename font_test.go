@@ -17230,6 +17230,45 @@ func TestOpenTypeGPOSContextualLookupPreservesCrossTypeSubtableOrder(t *testing.
 	}
 }
 
+func TestOpenTypeGPOSContextualLookupFallsThroughAcrossSubtableTypes(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		firstChained bool
+	}{
+		{name: "ContextPos non-match permits later ChainContextPos", firstChained: false},
+		{name: "ChainContextPos non-match permits later ContextPos", firstChained: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+			first := gposPairLookup{lookupListIndex: 0}
+			second := gposPairLookup{lookupListIndex: 0}
+			firstRule := gposContextRule{Input: [][]uint16{{11}}}
+			secondRule := gposContextRule{
+				Input:   [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}
+			if tc.firstChained {
+				first.chainedContextual = []gposContextRule{firstRule}
+				second.contextual = []gposContextRule{secondRule}
+			} else {
+				first.contextual = []gposContextRule{firstRule}
+				second.chainedContextual = []gposContextRule{secondRule}
+			}
+			lookups := []gposPairLookup{
+				first,
+				second,
+				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("later cross-type subtable did not execute after a non-match: %v", err)
+			}
+			if got := clusters[0].XOffset; got != 7 {
+				t.Fatalf("later matching subtable offset = %v, want 7", got)
+			}
+		})
+	}
+}
+
 func TestOpenTypeGPOSContextualLookupAdvancesPastMatchedInputButNotLookahead(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true},
