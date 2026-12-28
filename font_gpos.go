@@ -1697,10 +1697,11 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 				}
 				// SinglePos-only dependency graphs touch only their record
 				// targets; use a compact undo journal instead of cloning the run.
-				if handled, err := applyGPOSContextualSingleRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext); handled {
-					if err != nil {
-						return false, position, err
-					}
+				handledSingle, journalErr := applyGPOSContextualSingleRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext)
+				if journalErr != nil {
+					return false, position, journalErr
+				}
+				if handledSingle {
 					return true, lastInput, nil
 				}
 				// Pair, attachment, cursive, and nested contextual dependencies
