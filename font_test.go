@@ -53256,6 +53256,27 @@ func TestGPOSReferencedLookupValidatesEntryBeforeAbsentTargetNoOp(t *testing.T) 
 		})
 	}
 
+	t.Run("valid MarkAttachmentType remains a no-op for absent target", func(t *testing.T) {
+		contexts := make(map[int]*gposDeviceContext)
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, XOffset: 5}}
+		entry := []gposPairLookup{{
+			lookupListIndex: 11,
+			lookupFlag:      0x0100,
+			glyphDefinition: &gposGlyphDefinition{hasMarkAttachClassDef: true},
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+		}}
+		err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, entry, entry, 11, 0, 1,
+			make(map[gposContextualExecutionKey]bool), 1, contexts,
+		)
+		if err != nil {
+			t.Fatalf("valid MarkAttachmentType with absent target: %v", err)
+		}
+		if len(contexts) != 0 || clusters[0].XOffset != 5 {
+			t.Fatalf("valid absent-target lookup had side effects: contexts=%#v clusters=%#v", contexts, clusters)
+		}
+	})
+
 	t.Run("valid entry remains a no-op for absent target", func(t *testing.T) {
 		contexts := make(map[int]*gposDeviceContext)
 		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, XOffset: 3}}
