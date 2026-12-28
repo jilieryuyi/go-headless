@@ -1,3 +1,17 @@
+## Stage 443 — Reject VariationIndex evaluation through a nil cache receiver
+
+- [x] Guard the cache evaluator against a nil receiver before accessing cache storage.
+- [x] Return a descriptive error for a non-nil VariationIndex Device when the cache receiver is unavailable.
+- [x] Preserve nil-Device no-op behavior even when the cache receiver is nil.
+- [x] Add regression coverage to the existing `font_test.go`; no new test file.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — the cache boundary now handles both missing positioning context and missing cache receiver without panicking. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** Invalid cache ownership must produce an explicit error without panic or cache mutation; nil Device remains a no-op.
+
+---
+
 ## Stage 442 — Reject GPOS Device evaluation without a positioning context
 
 - [x] Make the bounded cache evaluator return a descriptive error when a non-nil Device table is evaluated with a nil positioning context.
