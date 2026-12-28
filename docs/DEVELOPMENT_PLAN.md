@@ -1,3 +1,17 @@
+## Font Stage 4155 — Repair nested GPOS target semantics and regression fixtures (2026-12-28)
+
+- [x] Fix nested CursivePos execution when a PosLookupRecord target is the right endpoint: resolve the preceding glyph in the child Lookup's filtered glyph stream and execute only that pair.
+- [x] Correct the nested MarkToBase GDEF fixture to use glyph-ID-indexed class data with the required glyph-zero slot; preserve the MarkFilteringSet scenarios.
+- [x] Correct the CursivePos VariationIndex control expectation to include the source glyph's existing XOffset (1), yielding XOffset 21 rather than 20.
+- [x] Keep regression updates in the existing `font_test.go`; no new test file or dependency.
+- [ ] Run the three reported focused regressions and the full local suite; inspect the five omitted failures separately if they remain.
+
+**Status:** IN_PROGRESS — implementation and fixture corrections committed as `8cd23f1d` and `588d30a8`; local verification pending. CI results are ignored.
+
+**Acceptance:** Nested CursivePos PosLookupRecords correctly resolve pairs at either endpoint; GDEF mark filtering fixtures index glyph classes by actual GlyphID; rollback controls assert mathematically correct positions.
+
+---
+
 ## Font Stage 4154 — Remove per-call allocation from record-free contextual GPOS matching (2026-12-28)
 
 - [x] Trace the reported one-allocation regression to filtered Lookup-entry materialization in the single-position contextual executor.
