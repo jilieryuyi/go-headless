@@ -10,14 +10,16 @@
 
 ## Font Stage 4453 — preserve sparse child-context registry shape on rollback (2026-12-29)
 
-- [ ] Extend an existing GPOS contextual sparse-transaction test in `font_test.go`; do not create a test file.
-- [ ] Seed the child Lookup context registry with an explicit nil entry for a referenced LookupList index.
-- [ ] Execute a valid sparse child record, then force a later sibling record to fail after the first child context has been created.
-- [ ] Assert rollback restores the registry's original nil-entry shape (rather than deleting the key or retaining a newly created context).
-- [ ] Add a successful retry control using the same registry and cluster slice.
+- [x] Extend the existing `font_test.go` test suite; do not create a test file.
+- [x] Seed the child Lookup context registry with an explicit nil entry for LookupList index 1.
+- [x] Execute a valid SinglePos sibling, then force a later sibling to fail with a negative horizontal advance.
+- [x] Assert rollback restores the registry's original nil-entry shape and restores the complete cluster slice.
+- [x] Add a successful retry control using the same registry and initial cluster values.
 - [ ] Run gofmt, the focused sparse contextual rollback test, related PairPos/SinglePos rollback tests, and the complete Go test suite locally. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (next regression selected; implementation and local validation pending).
+**Task status:** IN_PROGRESS (regression committed to `main`; awaiting local formatting and test feedback).
+
+**Implementation commit:** `01749c421ea7ae52a38f8311662b629144b07318`.
 
 **Rationale:** `applyGPOSContextualSparseRecords` distinguishes an absent child-context registry key from a key that is present with a nil value. Its rollback path deliberately restores those two states differently. Existing coverage exercises retained and newly created child contexts, but the explicit nil-entry case makes that map-shape contract observable and protects subsequent retries from stale context ownership.
 
