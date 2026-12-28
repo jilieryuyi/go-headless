@@ -97,3 +97,37 @@ go test ./... -json -timeout=300s
 
 Local Go tests have not been run here. CI results remain ignored. No new test
 file was added.
+
+## Stage 4339 — contextual attachment first-match state
+
+**Date:** 2026-12-28  
+**Status:** IMPLEMENTED — awaiting local validation
+
+The contextual child attachment branch previously called the public staged
+wrappers for MarkToBase, MarkToLigature, and MarkToMark. Those wrappers clone
+and replace the lookup's attachment match-state map on commit. The branch
+then inspected its original local map to decide whether the target had
+matched. That map could remain unchanged, allowing a later subtable in the
+same child Lookup to execute even though an earlier subtable had already
+positioned the target.
+
+Changed the nested branch to call the corresponding in-place executors.
+The parent contextual transaction already stages the full cluster run, and
+the child Lookup owns its isolated device context, so the in-place path
+preserves both transaction ownership and shared target match state.
+
+Added `TestGPOSContextualMarkToMarkStopsAfterFirstMatchingSubtable` to
+existing `font_test.go`. Its first MarkToMark subtable successfully attaches
+the target; a later sibling contains an unsupported outline-point anchor
+that would fail if incorrectly executed. The test asserts successful
+execution and the first subtable's resulting offsets.
+
+Validation commands:
+
+```sh
+go test ./... -run 'TestGPOSContextualMarkToMarkStopsAfterFirstMatchingSubtable|TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet|TestGPOSContextualMarkToMarkUsesContextualMarkTo(Base|Ligature)ParentOffset|TestGPOSMarkToMarkSubtablesShareVariationIndexCache' -count=1 -v -timeout=120s
+go test ./... -json -timeout=300s
+```
+
+Local Go tests have not been run here. CI results remain ignored. No new test
+file was added.
