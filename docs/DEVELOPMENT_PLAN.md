@@ -1,3 +1,19 @@
+## Stage 417 — Benchmark sparse contextual execution crossover (2026-12-28)
+
+- [x] Add an end-to-end benchmark for `applyGPOSContextualSparseRecords` at 7, 8, 9, 16, and 32 records.
+- [x] Cover one shared dependency and all-unique dependencies to include descriptor lookup and LookupList attachment costs.
+- [x] Verify each iteration matches and applies the expected aggregate SinglePos adjustment.
+- [x] Keep the benchmark in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `841bf477`.
+- [ ] Obtain local `-benchmem -count=10` measurements before any threshold or algorithm change.
+- [ ] Compare builder-only Stage 416 results with full sparse-execution crossover.
+
+**Status:** BENCHMARK ADDED — this measures dependency construction, LookupList attachment, preflight, and transaction journaling together; no performance conclusion is claimed before local measurements.
+
+**Acceptance:** All benchmark cases execute the expected number of SinglePos records and distinguish repeated from all-distinct dependencies on both sides of the strategy boundary.
+
+---
+
 ## Stage 416 — Benchmark contextual index threshold crossover (2026-12-28)
 
 - [x] Add a focused benchmark for 7, 8, 9, 16, and 32 PosLookupRecords around the linear/indexed strategy boundary.
