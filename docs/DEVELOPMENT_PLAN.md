@@ -1,3 +1,16 @@
+## Font Stage 4347 — cover Selected GPOS BaseMark-to-MarkToMark cache rollback (2026-12-28)
+
+- [x] Strengthen the existing selected-pass rollback regression: the successful BaseMark Lookup now resolves a real VariationIndex anchor before the later MarkToMark Lookup fails on an unsupported point anchor.
+- [x] Add a successful BaseMark-only control and assert the VariationIndex-adjusted attachment coordinates.
+- [x] Seed a caller-owned VariationIndex cache with a distinct bound coordinate context and snapshot both cache contents and coordinate backing storage.
+- [x] Assert the complete selected positioning pass rolls back earlier BaseMark glyph offsets and preserves caller cache state/storage after MarkToMark failure.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production behavior change.
+- [ ] Run the focused selected-pass rollback test, related GPOS cache regressions, and full suite on local `main`.
+
+**Status:** REGRESSION COVERAGE COMMITTED; LOCAL GO TESTS NOT RUN in this execution environment. CI excluded.
+
+---
+
 ## Font Stage 4346 — assert MarkToBase cross-Lookup cache isolation (2026-12-28)
 
 - [x] Extend the existing cross-Lookup rollback regression so the earlier MarkToBase Lookup resolves a valid VariationIndex anchor before a later Lookup fails on an unresolved point anchor.

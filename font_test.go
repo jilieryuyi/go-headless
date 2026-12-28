@@ -51021,12 +51021,17 @@ func TestApplyGPOSPairAdjustmentsRequiresFontWithoutMutatingShapedText(t *testin
 
 
 func TestSelectedGPOSPositioningPassRollsBackBaseMarkWhenMarkToMarkFails(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	before := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 4, YOffset: -2},
 		{GlyphID: 2, HasGlyph: true, Advance: 3, XOffset: 7, YOffset: 6},
 		{GlyphID: 3, HasGlyph: true, XOffset: -8, YOffset: 9},
 	}
-	shaped := &ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
 	lookups := []gposPairLookup{
 		{
 			lookupListIndex: 6,
@@ -51036,7 +51041,7 @@ func TestSelectedGPOSPositioningPassRollsBackBaseMarkWhenMarkToMarkFails(t *test
 					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
 				},
 				bases: map[uint16][]*gposMarkBaseAnchor{
-					1: {{AnchorFormat: 1, X: 10, Y: 20}},
+					1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: device}},
 				},
 				classCount: 1,
 			},
@@ -51056,12 +51061,43 @@ func TestSelectedGPOSPositioningPassRollsBackBaseMarkWhenMarkToMarkFails(t *test
 		},
 	}
 
-	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
+	// The isolated BaseMark Lookup must resolve the VariationIndex anchor
+	// before the following MarkToMark Lookup reaches its unsupported point.
+	control := &ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
+	if err := applySelectedGPOSPositioningPass(control, lookups[:1], 1, &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}); err != nil {
+		t.Fatalf("successful selected BaseMark VariationIndex control: %v", err)
+	}
+	if got := control.Clusters[1]; got.XOffset != 19 || got.YOffset != 22 {
+		t.Fatalf("selected BaseMark VariationIndex offset = (%g,%g), want (19,22)", got.XOffset, got.YOffset)
+	}
+
+	shaped := &ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
+	}
+	beforeCache := callerCache
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	callerCoordinates := &callerCache.coordinates[0]
+	deviceContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+
+	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, deviceContext)
 	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
 		t.Fatalf("later MarkToMark error = %v, want missing glyph-outline context", err)
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("MarkToMark failure committed earlier BaseMark positioning:\nbefore: %#v\nafter:  %#v", before, shaped.Clusters)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("selected BaseMark/MarkToMark rollback mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != callerCoordinates {
+		t.Fatal("selected BaseMark/MarkToMark rollback replaced caller cache coordinate storage")
 	}
 }
 
