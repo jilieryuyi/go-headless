@@ -1,3 +1,16 @@
+## Font Stage 4374 — validate normalized coordinates before GPOS cache hits (2026-12-29)
+
+- [x] Identify that a matching VariationIndex cache entry can return before `itemVariationStore.evaluateDelta`, bypassing normalized-coordinate validation.
+- [x] Extract axis-count, finiteness, and [-1, 1] checks into shared `validateNormalizedVariationCoordinates` logic used by both direct evaluation and cache lookup.
+- [x] Validate coordinates before a GPOS VariationIndex cache hit can return a memoized delta.
+- [x] Add focused cases for NaN, positive infinity, below-range, above-range, and axis-count mismatch against a pre-populated matching cache entry; assert rejection preserves the cache snapshot.
+- [ ] Run gofmt and the focused cache-hit coordinate validation regression locally.
+- [ ] Run the GPOS VariationIndex cache and variation evaluation regression groups. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing font tests remain in `font_test.go`; no new test file was added.
+
+**Acceptance:** Invalid normalized coordinates are rejected consistently whether a VariationIndex is evaluated cold or served from cache, without mutating the cache.
+
 ## Font Stage 4373 — bitwise cache immutability checks for corrupt entries (2026-12-29)
 
 - [x] Trace `TestGPOSVariationDeviceCacheRejectsCorruptEntries` and confirm `evaluate` rejects non-finite cached deltas before mutating the cache.
