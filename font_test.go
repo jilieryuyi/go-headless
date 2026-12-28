@@ -20967,6 +20967,37 @@ func TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates(t *testing.T) {
 	}
 }
 
+func TestGPOSPairValueRecordsShareVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.25}})
+	if context == nil || context.variationCache == nil {
+		t.Fatal("PairPos lookup context did not receive a VariationIndex cache")
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	left := &ShapedCluster{Advance: 10}
+	right := &ShapedCluster{YOffset: 3}
+	value := gposPairAdjustment{
+		XAdvance: 1,
+		SecondYPlacement: 2,
+		Devices: [8]*gposDeviceTable{device, nil, nil, nil, nil, device, nil, nil},
+	}
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 2, context); err != nil {
+		t.Fatalf("apply PairPos ValueRecords: %v", err)
+	}
+	// The region scalar at coordinate 0.25 is 0.5, so the variation
+	// adjustment is 2 design units and scales to 4 for each ValueRecord.
+	if left.Advance != 16 || right.YOffset != 11 {
+		t.Fatalf("PairPos results = advance %v, second y offset %v; want 16 and 11", left.Advance, right.YOffset)
+	}
+	if context.variationCache.count != 1 {
+		t.Fatalf("PairPos ValueRecords cached %d entries, want one shared VariationIndex result", context.variationCache.count)
+	}
+}
+
 func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
