@@ -1,3 +1,19 @@
+## Font Stage 4242 — Verify ChainContext rollback after nested ligature mutation (2026-12-28)
+
+- [x] Extend the ChainContext sequence-remapping transaction audit with a failure after an earlier nested action has already mutated the cluster slice.
+- [x] Add a regression in the existing `font_test.go`: nested LigatureSubst merges the first two inputs, then a later action references an out-of-range original SequenceIndex.
+- [x] Assert the operation returns an error, reports no successful match or removals, and restores the complete original cluster slice including glyph IDs, text, break metadata, and ligature component provenance.
+- [x] Keep coverage in the existing test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `336cc621b5e8c4d6633239323e2fc5a1dad29944`.
+- [ ] Run `gofmt -w font_test.go` and focused ChainContext transaction/remapping tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — rollback regression is committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** If any later nested ChainContext action fails after a ligature has consumed clusters, the whole contextual operation is atomic: original clusters are restored and no partial removals escape.
+
+---
+
 ## Font Stage 4241 — Verify repeated ChainContext ligature remapping (2026-12-28)
 
 - [x] Extend Stage 4240 from one removal to multiple ordered nested ligature actions in a single ChainContextSubst rule.
