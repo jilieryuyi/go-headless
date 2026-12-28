@@ -1,3 +1,18 @@
+## Stage 421 — Extend contextual dependency benchmarks to high cardinality (2026-12-28)
+
+- [x] Extend the existing 16,384-record builder benchmark to 4,096, 8,192, and 16,384 unique dependencies.
+- [x] Retain repeated and sequential distributions for all cardinalities.
+- [x] Retain low-five-bit-correlated coverage only through 2,048 unique dependencies, the maximum possible distinct count when five low bits are fixed in a uint16 key.
+- [x] Reuse the existing benchmark in `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `2683a4cb`.
+- [ ] Collect local `-benchmem -count=10` results and compare allocations and time across cardinalities.
+
+**Status:** HIGH-CARDINALITY BENCHMARK COVERAGE ADDED — no performance improvement or threshold change is claimed before measurements.
+
+**Acceptance:** The benchmark reports builder cost for repeated and all-unique distributions through the full 16,384-record cardinality without uint16 wraparound invalidating the low-bit-correlated cases.
+
+---
+
 ## Stage 420 — Exercise dependency-index growth boundaries (2026-12-28)
 
 - [x] Extend the existing dependency-order/mapping test with unique counts immediately below and above table-growth boundaries: 8/9, 16/17, 32/33, and 64/65.
