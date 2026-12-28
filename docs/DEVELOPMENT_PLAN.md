@@ -1,3 +1,16 @@
+## Font Stage 4393 — verify ItemVariationStore region-axis mismatch diagnostics (2026-12-29)
+
+- [x] Re-read the current `main` implementation of `itemVariationStore.evaluateDelta` and `variationRegionScalar`.
+- [x] Re-read the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/region_axis_count_mismatch` fixture and its exact expected diagnostic.
+- [x] Confirm the fixture selects nonzero VariationIndex (outer 1, inner 1), uses one ItemVariationData region slot, and deliberately supplies a zero-axis region against a one-axis coordinate vector.
+- [x] Confirm the implementation wraps the region-axis mismatch with outer/inner indices, region index, and slot while preserving the underlying `variation coordinate count` diagnostic.
+- [ ] Run the focused region-axis mismatch subtest against the exact current `main` checkout and capture its complete failure output if it still fails.
+- [ ] Run the ItemVariationStore evaluation and GPOS VariationIndex cache regression groups locally. CI results remain ignored.
+
+**Status:** CURRENT-MAIN SOURCE AND ASSERTION ARE CONSISTENT; NO PRODUCTION DEFECT IS CONFIRMED. Runtime validation remains blocked because this execution environment cannot resolve `github.com`. Do not weaken validation or change the expected diagnostic without a reproducible current-main failure.
+
+**Acceptance:** The focused subtest passes against the exact current-main source, or its actual-versus-expected diagnostic is captured and used to isolate a reproducible defect before changing code.
+
 ## Font Stage 4392 — verify nonzero VariationIndex identity on cache-hit failures (2026-12-29)
 
 - [x] Strengthen the existing cache-hit invalid-coordinate regression to use a nonzero VariationIndex pair (outer 3, inner 7).
