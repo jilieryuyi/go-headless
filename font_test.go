@@ -34419,6 +34419,83 @@ func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing
 }
 
 
+func TestGPOSReferencedCursiveSeparateRegistriesDoNotShareMatchStateOrCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	entry := []gposPairLookup{{
+		lookupListIndex: 11,
+		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 10, Y: 5, XDevice: device}},
+			2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+		}},
+	}}
+	firstParent := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+	secondParent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	firstRegistry := make(map[int]*gposDeviceContext)
+	secondRegistry := make(map[int]*gposDeviceContext)
+	firstClusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 8},
+	}
+	secondClusters := append([]ShapedCluster(nil), firstClusters...)
+
+	runLookup := func(clusters []ShapedCluster, parent *gposDeviceContext, registry map[int]*gposDeviceContext) {
+		t.Helper()
+		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, entry, entry, 11, 0, 1,
+			make(map[gposContextualExecutionKey]bool), 1, registry, parent,
+		); err != nil {
+			t.Fatalf("execute CursivePos child Lookup: %v", err)
+		}
+	}
+	runLookup(firstClusters, firstParent, firstRegistry)
+	firstChild := firstRegistry[11]
+	if firstChild == nil || firstChild.variationCache == nil {
+		t.Fatal("first registry did not retain its CursivePos child Context/cache")
+	}
+	const pairKey = uint64(0)<<32 | 1
+	if !firstChild.cursiveMatchState[pairKey] {
+		t.Fatalf("first CursivePos pair was not recorded: %#v", firstChild.cursiveMatchState)
+	}
+	if firstChild.variationCache.count != 1 || firstChild.variationCache.coordinates[0] != 0.25 {
+		t.Fatalf("first CursivePos cache = %+v, want one entry at coordinate 0.25", *firstChild.variationCache)
+	}
+	firstCache := firstChild.variationCache
+	firstState := firstChild.cursiveMatchState
+
+	// A marker in the first rule's state must not leak into a second,
+	// independently-created rule registry for the same LookupList index.
+	const stalePair = uint64(8)<<32 | 9
+	firstState[stalePair] = true
+	runLookup(secondClusters, secondParent, secondRegistry)
+	secondChild := secondRegistry[11]
+	if secondChild == nil || secondChild.variationCache == nil {
+		t.Fatal("second registry did not retain its CursivePos child Context/cache")
+	}
+	if secondChild == firstChild || secondChild.variationCache == firstCache {
+		t.Fatal("independent CursivePos rule registries shared a child Context or cache")
+	}
+	if secondChild.cursiveMatchState == nil || secondChild.cursiveMatchState[stalePair] {
+		t.Fatalf("second rule inherited stale CursivePos match state: %#v", secondChild.cursiveMatchState)
+	}
+	if !secondChild.cursiveMatchState[pairKey] {
+		t.Fatalf("second CursivePos pair was not recorded: %#v", secondChild.cursiveMatchState)
+	}
+	if secondChild.variationCache.count != 1 || secondChild.variationCache.coordinates[0] != 0.5 {
+		t.Fatalf("second CursivePos cache = %+v, want one entry at coordinate 0.5", *secondChild.variationCache)
+	}
+	if firstChild.cursiveMatchState[stalePair] != true {
+		t.Fatal("second CursivePos rule mutated the first rule's retained match-state map")
+	}
+	if firstParent.Coordinates[0] != 0.25 || secondParent.Coordinates[0] != 0.5 {
+		t.Fatalf("CursivePos child execution mutated parent coordinates: (%v,%v)", firstParent.Coordinates, secondParent.Coordinates)
+	}
+}
+
 func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
