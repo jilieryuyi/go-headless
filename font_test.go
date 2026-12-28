@@ -13586,8 +13586,53 @@ func TestSelectedGPOSLookupSiblingBoundsScale(t *testing.T) {
 			t.Fatalf("lookup %d SinglePos[%d] = %+v, present=%t; want XAdvance=%d", i, glyph, value, ok, i+1)
 		}
 	}
-	bad := append([]byte(nil), fontData...)
 	firstLookup := lookupHeadersStart
+	malformedHeaders := []struct {
+		name   string
+		mutate func([]byte)
+	}{
+		{
+			name: "subtable offset points into its own Lookup header",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[firstLookup+6:], 7)
+			},
+		},
+		{
+			name: "subtable offset points at the next Lookup header",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[firstLookup+6:], 8)
+			},
+		},
+		{
+			name: "subtable offset exceeds LookupList bounds",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[firstLookup+6:], 0xffff)
+			},
+		},
+		{
+			name: "subtable count extends the header into a sibling Lookup",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[firstLookup+4:], 2)
+			},
+		},
+		{
+			name: "MarkFilteringSet field is truncated by the sibling Lookup",
+			mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[firstLookup+2:], 0x0010)
+			},
+		},
+	}
+	for _, tc := range malformedHeaders {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := append([]byte(nil), fontData...)
+			tc.mutate(bad)
+			font.data = bad
+			if _, err := font.parseSelectedGPOSPairLookups(nil); err == nil {
+				t.Fatalf("accepted malformed GPOS Lookup header: %s", tc.name)
+			}
+		})
+	}
+	bad := append([]byte(nil), fontData...)
 	binary.BigEndian.PutUint16(bad[firstLookup+6:], uint16(payloadStart-firstLookup+1))
 	font.data = bad
 	if _, err := font.parseSelectedGPOSPairLookups(nil); err == nil {
