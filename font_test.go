@@ -13409,7 +13409,7 @@ func BenchmarkOpenTypeGPOSLookupVariationCache(b *testing.B) {
 		shared bool
 	}{
 		{name: "per_position", shared: false},
-		{name: "lookup_shared", shared: true},
+		{name: "lookup_scope_context", shared: true},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
 			var cache gposVariationDeviceCache
@@ -20362,20 +20362,21 @@ func BenchmarkOpenTypeGPOSAnchorVariationCache(b *testing.B) {
 		{name: "lookup_shared", shared: true},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
-			context := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
-			var cache gposVariationDeviceCache
-			if tc.shared {
-				context.variationCache = &cache
-			}
+			baseContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
+				lookupContext := baseContext
+				if tc.shared {
+					// Exercise the same private-context creation used by production
+					// attachment/cursive Lookup execution, including its setup cost.
+					lookupContext = gposLookupDeviceContext(baseContext)
+				}
 				for j := 0; j < 16; j++ {
-					if _, _, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, context, 2); err != nil {
+					if _, _, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, lookupContext, 2); err != nil {
 						b.Fatalf("resolve anchor %d: %v", j, err)
 					}
 				}
-				cache = gposVariationDeviceCache{}
 			}
 		})
 	}
