@@ -1,3 +1,18 @@
+## Font Stage 4162 — Preserve GPOS attachment Lookup identity in interleaved worklists (2026-12-28)
+
+- [x] Remove the assumption that all subtables for one LookupList entry are adjacent in the attachment executor.
+- [x] Group base/ligature attachment subtables by LookupListIndex while preserving first-occurrence Lookup order and original subtable order within each Lookup.
+- [x] Add an interleaved MarkToLigature regression (`21, 22, 21`) proving subtables 1 and 3 share first-match state and Lookup 22 executes as a distinct later transaction.
+- [x] Keep implementation in `font_gpos.go` and regression in the existing `font_test.go`; no new files or dependencies.
+- [ ] Run the interleaved regression together with base/ligature same-Lookup and cross-Lookup tests.
+- [ ] Run the PairPos VariationIndex cache and contextual GPOS regressions from Stage 4161, then the full local suite.
+
+**Status:** IN_PROGRESS — implementation committed as `45bafd77`; regression committed as `f41333c2`. Local test execution is not available through the connected GitHub repository interface; awaiting user-local validation. CI results are ignored.
+
+**Acceptance:** A LookupList entry has one attachment match journal even when its subtables are interleaved with another entry; distinct LookupList entries retain first-occurrence order and replace prior attachment results only for marks they match.
+
+---
+
 ## Font Stage 4161 — Correct PairPos ValueRecord device-slot fixture (2026-12-28)
 
 - [x] Trace the reported advance mismatch to the PairPos fixture's flattened Device slot mapping.
