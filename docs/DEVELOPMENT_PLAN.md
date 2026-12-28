@@ -1,11 +1,12 @@
 ## Stage 257 — Bound PairPos and ValueRecord sibling-boundary lookup cost (2026-12-28)
 
-- [ ] Use sorted sibling boundaries for logarithmic next-offset lookup in PairPos Format 1 and ValueRecord Device resolution.
-- [ ] Replace the nested Device-versus-PairSet overlap scan with a sorted interval check, preserving rejection of overlapping inline records.
-- [ ] Add regression coverage in the existing `font_test.go` for many PairSets and shared Device references, including unsorted physical offsets and overlap rejection.
+- [x] Use sorted sibling boundaries for logarithmic next-offset lookup in PairPos Format 1 and ValueRecord Device resolution.
+- [x] Replace the nested Device-versus-PairSet overlap scan with a sorted interval check, preserving rejection of overlapping inline records.
+- [x] Add regression coverage in the existing `font_test.go` for 1,024 reversed physical PairSets and shared Device references, including overlap rejection.
+- [x] Commit directly to `main`: `b1faba66` (production), `cb667748` (regression).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — bounded lookup optimization and regression coverage are being implemented.
+**Status:** IN_PROGRESS — sorted sibling lookup and interval sweep are committed; local full-suite validation is pending.
 
 **Acceptance:** PairPos Format 1 retains existing parsing and overlap semantics while avoiding repeated linear scans over sorted sibling boundaries.
 
