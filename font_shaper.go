@@ -348,34 +348,38 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				leave, enterErr = path.enter(record.LookupListIndex, depth+1)
 				if enterErr != nil { return false, nil, enterErr }
 			}
-			for _, nestedRule := range rules {
-				parentSequencePositions := append([]int(nil), sequencePositions...)
-				parentPositionMap := []int(nil)
-				if positionMap != nil { parentPositionMap = append([]int(nil), (*positionMap)...)}
-				childPositionMap := []int(nil)
-				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedReverseChains, nestedChainContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1, &childPositionMap)
-				if nestedErr != nil {
-					leave()
-					return false, nil, nestedErr
-				}
-				if matched {
-					remapAfterRemoval(nestedRemoved, target)
-					for i, currentPosition := range parentSequencePositions {
-						if currentPosition >= 0 && currentPosition < len(childPositionMap) {
-							sequencePositions[i] = childPositionMap[currentPosition]
-						}
-					}
-					if positionMap != nil {
-						for i, currentPosition := range parentPositionMap {
+			// Keep the activation scoped to this nested lookup record. Deferring
+			// release inside the closure guarantees cleanup on errors and panics
+			// without retaining the activation for later sibling records.
+			nestedErr := func() error {
+				defer leave()
+				for _, nestedRule := range rules {
+					parentSequencePositions := append([]int(nil), sequencePositions...)
+					parentPositionMap := []int(nil)
+					if positionMap != nil { parentPositionMap = append([]int(nil), (*positionMap)...)}
+					childPositionMap := []int(nil)
+					matched, nestedRemoved, applyErr := applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedReverseChains, nestedChainContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1, &childPositionMap)
+					if applyErr != nil { return applyErr }
+					if matched {
+						remapAfterRemoval(nestedRemoved, target)
+						for i, currentPosition := range parentSequencePositions {
 							if currentPosition >= 0 && currentPosition < len(childPositionMap) {
-								(*positionMap)[i] = childPositionMap[currentPosition]
+								sequencePositions[i] = childPositionMap[currentPosition]
 							}
 						}
+						if positionMap != nil {
+							for i, currentPosition := range parentPositionMap {
+								if currentPosition >= 0 && currentPosition < len(childPositionMap) {
+									(*positionMap)[i] = childPositionMap[currentPosition]
+								}
+							}
+						}
+						break
 					}
-					break
 				}
-			}
-			leave()
+				return nil
+			}()
+			if nestedErr != nil { return false, nil, nestedErr }
 		}
 		if chainRules, ok := nestedChainContexts[record.LookupListIndex]; ok {
 			nestedLookup := openTypeContextSubstitutionLookup{
