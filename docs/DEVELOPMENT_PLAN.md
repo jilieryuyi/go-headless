@@ -1,3 +1,20 @@
+## Stage 412 — Compact contextual record dependency mapping (2026-12-28)
+
+- [x] Change the per-record dependency descriptor mapping from `[]int` to `[]uint16`, matching the OpenType LookupListIndex domain.
+- [x] Preserve the complete 0–65535 dependency ordinal range, including 65536 distinct dependencies.
+- [x] Add a boundary regression test with all 65536 LookupListIndex values and verify the final ordinal remains 65535.
+- [x] Update existing repeated/distinct dependency regression coverage for the compact mapping type.
+- [x] Keep the change in the existing `font_test.go`; no new test file.
+- [x] Commit implementation, tests, and plan directly to `main`.
+- [ ] Obtain user-local focused tests and full-suite validation.
+- [ ] Measure allocations and bytes/op against the previous `[]int` mapping baseline.
+
+**Status:** IMPLEMENTED ON MAIN — the record mapping now uses 2 bytes per record instead of the platform-sized `int` (typically 8 bytes on amd64), while still representing every possible unique LookupList index. Local validation and performance measurements remain pending.
+
+**Acceptance:** The full 16-bit index domain maps correctly without overflow, ordering changes, or transaction behavior changes; the focused and full test suites pass.
+
+---
+
 ## Stage 411 — Isolate and measure contextual dependency construction (2026-12-28)
 
 - [x] Extract record-to-unique-dependency construction into `buildGPOSContextualDependencies` without changing execution semantics.
