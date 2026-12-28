@@ -1,3 +1,19 @@
+## Font Stage 4098 — Verify nested GPOS error unwinding and active-path reuse (2026-12-28)
+
+- [x] Add a multi-level contextual GPOS regression where a descendant fails on an out-of-range SequenceIndex after the parent and child have entered the active path.
+- [x] Assert the descendant error propagates and every active lookup-path entry is released.
+- [x] Assert the failed nested execution leaves caller-visible clusters unchanged.
+- [x] Repair only the malformed child record and retry using the same active-path map; assert execution succeeds rather than reporting a stale cycle.
+- [x] Assert the active-path map is empty after the successful retry.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this exact main revision. CI is ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; awaiting user-local validation. No local test execution is claimed.
+
+**Acceptance:** Any descendant contextual GPOS error unwinds all ancestor active-path entries, preserves caller-visible clusters, and permits a subsequent valid execution with the same active-path map.
+
+---
+
 ## Font Stage 4097 — Expand contextual GPOS execution-path flag parity coverage (2026-12-28)
 
 - [x] Audit direct referenced-lookup and contextual-lookup execution boundaries; both validate LookupFlag/GDEF compatibility before applying the selected operation.
