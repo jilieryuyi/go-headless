@@ -1,15 +1,29 @@
 # Main-branch execution checkpoint — 2026-12-28 22:23 +08:00
 
 - Repository: `jilieryuyi/go-headless`; target branch: `main` (no development branch created).
-- Latest code commit observed: `4c076a178af536b73ec84b6412c473bf6ce543b1` — reuse selected GPOS CursivePos Lookup cache.
-- Current active work: Font Stage 4327. Implementation and regression are committed; local formatting/runtime validation remains **pending**. Do not mark this stage complete until focused selected CursivePos/cache/rollback tests and the relevant broader local suite pass.
+- Latest GPOS code commits: `346918dbc77451f6cf4bfaa1a1ccec313f8c99ff` (selected MarkToMark execution boundary) and `67efae62d00fdea4058fbfae73b14f447a4a2e9d` (selected CursivePos execution boundary).
+- Current active work: Font Stages 4327–4329. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback tests and the relevant broader local suite pass.
 - Related unverified transaction regressions: Stages 4325–4326 (caller Lookup-journal rollback and CursivePos rollback when later MarkToMark fails).
 - Test organization constraint: keep all font regressions in the existing `font_test.go`; do not add per-feature test files.
 - CI is explicitly excluded from progress decisions.
-- Execution limitation for this checkpoint: the available GitHub integration can inspect and commit repository files but does not provide a local Go execution environment. No local test result is claimed here. Resume with the focused Go tests on the project runtime before closing Stage 4327.
+- Execution limitation for this checkpoint: the available GitHub integration can inspect and commit repository files but does not provide a local Go execution environment. No local test result is claimed here. Resume with focused Go tests on the project runtime before closing Stages 4327–4329.
 
 ---
 
+
+## Font Stage 4329 — Make selected MarkToMark cache reuse explicit (2026-12-28)
+
+- [x] Audit the selected MarkToMark phase: it already keeps a device context registry keyed by LookupList index across sibling subtables.
+- [x] Add an explicit in-place boundary for selected MarkToMark subtable execution; the production phase passes its one Lookup-scoped context through this boundary.
+- [x] Extend the existing `TestGPOSMarkToMarkSubtablesShareVariationIndexCache` in `font_test.go` to exercise the same boundary used by production and assert repeated VariationIndex anchors occupy one cache entry.
+- [ ] Run focused MarkToMark cache reuse, MarkToMark rollback, MarkToLigature replacement/rollback, and selected GPOS transaction tests locally.
+- [ ] Run the broader local Go suite before accepting Stages 4327–4329.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local gofmt, compilation, and runtime validation pending. The selected MarkToMark phase now calls an explicit in-place boundary using its existing per-Lookup context registry. The existing cache regression exercises that boundary with sibling subtables and a repeated VariationIndex. No new test file was added; CI remains excluded.
+
+**Commits:** `346918dbc77451f6cf4bfaa1a1ccec313f8c99ff` (production boundary); `9237fca70b7cc10a65c6b67664fd5114f962c6e4` (regression).
+
+---
 
 ## Font Stage 4328 — Make selected CursivePos cache reuse directly observable (2026-12-28)
 
