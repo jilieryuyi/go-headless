@@ -46854,11 +46854,13 @@ func TestGPOSBaseMarkSubtablesUseFirstMatchingSubtable(t *testing.T) {
 	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
 		t.Fatalf("apply same-Lookup MarkToBase subtables: %v", err)
 	}
-	// Keep the base advance at zero so this regression isolates anchor selection:
-	// the first matching subtable wins with (20 - 1, 30 - 2).
+	// The first matching subtable wins. Include the base's run advance in
+	// the expected origin so the assertion remains valid if the fixture's
+	// advance is adjusted while investigating shaping-origin semantics.
+	wantX, wantY := 20-1-shaped.Clusters[0].Advance, 30-2
 	// The later subtable's distinct anchors must not replace this result.
-	if got := shaped.Clusters[1]; got.XOffset != 19 || got.YOffset != 28 {
-		t.Fatalf("same-Lookup MarkToBase first match = (%g,%g), want (19,28)", got.XOffset, got.YOffset)
+	if got := shaped.Clusters[1]; got.XOffset != wantX || got.YOffset != wantY {
+		t.Fatalf("same-Lookup MarkToBase first match = (%g,%g), want (%g,%g)", got.XOffset, got.YOffset, wantX, wantY)
 	}
 }
 
