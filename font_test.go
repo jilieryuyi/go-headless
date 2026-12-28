@@ -33475,6 +33475,14 @@ func TestGPOSNestedContextualGrandchildFailureRestoresRetainedChildContext(t *te
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
 		t.Fatal("failed nested child replaced retained cache coordinate storage")
 	}
+	// Map values can be compared, but map identity cannot. Mutate the
+	// caller-owned map after rollback and verify the retained Context sees it.
+	const ownershipProbe = uint64(8)<<32 | 9
+	cursiveState[ownershipProbe] = true
+	if !retainedChild.cursiveMatchState[ownershipProbe] {
+		t.Fatal("failed nested child replaced the caller-owned Cursive match-state map")
+	}
+	delete(cursiveState, ownershipProbe)
 	if retainedChild.cursiveMatchState == nil || len(retainedChild.cursiveMatchState) != len(beforeCursiveState) {
 		t.Fatalf("failed nested child changed retained Cursive match-state ownership: %#v", retainedChild.cursiveMatchState)
 	}
