@@ -4323,6 +4323,44 @@ func TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation(t *testing.
 }
 
 
+// TestGPOSMarkToMarkSubtablePrecedenceIsScopedToLookup verifies that the
+// first matching MarkToMark subtable wins within one Lookup, while a later
+// LookupList entry remains independently eligible to position the same mark.
+func TestGPOSMarkToMarkSubtablePrecedenceIsScopedToLookup(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, XOffset: 10, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, XOffset: 1, YOffset: 2},
+	}}
+	makeLookup := func(markAnchorX, parentAnchorX int16) *gposMarkMarkLookup {
+		return &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				3: {Class: 0, Anchor: gposMarkBaseAnchor{X: markAnchorX, Y: 6}},
+			},
+			mark2: map[uint16][]*gposMarkBaseAnchor{
+				4: {{X: parentAnchorX, Y: 40}},
+			},
+			classCount: 1,
+		}
+	}
+	lookups := []gposPairLookup{
+		{lookupListIndex: 5, featureSelected: true, markMark: makeLookup(5, 50)},
+		// Same LookupList entry: this matching subtable must not replace the
+		// first subtable's attachment for the same child-glyph occurrence.
+		{lookupListIndex: 5, featureSelected: true, markMark: makeLookup(100, 500)},
+		// A distinct LookupList entry has independent match state and applies
+		// after the first Lookup, replacing the child's previous placement.
+		{lookupListIndex: 6, featureSelected: true, markMark: makeLookup(7, 60)},
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply ordered MarkToMark lookups: %v", err)
+	}
+	got := shaped.Clusters[1]
+	if got.XOffset != 63 || got.YOffset != 54 {
+		t.Fatalf("MarkToMark child offset = (%v,%v), want (63,54): first matching subtable in Lookup 5 then independent Lookup 6", got.XOffset, got.YOffset)
+	}
+}
+
+
 func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
 	lookup := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{
