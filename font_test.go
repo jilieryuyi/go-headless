@@ -43082,7 +43082,7 @@ func BenchmarkOpenTypeContextualLookupTransaction(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
-				if err != nil || !matched {
+					if err != nil || !matched {
 					b.Fatalf("record-free benchmark matched=%v, err=%v", matched, err)
 				}
 			}
