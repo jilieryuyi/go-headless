@@ -1,12 +1,33 @@
+## Font Stage 4462 — honor IgnoreMarks precedence in sparse PairPos (2026-12-29)
+
+- [x] Add a regression to the existing `font_test.go`; do not create a new test file.
+- [x] Set `IgnoreMarks`, `UseMarkFilteringSet`, and `MarkAttachmentType` simultaneously.
+- [x] Make the intervening mark both included in the selected filtering set and matching the attachment type, so only `IgnoreMarks` excludes it.
+- [x] Assert PairPos selects the following base glyph, rollback restores all clusters, and the journal contains only the target and selected base glyph.
+- [ ] Run formatting, focused IgnoreMarks-precedence regression, related GDEF/sparse PairPos tests, and the full Go suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+
+**Implementation commit:** `bf89fb89e6f34b2b2a70e23469567c32f282553c`.
+
+**Rationale:** Stage 4461 covers the precedence of `UseMarkFilteringSet` over `MarkAttachmentType`. The remaining LookupFlag precedence boundary is `IgnoreMarks`, which must override both mark-specific policies even when the mark satisfies both of them. Exercising this through sparse PairPos ensures journal endpoint discovery matches execution.
+
+**Acceptance:** The mark is excluded solely because `IgnoreMarks` is set; the failing PairPos restores the full cluster slice and journals only the actual participating endpoints.
+
+---
+
 ## Font Stage 4461 — honor MarkFilteringSet precedence in sparse PairPos (2026-12-29)
 
 - [x] Add a regression to the existing `font_test.go`; do not create a new test file.
 - [x] Set both `UseMarkFilteringSet` and `MarkAttachmentType` LookupFlag bits.
 - [x] Make the intervening mark fail the attachment type but belong to the selected MarkFilteringSet.
 - [x] Assert the mark is selected as PairPos's right endpoint, the later negative-advance error rolls back all clusters, and only the target plus included mark enter the journal.
-- [ ] Run formatting, focused precedence regression, related GDEF/sparse PairPos tests, and the full Go suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success on 2026-12-29.
+- [x] Run `TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence`; user reported success on 2026-12-29.
+- [x] Run related `TestGPOSSparseRollback|TestGPOS.*PairPos|TestGPOS.*MarkFilteringSet|TestGPOS.*MarkAttachment` tests; user reported all passed on 2026-12-29.
+- [x] Run `go test ./... -json -timeout=300s`; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+**Task status:** COMPLETED (formatting, focused precedence regression, related tests, and full-suite passes were explicitly reported by the user on 2026-12-29).
 
 **Implementation commit:** `4d92a8973e8c66f1c39276a9e10e82c312c21170`.
 
