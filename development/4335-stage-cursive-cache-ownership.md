@@ -218,3 +218,16 @@ All tests remain in `font_test.go`. Commit: `d18649462ddf9150efa6879774ff2019288
 - [ ] Run focused wrapper tests and the full local suite; local execution is pending.
 
 **Status:** TEST CONTRACT STRENGTHENED; no claim of runtime pass. CI remains ignored.
+
+
+## Stage 4345 — MarkToMark successful cache publication
+
+Added a wrapper-level success case to the existing `font_test.go`: with a nil caller cache, a MarkToMark operation evaluates a format-3 VariationIndex anchor, commits the expected glyph offset, and publishes one populated cache entry. This complements the strict nil-cache failure rollback assertions and the existing MarkToBase/MarkToLigature success coverage.
+
+- [x] Assert successful MarkToMark publishes one VariationIndex cache entry.
+- [x] Assert the resulting mark offset is the expected evaluated position.
+- [ ] Run focused attachment wrapper tests and the full local suite; execution remains pending.
+
+**Status:** REGRESSION COMMITTED; no production changes and no runtime-pass claim. CI remains ignored.
+
+**Commit:** `08f2d5366041a2ca6c6b319fabee45ea9ce6139e`.
