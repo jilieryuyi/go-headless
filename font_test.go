@@ -48151,14 +48151,15 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersStartGlyph(t *testing.T) {
 // LookupFlag filters to their first input glyph.
 func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 	tests := []struct {
-		name       string
-		chained    bool
-		flag       uint16
-		gdef       *gposGlyphDefinition
-		markSet    uint16
+		name        string
+		chained     bool
+		flag        uint16
+		gdef        *gposGlyphDefinition
+		markSet     uint16
+		wantApplied bool
 	}{
 		{
-			name: "context mark attachment type",
+			name: "context mark attachment type excludes mismatch",
 			flag: 0x0200,
 			gdef: &gposGlyphDefinition{
 				glyphClasses:          []uint16{0, 0, 3},
@@ -48168,7 +48169,7 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 			},
 		},
 		{
-			name: "chained mark attachment type",
+			name: "chained mark attachment type excludes mismatch",
 			chained: true,
 			flag:    0x0200,
 			gdef: &gposGlyphDefinition{
@@ -48179,7 +48180,30 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 			},
 		},
 		{
-			name: "context mark filtering set",
+			name: "context mark attachment type accepts match",
+			flag: 0x0200,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 2},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+			wantApplied: true,
+		},
+		{
+			name: "chained mark attachment type accepts match",
+			chained: true,
+			flag:    0x0200,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 2},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+			wantApplied: true,
+		},
+		{
+			name: "context mark filtering set excludes nonmember",
 			flag: 0x0010,
 			gdef: &gposGlyphDefinition{
 				glyphClasses:     []uint16{0, 0, 3},
@@ -48189,7 +48213,7 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 			markSet: 0,
 		},
 		{
-			name: "chained mark filtering set",
+			name: "chained mark filtering set excludes nonmember",
 			chained: true,
 			flag:    0x0010,
 			gdef: &gposGlyphDefinition{
@@ -48198,6 +48222,29 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 				hasGlyphClassDef: true,
 			},
 			markSet: 0,
+		},
+		{
+			name: "context mark filtering set accepts member",
+			flag: 0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				markGlyphSets:    [][]uint16{{2}},
+				hasGlyphClassDef: true,
+			},
+			markSet:     0,
+			wantApplied: true,
+		},
+		{
+			name: "chained mark filtering set accepts member",
+			chained: true,
+			flag:    0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				markGlyphSets:    [][]uint16{{2}},
+				hasGlyphClassDef: true,
+			},
+			markSet:     0,
+			wantApplied: true,
 		},
 	}
 	for _, tt := range tests {
@@ -48208,10 +48255,10 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 				single:          map[uint16]gposPairAdjustment{2: {XPlacement: 23}},
 			}
 			nested := gposPairLookup{
-				lookupListIndex: 1,
-				lookupFlag:      tt.flag,
-				markFilteringSet: tt.markSet,
-				glyphDefinition: tt.gdef,
+				lookupListIndex:   1,
+				lookupFlag:        tt.flag,
+				markFilteringSet:  tt.markSet,
+				glyphDefinition:   tt.gdef,
 			}
 			rule := gposContextRule{
 				Input:   [][]uint16{{2}},
@@ -48250,7 +48297,11 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
 				t.Fatalf("execute nested contextual lookup with mark filter: %v", err)
 			}
-			if !reflect.DeepEqual(got, clusters) {
+			if tt.wantApplied {
+				if got[0].XOffset != 23 {
+					t.Fatalf("matching mark was filtered: X offset = %g, want 23", got[0].XOffset)
+				}
+			} else if !reflect.DeepEqual(got, clusters) {
 				t.Fatalf("nested contextual LookupFlag failed to filter mark start glyph: got %#v, want %#v", got, clusters)
 			}
 		})
