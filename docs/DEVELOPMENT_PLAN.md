@@ -1,3 +1,18 @@
+## Stage 447 — Roll back VariationIndex cache writes across a failed contextual GPOS Lookup
+
+- [x] Make the contextual Lookup's lookup-scoped VariationIndex cache part of its whole-pass transaction.
+- [x] Restore the cache when a later nested PosLookupRecord fails after an earlier nested PairPos has resolved a VariationIndex.
+- [x] Add a regression combining a successful nested PairPos and a later invalid SinglePos adjustment.
+- [x] Verify the complete cluster run remains unchanged and the caller-owned cache is not modified.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — contextual Lookup now discards its lookup-local VariationIndex memoization on any failed pass, matching the existing whole-run glyph rollback. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** A failed contextual GPOS Lookup must not retain VariationIndex cache entries produced by earlier nested records or earlier positions in that Lookup.
+
+---
+
 ## Stage 446 — Roll back VariationIndex cache writes when PairPos fails
 
 - [x] Treat the lookup-scoped VariationIndex cache as part of the two-ValueRecord PairPos transaction.
