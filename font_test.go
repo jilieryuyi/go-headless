@@ -46069,6 +46069,63 @@ func TestOpenTypeGSUBNestedChainContextPreservesParentSequenceIndex(t *testing.T
 	}
 }
 
+// TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval
+// verifies that a nested ChainContextSubst compaction does not redirect a later
+// parent SequenceIndex to the wrong source cluster.
+func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+	}
+	parent := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 1},
+			{SequenceIndex: 2, LookupListIndex: 3},
+		},
+	}
+	child := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 2},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 0,
+		ChainRules: []*openTypeChainContextSubstitutionRule{parent},
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+			1: {child},
+		},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			2: {1: {{OutputGlyph: 10, Components: []uint16{2}}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			3: {{3: 30}},
+		},
+		NestedLookupFlags: map[uint16]uint16{1: 0, 2: 0, 3: 0},
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, parent, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute nested ChainContextSubst with ligature compaction: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ChainContextSubst did not match its three input glyphs")
+	}
+	if len(clusters) != 2 {
+		t.Fatalf("cluster count = %d, want 2 after nested ligature: %#v", len(clusters), clusters)
+	}
+	if clusters[0].GlyphID != 10 || clusters[0].Text != "ab" ||
+		clusters[1].GlyphID != 30 || clusters[1].Text != "c" {
+		t.Fatalf("parent SequenceIndex after nested ligature removal = %#v, want [10:ab 30:c]", clusters)
+	}
+	if !reflect.DeepEqual(clusters[0].LigatureComponents, []string{"a", "b"}) {
+		t.Fatalf("nested ligature component mapping = %#v, want [a b]", clusters[0].LigatureComponents)
+	}
+}
+
 func TestOpenTypeGSUBNestedChainContextRejectsCyclesAtomically(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
