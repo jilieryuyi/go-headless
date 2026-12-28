@@ -46085,3 +46085,44 @@ func TestOpenTypeContextCoverageSiblingsPreserveSortedAndUnsortedOrder(t *testin
 		}
 	}
 }
+
+
+func BenchmarkOpenTypeContextCoverageSiblingsOffsetOrder(b *testing.B) {
+	for _, count := range []int{8, 32, 128, 2048} {
+		data := make([]byte, count*6)
+		ordered := make([]int, count)
+		for i := 0; i < count; i++ {
+			offset := i * 6
+			ordered[i] = offset
+			binary.BigEndian.PutUint16(data[offset:], 1)
+			binary.BigEndian.PutUint16(data[offset+2:], 1)
+			binary.BigEndian.PutUint16(data[offset+4:], uint16(i))
+		}
+		reversed := append([]int(nil), ordered...)
+		for left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 {
+			reversed[left], reversed[right] = reversed[right], reversed[left]
+		}
+
+		for _, input := range []struct {
+			name    string
+			offsets []int
+		}{
+			{name: "ordered", offsets: ordered},
+			{name: "reversed", offsets: reversed},
+		} {
+			b.Run(fmt.Sprintf("%s/%d", input.name, count), func(b *testing.B) {
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					got, err := parseOpenTypeContextCoverageSiblings(data, input.offsets, uint16(count))
+					if err != nil {
+						b.Fatal(err)
+					}
+					if len(got) != count {
+						b.Fatalf("decoded %d Coverage tables, want %d", len(got), count)
+					}
+				}
+			})
+		}
+	}
+}
