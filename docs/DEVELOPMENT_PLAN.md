@@ -1,6 +1,6 @@
 ## Stage 388 — Journal SinglePos mutations across the whole contextual Lookup (2026-12-28)
 
-- [x] Prove every referenced dependency entry is present, LookupFlag-valid, and contains only SinglePos subtables before entering the sparse whole-Lookup path.
+- [x] Prove every referenced dependency entry is present and structurally SinglePos-only before entering the sparse whole-Lookup path; defer LookupFlag validation until a matching PosLookupRecord is executed.
 - [x] Share a first-write undo journal across all matched positions in the enclosing contextual Lookup.
 - [x] Preserve per-match rollback and restore earlier successful matches if a later match fails.
 - [x] Retain full-run staging for PairPos, attachment, cursive, and nested contextual dependencies.

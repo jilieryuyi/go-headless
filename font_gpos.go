@@ -1589,7 +1589,6 @@ func gposLookupEntryIsSinglePosOnly(lookups []gposPairLookup, lookupListIndex in
 	for _, lookup := range lookups {
 		if lookup.lookupListIndex != lookupListIndex { continue }
 		found = true
-		if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return false, err }
 		if lookup.unsupported || lookup.single == nil || lookup.format1 != nil || lookup.classMatrix != nil ||
 			lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
 			len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 { return false, nil }
@@ -1616,9 +1615,16 @@ func gposContextualLookupSinglePosOnly(lookups []gposPairLookup, lookupListIndex
 
 func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
 	for _, record := range records {
-		ok, err := gposLookupEntryIsSinglePosOnly(lookups, int(record.LookupListIndex))
+		lookupListIndex := int(record.LookupListIndex)
+		found := false
+		for _, lookup := range lookups {
+			if lookup.lookupListIndex != lookupListIndex { continue }
+			found = true
+			if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return false, err }
+		}
+		ok, err := gposLookupEntryIsSinglePosOnly(lookups, lookupListIndex)
 		if err != nil { return false, err }
-		if !ok { return false, nil }
+		if !found || !ok { return false, nil }
 	}
 	// Save each target immediately before its record. Repeated targets are
 	// intentional: reverse replay restores the exact pre-transaction value.
@@ -1653,8 +1659,6 @@ func firstGPOSDeviceContext(deviceContexts []*gposDeviceContext) *gposDeviceCont
 }
 
 func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
-	var deviceContext *gposDeviceContext
-	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	if depth > maxGPOSContextualLookupDepth {
 		return false, position, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
