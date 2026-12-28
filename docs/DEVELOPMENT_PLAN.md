@@ -4,12 +4,14 @@
 - [x] Preserve the current glyph as eligible even when the lookup's flags would otherwise filter its glyph class.
 - [x] Preserve nearest-first Backtrack ordering, Input order, Lookahead start after the final matched Input glyph, and original cluster indices returned for nested lookup dispatch.
 - [x] Add a focused regression with ignored marks and non-glyph clusters across Backtrack, Input, and Lookahead.
-- [ ] Run the full local test suite and all three contextual matcher benchmarks; record post-change ns/op, B/op, and allocs/op.
-- [ ] Compare post-change results with Stage 370 and retain the scan implementation only if semantic tests pass and the measured results improve.
+- [x] Record the user's five-run post-change timing samples: dense 375.4–402.5 ns/op; non-glyph clusters 381.1–392.4 ns/op; IgnoreMarks plus non-glyph clusters 1090–1101 ns/op.
+- [ ] Resolve allocation discrepancy: all three reported scenarios still show 536 B/op and 2 allocs/op, which is inconsistent with the committed scan implementation (whose only explicit per-match allocation is the returned Input-index slice). Verify the exact local HEAD and matcher source before accepting allocation claims.
+- [ ] Run the full semantic test suite after confirming the local source matches main; the supplied command used `-run '^$'` and therefore ran benchmarks without executing tests.
+- [ ] Compare verified post-change results with Stage 370 and retain the scan implementation only if semantic tests pass and measured results improve.
 
-**Status:** IN_PROGRESS — implementation and regression coverage are committed. Expected allocation reduction is a hypothesis, not yet a measured result; local validation is pending.
+**Status:** IN PROGRESS — reported timings are modestly lower than the Stage 370 samples, but allocations are unchanged at 536 B/op / 2 allocs/op. The current committed `matchOpenTypeContextRuleWithLookup` no longer constructs the 64-entry visible-index slice, so the reported allocation count strongly suggests the benchmark was not built from the exact current matcher source, or another local difference exists. No further optimization is justified until the source/HEAD discrepancy is resolved.
 
-**Acceptance:** All contextual GPOS/GPOS nested-lookup tests pass, returned indices remain exact, and the benchmark demonstrates a repeatable improvement over the Stage 370 baseline.
+**Acceptance:** Local HEAD matches the verified main commit; all contextual GPOS/nested-lookup tests and the full local suite pass; measured allocation and throughput results are reproducible and compared against Stage 370.
 
 ## Stage 370 — Establish a measured baseline before further GPOS matcher optimization (2026-12-28)
 
