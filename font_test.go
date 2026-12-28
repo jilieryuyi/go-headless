@@ -11150,7 +11150,7 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 		Input: [][]uint16{{0}},
 		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
 	}
-	gdef := &gposGlyphDefinition{glyphClasses: []uint16{3}}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{3}, hasGlyphClassDef: true}
 	matched, _, filterErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&filteredClusters, 0, filterRoot,
 		map[uint16]openTypeSingleSubstitutionLookup{1: {{0: 1}}},
