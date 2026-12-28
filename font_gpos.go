@@ -3958,7 +3958,8 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
-	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil { return err }
+	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil { return err }
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
@@ -3968,7 +3969,6 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
-	deviceContext = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
