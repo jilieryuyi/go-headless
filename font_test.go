@@ -38776,6 +38776,24 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 		_, decodeErr := parseOpenTypeCoverageAt(data, 0, glyphCount)
 		size, sizeErr := openTypeCoverageTableSize(data)
 		if decodeErr == nil {
+			// Coverage offsets are relative to the containing table. Relocating
+			// an otherwise unchanged table behind guard bytes must preserve the
+			// decoded glyph sequence.
+			glyphsAtZero, parseErr := parseOpenTypeCoverageAt(data, 0, glyphCount)
+			if parseErr != nil {
+				t.Fatalf("Coverage parse failed before offset relocation: %x: %v", data, parseErr)
+			}
+			for _, prefix := range [][]byte{{0xa5}, {0x7e, 0x81, 0x42}, {0xff, 0x00, 0xde, 0xad, 0xbe}} {
+				wrapped := make([]byte, 0, len(prefix)+len(data)+3)
+				wrapped = append(wrapped, prefix...)
+				wrapped = append(wrapped, data...)
+				wrapped = append(wrapped, 0xc3, 0x5a, 0x19)
+				shifted, shiftedErr := parseOpenTypeCoverageAt(wrapped, len(prefix), glyphCount)
+				if shiftedErr != nil || !reflect.DeepEqual(glyphsAtZero, shifted) {
+					t.Fatalf("Coverage offset relocation changed glyphs at prefix length %d: err=%v data=%x",
+						len(prefix), shiftedErr, data)
+				}
+			}
 			if sizeErr != nil {
 				t.Fatalf("Coverage decoder accepted data rejected by size preflight: %x: %v", data, sizeErr)
 			}
