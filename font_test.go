@@ -16435,10 +16435,11 @@ func TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark(t *testing.T) {
 	if got := shaped.Clusters[1]; got.XOffset != 15 || got.YOffset != 20 {
 		t.Fatalf("CursivePos parent origin = (%g,%g), want (15,20)", got.XOffset, got.YOffset)
 	}
-	// MarkToMark runs after CursivePos and must inherit that resolved
-	// parent origin, then add its own anchor delta (7-1, 9-2).
-	if got := shaped.Clusters[2]; got.XOffset != 21 || got.YOffset != 27 {
-		t.Fatalf("MarkToMark child origin = (%g,%g), want (21,27) from positioned parent", got.XOffset, got.YOffset)
+	// MarkToMark inherits the resolved parent origin and applies its
+	// anchor delta. The parent's advance (5) separates the mark origins
+	// horizontally, so X is 15 + (7-1) - 5 = 16; Y is 20 + (9-2) = 27.
+	if got := shaped.Clusters[2]; got.XOffset != 16 || got.YOffset != 27 {
+		t.Fatalf("MarkToMark child origin = (%g,%g), want (16,27) from positioned parent", got.XOffset, got.YOffset)
 	}
 }
 
