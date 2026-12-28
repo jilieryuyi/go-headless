@@ -5108,13 +5108,19 @@ func TestPageRuntimeOwnerReleasesTimerHooksOnClose(t *testing.T) {
 	handler := func(*js.Runtime) {}
 	owner.setTimerHooks(deadline, handler)
 
-	gotDeadline, gotHandler := owner.timerHooks()
+	gotDeadline, gotHandler, installedVersion := owner.timerHooks()
+	if installedVersion == 0 {
+		t.Fatal("installing timer hooks did not advance their version")
+	}
 	if gotDeadline == nil || gotHandler == nil {
 		t.Fatal("timer hooks were not installed before shutdown")
 	}
 
 	owner.close()
-	gotDeadline, gotHandler = owner.timerHooks()
+	gotDeadline, gotHandler, closedVersion := owner.timerHooks()
+	if closedVersion != installedVersion {
+		t.Fatalf("timer hook version changed during shutdown: got %d, want %d", closedVersion, installedVersion)
+	}
 	if gotDeadline != nil || gotHandler != nil {
 		t.Fatal("Runtime owner retained timer hooks after shutdown")
 	}
@@ -5122,7 +5128,10 @@ func TestPageRuntimeOwnerReleasesTimerHooksOnClose(t *testing.T) {
 	// A late Page update must not reattach callbacks to an already closed
 	// owner and recreate references to the Page graph.
 	owner.setTimerHooks(deadline, handler)
-	gotDeadline, gotHandler = owner.timerHooks()
+	gotDeadline, gotHandler, lateUpdateVersion := owner.timerHooks()
+	if lateUpdateVersion != closedVersion {
+		t.Fatalf("late timer hook update changed closed owner version: got %d, want %d", lateUpdateVersion, closedVersion)
+	}
 	if gotDeadline != nil || gotHandler != nil {
 		t.Fatal("closed Runtime owner accepted timer hooks")
 	}
