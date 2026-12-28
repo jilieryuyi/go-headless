@@ -21347,6 +21347,31 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			}
 		})
 	}
+
+	t.Run("invalid normalized coordinate", func(t *testing.T) {
+		store := &itemVariationStore{
+			AxisCount: 1,
+			Regions: []variationRegion{{
+				Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}},
+			}},
+			Data: []itemVariationData{
+				{
+					RegionIndices: []uint16{0},
+					Deltas:        [][]int32{{5}},
+				},
+				{
+					RegionIndices: []uint16{0},
+					Deltas:        [][]int32{{5}, {5}},
+				},
+			},
+		}
+		_, err := store.evaluateDelta(1, 1, []float64{math.NaN()})
+		if err == nil ||
+			!strings.Contains(err.Error(), "ItemVariationData outer index 1 inner index 1 coordinates") ||
+			!strings.Contains(err.Error(), "invalid normalized variation coordinate at axis 0") {
+			t.Fatalf("evaluateDelta error = %v, want coordinate error identifying outer index 1 and inner index 1", err)
+		}
+	})
 }
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
