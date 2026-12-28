@@ -1,10 +1,22 @@
+## Stage 278 — Verify GPOS Coverage glyph-index upper boundaries (2026-12-28)
+
+- [ ] Extend the existing `FuzzOpenTypeCoverageFormat1` and `FuzzOpenTypeCoverageFormat2` seeds with valid highest-representable glyph indices under `glyphCount=65535`.
+- [ ] Add boundary seeds that use glyph index `65535` and require rejection because the exclusive glyph-count bound cannot include it.
+- [ ] Preserve the existing Format 1/Format 2 differential and range/index invariants.
+- [ ] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — boundary-focused fuzz seeds are planned; implementation and user-local validation are pending.
+
+**Acceptance:** Coverage parsing accepts glyph `65534` when `glyphCount` is `65535`, and rejects glyph `65535` for that same exclusive bound in both supported formats.
+
 ## Stage 277 — Verify GPOS Coverage extent isolation from trailing siblings (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeCoverageSizeMatchesDecoder` target with multiple unrelated trailing-byte suffixes.
 - [x] Require the preflight extent to remain identical after suffix insertion.
 - [x] Require decoding the suffixed buffer to preserve the original glyph sequence.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
 **Status:** IN_PROGRESS — trailing sibling isolation checks are added; Stage 276 and Stage 277 await user-local full-suite validation.
 
@@ -16,7 +28,7 @@
 - [x] Require `openTypeCoverageTableSize` to match that exact extent for every table accepted by the decoder.
 - [x] Verify a non-empty accepted table is rejected when truncated by one byte at its declared extent.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
 **Status:** IN_PROGRESS — exact preflight/decoder extent agreement and one-byte truncation checks are added; user-local full-suite validation is pending.
 
