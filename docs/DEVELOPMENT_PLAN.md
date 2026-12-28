@@ -1,3 +1,19 @@
+## Stage 429 — Reuse repeated VariationIndex evaluations within a positioning transaction (2026-12-28)
+
+- [x] Add a fixed-capacity, allocation-free cache for VariationIndex Device evaluations keyed by the parsed Device table pointer.
+- [x] Scope cache lifetime to one SinglePos ValueRecord or one atomic PairPos two-glyph transaction; no cross-font, cross-PPEM, or cross-coordinate reuse.
+- [x] Share the cache between both PairPos ValueRecords so repeated references across either glyph are evaluated once.
+- [x] Leave ordinary ppem Device deltas uncached; they are inexpensive direct indexed reads and have no VariationIndex store evaluation cost.
+- [x] Add a regression test proving repeated references return the same cached adjustment and occupy one cache entry in `font_test.go`.
+- [x] Commit implementation: `5ba04492`; helper call-site update: `a8c7468a`; cache regression: `778aff5a`.
+- [ ] Obtain focused VariationIndex/PairPos/ValueRecord tests, full-suite local validation, and SinglePos/PairPos benchmarks with `-benchmem -count=10`.
+
+**Status:** TRANSACTION-LOCAL VARIATIONINDEX REUSE IMPLEMENTED — repeated references to the same VariationIndex Device object now share one evaluation inside a ValueRecord or PairPos transaction. The cache uses fixed arrays and is discarded at the end of that transaction. Ordinary ppem Device tables continue through the direct evaluator. Performance impact remains unverified pending local benchmark results.
+
+**Acceptance:** Repeated VariationIndex references are evaluated once per transaction; separate transactions never share cached values; malformed store/index errors still propagate; PairPos atomicity remains intact; local measurements quantify cache overhead and benefit.
+
+---
+
 ## Stage 428 — Avoid materializing the second PairPos ValueRecord (2026-12-28)
 
 - [x] Extract the common four-coordinate application path into a fixed-size field helper that accepts four scalar values and four Device references.
