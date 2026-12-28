@@ -205,3 +205,16 @@ Commits: `9effe204d791cc6f2efcd6dc518fac0e9267234d` (implementation), `772c9a9e5
 - [ ] Run focused and full local tests; local execution is unavailable in this GitHub-only environment.
 
 **Status:** CODE AND REGRESSION COMMITTED; local Go formatting and runtime validation pending. CI remains ignored.
+
+
+## Stage 4344 — strict nil-cache rollback assertions
+
+Extended existing attachment failure regressions to check the public cache-ownership boundary directly. MarkToMark now requires a nil caller cache to remain nil after a late VariationIndex error (the prior assertion allowed an empty cache allocation). MarkToLigature now verifies that a successful operation publishes its VariationIndex cache and that the same later-error scenario with a nil caller cache neither publishes a cache nor changes the caller's glyph state. Existing non-nil cache snapshot rollback coverage remains intact.
+
+All tests remain in `font_test.go`. Commit: `d18649462ddf9150efa6879774ff20192887a635`.
+
+- [x] Require MarkToMark nil-cache identity to survive late failure.
+- [x] Cover MarkToLigature cache publication on success and nil-cache isolation on failure.
+- [ ] Run focused wrapper tests and the full local suite; local execution is pending.
+
+**Status:** TEST CONTRACT STRENGTHENED; no claim of runtime pass. CI remains ignored.
