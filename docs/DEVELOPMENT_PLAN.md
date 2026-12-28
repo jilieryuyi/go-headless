@@ -1,3 +1,20 @@
+## Font Stage 4253 — Verify consecutive contextual ligatures and original removal coordinates (2026-12-28)
+
+- [x] Add a focused regression in the existing `font_test.go` for two LigatureSubst actions in one ChainContextSubst lookup.
+- [x] Make the second ligature target a later original SequenceIndex after the first ligature has removed an earlier cluster.
+- [x] Apply a trailing SingleSubst to a still-later original input and verify it remains correctly targeted after both deletions.
+- [x] Assert final glyph/text order, original-coordinate removal list ordering `[1, 3]`, each ligature's component history, and trailing `BreakAfter`.
+- [x] Keep coverage in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `c25c9e4f4354ba889a239f85aab6df89eb8cd8ca`.
+- [ ] Run `gofmt -w font_test.go` and the focused consecutive-ligature regression locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — consecutive ligature remapping regression is committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Multiple ligature deletions in a single contextual lookup preserve later original SequenceIndex targets and return a deterministic, ordered list of removed original positions while retaining per-ligature source metadata.
+
+---
+
 ## Font Stage 4252 — Validate repeated nested MultipleSubst expansion and consumed-input ligature remapping (2026-12-28)
 
 - [x] Add a three-level ContextSubst → ChainContextSubst → ContextSubst regression in the existing `font_test.go`.
