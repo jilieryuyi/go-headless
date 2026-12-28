@@ -28656,3 +28656,15 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
 **Status:** IN_PROGRESS — source and regression updates committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+---
+
+## Page Stage 4129 — Keep idle timer-deadline bookkeeping out of Runtime execution state (2026-12-28)
+
+- [x] Diagnose the reported `OnChange callbacks = (0, 0)` failure: the Runtime owner briefly marked itself executing while reading a host-only timer deadline, which could spuriously defer a synchronous Go DOM mutation notification.
+- [x] Keep panic containment for deadline providers while removing the Runtime-executing marker from this non-JavaScript bookkeeping callback.
+- [x] Add a deterministic regression to the existing `page_test.go` that blocks inside the deadline provider and asserts `owner.executing` remains false; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [ ] Confirm `TestBrowserCloseStopsRemainingPageLifecycleCallbacks/OnChange` passes with synchronous first-callback delivery and no second callback after Browser.Close.
+
+**Status:** IN_PROGRESS — runtime-owner fix and regression test committed to `main`; awaiting user-local full-suite validation. CI is ignored.
