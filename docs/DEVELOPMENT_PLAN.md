@@ -1,3 +1,15 @@
+## Stage 331 — Index top-level GSUB ExtensionSubst sibling bounds (2026-12-28)
+
+- [x] Replace the two top-level ExtensionSubst preflight scans for the next Lookup boundary with binary search over sorted Lookup starts.
+- [x] Preserve the table-scoped fallback for legacy nested fixtures whose extension payload lies beyond the current Lookup's own range.
+- [x] Retain the existing GSUB ExtensionSubst selection/execution and malformed-target regression coverage in `font_test.go`.
+- [x] Commit directly to `main`: `cd9c7817`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — both repeated GSUB ExtensionSubst sibling-boundary scans are logarithmic; awaiting user-local full-suite validation.
+
+**Acceptance:** Existing ExtensionSubst selection, execution, malformed-offset, and sibling-boundary tests pass without changing legacy fallback semantics.
+
 ## Stage 330 — Index FeatureVariations nested sibling boundaries (2026-12-28)
 
 - [x] Replace linear FeatureVariations ConditionSet/FeatureTableSubstitution sibling-end lookup with binary search over sorted nested offsets.
