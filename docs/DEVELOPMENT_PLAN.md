@@ -25,7 +25,7 @@
 - [ ] Run focused mixed-subtable, MarkToLigature replacement, and MarkToBase accumulation tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — production fix and regression committed directly to `main`. The new regression expects the same-Lookup MarkToBase first match to retain its additive result (27,45), while existing coverage continues to require a later MarkToLigature-only Lookup to replace an earlier MarkToBase attachment. Local Go verification is pending; CI results are ignored.
+**Status:** IN PROGRESS — production fix and regression committed directly to `main`. The new regression expects the same-Lookup MarkToBase first match to retain its additive result (27,45), while existing coverage continues to require a later MarkToLigature-only Lookup to replace an earlier MarkToBase attachment. Local verification remains pending. The user's combined focused command timed out after 5m15s without a test assertion or stack trace; `testing: warning: no tests to run` from unrelated subpackages is expected because the filter targets only the root font tests. Split the root-package tests to isolate build time from test execution. CI results are ignored.
 
 **Acceptance:** A later MarkToLigature subtable replaces prior-Lookup attachment state only when it actually wins first-match for that mark; it cannot erase an earlier MarkToBase subtable's successful match within the same Lookup.
 
@@ -40,7 +40,7 @@
 - [ ] Run the focused occurrence-history and distinct-Lookup MarkToBase tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — the reported failure exposed an incorrect test expectation, not a production defect: the second mark is immediately preceded by base glyph 3, so its six-unit advance yields (40 - 2 - 6, 50 - 3) = (32,47). The earlier occurrence still yields (27,45) after compensating its prior ten-unit advance. The fixture expectations and explanation are corrected; local Go verification is pending. Stage 4207's focused and full-suite verification also remains pending. CI results are ignored.
+**Status:** IN PROGRESS — the reported failure exposed an incorrect test expectation, not a production defect: the second mark is immediately preceded by base glyph 3, so its six-unit advance yields (40 - 2 - 6, 50 - 3) = (32,47). The earlier occurrence still yields (27,45) after compensating its prior ten-unit advance. The fixture expectations and explanation are corrected; local Go verification is pending. Stage 4207's focused and full-suite verification also remains pending. The user's combined focused command timed out after 5m15s without a test assertion or stack trace; no test failure has been established. `testing: warning: no tests to run` from unrelated subpackages is expected. Split the root-package tests to isolate build time from test execution. CI results are ignored.
 
 **Acceptance:** MarkToBase advance-compensation history must be tracked per shaped mark occurrence, never shared merely because two occurrences have the same glyph ID.
 
