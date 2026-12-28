@@ -14052,7 +14052,7 @@ func TestPageRuntimeOwnerResetsDeadlineTimerAfterWake(t *testing.T) {
 	}
 }
 
-func TestPageRuntimeOwnerDeadlineLookupDoesNotMarkRuntimeExecuting(t *testing.T) {
+func TestPageRuntimeOwnerDeadlineLookupIsNotTreatedAsJavaScriptExecution(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
 	if err != nil {
 		t.Fatalf("newPageRuntimeOwnerForGeneration: %v", err)
@@ -14081,8 +14081,11 @@ func TestPageRuntimeOwnerDeadlineLookupDoesNotMarkRuntimeExecuting(t *testing.T)
 	case <-time.After(time.Second):
 		t.Fatal("Runtime owner did not query its timer deadline")
 	}
-	if owner.executing.Load() {
-		t.Fatal("timer deadline bookkeeping marked the Runtime owner as executing")
+	if !owner.executing.Load() {
+		t.Fatal("timer deadline callback did not mark the Runtime owner as executing")
+	}
+	if !owner.deadlineLookup.Load() {
+		t.Fatal("timer deadline callback was not identified as non-JavaScript bookkeeping")
 	}
 }
 
