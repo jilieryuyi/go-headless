@@ -40051,7 +40051,7 @@ func TestSelectedGPOSChainContextPositionFormat3MatchesBacktrackAndLookahead(t *
 			featureListOffset = 30
 			lookupListOffset  = 46
 			parentLookup      = lookupListOffset + 6
-			chainSubtable     = parentLookup + 10
+			chainSubtable     = parentLookup + 8
 			singleLookup      = chainSubtable + 38
 		)
 		gpos := make([]byte, singleLookup+22)
