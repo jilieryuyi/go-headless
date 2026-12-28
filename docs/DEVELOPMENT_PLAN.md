@@ -1,3 +1,17 @@
+## Stage 424 — Enforce the encoded uint16 GPOS lookup-record count limit (2026-12-28)
+
+- [x] Reject parser helper counts above 65,535 even when the supplied byte slice has a matching 4-byte-per-record length.
+- [x] Add a regression case for 65,536 records with otherwise valid zero-valued indices.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Commit production guard: `514339fb`; commit regression coverage: `7d9ecbf9`.
+- [ ] Obtain focused parser and full-suite local test feedback.
+
+**Status:** UINT16 WIRE-FORMAT LIMIT ENFORCED — the internal parser helper now rejects counts that cannot be represented by the OpenType PosLookupRecord count field, rather than accepting an impossible in-memory-only array.
+
+**Acceptance:** Counts from 0 through 65,535 remain eligible for normal length/index validation; 65,536 is rejected even when its backing data length is exact.
+
+---
+
 ## Stage 423 — Cover maximum-size parsed GPOS lookup-record arrays (2026-12-28)
 
 - [x] Extend the existing PosLookupRecord parser test with the maximum uint16 record count (65,535).
