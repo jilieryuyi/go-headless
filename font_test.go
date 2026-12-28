@@ -45941,6 +45941,70 @@ func TestOpenTypeNestedChainContextRejectsEveryIgnoredStartClass(t *testing.T) {
 	}
 }
 
+// TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags verifies
+// synthetic lookup graphs cannot bypass the reserved LookupFlag-bit checks
+// normally performed while parsing the font's selected LookupList entries.
+func TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags(t *testing.T) {
+	t.Run("top-level ChainContextSubst", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+		before := append([]ShapedCluster(nil), clusters...)
+		rule := &openTypeChainContextSubstitutionRule{Input: [][]uint16{{1}}}
+		lookup := openTypeContextSubstitutionLookup{
+			LookupIndex: 4,
+			LookupFlag:  0x0020,
+		}
+		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+			&clusters, 0, rule, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+		)
+		if err == nil || !strings.Contains(err.Error(), "reserved bits") {
+			t.Fatalf("reserved top-level ChainContextSubst LookupFlag error = %v, want reserved-bit rejection", err)
+		}
+		if matched || !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("invalid top-level LookupFlag result = matched %v clusters %#v; want no match and unchanged clusters %#v", matched, clusters, before)
+		}
+	})
+
+	t.Run("top-level ContextSubst", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+		rule := &openTypeContextSubstitutionRule{Input: [][]uint16{{1}}}
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, rule, nil, nil, nil, nil, nil, nil,
+			0x0080, 0, nil, nil, nil, &openTypeGSUBNestedLookupPath{}, 0,
+		)
+		if err == nil || !strings.Contains(err.Error(), "reserved bits") || matched {
+			t.Fatalf("reserved top-level ContextSubst result = matched %v err %v; want explicit rejection", matched, err)
+		}
+	})
+
+	t.Run("nested lookup is validated before target no-op and rolls back earlier actions", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 1, Text: "original", HasGlyph: true}}
+		before := append([]ShapedCluster(nil), clusters...)
+		parent := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 8},
+				{SequenceIndex: 0, LookupListIndex: 7},
+			},
+		}
+		child := &openTypeChainContextSubstitutionRule{Input: [][]uint16{{2}}}
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, parent,
+			map[uint16]openTypeSingleSubstitutionLookup{8: {{1: 2}}},
+			nil, nil, nil, nil,
+			map[uint16][]*openTypeChainContextSubstitutionRule{7: {child}},
+			0, 0, nil,
+			map[uint16]uint16{7: 0x0020}, nil,
+			&openTypeGSUBNestedLookupPath{}, 0,
+		)
+		if err == nil || !strings.Contains(err.Error(), "reserved bits") {
+			t.Fatalf("reserved nested ChainContextSubst LookupFlag error = %v, want reserved-bit rejection", err)
+		}
+		if matched || !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("invalid nested LookupFlag did not roll back prior action: matched %v clusters %#v, want unchanged %#v", matched, clusters, before)
+		}
+	})
+}
+
 func TestOpenTypeGSUBNestedChainContextRejectsCyclesAtomically(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
