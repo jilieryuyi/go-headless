@@ -2990,11 +2990,8 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 		sort.Ints(orderedFeatureStarts)
 		for i, feature := range featureStarts {
 			featureEnd := substitutionEnd
-			for _, next := range orderedFeatureStarts {
-				if next > feature {
-					featureEnd = next
-					break
-				}
+			if next := sort.Search(len(orderedFeatureStarts), func(j int) bool { return orderedFeatureStarts[j] > feature }); next < len(orderedFeatureStarts) {
+				featureEnd = orderedFeatureStarts[next]
 			}
 			if feature > featureEnd-4 {
 				return nil, fmt.Errorf("goheadless: %s alternate feature table truncated", tag)
@@ -3169,8 +3166,8 @@ func selectOpenTypeDefaultFeaturesForScriptLanguage(data []byte, scriptOffset, f
 		tag := string(record[:4])
 		offset := featureOffsets[i]
 		featureEnd := len(data)-featureOffset
-		for _, next := range orderedFeatureOffsets {
-			if next > offset && next < featureEnd { featureEnd = next }
+		if next := sort.Search(len(orderedFeatureOffsets), func(j int) bool { return orderedFeatureOffsets[j] > offset }); next < len(orderedFeatureOffsets) && orderedFeatureOffsets[next] < featureEnd {
+			featureEnd = orderedFeatureOffsets[next]
 		}
 		feature := data[featureOffset+offset : featureOffset+featureEnd]
 		if len(feature) < 4 { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q has a truncated Feature header", tableTag, tag) }
@@ -3181,10 +3178,20 @@ func selectOpenTypeDefaultFeaturesForScriptLanguage(data []byte, scriptOffset, f
 		if paramsOffset != 0 && (paramsOffset < size || paramsOffset >= len(feature)) { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q has invalid FeatureParams offset", tableTag, tag) }
 		featureEntries = append(featureEntries, featureEntry{tag: tag, start: offset, end: offset+size})
 	}
-	for i := range featureEntries {
-		for j := i+1; j < len(featureEntries); j++ {
-			if featureEntries[i].start < featureEntries[j].end && featureEntries[j].start < featureEntries[i].end {
-				return nil, fmt.Errorf("goheadless: %s Feature tables %q and %q overlap", tableTag, featureEntries[i].tag, featureEntries[j].tag)
+	sort.Slice(featureEntries, func(i, j int) bool {
+		if featureEntries[i].start != featureEntries[j].start { return featureEntries[i].start < featureEntries[j].start }
+		return featureEntries[i].end < featureEntries[j].end
+	})
+	if len(featureEntries) > 1 {
+		maxEnd := featureEntries[0].end
+		maxEntry := featureEntries[0]
+		for _, entry := range featureEntries[1:] {
+			if entry.start < maxEnd {
+				return nil, fmt.Errorf("goheadless: %s Feature tables %q and %q overlap", tableTag, maxEntry.tag, entry.tag)
+			}
+			if entry.end > maxEnd {
+				maxEnd = entry.end
+				maxEntry = entry
 			}
 		}
 	}
