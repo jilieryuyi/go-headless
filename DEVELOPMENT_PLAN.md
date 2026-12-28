@@ -1,3 +1,18 @@
+## Font Regression Follow-up 4224 — Verify MarkToMark LookupFlag preflight atomicity (2026-12-28)
+
+- [x] Add a regression in the existing `font_gdef_test.go` for a valid MarkToMark Lookup followed by a selected Lookup with reserved LookupFlag bits.
+- [x] Assert the malformed later Lookup is rejected during preflight.
+- [x] Assert no earlier MarkToMark offset mutation escapes when preflight fails.
+- [x] Keep production behavior unchanged; the implementation already preflights every selected Lookup before staging/execution.
+- [x] Commit directly to `main`: `897bc1ac`.
+- [ ] Await focused and full local test feedback; CI is ignored.
+
+**Status:** IN PROGRESS — regression test committed. Static inspection confirms `applyGPOSMarkToMarkAttachments` validates all selected LookupFlags before creating and committing the staged MarkToMark pass. Local Go tests were not run in this environment.
+
+**Validation:** `go test ./... -run '^TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation$' -count=1 -v -timeout=120s`, followed by `go test ./... -json -timeout=300s`.
+
+---
+
 ## Font Regression Follow-up 4223 — Preserve present-but-empty GDEF ClassDefs (2026-12-28)
 
 - [x] Extend the existing contextual GPOS LookupFlag regression in `font_gdef_test.go`.
