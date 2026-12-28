@@ -14015,6 +14015,46 @@ func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
 
 // TestBrowserCloseStopsRemainingPageLifecycleCallbacks verifies Browser.Close
 // is safe when invoked reentrantly from a page lifecycle callback.
+func TestPageRuntimeOwnerResetsDeadlineTimerAfterWake(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("newPageRuntimeOwnerForGeneration: %v", err)
+	}
+	t.Cleanup(owner.close)
+
+	firstDeadline := make(chan struct{})
+	timerHandled := make(chan struct{})
+	var firstOnce sync.Once
+	owner.setTimerHooks(func() (time.Time, bool) {
+		firstOnce.Do(func() { close(firstDeadline) })
+		return time.Now().Add(time.Hour), true
+	}, func(*headlessjs.Runtime) {
+		close(timerHandled)
+	})
+
+	select {
+	case <-firstDeadline:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not read the initial deadline")
+	}
+
+	owner.setTimerHooks(func() (time.Time, bool) {
+		return time.Now(), true
+	}, func(*headlessjs.Runtime) {
+		select {
+		case <-timerHandled:
+		default:
+			close(timerHandled)
+		}
+	})
+
+	select {
+	case <-timerHandled:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not reset its deadline timer after a wake")
+	}
+}
+
 func TestPageRuntimeOwnerDeadlineLookupDoesNotMarkRuntimeExecuting(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
 	if err != nil {
