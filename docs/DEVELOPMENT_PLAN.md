@@ -1,3 +1,15 @@
+### Stage 4203 — Verify BaseMark rollback fixture reports unresolved outline point (2026-12-28)
+
+- [x] Audit the existing cross-Lookup BaseMark rollback regression and confirm the later Lookup uses Anchor Format 2 without an outline context.
+- [x] Replace the stale “non-finite anchor” assertion with an explicit check for the missing outline-context error, ensuring the regression fails for the intended runtime reason rather than any unrelated error.
+- [x] Keep the test beside existing GPOS transaction coverage in `font_test.go`; no new test file or dependency.
+- [ ] Run the focused BaseMark rollback test and the complete local Go test suite.
+
+**Status:** IN PROGRESS — test assertion correction committed directly to `main`; local verification is pending. CI results are ignored.
+
+**Acceptance:** A later MarkToBase Lookup must trigger the expected Anchor Format 2 point-resolution error, and the complete BaseMark phase must leave caller-owned clusters unchanged.
+
+---
 ### Stage 4202 — Verify CursivePos Lookup rollback across subtables (2026-12-28)
 
 - [x] Audit CursivePos wrapper and outer GPOS pass transaction boundaries; retain the existing implementation where staged cluster state is committed only after a successful subtable and the whole pass.
