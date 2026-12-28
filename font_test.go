@@ -11164,6 +11164,66 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 		t.Fatalf("nested IgnoreMarks result = matched %v, clusters %#v; want unchanged mark glyph 0", matched, filteredClusters)
 	}
 
+	// ContextSubst nested references use the referenced Lookup's own flags,
+	// just like ChainContextSubst. Cover the remaining class and mark-set
+	// filters here so both contextual forms share the same behavioral matrix.
+	filterCases := []struct {
+		name      string
+		glyph     uint16
+		class     uint16
+		flag      uint16
+		gdef      *gposGlyphDefinition
+		markSet   map[uint16]uint16
+	}{
+		{
+			name:  "IgnoreBaseGlyphs",
+			glyph: 4,
+			class: 1,
+			flag:  0x0002,
+			gdef:  &gposGlyphDefinition{glyphClasses: []uint16{0, 0, 0, 0, 1}, hasGlyphClassDef: true},
+		},
+		{
+			name:  "IgnoreLigatures",
+			glyph: 4,
+			class: 2,
+			flag:  0x0004,
+			gdef:  &gposGlyphDefinition{glyphClasses: []uint16{0, 0, 0, 0, 2}, hasGlyphClassDef: true},
+		},
+		{
+			name:  "UseMarkFilteringSet",
+			glyph: 4,
+			class: 3,
+			flag:  0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:      []uint16{0, 0, 0, 0, 3},
+				markGlyphSets:     [][]uint16{{5}},
+				hasGlyphClassDef: true,
+			},
+			markSet: map[uint16]uint16{1: 0},
+		},
+	}
+	for _, tt := range filterCases {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: tt.glyph, Text: "target", HasGlyph: true}}
+			root := &openTypeContextSubstitutionRule{
+				Input:   [][]uint16{{tt.glyph}},
+				Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}
+			matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+				&clusters, 0, root,
+				map[uint16]openTypeSingleSubstitutionLookup{1: {{tt.glyph: 99}}},
+				nil, nil, nil, nil, nil, 0, 0, tt.gdef,
+				map[uint16]uint16{1: tt.flag}, tt.markSet, nil, 0,
+			)
+			if err != nil {
+				t.Fatalf("execute nested ContextSubst with %s: %v", tt.name, err)
+			}
+			if !matched || len(clusters) != 1 || clusters[0].GlyphID != tt.glyph {
+				t.Fatalf("nested %s result = matched %v, clusters %#v; want parent match and unchanged target glyph %d", tt.name, matched, clusters, tt.glyph)
+			}
+		})
+	}
+
 	cycleRoot := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{1}},
 		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
