@@ -12243,7 +12243,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Iterate contextual and chained-contextual rule collections without constructing a temporary slice.
 - [x] Add regression coverage for 1, 8, 9, and 16 unique dependencies, duplicates across rule collections, and rejection of a non-sparse dependency after promotion; use disjoint LookupList indices so the parent lookup cannot be mistaken for a child dependency.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
-- [ ] Await user-local focused tests, full suite, and contextual classifier benchmarks; CI results are ignored.
+\n- [x] Add an allocation-reporting benchmark for 1, 4, 8, 9, and 16 unique dependencies to measure the inline-to-map promotion boundary.\n- [ ] Await user-local focused tests, full suite, and contextual classifier benchmarks; CI results are ignored.
 
 **Status:** IN_PROGRESS — small-set classifier fast path and threshold regressions committed; local runtime validation is pending.
 
