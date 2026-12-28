@@ -1,3 +1,20 @@
+## Font Stage 4250 — Validate MultipleSubst expansion followed by LigatureSubst in mixed nested contexts (2026-12-28)
+
+- [x] Add coverage in the existing `font_test.go` for a root ContextSubst dispatching to a nested ChainContextSubst.
+- [x] In the nested rule, expand the first original input with MultipleSubst, then apply LigatureSubst at the next original SequenceIndex, and finally apply SingleSubst at a later original SequenceIndex.
+- [x] Assert the expanded glyph order, ligature output, merged source text, final single substitution, and the source cluster's `BreakAfter` metadata.
+- [x] Assert the consumed original source position is reported correctly after expansion and ligature deletion.
+- [x] Keep the test in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `cff448be8cffa285b8a6ce0c874db2ed4de2fc14`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested mixed MultipleSubst/LigatureSubst test locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — nested expansion/deletion regression is committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** When a nested ChainContextSubst is reached through ContextSubst, MultipleSubst expansion does not corrupt later original SequenceIndex targeting; LigatureSubst merges the intended source clusters, and trailing substitutions and cluster metadata remain correct.
+
+---
+
 ## Font Stage 4249 — Validate nested mixed-context SequenceIndex remapping across repeated ligatures (2026-12-28)
 
 - [x] Add a regression in the existing `font_test.go` where a root ContextSubst dispatches a nested ChainContextSubst.
