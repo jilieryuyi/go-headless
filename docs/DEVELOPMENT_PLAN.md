@@ -1,3 +1,20 @@
+## Stage 407 — Avoid probe-table allocation for tiny contextual rules (2026-12-28)
+
+- [x] Add a small-record fast path that resolves dependencies with bounded linear scans and no probe-table allocation.
+- [x] Retain open addressing above the small-record threshold to avoid quadratic behavior for larger rules.
+- [x] Use the same selected strategy when attaching parsed LookupList entries to dependencies.
+- [x] Preserve first-record dependency order, source subtable order, missing-dependency fallback, and transaction semantics.
+- [x] Keep the implementation in `font_gpos.go`; reuse existing contextual tests and benchmarks in `font_test.go`.
+- [x] Commit implementation and plan directly to `main`.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark record counts around the threshold (1, 4, 8, 9, and larger) with repeated/distinct dependencies; tune threshold only from measurements.
+
+**Status:** IMPLEMENTED ON MAIN — rules with at most eight PosLookupRecords avoid allocating the open-addressed table; larger rules retain indexed lookup. The threshold is a conservative initial cutoff and must be measured locally.
+
+**Acceptance:** Tiny rules avoid the index allocation while larger rules preserve near-linear dependency resolution and all ordering/fallback semantics.
+
+---
+
 ## Stage 406 — Index sparse contextual dependencies with a compact probe table (2026-12-28)
 
 - [x] Replace linear dependency deduplication across PosLookupRecords with a compact open-addressed integer index.
