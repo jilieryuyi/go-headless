@@ -5,10 +5,10 @@
 - [x] Use allocation-free binary search for sorted candidate sets while preserving the existing unsorted-rule behavior.
 - [x] Correct the wide-Coverage fixture so its 256 glyph IDs are ascending and the matching glyph is the final/highest entry, matching valid OpenType Coverage ordering.
 - [x] Keep regression and benchmark coverage in the existing `font_test.go`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`.
-- [ ] Obtain five-run benchmark results for all four workloads and compare sorted wide Coverage against the previous 785–789 ns/op unsorted worst-case fixture.
+- [x] Obtain user local validation with `go test ./... -json -timeout=300s`; user reports all packages passed.
+- [x] Record five-run measurements: dense 56.27–58.05 ns/op; non-glyph 57.53–60.51 ns/op; IgnoreMarks 142.5–143.7 ns/op; wide Coverage 786.1–795.9 ns/op; all remain 24 B/op and 1 alloc/op.
 
-**Status:** IMPLEMENTED ON MAIN — production binary search is gated by an explicit invariant set only on parser-created sorted rule data. Directly constructed rules retain linear matching. Awaiting local correctness and performance validation; no benchmark improvement is claimed yet.
+**Status:** CORRECTNESS VALIDATED — user reports the full suite passes. The reported wide-Coverage timing (786.1–795.9 ns/op) is statistically indistinguishable from the prior 785.5–789.3 ns/op linear baseline, while the other workloads remain stable. The result does not demonstrate the expected binary-search speedup; local HEAD/source identity and benchmark fixture execution must be verified before further algorithm changes.
 
 **Acceptance:** All parser-generated candidate sets remain sorted; unsorted manually constructed rules preserve compatibility; sorted wide Coverage uses logarithmic membership search without additional allocations.
 
@@ -19,10 +19,10 @@
 - [x] Reuse the existing `font_test.go` test file; do not add a new test file.
 - [x] Add a focused unit regression that matches Backtrack, Input, and Lookahead glyphs placed at the final position of 256-entry candidate sets.
 - [x] Assert the matcher returns the original cluster indices in input order.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`.
+- [x] Obtain user local validation with `go test ./... -json -timeout=300s`; user reports all packages passed.
 - [ ] Obtain the four-workload five-run benchmark, including `wide_coverage`, before changing the production membership algorithm.
 
-**Status:** IMPLEMENTED ON MAIN — converts the benchmark-only wide-Coverage correctness assertion into ordinary test-suite coverage. Performance optimization remains deferred until the wide-Coverage benchmark is supplied.
+**Status:** VALIDATED — user reports the full test suite passes, including the ordinary wide-Coverage regression test.
 
 **Acceptance:** The normal test suite exercises wide candidate-set matching and preserves original cluster indices; no production matching semantics or allocation strategy changes.
 
