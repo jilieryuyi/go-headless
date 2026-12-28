@@ -19799,6 +19799,81 @@ func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
 			t.Fatal("accepted final Device payload truncated by the PairPos subtable boundary")
 		}
 	})
+
+	t.Run("many class cells share distinct Device tables", func(t *testing.T) {
+		// Alternate two Device targets across both ValueRecords in a large
+		// matrix. References are deliberately not in physical offset order.
+		const side = 32
+		const cells = side * side
+		const coverageOffset = 16 + 4*cells
+		const class1Offset = coverageOffset + 8
+		const class2Offset = class1Offset + 10
+		const deviceA = class2Offset + 10
+		const deviceB = deviceA + 8
+		data := make([]byte, deviceB+8)
+		put := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		put(0, 2)
+		put(2, coverageOffset)
+		put(4, 0x0040) // first XAdvanceDevice
+		put(6, 0x0020) // second YPlacementDevice
+		put(8, class1Offset)
+		put(10, class2Offset)
+		put(12, side)
+		put(14, side)
+		for i := 0; i < cells; i++ {
+			first, second := deviceB, deviceA
+			if i%2 != 0 {
+				first, second = deviceA, deviceB
+			}
+			put(16+4*i, uint16(first))
+			put(18+4*i, uint16(second))
+		}
+		put(coverageOffset, 1)
+		put(coverageOffset+2, 2)
+		put(coverageOffset+4, 3)
+		put(coverageOffset+6, 4)
+		for _, entry := range []struct{ offset, first int }{{class1Offset, 3}, {class2Offset, 5}} {
+			put(entry.offset, 1)
+			put(entry.offset+2, uint16(entry.first))
+			put(entry.offset+4, 2)
+			put(entry.offset+6, 0)
+			put(entry.offset+8, 1)
+		}
+		for _, offset := range []int{deviceA, deviceB} {
+			put(offset, 12)
+			put(offset+2, 12)
+			put(offset+4, 1)
+		}
+		put(deviceA+6, 0x4000) // +1
+		put(deviceB+6, 0xc000) // -1
+		lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+		if err != nil {
+			t.Fatalf("parse shared class-matrix Devices: %v", err)
+		}
+		if len(lookup.classMatrix) != cells {
+			t.Fatalf("class matrix length = %d, want %d", len(lookup.classMatrix), cells)
+		}
+		b, a := lookup.classMatrix[0].Devices[2], lookup.classMatrix[0].Devices[5]
+		if a == nil || b == nil || a == b || len(a.Deltas) != 1 || len(b.Deltas) != 1 ||
+			a.Deltas[0] != 1 || b.Deltas[0] != -1 {
+			t.Fatalf("distinct Device values = (%+v, %+v), want +1 and -1", a, b)
+		}
+		for i, value := range lookup.classMatrix {
+			wantFirst, wantSecond := b, a
+			if i%2 != 0 {
+				wantFirst, wantSecond = a, b
+			}
+			if value.Devices[2] != wantFirst || value.Devices[5] != wantSecond {
+				t.Fatalf("cell %d did not reuse its immutable Device targets", i)
+			}
+		}
+		// A new target inside the first Device must still split its boundary
+		// and reject the table rather than reusing a cached result.
+		put(16, deviceA+2)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted Device target overlapping a sibling Device")
+		}
+	})
 }
 
 
