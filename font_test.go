@@ -21385,6 +21385,31 @@ func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSAnchorCoordinatesRollBackVariationCacheOnDeviceError(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.5}})
+	if context == nil || context.variationCache == nil {
+		t.Fatal("anchor lookup context did not receive a VariationIndex cache")
+	}
+	anchor := &gposMarkBaseAnchor{
+		XDevice: &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0},
+		YDevice: &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1},
+	}
+	if _, _, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, context, 1); err == nil {
+		t.Fatal("Anchor unexpectedly succeeded with an invalid Y VariationIndex")
+	}
+	if context.variationCache.count != 0 {
+		t.Fatalf("failed Anchor retained %d cache entries, want complete rollback", context.variationCache.count)
+	}
+	if context.variationCache.contextSet {
+		t.Fatal("failed Anchor retained a cache context after rollback")
+	}
+}
+
 func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
