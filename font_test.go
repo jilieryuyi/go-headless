@@ -38924,6 +38924,17 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(0), uint16(4), uint16(2))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(0), uint16(10), uint16(2))
 	f.Add([]byte{}, uint16(0), uint16(0), uint16(0))
+	// Cover the maximum Format 1 glyph domain and the final-byte truncation
+	// boundary through the generic/contextual parser differential checks.
+	fullFormat1 := make([]byte, 6+65535*2)
+	binary.BigEndian.PutUint16(fullFormat1[0:2], 1)
+	binary.BigEndian.PutUint16(fullFormat1[2:4], 0)
+	binary.BigEndian.PutUint16(fullFormat1[4:6], 65535)
+	for glyph := 0; glyph < 65535; glyph++ {
+		binary.BigEndian.PutUint16(fullFormat1[6+glyph*2:], 0)
+	}
+	f.Add(fullFormat1, uint16(0), uint16(65535), uint16(1))
+	f.Add(fullFormat1[:len(fullFormat1)-1], uint16(0), uint16(65535), uint16(1))
 	f.Fuzz(func(t *testing.T, data []byte, rawOffset, glyphCount, classCount uint16) {
 		classes, err := parseOpenTypeClassDefinition(data, int(rawOffset), glyphCount, classCount)
 		if err != nil {
