@@ -1761,12 +1761,9 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
-	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
-		return nil
-	}
-	// Resolve and validate the complete child Lookup entry before creating
-	// or publishing its execution context. A missing or unsupported dependency
-	// must not leave an empty cache/match-state owner in the caller's registry.
+	// Resolve and validate the complete child Lookup entry before treating
+	// an absent target as a no-op. Invalid metadata belongs to the Lookup, not
+	// to a particular glyph position, and must not be hidden by target absence.
 	if len(lookupEntry) == 0 {
 		return fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", lookupListIndex)
 	}
@@ -1779,6 +1776,9 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
+	}
+	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
+		return nil
 	}
 	// Every referenced LookupList entry owns a cache distinct from its parent.
 	// The rule-scoped registry retains that context across repeated
