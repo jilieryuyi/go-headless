@@ -52280,3 +52280,42 @@ func TestOpenTypeGSUBChainContextRejectsEveryIgnoredStartClass(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically(t *testing.T) {
+	newRule := func() []gposContextRule {
+		return []gposContextRule{{
+			Input:   [][]uint16{{10}},
+			Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+		}}
+	}
+
+	t.Run("selected contextual lookup", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 2}}
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, lookupFlag: 0x0020, contextual: newRule()},
+			{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
+		}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+			t.Fatal("contextual lookup with reserved LookupFlag unexpectedly executed")
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("invalid selected LookupFlag mutated clusters: got %#v, want %#v", clusters, before)
+		}
+	})
+
+	t.Run("nested referenced lookup", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 2}}
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, contextual: newRule()},
+			{lookupListIndex: 1, lookupFlag: 0x0020, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
+		}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+			t.Fatal("nested lookup with reserved LookupFlag unexpectedly executed")
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("invalid nested LookupFlag mutated clusters: got %#v, want %#v", clusters, before)
+		}
+	})
+}

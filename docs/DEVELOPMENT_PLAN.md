@@ -1,3 +1,18 @@
+
+
+## Font Stage 4281 — Reject reserved LookupFlags in selected and nested GPOS contextual execution (2026-12-28)
+
+- [x] Extend the existing `font_test.go` module test file; no new test file.
+- [x] Add a selected contextual Lookup regression using reserved LookupFlag bit 5 and assert explicit rejection before any positioning mutation.
+- [x] Add a nested referenced Lookup regression using the same reserved bit and assert the parent contextual transaction remains unchanged.
+- [x] Keep the test independent of SFNT parsing so it exercises synthetic execution graphs directly.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run `go test ./... -run '^TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically$' -count=1 -v -timeout=120s`.
+- [ ] Run adjacent GPOS contextual flag, RightToLeft, nested-reference rollback, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — focused regression committed to `main`; local formatting and runtime validation are pending.
+
+**Acceptance:** Reserved GPOS LookupFlag bits are rejected for both selected contextual entries and nested PosLookupRecord dependencies, without committing any positioning changes.
 ## Latest local full-suite feedback — 2026-12-28 (follow-up triage)
 
 - [x] Record the user's latest `go test ./... -json -timeout=300s` result: 6 failures; only three diagnostics were supplied: `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables`, `TestOpenTypeGSUBMixedNestedContextCycleRollsBack`, and `TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs`.
