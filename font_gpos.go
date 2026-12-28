@@ -568,7 +568,7 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 		// A cache hit bypasses itemVariationStore.evaluateDelta, so validate
 		// normalized coordinates before consulting memoized values as well.
 		if err := validateNormalizedVariationCoordinates(context.Store.AxisCount, context.Coordinates); err != nil {
-			return gposDeviceAdjustment{}, err
+			return gposDeviceAdjustment{}, fmt.Errorf("goheadless: GPOS VariationIndex outer index %d inner index %d coordinates: %w", device.OuterIndex, device.InnerIndex, err)
 		}
 	}
 	if cache.count < 0 || cache.count > len(cache.outerIndices) ||
