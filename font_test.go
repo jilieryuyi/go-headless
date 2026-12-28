@@ -56605,6 +56605,64 @@ func TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically(t *tes
 	})
 }
 
+// TestOpenTypeGPOSContextualLookupRejectsEveryReservedFlagBit protects all
+// reserved LookupFlag bits, not just one representative bit, at both the
+// selected parent and recursively referenced child execution boundaries.
+func TestOpenTypeGPOSContextualLookupRejectsEveryReservedFlagBit(t *testing.T) {
+	for _, flag := range []uint16{0x0020, 0x0040, 0x0080} {
+		t.Run(fmt.Sprintf("parent/0x%04x", flag), func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 2}}
+			before := append([]ShapedCluster(nil), clusters...)
+			lookups := []gposPairLookup{{
+				lookupListIndex: 0,
+				lookupFlag: flag,
+				featureSelected: true,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			}, {
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+			}}
+			err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+			if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+				t.Fatalf("reserved parent flag 0x%04x error = %v, want explicit rejection", flag, err)
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("reserved parent flag 0x%04x mutated clusters: got %#v, want %#v", flag, clusters, before)
+			}
+		})
+
+		t.Run(fmt.Sprintf("child/0x%04x", flag), func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 2}}
+			before := append([]ShapedCluster(nil), clusters...)
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					featureSelected: true,
+					contextual: []gposContextRule{{
+						Input: [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					lookupFlag: flag,
+					single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+				},
+			}
+			err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+			if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+				t.Fatalf("reserved child flag 0x%04x error = %v, want explicit rejection", flag, err)
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("reserved child flag 0x%04x mutated clusters: got %#v, want %#v", flag, clusters, before)
+			}
+		})
+	}
+}
+
 func TestOpenTypeGPOSContextualLookupValidatesReservedFlagsBeforeEmptyRunNoOps(t *testing.T) {
 	t.Run("selected contextual lookup with empty run", func(t *testing.T) {
 		lookups := []gposPairLookup{{
