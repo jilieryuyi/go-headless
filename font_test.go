@@ -49888,6 +49888,44 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := reversedContinuationShaped.Clusters[3]; got.XOffset != 0 || got.YOffset != 0 {
 		t.Fatalf("reversed continuation clusters unexpectedly attached to a ligature component: (%g,%g), want (0,0)", got.XOffset, got.YOffset)
 	}
+	// Flattened and source-only continuation clusters share one component cursor.
+	newMixedContinuationCase := func(name string, continuations []ShapedCluster, wantX, wantY float64) {
+		t.Helper()
+		clusters := []ShapedCluster{{
+			GlyphID: 1, HasGlyph: true, Advance: 10,
+			LigatureComponents: []string{"a", "b", "c\uFE0F", "d"},
+		}}
+		clusters = append(clusters, continuations...)
+		clusters = append(clusters, ShapedCluster{GlyphID: 2, HasGlyph: true, Advance: 1, LigatureSpanContinuation: true})
+		shaped := &ShapedText{Clusters: clusters}
+		lookup := &gposMarkLigatureLookup{
+			marks: orderedContinuationLookup.marks,
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				1: {Components: [][]*gposMarkBaseAnchor{
+					{{AnchorFormat: 1, X: 100, Y: 200}},
+					{{AnchorFormat: 1, X: 120, Y: 220}},
+					{{AnchorFormat: 1, X: 140, Y: 240}},
+					{{AnchorFormat: 1, X: 160, Y: 260}},
+				}},
+			},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, lookup, nil, 1); err != nil {
+			t.Fatalf("%s: apply MarkToLigature: %v", name, err)
+		}
+		markIndex := len(shaped.Clusters) - 1
+		if got := shaped.Clusters[markIndex]; got.XOffset != wantX || got.YOffset != wantY {
+			t.Fatalf("%s: selected wrong component anchor: (%g,%g), want (%g,%g)", name, got.XOffset, got.YOffset, wantX, wantY)
+		}
+	}
+	newMixedContinuationCase("flattened then source-only", []ShapedCluster{
+		{Text: "bc\uFE0F", LigatureComponents: []string{"b", "c\uFE0F"}, LigatureSpanContinuation: true},
+		{Text: "d\uFE0F", LigatureSpanContinuation: true},
+	}, 146, 256)
+	newMixedContinuationCase("source-only then flattened", []ShapedCluster{
+		{Text: "b", LigatureSpanContinuation: true},
+		{Text: "c\uFE0Fd", LigatureComponents: []string{"c\uFE0F", "d"}, LigatureSpanContinuation: true},
+	}, 146, 256)
 }
 
 
