@@ -1,15 +1,14 @@
 ## Font Stage 4167 — Make MarkToLigature replacement independent of prior mark offset (2026-12-28)
 
-- [x] Remove prior mark-local X/Y offsets from the MarkToLigature result calculation; compute the new origin from the ligature parent plus the selected anchor delta and component advance adjustment.
-- [x] Preserve the ligature parent's own offset so attachment to a positioned parent remains correct.
-- [x] Keep MarkToBase additive behavior unchanged and retain same-Lookup first-match journals.
-- [x] Reuse the existing MarkToLigature lookup-scope and interleaved-subtable regressions.
-- [x] Add a focused regression proving stale mark-local offsets are discarded while the ligature parent's offsets are retained.
-- [ ] Verify the three MarkToLigature regressions and the MarkToBase cross-Lookup regression locally; then run the complete Go test suite.
+- [x] Identify the intended cross-Lookup replacement behavior and retain per-Lookup rebasing of covered marks to the attachment phase's initial offsets.
+- [x] Verify that the lower-level attachment helper must preserve the mark's original local offset as well as the ligature parent's existing offset; the attempted removal of mark-local offsets was incorrect.
+- [x] Supersede the incorrect lower-level formula with Font Stage 4168; retain the lookup-scope and interleaved-subtable regressions.
+- [x] Correct the focused regression to assert both original origins are preserved.
+- [ ] Verify the corrected implementation and all attachment regressions locally; then run the complete Go test suite.
 
-**Status:** IN_PROGRESS — implementation committed as `796d4275` and regression committed as `eb144cd0`. The MarkToLigature formula now starts from the positioned ligature parent rather than adding the mark's previous local offset. Local verification remains pending because the connected GitHub repository interface cannot execute Go tests. CI results are ignored.
+**Status:** DEFERRED — the original formulation that discarded mark-local offsets was invalid and is superseded by Stage 4168. The correction is committed as `b0b25589`; the updated regression is committed as `d7191a76`. Local verification remains pending. CI results are ignored.
 
-**Acceptance:** The later Lookup produces its own parent-relative attachment offset (expected 17 in both lookup-order regressions), discards stale mark-local displacement, and preserves the ligature parent's own offset.
+**Acceptance:** Cross-Lookup MarkToLigature replacement is implemented by orchestration-level rebasing, while the lower-level formula preserves both input glyph origins.
 
 ---
 
@@ -12515,10 +12514,11 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Keep cross-Lookup replacement semantics at the orchestration layer: `applyGPOSBaseMarkAttachments` rebases marks covered by a distinct MarkToLigature Lookup to their original offsets before applying that Lookup.
 - [x] Preserve finite-offset validation after every arithmetic stage so overflowing mark-local or inherited offsets fail without committing partial state.
 - [x] Reuse the existing `font_gdef_test.go` positioned-ligature regression and `font_test.go` non-finite-offset regression; no new test file.
-- [x] Commit the implementation directly to `main`: `0ca081be`.
+- [x] Commit the implementation directly to `main`: `b0b25589 (final source correction; earlier implementation commit 0ca081be)`.
+- [x] Update the existing focused synthetic regression to verify the mark-local and parent offsets are both retained: `d7191a76`.
 - [ ] Await user-local focused tests for positioned-ligature inheritance, non-finite MarkToLigature offsets, and cross-Lookup match-state behavior, followed by the full suite. CI results are ignored.
 
-**Status:** IN PROGRESS — corrected the lower-level offset composition after the new regressions exposed that the previous formula incorrectly discarded the mark's own pre-existing positioning. Local validation is pending.
+**Status:** IN PROGRESS — final source correction committed as `b0b25589` and the synthetic regression expectation updated as `d7191a76`. The earlier `0ca081be` implementation established the correct formula; the latest correction restores it on current `main`. Local validation is pending because repository file operations cannot execute Go tests. CI results are ignored.
 
 **Acceptance:** Direct MarkToLigature application must preserve both mark-local and ligature-parent positioning; distinct LookupList entries must still replace prior MarkToLigature attachment results rather than accumulate stale results; all intermediate and final offsets must remain finite.
 
