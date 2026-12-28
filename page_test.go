@@ -14057,13 +14057,17 @@ func TestPageRuntimeOwnerSkipsTimerHandlerAfterHookReplacement(t *testing.T) {
 	if err != nil {
 		t.Fatalf("newPageRuntimeOwnerForGeneration: %v", err)
 	}
-	t.Cleanup(owner.close)
-
 	oldDeadlineStarted := make(chan struct{})
 	releaseOldDeadline := make(chan struct{})
 	oldHandlerCalled := make(chan struct{}, 1)
 	newHandlerCalled := make(chan struct{})
 	var oldDeadlineOnce sync.Once
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseOldDeadline) }) }
+	t.Cleanup(func() {
+		release()
+		owner.close()
+	})
 
 	owner.setTimerHooks(func() (time.Time, bool) {
 		oldDeadlineOnce.Do(func() {
@@ -14092,7 +14096,7 @@ func TestPageRuntimeOwnerSkipsTimerHandlerAfterHookReplacement(t *testing.T) {
 	}, func(*headlessjs.Runtime) {
 		newHandlerOnce.Do(func() { close(newHandlerCalled) })
 	})
-	close(releaseOldDeadline)
+	release()
 
 	select {
 	case <-newHandlerCalled:
