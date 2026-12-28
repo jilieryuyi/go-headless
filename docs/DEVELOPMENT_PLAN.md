@@ -1,3 +1,17 @@
+## Font Stage 4398 — verify referenced CursivePos first-match across sibling subtables (2026-12-29)
+
+- [x] Inspect referenced Lookup dispatch and confirm that a successfully consumed CursivePos pair returns before later sibling subtables execute.
+- [x] Add a regression with a first CursivePos subtable that successfully positions the target pair and a later sibling subtable whose VariationIndex is invalid.
+- [x] Assert the referenced Lookup succeeds, preserves the first subtable's exact positioning result, and records the consumed pair in the retained child Lookup context.
+- [ ] Run gofmt and the focused referenced CursivePos first-match regression locally.
+- [ ] Run CursivePos sibling-subtable, referenced Lookup rollback/cache, and full GPOS regression groups locally. Ignore CI results.
+
+**Status:** Regression committed directly to `main` in `font_test.go` (`480e28afc9131e1d40fb08ef28197dfc2aca2e73`). Static inspection shows the referenced Lookup executor returns immediately after a CursivePos subtable consumes the target pair; the new test guards against accidentally executing a later sibling subtable that would fail on an invalid VariationIndex. Production code was unchanged. Local gofmt and runtime validation remain pending because this environment has GitHub repository access but no local Go checkout/test runner.
+
+**Acceptance:** A referenced CursivePos Lookup executes only the first subtable that successfully positions its target pair; later sibling subtables cannot mutate the pair or introduce errors after that successful match.
+
+---
+
 ## Font Stage 4397 — verify sparse contextual rollback across matched rules (2026-12-29)
 
 - [x] Trace the whole-Lookup sparse execution journal across multiple matched positions and rule-scoped child-context lifetimes.
