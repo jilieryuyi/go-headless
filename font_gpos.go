@@ -2530,13 +2530,13 @@ func collectGPOSLookupEntry(lookups []gposPairLookup, lookupListIndex int) []gpo
 // preselected subtables for the current LookupList entry. allLookups remains
 // available for resolving nested PosLookupRecords.
 func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedCluster, allLookups, entry []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
+	if depth > maxGPOSContextualLookupDepth {
+		return false, position, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+	}
 	if active == nil {
 		// A nil map represents an empty invocation-local execution path.
 		// Initialize it before recording the current Lookup to avoid a panic.
 		active = make(map[gposContextualExecutionKey]bool)
-	}
-	if depth > maxGPOSContextualLookupDepth {
-		return false, position, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
 	key := gposContextualExecutionKey{lookupListIndex: lookupListIndex, position: position}
 	if active[key] {
