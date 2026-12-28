@@ -1,3 +1,18 @@
+## Stage 426 — Remove dynamic scratch slices from GPOS ValueRecord execution (2026-12-28)
+
+- [x] Replace per-call variable-length scratch slice literals with fixed-size four-element arrays for the four mandatory ValueRecord coordinates.
+- [x] Preserve copy-then-commit atomicity, per-coordinate overflow checks, Device evaluation order, and negative-advance validation.
+- [x] Add an allocation-reporting benchmark for base fields and Device-adjusted ValueRecords in the existing `font_test.go`.
+- [x] Keep all tests and benchmarks in the existing font test module; no new test file.
+- [x] Commit implementation: `57ef24da`; benchmark: `52345d33`; keep benchmark fixtures valid: `6502fd29`.
+- [ ] Obtain focused atomicity/device tests, full-suite local validation, and `BenchmarkOpenTypeGPOSValueRecordExecution` results with `-benchmem -count=10`.
+
+**Status:** FIXED-SIZE SCRATCH STORAGE IMPLEMENTED — the four-coordinate work buffers are now statically sized rather than constructed as slice literals. This removes dynamic slice construction from the source path; actual allocation and throughput impact remains unverified until local benchmark results are supplied.
+
+**Acceptance:** Existing atomicity and overflow behavior remains unchanged; base and Device cases benchmark successfully; measurements show zero avoidable allocations or identify any remaining allocations before further optimization.
+
+---
+
 ## Stage 425 — Adapt GPOS Coverage membership to measured set cardinality (2026-12-28)
 
 - [x] Use linear membership scans for parser-proven sorted Coverage sets of up to four glyphs.
