@@ -2107,16 +2107,25 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedClust
 	return false, position, nil
 }
 
-func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
+func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) (resultErr error) {
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
 	// Share VariationIndex results across every position and recursive
 	// PosLookupRecord in this one Lookup execution, without retaining them
 	// beyond the lookup or mutating the caller-owned context.
+	var lookupCache gposVariationDeviceCache
 	if deviceContext != nil {
 		lookupContext := *deviceContext
-		var lookupCache gposVariationDeviceCache
 		lookupContext.variationCache = &lookupCache
 		deviceContext = &lookupContext
+		// The complete contextual Lookup is atomic, including nested
+		// PosLookupRecord executions and every position visited by this pass.
+		// Roll back memoized VariationIndex results whenever glyph staging or
+			// the sparse undo journal is rolled back by an error.
+		defer func() {
+			if resultErr != nil {
+				lookupCache = gposVariationDeviceCache{}
+			}
+		}()
 	}
 	if len(clusters) == 0 {
 		return nil
