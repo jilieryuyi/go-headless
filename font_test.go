@@ -40277,3 +40277,37 @@ func TestSelectedGPOSChainContextPositionSubtablesFirstMatchWins(t *testing.T) {
 		t.Fatalf("first matching ChainContextPos subtable XOffset = %v, want 13; later adjustment 29 must not run; clusters=%+v", got, shaped.Clusters)
 	}
 }
+
+// TestAppendGPOSContextLookupReferencesPreservesFirstSeenOrder verifies that
+// contextual dependencies are queued in record order and deduplicated across
+// rules without disturbing lookups that were already selected by features.
+func TestAppendGPOSContextLookupReferencesPreservesFirstSeenOrder(t *testing.T) {
+	queue := []int{0, 4}
+	seen := map[int]bool{0: true, 4: true}
+	rules := []gposContextRule{
+		{Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 3},
+			{SequenceIndex: 1, LookupListIndex: 1},
+			{SequenceIndex: 2, LookupListIndex: 3},
+		}},
+		{Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 1},
+			{SequenceIndex: 1, LookupListIndex: 2},
+			{SequenceIndex: 2, LookupListIndex: 4},
+		}},
+	}
+
+	got := appendGPOSContextLookupReferences(queue, seen, rules)
+	want := []int{0, 4, 3, 1, 2}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("contextual lookup dependency order = %v, want %v", got, want)
+	}
+	for _, index := range want {
+		if !seen[index] {
+			t.Fatalf("contextual lookup dependency %d was not recorded as seen", index)
+		}
+	}
+	if len(seen) != len(want) {
+		t.Fatalf("seen contextual lookup set has %d entries, want %d: %v", len(seen), len(want), seen)
+	}
+}
