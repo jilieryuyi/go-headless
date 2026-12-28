@@ -20444,13 +20444,14 @@ var gposVariationCacheLookupBenchmarkSink uint32
 
 func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 	const capacity = 32
-	var keys [capacity]uint32
+	var outerIndices [capacity]uint16
+	var innerIndices [capacity]uint16
 	var values [capacity]uint32
 	lookupMap := make(map[uint32]uint32, capacity)
 	for i := 0; i < capacity; i++ {
-		keys[i] = uint32(i)
+		innerIndices[i] = uint16(i)
 		values[i] = uint32(i + 1)
-		lookupMap[keys[i]] = values[i]
+		lookupMap[uint32(innerIndices[i])] = values[i]
 	}
 	for _, tc := range []struct {
 		name string
@@ -20469,7 +20470,7 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 				for i := 0; i < b.N; i++ {
 					result = 0
 					for j := 0; j < capacity; j++ {
-						if keys[j] == tc.key {
+						if outerIndices[j] == 0 && innerIndices[j] == uint16(tc.key) {
 							result = values[j]
 							break
 						}
@@ -20485,14 +20486,14 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 					low, high := 0, capacity
 					for low < high {
 						middle := low + (high-low)/2
-						if keys[middle] < tc.key {
+						if outerIndices[middle] < 0 || (outerIndices[middle] == 0 && innerIndices[middle] < uint16(tc.key)) {
 							low = middle + 1
 						} else {
 							high = middle
 						}
 					}
 					result = 0
-					if low < capacity && keys[low] == tc.key {
+					if low < capacity && outerIndices[low] == 0 && innerIndices[low] == uint16(tc.key) {
 						result = values[low]
 					}
 				}
