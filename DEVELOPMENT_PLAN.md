@@ -1,3 +1,16 @@
+## Font Stage 4100 — Verify first-match precedence for overlapping contextual GPOS rules (2026-12-28)
+
+- [x] Add a regression with two ContextPos rules that both match the same glyph sequence but reference different SinglePos lookups.
+- [x] Assert only the first matching rule contributes positioning; the later overlapping rule must not execute.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production-code change, or dependency. Commit: `7e441402`.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. This locks down the OpenType contextual lookup first-match rule-selection behavior without changing production logic.
+
+**Acceptance:** For overlapping rules in one contextual lookup, execution stops after the first matching rule and applies its PosLookupRecords exactly once; unmatched earlier rules continue to permit later matching rules through existing coverage.
+
+---
+
 ## Font Stage 4099 — Verify contextual GPOS re-entry at a distinct glyph position (2026-12-28)
 
 - [x] Add a regression where a contextual lookup recursively references the same LookupList index at a different input position.
@@ -5,9 +18,9 @@
 - [x] Assert the nested rule applies its positioning action exactly once and returns the expected final cluster offsets.
 - [x] Assert active-path entries are released after successful cross-position re-entry.
 - [x] Keep coverage in existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. No production change was necessary; the current (lookup, position) cycle key correctly permits cross-position re-entry.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). No production change was necessary; the current (lookup, position) cycle key correctly permits cross-position re-entry.
 
 **Acceptance:** Cycle detection distinguishes the same LookupList entry at different glyph positions while still rejecting a true repeated (lookup, position) recursion key.
 
