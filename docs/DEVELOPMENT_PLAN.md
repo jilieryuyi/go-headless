@@ -1,15 +1,3 @@
-### Stage 4204 — Require exact outline-resolution errors in attachment rollback regressions (2026-12-28)
-
-- [x] Tighten MarkToMark and CursivePos rollback regressions to require the exact Anchor Format 2 missing-outline-context error, not merely any non-nil error.
-- [x] Restore the lookup-slice closing delimiters in both tests and inspect the complete remote function bodies after commit.
-- [x] Preserve the existing caller-owned cluster equality assertions; no production behavior change or new test file.
-- [ ] Run the focused MarkToMark, CursivePos, and BaseMark rollback tests and the full local Go test suite.
-
-**Status:** IN PROGRESS — assertion and syntax corrections are committed directly to `main` as `70ef22c6` and `7311fbc5`. Remote source inspection is complete; local Go verification remains pending. CI results are ignored.
-
-**Acceptance:** Each rollback regression must fail for the intended unresolved outline point and prove that no earlier attachment escapes the transaction.
-
----
 ### Stage 4207 — Verify MarkToBase first-match precedence within a Lookup (2026-12-28)
 
 - [x] Add a spec-valid pair of MarkToBase subtables sharing one LookupList index and covering the same mark glyph.
@@ -21,6 +9,20 @@
 **Status:** IN PROGRESS — regression committed directly to `main`; local Go verification is pending. CI results are ignored.
 
 **Acceptance:** The first matching MarkToBase subtable in a Lookup owns each mark occurrence; later subtables in that Lookup must not replace or accumulate another attachment for the same occurrence.
+
+---
+
+
+### Stage 4204 — Require exact outline-resolution errors in attachment rollback regressions (2026-12-28)
+
+- [x] Tighten MarkToMark and CursivePos rollback regressions to require the exact Anchor Format 2 missing-outline-context error, not merely any non-nil error.
+- [x] Restore the lookup-slice closing delimiters in both tests and inspect the complete remote function bodies after commit.
+- [x] Preserve the existing caller-owned cluster equality assertions; no production behavior change or new test file.
+- [ ] Run the focused MarkToMark, CursivePos, and BaseMark rollback tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — assertion and syntax corrections are committed directly to `main` as `70ef22c6` and `7311fbc5`. Remote source inspection is complete; local Go verification remains pending. CI results are ignored.
+
+**Acceptance:** Each rollback regression must fail for the intended unresolved outline point and prove that no earlier attachment escapes the transaction.
 
 ---
 
