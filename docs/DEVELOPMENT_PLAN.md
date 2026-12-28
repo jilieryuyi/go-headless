@@ -1,15 +1,15 @@
-# Main-branch execution checkpoint — 2026-12-28 22:23 +08:00
+# Main-branch execution checkpoint — 2026-12-28 22:37 +08:00
 
-- Repository: `jilieryuyi/go-headless`; target branch: `main` (no development branch created).
-- Latest GPOS code commits: `346918dbc77451f6cf4bfaa1a1ccec313f8c99ff` (selected MarkToMark execution boundary) and `67efae62d00fdea4058fbfae73b14f447a4a2e9d` (selected CursivePos execution boundary).
-- Current active work: Font Stages 4327–4333. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback and nested attachment tests plus the relevant broader local suite pass.
-- Related unverified transaction regressions: Stages 4325–4326 (caller Lookup-journal rollback and CursivePos rollback when later MarkToMark fails).
-- Test organization constraint: keep all font regressions in the existing `font_test.go`; do not add per-feature test files.
-- CI is explicitly excluded from progress decisions.
-- Execution limitation for this checkpoint: the available GitHub integration can inspect and commit repository files but does not provide a local Go execution environment. No local test result is claimed here. Resume with focused Go tests on the project runtime before closing Stages 4327–4329.
+- Repository: `jilieryuyi/go-headless`; target branch: `main`; no development branch created.
+- Current active task: Font Stage 4334 — diagnose and fix repeated nested MarkToBase VariationIndex cache retention.
+- Latest user-provided local result: `go test ./... -json -timeout=300s` failed only `TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache`; the retained child Lookup context had 0 cached VariationIndex entries, expected 1.
+- The existing regression also asserts both mark offsets, child/parent cache isolation, and that the parent-owned cache is unchanged. Keep it in `font_test.go`; do not add another test file.
+- Source inspection confirms the referenced-Lookup dispatcher retains a child context by LookupList index and the MarkToBase wrapper stages/commits its VariationIndex cache. The remaining defect is at the interaction between these transaction boundaries; do not assume the cache is fixed merely because the wrapper contains a commit path.
+- Required next work: trace the actual cache pointer and staged cache through both repeated PosLookupRecord executions; add a narrowly scoped regression/assertion only if it proves the missing boundary; fix the ownership/commit path without weakening rollback or parent isolation.
+- Local Go execution is unavailable in the current GitHub-only execution environment. The supplied failure is accepted as the user's local test evidence; no new local test result is claimed. After the patch, request/consume the next local test feedback before marking this stage complete.
+- CI is explicitly excluded from all decisions.
 
 ---
-
 
 ## Font Stage 4333 — Preserve nested MarkToBase Lookup cache across records (2026-12-28)
 
