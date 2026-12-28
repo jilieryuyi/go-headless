@@ -52607,7 +52607,10 @@ func TestGPOSSparseContextualFailureRestoresMixedRetainedAndCreatedChildContexts
 		{GlyphID: 3, HasGlyph: true, Advance: 30},
 	}
 	beforeClusters := append([]ShapedCluster(nil), clusters...)
-	childContexts := map[int]*gposDeviceContext{7: retained}
+	// Lookup 8 begins as an explicit nil registry entry. It is initialized
+	// during the sparse transaction, then must be restored to nil when the
+	// later Lookup 9 fails.
+	childContexts := map[int]*gposDeviceContext{7: retained, 8: nil}
 	active := make(map[gposContextualExecutionKey]bool)
 	records := []gposLookupRecord{
 		{SequenceIndex: 0, LookupListIndex: 7},
@@ -52637,8 +52640,8 @@ func TestGPOSSparseContextualFailureRestoresMixedRetainedAndCreatedChildContexts
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != coordinateStorage {
 		t.Fatal("failed sparse rule replaced retained cache coordinate storage")
 	}
-	if _, exists := childContexts[8]; exists {
-		t.Fatal("failed sparse rule retained the newly created successful child context")
+	if context, exists := childContexts[8]; !exists || context != nil {
+		t.Fatalf("failed sparse rule did not restore the original nil child-context entry: value=%p exists=%v", context, exists)
 	}
 	if _, exists := childContexts[9]; exists {
 		t.Fatal("failed sparse rule retained the newly created failing child context")
