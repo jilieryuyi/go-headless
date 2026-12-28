@@ -12963,10 +12963,11 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Commit the per-Lookup and cross-Lookup journals independently, preserving staged replacement semantics for both maps.
 - [x] Add a focused regression to the existing `font_test.go`; no new test file.
 - [x] Expand the regression into a nil/non-nil journal matrix, including replacement and clearing semantics for both maps.
+- [x] Verify cloned attachment journals are deep-copied so staged mutation cannot leak into the source state.
 - [ ] Run the focused journal regression and the Stage 4197 attachment tests locally.
 - [ ] Run the full local Go test suite and resolve any regressions.
 
-**Status:** IN_PROGRESS — implementation commit `fe75f8c0c252bf98e73f6da90d7cd74b27eac7df`; initial regression commit `7565b0bd90235ae820d113c34e2dfe7e596cb99c`, expanded matrix commit `7f14534651330176f27c56ff27b2102deb6d482d`. Local verification is pending; CI results are ignored.
+**Status:** IN_PROGRESS — implementation commit `fe75f8c0c252bf98e73f6da90d7cd74b27eac7df`; initial regression commit `7565b0bd90235ae820d113c34e2dfe7e596cb99c`, expanded matrix commit `7f14534651330176f27c56ff27b2102deb6d482d`, clone-isolation regression commit `3506cf637923bd348c705105c1bd52ac44c23cce`. Local verification is pending; CI results are ignored.
 
 **Additional synchronization evidence (2026-12-28):** The latest user output still contains the older assertion wording `want additive result (27,45)`; current `main` uses `want additive anchor result (27,45)`. This confirms that the reported run was not built from the latest test file. Do not reinterpret this as evidence that the current implementation still returns `(7,45)`; require a fresh run against the current `main` before changing the attachment arithmetic again.
 
@@ -12974,3 +12975,5 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 **Stage 4198 test coverage note:** The existing regression now exercises four commit cases: one journal nil while the other is populated, both destination journals already allocated, and nil staged journals clearing prior contents. It remains in `font_test.go` to avoid test-file proliferation.
+
+**Stage 4198 clone-isolation note:** Added a regression that mutates both maps in the cloned lookup and confirms neither mutation reaches the original lookup. This protects rollback/staging isolation for both attachment journals.
