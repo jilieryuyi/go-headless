@@ -46235,6 +46235,72 @@ func TestOpenTypeGSUBNestedChainContextPreservesParentSequenceIndex(t *testing.T
 // TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval
 // verifies that a nested ChainContextSubst compaction does not redirect a later
 // parent SequenceIndex to the wrong source cluster.
+
+
+// TestOpenTypeGSUBNestedChainContextRepeatedParentSequenceAfterExpansion verifies
+// that repeated parent records for one SequenceIndex keep targeting the first
+// output of a nested MultipleSubst expansion.
+func TestOpenTypeGSUBNestedChainContextRepeatedParentSequenceAfterExpansion(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true, Advance: 15, BreakAfter: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true, Advance: 20},
+	}
+	parent := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 1},
+			{SequenceIndex: 0, LookupListIndex: 4},
+			{SequenceIndex: 1, LookupListIndex: 3},
+		},
+	}
+	child := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 2},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 0,
+		ChainRules: []*openTypeChainContextSubstitutionRule{parent},
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+			1: {child},
+		},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			2: {{1: []uint16{10, 11}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			3: {{2: 30}},
+			4: {{10: 20}},
+		},
+		NestedLookupFlags: map[uint16]uint16{1: 0, 2: 0, 3: 0, 4: 0},
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, parent, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute repeated parent SequenceIndex after nested expansion: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ChainContextSubst did not match")
+	}
+	if len(clusters) != 3 {
+		t.Fatalf("nested expansion produced %d clusters, want 3: %#v", len(clusters), clusters)
+	}
+	wantGlyphs := []uint16{20, 11, 30}
+	wantTexts := []string{"a", "", "b"}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Errorf("cluster %d = %+v, want glyph %d text %q", i, clusters[i], wantGlyphs[i], wantTexts[i])
+		}
+	}
+	if clusters[0].Advance != 15 || clusters[1].Advance != 0 || clusters[2].Advance != 20 {
+		t.Fatalf("repeated SequenceIndex expansion corrupted advances: %#v", clusters)
+	}
+	if !clusters[1].BreakAfter {
+		t.Fatalf("expansion did not move BreakAfter to its final output: %#v", clusters)
+	}
+}
+
 func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},

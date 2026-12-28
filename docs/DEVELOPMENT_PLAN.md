@@ -1,5 +1,20 @@
 
 
+## Font Stage 4286 — Verify repeated parent SequenceIndex after nested expansion (2026-12-28)
+
+- [x] Add a regression to the existing `font_test.go` module test file; no new test file.
+- [x] Exercise a nested MultipleSubst expansion followed by a second parent record with the same SequenceIndex.
+- [x] Verify the repeated record targets the first expanded glyph, while a later distinct SequenceIndex still targets the original following glyph.
+- [x] Assert output ordering, text ownership, advances, and BreakAfter placement.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused repeated-index expansion test and existing nested expansion/remapping regressions.
+- [ ] Run related deletion/ligature/rollback regressions and the full local test suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed to `main`; local formatting and execution remain pending.
+
+**Acceptance:** Repeated records for a parent SequenceIndex continue to resolve to the first output of a nested MultipleSubst expansion, without shifting later source inputs or corrupting cluster metadata.
+
+
 ## Font Stage 4285 — Verify parent SequenceIndex behavior for consumed nested ligature inputs (2026-12-28)
 
 - [x] Extend the existing nested ChainContextSubst ligature-remapping regression in `font_test.go`; no new test file.
