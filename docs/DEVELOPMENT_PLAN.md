@@ -4,7 +4,7 @@
 - [x] Cover one shared dependency and all-unique dependencies to include descriptor lookup and LookupList attachment costs.
 - [x] Verify each iteration matches and applies the expected aggregate SinglePos adjustment.
 - [x] Keep the benchmark in the existing `font_test.go`; no new test file.
-- [x] Commit directly to `main`: `841bf477`.
+- [x] Commit directly to `main`: `841bf477`; final formatting cleanup: `746906c2`.
 - [ ] Obtain local `-benchmem -count=10` measurements before any threshold or algorithm change.
 - [ ] Compare builder-only Stage 416 results with full sparse-execution crossover.
 
