@@ -16103,6 +16103,39 @@ func TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair(t *testing.T) 
 	}
 }
 
+func TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
+		{GlyphID: 2, HasGlyph: true, Advance: 5, XOffset: 3, YOffset: 4},
+		{GlyphID: 3, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+		{GlyphID: 4, HasGlyph: true, Advance: 2, XOffset: 7, YOffset: 8},
+	}}
+	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 61,
+			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 61,
+			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				3: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: math.NaN(), Y: 3}},
+				4: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
+			}},
+		},
+	}
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err == nil {
+		t.Fatal("selected GPOS pass unexpectedly accepted a non-finite anchor in a later CursivePos subtable")
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("failed CursivePos Lookup retained an earlier subtable result: got %#v, want %#v", shaped.Clusters, before)
+	}
+}
 func TestSelectedGPOSCursivePositioning(t *testing.T) {
 	for _, rtl := range []bool{false, true} {
 	for _, extension:=range []bool{false,true} {
