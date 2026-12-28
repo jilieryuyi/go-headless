@@ -57013,3 +57013,85 @@ func TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags(t *testing.
 		}
 	})
 }
+
+// TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits extends attachment
+// preflight coverage to every reserved LookupFlag bit in each independently
+// callable phase and in the complete selected positioning pass.
+func TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits(t *testing.T) {
+	for _, reservedFlag := range []uint16{0x0020, 0x0040, 0x0080} {
+		t.Run(fmt.Sprintf("flag_%04x", reservedFlag), func(t *testing.T) {
+			makeClusters := func() []ShapedCluster {
+				return []ShapedCluster{
+					{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 5, YOffset: 6},
+					{GlyphID: 2, HasGlyph: true, Advance: 0, XOffset: 7, YOffset: 8},
+				}
+			}
+			makeMarkBase := func() *gposMarkBaseLookup {
+				return &gposMarkBaseLookup{
+					marks: map[uint16]gposMarkBaseRecord{
+						2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+					},
+					bases: map[uint16][]*gposMarkBaseAnchor{
+						1: {{X: 20, Y: 30}},
+					},
+					classCount: 1,
+				}
+			}
+			makeMarkMark := func() *gposMarkMarkLookup {
+				return &gposMarkMarkLookup{
+					marks: map[uint16]gposMarkBaseRecord{
+						2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+					},
+					mark2: map[uint16][]*gposMarkBaseAnchor{
+						1: {{X: 20, Y: 30}},
+					},
+					classCount: 1,
+				}
+			}
+			assertRejectedWithoutMutation := func(name string, shaped *ShapedText, operation func() error) {
+				t.Run(name, func(t *testing.T) {
+					before := append([]ShapedCluster(nil), shaped.Clusters...)
+					err := operation()
+					if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+						t.Fatalf("LookupFlag 0x%04x error = %v, want reserved-bit rejection", reservedFlag, err)
+					}
+					if !reflect.DeepEqual(shaped.Clusters, before) {
+						t.Fatalf("LookupFlag 0x%04x mutated clusters before rejection: got %#v, want %#v", reservedFlag, shaped.Clusters, before)
+					}
+				})
+			}
+
+			baseClusters := &ShapedText{Clusters: makeClusters()}
+			assertRejectedWithoutMutation("MarkToBase", baseClusters, func() error {
+				return applyGPOSBaseMarkAttachments(baseClusters, []gposPairLookup{
+					{lookupListIndex: 0, featureSelected: true, markBase: makeMarkBase()},
+					{lookupListIndex: 1, featureSelected: true, lookupFlag: reservedFlag},
+				}, 1, nil)
+			})
+
+			markClusters := &ShapedText{Clusters: makeClusters()}
+			assertRejectedWithoutMutation("MarkToMark", markClusters, func() error {
+				return applyGPOSMarkToMarkAttachments(markClusters, []gposPairLookup{
+					{lookupListIndex: 0, featureSelected: true, markMark: makeMarkMark()},
+					{lookupListIndex: 1, featureSelected: true, lookupFlag: reservedFlag},
+				}, 1, nil)
+			})
+
+			passClusters := &ShapedText{Clusters: makeClusters()}
+			assertRejectedWithoutMutation("selected positioning pass with CursivePos sibling", passClusters, func() error {
+				return applySelectedGPOSPositioningPass(passClusters, []gposPairLookup{
+					{lookupListIndex: 0, featureSelected: true, markBase: makeMarkBase()},
+					{
+						lookupListIndex: 1,
+						featureSelected: true,
+						lookupFlag:      reservedFlag,
+						cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+							1: {Exit: &gposMarkBaseAnchor{X: 5, Y: 7}},
+							2: {Entry: &gposMarkBaseAnchor{X: 2, Y: 3}},
+						}},
+					},
+				}, 1, nil)
+			})
+		})
+	}
+}
