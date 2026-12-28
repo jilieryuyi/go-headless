@@ -28822,4 +28822,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Commit implementation, tests, and this plan directly to `main`; do not add a new test file.
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation; ignore CI results.
 
-**Status:** PLANNED — next optimization target selected from the current ChainContextPos Format 2 parser; no implementation is claimed yet.
+- [x] Replace per-rule copies of Coverage, backtrack, input-tail, and lookahead class membership with references to immutable parser-owned slices.
+- [x] Extend the existing Format 2 class-expansion regression to parse two independent class sets and assert shared ClassDef membership while Coverage-specific glyph slices remain distinct.
+- [x] Preserve empty-class behavior and malformed Coverage class validation; keep tests in existing `font_test.go`.
+- [x] Commit implementation, regression, and plan directly to `main`; no new test file.
+
+**Status:** IN PROGRESS — parser now shares immutable class membership slices across rules; awaiting user-local full-suite validation. CI is ignored.
