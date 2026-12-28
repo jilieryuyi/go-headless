@@ -1,12 +1,12 @@
 ## Stage 279 — Verify GPOS Coverage Format 2 full glyph-domain expansion (2026-12-28)
 
-- [ ] Add a valid Format 2 seed representing the complete glyph domain `0..65534` with `glyphCount=65535`.
-- [ ] Add a focused regression test requiring the parser to expand exactly 65,535 glyph IDs in ascending order, from 0 through 65,534.
-- [ ] Verify the expanded result's length and terminal glyph without introducing a second test file.
-- [ ] Keep coverage in the existing `font_test.go`; no production parser change or dependency unless the regression exposes a defect.
+- [x] Add a valid Format 2 seed representing the complete glyph domain `0..65534` with `glyphCount=65535`.
+- [x] Add a focused regression test requiring the parser to expand exactly 65,535 glyph IDs in ascending order, from 0 through 65,534.
+- [x] Verify the expanded result's length and terminal glyph without introducing a second test file.
+- [x] Keep coverage in the existing `font_test.go`; no production parser change or dependency unless the regression exposes a defect.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — full-domain Format 2 boundary coverage is planned; implementation and user-local validation are pending.
+**Status:** IN_PROGRESS — full-domain fuzz seed and regression test are implemented; user-local full-suite validation is pending.
 
 **Acceptance:** A single Format 2 range spanning glyphs `0..65534` must decode to exactly 65,535 strictly increasing glyph IDs when the exclusive glyph-count bound is 65,535.
 
