@@ -1,3 +1,16 @@
+## Stage 366 — Scan GPOS contextual glyphs without materializing visible streams (2026-12-28)
+
+- [x] Replace the per-candidate visible-cluster index slice with directional scans from the current glyph.
+- [x] Preserve the current-glyph LookupFlag exception and filter surrounding glyphs consistently in both directions.
+- [x] Preserve original cluster indices for matched input positions and nested PosLookupRecord dispatch.
+- [x] Add focused forward/backward filtering and non-glyph regression coverage in the existing `font_test.go`.
+- [x] Commit implementation and regression directly to `main`: `a24d1431`, `5d181842`, `c4949cd9`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — GPOS contextual matching now walks visible glyphs on demand and no longer allocates a temporary visible-index slice per candidate rule; awaiting complete local validation.
+
+**Acceptance:** Matching order, LookupFlag semantics, and original cluster-index results remain unchanged while removing the temporary visible-stream allocation.
+
 ## Stage 365 — Remove redundant index-map allocation from GPOS ClassDef expansion (2026-12-28)
 
 - [x] Retain the counting pass and exact per-class capacity reservation.
