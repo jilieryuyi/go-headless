@@ -1,16 +1,30 @@
 # Mandatory development and test-feedback rule
 
+## Font Stage 4573 — preserve adjacent GDEF MarkGlyphSet Coverage ranges (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add a MarkGlyphSetsDef Format 1 fixture containing one Coverage Format 2 table with adjacent ranges `[1,2]` and `[3,4]`.
+- [x] Verify the second range begins at Coverage index 2 and the expanded set preserves glyph order as `[1,2,3,4]`.
+- [ ] Run gofmt and the focused Stage 4573 test locally.
+- [ ] Run related MarkGlyphSets empty-set, unordered-offset, malformed-Coverage, and large-set-count regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+
+**Status:** TEST COMMITTED TO `main`; local validation is pending.
+
+**Acceptance:** A GDEF MarkGlyphSet Coverage Format 2 table accepts consecutive non-overlapping ranges when their Coverage indices are continuous and returns the ordered glyph membership without gaps or duplicates.
+
+---
+
 ## Font Stage 4572 — accept adjacent GDEF ClassDef Format 2 ranges (2026-12-30)
 
 - [x] Reuse the existing `font_gdef_test.go`; do not add a test file.
 - [x] Add adjacent `[1,2]` and `[3,4]` Format 2 range coverage for both GlyphClassDef and MarkAttachClassDef.
 - [x] Assert the expanded classes preserve the boundary between adjacent ranges and the default-class gaps.
-- [ ] Run gofmt and the focused Stage 4572 test locally.
-- [ ] Run related GDEF ClassDef Format 2 sparse, malformed, empty-range, and maximum-glyph-count regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+- [x] User root `debug.log` (blob SHA `641543ebb555a0ddc0622137a360a00ae2b72d8f`) confirms gofmt, the Stage 4571 maximum-glyph-count regression, related GDEF ClassDef regressions, the adjacent-range test (both subtests), and the complete `go test -p 1 ./... -json -timeout=300s` all exited 0.
+- [x] Ignore CI results; only user-local log results are used.
 
-**Status:** TEST COMMITTED TO `main`; local validation is pending.
+**Status:** ACCEPTED. Both GlyphClassDef and MarkAttachClassDef correctly accept consecutive, non-overlapping Format 2 ranges and preserve their distinct class assignments and default-class gaps.
 
 **Acceptance:** Consecutive, non-overlapping Format 2 ranges are accepted by both GDEF ClassDef namespaces and expand to their respective class IDs without merging or overwriting neighboring glyph assignments.
 
