@@ -129,6 +129,19 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 		}
 		return data[offset:end]
 	}
+	// AttachList and LigCaretList are retained as opaque children, but each
+	// still has a four-byte header that must fit before its next sibling.
+	for _, child := range []struct {
+		name   string
+		offset int
+	}{
+		{name: "AttachList", offset: int(binary.BigEndian.Uint16(data[6:8]))},
+		{name: "LigCaretList", offset: int(binary.BigEndian.Uint16(data[8:10]))},
+	} {
+		if child.offset != 0 && len(bounded(child.offset)) < 4 {
+			return nil, fmt.Errorf("goheadless: truncated GDEF %s header", child.name)
+		}
+	}
 	result := &gposGlyphDefinition{}
 	if offset := int(binary.BigEndian.Uint16(data[4:6])); offset != 0 {
 		classes, err := parseOpenTypeContextClassDefinition(bounded(offset), glyphCount, 5)
