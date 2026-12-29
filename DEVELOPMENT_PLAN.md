@@ -1025,17 +1025,34 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4555 — enforce opaque GDEF child header bounds at sibling boundaries (2026-12-30)
+
+- [x] Reuse `font_gdef_test.go`; no new test file.
+- [x] Add AttachList/LigCaretList and LigCaretList/MarkAttachClassDef cases where the next child starts inside the opaque child's four-byte header.
+- [x] Add exact-adjacency controls proving a complete four-byte opaque header remains accepted.
+- [x] Enforce the four-byte minimum header range for opaque AttachList and LigCaretList children in `parseOpenTypeGDEF`, using the already sorted top-level sibling directory.
+- [ ] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4555 test.
+- [ ] Run Stage 4554 versioned header/table-edge coverage, Stage 4551–4553 alias regressions, and GDEF MarkGlyphSets/ItemVariationStore boundary regressions.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST AND PARSER FIX COMMITTED TO MAIN; awaiting user-local validation. Test commit: `65b80748bc95d657ba89942dd4957ed9e8a7675f`. Parser fix commit: `0503bbdd511758acd0b8d7464c0135be3d5b2b8d`. The fix rejects opaque AttachList/LigCaretList regions shorter than their four-byte headers after applying the next top-level sibling boundary; exact four-byte adjacency is retained. No CI result is used for acceptance.
+
+**Acceptance:** An opaque AttachList or LigatureCaretList may not borrow any byte of its four-byte header from the next GDEF child. Three-byte sibling regions are rejected; exact four-byte regions are accepted.
+
+---
+
 ## Font Stage 4554 — enforce versioned header and table-edge bounds for opaque GDEF children (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add GDEF 1.0, 1.2, and 1.3 cases proving opaque AttachList offsets accept the first byte after each versioned header and the final complete four-byte table range.
 - [x] Verify offsets one byte inside the header and one byte too close to table end are rejected.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4554 test.
-- [ ] Run Stage 4551–4554 top-level offset/alias regressions and the GDEF MarkGlyphSets/ItemVariationStore boundary regressions.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
-- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused Stage 4554 test; user root log confirms PASS for GDEF 1.0/1.2/1.3.
+- [x] Run Stage 4551–4554 top-level offset/alias regressions and GDEF MarkGlyphSets/ItemVariationStore boundary regressions; user root log confirms PASS.
+- [x] Run `go test ./... -timeout=300s`; user root log confirms all packages PASS (exit 0; main package 23.439s). Ignore CI results.
+- [x] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commits: `eb45fc0d38b6f62f9580c913fdf8b5eb570b974a` (initial test), `fbb9ac902a42e8054b8756f795a6ff1b22eb8493` and `74fedb3323724e58700dedb1ac6f7e698253e401` (comment corrections), and `5132292c1571c77a0e54807a4deac72f8f459e4b` (fixture correction). The first local run exposed a fixture mistake: it wrote the header-end offset into GlyphClassDef instead of the opaque AttachList field; the fixture now targets AttachList/LigCaretList fields 6 and 8. Production code is unchanged; focused and full validation must be rerun.
+**Status:** ACCEPTED. Latest user root `debug.log` SHA `60345dbd228a93cbfd7092fb9016e6966ab839d0` confirms formatting, all three focused version cases, related top-level alias/offset and MarkGlyphSets/ItemVariationStore regressions, and the full local Go suite passed. The earlier failure was a fixture offset-field error (AttachList had been written into GlyphClassDef); the fixture correction was committed as `5132292c1571c77a0e54807a4deac72f8f459e4b`. Production parser code was not changed in Stage 4554.
 
 **Acceptance:** Across GDEF 1.0/1.2/1.3, opaque child offsets at `headerEnd` and `len(data)-4` are accepted, while offsets before the header end or with fewer than four remaining bytes are rejected.
 
