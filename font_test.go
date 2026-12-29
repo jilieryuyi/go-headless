@@ -2036,8 +2036,25 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 	// deltas. Format-2 anchors must therefore use GlyphOutlineAtVariation even
 	// when the caller supplies no explicit user-space coordinate overrides.
 	defaultFont := buildCompositeGvarOutlinePlacementTestFont()
-	fvar := defaultFont.tables["fvar"]
-	binary.BigEndian.PutUint32(defaultFont.data[int(fvar.Offset)+24:], uint32(200<<16))
+	// Retarget every embedded one-axis tuple to the normalized default
+	// coordinate (zero). The fvar default remains 100; only the gvar tuple
+	// peak is changed, so a nil override map must activate these deltas.
+	gvarTable := defaultFont.tables["gvar"]
+	gvar := defaultFont.data[int(gvarTable.Offset):int(gvarTable.Offset+gvarTable.Length)]
+	glyphCount := int(binary.BigEndian.Uint16(gvar[12:14]))
+	glyphDataOffset := int(binary.BigEndian.Uint32(gvar[16:20]))
+	for glyph := 0; glyph < glyphCount; glyph++ {
+		start := glyphDataOffset + int(binary.BigEndian.Uint16(gvar[20+glyph*2:22+glyph*2]))*2
+		end := glyphDataOffset + int(binary.BigEndian.Uint16(gvar[20+(glyph+1)*2:22+(glyph+1)*2]))*2
+		if start == end {
+			continue
+		}
+		if end-start < 10 || binary.BigEndian.Uint16(gvar[start:start+2]) == 0 {
+			t.Fatalf("fixture glyph %d has malformed gvar tuple data", glyph)
+		}
+		// One embedded peak coordinate follows the eight-byte tuple header.
+		binary.BigEndian.PutUint16(gvar[start+8:start+10], 0)
+	}
 	defaultStatic, err := defaultFont.GlyphOutlinePoint(2, 0)
 	if err != nil {
 		t.Fatalf("resolve default-instance static point: %v", err)
