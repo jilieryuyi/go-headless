@@ -7086,3 +7086,29 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat2HeaderCannotBorrowFromItemV
 		}
 	})
 }
+
+// TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias verifies that distinct
+// typed GDEF child offsets cannot alias the same byte range.
+func TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		version uint32
+		fields  []int
+	}{
+		{name: "GlyphClassDef_and_MarkAttachClassDef", version: 0x00010000, fields: []int{4, 10}},
+		{name: "GlyphClassDef_and_MarkGlyphSetsDef", version: 0x00010002, fields: []int{4, 12}},
+		{name: "MarkAttachClassDef_and_MarkGlyphSetsDef", version: 0x00010002, fields: []int{10, 12}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := make([]byte, 24)
+			binary.BigEndian.PutUint32(data, tc.version)
+			for _, field := range tc.fields {
+				binary.BigEndian.PutUint16(data[field:], 16)
+			}
+			if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+				!strings.Contains(err.Error(), "duplicate GDEF child table offset") {
+				t.Fatalf("aliased typed GDEF child offsets error = %v, want duplicate-offset rejection", err)
+			}
+		})
+	}
+}
