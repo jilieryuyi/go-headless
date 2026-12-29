@@ -836,10 +836,26 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4523 — reject ItemVariationData payloads that intrude into a following VariationRegionList (2026-12-29)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Add a minimal ItemVariationStore fixture where the ItemVariationData header and region-index array end exactly at the VariationRegionList start; require the decoder, encoded-length preflight, and physical range probe to accept the adjacency.
-- [ ] Extend the same child by one delta-row byte into the VariationRegionList; require all three paths to reject the cross-structure overlap, even though the child header itself remains entirely before the region list.
-- [ ] Keep the VariationRegionList valid (one zero-axis region) and the overlapping row byte valid as a delta, so the regression isolates physical extent validation rather than malformed child contents.
-- [ ] Run formatting, focused Stage 4523 tests, existing ItemVariationStore overlap/adjacency/budget regressions and fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Add a minimal ItemVariationStore fixture where the ItemVariationData header and region-index array end exactly at the VariationRegionList start; decoder, encoded-length preflight, and physical range probe accept the adjacency.
+- [x] Extend the same child by one delta-row byte into the VariationRegionList; all three paths reject the cross-structure overlap, even though the child header itself remains entirely before the region list.
+- [x] Keep the VariationRegionList valid (one zero-axis region) and the overlapping row byte valid as a delta, isolating physical extent validation rather than malformed child contents.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused `TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList` passed both exact-adjacency and one-byte-intrusion cases.
+- [x] Related ItemVariationStore overlap/adjacency/budget regressions and VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests passed.
+- [x] Relevant ItemVariationStore / GDEF / VariationRegion fuzz seeds passed.
+- [x] Full non-JSON suite `go test ./... -timeout=300s` exited 0. Ignore CI results.
+- [ ] JSON-mode full suite was not present in the log; do not infer its result. Ignore CI results.
 
-**Status:** PLANNED; this closes the complementary case to the existing regression where an ItemVariationData fixed header starts inside a VariationRegionList: a child may start before the region list yet its computed payload can still intrude into it.
+**Status:** ACCEPTED; formatting, focused, related, fuzz-seed, and non-JSON full-suite validation verified from the latest user-provided root `debug.log`. Exact adjacency is accepted by the decoder, encoded-length preflight, and range probe; a single delta byte extending into the following VariationRegionList is rejected by all three paths.
+
+
+## Font Stage 4524 — exercise a high-axis ItemVariationStore decoded-budget boundary (2026-12-29)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Construct a 63-axis, 16,383-region VariationRegionList and 32 empty ItemVariationData subtables. The decoded accounting must exactly equal the configured budget: `32*2 + 16,383*(1+63) = 1,048,576`.
+- [ ] Require the decoder to accept the exact boundary and materialize every region axis and all 32 empty data entries; require encoded-length preflight to return the complete store extent.
+- [ ] Add one additional empty ItemVariationData subtable; require decoder and encoded-length preflight to reject the first value above budget while the allocation-free physical range probe still returns all 33 complete child ranges.
+- [ ] Run formatting, focused Stage 4524 tests, all ItemVariationStore decoded-budget/overlap/adjacency regressions and relevant fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
+
+**Status:** PLANNED; complements the prior 31-axis boundary with a near-maximum-axis configuration and confirms that top-level child-header accounting composes exactly with the per-region axis allocation budget.
