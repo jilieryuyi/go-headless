@@ -1,12 +1,31 @@
+## Font Stage 4474 — keep RTL reverse pass limited to cross-stream alignment (2026-12-29)
+
+- [x] Identify that the RTL reverse pass computed and validated an unused horizontal `newXOffset` before the dedicated horizontal-origin pass.
+- [x] Defer horizontal X alignment arithmetic to the existing RTL left-to-right horizontal pass; retain LTR behavior and overflow validation.
+- [ ] Run gofmt, focused RTL horizontal-alignment rollback coverage (including Stage 4471), related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
+
+**Task status:** IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+
+**Implementation commit:** `115fe8f9b4e8583037403e5a?`.
+
+**Rationale:** The reverse pass exists to resolve RTL cross-stream Y alignment. Computing `leftPenX + exitX - entryX` there is redundant because the dedicated second pass recomputes X offsets from the intended source origins. The redundant calculation can overflow and reject a layout before the actual horizontal pass, masking the intended transactional boundary and incorrectly rejecting valid RTL cross-stream positioning.
+
+**Acceptance:** RTL reverse traversal performs only Y alignment; horizontal alignment overflow is detected by the dedicated horizontal pass after earlier reverse-pass work has been staged, and the wrapper still rolls back clusters and caller journals on failure.
+
+---
+
 ## Font Stage 4473 — verify RTL CursivePos rollback on cross-stream subtraction overflow (2026-12-29)
 
 - [x] Add the regression to the existing `font_test.go`; do not create a new test file.
 - [x] Let the first reverse-pass pair complete, then make the next pair's `right.YOffset + entryY` remain finite while subtracting a finite negative `exitY` overflows.
 - [x] Keep both scaled anchors finite; isolate overflow to the final subtraction rather than anchor scaling or the preceding addition.
 - [x] Assert the direct wrapper restores all original clusters and preserves the caller's pre-existing match journal.
-- [ ] Run gofmt, the focused Stage 4473 regression, related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success in root `debug.log` on 2026-12-29.
+- [x] Run the focused Stage 4473 regression; user reported PASS.
+- [x] Run related RTL CursivePos rollback/chain tests; user reported all passed, including Stages 4470–4473.
+- [x] Run `go test ./... -timeout=300s`; user reported the full local suite passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** TEST REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+**Task status:** COMPLETED (formatting, focused regression, related RTL CursivePos tests, and full local suite all passed per user-provided root `debug.log` on 2026-12-29).
 
 **Implementation commit:** `9cacfa2d3601ff4adb2c7c9ef08b2a127e7c112e`.
 
