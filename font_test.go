@@ -18937,6 +18937,8 @@ func TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType(t *testing.T) 
 				wantRightX  float64
 			}{
 				{name: "different attachment class is skipped", markClass: 2, selector: 1, wantIgnored: true, wantRightX: -11},
+				{name: "unassigned mark attachment class is skipped by selector 1", markClass: 0, selector: 1, wantIgnored: true, wantRightX: -11},
+				{name: "unassigned mark attachment class is skipped by selector 255", markClass: 0, selector: 255, wantIgnored: true, wantRightX: -11},
 				{name: "class 256 is outside the LookupFlag selector domain", markClass: 256, selector: 1, wantIgnored: true, wantRightX: -11},
 				{name: "class 65535 is outside the LookupFlag selector domain", markClass: 65535, selector: 1, wantIgnored: true, wantRightX: -11},
 				{name: "matching attachment class remains visible", markClass: 1, selector: 1, wantIgnored: false, wantRightX: 0},
