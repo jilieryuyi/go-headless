@@ -966,6 +966,6 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run `go test ./... -timeout=300s`. Ignore CI results.
 - [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after each code commit.
 
-**Status:** TEST COMMITTED; awaiting user-local validation.
+**Status:** IN PROGRESS; first user-local run exposed a fixture offset error: the VariationRegionList occupies 10 bytes (4-byte header plus one 6-byte region), so ItemVariationData must begin at local offset 22, not 18. Fixture corrected; awaiting revalidation.
 
 **Acceptance:** GDEF rejects an ItemVariationData delta row whose final required byte lies in the next top-level child, while accepting exact adjacency and retaining both parsed child results.
