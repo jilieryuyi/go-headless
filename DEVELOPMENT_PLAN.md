@@ -41,14 +41,32 @@
 - [x] Reuse the existing `font_gdef_test.go`; do not add a test file or change production code without a demonstrated defect.
 - [x] Add a valid GDEF 1.3 fixture with an ItemVariationStore at relative offset 18 and its VariationRegionList at relative offset 65,536 within the store.
 - [x] Encode an empty VariationRegionList and assert the GDEF parser retains the parsed variation store.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4579 test locally.
-- [ ] Run related ItemVariationStore region-list offset bounds, GDEF 1.3 32-bit top-level offset, sibling-overlap, and offset-wrap regressions.
+- [x] User root `debug.log` blob SHA `32c741989326492ee86288074c9de3f8e891bbd8`: `gofmt -w font_gdef_test.go` exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL contains explicit run/pass events for `TestOpenTypeGDEF13ItemVariationStoreAcceptsUint32RegionListOffset`.
+- [x] Run the related GDEF version/header, child-offset, top-level offset, and maximum uint16 child-offset regressions; exit 0.
+- [x] Confirm the full JSONL stream has zero `fail` and zero `build-fail` events.
+- [x] Record that the focused Stage 4579 test was not separately executed in this log; the new test passed within the complete suite.
+- [x] Ignore CI results; acceptance is based only on the user-provided local log.
+
+**Status:** ACCEPTED. The complete local Go suite executed and passed the new >65,535-byte ItemVariationStore-relative VariationRegionList offset test. The standalone focused command was absent from the log, and is not claimed as run. No production code changed.
+
+**Acceptance:** The ItemVariationStore parser interprets its 32-bit VariationRegionList offset relative to the ItemVariationStore itself and accepts a valid region list located beyond the uint16 range.
+
+---
+
+## Font Stage 4580 — reject out-of-range uint32 VariationRegionList offsets (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Add a malformed ItemVariationStore with the maximum uint32 VariationRegionList offset (`0xffffffff`) and no ItemVariationData children.
+- [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject the offset.
+- [ ] Run `gofmt -w font_test.go` and the focused Stage 4580 test locally.
+- [ ] Run related ItemVariationStore malformed-offset, extent, overlap, and GDEF 1.3 uint32-offset regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
 
 **Status:** TEST COMMITTED TO `main`; local validation is pending.
 
-**Acceptance:** The ItemVariationStore parser interprets its 32-bit VariationRegionList offset relative to the ItemVariationStore itself and accepts a valid region list located beyond the uint16 range.
+**Acceptance:** Every ItemVariationStore decoder/preflight/range helper rejects a maximum uint32 VariationRegionList offset that lies outside the enclosing table, without overflow or out-of-bounds access.
 
 ---
 
