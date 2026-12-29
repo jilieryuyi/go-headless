@@ -23437,14 +23437,13 @@ func TestItemVariationStoreAcceptsRegionListEndingAtTableBoundary(t *testing.T) 
 	}
 }
 
-
 func TestItemVariationStoreAcceptsRegionRecordsEndingAtTableBoundary(t *testing.T) {
 	const regionListOffset = 8
 	data := make([]byte, regionListOffset+4+6)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
 	binary.BigEndian.PutUint32(data[2:6], regionListOffset)
-	binary.BigEndian.PutUint16(data[6:8], 0) // No ItemVariationData subtables.
-	binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1) // axisCount
+	binary.BigEndian.PutUint16(data[6:8], 0)                                   // No ItemVariationData subtables.
+	binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)   // axisCount
 	binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1) // regionCount
 	// The single F2DOT14 axis triple occupies the final six bytes exactly.
 	binary.BigEndian.PutUint16(data[regionListOffset+4:regionListOffset+6], uint16(0))
