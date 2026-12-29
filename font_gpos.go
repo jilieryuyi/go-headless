@@ -3794,17 +3794,20 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			continue
 		}
 
-		leftPenX := left.XOffset + left.Advance
-		leftPenY := left.YOffset
-		if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
-			return errors.New("goheadless: GPOS CursivePos received a non-finite source offset")
-		}
-		// The right glyph origin includes all intervening advances, including
-		// glyphs skipped by LookupFlag and clusters without glyph output.
-		for skipped := leftIndex + 1; skipped < rightIndex; skipped++ {
-			leftPenX += shaped.Clusters[skipped].Advance
+		leftPenX, leftPenY := 0.0, 0.0
+		if !rightToLeft {
+			leftPenX = left.XOffset + left.Advance
+			leftPenY = left.YOffset
 			if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
-				return errors.New("goheadless: GPOS CursivePos intervening advance overflow")
+				return errors.New("goheadless: GPOS CursivePos received a non-finite source offset")
+			}
+			// The right glyph origin includes all intervening advances, including
+			// glyphs skipped by LookupFlag and clusters without glyph output.
+			for skipped := leftIndex + 1; skipped < rightIndex; skipped++ {
+				leftPenX += shaped.Clusters[skipped].Advance
+				if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
+					return errors.New("goheadless: GPOS CursivePos intervening advance overflow")
+				}
 			}
 		}
 		exitX, exitY, err := effectiveGPOSAnchorPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
