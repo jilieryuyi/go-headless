@@ -31,6 +31,38 @@
 - [x] Extend the existing selected GPOS CursivePos integration test in `font_test.go`; no new test file.
 - [x] Cover MarkAttachClassDef values 256 and 65,535 with LookupFlag MarkAttachmentType selector 1.
 - [x] Reuse the existing direct/ExtensionPos and LTR/RTL matrix to verify both high class values are skipped consistently.
+- [x] Review user root `debug.log` (blob SHA `2bfd259fddea3a4671b7e7c49b8cbd62b63eb61d`): the focused test's first compile attempt failed because the Go compiler reported `runtime: cannot allocate memory`; the combined GDEF/GSUB/GPOS regression command subsequently passed and included the complete Stage 4568 test.
+- [x] The same log records a successful `go test ./... -timeout=300s` before the focused compiler-resource failure; all packages passed, main package 78.282s. Ignore CI results.
+- [x] Keep the compiler memory failure distinct from a test assertion failure; do not treat the failed focused invocation as a code regression.
+
+**Status:** ACCEPTED WITH ENVIRONMENT NOTE. Stage 4568's complete test matrix passed in the subsequent combined regression run, and the full suite passed earlier in the same log. One isolated focused invocation failed before test execution due to compiler memory exhaustion.
+
+**Acceptance:** For direct and ExtensionPos CursivePos lookups in both LTR and RTL modes, MarkAttachClassDef class values 256 and 65,535 are treated as different from MarkAttachmentType 1 and are skipped; the existing matching class 1 case remains visible.
+
+---
+
+## Font Stage 4569 — cover the maximum MarkAttachmentType selector boundary (2026-12-30)
+
+- [x] Extend the existing `TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType` in `font_test.go`; no new test file.
+- [x] Make the MarkAttachmentType selector explicit in each table case while retaining the Direct/ExtensionPos and LTR/RTL matrix.
+- [x] Add the maximum selector case 255 matching MarkAttachClassDef class 255.
+- [x] Add cases proving uint16 classes 256 and 65,535 do not match the maximum 8-bit selector 255.
+- [ ] Run gofmt and the focused Stage 4569/4568 CursivePos integration test.
+- [ ] Run GDEF uint16 parser, MarkAttachmentType runtime filtering, and MarkFilteringSet/IgnoreMarks precedence regressions.
+- [ ] Run the full local Go suite; ignore CI results.
+- [ ] Update this plan from user-provided root logs and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation.
+
+**Acceptance:** MarkAttachmentType selector 255 includes class 255; classes 256 and 65,535 remain outside the selector's domain and are skipped, in direct and extension lookups in both LTR and RTL modes.
+
+---
+
+## Font Stage 4568 — verify runtime filtering for unselectable uint16 attachment classes (2026-12-30)
+
+- [x] Extend the existing selected GPOS CursivePos integration test in `font_test.go`; no new test file.
+- [x] Cover MarkAttachClassDef values 256 and 65,535 with LookupFlag MarkAttachmentType selector 1.
+- [x] Reuse the existing direct/ExtensionPos and LTR/RTL matrix to verify both high class values are skipped consistently.
 - [ ] Run `gofmt -w font_test.go` and the focused selected-CursivePos test.
 - [ ] Run GDEF uint16 parser tests and MarkAttachmentType filtering regressions.
 - [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
