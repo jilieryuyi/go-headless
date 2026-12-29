@@ -1,14 +1,14 @@
 ## Font Stage 4474 — keep RTL reverse pass limited to cross-stream alignment (2026-12-29)
 
 - [x] Identify that the RTL reverse pass computed and validated an unused horizontal `newXOffset` before the dedicated horizontal-origin pass.
-- [x] Defer horizontal X alignment arithmetic to the existing RTL left-to-right horizontal pass; retain LTR behavior and overflow validation.
+- [x] Defer RTL horizontal pen/source-offset validation and X alignment arithmetic to the existing RTL left-to-right horizontal pass; retain LTR behavior and overflow validation.
 - [ ] Run gofmt, focused RTL horizontal-alignment rollback coverage (including Stage 4471), related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
 
 **Task status:** IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
 
-**Implementation commit:** `115fe8f9b4e8583037406f4b0695f49c68b2fbcd`.
+**Implementation commit:** `ee9ef3b4fe61ac25b54df80b54516b5a98183ed2`.
 
-**Rationale:** The reverse pass exists to resolve RTL cross-stream Y alignment. Computing `leftPenX + exitX - entryX` there is redundant because the dedicated second pass recomputes X offsets from the intended source origins. The redundant calculation can overflow and reject a layout before the actual horizontal pass, masking the intended transactional boundary and incorrectly rejecting valid RTL cross-stream positioning.
+**Rationale:** The reverse pass exists to resolve RTL cross-stream Y alignment. Computing and validating the horizontal source pen, skipped advances, and `leftPenX + exitX - entryX` there is redundant because the dedicated second pass performs those checks and recomputes X offsets from the intended source origins. These redundant checks can overflow and reject a layout before the actual horizontal pass, masking the intended transactional boundary and incorrectly rejecting valid RTL cross-stream positioning.
 
 **Acceptance:** RTL reverse traversal performs only Y alignment; horizontal alignment overflow is detected by the dedicated horizontal pass after earlier reverse-pass work has been staged, and the wrapper still rolls back clusters and caller journals on failure.
 
