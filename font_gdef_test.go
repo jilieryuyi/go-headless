@@ -5658,7 +5658,6 @@ func TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges(t *testing.T) 
 	}
 }
 
-
 func TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges(t *testing.T) {
 	for _, classDef := range []struct {
 		name  string
