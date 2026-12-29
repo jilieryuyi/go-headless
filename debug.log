@@ -6,18 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6c4e69fc7..712eca36a  main       -> origin/main
-Updating 6c4e69fc7..712eca36a
+   5f8372cc4..70ff23bb0  main       -> origin/main
+Updating 5f8372cc4..70ff23bb0
 Fast-forward
- DEVELOPMENT_PLAN.md | 19 ++++++------
- font_gdef_test.go   | 89 +++++++++++++++++++++++++++++------------------------
- font_gpos.go        |  2 +-
- 3 files changed, 60 insertions(+), 50 deletions(-)
+ DEVELOPMENT_PLAN.md | 29 +++++++++++++++++++++--------
+ font_test.go        |  2 ++
+ 2 files changed, 23 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	27.150s
+ok  	github.com/jilieryuyi/go-headless	78.282s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -31,51 +30,1955 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go font_gpos.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues$' -count=1 -v -timeout=180s =====
-=== RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues
-=== RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_255
-=== RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_256
-=== RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_65535
-=== RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_2/class_255
-=== RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_2/class_256
-=== RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_2/class_65535
---- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues (0.00s)
-    --- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_255 (0.00s)
-    --- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_256 (0.00s)
-    --- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_65535 (0.00s)
-    --- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_2/class_255 (0.00s)
-    --- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_2/class_256 (0.00s)
-    --- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_2/class_65535 (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.425s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+fatal error: runtime: cannot allocate memory
+
+runtime stack:
+runtime.throw({0x7ff67d964efb?, 0x68749ff948?})
+	runtime/panic.go:1229 +0x4d fp=0x68749ff918 sp=0x68749ff8e8 pc=0x7ff67cd45f0d
+runtime.persistentalloc1(...)
+	runtime/malloc.go:2379
+runtime.persistentalloc.func1()
+	runtime/malloc.go:2332 +0x296 fp=0x68749ff988 sp=0x68749ff918 pc=0x7ff67ccd5db6
+runtime.persistentalloc(0x1847f60e2000?, 0x2000?, 0x1000?)
+	runtime/malloc.go:2331 +0x45 fp=0x68749ff9d0 sp=0x68749ff988 pc=0x7ff67ccd5ae5
+runtime.(*fixalloc).alloc(...)
+	runtime/mfixalloc.go:90
+runtime.(*mheap).allocMSpanLocked(0x7ff67e3b5ec0)
+	runtime/mheap.go:1172 +0x136 fp=0x68749ffa18 sp=0x68749ff9d0 pc=0x7ff67ccf5236
+runtime.(*mheap).allocSpan(0x7ff67e3b5ec0, 0x1, 0x0, 0x35)
+	runtime/mheap.go:1313 +0x229 fp=0x68749ffad8 sp=0x68749ffa18 pc=0x7ff67ccf5549
+runtime.(*mheap).alloc.func1()
+	runtime/mheap.go:1017 +0x5c fp=0x68749ffb20 sp=0x68749ffad8 pc=0x7ff67ccf4dfc
+runtime.systemstack(0x184700db7c20)
+	runtime/asm_amd64.s:562 +0x49 fp=0x68749ffb30 sp=0x68749ffb20 pc=0x7ff67cd4ba89
+
+goroutine 8054 gp=0x1847a0ec34a0 m=16 mp=0x184700dcd808 [running]:
+runtime.systemstack_switch()
+	runtime/asm_amd64.s:516 +0x8 fp=0x1847c75dcff8 sp=0x1847c75dcfe8 pc=0x7ff67cd4ba28
+runtime.(*mheap).alloc(0x1847c75dd098?, 0x7ff67ccd4517?, 0xa0?)
+	runtime/mheap.go:1011 +0x57 fp=0x1847c75dd040 sp=0x1847c75dcff8 pc=0x7ff67ccf4d57
+runtime.(*mcentral).grow(...)
+	runtime/mcentral.go:253
+runtime.(*mcentral).cacheSpan(0x7ff67e3c8b18)
+	runtime/mcentral.go:171 +0x7ff fp=0x1847c75dd100 sp=0x1847c75dd040 pc=0x7ff67ccd9e7f
+runtime.(*mcache).refill(...)
+	runtime/mcache.go:205
+runtime.(*mcache).nextFree(0x24f2de70a98, 0x35)
+	runtime/malloc.go:1006 +0x1c7 fp=0x1847c75dd158 sp=0x1847c75dd100 pc=0x7ff67ccd3bc7
+runtime.mallocgcSmallNoscan(0x184700e7d860?, 0x1847f56fb220?, 0x60?)
+	runtime/malloc.go:1397 +0x185 fp=0x1847c75dd1b0 sp=0x1847c75dd158 pc=0x7ff67ccd44a5
+runtime.mallocgc(...)
+	runtime/malloc.go:1143
+runtime.makeslice(0x24f2de70a98?, 0x1847f60d8b05?, 0x1847c75dd270?)
+	runtime/slice.go:117 +0x107 fp=0x1847c75dd1f0 sp=0x1847c75dd1b0 pc=0x7ff67cd47847
+cmd/compile/internal/liveness.(*bvecSet).grow(...)
+	cmd/compile/internal/liveness/bvset.go:27
+cmd/compile/internal/liveness.(*bvecSet).add(0x1847f609e650, {0xf60d4400?, {0x1847f60d8bf0?, 0x220?, 0x7ff67d8f9cc0?}})
+	cmd/compile/internal/liveness/bvset.go:55 +0x75 fp=0x1847c75dd280 sp=0x1847c75dd1f0 pc=0x7ff67d4d7a35
+cmd/compile/internal/liveness.(*Liveness).compact(...)
+	cmd/compile/internal/liveness/plive.go:926
+cmd/compile/internal/liveness.(*Liveness).epilogue(0x1847f609e580)
+	cmd/compile/internal/liveness/plive.go:876 +0xc1f fp=0x1847c75dd460 sp=0x1847c75dd280 pc=0x7ff67d4e60df
+cmd/compile/internal/liveness.Compute(0x18472fbeb540, 0x1847f5699180, 0x2f8, 0x1847f60b79e0, 0x0)
+	cmd/compile/internal/liveness/plive.go:1398 +0x105f fp=0x1847c75dd730 sp=0x1847c75dd460 pc=0x7ff67d4ea0df
+cmd/compile/internal/ssagen.genssa(0x1847f5699180, 0x1847f60b79e0)
+	cmd/compile/internal/ssagen/ssa.go:6955 +0xd9 fp=0x1847c75dde98 sp=0x1847c75dd730 pc=0x7ff67d5d0c59
+cmd/compile/internal/ssagen.Compile(0x18472fbeb540, 0x13, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c75ddf70 sp=0x1847c75dde98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c75ddfb0 sp=0x1847c75ddf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c75ddfe0 sp=0x1847c75ddfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c75ddfe8 sp=0x1847c75ddfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 1 gp=0x1847009f6000 m=nil [sync.WaitGroup.Wait]:
+runtime.gopark(0x184700c80070?, 0x184790e8b808?, 0x70?, 0x0?, 0x7ff67ccd57d8?)
+	runtime/proc.go:462 +0xce fp=0x1847c7b0f890 sp=0x1847c7b0f870 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184790e8f998, 0x0, 0x1, 0x0, 0x19)
+	runtime/sema.go:192 +0x245 fp=0x1847c7b0f8f8 sp=0x1847c7b0f890 pc=0x7ff67cd21d05
+sync.runtime_SemacquireWaitGroup(0x184734539a40?, 0x90?)
+	runtime/sema.go:114 +0x2e fp=0x1847c7b0f930 sp=0x1847c7b0f8f8 pc=0x7ff67cd475ae
+sync.(*WaitGroup).Wait(0x184790e8f990)
+	sync/waitgroup.go:206 +0x85 fp=0x1847c7b0f958 sp=0x1847c7b0f930 pc=0x7ff67cd5c565
+cmd/compile/internal/gc.compileFunctions(0x0)
+	cmd/compile/internal/gc/compile.go:211 +0x24b fp=0x1847c7b0f9d8 sp=0x1847c7b0f958 pc=0x7ff67d7d034b
+cmd/compile/internal/gc.Main(0x7ff67d989ed0)
+	cmd/compile/internal/gc/main.go:329 +0x1406 fp=0x1847c7b0fee8 sp=0x1847c7b0f9d8 pc=0x7ff67d7d2686
+main.main()
+	cmd/compile/main.go:57 +0xf9 fp=0x1847c7b0ff48 sp=0x1847c7b0fee8 pc=0x7ff67d7fe539
+runtime.main()
+	runtime/proc.go:290 +0x2c7 fp=0x1847c7b0ffe0 sp=0x1847c7b0ff48 pc=0x7ff67cd0cda7
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c7b0ffe8 sp=0x1847c7b0ffe0 pc=0x7ff67cd4d6c1
+
+goroutine 2 gp=0x1847009f6780 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x1847009f9fa8 sp=0x1847009f9f88 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.forcegchelper()
+	runtime/proc.go:375 +0xb8 fp=0x1847009f9fe0 sp=0x1847009f9fa8 pc=0x7ff67cd0d098
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847009f9fe8 sp=0x1847009f9fe0 pc=0x7ff67cd4d6c1
+created by runtime.init.7 in goroutine 1
+	runtime/proc.go:363 +0x1a
+
+goroutine 3 gp=0x1847009f6b40 m=nil [GC sweep wait]:
+runtime.gopark(0x7ff67e3b5e01?, 0x7ff67d98ca00?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x1847009fbf50 sp=0x1847009fbf30 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.bgsweep(0x184700904100)
+	runtime/mgcsweep.go:324 +0x31e fp=0x1847009fbfc8 sp=0x1847009fbf50 pc=0x7ff67ccf0c9e
+runtime.gcenable.gowrap1()
+	runtime/mgc.go:214 +0x17 fp=0x1847009fbfe0 sp=0x1847009fbfc8 pc=0x7ff67cce0617
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847009fbfe8 sp=0x1847009fbfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:214 +0x66
+
+goroutine 4 gp=0x1847009f6d20 m=nil [GC scavenge wait]:
+runtime.gopark(0x10000?, 0x7ff67d901b20?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700a09f78 sp=0x184700a09f58 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.(*scavengerState).park(0x7ff67e392300)
+	runtime/mgcscavenge.go:425 +0x49 fp=0x184700a09fa8 sp=0x184700a09f78 pc=0x7ff67ccee2a9
+runtime.bgscavenge(0x184700904100)
+	runtime/mgcscavenge.go:658 +0x59 fp=0x184700a09fc8 sp=0x184700a09fa8 pc=0x7ff67ccee839
+runtime.gcenable.gowrap2()
+	runtime/mgc.go:215 +0x17 fp=0x184700a09fe0 sp=0x184700a09fc8 pc=0x7ff67cce05d7
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700a09fe8 sp=0x184700a09fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:215 +0xa5
+
+goroutine 5 gp=0x1847009f70e0 m=nil [GOMAXPROCS updater (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700a0bf88 sp=0x184700a0bf68 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.updateMaxProcsGoroutine()
+	runtime/proc.go:7095 +0xe7 fp=0x184700a0bfe0 sp=0x184700a0bf88 pc=0x7ff67cd1c2c7
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700a0bfe8 sp=0x184700a0bfe0 pc=0x7ff67cd4d6c1
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	runtime/proc.go:7083 +0x37
+
+goroutine 6 gp=0x1847009f72c0 m=nil [finalizer wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700a05e20 sp=0x184700a05e00 pc=0x7ff67cd4602e
+runtime.runFinalizers()
+	runtime/mfinal.go:210 +0x107 fp=0x184700a05fe0 sp=0x184700a05e20 pc=0x7ff67ccdf427
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700a05fe8 sp=0x184700a05fe0 pc=0x7ff67cd4d6c1
+created by runtime.createfing in goroutine 1
+	runtime/mfinal.go:172 +0x3d
+
+goroutine 7 gp=0x1847009f74a0 m=nil [cleanup wait]:
+runtime.gopark(0x101000000000000?, 0x61?, 0x3?, 0x0?, 0x7ff67e1d9340?)
+	runtime/proc.go:462 +0xce fp=0x1847009fdf68 sp=0x1847009fdf48 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.(*cleanupQueue).dequeue(0x7ff67e3925c0)
+	runtime/mcleanup.go:522 +0xd4 fp=0x1847009fdfa0 sp=0x1847009fdf68 pc=0x7ff67ccdbad4
+runtime.runCleanups()
+	runtime/mcleanup.go:718 +0x45 fp=0x1847009fdfe0 sp=0x1847009fdfa0 pc=0x7ff67ccdc145
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847009fdfe8 sp=0x1847009fdfe0 pc=0x7ff67cd4d6c1
+created by runtime.(*cleanupQueue).createGs in goroutine 1
+	runtime/mcleanup.go:672 +0xa5
+
+goroutine 18 gp=0x184700cc4000 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700ccbf30 sp=0x184700ccbf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700ccbfc8 sp=0x184700ccbf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700ccbfe0 sp=0x184700ccbfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700ccbfe8 sp=0x184700ccbfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 19 gp=0x184700cc41e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700ccdf30 sp=0x184700ccdf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700ccdfc8 sp=0x184700ccdf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700ccdfe0 sp=0x184700ccdfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700ccdfe8 sp=0x184700ccdfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 20 gp=0x184700cc43c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cc7f30 sp=0x184700cc7f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cc7fc8 sp=0x184700cc7f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cc7fe0 sp=0x184700cc7fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cc7fe8 sp=0x184700cc7fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 21 gp=0x184700cc45a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cc9f30 sp=0x184700cc9f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cc9fc8 sp=0x184700cc9f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cc9fe0 sp=0x184700cc9fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cc9fe8 sp=0x184700cc9fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 22 gp=0x184700cc4780 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cd5f30 sp=0x184700cd5f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cd5fc8 sp=0x184700cd5f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cd5fe0 sp=0x184700cd5fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cd5fe8 sp=0x184700cd5fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 23 gp=0x184700cc4960 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cd7f30 sp=0x184700cd7f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cd7fc8 sp=0x184700cd7f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cd7fe0 sp=0x184700cd7fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cd7fe8 sp=0x184700cd7fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 24 gp=0x184700cc4b40 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cd1f30 sp=0x184700cd1f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cd1fc8 sp=0x184700cd1f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cd1fe0 sp=0x184700cd1fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cd1fe8 sp=0x184700cd1fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 25 gp=0x184700cc4d20 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cd3f30 sp=0x184700cd3f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cd3fc8 sp=0x184700cd3f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cd3fe0 sp=0x184700cd3fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cd3fe8 sp=0x184700cd3fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 26 gp=0x184700cc4f00 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cddf30 sp=0x184700cddf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cddfc8 sp=0x184700cddf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cddfe0 sp=0x184700cddfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cddfe8 sp=0x184700cddfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 27 gp=0x184700cc50e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cdff30 sp=0x184700cdff10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cdffc8 sp=0x184700cdff30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cdffe0 sp=0x184700cdffc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cdffe8 sp=0x184700cdffe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 28 gp=0x184700cc52c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cd9f30 sp=0x184700cd9f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cd9fc8 sp=0x184700cd9f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cd9fe0 sp=0x184700cd9fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cd9fe8 sp=0x184700cd9fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 29 gp=0x184700cc54a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cdbf30 sp=0x184700cdbf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cdbfc8 sp=0x184700cdbf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cdbfe0 sp=0x184700cdbfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cdbfe8 sp=0x184700cdbfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 30 gp=0x184700cc5680 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700ce7f30 sp=0x184700ce7f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700ce7fc8 sp=0x184700ce7f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700ce7fe0 sp=0x184700ce7fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700ce7fe8 sp=0x184700ce7fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 31 gp=0x184700cc5860 m=nil [GC worker (idle)]:
+runtime.gopark(0x184700cc2000?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700ce9f30 sp=0x184700ce9f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700ce9fc8 sp=0x184700ce9f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700ce9fe0 sp=0x184700ce9fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700ce9fe8 sp=0x184700ce9fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 32 gp=0x184700cc5a40 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0xb8?, 0x98?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700ce3f30 sp=0x184700ce3f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700ce3fc8 sp=0x184700ce3f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700ce3fe0 sp=0x184700ce3fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700ce3fe8 sp=0x184700ce3fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 33 gp=0x184700cc5c20 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705de36381d8?, 0x1?, 0xf0?, 0xf1?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700ce5f30 sp=0x184700ce5f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700ce5fc8 sp=0x184700ce5f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700ce5fe0 sp=0x184700ce5fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700ce5fe8 sp=0x184700ce5fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 34 gp=0x184700cec000 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cf3f30 sp=0x184700cf3f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cf3fc8 sp=0x184700cf3f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cf3fe0 sp=0x184700cf3fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cf3fe8 sp=0x184700cf3fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 35 gp=0x184700cec1e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cf5f30 sp=0x184700cf5f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cf5fc8 sp=0x184700cf5f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cf5fe0 sp=0x184700cf5fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cf5fe8 sp=0x184700cf5fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 36 gp=0x184700cec3c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dd97440cc?, 0x1?, 0x64?, 0x10?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700ceff30 sp=0x184700ceff10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700ceffc8 sp=0x184700ceff30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700ceffe0 sp=0x184700ceffc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700ceffe8 sp=0x184700ceffe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 37 gp=0x184700cec5a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cf1f30 sp=0x184700cf1f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cf1fc8 sp=0x184700cf1f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cf1fe0 sp=0x184700cf1fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cf1fe8 sp=0x184700cf1fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 38 gp=0x184700cec780 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cfbf30 sp=0x184700cfbf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cfbfc8 sp=0x184700cfbf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cfbfe0 sp=0x184700cfbfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cfbfe8 sp=0x184700cfbfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 39 gp=0x184700cec960 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x3?, 0xf0?, 0x22?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cfdf30 sp=0x184700cfdf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cfdfc8 sp=0x184700cfdf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cfdfe0 sp=0x184700cfdfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cfdfe8 sp=0x184700cfdfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 40 gp=0x184700cecb40 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf27b7e4?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cf7f30 sp=0x184700cf7f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cf7fc8 sp=0x184700cf7f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cf7fe0 sp=0x184700cf7fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cf7fe8 sp=0x184700cf7fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 41 gp=0x184700cecd20 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700cf9f30 sp=0x184700cf9f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700cf9fc8 sp=0x184700cf9f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700cf9fe0 sp=0x184700cf9fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700cf9fe8 sp=0x184700cf9fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 42 gp=0x184700cecf00 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705de4ac7bd0?, 0x1?, 0xc4?, 0x86?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d85f30 sp=0x184700d85f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d85fc8 sp=0x184700d85f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d85fe0 sp=0x184700d85fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d85fe8 sp=0x184700d85fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 43 gp=0x184700ced0e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d87f30 sp=0x184700d87f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d87fc8 sp=0x184700d87f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d87fe0 sp=0x184700d87fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d87fe8 sp=0x184700d87fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 44 gp=0x184700ced2c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705e0f3fa3cc?, 0x1?, 0xb0?, 0x6d?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d81f30 sp=0x184700d81f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d81fc8 sp=0x184700d81f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d81fe0 sp=0x184700d81fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d81fe8 sp=0x184700d81fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 45 gp=0x184700ced4a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d83f30 sp=0x184700d83f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d83fc8 sp=0x184700d83f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d83fe0 sp=0x184700d83fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d83fe8 sp=0x184700d83fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 46 gp=0x184700ced680 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705e178f71c4?, 0x1?, 0xa0?, 0x8e?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d8df30 sp=0x184700d8df10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d8dfc8 sp=0x184700d8df30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d8dfe0 sp=0x184700d8dfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d8dfe8 sp=0x184700d8dfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 47 gp=0x184700ced860 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dca4536c4?, 0x3?, 0xc0?, 0xc1?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d8ff30 sp=0x184700d8ff10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d8ffc8 sp=0x184700d8ff30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d8ffe0 sp=0x184700d8ffc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d8ffe8 sp=0x184700d8ffe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 48 gp=0x184700ceda40 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705e11ca257c?, 0x3?, 0xac?, 0xdb?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d89f30 sp=0x184700d89f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d89fc8 sp=0x184700d89f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d89fe0 sp=0x184700d89fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d89fe8 sp=0x184700d89fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 49 gp=0x184700cedc20 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705e174580dc?, 0x3?, 0x40?, 0x74?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d8bf30 sp=0x184700d8bf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d8bfc8 sp=0x184700d8bf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d8bfe0 sp=0x184700d8bfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d8bfe8 sp=0x184700d8bfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 50 gp=0x184700d92000 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d99f30 sp=0x184700d99f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d99fc8 sp=0x184700d99f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d99fe0 sp=0x184700d99fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d99fe8 sp=0x184700d99fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 51 gp=0x184700d921e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d9bf30 sp=0x184700d9bf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d9bfc8 sp=0x184700d9bf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d9bfe0 sp=0x184700d9bfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d9bfe8 sp=0x184700d9bfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 52 gp=0x184700d923c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf200918?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d95f30 sp=0x184700d95f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d95fc8 sp=0x184700d95f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d95fe0 sp=0x184700d95fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d95fe8 sp=0x184700d95fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 53 gp=0x184700d925a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705e122adc78?, 0x1?, 0x94?, 0x9a?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d97f30 sp=0x184700d97f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d97fc8 sp=0x184700d97f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d97fe0 sp=0x184700d97fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d97fe8 sp=0x184700d97fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 54 gp=0x184700d92780 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0x7c?, 0x65?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700da1f30 sp=0x184700da1f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700da1fc8 sp=0x184700da1f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700da1fe0 sp=0x184700da1fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700da1fe8 sp=0x184700da1fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 55 gp=0x184700d92960 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705de4a10764?, 0x1?, 0xb4?, 0x17?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700da3f30 sp=0x184700da3f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700da3fc8 sp=0x184700da3f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700da3fe0 sp=0x184700da3fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700da3fe8 sp=0x184700da3fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 56 gp=0x184700d92b40 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbfc33c00?, 0x7ff67d98f6b8?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d9df30 sp=0x184700d9df10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d9dfc8 sp=0x184700d9df30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d9dfe0 sp=0x184700d9dfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d9dfe8 sp=0x184700d9dfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 57 gp=0x184700d92d20 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0x1c?, 0xb7?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700d9ff30 sp=0x184700d9ff10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700d9ffc8 sp=0x184700d9ff30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700d9ffe0 sp=0x184700d9ffc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700d9ffe8 sp=0x184700d9ffe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 58 gp=0x184700d92f00 m=nil [runnable]:
+runtime.semrelease1(0x7ff67e1d95dc?, 0x0, 0x0)
+	runtime/sema.go:207 +0x21d fp=0x184700da9e90 sp=0x184700da9e88 pc=0x7ff67cd2201d
+runtime.semrelease(...)
+	runtime/sema.go:204
+runtime.gcMarkDone()
+	runtime/mgc.go:1067 +0x185 fp=0x184700da9f30 sp=0x184700da9e90 pc=0x7ff67cce1605
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1912 +0x2cf fp=0x184700da9fc8 sp=0x184700da9f30 pc=0x7ff67cce346f
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700da9fe0 sp=0x184700da9fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700da9fe8 sp=0x184700da9fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 59 gp=0x184700d930e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0xb8?, 0xcd?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700dabf30 sp=0x184700dabf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700dabfc8 sp=0x184700dabf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700dabfe0 sp=0x184700dabfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700dabfe8 sp=0x184700dabfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 60 gp=0x184700d932c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dca5d9ae8?, 0x1?, 0x8?, 0xa0?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700da5f30 sp=0x184700da5f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700da5fc8 sp=0x184700da5f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700da5fe0 sp=0x184700da5fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700da5fe8 sp=0x184700da5fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 61 gp=0x184700d934a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0x38?, 0xc5?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700da7f30 sp=0x184700da7f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700da7fc8 sp=0x184700da7f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700da7fe0 sp=0x184700da7fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700da7fe8 sp=0x184700da7fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 62 gp=0x184700d93680 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0xb8?, 0xcd?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700db1f30 sp=0x184700db1f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700db1fc8 sp=0x184700db1f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700db1fe0 sp=0x184700db1fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700db1fe8 sp=0x184700db1fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 63 gp=0x184700d93860 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0x4?, 0xe?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700db3f30 sp=0x184700db3f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700db3fc8 sp=0x184700db3f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700db3fe0 sp=0x184700db3fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700db3fe8 sp=0x184700db3fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 64 gp=0x184700d93a40 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0x0?, 0xfa?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700dadf30 sp=0x184700dadf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700dadfc8 sp=0x184700dadf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700dadfe0 sp=0x184700dadfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700dadfe8 sp=0x184700dadfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 65 gp=0x184700d93c20 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705e1110a278?, 0x1?, 0x6c?, 0x2d?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700daff30 sp=0x184700daff10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700daffc8 sp=0x184700daff30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700daffe0 sp=0x184700daffc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700daffe8 sp=0x184700daffe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 66 gp=0x184700db6000 m=nil [GC worker (idle)]:
+runtime.gopark(0x7ff67e3f5260?, 0x1?, 0x3c?, 0xc1?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700dbdf30 sp=0x184700dbdf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700dbdfc8 sp=0x184700dbdf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700dbdfe0 sp=0x184700dbdfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700dbdfe8 sp=0x184700dbdfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 67 gp=0x184700db61e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dc9225718?, 0x1?, 0x1c?, 0xb7?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700dbff30 sp=0x184700dbff10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700dbffc8 sp=0x184700dbff30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700dbffe0 sp=0x184700dbffc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700dbffe8 sp=0x184700dbffe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 68 gp=0x184700db63c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705dbf27b7e4?, 0x1?, 0x1c?, 0xb7?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700db9f30 sp=0x184700db9f10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700db9fc8 sp=0x184700db9f30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700db9fe0 sp=0x184700db9fc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700db9fe8 sp=0x184700db9fe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 69 gp=0x184700db65a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x4705e0bd4acc8?, 0x1?, 0xa0?, 0x15?, 0x0?)
+	runtime/proc.go:462 +0xce fp=0x184700dbbf30 sp=0x184700dbbf10 pc=0x7ff67cd4602e
+runtime.gcBgMarkWorker(0x184700cc2000)
+	runtime/mgc.go:1791 +0xee fp=0x184700dbbfc8 sp=0x184700dbbf30 pc=0x7ff67cce328e
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1695 +0x17 fp=0x184700dbbfe0 sp=0x184700dbbfc8 pc=0x7ff67cce3177
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700dbbfe8 sp=0x184700dbbfe0 pc=0x7ff67cd4d6c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1695 +0x105
+
+goroutine 70 gp=0x184700efe000 m=nil [runnable]:
+runtime.gopark(0x184700f0ffb0?, 0x2?, 0xd0?, 0x8c?, 0x184700f0fec4?)
+	runtime/proc.go:462 +0xce fp=0x184700f0fd48 sp=0x184700f0fd28 pc=0x7ff67cd4602e
+runtime.selectgo(0x184700f0ffb0, 0x184700f0fec0, 0x184700a10008?, 0x0, 0x7ff67d858d80?, 0x1)
+	runtime/select.go:351 +0xac5 fp=0x184700f0fe78 sp=0x184700f0fd48 pc=0x7ff67cd20e45
+cmd/compile/internal/gc.compileFunctions.func3()
+	cmd/compile/internal/gc/compile.go:169 +0x14d fp=0x184700f0ffe0 sp=0x184700f0fe78 pc=0x7ff67d7d08ed
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x184700f0ffe8 sp=0x184700f0ffe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions in goroutine 1
+	cmd/compile/internal/gc/compile.go:162 +0xf4
+
+goroutine 7634 gp=0x184700f6f680 m=nil [runnable]:
+runtime.gopark(0x7ff67cdd48d1?, 0x7ff67e26b720?, 0x60?, 0x79?, 0x1847ee4f19e0?)
+	runtime/proc.go:462 +0xce fp=0x1847c7021250 sp=0x1847c7021230 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847c70212b8 sp=0x1847c7021250 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x24f2de56800?, 0x10?, 0x184700dc8008?)
+	runtime/sema.go:95 +0x25 fp=0x1847c70212f0 sp=0x1847c70212b8 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847c7021340 sp=0x1847c70212f0 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupInit(0x184700a70488, {0x1847ee4f19e0, 0x22}, 0x1847c7021420)
+	cmd/internal/obj/sym.go:127 +0x52 fp=0x1847c7021380 sp=0x1847c7021340 pc=0x7ff67ce745b2
+cmd/internal/obj.(*Link).GCLocalsSym(0x184700a70488, {0x1847ee958590, 0xd, 0x10})
+	cmd/internal/obj/sym.go:221 +0x18c fp=0x1847c7021460 sp=0x1847c7021380 pc=0x7ff67ce754ac
+cmd/compile/internal/liveness.(*Liveness).emit(...)
+	cmd/compile/internal/liveness/plive.go:1382
+cmd/compile/internal/liveness.Compute(0x184732fa12c0, 0x1847ee916540, 0x30, 0x1847ee9641e0, 0x0)
+	cmd/compile/internal/liveness/plive.go:1428 +0x18ac fp=0x1847c7021730 sp=0x1847c7021460 pc=0x7ff67d4ea92c
+cmd/compile/internal/ssagen.genssa(0x1847ee916540, 0x1847ee9641e0)
+	cmd/compile/internal/ssagen/ssa.go:6955 +0xd9 fp=0x1847c7021e98 sp=0x1847c7021730 pc=0x7ff67d5d0c59
+cmd/compile/internal/ssagen.Compile(0x184732fa12c0, 0x33, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c7021f70 sp=0x1847c7021e98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c7021fb0 sp=0x1847c7021f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c7021fe0 sp=0x1847c7021fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c7021fe8 sp=0x1847c7021fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7056 gp=0x184700f6fc20 m=nil [runnable]:
+runtime.mapclear(0x7ff67d88d100, 0x1847c64e7a10)
+	runtime/map.go:178 +0x12c fp=0x1847c64e6fb8 sp=0x1847c64e6fb0 pc=0x7ff67ccd6eec
+cmd/compile/internal/ssa.(*regAllocState).regalloc(0x1847ec32b6c0, 0x1847ec32b500)
+	cmd/compile/internal/ssa/regalloc.go:1030 +0x38a fp=0x1847c64e7ba8 sp=0x1847c64e6fb8 pc=0x7ff67d0fc98a
+cmd/compile/internal/ssa.regalloc(0x1847ec32b500)
+	cmd/compile/internal/ssa/regalloc.go:151 +0x3d fp=0x1847c64e7be0 sp=0x1847c64e7ba8 pc=0x7ff67d0f72fd
+cmd/compile/internal/ssa.Compile(0x1847ec32b500)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c64eba50 sp=0x1847c64e7be0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472fc5cc80, 0xa, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c64ebe98 sp=0x1847c64eba50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472fc5cc80, 0xa, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c64ebf70 sp=0x1847c64ebe98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c64ebfb0 sp=0x1847c64ebf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c64ebfe0 sp=0x1847c64ebfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c64ebfe8 sp=0x1847c64ebfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 8020 gp=0x1847033ca3c0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0xe0?, 0x1c?, 0x10000000003?)
+	runtime/proc.go:462 +0xce fp=0x1847c77d2bb0 sp=0x1847c77d2b90 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847c77d2c18 sp=0x1847c77d2bb0 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x1847c77d2ce8?, 0x48?, 0x1847c77d2ce8?)
+	runtime/sema.go:95 +0x25 fp=0x1847c77d2c50 sp=0x1847c77d2c18 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847c77d2ca0 sp=0x1847c77d2c50 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupABIInit(...)
+	cmd/internal/obj/sym.go:103
+cmd/compile/internal/base.linksym({0x1847008fc7e0, 0x21}, {0x1847f4f32390, 0x29}, 0x0)
+	cmd/compile/internal/base/link.go:52 +0x8d fp=0x1847c77d2cf8 sp=0x1847c77d2ca0 pc=0x7ff67ce8910d
+cmd/compile/internal/base.PkgLinksym(...)
+	cmd/compile/internal/base/link.go:40
+cmd/compile/internal/types.(*Sym).LinksymABI(0x0?, 0x0)
+	cmd/compile/internal/types/sym.go:93 +0x114 fp=0x1847c77d2d60 sp=0x1847c77d2cf8 pc=0x7ff67cee17f4
+cmd/compile/internal/types.(*Sym).Linksym(...)
+	cmd/compile/internal/types/sym.go:79
+cmd/compile/internal/ir.(*Name).Linksym(0x7ff67d5cfd2b?)
+	cmd/compile/internal/ir/name.go:163 +0x25 fp=0x1847c77d2d80 sp=0x1847c77d2d60 pc=0x7ff67cefdba5
+cmd/compile/internal/ssagen.AddrAuto(0x184700b4edb8, 0x18474533a330?)
+	cmd/compile/internal/ssagen/ssa.go:7816 +0x28c fp=0x1847c77d2e48 sp=0x1847c77d2d80 pc=0x7ff67d5d952c
+cmd/compile/internal/amd64.ssaGenValue(0x1847f4f55860, 0x18474533a330)
+	cmd/compile/internal/amd64/ssa.go:1263 +0x252b fp=0x1847c77d3730 sp=0x1847c77d2e48 pc=0x7ff67d5ecbeb
+cmd/compile/internal/ssagen.genssa(0x1847f4f26a80, 0x1847f4f39680)
+	cmd/compile/internal/ssagen/ssa.go:7119 +0x1e3b fp=0x1847c77d3e98 sp=0x1847c77d3730 pc=0x7ff67d5d29bb
+cmd/compile/internal/ssagen.Compile(0x18472f5e1b80, 0x16, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c77d3f70 sp=0x1847c77d3e98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c77d3fb0 sp=0x1847c77d3f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c77d3fe0 sp=0x1847c77d3fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c77d3fe8 sp=0x1847c77d3fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7824 gp=0x1847979881e0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x184744347540?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c6d2ff40 sp=0x1847c6d2ff20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f511bb70)
+	runtime/chan.go:161 +0x3ab fp=0x1847c6d2ffb0 sp=0x1847c6d2ff40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c6d2ffe0 sp=0x1847c6d2ffb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6d2ffe8 sp=0x1847c6d2ffe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7422 gp=0x1847a36003c0 m=nil [runnable]:
+cmd/internal/obj/x86.(*AsmBuf).asmins(0x1847c6b7fa00, 0x184700a70488, 0x184773ecf600, 0x184700aad1e0)
+	cmd/internal/obj/x86/asm6.go:5352 +0x40e fp=0x1847c6b7f948 sp=0x1847c6b7f940 pc=0x7ff67d04b08e
+cmd/internal/obj/x86.span6(0x184700a70488, 0x184773ecf600, 0x1847ee378c20)
+	cmd/internal/obj/x86/asm6.go:2170 +0xc3b fp=0x1847c6b7fb20 sp=0x1847c6b7f948 pc=0x7ff67d03f5bb
+cmd/internal/obj.Flushplist(0x184700a70488, 0x1847c6b7ff18, 0x1847ee378c20)
+	cmd/internal/obj/plist.go:168 +0xddf fp=0x1847c6b7fe98 sp=0x1847c6b7fb20 pc=0x7ff67ce7105f
+cmd/compile/internal/objw.(*Progs).Flush(...)
+	cmd/compile/internal/objw/prog.go:112
+cmd/compile/internal/ssagen.Compile(0x18472fc5d2c0, 0x4, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:329 +0x6df fp=0x1847c6b7ff70 sp=0x1847c6b7fe98 pc=0x7ff67d5070df
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c6b7ffb0 sp=0x1847c6b7ff70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c6b7ffe0 sp=0x1847c6b7ffb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6b7ffe8 sp=0x1847c6b7ffe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 8002 gp=0x1847a037c5a0 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700b8fe10?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c5cb5f40 sp=0x1847c5cb5f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f4ecd0b0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c5cb5fb0 sp=0x1847c5cb5f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c5cb5fe0 sp=0x1847c5cb5fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c5cb5fe8 sp=0x1847c5cb5fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 6976 gp=0x1847aebf1a40 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700ab8410?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c78cbf40 sp=0x1847c78cbf20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ed60bb30)
+	runtime/chan.go:161 +0x3ab fp=0x1847c78cbfb0 sp=0x1847c78cbf40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c78cbfe0 sp=0x1847c78cbfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c78cbfe8 sp=0x1847c78cbfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7495 gp=0x1847b097d860 m=nil [runnable]:
+runtime.gcTrigger.test({0x0?, 0x0?, 0x0?})
+	runtime/mgc.go:706 +0x21e fp=0x1847c7721760 sp=0x1847c7721758 pc=0x7ff67cce0b1e
+runtime.mallocgcSmallScanHeader(0x1847c7721a88?, 0x7ff67d8a3c00)
+	runtime/malloc.go:1680 +0x44f fp=0x1847c77217b8 sp=0x1847c7721760 pc=0x7ff67ccd50ef
+runtime.mallocgc(0x320, 0x7ff67d8a3c00, 0x1)
+	runtime/malloc.go:1152 +0xac fp=0x1847c77217e8 sp=0x1847c77217b8 pc=0x7ff67cd4378c
+runtime.newarray(0x20?, 0x190?)
+	runtime/malloc.go:2207 +0x45 fp=0x1847c7721810 sp=0x1847c77217e8 pc=0x7ff67cd43965
+internal/runtime/maps.newarray(0x7ff67d8e9400?, 0x1847c7721860?)
+	runtime/malloc.go:2231 +0x13 fp=0x1847c7721830 sp=0x1847c7721810 pc=0x7ff67cd43a13
+internal/runtime/maps.newGroups(...)
+	internal/runtime/maps/group.go:321
+internal/runtime/maps.(*table).reset(...)
+	internal/runtime/maps/table.go:103
+internal/runtime/maps.newTable(0x7ff67d88dc80, 0x20, 0x0, 0x0)
+	internal/runtime/maps/table.go:94 +0xb1 fp=0x1847c7721868 sp=0x1847c7721830 pc=0x7ff67ccb9cb1
+internal/runtime/maps.(*table).grow(...)
+	internal/runtime/maps/table.go:1228
+internal/runtime/maps.(*table).rehash(0x1847eebde540, 0x7ff67d88dc80, 0x1847c7721b90)
+	internal/runtime/maps/table.go:1163 +0x56 fp=0x1847c7721920 sp=0x1847c7721868 pc=0x7ff67ccbbbd6
+runtime.mapassign(0x7ff67d88dc80, 0x1847c7721b90, 0x1847c7721a60)
+	internal/runtime/maps/runtime.go:344 +0x166 fp=0x1847c77219e0 sp=0x1847c7721920 pc=0x7ff67ccbcbe6
+cmd/compile/internal/ssa.tightenTupleSelectors(0x1847ee509340)
+	cmd/compile/internal/ssa/tuple.go:68 +0x62d fp=0x1847c7721be0 sp=0x1847c77219e0 pc=0x7ff67d483bad
+cmd/compile/internal/ssa.Compile(0x1847ee509340)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c7725a50 sp=0x1847c7721be0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472fc5c640, 0x2, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c7725e98 sp=0x1847c7725a50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472fc5c640, 0x2, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c7725f70 sp=0x1847c7725e98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c7725fb0 sp=0x1847c7725f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c7725fe0 sp=0x1847c7725fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c7725fe8 sp=0x1847c7725fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 3611 gp=0x1847b4d9d4a0 m=nil [runnable]:
+cmd/compile/internal/ssa.cse.partitionValues.func5(0x184744f3da10, 0x184744f3fb50)
+	cmd/compile/internal/ssa/cse.go:344 +0x74 fp=0x1847c74b9470 sp=0x1847c74b9468 pc=0x7ff67d08b974
+slices.insertionSortCmpFunc[...](...)
+	slices/zsortanyfunc.go:12
+slices.pdqsortCmpFunc[...]({0x1847ca63c408, 0x2d, 0x100}, 0x4, 0x0?, 0x0?, 0x1847c74b9ba0?)
+	slices/zsortanyfunc.go:73 +0x387 fp=0x1847c74b96c0 sp=0x1847c74b9470 pc=0x7ff67cdf6887
+slices.pdqsortCmpFunc[...](...)
+	slices/zsortanyfunc.go:125
+slices.SortFunc[...]({0x1847ca63c408?, 0x2d, 0x100}, 0x1847c74b9ba0)
+	slices/sort.go:32 +0x433 fp=0x1847c74b9780 sp=0x1847c74b96c0 pc=0x7ff67d491633
+cmd/compile/internal/ssa.partitionValues(...)
+	cmd/compile/internal/ssa/cse.go:344
+cmd/compile/internal/ssa.cse(0x1847e84de380)
+	cmd/compile/internal/ssa/cse.go:54 +0x438 fp=0x1847c74b9be0 sp=0x1847c74b9780 pc=0x7ff67d089d78
+cmd/compile/internal/ssa.Compile(0x1847e84de380)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c74bda50 sp=0x1847c74b9be0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x184732efec80, 0x9, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c74bde98 sp=0x1847c74bda50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x184732efec80, 0x9, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c74bdf70 sp=0x1847c74bde98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c74bdfb0 sp=0x1847c74bdf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c74bdfe0 sp=0x1847c74bdfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c74bdfe8 sp=0x1847c74bdfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7496 gp=0x1847c92e63c0 m=nil [runnable]:
+runtime.gcTrigger.test({0x0?, 0x0?, 0x0?})
+	runtime/mgc.go:706 +0x21e fp=0x1847c6216640 sp=0x1847c6216638 pc=0x7ff67cce0b1e
+runtime.mallocgcSmallScanNoHeader(0x20, 0x7ff67d8d7040)
+	runtime/malloc.go:1587 +0x4ef fp=0x1847c62166b8 sp=0x1847c6216640 pc=0x7ff67ccd4b0f
+runtime.mallocgc(...)
+	runtime/malloc.go:1150
+runtime.newobject(0x7ff67d8d7040)
+	runtime/malloc.go:2157 +0x98 fp=0x1847c62166f0 sp=0x1847c62166b8 pc=0x7ff67ccd57d8
+cmd/compile/internal/ssa.(*factsTable).addOrdering(...)
+	cmd/compile/internal/ssa/prove.go:766
+cmd/compile/internal/ssa.(*factsTable).update(0x1847eea4a240, 0x184745010d98, 0x184744fe0810, 0x184744fdf1c0, 0x1, 0x4)
+	cmd/compile/internal/ssa/prove.go:820 +0x2a9 fp=0x1847c6216870 sp=0x1847c62166f0 pc=0x7ff67d0ea969
+cmd/compile/internal/ssa.addLocalFacts(0x1847eea4a240, 0x184745010d98)
+	cmd/compile/internal/ssa/prove.go:2367 +0x4ed fp=0x1847c6216938 sp=0x1847c6216870 pc=0x7ff67d0f3aed
+cmd/compile/internal/ssa.prove(0x1847ee509500)
+	cmd/compile/internal/ssa/prove.go:1628 +0x1792 fp=0x1847c6217be0 sp=0x1847c6216938 pc=0x7ff67d0efed2
+cmd/compile/internal/ssa.Compile(0x1847ee509500)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c621ba50 sp=0x1847c6217be0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472fc48000, 0xb, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c621be98 sp=0x1847c621ba50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472fc48000, 0xb, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c621bf70 sp=0x1847c621be98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c621bfb0 sp=0x1847c621bf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c621bfe0 sp=0x1847c621bfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c621bfe8 sp=0x1847c621bfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7995 gp=0x1847c881ef00 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x3c?, 0x10000000003?)
+	runtime/proc.go:462 +0xce fp=0x1847c6b1abb0 sp=0x1847c6b1ab90 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847c6b1ac18 sp=0x1847c6b1abb0 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x1847c6b1ace8?, 0x48?, 0x1847c6b1ace8?)
+	runtime/sema.go:95 +0x25 fp=0x1847c6b1ac50 sp=0x1847c6b1ac18 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847c6b1aca0 sp=0x1847c6b1ac50 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupABIInit(...)
+	cmd/internal/obj/sym.go:103
+cmd/compile/internal/base.linksym({0x1847008fc7e0, 0x21}, {0x1847f590bb90, 0x23}, 0x0)
+	cmd/compile/internal/base/link.go:52 +0x8d fp=0x1847c6b1acf8 sp=0x1847c6b1aca0 pc=0x7ff67ce8910d
+cmd/compile/internal/base.PkgLinksym(...)
+	cmd/compile/internal/base/link.go:40
+cmd/compile/internal/types.(*Sym).LinksymABI(0x1847c6b1ae08?, 0x0)
+	cmd/compile/internal/types/sym.go:93 +0x114 fp=0x1847c6b1ad60 sp=0x1847c6b1acf8 pc=0x7ff67cee17f4
+cmd/compile/internal/types.(*Sym).Linksym(...)
+	cmd/compile/internal/types/sym.go:79
+cmd/compile/internal/ir.(*Name).Linksym(0x24f799084c0?)
+	cmd/compile/internal/ir/name.go:163 +0x25 fp=0x1847c6b1ad80 sp=0x1847c6b1ad60 pc=0x7ff67cefdba5
+cmd/compile/internal/ssagen.AddrAuto(0x184700b291d0, 0x1847452010e0?)
+	cmd/compile/internal/ssagen/ssa.go:7816 +0x28c fp=0x1847c6b1ae48 sp=0x1847c6b1ad80 pc=0x7ff67d5d952c
+cmd/compile/internal/amd64.ssaGenValue(0x1847f59630e0, 0x1847452010e0)
+	cmd/compile/internal/amd64/ssa.go:1263 +0x252b fp=0x1847c6b1b730 sp=0x1847c6b1ae48 pc=0x7ff67d5ecbeb
+cmd/compile/internal/ssagen.genssa(0x1847f591f180, 0x1847f597ab40)
+	cmd/compile/internal/ssagen/ssa.go:7119 +0x1e3b fp=0x1847c6b1be98 sp=0x1847c6b1b730 pc=0x7ff67d5d29bb
+cmd/compile/internal/ssagen.Compile(0x1847305e2a00, 0x12, 0x184700ef6150?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c6b1bf70 sp=0x1847c6b1be98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c6b1bfb0 sp=0x1847c6b1bf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c6b1bfe0 sp=0x1847c6b1bfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6b1bfe8 sp=0x1847c6b1bfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7479 gp=0x1847af0ff680 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700b16010?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c7557f40 sp=0x1847c7557f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ecb7ba90)
+	runtime/chan.go:161 +0x3ab fp=0x1847c7557fb0 sp=0x1847c7557f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c7557fe0 sp=0x1847c7557fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c7557fe8 sp=0x1847c7557fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7918 gp=0x1847d0141a40 m=nil [runnable]:
+runtime.gopark(0x0?, 0x1847412e6140?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c70c3f40 sp=0x1847c70c3f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f5611430)
+	runtime/chan.go:161 +0x3ab fp=0x1847c70c3fb0 sp=0x1847c70c3f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c70c3fe0 sp=0x1847c70c3fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c70c3fe8 sp=0x1847c70c3fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7429 gp=0x1847d0141c20 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700bd1810?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847cad0ff40 sp=0x1847cad0ff20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ec467b90)
+	runtime/chan.go:161 +0x3ab fp=0x1847cad0ffb0 sp=0x1847cad0ff40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847cad0ffe0 sp=0x1847cad0ffb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847cad0ffe8 sp=0x1847cad0ffe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7430 gp=0x1847d01623c0 m=nil [runnable]:
+runtime.gcTrigger.test({0x0?, 0x0?, 0x0?})
+	runtime/mgc.go:706 +0x21e fp=0x1847c734cb30 sp=0x1847c734cb28 pc=0x7ff67cce0b1e
+runtime.mallocgcSmallScanHeader(0x20?, 0x7ff67d84a820)
+	runtime/malloc.go:1680 +0x44f fp=0x1847c734cb88 sp=0x1847c734cb30 pc=0x7ff67ccd50ef
+runtime.mallocgc(...)
+	runtime/malloc.go:1152
+runtime.makeslice(0x1847edbe7eb0?, 0x16?, 0x8d?)
+	runtime/slice.go:117 +0xdc fp=0x1847c734cbc8 sp=0x1847c734cb88 pc=0x7ff67cd4781c
+cmd/compile/internal/ssa.(*stackAllocState).computeLive(0x1847ae3d9600, {0x1847ef2c5c08, 0x23, 0xa?})
+	cmd/compile/internal/ssa/stackalloc.go:352 +0x710 fp=0x1847c734cdf8 sp=0x1847c734cbc8 pc=0x7ff67d47d9d0
+cmd/compile/internal/ssa.(*stackAllocState).init(...)
+	cmd/compile/internal/ssa/stackalloc.go:138
+cmd/compile/internal/ssa.stackalloc(0x1847ec456fc0, {0x1847ef2c5c08, 0x23, 0x23})
+	cmd/compile/internal/ssa/stackalloc.go:99 +0x66d fp=0x1847c734cfb8 sp=0x1847c734cdf8 pc=0x7ff67d47b72d
+cmd/compile/internal/ssa.(*regAllocState).regalloc(0x1847ec457180, 0x1847ec456fc0)
+	cmd/compile/internal/ssa/regalloc.go:2158 +0x34dc fp=0x1847c734dba8 sp=0x1847c734cfb8 pc=0x7ff67d0ffadc
+cmd/compile/internal/ssa.regalloc(0x1847ec456fc0)
+	cmd/compile/internal/ssa/regalloc.go:151 +0x3d fp=0x1847c734dbe0 sp=0x1847c734dba8 pc=0x7ff67d0f72fd
+cmd/compile/internal/ssa.Compile(0x1847ec456fc0)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c7351a50 sp=0x1847c734dbe0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472fc4da40, 0x23, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c7351e98 sp=0x1847c7351a50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472fc4da40, 0x23, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c7351f70 sp=0x1847c7351e98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c7351fb0 sp=0x1847c7351f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c7351fe0 sp=0x1847c7351fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c7351fe8 sp=0x1847c7351fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7290 gp=0x1847ac67d2c0 m=nil [runnable]:
+runtime.gcTrigger.test({0x0?, 0x0?, 0x0?})
+	runtime/mgc.go:706 +0x21e fp=0x1847c6d49eb0 sp=0x1847c6d49ea8 pc=0x7ff67cce0b1e
+runtime.mallocgcSmallScanNoHeader(0x90, 0x7ff67d913280)
+	runtime/malloc.go:1587 +0x4ef fp=0x1847c6d49f28 sp=0x1847c6d49eb0 pc=0x7ff67ccd4b0f
+runtime.mallocgc(...)
+	runtime/malloc.go:1150
+runtime.growslice(0x1847454ed398, 0x7ff67cd08dfc?, 0x1847c6d49fd8?, 0x7ff67cd08bfe?, 0x7ff67d913280)
+	runtime/slice.go:273 +0x5d6 fp=0x1847c6d49fa8 sp=0x1847c6d49f28 pc=0x7ff67cd47f16
+cmd/compile/internal/ssa.(*Func).newValue(...)
+	cmd/compile/internal/ssa/func.go:302
+cmd/compile/internal/ssa.(*Block).NewValue3A(0x1847454ed2a8, {0xa1e3c0?, 0x1847?}, 0xa13c20?, 0x13f?, {0x7ff67d994f00, 0x184700e44780}, 0x1847454b7e00, 0x1847454b7e70, 0x1847454b7c40)
+	cmd/compile/internal/ssa/func.go:612 +0x210 fp=0x1847c6d4a018 sp=0x1847c6d49fa8 pc=0x7ff67d0b9a50
+cmd/compile/internal/ssagen.(*state).newValue3A(...)
+	cmd/compile/internal/ssagen/ssa.go:1327
+cmd/compile/internal/ssagen.(*state).store(0x1847ec72b540, 0x184700e44780, 0x1847454b7e00, 0x1847454b7e70)
+	cmd/compile/internal/ssagen/ssa.go:1592 +0xba fp=0x1847c6d4a088 sp=0x1847c6d4a018 pc=0x7ff67d5a25ba
+cmd/compile/internal/ssagen.(*state).storeTypeScalars(0x1847ec72b540, 0x184700e44c00, 0x1847454b7e00, 0x1847454b7b60, 0xa8?)
+	cmd/compile/internal/ssagen/ssa.go:5672 +0x2fc fp=0x1847c6d4a110 sp=0x1847c6d4a088 pc=0x7ff67d5c5b5c
+cmd/compile/internal/ssagen.(*state).storeType(0x1847ec72b540, 0x184700e44c00, 0x1847454b7e00, 0x1847454b7b60, 0x0, 0x1)
+	cmd/compile/internal/ssagen/ssa.go:5635 +0x98 fp=0x1847c6d4a180 sp=0x1847c6d4a110 pc=0x7ff67d5c5698
+cmd/compile/internal/ssagen.(*state).assignWhichMayOverlap(0x1847ec72b540, {0x7ff67d9a5730, 0x184773d46380}, 0x1847454b7b60, 0x0, 0x0, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:4593 +0x886 fp=0x1847c6d4a270 sp=0x1847c6d4a180 pc=0x7ff67d5bb9c6
+cmd/compile/internal/ssagen.(*state).stmt(0x1847ec72b540, {0x7ff67d9a6ea0, 0x184773d3fe50})
+	cmd/compile/internal/ssagen/ssa.go:1952 +0x6cca fp=0x1847c6d4a868 sp=0x1847c6d4a270 pc=0x7ff67d5a994a
+cmd/compile/internal/ssagen.(*state).stmtList(...)
+	cmd/compile/internal/ssagen/ssa.go:1652
+cmd/compile/internal/ssagen.(*state).stmt(0x1847ec72b540, {0x7ff67d9a69f0, 0x184773d49500})
+	cmd/compile/internal/ssagen/ssa.go:1682 +0x64e5 fp=0x1847c6d4ae60 sp=0x1847c6d4a868 pc=0x7ff67d5a9165
+cmd/compile/internal/ssagen.(*state).stmtList(...)
+	cmd/compile/internal/ssagen/ssa.go:1652
+cmd/compile/internal/ssagen.(*state).stmt(0x1847ec72b540, {0x7ff67d9a69f0, 0x184773d49780})
+	cmd/compile/internal/ssagen/ssa.go:1682 +0x64e5 fp=0x1847c6d4b458 sp=0x1847c6d4ae60 pc=0x7ff67d5a9165
+cmd/compile/internal/ssagen.(*state).stmtList(...)
+	cmd/compile/internal/ssagen/ssa.go:1652
+cmd/compile/internal/ssagen.(*state).stmt(0x1847ec72b540, {0x7ff67d9a6f68, 0x184740866a80})
+	cmd/compile/internal/ssagen/ssa.go:1987 +0x5065 fp=0x1847c6d4ba50 sp=0x1847c6d4b458 pc=0x7ff67d5a7ce5
+cmd/compile/internal/ssagen.(*state).stmtList(...)
+	cmd/compile/internal/ssagen/ssa.go:1652
+cmd/compile/internal/ssagen.buildssa(0x18472fc457c0, 0x1b, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:574 +0x2bbe fp=0x1847c6d4be98 sp=0x1847c6d4ba50 pc=0x7ff67d59d0be
+cmd/compile/internal/ssagen.Compile(0x18472fc457c0, 0x1b, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c6d4bf70 sp=0x1847c6d4be98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c6d4bfb0 sp=0x1847c6d4bf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c6d4bfe0 sp=0x1847c6d4bfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6d4bfe8 sp=0x1847c6d4bfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7275 gp=0x1847ceb314a0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0xe0?, 0x147c7610c90?)
+	runtime/proc.go:462 +0xce fp=0x1847c7610bb0 sp=0x1847c7610b90 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847c7610c18 sp=0x1847c7610bb0 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x1847c7610ce8?, 0x48?, 0x1847c7610ce8?)
+	runtime/sema.go:95 +0x25 fp=0x1847c7610c50 sp=0x1847c7610c18 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847c7610ca0 sp=0x1847c7610c50 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupABIInit(...)
+	cmd/internal/obj/sym.go:103
+cmd/compile/internal/base.linksym({0x1847008fc7e0, 0x21}, {0x1847ed15f3b0, 0x2c}, 0x0)
+	cmd/compile/internal/base/link.go:52 +0x8d fp=0x1847c7610cf8 sp=0x1847c7610ca0 pc=0x7ff67ce8910d
+cmd/compile/internal/base.PkgLinksym(...)
+	cmd/compile/internal/base/link.go:40
+cmd/compile/internal/types.(*Sym).LinksymABI(0x0?, 0x0)
+	cmd/compile/internal/types/sym.go:93 +0x114 fp=0x1847c7610d60 sp=0x1847c7610cf8 pc=0x7ff67cee17f4
+cmd/compile/internal/types.(*Sym).Linksym(...)
+	cmd/compile/internal/types/sym.go:79
+cmd/compile/internal/ir.(*Name).Linksym(0x7ff67d5cfd2b?)
+	cmd/compile/internal/ir/name.go:163 +0x25 fp=0x1847c7610d80 sp=0x1847c7610d60 pc=0x7ff67cefdba5
+cmd/compile/internal/ssagen.AddrAuto(0x184700ac61f0, 0x184744eba250?)
+	cmd/compile/internal/ssagen/ssa.go:7816 +0x28c fp=0x1847c7610e48 sp=0x1847c7610d80 pc=0x7ff67d5d952c
+cmd/compile/internal/amd64.ssaGenValue(0x1847eee80000, 0x184744ea8c80)
+	cmd/compile/internal/amd64/ssa.go:1244 +0x26f4 fp=0x1847c7611730 sp=0x1847c7610e48 pc=0x7ff67d5ecdb4
+cmd/compile/internal/ssagen.genssa(0x1847ecc43880, 0x1847ee72f2c0)
+	cmd/compile/internal/ssagen/ssa.go:7119 +0x1e3b fp=0x1847c7611e98 sp=0x1847c7611730 pc=0x7ff67d5d29bb
+cmd/compile/internal/ssagen.Compile(0x18472f778f00, 0x7, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c7611f70 sp=0x1847c7611e98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c7611fb0 sp=0x1847c7611f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c7611fe0 sp=0x1847c7611fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c7611fe8 sp=0x1847c7611fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7493 gp=0x1847d0a283c0 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700c4b610?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847d0697f40 sp=0x1847d0697f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ee54e7f0)
+	runtime/chan.go:161 +0x3ab fp=0x1847d0697fb0 sp=0x1847d0697f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847d0697fe0 sp=0x1847d0697fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847d0697fe8 sp=0x1847d0697fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7229 gp=0x1847d11274a0 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700beda10?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847d4a25f40 sp=0x1847d4a25f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ee98ea50)
+	runtime/chan.go:161 +0x3ab fp=0x1847d4a25fb0 sp=0x1847d4a25f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847d4a25fe0 sp=0x1847d4a25fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847d4a25fe8 sp=0x1847d4a25fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7761 gp=0x1847d11721e0 m=nil [runnable]:
+runtime.gopark(0x7?, 0x7ff67d906fc0?, 0xe0?, 0xd5?, 0x24f798781d8?)
+	runtime/proc.go:462 +0xce fp=0x1847dacc14c0 sp=0x1847dacc14a0 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847dacc1528 sp=0x1847dacc14c0 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x7ff67cd29348?, 0xf0?, 0xc?)
+	runtime/sema.go:95 +0x25 fp=0x1847dacc1560 sp=0x1847dacc1528 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847dacc15b0 sp=0x1847dacc1560 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupABIInit(0x184700a70488, {0x1847f4ffedc0, 0xc}, 0x0, 0x1847dacc1638)
+	cmd/internal/obj/sym.go:103 +0x7f fp=0x1847dacc1600 sp=0x1847dacc15b0 pc=0x7ff67ce7427f
+cmd/compile/internal/base.linksym(...)
+	cmd/compile/internal/base/link.go:52
+cmd/compile/internal/base.PkgLinksym({0x7ff67d91fc5f, 0x4}, {0x1847305d76a8, 0x7}, 0x0)
+	cmd/compile/internal/base/link.go:40 +0xe8 fp=0x1847dacc1660 sp=0x1847dacc1600 pc=0x7ff67ce88fa8
+cmd/compile/internal/types.(*Sym).LinksymABI(...)
+	cmd/compile/internal/types/sym.go:93
+cmd/compile/internal/types.(*Sym).Linksym(0x184700e444e0?)
+	cmd/compile/internal/types/sym.go:79 +0x58 fp=0x1847dacc1698 sp=0x1847dacc1660 pc=0x7ff67cee16b8
+cmd/compile/internal/reflectdata.TypeLinksym(...)
+	cmd/compile/internal/reflectdata/reflect.go:573
+cmd/compile/internal/dwarfgen.Info(0x184700a70488, 0x18476ec41600, 0x18476ec41680, {0x7ff67d994f40?, 0x18472f91a780})
+	cmd/compile/internal/dwarfgen/dwarf.go:105 +0x1d9d fp=0x1847dacc1b20 sp=0x1847dacc1698 pc=0x7ff67d67f6dd
+cmd/internal/obj.(*Link).populateDWARF(...)
+	cmd/internal/obj/dwarf.go:357
+cmd/internal/obj.Flushplist(0x184700a70488, 0x1847dacc1f18, 0x1847f4f9a590)
+	cmd/internal/obj/plist.go:173 +0xf63 fp=0x1847dacc1e98 sp=0x1847dacc1b20 pc=0x7ff67ce711e3
+cmd/compile/internal/objw.(*Progs).Flush(...)
+	cmd/compile/internal/objw/prog.go:112
+cmd/compile/internal/ssagen.Compile(0x18472f91a780, 0xe, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:329 +0x6df fp=0x1847dacc1f70 sp=0x1847dacc1e98 pc=0x7ff67d5070df
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847dacc1fb0 sp=0x1847dacc1f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847dacc1fe0 sp=0x1847dacc1fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847dacc1fe8 sp=0x1847dacc1fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7389 gp=0x1847d3804780 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700bf7010?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c789df40 sp=0x1847c789df20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ed9f8d90)
+	runtime/chan.go:161 +0x3ab fp=0x1847c789dfb0 sp=0x1847c789df40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c789dfe0 sp=0x1847c789dfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c789dfe8 sp=0x1847c789dfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7978 gp=0x1847d37acf00 m=34 mp=0x1847051a6008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7960 gp=0x1847d42d21e0 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700bdae10?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c63bbf40 sp=0x1847c63bbf20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f4c89d10)
+	runtime/chan.go:161 +0x3ab fp=0x1847c63bbfb0 sp=0x1847c63bbf40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c63bbfe0 sp=0x1847c63bbfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c63bbfe8 sp=0x1847c63bbfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7200 gp=0x1847d42d25a0 m=4 mp=0x184700a10008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7825 gp=0x1847cc97cd20 m=nil [runnable]:
+runtime.gopark(0x7ff67cd437ac?, 0x7ff67d05af73?, 0xc0?, 0xf6?, 0x147c6a4cc70?)
+	runtime/proc.go:462 +0xce fp=0x1847c6a4cc00 sp=0x1847c6a4cbe0 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847c6a4cc68 sp=0x1847c6a4cc00 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x1847c6a4cd38?, 0x48?, 0x1847c6a4cd38?)
+	runtime/sema.go:95 +0x25 fp=0x1847c6a4cca0 sp=0x1847c6a4cc68 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847c6a4ccf0 sp=0x1847c6a4cca0 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupABIInit(...)
+	cmd/internal/obj/sym.go:103
+cmd/compile/internal/base.linksym({0x1847008fc7e0, 0x21}, {0x1847f56a45d0, 0x2d}, 0x0)
+	cmd/compile/internal/base/link.go:52 +0x8d fp=0x1847c6a4cd48 sp=0x1847c6a4ccf0 pc=0x7ff67ce8910d
+cmd/compile/internal/base.PkgLinksym(...)
+	cmd/compile/internal/base/link.go:40
+cmd/compile/internal/types.(*Sym).LinksymABI(0x0?, 0x0)
+	cmd/compile/internal/types/sym.go:93 +0x114 fp=0x1847c6a4cdb0 sp=0x1847c6a4cd48 pc=0x7ff67cee17f4
+cmd/compile/internal/types.(*Sym).Linksym(...)
+	cmd/compile/internal/types/sym.go:79
+cmd/compile/internal/ir.(*Name).Linksym(0x7ff67d5cfd2b?)
+	cmd/compile/internal/ir/name.go:163 +0x25 fp=0x1847c6a4cdd0 sp=0x1847c6a4cdb0 pc=0x7ff67cefdba5
+cmd/compile/internal/ssagen.AddAux2(0x184700baabc0, 0x1847455f1ad0, 0x184700baac88?)
+	cmd/compile/internal/ssagen/ssa.go:7664 +0x12c fp=0x1847c6a4ce20 sp=0x1847c6a4cdd0 pc=0x7ff67d5d7f8c
+cmd/compile/internal/ssagen.AddAux(0x1847f5160d20?, 0x1847455f19c7?)
+	cmd/compile/internal/ssagen/ssa.go:7637 +0x17 fp=0x1847c6a4ce48 sp=0x1847c6a4ce20 pc=0x7ff67d5d7e37
+cmd/compile/internal/amd64.ssaGenValue(0x1847f5160d20, 0x1847455f1ad0)
+	cmd/compile/internal/amd64/ssa.go:744 +0x245 fp=0x1847c6a4d730 sp=0x1847c6a4ce48 pc=0x7ff67d5ea905
+cmd/compile/internal/ssagen.genssa(0x1847f4381c00, 0x1847f5694660)
+	cmd/compile/internal/ssagen/ssa.go:7119 +0x1e3b fp=0x1847c6a4de98 sp=0x1847c6a4d730 pc=0x7ff67d5d29bb
+cmd/compile/internal/ssagen.Compile(0x18472fd9aa00, 0x1f, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c6a4df70 sp=0x1847c6a4de98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c6a4dfb0 sp=0x1847c6a4df70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c6a4dfe0 sp=0x1847c6a4dfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6a4dfe8 sp=0x1847c6a4dfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7094 gp=0x18479b760960 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700b6a610?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c449df40 sp=0x1847c449df20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ec23d9b0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c449dfb0 sp=0x1847c449df40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c449dfe0 sp=0x1847c449dfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c449dfe8 sp=0x1847c449dfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7447 gp=0x1847d8263680 m=nil [runnable]:
+cmd/internal/obj.dwCtxt.AddBytes({0x184700a70488?}, {0x7ff67d9156a0?, 0x18476af00400?}, {0x1847ee3b8b88?, 0x2?, 0x14?})
+	cmd/internal/obj/dwarf.go:225 +0xe9 fp=0x1847c75b3340 sp=0x1847c75b3338 pc=0x7ff67ce5ac09
+cmd/internal/dwarf.(*FnState).PutRanges.PutRngListRanges.func1(...)
+	cmd/internal/dwarf/dwarf.go:1066
+cmd/internal/dwarf.PutRngListRanges(...)
+	cmd/internal/dwarf/dwarf.go:1074
+cmd/internal/dwarf.(*FnState).PutRanges(0x1847c75b3d50, {0x7ff67d9a2c28, 0x184700a70488}, {0x1847ed87f780, 0x8, 0x8})
+	cmd/internal/dwarf/dwarf.go:1088 +0x33d fp=0x1847c75b33f0 sp=0x1847c75b3340 pc=0x7ff67ce4cc7d
+cmd/internal/dwarf.putscope({0x7ff67d9a2c28, 0x184700a70488}, 0x1847c75b3d50, {0x1847ef701560, 0x5, 0x5}, 0x2, 0x3, {0x1847ee3b87f8, 0x0, ...})
+	cmd/internal/dwarf/dwarf.go:1535 +0xdc7 fp=0x1847c75b3578 sp=0x1847c75b33f0 pc=0x7ff67ce51707
+cmd/internal/dwarf.putscope({0x7ff67d9a2c28, 0x184700a70488}, 0x1847c75b3d50, {0x1847ef701560, 0x5, 0x5}, 0x1, 0x3, {0x1847ee3b87f8, 0x0, ...})
+	cmd/internal/dwarf/dwarf.go:1538 +0xe2f fp=0x1847c75b3700 sp=0x1847c75b3578 pc=0x7ff67ce5176f
+cmd/internal/dwarf.putscope({0x7ff67d9a2c28, 0x184700a70488}, 0x1847c75b3d50, {0x1847ef701560, 0x5, 0x5}, 0x0, 0x3, {0x1847ee3b87f8, 0x0, ...})
+	cmd/internal/dwarf/dwarf.go:1520 +0xe93 fp=0x1847c75b3888 sp=0x1847c75b3700 pc=0x7ff67ce517d3
+cmd/internal/dwarf.putPrunedScopes(...)
+	cmd/internal/dwarf/dwarf.go:1191
+cmd/internal/dwarf.PutDefaultFunc({0x7ff67d9a2c28, 0x184700a70488}, 0x1847c75b3d50, 0x0)
+	cmd/internal/dwarf/dwarf.go:1441 +0xab9 fp=0x1847c75b3b20 sp=0x1847c75b3888 pc=0x7ff67ce50279
+cmd/internal/obj.(*Link).populateDWARF(...)
+	cmd/internal/obj/dwarf.go:387
+cmd/internal/obj.Flushplist(0x184700a70488, 0x1847c75b3f18, 0x1847ee3dd7e0)
+	cmd/internal/obj/plist.go:173 +0x141b fp=0x1847c75b3e98 sp=0x1847c75b3b20 pc=0x7ff67ce7169b
+cmd/compile/internal/objw.(*Progs).Flush(...)
+	cmd/compile/internal/objw/prog.go:112
+cmd/compile/internal/ssagen.Compile(0x184743ef9b80, 0x1e, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:329 +0x6df fp=0x1847c75b3f70 sp=0x1847c75b3e98 pc=0x7ff67d5070df
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c75b3fb0 sp=0x1847c75b3f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c75b3fe0 sp=0x1847c75b3fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c75b3fe8 sp=0x1847c75b3fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7522 gp=0x1847dc252d20 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700acb010?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c5d6df40 sp=0x1847c5d6df20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ee5c6790)
+	runtime/chan.go:161 +0x3ab fp=0x1847c5d6dfb0 sp=0x1847c5d6df40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c5d6dfe0 sp=0x1847c5d6dfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c5d6dfe8 sp=0x1847c5d6dfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7926 gp=0x1847df9b81e0 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700b57a10?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c65fdf40 sp=0x1847c65fdf20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f5c0c7b0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c65fdfb0 sp=0x1847c65fdf40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c65fdfe0 sp=0x1847c65fdfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c65fdfe8 sp=0x1847c65fdfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7089 gp=0x1847ded8cd20 m=0 mp=0x7ff67e395640 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7555 gp=0x1847dd3114a0 m=52 mp=0x1847d9f37008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7945 gp=0x1847ddad74a0 m=17 mp=0x184700fc2008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 6604 gp=0x1847e5d801e0 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700af9e10?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c7aa7f40 sp=0x1847c7aa7f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847ee0a5ab0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c7aa7fb0 sp=0x1847c7aa7f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c7aa7fe0 sp=0x1847c7aa7fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c7aa7fe8 sp=0x1847c7aa7fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 1712 gp=0x1847e04992c0 m=nil [runnable]:
+internal/runtime/maps.(*table).uncheckedPutSlot(0x1847ef98a080?, 0x7ff67d88d800?, 0xe2b1e6be6e8a6149?, 0x1847e7fcedd0?, 0x1847e7fcedf0?)
+	internal/runtime/maps/table.go:382 +0x1c5 fp=0x1847c79a7228 sp=0x1847c79a7220 pc=0x7ff67ccba985
+internal/runtime/maps.(*table).grow(...)
+	internal/runtime/maps/table.go:1251
+internal/runtime/maps.(*table).rehash(0x1847ef98a060, 0x7ff67d88d800, 0x1847e7ff9e00)
+	internal/runtime/maps/table.go:1163 +0x3aa fp=0x1847c79a72e0 sp=0x1847c79a7228 pc=0x7ff67ccbbf2a
+runtime.mapassign(0x7ff67d88d800, 0x1847e7ff9e00, 0x1847c79a7678)
+	internal/runtime/maps/runtime.go:344 +0x166 fp=0x1847c79a73a0 sp=0x1847c79a72e0 pc=0x7ff67ccbcbe6
+cmd/compile/internal/ssa.(*expandState).rewriteSelectOrArg(0x1847c79a7b58, {0x10c, 0xfd25271}, 0x18474549f768, 0x18474546f1b0, 0x18474546f1b0, 0x18474546f140, 0x18477ed48ea0, {0x0, 0x0, ...})
+	cmd/compile/internal/ssa/expand_calls.go:696 +0x1c94 fp=0x1847c79a76a8 sp=0x1847c79a73a0 pc=0x7ff67d0b0b14
+cmd/compile/internal/ssa.expandCalls(0x1847e7f948c0)
+	cmd/compile/internal/ssa/expand_calls.go:184 +0x13a5 fp=0x1847c79a7be0 sp=0x1847c79a76a8 pc=0x7ff67d0aba25
+cmd/compile/internal/ssa.Compile(0x1847e7f948c0)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c79aba50 sp=0x1847c79a7be0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472ff8ef00, 0x1a, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c79abe98 sp=0x1847c79aba50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472ff8ef00, 0x1a, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c79abf70 sp=0x1847c79abe98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c79abfb0 sp=0x1847c79abf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c79abfe0 sp=0x1847c79abfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c79abfe8 sp=0x1847c79abfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7618 gp=0x1847e0499680 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700b86810?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c6f55f40 sp=0x1847c6f55f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847edb50fd0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c6f55fb0 sp=0x1847c6f55f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c6f55fe0 sp=0x1847c6f55fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6f55fe8 sp=0x1847c6f55fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 6730 gp=0x1847e682a1e0 m=nil [runnable]:
+runtime.mapaccess2_fast64(0x7ff67d88ca00?, 0x1847c72ebb40?, 0x184745a31d90?)
+	internal/runtime/maps/runtime_fast64.go:85 +0x1fd fp=0x1847c72eb828 sp=0x1847c72eb820 pc=0x7ff67ccbdc7d
+cmd/compile/internal/ssa.elimDeadAutosGeneric.func2(...)
+	cmd/compile/internal/ssa/deadstore.go:295
+cmd/compile/internal/ssa.elimDeadAutosGeneric(0x1847e8522a80)
+	cmd/compile/internal/ssa/deadstore.go:391 +0x5e5 fp=0x1847c72ebbe0 sp=0x1847c72eb828 pc=0x7ff67d0921a5
+cmd/compile/internal/ssa.Compile(0x1847e8522a80)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c72efa50 sp=0x1847c72ebbe0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472fc43cc0, 0x2d, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c72efe98 sp=0x1847c72efa50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472fc43cc0, 0x2d, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c72eff70 sp=0x1847c72efe98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c72effb0 sp=0x1847c72eff70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c72effe0 sp=0x1847c72effb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c72effe8 sp=0x1847c72effe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 8035 gp=0x1847e682a3c0 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700b1f610?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c602df40 sp=0x1847c602df20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f54f0eb0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c602dfb0 sp=0x1847c602df40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c602dfe0 sp=0x1847c602dfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c602dfe8 sp=0x1847c602dfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7662 gp=0x1847e682a780 m=nil [runnable]:
+runtime.gcTrigger.test({0x0?, 0x0?, 0x0?})
+	runtime/mgc.go:706 +0x21e fp=0x1847f270af00 sp=0x1847f270aef8 pc=0x7ff67cce0b1e
+runtime.mallocgcSmallScanNoHeader(0x18, 0x7ff67d8c8b00)
+	runtime/malloc.go:1587 +0x4ef fp=0x1847f270af78 sp=0x1847f270af00 pc=0x7ff67ccd4b0f
+runtime.mallocgc(...)
+	runtime/malloc.go:1150
+runtime.makeslice(0x1847f20d0a80?, 0x1847f3007ed8?, 0x1?)
+	runtime/slice.go:117 +0xd2 fp=0x1847f270afb8 sp=0x1847f270af78 pc=0x7ff67cd47812
+cmd/compile/internal/ssa.(*regAllocState).regalloc(0x1847f20d0a80, 0x1847f20d01c0)
+	cmd/compile/internal/ssa/regalloc.go:2068 +0x3065 fp=0x1847f270bba8 sp=0x1847f270afb8 pc=0x7ff67d0ff665
+cmd/compile/internal/ssa.regalloc(0x1847f20d01c0)
+	cmd/compile/internal/ssa/regalloc.go:151 +0x3d fp=0x1847f270bbe0 sp=0x1847f270bba8 pc=0x7ff67d0f72fd
+cmd/compile/internal/ssa.Compile(0x1847f20d01c0)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847f270fa50 sp=0x1847f270bbe0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472f61c3c0, 0x15, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847f270fe98 sp=0x1847f270fa50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472f61c3c0, 0x15, 0x7ff67ccb76b9?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847f270ff70 sp=0x1847f270fe98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x1847452e6ee0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847f270ffb0 sp=0x1847f270ff70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847f270ffe0 sp=0x1847f270ffb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847f270ffe8 sp=0x1847f270ffe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7886 gp=0x1847de5b5680 m=nil [chan send]:
+runtime.gopark(0x0?, 0x184700c00610?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c6df1f40 sp=0x1847c6df1f20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f55b83f0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c6df1fb0 sp=0x1847c6df1f40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c6df1fe0 sp=0x1847c6df1fb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6df1fe8 sp=0x1847c6df1fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7367 gp=0x1847de5b5860 m=nil [runnable]:
+cmd/internal/obj/x86.(*AsmBuf).asmand(0x1847c6555a00?, 0x184700a70488?, 0x184773d53400?, 0x184700bad770?, 0x184700bad7c8?, 0x184700bad780?)
+	cmd/internal/obj/x86/asm6.go:3775 +0x6f fp=0x1847c65555e0 sp=0x1847c65555d8 pc=0x7ff67d04348f
+cmd/internal/obj/x86.(*AsmBuf).doasm(0x1847c6555a00, 0x184700a70488, 0x184773d53400, 0x184700bad770)
+	cmd/internal/obj/x86/asm6.go:4499 +0x26fb fp=0x1847c65558f8 sp=0x1847c65555e0 pc=0x7ff67d046efb
+cmd/internal/obj/x86.(*AsmBuf).asmins(0x1847c6555a00, 0x184700a70488, 0x184773d53400, 0x184700bad770)
+	cmd/internal/obj/x86/asm6.go:5359 +0x37 fp=0x1847c6555948 sp=0x1847c65558f8 pc=0x7ff67d04acb7
+cmd/internal/obj/x86.span6(0x184700a70488, 0x184773d53400, 0x1847ef81e2c0)
+	cmd/internal/obj/x86/asm6.go:2170 +0xc3b fp=0x1847c6555b20 sp=0x1847c6555948 pc=0x7ff67d03f5bb
+cmd/internal/obj.Flushplist(0x184700a70488, 0x1847c6555f18, 0x1847ef81e2c0)
+	cmd/internal/obj/plist.go:168 +0xddf fp=0x1847c6555e98 sp=0x1847c6555b20 pc=0x7ff67ce7105f
+cmd/compile/internal/objw.(*Progs).Flush(...)
+	cmd/compile/internal/objw/prog.go:112
+cmd/compile/internal/ssagen.Compile(0x18472fc48640, 0x20, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:329 +0x6df fp=0x1847c6555f70 sp=0x1847c6555e98 pc=0x7ff67d5070df
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c6555fb0 sp=0x1847c6555f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c6555fe0 sp=0x1847c6555fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6555fe8 sp=0x1847c6555fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7920 gp=0x1847de5b5c20 m=nil [runnable]:
+runtime.gopark(0x0?, 0x0?, 0x60?, 0x2b?, 0x10000000003?)
+	runtime/proc.go:462 +0xce fp=0x1847c592abb0 sp=0x1847c592ab90 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847c592ac18 sp=0x1847c592abb0 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x1847c592ace8?, 0x48?, 0x1847c592ace8?)
+	runtime/sema.go:95 +0x25 fp=0x1847c592ac50 sp=0x1847c592ac18 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847c592aca0 sp=0x1847c592ac50 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupABIInit(...)
+	cmd/internal/obj/sym.go:103
+cmd/compile/internal/base.linksym({0x1847008fc7e0, 0x21}, {0x1847f602fd40, 0x23}, 0x0)
+	cmd/compile/internal/base/link.go:52 +0x8d fp=0x1847c592acf8 sp=0x1847c592aca0 pc=0x7ff67ce8910d
+cmd/compile/internal/base.PkgLinksym(...)
+	cmd/compile/internal/base/link.go:40
+cmd/compile/internal/types.(*Sym).LinksymABI(0x2d?, 0x0)
+	cmd/compile/internal/types/sym.go:93 +0x114 fp=0x1847c592ad60 sp=0x1847c592acf8 pc=0x7ff67cee17f4
+cmd/compile/internal/types.(*Sym).Linksym(...)
+	cmd/compile/internal/types/sym.go:79
+cmd/compile/internal/ir.(*Name).Linksym(0x21?)
+	cmd/compile/internal/ir/name.go:163 +0x25 fp=0x1847c592ad80 sp=0x1847c592ad60 pc=0x7ff67cefdba5
+cmd/compile/internal/ssagen.AddrAuto(0x184700a8acb8, 0x184744cd0e40?)
+	cmd/compile/internal/ssagen/ssa.go:7816 +0x28c fp=0x1847c592ae48 sp=0x1847c592ad80 pc=0x7ff67d5d952c
+cmd/compile/internal/amd64.ssaGenValue(0x1847f603f360, 0x184744cd9340)
+	cmd/compile/internal/amd64/ssa.go:1244 +0x26f4 fp=0x1847c592b730 sp=0x1847c592ae48 pc=0x7ff67d5ecdb4
+cmd/compile/internal/ssagen.genssa(0x1847f50c3a40, 0x1847f606dc20)
+	cmd/compile/internal/ssagen/ssa.go:7119 +0x1e3b fp=0x1847c592be98 sp=0x1847c592b730 pc=0x7ff67d5d29bb
+cmd/compile/internal/ssagen.Compile(0x18472fac1a40, 0x1, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c592bf70 sp=0x1847c592be98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c592bfb0 sp=0x1847c592bf70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c592bfe0 sp=0x1847c592bfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c592bfe8 sp=0x1847c592bfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 6302 gp=0x1847e790e000 m=nil [runnable]:
+runtime.gcTrigger.test({0x0?, 0x0?, 0x0?})
+	runtime/mgc.go:706 +0x21e fp=0x1847c6e4d0d8 sp=0x1847c6e4d0d0 pc=0x7ff67cce0b1e
+runtime.mallocgcSmallScanNoHeader(0x28, 0x7ff67d8e1d00)
+	runtime/malloc.go:1587 +0x4ef fp=0x1847c6e4d150 sp=0x1847c6e4d0d8 pc=0x7ff67ccd4b0f
+runtime.mallocgc(...)
+	runtime/malloc.go:1150
+runtime.newobject(0x7ff67d8e1d00)
+	runtime/malloc.go:2157 +0x98 fp=0x1847c6e4d188 sp=0x1847c6e4d150 pc=0x7ff67ccd57d8
+cmd/compile/internal/abt.(*node32).copy(...)
+	cmd/compile/internal/abt/avlint32.go:823
+cmd/compile/internal/abt.(*node32).aInsert(...)
+	cmd/compile/internal/abt/avlint32.go:622
+cmd/compile/internal/abt.(*T).Insert(0x1847c6e4d3d0, 0x2, {0x7ff67d8c2360, 0x1847e85d9970})
+	cmd/compile/internal/abt/avlint32.go:106 +0x237 fp=0x1847c6e4d1e8 sp=0x1847c6e4d188 pc=0x7ff67cf96197
+cmd/compile/internal/ssa.(*debugState).liveness(...)
+	cmd/compile/internal/ssa/debug.go:771
+cmd/compile/internal/ssa.BuildFuncDebug(0x0?, 0x1847e858a700, 0xd401100000108?, 0x1847e85f2720?, 0x1847ddc6b900)
+	cmd/compile/internal/ssa/debug.go:660 +0x2c48 fp=0x1847c6e4d730 sp=0x1847c6e4d1e8 pc=0x7ff67d097248
+cmd/compile/internal/ssagen.genssa(0x1847e858a700, 0x1847e85f2720)
+	cmd/compile/internal/ssagen/ssa.go:7312 +0x25b7 fp=0x1847c6e4de98 sp=0x1847c6e4d730 pc=0x7ff67d5d3137
+cmd/compile/internal/ssagen.Compile(0x18472fc42a00, 0x2a, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c6e4df70 sp=0x1847c6e4de98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c6e4dfb0 sp=0x1847c6e4df70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c6e4dfe0 sp=0x1847c6e4dfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6e4dfe8 sp=0x1847c6e4dfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7308 gp=0x1847e790e1e0 m=nil [runnable]:
+runtime.gcTrigger.test({0x0?, 0x0?, 0x0?})
+	runtime/mgc.go:706 +0x21e fp=0x1847c6b11898 sp=0x1847c6b11890 pc=0x7ff67cce0b1e
+runtime.mallocgcSmallScanNoHeader(0xc8, 0x7ff67d90bc80)
+	runtime/malloc.go:1587 +0x4ef fp=0x1847c6b11910 sp=0x1847c6b11898 pc=0x7ff67ccd4b0f
+runtime.mallocgc(...)
+	runtime/malloc.go:1150
+runtime.newobject(0x7ff67d90bc80)
+	runtime/malloc.go:2157 +0x98 fp=0x1847c6b11948 sp=0x1847c6b11910 pc=0x7ff67ccd57d8
+cmd/internal/obj/x86.span6(0x184700a70488, 0x18476a93c500, 0x1847ed4d90a0)
+	cmd/internal/obj/x86/asm6.go:2206 +0x1205 fp=0x1847c6b11b20 sp=0x1847c6b11948 pc=0x7ff67d03fb85
+cmd/internal/obj.Flushplist(0x184700a70488, 0x1847c6b11f18, 0x1847ed4d90a0)
+	cmd/internal/obj/plist.go:168 +0xddf fp=0x1847c6b11e98 sp=0x1847c6b11b20 pc=0x7ff67ce7105f
+cmd/compile/internal/objw.(*Progs).Flush(...)
+	cmd/compile/internal/objw/prog.go:112
+cmd/compile/internal/ssagen.Compile(0x18472f5b0640, 0x2e, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:329 +0x6df fp=0x1847c6b11f70 sp=0x1847c6b11e98 pc=0x7ff67d5070df
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c6b11fb0 sp=0x1847c6b11f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c6b11fe0 sp=0x1847c6b11fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c6b11fe8 sp=0x1847c6b11fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7465 gp=0x1847e790e5a0 m=46 mp=0x1847974ff008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 6799 gp=0x1847e790eb40 m=nil [runnable]:
+runtime.gopark(0x7ff67cd437ac?, 0x1847c3dc6c0b?, 0x0?, 0x80?, 0x147c3dc6c70?)
+	runtime/proc.go:462 +0xce fp=0x1847c3dc6c00 sp=0x1847c3dc6be0 pc=0x7ff67cd4602e
+runtime.goparkunlock(...)
+	runtime/proc.go:468
+runtime.semacquire1(0x184700a70504, 0x1, 0x3, 0x2, 0x16)
+	runtime/sema.go:192 +0x245 fp=0x1847c3dc6c68 sp=0x1847c3dc6c00 pc=0x7ff67cd21d05
+internal/sync.runtime_SemacquireMutex(0x1847c3dc6d38?, 0x48?, 0x1847c3dc6d38?)
+	runtime/sema.go:95 +0x25 fp=0x1847c3dc6ca0 sp=0x1847c3dc6c68 pc=0x7ff67cd47485
+internal/sync.(*Mutex).lockSlow(0x184700a70500)
+	internal/sync/mutex.go:149 +0x15d fp=0x1847c3dc6cf0 sp=0x1847c3dc6ca0 pc=0x7ff67cd5a65d
+internal/sync.(*Mutex).Lock(...)
+	internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	sync/mutex.go:46
+cmd/internal/obj.(*Link).LookupABIInit(...)
+	cmd/internal/obj/sym.go:103
+cmd/compile/internal/base.linksym({0x1847008fc7e0, 0x21}, {0x1847e87e0c30, 0x2d}, 0x0)
+	cmd/compile/internal/base/link.go:52 +0x8d fp=0x1847c3dc6d48 sp=0x1847c3dc6cf0 pc=0x7ff67ce8910d
+cmd/compile/internal/base.PkgLinksym(...)
+	cmd/compile/internal/base/link.go:40
+cmd/compile/internal/types.(*Sym).LinksymABI(0x0?, 0x0)
+	cmd/compile/internal/types/sym.go:93 +0x114 fp=0x1847c3dc6db0 sp=0x1847c3dc6d48 pc=0x7ff67cee17f4
+cmd/compile/internal/types.(*Sym).Linksym(...)
+	cmd/compile/internal/types/sym.go:79
+cmd/compile/internal/ir.(*Name).Linksym(0x7ff67d5cfd2b?)
+	cmd/compile/internal/ir/name.go:163 +0x25 fp=0x1847c3dc6dd0 sp=0x1847c3dc6db0 pc=0x7ff67cefdba5
+cmd/compile/internal/ssagen.AddAux2(0x184700c3ca20, 0x184745ad0360, 0x184700c3cae8?)
+	cmd/compile/internal/ssagen/ssa.go:7664 +0x12c fp=0x1847c3dc6e20 sp=0x1847c3dc6dd0 pc=0x7ff67d5d7f8c
+cmd/compile/internal/ssagen.AddAux(0x1847e87d8960?, 0x184745ad19c7?)
+	cmd/compile/internal/ssagen/ssa.go:7637 +0x17 fp=0x1847c3dc6e48 sp=0x1847c3dc6e20 pc=0x7ff67d5d7e37
+cmd/compile/internal/amd64.ssaGenValue(0x1847e87d8960, 0x184745ad0360)
+	cmd/compile/internal/amd64/ssa.go:744 +0x245 fp=0x1847c3dc7730 sp=0x1847c3dc6e48 pc=0x7ff67d5ea905
+cmd/compile/internal/ssagen.genssa(0x1847e628f6c0, 0x1847e87e5620)
+	cmd/compile/internal/ssagen/ssa.go:7119 +0x1e3b fp=0x1847c3dc7e98 sp=0x1847c3dc7730 pc=0x7ff67d5d29bb
+cmd/compile/internal/ssagen.Compile(0x18472fc43040, 0x2f, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:314 +0x4c5 fp=0x1847c3dc7f70 sp=0x1847c3dc7e98 pc=0x7ff67d506ec5
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c3dc7fb0 sp=0x1847c3dc7f70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c3dc7fe0 sp=0x1847c3dc7fb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c3dc7fe8 sp=0x1847c3dc7fe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7481 gp=0x1847e96121e0 m=nil [runnable]:
+sync.(*Pool).pin(0x7ff67e393640?)
+	sync/pool.go:202 +0x6a fp=0x1847c6149b70 sp=0x1847c6149b68 pc=0x7ff67cd5b22a
+sync.(*Pool).Put(...)
+	sync/pool.go:111
+cmd/compile/internal/ssa.(*Cache).freeValueSlice(0x184745b19100?, {0x1847c9807308, 0x148, 0x200})
+	cmd/compile/internal/ssa/allocators.go:45 +0x136 fp=0x1847c6149ba8 sp=0x1847c6149b70 pc=0x7ff67d070a76
+cmd/compile/internal/ssa.(*regAllocState).close(...)
+	cmd/compile/internal/ssa/regalloc.go:851
+cmd/compile/internal/ssa.regalloc(0x1847eadf7a40)
+	cmd/compile/internal/ssa/regalloc.go:152 +0x67 fp=0x1847c6149be0 sp=0x1847c6149ba8 pc=0x7ff67d0f7327
+cmd/compile/internal/ssa.Compile(0x1847eadf7a40)
+	cmd/compile/internal/ssa/compile.go:97 +0xbd9 fp=0x1847c614da50 sp=0x1847c6149be0 pc=0x7ff67d080919
+cmd/compile/internal/ssagen.buildssa(0x18472edb88c0, 0x30, 0x0)
+	cmd/compile/internal/ssagen/ssa.go:594 +0x2e26 fp=0x1847c614de98 sp=0x1847c614da50 pc=0x7ff67d59d326
+cmd/compile/internal/ssagen.Compile(0x18472edb88c0, 0x30, 0x0?)
+	cmd/compile/internal/ssagen/pgen.go:304 +0x88 fp=0x1847c614df70 sp=0x1847c614de98 pc=0x7ff67d506a88
+cmd/compile/internal/gc.compileFunctions.func5.1(0x0?)
+	cmd/compile/internal/gc/compile.go:199 +0x38 fp=0x1847c614dfb0 sp=0x1847c614df70 pc=0x7ff67d7d0718
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:181 +0x30 fp=0x1847c614dfe0 sp=0x1847c614dfb0 pc=0x7ff67d7d0bd0
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c614dfe8 sp=0x1847c614dfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7152 gp=0x1847e5d81c20 m=47 mp=0x1847d69b9008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7603 gp=0x1847eacee780 m=48 mp=0x1847af4a6008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7242 gp=0x1847ed40a1e0 m=10 mp=0x184700dc8808 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7586 gp=0x1847ecbd23c0 m=12 mp=0x184700dc9808 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7466 gp=0x1847eb6e5c20 m=14 mp=0x184700dcc808 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7976 gp=0x1847f2c945a0 m=nil [runnable]:
+runtime.gopark(0x0?, 0x184744347a40?, 0x90?, 0xf9?, 0x1847934a5cc0?)
+	runtime/proc.go:462 +0xce fp=0x1847c466bf40 sp=0x1847c466bf20 pc=0x7ff67cd4602e
+runtime.chansend(...)
+	runtime/chan.go:283
+runtime.chansend1(0x184790e8b810, 0x1847f4c24ad0)
+	runtime/chan.go:161 +0x3ab fp=0x1847c466bfb0 sp=0x1847c466bf40 pc=0x7ff67ccca3ab
+cmd/compile/internal/gc.compileFunctions.func3.1()
+	cmd/compile/internal/gc/compile.go:182 +0x3f fp=0x1847c466bfe0 sp=0x1847c466bfb0 pc=0x7ff67d7d0bdf
+runtime.goexit({})
+	runtime/asm_amd64.s:1771 +0x1 fp=0x1847c466bfe8 sp=0x1847c466bfe0 pc=0x7ff67cd4d6c1
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+
+goroutine 7993 gp=0x1847f266ab40 m=50 mp=0x1847b226e008 [running]:
+	goroutine running on other thread; stack unavailable
+created by cmd/compile/internal/gc.compileFunctions.func3 in goroutine 70
+	cmd/compile/internal/gc/compile.go:180 +0x325
+FAIL	github.com/jilieryuyi/go-headless [build failed]
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.393s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	26.065s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.326s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	26.345s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.356s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	26.323s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.325s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	26.301s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.373s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	26.260s [no tests to run]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues|TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds|TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges|TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange|TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange|TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses|TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets|TestOpenTypeGSUBLookupFlagValidationUsesGDEF|TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues|TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds|TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses|TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType|TestOpenTypeGSUBLookupFlagValidationUsesGDEF|TestOpenTypeGPOSMarkToMarkAttachmentTypeFilteredGlyphDoesNotConsumeMatchState)$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds
 === RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_1/reject_class_5
 === RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_1/accept_class_4
@@ -88,12 +1991,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.373s [no tests to run]
     --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_2/reject_class_5 (0.00s)
     --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_2/accept_class_4 (0.00s)
     --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/MarkAttachClassDef_accepts_uint16_class_ID (0.00s)
-=== RUN   TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges
---- PASS: TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges (0.00s)
-=== RUN   TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange
---- PASS: TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange (0.00s)
-=== RUN   TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange
---- PASS: TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange (0.00s)
 === RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues
 === RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_255
 === RUN   TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_1/class_256
@@ -110,49 +2007,65 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.373s [no tests to run]
     --- PASS: TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues/format_2/class_65535 (0.00s)
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_256_is_outside_the_LookupFlag_selector_domain
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_65535_is_outside_the_LookupFlag_selector_domain
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_256_is_outside_the_LookupFlag_selector_domain
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_65535_is_outside_the_LookupFlag_selector_domain
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_256_is_outside_the_LookupFlag_selector_domain/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_65535_is_outside_the_LookupFlag_selector_domain/RTL
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible/RTL
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_256_is_outside_the_LookupFlag_selector_domain/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_65535_is_outside_the_LookupFlag_selector_domain/RTL
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible/RTL
 --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_256_is_outside_the_LookupFlag_selector_domain (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_65535_is_outside_the_LookupFlag_selector_domain (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_256_is_outside_the_LookupFlag_selector_domain (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_65535_is_outside_the_LookupFlag_selector_domain (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_256_is_outside_the_LookupFlag_selector_domain/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/class_65535_is_outside_the_LookupFlag_selector_domain/RTL (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible/RTL (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_256_is_outside_the_LookupFlag_selector_domain/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/class_65535_is_outside_the_LookupFlag_selector_domain/RTL (0.00s)
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible/RTL (0.00s)
 === RUN   TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses
 --- PASS: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
-=== RUN   TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets
---- PASS: TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets (0.00s)
 === RUN   TestOpenTypeGSUBLookupFlagValidationUsesGDEF
 --- PASS: TestOpenTypeGSUBLookupFlagValidationUsesGDEF (0.00s)
+=== RUN   TestOpenTypeGPOSMarkToMarkAttachmentTypeFilteredGlyphDoesNotConsumeMatchState
+--- PASS: TestOpenTypeGPOSMarkToMarkAttachmentTypeFilteredGlyphDoesNotConsumeMatchState (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.549s
+ok  	github.com/jilieryuyi/go-headless	5.256s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.408s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	5.039s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.377s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	4.842s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.376s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	4.950s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.377s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	4.865s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.311s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	4.993s [no tests to run]
 
 ===== exit 0 =====
