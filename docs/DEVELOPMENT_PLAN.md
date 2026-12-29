@@ -35084,7 +35084,27 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Read the latest root `debug.log`: both new Stage 4489 GDEF IgnoreMarks direct/ExtensionPos LTR/RTL cases and the missing-GDEF atomic rejection test pass after the Entry Anchor X fixture was corrected to 30.
 - [x] Isolate the remaining pre-existing `TestSelectedGPOSCursivePositioning` failures: its fixture encodes Exit Anchor X=10 and Entry Anchor X=30 with the left glyph advance=5, so the selected right endpoint X offset is `5 + 10 - 30 = -15`; the prior expected value 12 did not match the fixture coordinates in either direction.
 - [x] Correct only the four LTR/RTL direct/ExtensionPos assertions in that existing test; no production behavior changed and no new test file was added.
-- [ ] Run gofmt and the focused selected CursivePos tests locally.
-- [ ] Run the related GDEF/LookupFlag/ExtensionPos/CursivePos regressions and the full `go test ./... -json -timeout=300s` suite. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; the latest root `debug.log` records exit 0.
+- [x] Run the focused selected CursivePos tests; all direct/ExtensionPos LTR/RTL and GDEF IgnoreMarks/missing-GDEF cases passed.
+- [x] Run `go test ./... -timeout=300s`; all packages with tests passed in the latest root `debug.log`. Ignore all CI results.
 
-**Status:** EXPECTATION FIX COMMITTED TO `main`; the user's latest root `debug.log` confirms the Stage 4489 focused tests pass, while the older selected-CursivePos test still failed solely because its expected X offset contradicted the encoded anchors. Full runtime validation remains pending.
+**Status:** COMPLETED. The latest root `debug.log` (commit `67d568fad0623b1249862030c12e25ddb3febf46`) confirms formatting, focused selected-CursivePos regressions, and the complete local Go suite all passed. The earlier pending status above is superseded by this follow-up result.
+
+
+## Font Stage 4490 — selected CursivePos MarkAttachmentType integration (2026-12-29)
+
+- [x] Inspect the latest root `debug.log`: the previous selected CursivePos / GDEF IgnoreMarks focused tests and full `go test ./... -timeout=300s` suite passed.
+- [x] Confirm production GPOS filtering already uses the parsed GDEF MarkAttachClassDef and validates that MarkAttachmentType requires the corresponding GDEF table; target the missing selected-font integration coverage rather than duplicating lower-level helper tests.
+- [x] Extend the existing `font_test.go`; no new test file.
+- [x] Add real GDEF 1.0 GlyphClassDef and MarkAttachClassDef data to selected direct CursivePos and ExtensionPos fixtures.
+- [x] Cover both LTR and RTL, with both a mark whose attachment class differs from the lookup's MarkAttachmentType (must be skipped) and a mark whose class matches (must remain visible and block the uncovered CursivePos pair).
+- [x] Assert parsed GDEF metadata, the filtering decision, unchanged mark-cluster contents, endpoint offsets when skipped, and no endpoint positioning when the mark remains visible.
+- [ ] Run `gofmt -w font_test.go` and the focused `TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType` regression locally.
+- [ ] Run the selected CursivePos / GDEF LookupFlag / MarkAttachmentType / MarkFilteringSet / ExtensionPos regression group and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Keep the rule that every response after committing code includes the next local test command.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; formatting and runtime validation are pending the user's local test feedback. Production code was not changed because the implementation already supports MarkAttachmentType; this stage closes the selected-font parser-to-executor coverage gap. No new test file was added.
+
+**Acceptance:** A selected GPOS CursivePos lookup with MarkAttachmentType=N skips intervening GDEF marks whose MarkAttachClassDef value differs from N, but does not skip marks whose value equals N; behavior is identical for direct/ExtensionPos and LTR/RTL execution.
+
+**Commit:** `a4bc7f394ab9ffc60d0c6b51aa8d4c90490dd84f`.
