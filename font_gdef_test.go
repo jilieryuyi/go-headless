@@ -6659,3 +6659,48 @@ func TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet(t
 		}
 	})
 }
+
+func TestOpenTypeGDEFMarkGlyphSetFormat2MultipleRangeRecordsCannotBorrowFromFollowingSet(t *testing.T) {
+	build := func(secondCoverageOffset int) []byte {
+		data := make([]byte, 48)
+		binary.BigEndian.PutUint32(data[0:], 0x00010002)
+		binary.BigEndian.PutUint16(data[12:], 14) // MarkGlyphSetsDef.
+
+		sets := data[14:]
+		binary.BigEndian.PutUint16(sets[0:], 1)  // MarkGlyphSetsDef format.
+		binary.BigEndian.PutUint16(sets[2:], 2)  // Two mark glyph sets.
+		binary.BigEndian.PutUint32(sets[4:], 12) // First Coverage: format 2.
+		binary.BigEndian.PutUint32(sets[8:], uint32(secondCoverageOffset))
+
+		first := sets[12:]
+		binary.BigEndian.PutUint16(first[0:], 2) // Coverage format 2.
+		binary.BigEndian.PutUint16(first[2:], 2) // Two range records.
+		binary.BigEndian.PutUint16(first[4:], 2) // First range start.
+		binary.BigEndian.PutUint16(first[6:], 2) // First range end.
+		binary.BigEndian.PutUint16(first[8:], 0) // First coverage index.
+		binary.BigEndian.PutUint16(first[10:], 5) // Second range start.
+		binary.BigEndian.PutUint16(first[12:], 5) // Second range end.
+		binary.BigEndian.PutUint16(first[14:], 1) // Second coverage index.
+
+		second := sets[secondCoverageOffset:]
+		binary.BigEndian.PutUint16(second[0:], 1) // Empty Coverage format 1.
+		binary.BigEndian.PutUint16(second[2:], 0)
+		return data
+	}
+
+	t.Run("reject_final_range_record_truncated_by_next_set", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(27), 8); err == nil {
+			t.Fatal("format 2 Coverage borrowed its final range-record byte from the next MarkGlyphSet")
+		}
+	})
+
+	t.Run("accept_exact_multiple_range_record_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(28), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent two-record format 2 Coverage: %v", err)
+		}
+		if len(parsed.markGlyphSets) != 2 || !reflect.DeepEqual(parsed.markGlyphSets[0], []uint16{2, 5}) || len(parsed.markGlyphSets[1]) != 0 {
+			t.Fatalf("mark glyph sets = %v, want [[2 5] []]", parsed.markGlyphSets)
+		}
+	})
+}
