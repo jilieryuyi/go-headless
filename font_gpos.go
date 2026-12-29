@@ -3811,6 +3811,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			}
 		}
 		var exitX, entryX, exitY, entryY float64
+		var err error
 		if rightToLeft {
 			exitY, err = effectiveGPOSAnchorYPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
 			if err != nil {
