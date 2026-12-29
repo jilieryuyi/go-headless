@@ -887,8 +887,6 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
 - [x] Keep all tests in the existing font test files and report the next local test command after each code commit.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation are pending. The test is intentionally narrow: it checks duplicate 16-bit/32-bit child offsets are rejected before either aliased child payload is interpreted. Production code is unchanged.
-
 **Status:** ACCEPTED. The user's root `debug.log` confirms `gofmt -w font_gdef_test.go`, the new test's GlyphClassDef and MarkGlyphSetsDef subtests, existing GDEF top-level offset and ItemVariationStore sibling-boundary regressions, and the complete `go test ./... -timeout=300s` suite all passed (exit 0). Ignore CI results.
 
 **Validation evidence:** root `debug.log` on `main` after commit `996146983be524ce0b25ccb2de797bcd5ed282fc`.
