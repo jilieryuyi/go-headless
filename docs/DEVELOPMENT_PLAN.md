@@ -1,13 +1,27 @@
+## Font Stage 4476 — cover axis-specific resolution of format-2 point anchors (2026-12-29)
+
+- [x] Reuse the existing composite-glyph outline fixture in `font_test.go`; do not add a new test file.
+- [x] Verify X-only and Y-only resolvers return the corresponding coordinate from the expanded composite outline point.
+- [x] Verify an invalid unused-axis VariationIndex is ignored while the selected-axis VariationIndex still reports the missing GDEF ItemVariationStore.
+- [ ] Run gofmt and the focused composite-outline/format-2 anchor regression locally.
+- [ ] Run related MarkToBase, MarkToLigature, MarkToMark, CursivePos, and VariationIndex tests plus the full local Go suite. Ignore CI results.
+
+**Status:** TEST COVERAGE COMMITTED TO `main`; local formatting and runtime validation pending. No production behavior changed and no new test file was added.
+
+**Acceptance:** Both axis-specific helpers resolve the correct transformed composite point coordinate; each ignores only the opposite axis's invalid VariationIndex and still rejects an invalid VariationIndex on its own axis.
+
+---
+
 ## Font Stage 4475 — resolve only the anchor axis consumed by each CursivePos pass (2026-12-29)
 
 - [x] Add axis-specific anchor resolvers that validate only the selected coordinate and its matching Device/VariationIndex adjustment.
 - [x] Route the RTL reverse cross-stream pass through Y-only resolution and the RTL horizontal-origin pass through X-only resolution.
 - [x] Extend the existing `font_test.go` axis-resolver regression to prove an unused-axis VariationIndex is not evaluated, while the selected-axis resolver still reports the missing GDEF ItemVariationStore; do not create a new test file.
-- [ ] Run gofmt, the focused axis-resolver regression, related CursivePos/GPOS anchor and VariationIndex tests, and the full local Go suite. Ignore all CI results.
+- [x] Run gofmt, the focused axis-resolver regression, related CursivePos/GPOS anchor and VariationIndex tests, and the full local Go suite; user-provided root `debug.log` reports all commands passed on 2026-12-29. Ignore all CI results.
 - [x] Fix the compile failure reported in `debug.log`: declare the local `err` used by the axis-specific and legacy anchor resolver branches; commit `e5d4b343f6490119d7730e36119fbe916e9b5087`.
 - [x] Fix the follow-up test-fixture compile failure: OpenType anchor design coordinates are `int16`, so express the overflow regression using integer coordinates (`1` and `2`) and adjust the finite expected result to `math.MaxFloat64`; test commit `4da9f29492a3f7ea121e8a62fc51e5e84cd9e7bf`.
 
-**Task status:** IMPLEMENTATION, AXIS-OVERFLOW REGRESSIONS, VARIATIONINDEX ISOLATION REGRESSIONS, AND TWO COMPILE-FIXES COMMITTED TO `main`; local formatting and runtime validation pending. The tracked root `debug.log` is stale relative to current `main`: its recorded pull stops at `2e5588bae`, while current `main` is `73009aa430d8a8c340ae3b401bd2850f6f7e2f67`; it therefore still shows the pre-correction fractional-`int16` fixture error. The current committed fixture uses integer anchor coordinates. No local test pass is claimed.
+**Task status:** COMPLETED. Implementation, axis-overflow and VariationIndex-isolation regressions, both compile fixes, formatting, focused tests, related CursivePos/GPOS VariationIndex tests, and the full local Go suite are confirmed by the user's 2026-12-29 `debug.log`. The log's pull ends at `7b3050fbba57362f01b6473d1f449d3b530b1a`; the current `main` adds only the subsequent `debug test` commit, which records that successful run.
 
 **Implementation commits:** `caba996d8168b2aaa053cf203482e82f1d57a1ff`, `8a9f6a5da431e9cd9b042b48f58ae2fa42ec9fda`.
 **Test commit:** `f11f05a61eca83e064d86d8feab92d7d64853080`.
