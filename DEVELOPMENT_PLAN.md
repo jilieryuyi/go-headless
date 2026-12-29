@@ -1043,7 +1043,22 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
-## ## Font Stage 4559 — reject versioned GDEF child offsets into extended headers (2026-12-30)
+## ## ## Font Stage 4560 — reject extreme and duplicate GDEF MarkGlyphSet Coverage offsets (2026-12-30)
+
+- [x] Reuse the existing `TestOpenTypeGDEFMarkGlyphSetsCoverageRegions` in `font_gdef_test.go`; no new test file.
+- [x] Add a maximum `uint32` Coverage offset case to ensure it is rejected rather than wrapping into an in-range signed/architecture-sized offset.
+- [x] Add duplicate Coverage-offset rejection for two MarkGlyphSets entries that alias the same child table.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused MarkGlyphSets Coverage region test.
+- [ ] Run MarkGlyphSets sibling-boundary and GDEF versioned-header/offset regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. The parser already bounds 32-bit Coverage offsets and rejects aliases; this stage adds direct regressions for the extreme unsigned value and duplicate target case without changing production behavior.
+
+**Acceptance:** A `0xffffffff` Coverage offset is rejected on supported architectures; two MarkGlyphSets entries sharing one Coverage offset are rejected; existing reverse-ordered offsets and exact sibling-adjacency behavior remain valid.
+
+---
+
+Font Stage 4559 — reject versioned GDEF child offsets into extended headers (2026-12-30)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Cover every 16-bit child-offset slot in GDEF 1.2 and 1.3 when it points inside the extended versioned header.
@@ -1052,7 +1067,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run the Stage 4558 header-length test, GDEF top-level offset and sibling-boundary regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
 - [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. The new regression proves that extension fields do not weaken the minimum legal child-offset target: no GDEF 1.2/1.3 child may point back into the versioned header, including the 32-bit ItemVariationStore field. The parser implementation is unchanged.
+**Status:** ACCEPTED. The latest root `debug.log` (blob SHA `01dc6a180a44d34fe2b65c2c579eea46fe2cbcb9`) confirms formatting, the focused Stage 4559 test, the Stage 4558+4559 combined tests, the GDEF offset/sibling regression selection, and the full `go test ./... -timeout=300s` suite all passed. The main package completed in 28.597s. Ignore CI results.
 
 **Acceptance:** All five 16-bit child-offset slots in GDEF 1.2 and 1.3 reject offsets into their respective headers; GDEF 1.3 also rejects a 32-bit ItemVariationStore offset into its 18-byte header.
 
