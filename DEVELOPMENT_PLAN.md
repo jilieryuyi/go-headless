@@ -1031,12 +1031,12 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Add a GDEF 1.3 MarkAttachClassDef format 1 fixture with a six-byte header and a following valid empty ItemVariationStore.
 - [x] Verify an ItemVariationStore offset overlapping the final glyphCount header byte is rejected, while exact adjacency parses the zero-count ClassDef and variation store.
 - [x] Correct the exact-adjacency fixture to use glyphCount=0; a nonzero count requires a class-value array beyond the six-byte header and therefore cannot end exactly at the header boundary.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4546 test.
-- [ ] Run related MarkAttachClassDef format 1 array/header, format 2, GlyphClassDef format 1/2, and GDEF 1.3 ItemVariationStore sibling-boundary regressions.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused Stage 4546 test; user log confirms PASS.
+- [x] Run related MarkAttachClassDef format 1 array/header, format 2, GlyphClassDef format 1/2, and GDEF 1.3 ItemVariationStore sibling-boundary regressions; user log confirms PASS.
+- [x] Run `go test ./... -timeout=300s`; user log confirms all packages PASS (CI ignored).
 - [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** FIXTURE CORRECTED AND COMMITTED TO MAIN; awaiting fresh user-local validation. The previous exact-adjacency failure was a fixture extent error, not a production parser defect. The six-byte Format 1 header now declares zero glyph values, isolating the header boundary.
+**Status:** ACCEPTED. User's latest root `debug.log` confirms formatting, focused Stage 4546, related GDEF regressions, and the full Go test suite all pass. The earlier failure was a fixture extent error; no production parser change was needed.
 
 **Acceptance:** MarkAttachClassDef format 1's complete six-byte header must be contained before the following ItemVariationStore; exact adjacency remains valid and preserves the zero-count class definition.
 
