@@ -3810,11 +3810,20 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 				}
 			}
 		}
-		exitX, exitY, err := effectiveGPOSAnchorPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
-		if err != nil {
-			return err
+		var exitX, entryX, exitY, entryY float64
+		if rightToLeft {
+			exitY, err = effectiveGPOSAnchorYPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
+			if err != nil {
+				return err
+			}
+			entryY, err = effectiveGPOSAnchorYPositionForGlyph(entry.Entry, deviceContext, scale, right.GlyphID)
+		} else {
+			exitX, exitY, err = effectiveGPOSAnchorPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
+			if err != nil {
+				return err
+			}
+			entryX, entryY, err = effectiveGPOSAnchorPositionForGlyph(entry.Entry, deviceContext, scale, right.GlyphID)
 		}
-		entryX, entryY, err := effectiveGPOSAnchorPositionForGlyph(entry.Entry, deviceContext, scale, right.GlyphID)
 		if err != nil {
 			return err
 		}
@@ -3891,11 +3900,11 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 					return errors.New("goheadless: GPOS CursivePos intervening advance overflow")
 				}
 			}
-			exitX, _, err := effectiveGPOSAnchorPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
+			exitX, err := effectiveGPOSAnchorXPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
 			if err != nil {
 				return err
 			}
-			entryX, _, err := effectiveGPOSAnchorPositionForGlyph(entry.Entry, deviceContext, scale, right.GlyphID)
+			entryX, err := effectiveGPOSAnchorXPositionForGlyph(entry.Entry, deviceContext, scale, right.GlyphID)
 			if err != nil {
 				return err
 			}
@@ -5773,6 +5782,86 @@ func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 	// must not inherit a parent's or a previous execution's consumed pairs.
 	lookupContext.cursiveMatchState = nil
 	return &lookupContext
+}
+
+// effectiveGPOSAnchorAxis resolves only the requested anchor coordinate.
+// CursivePos uses separate RTL cross-stream and horizontal passes, so resolving
+// the unused axis in either pass can introduce an irrelevant overflow or
+// VariationIndex failure before the coordinate is actually consumed.
+func effectiveGPOSAnchorAxis(anchor *gposMarkBaseAnchor, designValue float64, device *gposDeviceTable, context *gposDeviceContext, scale float64) (float64, error) {
+	if math.IsNaN(scale) || math.IsInf(scale, 0) {
+		return 0, errors.New("goheadless: GPOS Anchor scale must be finite")
+	}
+	if designValue != 0 && math.Abs(scale) > math.MaxFloat64/math.Abs(designValue) {
+		return 0, errors.New("goheadless: GPOS Anchor scaling overflow")
+	}
+	value := designValue * scale
+	if context == nil {
+		if device != nil {
+			return 0, errors.New("goheadless: GPOS Anchor Device requires a positioning device context")
+		}
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return 0, errors.New("goheadless: GPOS Anchor produced a non-finite position")
+		}
+		return value, nil
+	}
+	var localCache gposVariationDeviceCache
+	cache := context.variationCache
+	if cache == nil {
+		cache = &localCache
+	}
+	cacheSnapshot := *cache
+	adjustment, err := cache.evaluate(device, context)
+	if err != nil {
+		*cache = cacheSnapshot
+		return 0, err
+	}
+	if adjustment.Variation {
+		value += adjustment.Delta * scale
+	} else {
+		value += adjustment.Delta
+	}
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		*cache = cacheSnapshot
+		return 0, errors.New("goheadless: GPOS Anchor produced a non-finite position")
+	}
+	return value, nil
+}
+
+func effectiveGPOSAnchorXPositionForGlyph(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64, glyph uint16) (float64, error) {
+	if anchor == nil {
+		return 0, nil
+	}
+	designX := float64(anchor.X)
+	if anchor.AnchorFormat == 2 {
+		if context == nil || context.Font == nil {
+			return 0, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
+		}
+		point, err := context.Font.GlyphOutlinePoint(glyph, anchor.PointIndex)
+		if err != nil {
+			return 0, err
+		}
+		designX = float64(point.X)
+	}
+	return effectiveGPOSAnchorAxis(anchor, designX, anchor.XDevice, context, scale)
+}
+
+func effectiveGPOSAnchorYPositionForGlyph(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64, glyph uint16) (float64, error) {
+	if anchor == nil {
+		return 0, nil
+	}
+	designY := float64(anchor.Y)
+	if anchor.AnchorFormat == 2 {
+		if context == nil || context.Font == nil {
+			return 0, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
+		}
+		point, err := context.Font.GlyphOutlinePoint(glyph, anchor.PointIndex)
+		if err != nil {
+			return 0, err
+		}
+		designY = float64(point.Y)
+	}
+	return effectiveGPOSAnchorAxis(anchor, designY, anchor.YDevice, context, scale)
 }
 
 func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY float64, context *gposDeviceContext, scale float64) (float64, float64, error) {
