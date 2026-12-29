@@ -18930,10 +18930,10 @@ func TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType(t *testing.T) 
 	for _, rtl := range []bool{false, true} {
 		for _, extension := range []bool{false, true} {
 			for _, tc := range []struct {
-				name          string
-				markClass     uint16
-				wantIgnored   bool
-				wantRightX    float64
+				name        string
+				markClass   uint16
+				wantIgnored bool
+				wantRightX  float64
 			}{
 				{name: "different attachment class is skipped", markClass: 2, wantIgnored: true, wantRightX: -15},
 				{name: "matching attachment class remains visible", markClass: 1, wantIgnored: false, wantRightX: 0},
