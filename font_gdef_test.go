@@ -8016,7 +8016,6 @@ func TestOpenTypeGDEF13AcceptsUint32ItemVariationStoreOffset(t *testing.T) {
 func TestOpenTypeGDEF13ItemVariationStoreAcceptsUint32RegionListOffset(t *testing.T) {
 	const itemVariationStoreOffset = 18
 	const regionListOffset = 1 << 16
-	const itemVariationStoreHeaderSize = 8
 	const regionListSize = 4
 
 	data := make([]byte, itemVariationStoreOffset+regionListOffset+regionListSize)
@@ -8040,5 +8039,4 @@ func TestOpenTypeGDEF13ItemVariationStoreAcceptsUint32RegionListOffset(t *testin
 	if parsed.variationStore == nil {
 		t.Fatal("GDEF 1.3 ItemVariationStore with uint32 region-list offset was not parsed")
 	}
-	_ = itemVariationStoreHeaderSize
 }
