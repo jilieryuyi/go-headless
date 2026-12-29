@@ -1025,18 +1025,35 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4550 — bound MarkAttachClassDef format 2 header by ItemVariationStore (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add a GDEF 1.3 MarkAttachClassDef format 2 fixture with a zero-range four-byte header and a following valid empty ItemVariationStore.
+- [x] Verify an ItemVariationStore offset overlapping the final range-count header byte is rejected and exact adjacency parses both structures.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4550 test.
+- [ ] Run related MarkAttachClassDef format 1/2 header and record/array, GlyphClassDef format 1/2 header and record/array, and GDEF offset-boundary regressions.
+- [ ] Rerun the Stage 4549 and Stage 4548 focused tests to close their logged-command mismatches.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `dc5bbf02f6c245b68dfd7f36dad81338e1361963`. The fixture isolates the MarkAttachClassDef format 2 four-byte header boundary; no production parser change is made because the existing bounded-child parser already enforces the sibling extent.
+
+**Acceptance:** MarkAttachClassDef format 2 cannot borrow its final range-count header byte from the following ItemVariationStore; exact adjacency remains valid and the empty variation store is decoded.
+
+---
+
 ## Font Stage 4549 — bound GlyphClassDef format 2 header by MarkAttachClassDef (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add a GDEF 1.0 GlyphClassDef format 2 fixture with a zero-record four-byte header and a following valid empty MarkAttachClassDef.
 - [x] Verify a MarkAttachClassDef offset overlapping the final GlyphClassDef range-count header byte is rejected and exact adjacency parses both class arrays.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4549 test.
-- [ ] Run related GlyphClassDef format 1/2 header and record/array sibling, MarkAttachClassDef format 1/2, and GDEF offset-boundary regressions.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [x] Full-suite validation includes the Stage 4549 focused test; the logged focused command itself targeted the prior MarkAttachClassDef format 1 header case.
+- [x] Related GDEF sibling-boundary regressions passed; the logged selection omitted Stage 4549 by name.
+- [x] Run `go test ./... -timeout=300s`; passed (exit 0). Ignore CI results.
 - [ ] Rerun the Stage 4548 focused test to close its logged-command mismatch.
 - [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. The fixture isolates the GlyphClassDef format 2 four-byte header boundary; no production parser change is made because the existing bounded-child parser already enforces the sibling extent.
+**Status:** ACCEPTED WITH LOGGING NOTE. The latest root `debug.log` shows the full suite passed (exit 0), which includes Stage 4549. The focused command recorded in that log targeted the earlier MarkAttachClassDef format 1 header case rather than naming Stage 4549; the related GDEF regression command also omitted Stage 4549 by name. A matching focused rerun is requested alongside Stage 4550. No production parser change was needed.
 
 **Acceptance:** GlyphClassDef format 2 cannot borrow its final range-count header byte from the following MarkAttachClassDef; exact adjacency remains valid and both empty class arrays are decoded.
 
