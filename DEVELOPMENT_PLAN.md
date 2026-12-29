@@ -41,14 +41,30 @@
 - [x] Make the MarkAttachmentType selector explicit in each table case while retaining the Direct/ExtensionPos and LTR/RTL matrix.
 - [x] Add the maximum selector case 255 matching MarkAttachClassDef class 255.
 - [x] Add cases proving uint16 classes 256 and 65,535 do not match the maximum 8-bit selector 255.
-- [ ] Run gofmt and the focused Stage 4569/4568 CursivePos integration test.
-- [ ] Run GDEF uint16 parser, MarkAttachmentType runtime filtering, and MarkFilteringSet/IgnoreMarks precedence regressions.
-- [ ] Run the full local Go suite; ignore CI results.
+- [x] User log confirms gofmt and the focused Stage 4569/4568 CursivePos integration test passed (exit 0).
+- [x] User log confirms the GDEF uint16 parser, MarkAttachmentType runtime filtering, and MarkFilteringSet/IgnoreMarks precedence regression command passed (exit 0).
+- [x] User log confirms `go test -p 1 ./... -json -timeout=300s` passed; main package 24.600s. All listed packages passed. Ignore CI results.
+- [x] Record user log SHA `bd3cf8447ed330e846afd477ae5f3c00290592ed`; all three requested test commands and gofmt exited 0.
+
+**Status:** ACCEPTED. Focused, combined regression, and full-suite commands all passed in the user-provided log.
+
+**Acceptance:** MarkAttachmentType selector 255 includes class 255; classes 256 and 65,535 remain outside the selector's domain and are skipped, in direct and extension lookups in both LTR and RTL modes.
+
+---
+
+## Font Stage 4570 — verify unassigned MarkAttachClassDef behavior (2026-12-30)
+
+- [x] Extend the existing `TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType` in `font_test.go`; no new test file.
+- [x] Add unassigned MarkAttachClassDef class 0 cases with selectors 1 and 255.
+- [x] Retain direct/ExtensionPos and LTR/RTL coverage from the shared integration matrix.
+- [ ] Run gofmt and the focused MarkAttachmentType CursivePos integration test.
+- [ ] Run GDEF uint16 parser and MarkAttachmentType/MarkFilteringSet/IgnoreMarks precedence regressions.
+- [ ] Run the full local Go suite with bounded build parallelism; ignore CI results.
 - [ ] Update this plan from user-provided root logs and provide the next local test command after every code commit.
 
 **Status:** TEST COMMITTED TO MAIN; awaiting user-local validation.
 
-**Acceptance:** MarkAttachmentType selector 255 includes class 255; classes 256 and 65,535 remain outside the selector's domain and are skipped, in direct and extension lookups in both LTR and RTL modes.
+**Acceptance:** A glyph classified as a GDEF mark but assigned no MarkAttachClassDef class (implicit class 0) is excluded when the lookup selects any nonzero MarkAttachmentType selector, including the minimum and maximum selectors.
 
 ---
 
