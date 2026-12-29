@@ -2,12 +2,12 @@
 
 - [x] Add axis-specific anchor resolvers that validate only the selected coordinate and its matching Device/VariationIndex adjustment.
 - [x] Route the RTL reverse cross-stream pass through Y-only resolution and the RTL horizontal-origin pass through X-only resolution.
-- [x] Add both unused-axis-overflow regressions to the existing `font_test.go`; do not create a new test file.
+- [x] Extend the existing `font_test.go` axis-resolver regression to prove an unused-axis VariationIndex is not evaluated, while the selected-axis resolver still reports the missing GDEF ItemVariationStore; do not create a new test file.
 - [ ] Run gofmt, the focused axis-resolver regression, related CursivePos/GPOS anchor and VariationIndex tests, and the full local Go suite. Ignore all CI results.
 - [x] Fix the compile failure reported in `debug.log`: declare the local `err` used by the axis-specific and legacy anchor resolver branches; commit `e5d4b343f6490119d7730e36119fbe916e9b5087`.
 - [x] Fix the follow-up test-fixture compile failure: OpenType anchor design coordinates are `int16`, so express the overflow regression using integer coordinates (`1` and `2`) and adjust the finite expected result to `math.MaxFloat64`; test commit `4da9f29492a3f7ea121e8a62fc51e5e84cd9e7bf`.
 
-**Task status:** IMPLEMENTATION, REGRESSION TEST, AND TWO COMPILE-FIXES COMMITTED TO `main`; local formatting and runtime validation pending. The latest user-provided `debug.log` reports the production compile issue is resolved but the regression fixture failed to compile because it used fractional `int16` anchor coordinates. No test pass is claimed.
+**Task status:** IMPLEMENTATION, AXIS-OVERFLOW REGRESSIONS, VARIATIONINDEX ISOLATION REGRESSIONS, AND TWO COMPILE-FIXES COMMITTED TO `main`; local formatting and runtime validation pending. The tracked root `debug.log` is stale relative to current `main`: its recorded pull stops at `2e5588bae`, while current `main` is `73009aa430d8a8c340ae3b401bd2850f6f7e2f67`; it therefore still shows the pre-correction fractional-`int16` fixture error. The current committed fixture uses integer anchor coordinates. No local test pass is claimed.
 
 **Implementation commits:** `caba996d8168b2aaa053cf203482e82f1d57a1ff`, `8a9f6a5da431e9cd9b042b48f58ae2fa42ec9fda`.
 **Test commit:** `f11f05a61eca83e064d86d8feab92d7d64853080`.
