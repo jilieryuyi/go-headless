@@ -961,11 +961,24 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Reuse `font_gdef_test.go`; no new test file.
 - [x] Add a GDEF 1.3 fixture whose ItemVariationData final delta byte is cut off by a following GlyphClassDef, plus an exact-adjacency control.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4531 test.
-- [ ] Run the Stage 4530–4527 GDEF offset/extent regressions and related ItemVariationStore overlap, budget, and VariationIndex tests.
-- [ ] Run `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` exit 0.
+- [x] Run the focused Stage 4531 test and Stage 4530–4527 GDEF offset/extent regressions; all subtests passed.
+- [x] Run `go test ./... -timeout=300s`; all packages with tests passed, exit 0. Ignore CI results.
 - [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after each code commit.
 
-**Status:** IN PROGRESS; first user-local run exposed a fixture offset error: the VariationRegionList occupies 10 bytes (4-byte header plus one 6-byte region), so ItemVariationData must begin at local offset 22, not 18. Fixture corrected; awaiting revalidation.
+**Status:** ACCEPTED. The latest user-provided root `debug.log` confirms formatting, the Stage 4531 delta-row intrusion rejection and exact-adjacency acceptance, the Stage 4530–4527 GDEF regressions, and the complete non-JSON Go suite all passed (exit 0). The initial failure was a fixture-only VariationRegionList extent error, corrected by placing ItemVariationData at local offset 22.
 
 **Acceptance:** GDEF rejects an ItemVariationData delta row whose final required byte lies in the next top-level child, while accepting exact adjacency and retaining both parsed child results.
+
+
+## Font Stage 4532 — bound GDEF ItemVariationData region-index arrays at sibling boundaries (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
+- [x] Add a two-region ItemVariationStore fixture where the final byte of the ItemVariationData region-index array is overlapped by the following GlyphClassDef.
+- [x] Add an exact-adjacency control and assert both decoded region indices, delta values, and the following GlyphClassDef survive parsing.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4532 test.
+- [ ] Run Stage 4531/4530–4527 GDEF sibling-boundary regressions plus ItemVariationStore range/overlap/adjacency tests.
+- [ ] Run `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
+
+**Status:** IN PROGRESS; implementation and paired boundary fixtures committed, awaiting user-local validation.
