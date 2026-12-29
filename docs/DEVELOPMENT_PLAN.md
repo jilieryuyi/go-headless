@@ -1,13 +1,13 @@
 ## Font Stage 4477 — resolve GPOS Anchor format-2 points from the active variable-font instance (2026-12-29)
 
 - [x] Carry the Shaper's user-space variation coordinates into the GPOS device context and snapshot them in Lookup-scoped contexts.
-- [x] Resolve Anchor format-2 point indices against `GlyphOutlineAtVariation` when variation coordinates are present; retain the static outline fast path otherwise.
+- [x] Resolve Anchor format-2 point indices against `GlyphOutlineAtVariation` for every `fvar` font, including its default instance when no overrides are supplied; retain the static outline fast path only for non-variable fonts.
 - [x] Reuse the existing `font_test.go` composite-gvar fixture and add a regression for full-coordinate and axis-specific point anchors, including Lookup-context coordinate snapshot isolation.
 - [ ] Run gofmt on `font_gpos.go` and `font_test.go`.
 - [ ] Run the focused variable-outline anchor regression and related MarkToBase/MarkToLigature/MarkToMark/CursivePos tests.
 - [ ] Run the full local Go suite. Ignore all CI results.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No new test file was added.
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. The variable-font path also covers default-instance `gvar` deltas when the caller supplies no overrides. No new test file was added.
 
 **Acceptance:** Format-2 anchors resolve the point coordinates from the active gvar instance, all GPOS positioning paths continue using the shared resolver, and nested Lookup execution cannot observe later mutations to the caller's variation-coordinate map.
 
