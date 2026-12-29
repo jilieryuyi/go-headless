@@ -6,17 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   521f383d9..23571c792  main       -> origin/main
-Updating 521f383d9..23571c792
+   d69dac083..7591cfc0a  main       -> origin/main
+Updating d69dac083..7591cfc0a
 Fast-forward
- docs/DEVELOPMENT_PLAN.md | 28 +++++++++++++++----
- font_test.go             | 70 ++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 93 insertions(+), 5 deletions(-)
+ docs/DEVELOPMENT_PLAN.md | 29 ++++++++++++++++++++++++-----
+ 1 file changed, 24 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	25.864s
+ok  	github.com/jilieryuyi/go-headless	24.524s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -180,27 +179,27 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
     --- PASS: FuzzOpenTypeCursivePositioningParser/seed#6 (0.00s)
     --- PASS: FuzzOpenTypeCursivePositioningParser/seed#7 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.513s
+ok  	github.com/jilieryuyi/go-headless	0.436s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.311s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.252s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.265s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.212s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.246s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.151s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.290s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.212s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.245s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.174s [no tests to run]
 
 ===== exit 0 =====
 
@@ -216,27 +215,27 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.245s [no tests to run]
     --- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/LTR_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks (0.00s)
     --- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/RTL_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.353s
+ok  	github.com/jilieryuyi/go-headless	0.443s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.321s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.332s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.293s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.264s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.228s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.284s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.293s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.312s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.248s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.264s [no tests to run]
 
 ===== exit 0 =====
 
@@ -850,26 +849,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.248s [no tests to run]
     --- PASS: FuzzOpenTypeCursivePositioningParser/seed#6 (0.00s)
     --- PASS: FuzzOpenTypeCursivePositioningParser/seed#7 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.737s
+ok  	github.com/jilieryuyi/go-headless	1.008s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.393s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.542s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.235s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.478s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.215s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.478s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.186s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.406s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.166s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.478s [no tests to run]
 
 ===== exit 0 =====
