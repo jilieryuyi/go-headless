@@ -5697,6 +5697,30 @@ func TestOpenTypeGDEFMarkGlyphSetsCoverageRegions(t *testing.T) {
 			t.Fatal("MarkGlyphSet Coverage offset into offset array was accepted")
 		}
 	})
+	t.Run("reject uint32 maximum coverage offset without wrapping", func(t *testing.T) {
+		data := make([]byte, 12)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 2)
+		binary.BigEndian.PutUint32(data[4:], ^uint32(0))
+		binary.BigEndian.PutUint32(data[8:], 12)
+		if _, err := parseOpenTypeGDEFMarkGlyphSets(data, 10); err == nil {
+			t.Fatal("accepted maximum uint32 Coverage offset")
+		}
+	})
+
+	t.Run("reject duplicate coverage offsets", func(t *testing.T) {
+		data := make([]byte, 18)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 2)
+		binary.BigEndian.PutUint32(data[4:], 12)
+		binary.BigEndian.PutUint32(data[8:], 12)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 0)
+		if _, err := parseOpenTypeGDEFMarkGlyphSets(data, 10); err == nil {
+			t.Fatal("accepted duplicate MarkGlyphSet Coverage offsets")
+		}
+	})
+
 }
 
 // TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges verifies that
