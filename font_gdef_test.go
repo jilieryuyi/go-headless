@@ -6034,3 +6034,41 @@ func TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling(t *testing
 		})
 	}
 }
+
+// TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset verifies that the
+// GDEF 1.3 ItemVariationStore offset is not truncated to the legacy uint16
+// range, and that the complete store extent is still bounded by the table.
+func TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset(t *testing.T) {
+	const storeOffset = 1 << 16
+	buildGDEF := func(storeLength int) []byte {
+		data := make([]byte, storeOffset+storeLength)
+		binary.BigEndian.PutUint32(data[0:], 0x00010003)
+		binary.BigEndian.PutUint32(data[14:], storeOffset)
+		binary.BigEndian.PutUint16(data[storeOffset:], 1)     // ItemVariationStore format.
+		binary.BigEndian.PutUint32(data[storeOffset+2:], 8)   // Empty VariationRegionList.
+		binary.BigEndian.PutUint16(data[storeOffset+6:], 0)   // No ItemVariationData subtables.
+		binary.BigEndian.PutUint16(data[storeOffset+8:], 0)   // Zero variation axes.
+		binary.BigEndian.PutUint16(data[storeOffset+10:], 0)  // Zero variation regions.
+		return data
+	}
+
+	t.Run("accept_store_beyond_uint16_range", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(buildGDEF(12), 8)
+		if err != nil {
+			t.Fatalf("parse GDEF 1.3 ItemVariationStore at offset %#x: %v", storeOffset, err)
+		}
+		if parsed.variationStore == nil {
+			t.Fatal("GDEF 1.3 ItemVariationStore at uint32 offset was not retained")
+		}
+		if len(parsed.variationStore.Regions) != 0 || len(parsed.variationStore.Data) != 0 {
+			t.Fatalf("empty ItemVariationStore decoded as regions=%d data=%d, want both empty",
+				len(parsed.variationStore.Regions), len(parsed.variationStore.Data))
+		}
+	})
+
+	t.Run("reject_store_truncated_at_table_end", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(buildGDEF(11), 8); err == nil {
+			t.Fatal("GDEF accepted an ItemVariationStore whose VariationRegionList header exceeds the table end")
+		}
+	})
+}
