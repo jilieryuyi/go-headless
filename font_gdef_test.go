@@ -6541,7 +6541,6 @@ func TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet(t *
 	})
 }
 
-
 func TestOpenTypeGDEFMarkGlyphSetFormat2HeaderCannotBorrowFromFollowingSet(t *testing.T) {
 	build := func(secondCoverageOffset int) []byte {
 		data := make([]byte, 36)
