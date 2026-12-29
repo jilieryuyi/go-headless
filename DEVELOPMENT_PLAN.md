@@ -1051,7 +1051,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4555 test; latest user log confirms both sibling-boundary cases PASS.
 - [x] Run Stage 4554 versioned header/table-edge coverage and Stage 4551–4553 alias regressions; latest user log confirms PASS.
 - [x] Run `go test ./... -timeout=300s`; latest user log confirms all packages PASS (main package 24.609s). Ignore CI results.
-- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+- [x] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
 **Status:** ACCEPTED. Latest user root `debug.log` SHA `e72f508e50302839109ef7636effca5f914054d0` confirms gofmt, Stage 4555 focused cases, Stage 4554 versioned edge cases, Stage 4551–4553 alias regressions, and full local Go suite all passed (main package 24.609s).
 
