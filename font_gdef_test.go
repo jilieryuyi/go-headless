@@ -442,6 +442,37 @@ func TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary(t *testing.T) {
 	}
 }
 
+// TestGDEFMarkGlyphSetContainsMaximumIndex verifies runtime membership at
+// the final representable MarkGlyphSet index and glyph ID.
+func TestGDEFMarkGlyphSetContainsMaximumIndex(t *testing.T) {
+	const setCount = int(^uint16(0))
+	const validSetIndex = setCount - 1
+	const maximumGlyphID = ^uint16(0) - 1
+	gdef := &gposGlyphDefinition{markGlyphSets: make([][]uint16, setCount)}
+	gdef.markGlyphSets[validSetIndex] = []uint16{0, maximumGlyphID}
+
+	tests := []struct {
+		name     string
+		setIndex int
+		glyph    uint16
+		want     bool
+	}{
+		{name: "maximum set and glyph", setIndex: validSetIndex, glyph: maximumGlyphID, want: true},
+		{name: "first glyph absent below maximum", setIndex: validSetIndex, glyph: maximumGlyphID - 1, want: false},
+		{name: "zero glyph remains present", setIndex: validSetIndex, glyph: 0, want: true},
+		{name: "maximum set does not match absent glyph", setIndex: validSetIndex, glyph: ^uint16(0), want: false},
+		{name: "negative set index", setIndex: -1, glyph: maximumGlyphID, want: false},
+		{name: "first out of range set index", setIndex: setCount, glyph: maximumGlyphID, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := gdefMarkGlyphSetContains(gdef, tt.setIndex, tt.glyph); got != tt.want {
+				t.Fatalf("gdefMarkGlyphSetContains(set=%d, glyph=%d) = %t, want %t", tt.setIndex, tt.glyph, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets(t *testing.T) {
 	const setCount = 4096
 	headerEnd := 4 + setCount*4
