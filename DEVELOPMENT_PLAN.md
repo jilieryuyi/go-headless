@@ -5,16 +5,34 @@
 - [x] Reuse the existing `font_gdef_test.go`; do not add a test file or modify production code without a demonstrated defect.
 - [x] Add one MarkGlyphSetsDef set whose Coverage Format 2 contains the maximum 65,535 singleton range records.
 - [x] Verify the wrapper expands all glyph IDs from 0 through 65,534 in exact order.
-- [ ] Run gofmt and the focused Stage 4575 test locally.
-- [ ] Run related MarkGlyphSets malformed-offset, unordered-offset, empty-set, maximum-set-count, and glyph-domain boundary regressions.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` (blob SHA `35701e736ff0bfb5cec8cce41a7bec90c0db100b`) records exit 0.
+- [x] Run the focused Stage 4575 test; exit 0.
+- [x] Run related MarkGlyphSets malformed-offset, unordered-offset, empty-set, maximum-set-count, and glyph-domain boundary regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Ignore CI results; only user-local log results are used.
+
+**Status:** ACCEPTED. The latest user root `debug.log` confirms formatting, the focused maximum-range-count test, related MarkGlyphSets/GDEF regressions, and the complete local Go suite all passed. No production parser change was required.
+
+**Acceptance:** The MarkGlyphSetsDef parser accepts a maximum-record-count Coverage Format 2 set, preserves the complete valid glyph domain, and returns all glyph IDs in ascending order.
+
+---
+
+## Font Stage 4576 — accept the maximum uint16 GDEF child offset (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Add boundary cases placing GlyphClassDef, MarkAttachClassDef, and GDEF 1.2 MarkGlyphSetsDef at byte offset 65,535, with each child's complete minimum header ending at the table boundary.
+- [x] Assert all three child types parse successfully and preserve their expected empty-table semantics.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4576 test locally.
+- [ ] Run related GDEF versioned-header, top-level-offset, ClassDef, and MarkGlyphSets boundary regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
 
 **Status:** TEST COMMITTED TO `main`; local validation is pending.
 
-**Acceptance:** The MarkGlyphSetsDef parser accepts a maximum-record-count Coverage Format 2 set, preserves the complete valid glyph domain, and returns all glyph IDs in ascending order.
+**Acceptance:** The maximum uint16 relative child offset (65,535) is accepted for both GDEF 1.0 ClassDef namespaces and GDEF 1.2 MarkGlyphSetsDef when the complete minimum child table fits exactly within the enclosing table.
 
 ---
+
 
 ## Font Stage 4574 — accept the maximum GDEF ClassDef Format 2 range count (2026-12-30)
 
