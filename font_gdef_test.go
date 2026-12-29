@@ -5775,3 +5775,64 @@ func TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange(t *testing.T
 		t.Fatal("maximum-domain ClassDef format 1 expansion changed the preceding default-class gap")
 	}
 }
+
+
+// TestOpenTypeGDEFClassDefinitionFormat1Bounds verifies format-1 ClassDef
+// range validation for both GDEF class-definition namespaces, including the
+// legal empty range at the glyph-domain endpoint.
+func TestOpenTypeGDEFClassDefinitionFormat1Bounds(t *testing.T) {
+	build := func(field int, start, count uint16, values []uint16) []byte {
+		data := make([]byte, 12+6+len(values)*2)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[field:], 12)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], start)
+		binary.BigEndian.PutUint16(data[16:], count)
+		for i, value := range values {
+			binary.BigEndian.PutUint16(data[18+i*2:], value)
+		}
+		return data
+	}
+
+	for _, classDef := range []struct {
+		name  string
+		field int
+	}{
+		{name: "GlyphClassDef", field: 4},
+		{name: "MarkAttachClassDef", field: 10},
+	} {
+		t.Run(classDef.name+"/reject_start_beyond_glyph_count", func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(build(classDef.field, 9, 0, nil), 8); err == nil {
+				t.Fatal("ClassDef format 1 accepted startGlyph beyond glyphCount")
+			}
+		})
+		t.Run(classDef.name+"/reject_range_beyond_glyph_count", func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(build(classDef.field, 7, 2, []uint16{1, 1}), 8); err == nil {
+				t.Fatal("ClassDef format 1 accepted a class-value range beyond glyphCount")
+			}
+		})
+		t.Run(classDef.name+"/reject_truncated_class_values", func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(build(classDef.field, 2, 2, []uint16{1}), 8); err == nil {
+				t.Fatal("ClassDef format 1 accepted a truncated class-value array")
+			}
+		})
+		t.Run(classDef.name+"/accept_empty_range_at_glyph_count", func(t *testing.T) {
+			parsed, err := parseOpenTypeGDEF(build(classDef.field, 8, 0, nil), 8)
+			if err != nil {
+				t.Fatalf("parse empty terminal ClassDef format 1: %v", err)
+			}
+			classes := parsed.glyphClasses
+			if classDef.field == 10 {
+				classes = parsed.markAttachClasses
+			}
+			if len(classes) != 8 {
+				t.Fatalf("class array length = %d, want 8", len(classes))
+			}
+			for glyph, classID := range classes {
+				if classID != 0 {
+					t.Fatalf("glyph %d class = %d, want default class 0", glyph, classID)
+				}
+			}
+		})
+	}
+}

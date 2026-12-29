@@ -465,3 +465,16 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** FORMATTING, RELATED GDEF TESTS (INCLUDING THE NEW REGRESSION), AND NON-JSON FULL SUITE VERIFIED FROM USER LOG; EXACT FOCUSED INVOCATION AND JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** GDEF ClassDef format 1 addresses the final valid glyph IDs for glyphCount 65535 without endpoint overflow or cross-namespace class-value corruption.
+
+
+// Font Stage 4501 — validate GDEF ClassDef format 1 bounds and empty endpoint (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add malformed format-1 cases for a start glyph beyond glyphCount, a class-value sequence extending past glyphCount, and a truncated class-value array for both GlyphClassDef and MarkAttachClassDef.
+- [x] Add the zero-count boundary case at startGlyph == glyphCount, confirming an empty terminal range is accepted without changing the all-default class array.
+- [ ] Run `gofmt -w font_gdef_test.go`.
+- [ ] Run the focused format-1 bounds regression, related GDEF/ClassDef tests, and `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** REGRESSION TESTS COMMITTED TO MAIN; LOCAL FORMATTING AND RUNTIME VALIDATION PENDING USER FEEDBACK.
+
+**Acceptance:** ClassDef format 1 rejects starts and extents outside the glyph domain and truncated class arrays, while accepting a zero-length range positioned exactly at glyphCount.
