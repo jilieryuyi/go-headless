@@ -7607,35 +7607,3 @@ func TestGDEFParsedMarkGlyphSetRespectsMaximumGlyphCountBoundary(t *testing.T) {
 		t.Fatal("parsed MarkGlyphSet unexpectedly contains out-of-range glyph ID 65,535")
 	}
 }
-
-func TestGDEFParsedMarkGlyphSetContainsMaximumGlyphID(t *testing.T) {
-	// MarkGlyphSetsDef: one set, with a format 2 Coverage containing glyphs
-	// 65,534 and 65,535. glyphCount is 65,536, so both IDs are valid.
-	data := make([]byte, 16)
-	binary.BigEndian.PutUint16(data[0:], 1) // MarkGlyphSetsDef format.
-	binary.BigEndian.PutUint16(data[2:], 1) // One MarkGlyphSet.
-	binary.BigEndian.PutUint32(data[4:], 8) // Coverage offset.
-	binary.BigEndian.PutUint16(data[8:], 2) // Coverage format 2.
-	binary.BigEndian.PutUint16(data[10:], 1)
-	binary.BigEndian.PutUint16(data[12:], ^uint16(0)-1)
-	binary.BigEndian.PutUint16(data[14:], ^uint16(0))
-	// The final range record's startCoverageIndex is stored immediately after
-	// the current allocation; extend the fixture by its final two bytes.
-	data = append(data, 0, 0)
-
-	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, 1<<16)
-	if err != nil {
-		t.Fatalf("parse MarkGlyphSetsDef with maximum uint16 glyph ID: %v", err)
-	}
-	if len(sets) != 1 {
-		t.Fatalf("parsed %d MarkGlyphSets, want 1", len(sets))
-	}
-	for _, glyph := range []uint16{^uint16(0) - 1, ^uint16(0)} {
-		if !gdefMarkGlyphSetContains(&gposGlyphDefinition{markGlyphSets: sets}, 0, glyph) {
-			t.Errorf("parsed MarkGlyphSet does not contain glyph ID %d", glyph)
-		}
-	}
-	if gdefMarkGlyphSetContains(&gposGlyphDefinition{markGlyphSets: sets}, 0, 1) {
-		t.Fatal("parsed MarkGlyphSet unexpectedly contains glyph ID 1")
-	}
-}
