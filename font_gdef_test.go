@@ -6798,7 +6798,6 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItem
 	})
 }
 
-
 // TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore
 // verifies that the format 1 class-value array is bounded by the following
 // GDEF 1.3 ItemVariationStore child.

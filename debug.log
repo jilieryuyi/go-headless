@@ -6,12 +6,27 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e85fed689..4dc5e56cc  main       -> origin/main
-Updating e85fed689..4dc5e56cc
+   623aa1ff1..11ed75a2b  main       -> origin/main
+Updating 623aa1ff1..11ed75a2b
 Fast-forward
- DEVELOPMENT_PLAN.md | 24 ++++++++++++++++++++----
- font_gdef_test.go   | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 68 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md | 30 +++++++++++++++++++++++-------
+ font_gdef_test.go   | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 69 insertions(+), 7 deletions(-)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+ok  	github.com/jilieryuyi/go-headless	29.297s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
@@ -19,51 +34,51 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore$' -count=1 -v -timeout=300s =====
-=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore
-=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore/reject_sibling_overlapping_final_class_value_byte
-=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore/accept_exact_format2_record_adjacency
---- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore/reject_sibling_overlapping_final_class_value_byte (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore/accept_exact_format2_record_adjacency (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore
+=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/reject_sibling_overlapping_final_class_value_byte
+=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/accept_exact_format1_array_adjacency
+--- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/reject_sibling_overlapping_final_class_value_byte (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/accept_exact_format1_array_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	3.158s
+ok  	github.com/jilieryuyi/go-headless	0.362s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.344s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.327s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.317s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.296s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.316s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.296s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.261s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.296s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.280s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.296s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore|TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling|TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore)$' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore|TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore|TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling|TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency|TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling)$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_region_list_header
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling/accept_exact_child_adjacency
+--- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_region_list_header (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling/accept_exact_child_adjacency (0.00s)
 === RUN   TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency
 === RUN   TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency/reject_one_byte_overlap
 === RUN   TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency/accept_exact_adjacency
 --- PASS: TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency (0.00s)
     --- PASS: TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency/reject_one_byte_overlap (0.00s)
     --- PASS: TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency/accept_exact_adjacency (0.00s)
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/reject_mark_glyph_sets_coverage_borrowing_from_item_variation_store
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/accept_exact_mark_glyph_sets_item_variation_store_adjacency
---- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/reject_mark_glyph_sets_coverage_borrowing_from_item_variation_store (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/accept_exact_mark_glyph_sets_item_variation_store_adjacency (0.00s)
 === RUN   TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling
 === RUN   TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling/reject_sibling_overlapping_final_range_class_byte
 === RUN   TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling/accept_exact_format2_record_adjacency
@@ -76,42 +91,33 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.280s [no tests to run]
 --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore (0.00s)
     --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore/reject_sibling_overlapping_final_class_value_byte (0.00s)
     --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore/accept_exact_format2_record_adjacency (0.00s)
+=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore
+=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/reject_sibling_overlapping_final_class_value_byte
+=== RUN   TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/accept_exact_format1_array_adjacency
+--- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/reject_sibling_overlapping_final_class_value_byte (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromItemVariationStore/accept_exact_format1_array_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.552s
+ok  	github.com/jilieryuyi/go-headless	0.496s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.340s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.326s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.292s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.294s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.264s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.234s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.312s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.294s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.264s [no tests to run]
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	29.664s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.256s [no tests to run]
 
 ===== exit 0 =====
