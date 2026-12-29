@@ -570,10 +570,13 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse the existing TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets in `font_test.go`; no new test file.
 - [x] Replace the two empty subtables with valid non-empty subtables at reversed physical offsets.
 - [x] Assert physical ranges are sorted by start offset while decoded store.Data remains in logical offset-table order, using distinct +111 and +222 delta sentinels.
-- [ ] Run `gofmt -w font_test.go` and the focused ordering regression.
-- [ ] Run related ItemVariationStore / VariationIndex / variation-font tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused ordering regression passed.
+- [x] Related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests passed.
+- [x] Non-JSON `go test ./... -timeout=300s` passed (the log reports cached package results).
+- [ ] Run `go test ./... -json -timeout=300s`; this exact command is absent from the log. Ignore all CI results.
 
-**Status:** OFFSET-TABLE ORDER REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+**Status:** FOCUSED, RELATED, AND NON-JSON FULL TESTS VERIFIED FROM USER LOG; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** Sorting physical ranges for overlap detection must not reorder the logical ItemVariationData entries returned by the parser.
 
