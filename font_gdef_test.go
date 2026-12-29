@@ -5397,6 +5397,35 @@ func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
 	}
 }
 
+// TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength verifies
+// each supported GDEF version rejects a table truncated inside its versioned
+// header while accepting a table ending exactly at the header boundary.
+func TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength(t *testing.T) {
+	for _, version := range []struct {
+		name         string
+		value        uint32
+		headerLength int
+	}{
+		{name: "GDEF 1.0", value: 0x00010000, headerLength: 12},
+		{name: "GDEF 1.2", value: 0x00010002, headerLength: 14},
+		{name: "GDEF 1.3", value: 0x00010003, headerLength: 18},
+	} {
+		t.Run(version.name, func(t *testing.T) {
+			truncated := make([]byte, version.headerLength-1)
+			binary.BigEndian.PutUint32(truncated, version.value)
+			if _, err := parseOpenTypeGDEF(truncated, 8); err == nil {
+				t.Fatalf("accepted %s header truncated at %d bytes", version.name, len(truncated))
+			}
+
+			exact := make([]byte, version.headerLength)
+			binary.BigEndian.PutUint32(exact, version.value)
+			if _, err := parseOpenTypeGDEF(exact, 8); err != nil {
+				t.Fatalf("rejected %s header at exact %d-byte boundary: %v", version.name, len(exact), err)
+			}
+		})
+	}
+}
+
 // TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions verifies every
 // top-level GDEF child offset is kept outside the versioned header and within
 // the enclosing table. Unparsed AttachList/LigCaretList offsets receive the
