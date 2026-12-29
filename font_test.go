@@ -63891,4 +63891,38 @@ func TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow(t *testi
 			t.Fatalf("Y-only anchor resolution error = %v, want scaling overflow", err)
 		}
 	})
+	t.Run("Y resolver ignores invalid unused X VariationIndex", func(t *testing.T) {
+		anchor := &gposMarkBaseAnchor{
+			X: 2, Y: 1,
+			XDevice: &gposDeviceTable{VariationIndex: true, OuterIndex: 99},
+		}
+		context := &gposDeviceContext{}
+		got, err := effectiveGPOSAnchorYPositionForGlyph(anchor, context, 1, 1)
+		if err != nil {
+			t.Fatalf("Y-only anchor resolution evaluated unused X VariationIndex: %v", err)
+		}
+		if got != 1 {
+			t.Fatalf("resolved Y = %v, want 1", got)
+		}
+		if _, err := effectiveGPOSAnchorXPositionForGlyph(anchor, context, 1, 1); err == nil || !strings.Contains(err.Error(), "VariationIndex requires a GDEF ItemVariationStore") {
+			t.Fatalf("X-only anchor resolution error = %v, want missing VariationIndex store", err)
+		}
+	})
+	t.Run("X resolver ignores invalid unused Y VariationIndex", func(t *testing.T) {
+		anchor := &gposMarkBaseAnchor{
+			X: 1, Y: 2,
+			YDevice: &gposDeviceTable{VariationIndex: true, OuterIndex: 99},
+		}
+		context := &gposDeviceContext{}
+		got, err := effectiveGPOSAnchorXPositionForGlyph(anchor, context, 1, 1)
+		if err != nil {
+			t.Fatalf("X-only anchor resolution evaluated unused Y VariationIndex: %v", err)
+		}
+		if got != 1 {
+			t.Fatalf("resolved X = %v, want 1", got)
+		}
+		if _, err := effectiveGPOSAnchorYPositionForGlyph(anchor, context, 1, 1); err == nil || !strings.Contains(err.Error(), "VariationIndex requires a GDEF ItemVariationStore") {
+			t.Fatalf("Y-only anchor resolution error = %v, want missing VariationIndex store", err)
+		}
+	})
 }
