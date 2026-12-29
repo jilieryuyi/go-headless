@@ -376,6 +376,18 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 **Acceptance:** GDEF GlyphClassDef rejects class IDs outside 0–4 in both formats, accepts the highest defined glyph class, and does not incorrectly apply GlyphClassDef's class-count limit to MarkAttachClassDef.
 
+
+## Font Stage 4496 — verify sparse GDEF ClassDef format 2 expansion (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add a combined GDEF fixture covering disjoint GlyphClassDef ranges, the highest defined glyph class, gaps/default class zero, and independent MarkAttachClassDef values including `0xffff`.
+- [ ] Run `gofmt -w font_gdef_test.go` (also closes the outstanding Stage 4494/4495 formatting check).
+- [ ] Run the focused sparse-range regression, related GDEF/ClassDef tests, and the full `go test ./... -json -timeout=300s` suite. Ignore CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** ClassDef format 2 expands each declared range into the correct glyph slots, preserves gaps as class zero, and keeps GlyphClassDef's 0–4 class domain independent from MarkAttachClassDef's full uint16 attachment-class domain.
+
 ## Contributor workflow requirements
 
 - Work directly on `main`; do not create development branches.

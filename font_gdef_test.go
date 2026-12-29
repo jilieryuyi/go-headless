@@ -5623,3 +5623,46 @@ func TestOpenTypeGDEFMarkGlyphSetsCoverageRegions(t *testing.T) {
 	})
 }
 
+
+// TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges verifies that
+// ClassDef format 2 preserves explicit classes while leaving uncovered glyphs
+// in class zero for both GDEF class-definition namespaces.
+func TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges(t *testing.T) {
+	data := make([]byte, 44)
+	binary.BigEndian.PutUint32(data, 0x00010000)
+	binary.BigEndian.PutUint16(data[4:], 12) // GlyphClassDef.
+	binary.BigEndian.PutUint16(data[10:], 28) // MarkAttachClassDef.
+
+	// GlyphClassDef: [1,2] -> class 1; [5,6] -> class 4.
+	binary.BigEndian.PutUint16(data[12:], 2)
+	binary.BigEndian.PutUint16(data[14:], 2)
+	binary.BigEndian.PutUint16(data[16:], 1)
+	binary.BigEndian.PutUint16(data[18:], 2)
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 5)
+	binary.BigEndian.PutUint16(data[24:], 6)
+	binary.BigEndian.PutUint16(data[26:], 4)
+
+	// MarkAttachClassDef: [0,1] -> 0x1234; [8,9] -> 0xffff.
+	binary.BigEndian.PutUint16(data[28:], 2)
+	binary.BigEndian.PutUint16(data[30:], 2)
+	binary.BigEndian.PutUint16(data[32:], 0)
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 0x1234)
+	binary.BigEndian.PutUint16(data[38:], 8)
+	binary.BigEndian.PutUint16(data[40:], 9)
+	binary.BigEndian.PutUint16(data[42:], 0xffff)
+
+	got, err := parseOpenTypeGDEF(data, 10)
+	if err != nil {
+		t.Fatalf("parse GDEF sparse ClassDef format 2 tables: %v", err)
+	}
+	wantGlyphClasses := []uint16{0, 1, 1, 0, 0, 4, 4, 0, 0, 0}
+	if !reflect.DeepEqual(got.glyphClasses, wantGlyphClasses) {
+		t.Errorf("GlyphClassDef classes = %v, want %v", got.glyphClasses, wantGlyphClasses)
+	}
+	wantMarkAttachClasses := []uint16{0x1234, 0x1234, 0, 0, 0, 0, 0, 0, 0xffff, 0xffff}
+	if !reflect.DeepEqual(got.markAttachClasses, wantMarkAttachClasses) {
+		t.Errorf("MarkAttachClassDef classes = %v, want %v", got.markAttachClasses, wantMarkAttachClasses)
+	}
+}
