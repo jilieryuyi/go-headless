@@ -5,13 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   7f5fe6078..272092149  main       -> origin/main
-Updating 7f5fe6078..272092149
-Fast-forward
- DEVELOPMENT_PLAN.md | 22 +++++++++++++++++++---
- font_test.go        | 21 +++++++++++++++------
- 2 files changed, 34 insertions(+), 9 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -20,7 +14,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	29.875s
+ok  	github.com/jilieryuyi/go-headless	(cached)
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,43 +28,39 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings$' -count=1 -v -timeout=120s =====
-=== RUN   TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings
-=== RUN   TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_region_list_overlapping_first_item_data
-=== RUN   TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_delta_row_completed_by_next_item_data
-=== RUN   TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/accept_adjacent_complete_child_subtables
-=== RUN   TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_long_words_delta_row_completed_by_next_subtable
---- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_region_list_overlapping_first_item_data (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_delta_row_completed_by_next_item_data (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/accept_adjacent_complete_child_subtables (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_long_words_delta_row_completed_by_next_subtable (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets$' -count=1 -v -timeout=120s =====
+=== RUN   TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets
+--- PASS: TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.178s
+ok  	github.com/jilieryuyi/go-headless	2.487s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.507s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	2.161s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.486s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	2.091s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.453s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	2.110s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.454s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	2.463s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.413s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	2.130s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'ItemVariationStore|VariationIndex|VariationRegion|GDEF' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'ItemVariationStore|VariationIndex|VariationRegion|GDEF|HVAR|VVAR|MVAR' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF
 --- PASS: TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF (0.00s)
 === RUN   TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF
@@ -277,6 +267,8 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.413s [no tests to run]
     --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_delta_row_completed_by_next_item_data (0.00s)
     --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/accept_adjacent_complete_child_subtables (0.00s)
     --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_long_words_delta_row_completed_by_next_subtable (0.00s)
+=== RUN   TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap
+--- PASS: TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap (0.00s)
 === RUN   TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute
 --- PASS: TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute (0.00s)
 === RUN   TestOpenTypePairPositionFormat1VariationIndexReferenceBounds
@@ -539,18 +531,440 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.413s [no tests to run]
 --- PASS: TestGPOSNestedContextualRecordsShareGrandchildVariationIndexCache (0.00s)
 === RUN   TestSelectedGPOSVariationIndexAdjustmentAccumulatesAfterEarlierLookup
 --- PASS: TestSelectedGPOSVariationIndexAdjustmentAccumulatesAfterEarlierLookup (0.00s)
+=== RUN   TestGlyphHorizontalMetricsWithHVARAdvanceWidth
+=== RUN   TestGlyphHorizontalMetricsWithHVARAdvanceWidth/default_coordinates
+=== RUN   TestGlyphHorizontalMetricsWithHVARAdvanceWidth/implicit_glyph_mapping
+=== RUN   TestGlyphHorizontalMetricsWithHVARAdvanceWidth/explicit_map_selects_first_delta
+=== RUN   TestGlyphHorizontalMetricsWithHVARAdvanceWidth/negative_delta
+--- PASS: TestGlyphHorizontalMetricsWithHVARAdvanceWidth (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARAdvanceWidth/default_coordinates (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARAdvanceWidth/implicit_glyph_mapping (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARAdvanceWidth/explicit_map_selects_first_delta (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARAdvanceWidth/negative_delta (0.00s)
+=== RUN   TestGlyphHorizontalSideBearingWithHVAR
+=== RUN   TestGlyphHorizontalSideBearingWithHVAR/absent_side-bearing_map_leaves_metric_unchanged
+=== RUN   TestGlyphHorizontalSideBearingWithHVAR/explicit_map_repeats_final_entry
+=== RUN   TestGlyphHorizontalSideBearingWithHVAR/fractional_variation_delta_is_preserved
+--- PASS: TestGlyphHorizontalSideBearingWithHVAR (0.00s)
+    --- PASS: TestGlyphHorizontalSideBearingWithHVAR/absent_side-bearing_map_leaves_metric_unchanged (0.00s)
+    --- PASS: TestGlyphHorizontalSideBearingWithHVAR/explicit_map_repeats_final_entry (0.00s)
+    --- PASS: TestGlyphHorizontalSideBearingWithHVAR/fractional_variation_delta_is_preserved (0.00s)
+=== RUN   TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow
+=== RUN   TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow/positive_overflow
+=== RUN   TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow/negative_overflow
+--- PASS: TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow (0.00s)
+    --- PASS: TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow/positive_overflow (0.00s)
+    --- PASS: TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow/negative_overflow (0.00s)
+=== RUN   TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables
+=== RUN   TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/unsupported_version
+=== RUN   TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/store_offset_into_header
+=== RUN   TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/map_offset_into_store
+=== RUN   TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/truncated_map
+=== RUN   TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/map_offset_past_end
+--- PASS: TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/unsupported_version (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/store_offset_into_header (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/map_offset_into_store (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/truncated_map (0.00s)
+    --- PASS: TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables/map_offset_past_end (0.00s)
+=== RUN   TestGlyphHorizontalMetricsWithHVARRejectsOutOfRangeDeltaSetIndex
+--- PASS: TestGlyphHorizontalMetricsWithHVARRejectsOutOfRangeDeltaSetIndex (0.00s)
+=== RUN   TestGlyphHorizontalMetricsWithVariationsPreservesStaticMetricsWithoutHVAR
+--- PASS: TestGlyphHorizontalMetricsWithVariationsPreservesStaticMetricsWithoutHVAR (0.00s)
+=== RUN   TestGlyphVerticalMetricsWithVVAR
+=== RUN   TestGlyphVerticalMetricsWithVVAR/implicit_advance_mapping_only
+=== RUN   TestGlyphVerticalMetricsWithVVAR/explicit_maps_with_final-entry_fallback
+=== RUN   TestGlyphVerticalMetricsWithVVAR/negative_deltas_with_implicit_advance_map_only
+--- PASS: TestGlyphVerticalMetricsWithVVAR (0.00s)
+    --- PASS: TestGlyphVerticalMetricsWithVVAR/implicit_advance_mapping_only (0.00s)
+    --- PASS: TestGlyphVerticalMetricsWithVVAR/explicit_maps_with_final-entry_fallback (0.00s)
+    --- PASS: TestGlyphVerticalMetricsWithVVAR/negative_deltas_with_implicit_advance_map_only (0.00s)
+=== RUN   TestVVARAbsentOptionalMapsLeaveMetricsUnchanged
+--- PASS: TestVVARAbsentOptionalMapsLeaveMetricsUnchanged (0.00s)
+=== RUN   TestGlyphVerticalOriginWithVariationsUsesItsOwnVVARMap
+--- PASS: TestGlyphVerticalOriginWithVariationsUsesItsOwnVVARMap (0.00s)
+=== RUN   TestVVARMetricMapsSelectIndependentDeltaSets
+--- PASS: TestVVARMetricMapsSelectIndependentDeltaSets (0.00s)
+=== RUN   TestParseVVARTableAllowsMetricMapsToShareStorage
+--- PASS: TestParseVVARTableAllowsMetricMapsToShareStorage (0.00s)
+=== RUN   TestParseVVARTableRejectsPartiallyOverlappingMapStorage
+--- PASS: TestParseVVARTableRejectsPartiallyOverlappingMapStorage (0.00s)
+=== RUN   TestParseVVARTableRejectsMalformedTables
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_0
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_1
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_7
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_8
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_23
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_fvar_axis_count_0
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_fvar_axis_count_2
+=== RUN   TestParseVVARTableRejectsMalformedTables/unsupported_version
+=== RUN   TestParseVVARTableRejectsMalformedTables/store_offset_into_header
+=== RUN   TestParseVVARTableRejectsMalformedTables/map_offset_into_store
+=== RUN   TestParseVVARTableRejectsMalformedTables/map_offset_past_end
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_0_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_0_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_1_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_1_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_2_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_2_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_3_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_format-one_map_3_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_0_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_0_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_1_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_1_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_2_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_2_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_3_before_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_3_after_Store
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_0
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_0
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_1
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_1
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_2
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_2
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_3
+=== RUN   TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_3
+--- PASS: TestParseVVARTableRejectsMalformedTables (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_0 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_1 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_7 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_8 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_truncated_header_length_23 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_fvar_axis_count_0 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_fvar_axis_count_2 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/unsupported_version (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/store_offset_into_header (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/map_offset_into_store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/map_offset_past_end (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_0_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_0_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_1_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_1_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_2_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_2_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_3_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_format-one_map_3_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_0_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_0_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_1_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_1_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_2_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_2_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_3_before_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/accept_format-zero_map_3_after_Store (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_0 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_0 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_1 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_1 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_2 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_2 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_outer_index_in_map_3 (0.00s)
+    --- PASS: TestParseVVARTableRejectsMalformedTables/reject_missing_inner_index_in_map_3 (0.00s)
+=== RUN   TestGlyphVerticalMetricsWithVariationsWithoutVVAR
+--- PASS: TestGlyphVerticalMetricsWithVariationsWithoutVVAR (0.00s)
+=== RUN   TestFontMetricsWithMVAR
+--- PASS: TestFontMetricsWithMVAR (0.00s)
 === RUN   TestParseMVARTableAccumulatesRepeatedVariationRegionReferences
 --- PASS: TestParseMVARTableAccumulatesRepeatedVariationRegionReferences (0.00s)
+=== RUN   TestParseMVARTableRejectsMalformedTables
+=== RUN   TestParseMVARTableRejectsMalformedTables/unsupported_major_version
+=== RUN   TestParseMVARTableRejectsMalformedTables/reserved_field
+=== RUN   TestParseMVARTableRejectsMalformedTables/record_size_too_small
+=== RUN   TestParseMVARTableRejectsMalformedTables/store_offset_overlaps_records
+=== RUN   TestParseMVARTableRejectsMalformedTables/record_index_out_of_range
+=== RUN   TestParseMVARTableRejectsMalformedTables/record_array_truncated
+=== RUN   TestParseMVARTableRejectsMalformedTables/store_offset_truncated
+--- PASS: TestParseMVARTableRejectsMalformedTables (0.00s)
+    --- PASS: TestParseMVARTableRejectsMalformedTables/unsupported_major_version (0.00s)
+    --- PASS: TestParseMVARTableRejectsMalformedTables/reserved_field (0.00s)
+    --- PASS: TestParseMVARTableRejectsMalformedTables/record_size_too_small (0.00s)
+    --- PASS: TestParseMVARTableRejectsMalformedTables/store_offset_overlaps_records (0.00s)
+    --- PASS: TestParseMVARTableRejectsMalformedTables/record_index_out_of_range (0.00s)
+    --- PASS: TestParseMVARTableRejectsMalformedTables/record_array_truncated (0.00s)
+    --- PASS: TestParseMVARTableRejectsMalformedTables/store_offset_truncated (0.00s)
+=== RUN   TestMVARStandardValueTagRegistry
+--- PASS: TestMVARStandardValueTagRegistry (0.00s)
+=== RUN   TestParseMVARTableAllowsValueRecordsToShareDeltaSet
+--- PASS: TestParseMVARTableAllowsValueRecordsToShareDeltaSet (0.00s)
+=== RUN   TestParseMVARTableResolvesDistinctOuterDeltaSets
+--- PASS: TestParseMVARTableResolvesDistinctOuterDeltaSets (0.00s)
+=== RUN   TestParseMVARTableRejectsDuplicateValueTags
+--- PASS: TestParseMVARTableRejectsDuplicateValueTags (0.00s)
+=== RUN   TestParseMVARTablePreservesForwardCompatibleValueRecordSize
+--- PASS: TestParseMVARTablePreservesForwardCompatibleValueRecordSize (0.00s)
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags/abcd
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags/Ab12
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags/A!12
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags/1234
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags/tasc
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags/tdsc
+=== RUN   TestParseMVARTableIgnoresUnknownPrivateValueTags/tlgp
+--- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags (0.00s)
+    --- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags/abcd (0.00s)
+    --- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags/Ab12 (0.00s)
+    --- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags/A!12 (0.00s)
+    --- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags/1234 (0.00s)
+    --- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags/tasc (0.00s)
+    --- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags/tdsc (0.00s)
+    --- PASS: TestParseMVARTableIgnoresUnknownPrivateValueTags/tlgp (0.00s)
+=== RUN   TestParseMVARTableAcceptsEmptyValueRecordArray
+--- PASS: TestParseMVARTableAcceptsEmptyValueRecordArray (0.00s)
+=== RUN   TestFontMetricsWithEmptyMVAR
+--- PASS: TestFontMetricsWithEmptyMVAR (0.00s)
+=== RUN   TestFontMetricsWithVariationsWithoutMVAR
+--- PASS: TestFontMetricsWithVariationsWithoutMVAR (0.00s)
+=== RUN   TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics
+=== RUN   TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics/flag_selects_MVAR-adjusted_typographic_metrics
+=== RUN   TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics/unset_flag_preserves_hhea_metrics
+=== RUN   TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics/truncated_version_four_selector_is_rejected
+--- PASS: TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics (0.00s)
+    --- PASS: TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics/flag_selects_MVAR-adjusted_typographic_metrics (0.00s)
+    --- PASS: TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics/unset_flag_preserves_hhea_metrics (0.00s)
+    --- PASS: TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics/truncated_version_four_selector_is_rejected (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2
+--- PASS: TestFontMetricsWithMVAROS2 (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2VersionAndMalformedTables
+=== RUN   TestFontMetricsWithMVAROS2VersionAndMalformedTables/truncated_base
+=== RUN   TestFontMetricsWithMVAROS2VersionAndMalformedTables/truncated_version_2
+=== RUN   TestFontMetricsWithMVAROS2VersionAndMalformedTables/unsupported_version
+--- PASS: TestFontMetricsWithMVAROS2VersionAndMalformedTables (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2VersionAndMalformedTables/truncated_base (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2VersionAndMalformedTables/truncated_version_2 (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2VersionAndMalformedTables/unsupported_version (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2RejectsSignedOverflow
+=== RUN   TestFontMetricsWithMVAROS2RejectsSignedOverflow/typo_ascent_positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2RejectsSignedOverflow/typo_descent_negative_overflow
+=== RUN   TestFontMetricsWithMVAROS2RejectsSignedOverflow/typo_line_gap_positive_overflow
+--- PASS: TestFontMetricsWithMVAROS2RejectsSignedOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2RejectsSignedOverflow/typo_ascent_positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2RejectsSignedOverflow/typo_descent_negative_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2RejectsSignedOverflow/typo_line_gap_positive_overflow (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2RejectsUnsignedOverflow
+=== RUN   TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_ascent_positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_ascent_negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_descent_positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_descent_negative_underflow
+--- PASS: TestFontMetricsWithMVAROS2RejectsUnsignedOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_ascent_positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_ascent_negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_descent_positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2RejectsUnsignedOverflow/Windows_descent_negative_underflow (0.00s)
+=== RUN   TestFontMetricsWithMVARVerticalMetrics
+--- PASS: TestFontMetricsWithMVARVerticalMetrics (0.00s)
+=== RUN   TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent
+=== RUN   TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent/truncated
+=== RUN   TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent/unsupported_version
+--- PASS: TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent (0.00s)
+    --- PASS: TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent/truncated (0.00s)
+    --- PASS: TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent/unsupported_version (0.00s)
+=== RUN   TestFontMetricsWithMVARVerticalMetricsRejectsOverflow
+=== RUN   TestFontMetricsWithMVARVerticalMetricsRejectsOverflow/vertical_ascender_positive_overflow
+=== RUN   TestFontMetricsWithMVARVerticalMetricsRejectsOverflow/vertical_descender_negative_overflow
+=== RUN   TestFontMetricsWithMVARVerticalMetricsRejectsOverflow/vertical_line_gap_positive_overflow
+--- PASS: TestFontMetricsWithMVARVerticalMetricsRejectsOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARVerticalMetricsRejectsOverflow/vertical_ascender_positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARVerticalMetricsRejectsOverflow/vertical_descender_negative_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARVerticalMetricsRejectsOverflow/vertical_line_gap_positive_overflow (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptAndStrikeout
+--- PASS: TestFontMetricsWithMVAROS2SubSuperscriptAndStrikeout (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxs/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxs/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbys/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbys/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxo/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxo/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbyo/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbyo/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxs/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxs/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spys/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spys/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxo/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxo/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spyo/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spyo/negative_underflow
+--- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxs/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxs/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbys/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbys/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxo/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbxo/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbyo/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/sbyo/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxs/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxs/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spys/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spys/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxo/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spxo/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spyo/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow/spyo/negative_underflow (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow
+=== RUN   TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/x-height_positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/x-height_negative_overflow
+=== RUN   TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/cap-height_positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/cap-height_negative_overflow
+--- PASS: TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/x-height_positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/x-height_negative_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/cap-height_positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow/cap-height_negative_overflow (0.00s)
+=== RUN   TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow
+=== RUN   TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_size/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_size/negative_underflow
+=== RUN   TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_position/positive_overflow
+=== RUN   TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_position/negative_underflow
+--- PASS: TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_size/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_size/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_position/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow/strikeout_position/negative_underflow (0.00s)
+=== RUN   TestFontMetricsWithMVARCaretAndUnderline
+--- PASS: TestFontMetricsWithMVARCaretAndUnderline (0.00s)
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_offset/positive_overflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_offset/negative_underflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_rise/positive_overflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_rise/negative_underflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_run/positive_overflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_run/negative_underflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_offset/positive_overflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_offset/negative_underflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_rise/positive_overflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_rise/negative_underflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_run/positive_overflow
+=== RUN   TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_run/negative_underflow
+--- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_offset/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_offset/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_rise/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_rise/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_run/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/horizontal_run/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_offset/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_offset/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_rise/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_rise/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_run/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow/vertical_run/negative_underflow (0.00s)
+=== RUN   TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow
+=== RUN   TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_position/positive_overflow
+=== RUN   TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_position/negative_underflow
+=== RUN   TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_thickness/positive_overflow
+=== RUN   TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_thickness/negative_underflow
+--- PASS: TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_position/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_position/negative_underflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_thickness/positive_overflow (0.00s)
+    --- PASS: TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow/underline_thickness/negative_underflow (0.00s)
+=== RUN   TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables
+=== RUN   TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/truncated_hhea
+=== RUN   TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/unsupported_hhea_version
+=== RUN   TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/truncated_post
+=== RUN   TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/unsupported_post_version
+--- PASS: TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/truncated_hhea (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/unsupported_hhea_version (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/truncated_post (0.00s)
+    --- PASS: TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables/unsupported_post_version (0.00s)
+=== RUN   TestFontMetricsWithMVARAcceptsPostVersion25
+--- PASS: TestFontMetricsWithMVARAcceptsPostVersion25 (0.00s)
+=== RUN   TestFontMetricsWithMVARGaspRanges
+--- PASS: TestFontMetricsWithMVARGaspRanges (0.00s)
+=== RUN   TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges
+=== RUN   TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/MVAR_tag_without_gasp_table
+=== RUN   TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/MVAR_tag_targets_final_sentinel
+=== RUN   TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/adjusted_threshold_overflows_uint16_domain
+=== RUN   TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/adjusted_thresholds_are_not_increasing
+=== RUN   TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/adjusted_threshold_underflows_zero
+--- PASS: TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges (0.00s)
+    --- PASS: TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/MVAR_tag_without_gasp_table (0.00s)
+    --- PASS: TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/MVAR_tag_targets_final_sentinel (0.00s)
+    --- PASS: TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/adjusted_threshold_overflows_uint16_domain (0.00s)
+    --- PASS: TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/adjusted_thresholds_are_not_increasing (0.00s)
+    --- PASS: TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges/adjusted_threshold_underflows_zero (0.00s)
+=== RUN   TestFontMetricsWithMVARGaspRejectsCrossRangeReordering
+=== RUN   TestFontMetricsWithMVARGaspRejectsCrossRangeReordering/crossing_adjacent_threshold
+=== RUN   TestFontMetricsWithMVARGaspRejectsCrossRangeReordering/equal_adjusted_thresholds
+--- PASS: TestFontMetricsWithMVARGaspRejectsCrossRangeReordering (0.00s)
+    --- PASS: TestFontMetricsWithMVARGaspRejectsCrossRangeReordering/crossing_adjacent_threshold (0.00s)
+    --- PASS: TestFontMetricsWithMVARGaspRejectsCrossRangeReordering/equal_adjusted_thresholds (0.00s)
+=== RUN   TestFontMetricsWithGaspWithoutMVAR
+--- PASS: TestFontMetricsWithGaspWithoutMVAR (0.00s)
+=== RUN   TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR
+--- PASS: TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR (0.00s)
+=== RUN   TestGlyphSideBearingsWithVariationsUseGvarOutlinesWithoutHVARVVAR
+--- PASS: TestGlyphSideBearingsWithVariationsUseGvarOutlinesWithoutHVARVVAR (0.00s)
+=== RUN   TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables
+--- PASS: TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables (0.00s)
+=== RUN   TestParseHVARAllowsMetricMapsToShareStorage
+--- PASS: TestParseHVARAllowsMetricMapsToShareStorage (0.00s)
+=== RUN   TestParseHVARRejectsPartiallyOverlappingMapStorage
+--- PASS: TestParseHVARRejectsPartiallyOverlappingMapStorage (0.00s)
+=== RUN   TestParseHVARRetainsRightSideBearingMap
+--- PASS: TestParseHVARRetainsRightSideBearingMap (0.00s)
 === RUN   TestDeltaSetIndexMapVariationIndexUint16Boundaries
 --- PASS: TestDeltaSetIndexMapVariationIndexUint16Boundaries (0.00s)
 === RUN   TestNormalizeVariationCoordinatesRejectsOutOfRangeImplicitAvar2VariationIndex
 --- PASS: TestNormalizeVariationCoordinatesRejectsOutOfRangeImplicitAvar2VariationIndex (0.00s)
+=== RUN   TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows
+=== RUN   TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows/HVAR
+=== RUN   TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows/VVAR
+--- PASS: TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows (0.00s)
+    --- PASS: TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows/HVAR (0.00s)
+    --- PASS: TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows/VVAR (0.00s)
+=== RUN   TestParseMVARTablePreservesRegionIndexDeltaColumnOrder
+--- PASS: TestParseMVARTablePreservesRegionIndexDeltaColumnOrder (0.00s)
+=== RUN   TestParseMVARTableDecodesItemVariationDataDeltaWidths
+=== RUN   TestParseMVARTableDecodesItemVariationDataDeltaWidths/LONG_WORDS_signed_32-bit_and_signed_16-bit_boundaries
+=== RUN   TestParseMVARTableDecodesItemVariationDataDeltaWidths/compact_signed_16-bit_and_signed_8-bit_boundaries
+--- PASS: TestParseMVARTableDecodesItemVariationDataDeltaWidths (0.00s)
+    --- PASS: TestParseMVARTableDecodesItemVariationDataDeltaWidths/LONG_WORDS_signed_32-bit_and_signed_16-bit_boundaries (0.00s)
+    --- PASS: TestParseMVARTableDecodesItemVariationDataDeltaWidths/compact_signed_16-bit_and_signed_8-bit_boundaries (0.00s)
 === RUN   TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths
 === RUN   TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/compact_signed_widths
 === RUN   TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/LONG_WORDS_signed_widths
 --- PASS: TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths (0.00s)
     --- PASS: TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/compact_signed_widths (0.00s)
     --- PASS: TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/LONG_WORDS_signed_widths (0.00s)
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/HVAR/implicit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/VVAR/implicit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/HVAR/explicit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/VVAR/explicit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/HVAR/implicit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/VVAR/implicit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/HVAR/explicit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/VVAR/explicit
+--- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs (0.00s)
+    --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/HVAR/implicit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/VVAR/implicit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/HVAR/explicit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/compact_signed_16-bit_and_8-bit/VVAR/explicit (0.00s)
+    --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/HVAR/implicit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/VVAR/implicit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/HVAR/explicit (0.00s)
+        --- PASS: TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs/LONG_WORDS_signed_32-bit_and_16-bit/VVAR/explicit (0.00s)
+=== RUN   TestFontMetricsWithMVARAppliesSignedDeltaWidths
+=== RUN   TestFontMetricsWithMVARAppliesSignedDeltaWidths/compact_signed_16-bit_and_8-bit
+=== RUN   TestFontMetricsWithMVARAppliesSignedDeltaWidths/LONG_WORDS_signed_32-bit_and_16-bit
+--- PASS: TestFontMetricsWithMVARAppliesSignedDeltaWidths (0.00s)
+    --- PASS: TestFontMetricsWithMVARAppliesSignedDeltaWidths/compact_signed_16-bit_and_8-bit (0.00s)
+    --- PASS: TestFontMetricsWithMVARAppliesSignedDeltaWidths/LONG_WORDS_signed_32-bit_and_16-bit (0.00s)
+=== RUN   TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs
+=== RUN   TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs/compact_signed_16-bit_and_8-bit
+=== RUN   TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs/LONG_WORDS_signed_32-bit_and_16-bit
+--- PASS: TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs (0.00s)
+    --- PASS: TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs/compact_signed_16-bit_and_8-bit (0.00s)
+    --- PASS: TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs/LONG_WORDS_signed_32-bit_and_16-bit (0.00s)
 === RUN   TestItemVariationStoreRejectsReservedRegionCountBit
 --- PASS: TestItemVariationStoreRejectsReservedRegionCountBit (0.00s)
 === RUN   TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget
@@ -784,26 +1198,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.413s [no tests to run]
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8 (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.737s
+ok  	github.com/jilieryuyi/go-headless	2.207s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.435s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	1.044s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.382s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.943s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.344s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	1.016s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.382s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.925s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.327s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.987s [no tests to run]
 
 ===== exit 0 =====
