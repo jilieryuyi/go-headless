@@ -1025,17 +1025,33 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4546 — bound MarkAttachClassDef format 1 header by ItemVariationStore (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add a GDEF 1.3 MarkAttachClassDef format 1 fixture with a six-byte header and a following valid empty ItemVariationStore.
+- [x] Verify an ItemVariationStore offset overlapping the final glyphCount header byte is rejected, while exact adjacency parses the class array and variation store.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4546 test.
+- [ ] Run related MarkAttachClassDef format 1 array/header, format 2, GlyphClassDef format 1/2, and GDEF 1.3 ItemVariationStore sibling-boundary regressions.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This complements Stage 4545's class-value-array extent check by isolating the preceding format 1 startGlyph/glyphCount header boundary.
+
+**Acceptance:** MarkAttachClassDef format 1's complete six-byte header must be contained before the following ItemVariationStore; exact adjacency remains valid and preserves the parsed attachment class.
+
+---
+
 ## Font Stage 4545 — bound MarkAttachClassDef format 1 class arrays by ItemVariationStore (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add a GDEF 1.3 MarkAttachClassDef format 1 fixture with one glyph-class value followed by a valid empty ItemVariationStore.
 - [x] Verify a sibling offset overlapping the final class-value byte is rejected, while exact adjacency preserves the decoded attachment class and variation store.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4545 test.
-- [ ] Run related MarkAttachClassDef format 2, GlyphClassDef format 1/2, and GDEF 1.3 ItemVariationStore sibling-boundary regressions.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
-- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+- [x] User-local `gofmt -w font_gdef_test.go` and the focused Stage 4545 test passed.
+- [x] User-local related MarkAttachClassDef format 2, GlyphClassDef format 1/2, and GDEF 1.3 ItemVariationStore sibling-boundary regressions passed.
+- [x] User-local `go test ./... -timeout=300s` passed across all packages; ignore CI results.
+- [x] Changes remain on `main`; latest root `debug.log` reviewed and next local test commands are provided after the new test commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This complements Stage 4544 by checking the format 1 startGlyph/glyphCount class-value array rather than the format 2 range-record array.
+**Status:** ACCEPTED. The latest user root `debug.log` confirms gofmt, the focused Stage 4545 test, related GDEF regressions, and `go test ./... -timeout=300s` all passed (exit 0).
 
 **Acceptance:** MarkAttachClassDef format 1's complete class-value array must be contained before the following ItemVariationStore; exact adjacency remains valid and preserves the parsed attachment class.
 
