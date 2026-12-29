@@ -18857,7 +18857,7 @@ func TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks(t *testing.T) {
 
 				// GDEF 1.0 GlyphClassDef format 1: glyph 1 is a base,
 				// glyph 2 is a mark, and glyph 3 is a base.
-				gdef := make([]byte, 20)
+				gdef := make([]byte, 24)
 				binary.BigEndian.PutUint16(gdef[0:], 1)
 				binary.BigEndian.PutUint16(gdef[2:], 0)
 				binary.BigEndian.PutUint16(gdef[4:], 12)
@@ -18865,9 +18865,8 @@ func TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks(t *testing.T) {
 				binary.BigEndian.PutUint16(gdef[14:], 1)
 				binary.BigEndian.PutUint16(gdef[16:], 3)
 				binary.BigEndian.PutUint16(gdef[18:], 1)
-				// The third class value follows the two-byte class-count
-				// field; keep the complete format-1 record explicit.
-				gdef = append(gdef, 3, 1)
+				binary.BigEndian.PutUint16(gdef[20:], 3)
+				binary.BigEndian.PutUint16(gdef[22:], 1)
 
 				fontData := make([]byte, len(gpos)+len(gdef)+20+10+6)
 				copy(fontData, gpos)
