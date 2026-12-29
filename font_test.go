@@ -65662,6 +65662,112 @@ func TestItemVariationStoreRegionAxisBudgetBoundary(t *testing.T) {
 	})
 }
 
+// TestItemVariationStoreExactMatrixBudgetAcrossSubtables verifies that
+// multiple ItemVariationData children can collectively consume the exact
+// decoded-value budget and that one additional row is rejected.
+func TestItemVariationStoreExactMatrixBudgetAcrossSubtables(t *testing.T) {
+	const (
+		regionCount      = 30
+		subtableCount    = 2
+		regionIndexCount = 30
+		itemCount        = 16911
+		childHeaderSize  = 6
+		indexBytes       = regionIndexCount * 2
+		rowBytes         = regionIndexCount // wordDeltaCount=0: one byte per delta.
+	)
+
+	makeStore := func(secondChildRows int) []byte {
+		headerEnd := 8 + subtableCount*4
+		regionEnd := headerEnd + 4 // Zero axes; each region has no axis payload.
+		childBytes := childHeaderSize + indexBytes
+		firstChildBytes := childBytes + itemCount*rowBytes
+		secondChildBytes := childBytes + secondChildRows*rowBytes
+		data := make([]byte, regionEnd+firstChildBytes+secondChildBytes)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], uint32(headerEnd))
+		binary.BigEndian.PutUint16(data[6:8], subtableCount)
+		binary.BigEndian.PutUint16(data[headerEnd:headerEnd+2], 0)
+		binary.BigEndian.PutUint16(data[headerEnd+2:headerEnd+4], regionCount)
+
+		offset := regionEnd
+		for child, rows := range []int{itemCount, secondChildRows} {
+			binary.BigEndian.PutUint32(data[8+child*4:12+child*4], uint32(offset))
+			binary.BigEndian.PutUint16(data[offset:offset+2], uint16(rows))
+			binary.BigEndian.PutUint16(data[offset+2:offset+4], 0)
+			binary.BigEndian.PutUint16(data[offset+4:offset+6], regionIndexCount)
+			for i := 0; i < regionIndexCount; i++ {
+				binary.BigEndian.PutUint16(data[offset+6+i*2:offset+8+i*2], uint16(i))
+			}
+			offset += childBytes + rows*rowBytes
+		}
+		return data
+	}
+
+	// 2*dataCount + regionCount + sum(itemCount + regionIndexCount +
+	// itemCount*regionIndexCount) == 4 + 30 + 2*(16911 + 30 + 16911*30).
+	const exactDecodedValues = subtableCount*2 + regionCount +
+		subtableCount*(itemCount+regionIndexCount+itemCount*regionIndexCount)
+	if exactDecodedValues != maxItemVariationStoreDecodedValues {
+		t.Fatalf("fixture decoded values = %d, want exact budget %d",
+			exactDecodedValues, maxItemVariationStoreDecodedValues)
+	}
+
+	t.Run("aggregate exact budget accepted", func(t *testing.T) {
+		data := makeStore(itemCount)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("decode store at exact aggregate matrix budget: %v", err)
+		}
+		if len(store.Regions) != regionCount || len(store.Data) != subtableCount {
+			t.Fatalf("decoded dimensions = regions:%d data:%d; want regions:%d data:%d",
+				len(store.Regions), len(store.Data), regionCount, subtableCount)
+		}
+		for child := range store.Data {
+			if len(store.Data[child].RegionIndices) != regionIndexCount ||
+				len(store.Data[child].Deltas) != itemCount {
+				t.Fatalf("child %d dimensions = indices:%d rows:%d; want indices:%d rows:%d",
+					child, len(store.Data[child].RegionIndices), len(store.Data[child].Deltas),
+					regionIndexCount, itemCount)
+			}
+			for row := range store.Data[child].Deltas {
+				if len(store.Data[child].Deltas[row]) != regionIndexCount {
+					t.Fatalf("child %d row %d width = %d, want %d",
+						child, row, len(store.Data[child].Deltas[row]), regionIndexCount)
+				}
+			}
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("exact aggregate encoded extent = %d, error = %v; want %d and nil",
+				extent, err, len(data))
+		}
+	})
+
+	t.Run("first aggregate value above budget rejected", func(t *testing.T) {
+		data := makeStore(itemCount + 1)
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("aggregate over-budget decoder error = %v, want decoded-value budget rejection", err)
+		}
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("aggregate over-budget extent error = %v, want decoded-value budget rejection", err)
+		}
+		ranges, err := itemVariationStoreItemDataRanges(data)
+		if err != nil {
+			t.Fatalf("probe aggregate over-budget physical ranges: %v", err)
+		}
+		if len(ranges) != subtableCount {
+			t.Fatalf("aggregate over-budget physical range count = %d, want %d",
+				len(ranges), subtableCount)
+		}
+		for i, r := range ranges {
+			if r.end <= r.start {
+				t.Fatalf("physical range %d is empty or reversed: [%d,%d)", i, r.start, r.end)
+			}
+		}
+	})
+}
+
 // TestItemVariationStoreMatrixBudgetAccumulatesAcrossSubtables verifies that
 // the decoded matrix budget is cumulative across all ItemVariationData children.
 func TestItemVariationStoreMatrixBudgetAccumulatesAcrossSubtables(t *testing.T) {
