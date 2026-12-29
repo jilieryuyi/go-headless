@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   b96e6d87a..aaac81f65  main       -> origin/main
-Updating b96e6d87a..aaac81f65
+   497455e3d..e07be6cab  main       -> origin/main
+Updating 497455e3d..e07be6cab
 Fast-forward
- DEVELOPMENT_PLAN.md | 35 ++++++++++++++++++++++++++++++++---
- font_gdef_test.go   | 44 ++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 76 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md | 17 +++++++++++++++--
+ font_gdef_test.go   | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 60 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	28.713s
+ok  	github.com/jilieryuyi/go-headless	28.023s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,39 +34,71 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore$' -count=1 -v -timeout=300s =====
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/reject_mark_glyph_sets_coverage_borrowing_from_item_variation_store
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/accept_exact_mark_glyph_sets_item_variation_store_adjacency
---- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/reject_mark_glyph_sets_coverage_borrowing_from_item_variation_store (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/accept_exact_mark_glyph_sets_item_variation_store_adjacency (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/reject_offset_directory_truncated_by_one_byte
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/accept_exact_child_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/reject_offset_directory_truncated_by_one_byte (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/accept_exact_child_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.676s
+ok  	github.com/jilieryuyi/go-headless	3.962s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.384s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.488s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.365s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.400s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.336s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.457s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.336s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.457s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.335s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.381s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling|TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling|TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions)$' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet|TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets|TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions)$' -count=1 -v -timeout=300s =====
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order
+--- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets
+--- PASS: TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets (0.00s)
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
@@ -81,24 +113,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.335s [no tests to run]
     --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header (0.00s)
     --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header (0.00s)
     --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap (0.00s)
-=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling
-=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling
-=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling
---- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling (0.00s)
-    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling (0.00s)
-    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling (0.00s)
-=== RUN   TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling
-=== RUN   TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_delta_row
-=== RUN   TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling/accept_exact_item_data_adjacency
---- PASS: TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling (0.00s)
-    --- PASS: TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_delta_row (0.00s)
-    --- PASS: TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling/accept_exact_item_data_adjacency (0.00s)
-=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling
-=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_final_region_index_byte
-=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/accept_exact_region_index_adjacency
---- PASS: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling (0.00s)
-    --- PASS: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_final_region_index_byte (0.00s)
-    --- PASS: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/accept_exact_region_index_adjacency (0.00s)
 === RUN   TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet
 === RUN   TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet/reject_second_set_overlapping_final_coverage_glyph_byte
 === RUN   TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet/accept_exact_coverage_adjacency
@@ -117,27 +131,33 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.335s [no tests to run]
 --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore (0.00s)
     --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/reject_mark_glyph_sets_coverage_borrowing_from_item_variation_store (0.00s)
     --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore/accept_exact_mark_glyph_sets_item_variation_store_adjacency (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/reject_offset_directory_truncated_by_one_byte
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/accept_exact_child_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/reject_offset_directory_truncated_by_one_byte (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/accept_exact_child_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.947s
+ok  	github.com/jilieryuyi/go-headless	0.557s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.550s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.384s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.496s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.347s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.531s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.323s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.496s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.366s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.456s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.323s [no tests to run]
 
 ===== exit 0 =====

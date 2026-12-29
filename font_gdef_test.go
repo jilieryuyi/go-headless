@@ -6455,7 +6455,6 @@ func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationSto
 	})
 }
 
-
 func TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild(t *testing.T) {
 	build := func(glyphClassOffset int) []byte {
 		data := make([]byte, 40)
