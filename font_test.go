@@ -18852,7 +18852,7 @@ func TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks(t *testing.T) {
 				binary.BigEndian.PutUint16(sub[24:], 10)
 				binary.BigEndian.PutUint16(sub[26:], 20)
 				binary.BigEndian.PutUint16(sub[28:], 1)
-				binary.BigEndian.PutUint16(sub[30:], 3)
+				binary.BigEndian.PutUint16(sub[30:], 30)
 				binary.BigEndian.PutUint16(sub[32:], 4)
 
 				// GDEF 1.0 GlyphClassDef format 1: glyph 1 is a base,
