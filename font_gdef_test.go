@@ -7199,3 +7199,52 @@ func TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias(t *testing.T) {
 		})
 	}
 }
+
+
+// TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings
+// verifies that each opaque top-level child retains its complete four-byte
+// header before the next GDEF child begins.
+func TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings(t *testing.T) {
+	t.Run("AttachList_before_LigCaretList", func(t *testing.T) {
+		build := func(ligCaretOffset int) []byte {
+			data := make([]byte, 22)
+			binary.BigEndian.PutUint32(data, 0x00010002)
+			binary.BigEndian.PutUint16(data[6:], 14) // AttachList.
+			binary.BigEndian.PutUint16(data[8:], uint16(ligCaretOffset))
+			return data
+		}
+
+		if _, err := parseOpenTypeGDEF(build(17), 8); err == nil ||
+			!strings.Contains(err.Error(), "truncated GDEF AttachList header") {
+			t.Fatalf("overlapped AttachList header error = %v, want truncated-header rejection", err)
+		}
+
+		if _, err := parseOpenTypeGDEF(build(18), 8); err != nil {
+			t.Fatalf("parse AttachList with exact four-byte sibling adjacency: %v", err)
+		}
+	})
+
+	t.Run("LigCaretList_before_MarkAttachClassDef", func(t *testing.T) {
+		build := func(markAttachOffset int) []byte {
+			data := make([]byte, 22)
+			binary.BigEndian.PutUint32(data, 0x00010000)
+			binary.BigEndian.PutUint16(data[8:], 12) // LigCaretList.
+			binary.BigEndian.PutUint16(data[10:], uint16(markAttachOffset))
+			// MarkAttachClassDef format 1 with zero glyphs is a valid
+			// six-byte child and makes the sibling boundary explicit.
+			binary.BigEndian.PutUint16(data[markAttachOffset:], 1)
+			binary.BigEndian.PutUint16(data[markAttachOffset+2:], 0)
+			binary.BigEndian.PutUint16(data[markAttachOffset+4:], 0)
+			return data
+		}
+
+		if _, err := parseOpenTypeGDEF(build(15), 8); err == nil ||
+			!strings.Contains(err.Error(), "truncated GDEF LigCaretList header") {
+			t.Fatalf("overlapped LigCaretList header error = %v, want truncated-header rejection", err)
+		}
+
+		if _, err := parseOpenTypeGDEF(build(16), 8); err != nil {
+			t.Fatalf("parse LigCaretList with exact four-byte sibling adjacency: %v", err)
+		}
+	})
+}
