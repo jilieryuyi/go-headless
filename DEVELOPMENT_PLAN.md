@@ -515,13 +515,15 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse the existing `font_gdef_test.go` regression; no new test file.
 - [x] Remove a duplicated test comment discovered during log review.
 - [x] Strengthen the valid adjacent-sibling control to assert the retained ItemVariationStore contains exactly one decoded delta row with value +256, rather than only checking that the store pointer is non-nil.
+- [x] Inspect the user-provided root `debug.log`: `gofmt` passed, but the focused and non-JSON full suites failed at the positive control because the fixture wrote the child offset to GDEF bytes 8–9 (AttachListOffset), not bytes 4–5 (GlyphClassDefOffset).
+- [x] Correct the fixture to place the sibling offset in the actual GlyphClassDefOffset field at bytes 4–5.
 - [ ] Run `gofmt -w font_gdef_test.go`.
 - [ ] Run `go test ./... -run '^TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling$' -count=1 -v -timeout=120s`.
 - [ ] Run related GDEF / ItemVariationStore / VariationIndex tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Status:** TEST STRENGTHENING COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+**Status:** ROOT CAUSE IDENTIFIED AND FIX COMMITTED TO `main`; LOCAL FORMATTING AND RUNTIME VALIDATION PENDING.
 
-**Acceptance:** The positive control proves both that the GDEF sibling is independently parsed and that the ItemVariationStore's complete +256 delta survives decoding unchanged; the negative control continues to reject a row completed by sibling bytes.
+**Acceptance:** The positive control must exercise a real GDEF GlyphClassDef sibling, retain the decoded +256 delta, and produce an eight-entry glyph-class slice. The negative control must reject the truncated delta row.
 
-**Commit:** `ea6f67b53967e7be1acf7bdd52bfe44e703e37fe`.
+**Commits:** `ea6f67b53967e7be1acf7bdd52bfe44e703e37fe` (delta assertion); `73a9222dc14fe497029e74a2d285c88251560c07` (correct child offset).
 
