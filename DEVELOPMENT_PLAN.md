@@ -334,10 +334,12 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Extend the existing GDEF parser test in `font_test.go` to use Coverage format 2 rather than adding a test file.
 - [x] Cover two disjoint glyph ranges, their Coverage start indices, and gaps/out-of-range membership.
+- [x] Inspect the failed local run: the format-2 ranges were encoded correctly, but the fixture declared `glyphCount=8` while including glyph ID 8 (valid IDs are 0–8 only when the count is 9).
+- [x] Correct the fixture's GDEF glyph count to 9; retain the separate malformed/out-of-range regression that intentionally checks glyph 8 against count 8.
 - [ ] Run gofmt and the focused GDEF MarkGlyphSetsDef parser regression locally.
 - [ ] Run related GDEF, MarkGlyphSetsDef, MarkFilteringSet and LookupFlag tests, then `go test ./... -json -timeout=300s`. Ignore CI results.
 
-**Status:** TEST FIXTURE COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+**Status:** FIXTURE BOUNDARY CORRECTION COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
 
 **Acceptance:** A GDEF 1.2 MarkGlyphSetsDef Coverage format 2 expands all glyphs in each declared range, preserves range-index ordering, and excludes gaps and out-of-range glyphs.
 

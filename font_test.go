@@ -21771,7 +21771,7 @@ func TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses(t *testing.T) {
 	binary.BigEndian.PutUint16(data[54:], 8)
 	binary.BigEndian.PutUint16(data[56:], 2)
 
-	gdef, err := parseOpenTypeGDEF(data, 8)
+	gdef, err := parseOpenTypeGDEF(data, 9)
 	if err != nil {
 		t.Fatalf("parse GDEF: %v", err)
 	}
