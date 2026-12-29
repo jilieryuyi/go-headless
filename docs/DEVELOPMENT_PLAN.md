@@ -34999,4 +34999,4 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Acceptance:** LTR and RTL CursivePos offsets match the active variable-font outline points for both participating glyphs; RTL verifies both independent axis passes.
  
-**Test commit:** 8d6f386b1be2f5d069173dee444e4afbe3887f7b.
+**Test commits:** 8d6f386b1be2f5d069173dee444e4afbe3887f7b; 5d80d8465b6b8d7c7833be642182f74bfc0f51f4 (remove an unnecessary fixture-point inequality assumption).
