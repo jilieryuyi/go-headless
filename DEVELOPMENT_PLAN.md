@@ -1043,7 +1043,22 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
-## Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
+## ## Font Stage 4559 — reject versioned GDEF child offsets into extended headers (2026-12-30)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Cover every 16-bit child-offset slot in GDEF 1.2 and 1.3 when it points inside the extended versioned header.
+- [x] Cover the GDEF 1.3 32-bit ItemVariationStore offset when it points inside the header.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4559 test.
+- [ ] Run the Stage 4558 header-length test, GDEF top-level offset and sibling-boundary regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. The new regression proves that extension fields do not weaken the minimum legal child-offset target: no GDEF 1.2/1.3 child may point back into the versioned header, including the 32-bit ItemVariationStore field. The parser implementation is unchanged.
+
+**Acceptance:** All five 16-bit child-offset slots in GDEF 1.2 and 1.3 reject offsets into their respective headers; GDEF 1.3 also rejects a 32-bit ItemVariationStore offset into its 18-byte header.
+
+---
+
+Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add truncation and exact-header-length controls for GDEF 1.0 (12 bytes), 1.2 (14 bytes), and 1.3 (18 bytes).
@@ -1051,7 +1066,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run the existing GDEF version, top-level offset, and sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
 - [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This stage adds direct coverage for the minimum complete length of each supported versioned header. It does not alter parser behavior.
+**Status:** ACCEPTED WITH FOCUSED-LOG NOTE. The latest root `debug.log` (blob SHA `a03a1bc726b655920f745e927f5546a06d27cb5b`) confirms `gofmt -w font_gdef_test.go font_gpos.go`, the GDEF sibling/alias regression selection, and `go test ./... -timeout=300s` all passed after commit `7ec761cb` was pulled. The full-suite pass includes this Stage 4558 test. The log does not show the exact Stage 4558 focused test name, so the focused-command checklist remains open as a logging gap; no parser change was required.
 
 **Acceptance:** GDEF 1.0, 1.2, and 1.3 reject a table one byte shorter than their respective fixed header and accept a table ending exactly at the required header length.
 
