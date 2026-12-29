@@ -7268,7 +7268,7 @@ func TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings(t *tes
 			t.Fatalf("overlapped AttachList offset directory error = %v, want bounded-directory rejection", err)
 		}
 
-		if err := validateOpenTypeGDEFOpaqueOffsetDirectory(build(20)[14:], "AttachList"); err != nil {
+		if err := validateOpenTypeGDEFOpaqueOffsetDirectoryLength(build(20)[14:], "AttachList"); err != nil {
 			t.Fatalf("validate AttachList exact offset-directory adjacency: %v", err)
 		}
 	})
@@ -7293,7 +7293,7 @@ func TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings(t *tes
 			t.Fatalf("overlapped LigCaretList offset directory error = %v, want bounded-directory rejection", err)
 		}
 
-		if err := validateOpenTypeGDEFOpaqueOffsetDirectory(build(18)[12:], "LigCaretList"); err != nil {
+		if err := validateOpenTypeGDEFOpaqueOffsetDirectoryLength(build(18)[12:], "LigCaretList"); err != nil {
 			t.Fatalf("validate LigCaretList exact offset-directory adjacency: %v", err)
 		}
 	})
