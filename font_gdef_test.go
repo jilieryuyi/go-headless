@@ -6041,7 +6041,10 @@ func TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling(t *testing
 func TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset(t *testing.T) {
 	const storeOffset = 1 << 16
 	buildGDEF := func(storeLength int) []byte {
-		data := make([]byte, storeOffset+storeLength)
+		// Build the complete child first, then truncate the containing GDEF
+		// table. This keeps fixture construction independent of the malformed
+		// table boundary being exercised by each subtest.
+		data := make([]byte, storeOffset+12)
 		binary.BigEndian.PutUint32(data[0:], 0x00010003)
 		binary.BigEndian.PutUint32(data[14:], storeOffset)
 		binary.BigEndian.PutUint16(data[storeOffset:], 1)    // ItemVariationStore format.
@@ -6049,7 +6052,7 @@ func TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset(t *testing.T) {
 		binary.BigEndian.PutUint16(data[storeOffset+6:], 0)  // No ItemVariationData subtables.
 		binary.BigEndian.PutUint16(data[storeOffset+8:], 0)  // Zero variation axes.
 		binary.BigEndian.PutUint16(data[storeOffset+10:], 0) // Zero variation regions.
-		return data
+		return data[:storeOffset+storeLength]
 	}
 
 	t.Run("accept_store_beyond_uint16_range", func(t *testing.T) {
