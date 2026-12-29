@@ -1024,3 +1024,36 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 **Acceptance:** A one-byte overlap between GlyphClassDef and MarkAttachClassDef is rejected; exact adjacency parses both children with intact class arrays.
 
+---
+
+
+
+---
+
+## Font Stage 4533 — bound GDEF MarkGlyphSetsDef Coverage tables at set boundaries (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; do not add another test file or change production parsing without a demonstrated defect.
+- [x] Add a two-set GDEF 1.2 MarkGlyphSetsDef fixture whose second Coverage begins inside the final glyph ID of the first Coverage.
+- [x] Add an exact-adjacency control and assert both decoded mark glyph sets retain their expected glyph IDs.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4533 test.
+- [ ] Run related GDEF MarkGlyphSets format/offset/duplicate-offset and sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
+
+**Status:** ACCEPTED. The latest user-provided root `debug.log` confirms the focused Stage 4533 test and all related MarkGlyphSets/top-level-offset regressions passed. The overall run was blocked only by the separate Stage 4534 fixture assertion; the Stage 4533 cases themselves passed.
+
+**Acceptance:** GDEF rejects a MarkGlyphSetsDef Coverage table whose final required glyph byte is borrowed from the next set, while accepting exact adjacency and retaining both decoded sets.
+
+ 
+## Font Stage 4535 — verify exact adjacency between GDEF ClassDef siblings (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file.
+- [x] Add a GlyphClassDef format 1 record ending immediately before MarkAttachClassDef.
+- [x] Verify a MarkAttachClassDef beginning one byte before that end is rejected, and exact adjacency is accepted.
+- [x] Assert both decoded class arrays retain their expected glyph-count-sized shape and values.
+- [ ] Run gofmt, the focused Stage 4535 test, the related GDEF class-definition and top-level sibling-boundary regressions, then the full local Go suite. Ignore CI results.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local formatting and runtime validation. This stage extends existing ClassDef sibling-overlap coverage with the complementary exact-adjacency acceptance case. It does not change production parsing.
+
+**Acceptance:** A one-byte overlap between GlyphClassDef and MarkAttachClassDef is rejected; a ClassDef ending exactly at the next child offset is parsed successfully, with both class arrays intact.
+
+---
