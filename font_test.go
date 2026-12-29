@@ -65601,8 +65601,8 @@ func TestItemVariationStoreDecodedValueBudgetBoundary(t *testing.T) {
 // budget, independently of the ItemVariationData row budget.
 func TestItemVariationStoreRegionAxisBudgetBoundary(t *testing.T) {
 	const (
-		axisCount  = 31
-		regionCount = maxVariationRegions - 1
+		axisCount      = 31
+		regionCount    = maxVariationRegions - 1
 		exactDataCount = 16
 	)
 
