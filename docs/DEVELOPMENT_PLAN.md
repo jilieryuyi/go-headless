@@ -1,3 +1,21 @@
+## Font Stage 4473 — verify RTL CursivePos rollback on cross-stream subtraction overflow (2026-12-29)
+
+- [x] Add the regression to the existing `font_test.go`; do not create a new test file.
+- [x] Let the first reverse-pass pair complete, then make the next pair's `right.YOffset + entryY` remain finite while subtracting a finite negative `exitY` overflows.
+- [x] Keep both scaled anchors finite; isolate overflow to the final subtraction rather than anchor scaling or the preceding addition.
+- [x] Assert the direct wrapper restores all original clusters and preserves the caller's pre-existing match journal.
+- [ ] Run gofmt, the focused Stage 4473 regression, related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
+
+**Task status:** TEST REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+
+**Implementation commit:** `9cacfa2d3601ff4adb2c7c9ef08b2a127e7c112e`.
+
+**Rationale:** Stage 4472 exercises overflow in the addition portion of RTL cross-stream alignment. The final subtraction is a separate arithmetic boundary: two finite scaled anchors can make `right.YOffset + entryY` finite but overflow when a negative `exitY` is subtracted. This test protects rollback after an earlier reverse-pass pair has already staged state.
+
+**Acceptance:** The first reverse-pass pair succeeds; the later pair fails specifically during the final Y alignment subtraction; no cluster or caller match-journal mutation is published.
+
+---
+
 ## Font Stage 4472 — verify RTL CursivePos rollback on late cross-stream anchor-alignment overflow (2026-12-29)
 
 - [x] Add the regression to the existing `font_test.go`; do not create a new test file.
