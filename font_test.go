@@ -23674,6 +23674,126 @@ func TestItemVariationStoreAcceptsCompleteRegionIndexAtTableBoundary(t *testing.
 	}
 }
 
+func TestItemVariationStoreRejectsTruncatedDataHeaderAtTableBoundary(t *testing.T) {
+	const (
+		regionListOffset = 16
+		dataOffset       = 26
+		headerSize       = 6
+	)
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "region-index preflight",
+			fn:   validateItemVariationStoreRegionIndices,
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+
+	for prefixBytes := 0; prefixBytes < headerSize; prefixBytes++ {
+		data := make([]byte, dataOffset+prefixBytes)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+		binary.BigEndian.PutUint16(data[6:8], 1)
+		binary.BigEndian.PutUint32(data[8:12], dataOffset)
+		binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+		binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1)
+		// A complete, valid six-byte F2DOT14 region record.
+		binary.BigEndian.PutUint16(data[regionListOffset+4:regionListOffset+6], 0)
+		binary.BigEndian.PutUint16(data[regionListOffset+6:regionListOffset+8], 0)
+		binary.BigEndian.PutUint16(data[regionListOffset+8:regionListOffset+10], 0)
+
+		t.Run(fmt.Sprintf("header_bytes_%d_of_%d", prefixBytes, headerSize), func(t *testing.T) {
+			for _, check := range checks {
+				t.Run(check.name, func(t *testing.T) {
+					if err := check.fn(data); err == nil {
+						t.Fatalf("accepted truncated ItemVariationData fixed header with %d of %d bytes",
+							prefixBytes, headerSize)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestItemVariationStoreAcceptsCompleteDataHeaderAtTableBoundary(t *testing.T) {
+	const (
+		regionListOffset = 16
+		dataOffset       = 26
+	)
+	// Zero rows and zero region indices make the six-byte fixed header the
+	// complete ItemVariationData subtable, ending exactly at the store limit.
+	data := make([]byte, dataOffset+6)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], dataOffset)
+	binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+	binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1)
+	binary.BigEndian.PutUint16(data[regionListOffset+4:regionListOffset+6], 0)
+	binary.BigEndian.PutUint16(data[regionListOffset+6:regionListOffset+8], 0)
+	binary.BigEndian.PutUint16(data[regionListOffset+8:regionListOffset+10], 0)
+
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "region-index preflight",
+			fn:   validateItemVariationStoreRegionIndices,
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+	for _, check := range checks {
+		t.Run(check.name, func(t *testing.T) {
+			if err := check.fn(data); err != nil {
+				t.Fatalf("rejected complete ItemVariationData header ending at table boundary: %v", err)
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
