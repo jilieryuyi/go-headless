@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   96f0a0393..1df372bc4  main       -> origin/main
-Updating 96f0a0393..1df372bc4
+   744bd7d62..896c4a1bd  main       -> origin/main
+Updating 744bd7d62..896c4a1bd
 Fast-forward
- DEVELOPMENT_PLAN.md | 24 ++++++++++++++++++++----
- font_gdef_test.go   | 31 +++++++++++++++++++++++++++++++
- 2 files changed, 51 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md | 25 +++++++++++++++++++++----
+ font_gdef_test.go   | 34 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,10 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	29.115s
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\font_gdef_test.go:7592:52: cannot use int(^uint16(0)) (constant 65535 of type int) as uint16 value in argument to parseOpenTypeGDEFMarkGlyphSets
+.\font_gdef_test.go:7598:52: cannot use int(^uint16(0)) (constant 65535 of type int) as uint16 value in argument to parseOpenTypeGDEFMarkGlyphSets
+FAIL	github.com/jilieryuyi/go-headless [build failed]
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -31,137 +34,64 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGDEFMarkGlyphSetContainsMaximumIndex$' -count=1 -v -timeout=180s =====
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_and_glyph
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/first_glyph_absent_below_maximum
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/zero_glyph_remains_present
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_does_not_match_absent_glyph
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/negative_set_index
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/first_out_of_range_set_index
---- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_and_glyph (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/first_glyph_absent_below_maximum (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/zero_glyph_remains_present (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_does_not_match_absent_glyph (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/negative_set_index (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/first_out_of_range_set_index (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	2.542s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGDEFParsedMarkGlyphSetRespectsMaximumGlyphCountBoundary$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\font_gdef_test.go:7592:52: cannot use int(^uint16(0)) (constant 65535 of type int) as uint16 value in argument to parseOpenTypeGDEFMarkGlyphSets
+.\font_gdef_test.go:7598:52: cannot use int(^uint16(0)) (constant 65535 of type int) as uint16 value in argument to parseOpenTypeGDEFMarkGlyphSets
+FAIL	github.com/jilieryuyi/go-headless [build failed]
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	2.490s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.354s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	1.971s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.333s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	1.998s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.309s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	1.945s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.309s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	1.911s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.309s [no tests to run]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestGDEFMarkGlyphSetContainsMaximumIndex|TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary|TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount|TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets|TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets|TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets|TestGDEFMarkGlyphSetsDefAcceptsEmptySetList|TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets)$' -count=1 -v -timeout=180s =====
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/maximum_set_count_with_truncated_offset_directory
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap
-=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order
---- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/maximum_set_count_with_truncated_offset_directory (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order (0.00s)
-=== RUN   TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets
---- PASS: TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets (0.00s)
-=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptySetList
---- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptySetList (0.00s)
-=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets
---- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets (0.00s)
-=== RUN   TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount
---- PASS: TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount (0.00s)
-=== RUN   TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary
-=== RUN   TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GSUB/maximum_valid_index
-=== RUN   TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GSUB/first_out_of_range_index
-=== RUN   TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GPOS/maximum_valid_index
-=== RUN   TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GPOS/first_out_of_range_index
---- PASS: TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary (0.00s)
-    --- PASS: TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GSUB/maximum_valid_index (0.00s)
-    --- PASS: TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GSUB/first_out_of_range_index (0.00s)
-    --- PASS: TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GPOS/maximum_valid_index (0.00s)
-    --- PASS: TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary/GPOS/first_out_of_range_index (0.00s)
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_and_glyph
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/first_glyph_absent_below_maximum
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/zero_glyph_remains_present
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_does_not_match_absent_glyph
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/negative_set_index
-=== RUN   TestGDEFMarkGlyphSetContainsMaximumIndex/first_out_of_range_set_index
---- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_and_glyph (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/first_glyph_absent_below_maximum (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/zero_glyph_remains_present (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/maximum_set_does_not_match_absent_glyph (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/negative_set_index (0.00s)
-    --- PASS: TestGDEFMarkGlyphSetContainsMaximumIndex/first_out_of_range_set_index (0.00s)
-=== RUN   TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets
---- PASS: TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.746s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestGDEFParsedMarkGlyphSetRespectsMaximumGlyphCountBoundary|TestGDEFMarkGlyphSetContainsMaximumIndex|TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary|TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount|TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets|TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets|TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets|TestGDEFMarkGlyphSetsDefAcceptsEmptySetList|TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\font_gdef_test.go:7592:52: cannot use int(^uint16(0)) (constant 65535 of type int) as uint16 value in argument to parseOpenTypeGDEFMarkGlyphSets
+.\font_gdef_test.go:7598:52: cannot use int(^uint16(0)) (constant 65535 of type int) as uint16 value in argument to parseOpenTypeGDEFMarkGlyphSets
+FAIL	github.com/jilieryuyi/go-headless [build failed]
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.471s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.274s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.441s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.229s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.441s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.211s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.379s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.247s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.441s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.185s [no tests to run]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
