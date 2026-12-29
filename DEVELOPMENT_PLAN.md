@@ -1029,15 +1029,16 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add a GDEF 1.3 MarkAttachClassDef format 1 fixture with a six-byte header and a following valid empty ItemVariationStore.
-- [x] Verify an ItemVariationStore offset overlapping the final glyphCount header byte is rejected, while exact adjacency parses the class array and variation store.
+- [x] Verify an ItemVariationStore offset overlapping the final glyphCount header byte is rejected, while exact adjacency parses the zero-count ClassDef and variation store.
+- [x] Correct the exact-adjacency fixture to use glyphCount=0; a nonzero count requires a class-value array beyond the six-byte header and therefore cannot end exactly at the header boundary.
 - [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4546 test.
 - [ ] Run related MarkAttachClassDef format 1 array/header, format 2, GlyphClassDef format 1/2, and GDEF 1.3 ItemVariationStore sibling-boundary regressions.
 - [ ] Run `go test ./... -timeout=300s`; ignore CI results.
 - [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This complements Stage 4545's class-value-array extent check by isolating the preceding format 1 startGlyph/glyphCount header boundary.
+**Status:** FIXTURE CORRECTED AND COMMITTED TO MAIN; awaiting fresh user-local validation. The previous exact-adjacency failure was a fixture extent error, not a production parser defect. The six-byte Format 1 header now declares zero glyph values, isolating the header boundary.
 
-**Acceptance:** MarkAttachClassDef format 1's complete six-byte header must be contained before the following ItemVariationStore; exact adjacency remains valid and preserves the parsed attachment class.
+**Acceptance:** MarkAttachClassDef format 1's complete six-byte header must be contained before the following ItemVariationStore; exact adjacency remains valid and preserves the zero-count class definition.
 
 ---
 
