@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   74a6f193b..be60a8a0f  main       -> origin/main
-Updating 74a6f193b..be60a8a0f
+   bdb80491d..0b71bccd0  main       -> origin/main
+Updating bdb80491d..0b71bccd0
 Fast-forward
- docs/DEVELOPMENT_PLAN.md | 17 +++++++++++++
- font_test.go             | 66 ++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 83 insertions(+)
+ docs/DEVELOPMENT_PLAN.md | 29 ++++++++++++++++++----
+ font_test.go             | 63 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 87 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	32.978s
+ok  	github.com/jilieryuyi/go-headless	27.333s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,21 +34,11 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c git diff -- font_test.go =====
-warning: in the working copy of 'font_test.go', LF will be replaced by CRLF the next time Git touches it
-
-===== exit 0 =====
-
 ===== C:\Program Files\Git\bin\bash.exe -c git status --short =====
  M debug.log
  M font_test.go
 
 ===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c git restore =====
-fatal: you must specify path(s) to restore
-
-===== exit 128 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c git pull --ff-only origin main =====
 From https://github.com/jilieryuyi/go-headless
@@ -57,49 +47,49 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGPOSCursivePositioningUsesVariationAwareCompositeOutline$' -count=1 -v -timeout=120s =====
-=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline
-=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors
-=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes
---- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline (0.00s)
-    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors (0.00s)
-    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically$' -count=1 -v -timeout=120s =====
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry
+--- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically (0.00s)
+    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry (0.00s)
+    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.551s
+ok  	github.com/jilieryuyi/go-headless	0.602s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.285s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.423s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.221s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.344s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.202s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.392s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.266s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.392s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.247s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'Test(GPOSAnchorFormat2|GPOSCursivePositioningUsesVariationAwareCompositeOutline|OpenTypeCursivePositioning)' -count=1 -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	0.381s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'Test(GPOSCursivePositioningUsesVariationAwareCompositeOutline|GPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically|OpenTypeCursivePositioning)' -count=1 -timeout=300s =====
+ok  	github.com/jilieryuyi/go-headless	6.090s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js	0.243s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	6.142s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/file	0.200s [no tests to run]
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.200s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	3.021s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	3.216s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.224s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	6.069s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.200s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	2.990s [no tests to run]
 
 ===== exit 0 =====

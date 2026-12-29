@@ -64367,8 +64367,8 @@ func TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically(
 	invalid := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0xffff}
 
 	tests := []struct {
-		name   string
-		flags  *gposPairLookup
+		name    string
+		flags   *gposPairLookup
 		records map[uint16]gposCursiveRecord
 	}{
 		{
@@ -64417,4 +64417,3 @@ func TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically(
 		})
 	}
 }
-
