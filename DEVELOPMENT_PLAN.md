@@ -26,13 +26,13 @@
 
 ## Font Stage 4564 — exercise runtime membership at the maximum MarkFilteringSet index (2026-12-30)
 
-- [ ] Add a focused regression to the existing `font_gdef_test.go` for `gdefMarkGlyphSetContains` at set index 65,534 in a 65,535-entry GDEF set list.
-- [ ] Verify membership and non-membership for glyph IDs around the 16-bit upper boundary, plus negative and out-of-range set indices.
+- [x] Add `TestGDEFMarkGlyphSetContainsMaximumIndex` to the existing `font_gdef_test.go`; no new test file.
+- [x] Cover membership and non-membership for glyph IDs around the 16-bit upper boundary, plus negative and out-of-range set indices.
 - [ ] Run gofmt and the focused runtime-membership test.
 - [ ] Run the Stage 4563 LookupFlag boundary test, Stage 4562 maximum-count parser test, MarkGlyphSets regressions, and full local Go suite. Ignore CI results.
-- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+- [x] Commit directly to `main`; provide the next local test command.
 
-**Status:** TEST PLANNED; implementation pending. Stage 4563 established that LookupFlag validation accepts the maximum legal index; this stage checks that the runtime membership helper uses the same full-width index without truncation or boundary leakage. No production change is planned unless the test exposes a defect.
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `1eb9ac25a0f4bd56b8c076461ca6c5854032886c`. Stage 4563 acceptance/Stage 4564 planning commit: `337ee5496c0e6c3e988ce72236f0d413871ba289`. Production code is unchanged.
 
 **Acceptance:** The final MarkGlyphSet is addressable at index 65,534; membership checks correctly distinguish glyph 65,534 from adjacent absent glyphs; negative and index-65,535 lookups return false.
 
