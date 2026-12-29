@@ -698,9 +698,12 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Add a zero-row ItemVariationData child with LONG_WORDS set, zero word deltas, and a non-empty region-index array.
 - [x] Place a second zero-row child exactly at the first child's physical end; reverse logical offset-table order to verify physical sorting does not reorder decoded entries.
 - [x] Assert the decoder retains the logical entries, encoded-length preflight returns the complete store length, and the physical range probe returns adjacent ranges `[26,34)` and `[34,40)`.
-- [ ] Run formatting, the focused Stage 4513–4515 zero-row regressions, existing zero-row overlap/order regressions, overlap/alias/adjacency tests, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and non-JSON full suite. Ignore CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused Stage 4515 zero-row LONG_WORDS regression passed with the Stage 4516 focused command.
+- [x] Existing zero-row overlap/order, overlap/alias/adjacency, ItemVariationStore fuzz seed, and related variation/GDEF tests passed.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0. Ignore CI results.
 
-**Status:** REGRESSION TEST COMMITTED TO `main`; local verification pending user feedback.
+**Status:** ACCEPTED; formatting, focused, related, fuzz-seed, and non-JSON full-suite validation verified from user-provided root `debug.log`.
 
 **Acceptance:** The LONG_WORDS flag affects only encoded delta-row widths; with zero rows it contributes no bytes to the child extent, while region-index payload bytes remain included and an exactly adjacent sibling remains valid.
 
@@ -713,11 +716,13 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Assert decoded signed delta values, logical subtable order, encoded store extent, and exact adjacent physical ranges.
 - [x] Add a negative control placing the next sibling header one byte inside the final mixed-width row; require the decoder, encoded-length preflight, and physical range probe to reject the overlap.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run the focused Stage 4515 zero-row LONG_WORDS and Stage 4516 mixed-width LONG_WORDS regressions.
-- [ ] Run ItemVariationStore overlap/alias/adjacency tests and both ItemVariationStore fuzz seed suites.
-- [ ] Run related VariationIndex/VariationRegion/GDEF/HVAR/VVAR/MVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused Stage 4515 zero-row and Stage 4516 mixed-width LONG_WORDS regressions passed.
+- [x] ItemVariationStore overlap/alias/adjacency tests and both ItemVariationStore fuzz seed suites passed.
+- [x] Related VariationIndex/VariationRegion/GDEF/HVAR/VVAR/MVAR tests passed.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0. Ignore CI results.
+- [ ] JSON-mode full suite `go test ./... -json -timeout=300s` was not present in the supplied log; do not infer its result. Ignore CI results.
 
-**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation are pending. The production decoder, encoded-length preflight, and range probe already use the same LONG_WORDS width rule; this stage adds an explicit mixed-width, multi-row agreement regression. Stage 4515's local validation also remains pending and is included in the next focused command.
+**Status:** REGRESSION COVERAGE, FORMATTING, FOCUSED, RELATED, FUZZ-SEED, AND NON-JSON FULL-SUITE VALIDATION VERIFIED FROM USER LOG; JSON-MODE FULL SUITE NOT RUN. The production decoder, encoded-length preflight, and range probe already use the same LONG_WORDS width rule; this stage adds an explicit mixed-width, multi-row agreement regression.
 
 **Commits:** `0252a0453f54d7b0f036b235b748c3205d216784` (test); `18c6acfcc1b6b3a3c435ab18bdc76243a361ee4e` (signed fixture encoding).
