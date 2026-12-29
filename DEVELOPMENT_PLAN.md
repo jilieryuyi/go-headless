@@ -297,3 +297,34 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** PRODUCTION FIX AND REGRESSION COMMITTED TO MAIN; local Go formatting and runtime validation remain pending.
 
 **Acceptance:** A false-valued CursivePos match-state entry must not suppress execution; a successful target pair must receive its expected X/Y offsets and transition to `true`, while previously true pairs remain masked.
+
+
+## Font Stage 4489 — close selected CursivePos validation (2026-12-29)
+
+- [x] Read the user's latest root `debug.log`: `gofmt -w font_test.go` passed.
+- [x] Focused selected CursivePos tests passed for direct/ExtensionPos, LTR/RTL, GDEF IgnoreMarks, and missing-GDEF atomic rejection.
+- [x] Full local `go test ./... -timeout=300s` passed for all packages with tests. Ignore CI results.
+
+**Status:** COMPLETED from root `debug.log` at commit `67d568fad0623b1249862030c12e25ddb3febf46`.
+
+## Font Stage 4490 — selected CursivePos MarkAttachmentType integration (2026-12-29)
+
+- [x] Extend existing `font_test.go`; no new test file.
+- [x] Add parsed GDEF MarkAttachClassDef fixtures to selected direct and ExtensionPos CursivePos lookups.
+- [x] Cover LTR/RTL and positive/negative attachment-class matches: mismatched marks are skipped, matching marks remain visible and block the uncovered CursivePos pair.
+- [x] Assert GDEF metadata, filtering decisions, unchanged skipped mark clusters, and positioning/no-positioning outcomes.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run `go test ./... -run '^TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType$' -count=1 -v -timeout=120s`.
+- [ ] Run related GDEF LookupFlag/MarkAttachmentType/MarkFilteringSet/CursivePos tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] After committing code, provide the next local test command in the response.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation pending. Production code is unchanged; this stage closes selected parser-to-executor coverage for existing MarkAttachmentType support.
+
+**Commit:** `a4bc7f394ab9ffc60d0c6b51aa8d4c90490dd84f`.
+
+## Contributor workflow requirements
+
+- Work directly on `main`; do not create development branches.
+- Ignore all CI results; use user-provided local test logs as the runtime validation source.
+- Prefer extending tests in the existing module test file rather than creating one file per regression.
+- After every code commit, state the exact next local test command in the assistant response. Update the development plan with each stage's implementation and validation status.
