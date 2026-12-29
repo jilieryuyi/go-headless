@@ -6,11 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d00e32e21..3621fbfcb  main       -> origin/main
-Updating d00e32e21..3621fbfcb
+   43a0e1754..2648f3b20  main       -> origin/main
+Updating 43a0e1754..2648f3b20
 Fast-forward
- DEVELOPMENT_PLAN.md | 25 ++++++++++++++++---------
- 1 file changed, 16 insertions(+), 9 deletions(-)
+ DEVELOPMENT_PLAN.md |  14 +++--
+ font_test.go        | 162 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 170 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
@@ -18,8 +19,1036 @@ Fast-forward
 
 ===== exit 0 =====
 
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet$' -count=1 -v -timeout=120s =====
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL
+--- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	1.062s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js	0.185s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/file	0.127s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.128s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.167s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'MarkFilteringSet|MarkGlyphSetsDef|Cursive|GDEF|LookupFlag|ExtensionPos' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range
+--- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets
+--- PASS: TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptySetList
+--- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptySetList (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets
+--- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets
+--- PASS: TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets (0.00s)
+=== RUN   TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF
+--- PASS: TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF (0.00s)
+=== RUN   TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF
+--- PASS: TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF (0.00s)
+=== RUN   TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToBase_skips_filtered_mark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToLigature_skips_filtered_mark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToBase
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/matching_backtrack_and_lookahead
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/lookahead_mismatch_prevents_nested_attachment
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToMark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToMark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToLigature
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToLigature
+--- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToBase_skips_filtered_mark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToLigature_skips_filtered_mark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToBase (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead (0.00s)
+        --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/matching_backtrack_and_lookahead (0.00s)
+        --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/lookahead_mismatch_prevents_nested_attachment (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToMark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToMark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToLigature (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToLigature (0.00s)
+=== RUN   TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags
+=== RUN   TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/both_lookups_independently_filter_intermediate_mark
+=== RUN   TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not
+=== RUN   TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/nested_attachment_filters_but_context_does_not_match
+--- PASS: TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags (0.00s)
+    --- PASS: TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/both_lookups_independently_filter_intermediate_mark (0.00s)
+    --- PASS: TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not (0.00s)
+    --- PASS: TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/nested_attachment_filters_but_context_does_not_match (0.00s)
+=== RUN   TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags
+=== RUN   TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/both_lookups_independently_filter_intermediate_mark
+=== RUN   TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not
+=== RUN   TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/nested_attachment_filters_but_context_does_not_match
+--- PASS: TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags (0.00s)
+    --- PASS: TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/both_lookups_independently_filter_intermediate_mark (0.00s)
+    --- PASS: TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not (0.00s)
+    --- PASS: TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/nested_attachment_filters_but_context_does_not_match (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks
+--- PASS: TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks (0.00s)
+=== RUN   TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks
+--- PASS: TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks (0.00s)
+=== RUN   TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark
+--- PASS: TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark (0.00s)
+=== RUN   TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs
+--- PASS: TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs (0.00s)
+=== RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType
+=== RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/UseMarkFilteringSet
+=== RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/MarkAttachmentType
+--- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType (0.00s)
+    --- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/UseMarkFilteringSet (0.00s)
+    --- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/MarkAttachmentType (0.00s)
+=== RUN   TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances
+--- PASS: TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances (0.00s)
+=== RUN   TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline
+--- PASS: TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline (0.00s)
+=== RUN   TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks
+--- PASS: TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks (0.00s)
+=== RUN   TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs
+--- PASS: TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs (0.00s)
+=== RUN   TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices
+=== RUN   TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices/inner_lookup_filters_intermediate_mark_and_keeps_original_target_index
+=== RUN   TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices/inner_lookup_flag_rejects_its_own_referenced_start_glyph
+--- PASS: TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices (0.00s)
+    --- PASS: TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices/inner_lookup_filters_intermediate_mark_and_keeps_original_target_index (0.00s)
+    --- PASS: TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices/inner_lookup_flag_rejects_its_own_referenced_start_glyph (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsUndefinedVersion
+--- PASS: TestOpenTypeGDEFRejectsUndefinedVersion (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap
+--- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array (0.00s)
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_base
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_ligature
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_marks
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/matching_attachment_class
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/different_attachment_class
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_member
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_nonmember
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_takes_precedence
+=== RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_marks_takes_precedence
+--- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_base (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_ligature (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_marks (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/matching_attachment_class (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/different_attachment_class (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_member (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_nonmember (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_takes_precedence (0.00s)
+    --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_marks_takes_precedence (0.00s)
+=== RUN   TestOpenTypeExtensionPositioningSubtable
+--- PASS: TestOpenTypeExtensionPositioningSubtable (0.00s)
+=== RUN   TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget
+--- PASS: TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget (0.00s)
+=== RUN   TestOpenTypeCursivePositioning
+--- PASS: TestOpenTypeCursivePositioning (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward
+--- PASS: TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance
+--- PASS: TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster
+--- PASS: TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance
+=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark
+=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set
+--- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence
+=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType
+=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/IgnoreMarks_takes_precedence_over_both_mark_filters
+--- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/IgnoreMarks_takes_precedence_over_both_mark_filters (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair
+--- PASS: TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation
+--- PASS: TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation (0.00s)
+=== RUN   TestSelectedGPOSCursiveLookupChainFlowsIntoMarkToMark
+--- PASS: TestSelectedGPOSCursiveLookupChainFlowsIntoMarkToMark (0.00s)
+=== RUN   TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark
+--- PASS: TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark (0.00s)
+=== RUN   TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext
+--- PASS: TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext (0.00s)
+=== RUN   TestSelectedGPOSCursiveMatchStateIsScopedPerLookup
+--- PASS: TestSelectedGPOSCursiveMatchStateIsScopedPerLookup (0.00s)
+=== RUN   TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure
+--- PASS: TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioning
+=== RUN   TestSelectedGPOSCursivePositioning/direct
+=== RUN   TestSelectedGPOSCursivePositioning/ExtensionPos
+=== RUN   TestSelectedGPOSCursivePositioning/direct-RTL
+=== RUN   TestSelectedGPOSCursivePositioning/ExtensionPos-RTL
+--- PASS: TestSelectedGPOSCursivePositioning (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/direct-RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos-RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct-RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos-RTL
+--- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct-RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos-RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible/RTL
+--- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible/RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL
+--- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks
+--- PASS: TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/direct
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos
+--- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2 (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos (0.00s)
+=== RUN   TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph
+--- PASS: TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph (0.00s)
+=== RUN   TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag
+--- PASS: TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag (0.00s)
+=== RUN   TestOpenTypeGPOSMarkFilteringSetMetadata
+--- PASS: TestOpenTypeGPOSMarkFilteringSetMetadata (0.00s)
+=== RUN   TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses
+--- PASS: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets
+--- PASS: TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets (0.00s)
+=== RUN   TestOpenTypeGSUBLookupFlagValidationUsesGDEF
+--- PASS: TestOpenTypeGSUBLookupFlagValidationUsesGDEF (0.00s)
+=== RUN   TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables
+--- PASS: TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables (0.00s)
+=== RUN   TestOpenTypeGPOSLookupFlagValidationUsesGDEF
+--- PASS: TestOpenTypeGPOSLookupFlagValidationUsesGDEF (0.00s)
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_base
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_ligature
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_marks
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_attachment_match
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_attachment_mismatch
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_match
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_mismatch
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_attachment_type_when_member
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_matching_attachment_type_when_nonmember
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_mismatching_attachment_type_when_member
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_mismatching_attachment_type_when_nonmember
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/missing_mark_attachment_class_defaults_to_class_zero
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_marks_supersedes_both_mark_filters
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filters_do_not_suppress_base
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersGlyphs/component_remains_eligible
+--- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_base (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_ligature (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_marks (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_attachment_match (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_attachment_mismatch (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_match (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_mismatch (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_attachment_type_when_member (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_matching_attachment_type_when_nonmember (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_mismatching_attachment_type_when_member (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filtering_set_supersedes_mismatching_attachment_type_when_nonmember (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/missing_mark_attachment_class_defaults_to_class_zero (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/ignore_marks_supersedes_both_mark_filters (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/mark_filters_do_not_suppress_base (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersGlyphs/component_remains_eligible (0.00s)
+=== RUN   TestOpenTypeGPOSLookupFlagSkipsIgnoredPairGlyphs
+--- PASS: TestOpenTypeGPOSLookupFlagSkipsIgnoredPairGlyphs (0.00s)
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToBase_ignores_mark
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToBase_ignores_base
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToLigature_ignores_ligature_candidate
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToMark_skips_excluded_parent_mark
+=== RUN   TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/Cursive_skips_ignored_mark_between_visible_glyphs
+--- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToBase_ignores_mark (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToBase_ignores_base (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToLigature_ignores_ligature_candidate (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToMark_skips_excluded_parent_mark (0.00s)
+    --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/Cursive_skips_ignored_mark_between_visible_glyphs (0.00s)
+=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance
+=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark
+=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set
+--- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set (0.00s)
+=== RUN   TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs
+=== RUN   TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs/IgnoreBaseGlyphs
+=== RUN   TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs/IgnoreLigatures
+--- PASS: TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs (0.00s)
+    --- PASS: TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs/IgnoreBaseGlyphs (0.00s)
+    --- PASS: TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs/IgnoreLigatures (0.00s)
+=== RUN   TestOpenTypeGDEFLoadsItemVariationStore
+--- PASS: TestOpenTypeGDEFLoadsItemVariationStore (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsMalformedItemVariationStore
+--- PASS: TestOpenTypeGDEFRejectsMalformedItemVariationStore (0.00s)
+=== RUN   TestOpenTypeGSUBNestedMarkFilteringSetMultipleRecordsRollbackAtomically
+--- PASS: TestOpenTypeGSUBNestedMarkFilteringSetMultipleRecordsRollbackAtomically (0.00s)
+=== RUN   TestOpenTypeGSUBNestedMarkFilteringSetRemapsMultipleLookupRecords
+--- PASS: TestOpenTypeGSUBNestedMarkFilteringSetRemapsMultipleLookupRecords (0.00s)
+=== RUN   TestOpenTypeGSUBNestedMarkFilteringSetExpansionRemapsParentSequenceIndexes
+--- PASS: TestOpenTypeGSUBNestedMarkFilteringSetExpansionRemapsParentSequenceIndexes (0.00s)
+=== RUN   TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndexes
+--- PASS: TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndexes (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_computed_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_exit-anchor_addition_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_exit-anchor_addition_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_non-finite_source_offset
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/RTL_vertical_anchor_alignment_overflow
+--- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_computed_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_exit-anchor_addition_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_exit-anchor_addition_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_non-finite_source_offset (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/RTL_vertical_anchor_alignment_overflow (0.00s)
+=== RUN   TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation
+--- PASS: TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation (0.00s)
+=== RUN   TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState
+--- PASS: TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState (0.00s)
+=== RUN   TestGPOSReferencedCursiveSeparateRegistriesDoNotShareMatchStateOrCache
+--- PASS: TestGPOSReferencedCursiveSeparateRegistriesDoNotShareMatchStateOrCache (0.00s)
+=== RUN   TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext
+--- PASS: TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext (0.00s)
+=== RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag
+=== RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/IgnoreMarks_matches_across_an_interstitial_mark
+=== RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/without_IgnoreMarks_the_context_does_not_match
+=== RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/IgnoreMarks_rejects_an_ignored_nested_starting_glyph
+--- PASS: TestOpenTypeNestedChainContextUsesItsOwnLookupFlag (0.00s)
+    --- PASS: TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/IgnoreMarks_matches_across_an_interstitial_mark (0.00s)
+    --- PASS: TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/without_IgnoreMarks_the_context_does_not_match (0.00s)
+    --- PASS: TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/IgnoreMarks_rejects_an_ignored_nested_starting_glyph (0.00s)
+=== RUN   TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags
+=== RUN   TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags/top-level_ChainContextSubst
+=== RUN   TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags/top-level_ContextSubst
+=== RUN   TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags/nested_lookup_is_validated_before_target_no-op_and_rolls_back_earlier_actions
+--- PASS: TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags (0.00s)
+    --- PASS: TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags/top-level_ChainContextSubst (0.00s)
+    --- PASS: TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags/top-level_ContextSubst (0.00s)
+    --- PASS: TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags/nested_lookup_is_validated_before_target_no-op_and_rolls_back_earlier_actions (0.00s)
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/outer_IgnoreMarks_spans_backtrack_input_and_lookahead
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_MarkFilteringSet_applies_to_its_own_ChainContext_target
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_MarkFilteringSet_takes_precedence_over_MarkAttachmentType
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreBaseGlyphs_and_IgnoreLigatures_filter_their_own_targets
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreBaseGlyphs_and_IgnoreLigatures_filter_their_own_targets/IgnoreBaseGlyphs
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreBaseGlyphs_and_IgnoreLigatures_filter_their_own_targets/IgnoreLigatures
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_supersedes_both_mark_filters
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_filters_its_own_backtrack_input_and_lookahead
+=== RUN   TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_applies_to_its_own_action_target
+--- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences (0.00s)
+    --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/outer_IgnoreMarks_spans_backtrack_input_and_lookahead (0.00s)
+    --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_MarkFilteringSet_applies_to_its_own_ChainContext_target (0.00s)
+    --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_MarkFilteringSet_takes_precedence_over_MarkAttachmentType (0.00s)
+    --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreBaseGlyphs_and_IgnoreLigatures_filter_their_own_targets (0.00s)
+        --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreBaseGlyphs_and_IgnoreLigatures_filter_their_own_targets/IgnoreBaseGlyphs (0.00s)
+        --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreBaseGlyphs_and_IgnoreLigatures_filter_their_own_targets/IgnoreLigatures (0.00s)
+    --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_supersedes_both_mark_filters (0.00s)
+    --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_filters_its_own_backtrack_input_and_lookahead (0.00s)
+    --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_applies_to_its_own_action_target (0.00s)
+=== RUN   TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet
+=== RUN   TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_attachment_lookup
+=== RUN   TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_attachment_lookup
+--- PASS: TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_attachment_lookup (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_attachment_lookup (0.00s)
+=== RUN   TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet
+=== RUN   TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToMark_lookup
+=== RUN   TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/visible_intermediate_mark_becomes_the_child_lookup_parent_candidate
+--- PASS: TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToMark_lookup (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/visible_intermediate_mark_becomes_the_child_lookup_parent_candidate (0.00s)
+=== RUN   TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet
+=== RUN   TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToLigature_lookup
+=== RUN   TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_ligature_attachment
+--- PASS: TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToLigature_lookup (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_ligature_attachment (0.00s)
+=== RUN   TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet
+=== RUN   TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/excluded_intermediate_mark_is_skipped_by_child_CursivePos
+=== RUN   TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/included_intermediate_mark_remains_in_child_CursivePos_sequence
+--- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/excluded_intermediate_mark_is_skipped_by_child_CursivePos (0.00s)
+    --- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/included_intermediate_mark_remains_in_child_CursivePos_sequence (0.00s)
+=== RUN   TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair
+--- PASS: TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair (0.00s)
+=== RUN   TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs
+--- PASS: TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs (0.00s)
+=== RUN   TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft
+--- PASS: TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft (0.00s)
+=== RUN   TestGPOSCursiveSubtablesShareVariationIndexCache
+--- PASS: TestGPOSCursiveSubtablesShareVariationIndexCache (0.00s)
+=== RUN   TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache
+--- PASS: TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache (0.00s)
+=== RUN   TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState
+--- PASS: TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState (0.00s)
+=== RUN   TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair
+--- PASS: TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair (0.00s)
+=== RUN   TestGPOSContextualRTLChildCursiveRollsBackWhenLaterRecordFails
+--- PASS: TestGPOSContextualRTLChildCursiveRollsBackWhenLaterRecordFails (0.00s)
+=== RUN   TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationError
+--- PASS: TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationError (0.00s)
+=== RUN   TestGPOSReferencedCursiveLookupStopsAfterFirstMatchingSubtable
+--- PASS: TestGPOSReferencedCursiveLookupStopsAfterFirstMatchingSubtable (0.00s)
+=== RUN   TestGPOSReferencedCursiveLookupContinuesAfterNonmatchingSubtable
+--- PASS: TestGPOSReferencedCursiveLookupContinuesAfterNonmatchingSubtable (0.00s)
+=== RUN   TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed
+--- PASS: TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed (0.00s)
+=== RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals
+=== RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/matched_nil_does_not_skip_prior
+=== RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/prior_nil_does_not_skip_matched
+=== RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/both_existing_journals_are_replaced
+=== RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/nil_staged_journals_clear_existing_state
+--- PASS: TestGPOSAttachmentLookupFlagsCommitIndependentJournals (0.00s)
+    --- PASS: TestGPOSAttachmentLookupFlagsCommitIndependentJournals/matched_nil_does_not_skip_prior (0.00s)
+    --- PASS: TestGPOSAttachmentLookupFlagsCommitIndependentJournals/prior_nil_does_not_skip_matched (0.00s)
+    --- PASS: TestGPOSAttachmentLookupFlagsCommitIndependentJournals/both_existing_journals_are_replaced (0.00s)
+    --- PASS: TestGPOSAttachmentLookupFlagsCommitIndependentJournals/nil_staged_journals_clear_existing_state (0.00s)
+=== RUN   TestGPOSAttachmentLookupFlagsCloneDeepCopiesJournals
+--- PASS: TestGPOSAttachmentLookupFlagsCloneDeepCopiesJournals (0.00s)
+=== RUN   TestGPOSAttachmentLookupFlagsCommitDoesNotAliasStagedJournals
+--- PASS: TestGPOSAttachmentLookupFlagsCommitDoesNotAliasStagedJournals (0.00s)
+=== RUN   TestGPOSAttachmentLookupFlagsCommitPreservesCursiveJournal
+--- PASS: TestGPOSAttachmentLookupFlagsCommitPreservesCursiveJournal (0.00s)
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph
+--- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph (0.00s)
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_attachment_type_excludes_mismatch
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_attachment_type_accepts_match
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_excludes_nonmember
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_accepts_member
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_takes_precedence_over_attachment_type
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_exclusion_overrides_matching_attachment_type
+=== RUN   TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/ignore_marks_takes_precedence_over_mark_filtering_set_membership
+--- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy (0.00s)
+    --- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_attachment_type_excludes_mismatch (0.00s)
+    --- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_attachment_type_accepts_match (0.00s)
+    --- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_excludes_nonmember (0.00s)
+    --- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_accepts_member (0.00s)
+    --- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_takes_precedence_over_attachment_type (0.00s)
+    --- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/mark_filtering_set_exclusion_overrides_matching_attachment_type (0.00s)
+    --- PASS: TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy/ignore_marks_takes_precedence_over_mark_filtering_set_membership (0.00s)
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/ignore_marks
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/mark_attachment_type_mismatch
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/mark_filtering_set_excludes_nonmember
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/mark_filtering_set_accepts_member
+--- PASS: TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/ignore_marks (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/mark_attachment_type_mismatch (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/mark_filtering_set_excludes_nonmember (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph/mark_filtering_set_accepts_member (0.00s)
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs/backtrack
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs/subsequent_input
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs/lookahead
+--- PASS: TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs/backtrack (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs/subsequent_input (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs/lookahead (0.00s)
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/attachment_type_backtrack
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/attachment_type_input
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/attachment_type_lookahead
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/filtering_set_backtrack
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/filtering_set_input
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/filtering_set_lookahead
+--- PASS: TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/attachment_type_backtrack (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/attachment_type_input (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/attachment_type_lookahead (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/filtering_set_backtrack (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/filtering_set_input (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy/filtering_set_lookahead (0.00s)
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_base_backtrack
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_base_input
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_base_lookahead
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_ligature_backtrack
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_ligature_input
+=== RUN   TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_ligature_lookahead
+--- PASS: TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_base_backtrack (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_base_input (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_base_lookahead (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_ligature_backtrack (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_ligature_input (0.00s)
+    --- PASS: TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses/ignore_ligature_lookahead (0.00s)
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersContextZones
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_base_backtrack
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_base_input
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_base_lookahead
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_ligature_backtrack
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_ligature_input
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_ligature_lookahead
+--- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersContextZones (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_base_backtrack (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_base_input (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_base_lookahead (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_ligature_backtrack (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_ligature_input (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersContextZones/ignore_ligature_lookahead (0.00s)
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/attachment_backtrack
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/attachment_input
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/attachment_lookahead
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/filtering_set_backtrack
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/filtering_set_input
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/filtering_set_lookahead
+--- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/attachment_backtrack (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/attachment_input (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/attachment_lookahead (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/filtering_set_backtrack (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/filtering_set_input (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZones/filtering_set_lookahead (0.00s)
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones/backtrack
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones/input
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones/lookahead
+--- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones/backtrack (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones/input (0.00s)
+    --- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersMarksAcrossContextZones/lookahead (0.00s)
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_leaves_base_visible
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_skips_its_own_base_glyph
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/deepest_level_rejects_its_own_ligature_start
+--- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated (0.00s)
+    --- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_leaves_base_visible (0.00s)
+    --- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_skips_its_own_base_glyph (0.00s)
+    --- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/deepest_level_rejects_its_own_ligature_start (0.00s)
+=== RUN   TestGPOSNestedContextualLookupFlagFiltersStartGlyph
+--- PASS: TestGPOSNestedContextualLookupFlagFiltersStartGlyph (0.00s)
+=== RUN   TestGPOSNestedChainedContextualLookupFlagFiltersStartGlyph
+--- PASS: TestGPOSNestedChainedContextualLookupFlagFiltersStartGlyph (0.00s)
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_attachment_type_excludes_mismatch
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_attachment_type_excludes_mismatch
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_attachment_type_accepts_match
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_attachment_type_accepts_match
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_filtering_set_excludes_nonmember
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_filtering_set_excludes_nonmember
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_filtering_set_accepts_member
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_filtering_set_accepts_member
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_filtering_set_takes_precedence_over_attachment_type
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_filtering_set_takes_precedence_over_attachment_type
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_filtering_set_excludes_despite_matching_attachment_type
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_filtering_set_excludes_despite_matching_attachment_type
+--- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_attachment_type_excludes_mismatch (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_attachment_type_excludes_mismatch (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_attachment_type_accepts_match (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_attachment_type_accepts_match (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_filtering_set_excludes_nonmember (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_filtering_set_excludes_nonmember (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_mark_filtering_set_accepts_member (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_mark_filtering_set_accepts_member (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_filtering_set_takes_precedence_over_attachment_type (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_filtering_set_takes_precedence_over_attachment_type (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/context_filtering_set_excludes_despite_matching_attachment_type (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterMarkClasses/chained_filtering_set_excludes_despite_matching_attachment_type (0.00s)
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ContextPos_ignores_base
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ChainContextPos_ignores_base
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ContextPos_ignores_ligature
+=== RUN   TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ChainContextPos_ignores_ligature
+--- PASS: TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ContextPos_ignores_base (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ChainContextPos_ignores_base (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ContextPos_ignores_ligature (0.00s)
+    --- PASS: TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses/ChainContextPos_ignores_ligature (0.00s)
+=== RUN   TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent
+--- PASS: TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent (0.00s)
+=== RUN   TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs
+--- PASS: TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs (0.00s)
+=== RUN   TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters
+=== RUN   TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters/MarkAttachmentType
+=== RUN   TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters/UseMarkFilteringSet
+--- PASS: TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters (0.00s)
+    --- PASS: TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters/MarkAttachmentType (0.00s)
+    --- PASS: TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters/UseMarkFilteringSet (0.00s)
+=== RUN   TestOpenTypeGSUBNestedChainContextAppliesChildMarkFilteringSet
+--- PASS: TestOpenTypeGSUBNestedChainContextAppliesChildMarkFilteringSet (0.00s)
+=== RUN   TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically
+=== RUN   TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/selected_contextual_lookup
+=== RUN   TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/nested_referenced_lookup
+=== RUN   TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/invalid_sibling_subtable_preflight
+--- PASS: TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically (0.00s)
+    --- PASS: TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/selected_contextual_lookup (0.00s)
+    --- PASS: TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/nested_referenced_lookup (0.00s)
+    --- PASS: TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/invalid_sibling_subtable_preflight (0.00s)
+=== RUN   TestGPOSBaseMarkAttachmentPreflightsSelectedLookupFlagsBeforeMutation
+--- PASS: TestGPOSBaseMarkAttachmentPreflightsSelectedLookupFlagsBeforeMutation (0.00s)
+=== RUN   TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags
+=== RUN   TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/MarkToMark_phase
+=== RUN   TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/CursivePos_sibling_in_selected_positioning_pass
+--- PASS: TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags (0.00s)
+    --- PASS: TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/MarkToMark_phase (0.00s)
+    --- PASS: TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/CursivePos_sibling_in_selected_positioning_pass (0.00s)
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020/MarkToBase
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020/MarkToMark
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020/selected_positioning_pass_with_CursivePos_sibling
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040/MarkToBase
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040/MarkToMark
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040/selected_positioning_pass_with_CursivePos_sibling
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToBase
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToMark
+=== RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/selected_positioning_pass_with_CursivePos_sibling
+--- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits (0.00s)
+    --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020 (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020/MarkToBase (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020/MarkToMark (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020/selected_positioning_pass_with_CursivePos_sibling (0.00s)
+    --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040 (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040/MarkToBase (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040/MarkToMark (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0040/selected_positioning_pass_with_CursivePos_sibling (0.00s)
+    --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080 (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToBase (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToMark (0.00s)
+        --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/selected_positioning_pass_with_CursivePos_sibling (0.00s)
+=== RUN   TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances
+--- PASS: TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances (0.00s)
+=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs
+=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreBaseGlyphs
+=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreLigatures
+--- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreBaseGlyphs (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreLigatures (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair
+--- PASS: TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair (0.00s)
+=== RUN   TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes
+--- PASS: TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes (0.00s)
+=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones
+=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_member_overrides_mismatching_attachment_class
+=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_exclusion_overrides_matching_attachment_class
+=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_member_overrides_mismatching_attachment_class
+=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_exclusion_overrides_matching_attachment_class
+=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_member_overrides_mismatching_attachment_class
+=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_exclusion_overrides_matching_attachment_class
+--- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones (0.00s)
+    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_member_overrides_mismatching_attachment_class (0.00s)
+    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_exclusion_overrides_matching_attachment_class (0.00s)
+    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_member_overrides_mismatching_attachment_class (0.00s)
+    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_exclusion_overrides_matching_attachment_class (0.00s)
+    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_member_overrides_mismatching_attachment_class (0.00s)
+    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_exclusion_overrides_matching_attachment_class (0.00s)
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_ligature_remains_eligible
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_base_is_filtered
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_ligature_remains_eligible
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_base_is_filtered
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_ligature_remains_eligible
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_base_is_filtered
+--- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_ligature_remains_eligible (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_base_is_filtered (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_ligature_remains_eligible (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_base_is_filtered (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_ligature_remains_eligible (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_base_is_filtered (0.00s)
+=== RUN   TestGPOSNestedChainCombinedLookupFlagsPreserveFilteringAndRollback
+--- PASS: TestGPOSNestedChainCombinedLookupFlagsPreserveFilteringAndRollback (0.00s)
+=== RUN   TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions
+=== RUN   TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_ligature_using_its_own_GDEF
+=== RUN   TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_base_using_its_own_GDEF
+--- PASS: TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions (0.00s)
+    --- PASS: TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_ligature_using_its_own_GDEF (0.00s)
+    --- PASS: TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_base_using_its_own_GDEF (0.00s)
+=== RUN   TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone
+=== RUN   TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone/backtrack
+=== RUN   TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone/input
+=== RUN   TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone/lookahead
+--- PASS: TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone (0.00s)
+    --- PASS: TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone/backtrack (0.00s)
+    --- PASS: TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone/input (0.00s)
+    --- PASS: TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone/lookahead (0.00s)
+=== RUN   TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF
+=== RUN   TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/parent_ignores_mark_while_child_matches_it
+=== RUN   TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/child_ignores_mark_while_parent_matches_it
+--- PASS: TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF (0.00s)
+    --- PASS: TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/parent_ignores_mark_while_child_matches_it (0.00s)
+    --- PASS: TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/child_ignores_mark_while_parent_matches_it (0.00s)
+=== RUN   TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors
+=== RUN   TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/MarkAttachmentType
+=== RUN   TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/UseMarkFilteringSet
+--- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors (0.00s)
+    --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/MarkAttachmentType (0.00s)
+    --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/UseMarkFilteringSet (0.00s)
+=== RUN   TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence
+--- PASS: TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence (0.00s)
+=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence
+=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence/MarkFilteringSet_overrides_MarkAttachmentType
+=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence/IgnoreMarks_overrides_both_mark_filters
+--- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence/MarkFilteringSet_overrides_MarkAttachmentType (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence/IgnoreMarks_overrides_both_mark_filters (0.00s)
+=== RUN   TestOpenTypeCursivePositioningLTRPreservesEarlierMatchedPair
+--- PASS: TestOpenTypeCursivePositioningLTRPreservesEarlierMatchedPair (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRollsBackEarlierPairsAndCallerState
+--- PASS: TestOpenTypeCursivePositioningRollsBackEarlierPairsAndCallerState (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow (0.00s)
+=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline
+=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors
+=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes
+--- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes (0.00s)
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry
+--- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically (0.00s)
+    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry (0.00s)
+    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry (0.00s)
+=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints
+=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR
+=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL
+--- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL (0.00s)
+=== RUN   TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances
+=== RUN   TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/LTR_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks
+=== RUN   TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/RTL_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks
+--- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/LTR_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/RTL_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks (0.00s)
+=== RUN   FuzzOpenTypeGDEF
+=== RUN   FuzzOpenTypeGDEF/seed#0
+=== RUN   FuzzOpenTypeGDEF/seed#1
+=== RUN   FuzzOpenTypeGDEF/seed#2
+=== RUN   FuzzOpenTypeGDEF/seed#3
+=== RUN   FuzzOpenTypeGDEF/seed#4
+=== RUN   FuzzOpenTypeGDEF/seed#5
+=== RUN   FuzzOpenTypeGDEF/seed#6
+=== RUN   FuzzOpenTypeGDEF/seed#7
+=== RUN   FuzzOpenTypeGDEF/seed#8
+=== RUN   FuzzOpenTypeGDEF/seed#9
+=== RUN   FuzzOpenTypeGDEF/seed#10
+=== RUN   FuzzOpenTypeGDEF/seed#11
+=== RUN   FuzzOpenTypeGDEF/seed#12
+=== RUN   FuzzOpenTypeGDEF/seed#13
+=== RUN   FuzzOpenTypeGDEF/seed#14
+=== RUN   FuzzOpenTypeGDEF/seed#15
+=== RUN   FuzzOpenTypeGDEF/seed#16
+--- PASS: FuzzOpenTypeGDEF (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#9 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#10 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#11 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#12 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#13 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#14 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#15 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#16 (0.00s)
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#0
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#1
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#2
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#3
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#4
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#5
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#6
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#7
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#8
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#9
+--- PASS: FuzzOpenTypeGDEFMarkGlyphSets (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#9 (0.00s)
+=== RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream
+=== RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#0
+=== RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#1
+=== RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#2
+=== RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#3
+=== RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#4
+=== RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#5
+--- PASS: FuzzOpenTypeContextRuleLookupFlagVisibleStream (0.00s)
+    --- PASS: FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#5 (0.00s)
+=== RUN   FuzzValidateOpenTypeLookupFlagAgainstOracle
+=== RUN   FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#0
+=== RUN   FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#1
+=== RUN   FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#2
+=== RUN   FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#3
+=== RUN   FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#4
+=== RUN   FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#5
+--- PASS: FuzzValidateOpenTypeLookupFlagAgainstOracle (0.00s)
+    --- PASS: FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#0 (0.00s)
+    --- PASS: FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#1 (0.00s)
+    --- PASS: FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#2 (0.00s)
+    --- PASS: FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#3 (0.00s)
+    --- PASS: FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#4 (0.00s)
+    --- PASS: FuzzValidateOpenTypeLookupFlagAgainstOracle/seed#5 (0.00s)
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#0
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#1
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#2
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#3
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#4
+--- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#0 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#1 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#2 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#3 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#4 (0.00s)
+=== RUN   FuzzGPOSLookupFlagIgnoreOracle
+=== RUN   FuzzGPOSLookupFlagIgnoreOracle/seed#0
+=== RUN   FuzzGPOSLookupFlagIgnoreOracle/seed#1
+=== RUN   FuzzGPOSLookupFlagIgnoreOracle/seed#2
+=== RUN   FuzzGPOSLookupFlagIgnoreOracle/seed#3
+=== RUN   FuzzGPOSLookupFlagIgnoreOracle/seed#4
+=== RUN   FuzzGPOSLookupFlagIgnoreOracle/seed#5
+--- PASS: FuzzGPOSLookupFlagIgnoreOracle (0.00s)
+    --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#0 (0.00s)
+    --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#1 (0.00s)
+    --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#2 (0.00s)
+    --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#3 (0.00s)
+    --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#4 (0.00s)
+    --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#5 (0.00s)
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#0
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#1
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#2
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#3
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#4
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#5
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#6
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#7
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#8
+=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#9
+--- PASS: FuzzOpenTypeExtensionPositioningSubtable (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#9 (0.00s)
+=== RUN   FuzzOpenTypeCursiveCoverage
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#0
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#1
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#2
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#3
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#4
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#5
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#6
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#7
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#8
+--- PASS: FuzzOpenTypeCursiveCoverage (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#8 (0.00s)
+=== RUN   FuzzOpenTypeCursivePositioningParser
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#0
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#1
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#2
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#3
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#4
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#5
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#6
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#7
+--- PASS: FuzzOpenTypeCursivePositioningParser (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#7 (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.383s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js	0.228s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/file	0.165s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.188s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.208s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.164s [no tests to run]
+
+===== exit 0 =====
+
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	(cached)
+ok  	github.com/jilieryuyi/go-headless	23.874s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
