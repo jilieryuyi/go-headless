@@ -6171,10 +6171,10 @@ func TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset(t *testing.T) {
 // child, not merely by the enclosing GDEF table.
 func TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling(t *testing.T) {
 	build := func(siblingOffset int) []byte {
-		// The ItemVariationStore starts at 18. Its region list occupies
-		// [12, 18), and its ItemVariationData occupies [18, 27), with
-		// the final delta byte at local offset 26.
-		data := make([]byte, 51)
+		// The ItemVariationStore starts at 18. Its VariationRegionList
+		// occupies [12, 22), and its ItemVariationData occupies [22, 31),
+		// with the final delta byte at local offset 30.
+		data := make([]byte, 55)
 		binary.BigEndian.PutUint32(data[0:], 0x00010003)
 		binary.BigEndian.PutUint16(data[4:], uint16(siblingOffset))
 		binary.BigEndian.PutUint32(data[14:], 18)
@@ -6182,15 +6182,15 @@ func TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling(t *testin
 		binary.BigEndian.PutUint16(store[0:], 1)
 		binary.BigEndian.PutUint32(store[2:], 12) // VariationRegionList.
 		binary.BigEndian.PutUint16(store[6:], 1)  // One ItemVariationData.
-		binary.BigEndian.PutUint32(store[8:], 18)
+		binary.BigEndian.PutUint32(store[8:], 22)
 		binary.BigEndian.PutUint16(store[12:], 1) // One axis.
 		binary.BigEndian.PutUint16(store[14:], 1) // One region.
-		// Zero-valued support coordinates form a valid region.
-		binary.BigEndian.PutUint16(store[18:], 1) // One item.
-		binary.BigEndian.PutUint16(store[20:], 0) // No word deltas.
-		binary.BigEndian.PutUint16(store[22:], 1) // One region index.
-		binary.BigEndian.PutUint16(store[24:], 0)
-		store[26] = 7 // Final required delta byte.
+		// Zero-valued support coordinates at [16, 22) form a valid region.
+		binary.BigEndian.PutUint16(store[22:], 1) // One item.
+		binary.BigEndian.PutUint16(store[24:], 0) // No word deltas.
+		binary.BigEndian.PutUint16(store[26:], 1) // One region index.
+		binary.BigEndian.PutUint16(store[28:], 0)
+		store[30] = 7 // Final required delta byte.
 		binary.BigEndian.PutUint16(data[siblingOffset:], 1)
 		binary.BigEndian.PutUint16(data[siblingOffset+2:], 0)
 		binary.BigEndian.PutUint16(data[siblingOffset+4:], 0)
@@ -6198,13 +6198,13 @@ func TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling(t *testin
 	}
 
 	t.Run("reject_sibling_intruding_into_delta_row", func(t *testing.T) {
-		if _, err := parseOpenTypeGDEF(build(44), 8); err == nil {
+		if _, err := parseOpenTypeGDEF(build(48), 8); err == nil {
 			t.Fatal("GDEF ItemVariationData borrowed its final delta byte from GlyphClassDef")
 		}
 	})
 
 	t.Run("accept_exact_item_data_adjacency", func(t *testing.T) {
-		parsed, err := parseOpenTypeGDEF(build(45), 8)
+		parsed, err := parseOpenTypeGDEF(build(49), 8)
 		if err != nil {
 			t.Fatalf("parse adjacent complete ItemVariationData and GlyphClassDef: %v", err)
 		}
