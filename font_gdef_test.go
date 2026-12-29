@@ -5858,9 +5858,10 @@ func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling(t *testing.T) {
 		binary.BigEndian.PutUint16(storeData[28:], 1)      // One word delta.
 		binary.BigEndian.PutUint16(storeData[30:], 1)      // One region index.
 		binary.BigEndian.PutUint16(storeData[32:], 0)      // Region index 0.
-		storeData[34] = 0                                  // First byte of the int16 delta.
+		storeData[34] = 1 // First byte of the int16 delta.
+		// The valid ClassDef header's leading zero completes the delta as +256.
 		if glyphClassOffset > 35 {
-			storeData[35] = 1 // Complete the delta before the sibling begins.
+			storeData[35] = 0
 		}
 		// The ClassDef format-1 header starts with 0x0001. In the truncated
 		// case its second byte is borrowed as the missing delta byte; in the
