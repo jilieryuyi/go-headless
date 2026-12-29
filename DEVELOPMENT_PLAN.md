@@ -852,10 +852,22 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4524 — exercise a high-axis ItemVariationStore decoded-budget boundary (2026-12-29)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Construct a 63-axis, 16,383-region VariationRegionList and 32 empty ItemVariationData subtables. The decoded accounting must exactly equal the configured budget: `32*2 + 16,383*(1+63) = 1,048,576`.
-- [ ] Require the decoder to accept the exact boundary and materialize every region axis and all 32 empty data entries; require encoded-length preflight to return the complete store extent.
-- [ ] Add one additional empty ItemVariationData subtable; require decoder and encoded-length preflight to reject the first value above budget while the allocation-free physical range probe still returns all 33 complete child ranges.
-- [ ] Run formatting, focused Stage 4524 tests, all ItemVariationStore decoded-budget/overlap/adjacency regressions and relevant fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Construct a 63-axis, 16,383-region VariationRegionList and 32 empty ItemVariationData subtables. The decoded accounting must exactly equal the configured budget: `32*2 + 16,383*(1+63) = 1,048,576`.
+- [x] Require the decoder to accept the exact boundary and materialize every region axis and all 32 empty data entries; require encoded-length preflight to return the complete store extent.
+- [x] Add one additional empty ItemVariationData subtable; require decoder and encoded-length preflight to reject the first value above budget while the allocation-free physical range probe still returns all 33 complete child ranges.
+- [x] Run formatting, focused Stage 4524 tests, all ItemVariationStore decoded-budget/overlap/adjacency regressions and relevant fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
 
-**Status:** PLANNED; complements the prior 31-axis boundary with a near-maximum-axis configuration and confirms that top-level child-header accounting composes exactly with the per-region axis allocation budget.
+**Status:** ACCEPTED; the latest user-provided root `debug.log` confirms formatting, both focused subtests, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR regressions, relevant fuzz seeds, and the complete non-JSON `go test ./... -timeout=300s` suite all passed. The exact 63-axis boundary is accepted, while the 33rd child header is rejected by decoder and encoded-length preflight; the allocation-free range probe still returns all 33 physical child ranges. JSON-mode full-suite validation was not present and remains unverified. Ignore CI results.
+
+
+## Font Stage 4525 — verify GDEF 1.3 propagates ItemVariationStore decoded-budget rejection (2026-12-29)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Construct a GDEF 1.3 table whose ItemVariationStore offset references a structurally readable but decoded-value-over-budget store; exercise the public GDEF parsing path rather than only the standalone ItemVariationStore decoder.
+- [ ] Require GDEF parsing to propagate the decoded-value-budget failure without retaining a partial variation store or silently accepting the GDEF table.
+- [ ] Keep a valid in-budget GDEF 1.3 control to prove the wrapper still retains and evaluates its VariationStore.
+- [ ] Verify the standalone decoder, encoded-length preflight, and allocation-free physical range probe retain their distinct documented contracts for the same over-budget payload.
+- [ ] Run formatting, focused Stage 4525 tests, related GDEF / ItemVariationStore budget and extent regressions plus relevant fuzz seeds, and `go test ./... -timeout=300s`. Ignore CI results.
+
+**Status:** PLANNED; closes the integration boundary between the already-tested ItemVariationStore budget enforcement and the GDEF 1.3 consumer, while preserving the existing successful GDEF VariationIndex evaluation path.
