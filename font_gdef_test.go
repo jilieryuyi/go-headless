@@ -5840,35 +5840,65 @@ func TestOpenTypeGDEFClassDefinitionFormat1Bounds(t *testing.T) {
 // GDEF 1.3 ItemVariationStore's final delta row is bounded by the next
 // top-level GDEF child, even when the sibling bytes would complete that row.
 func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling(t *testing.T) {
-	storeData := make([]byte, 41)
-	binary.BigEndian.PutUint16(storeData[0:], 1)       // ItemVariationStore format.
-	binary.BigEndian.PutUint32(storeData[2:], 16)      // VariationRegionList offset.
-	binary.BigEndian.PutUint16(storeData[6:], 1)       // One ItemVariationData table.
-	binary.BigEndian.PutUint32(storeData[8:], 26)      // ItemVariationData offset.
-	binary.BigEndian.PutUint16(storeData[16:], 1)      // One variation axis.
-	binary.BigEndian.PutUint16(storeData[18:], 1)      // One variation region.
-	binary.BigEndian.PutUint16(storeData[20:], 0xc000) // Start = -1.
-	binary.BigEndian.PutUint16(storeData[24:], 0x4000) // End = +1.
-	binary.BigEndian.PutUint16(storeData[26:], 1)      // One delta row.
-	binary.BigEndian.PutUint16(storeData[28:], 1)      // One word delta.
-	binary.BigEndian.PutUint16(storeData[30:], 1)      // One region index.
-	binary.BigEndian.PutUint16(storeData[32:], 0)      // Region index 0.
-	storeData[34] = 0                                  // Only the first delta byte is in the store.
+	buildGDEF := func(storeLength, glyphClassOffset int) []byte {
+		storeData := make([]byte, storeLength)
+		binary.BigEndian.PutUint16(storeData[0:], 1)       // ItemVariationStore format.
+		binary.BigEndian.PutUint32(storeData[2:], 16)      // VariationRegionList offset.
+		binary.BigEndian.PutUint16(storeData[6:], 1)       // One ItemVariationData table.
+		binary.BigEndian.PutUint32(storeData[8:], 26)      // ItemVariationData offset.
+		binary.BigEndian.PutUint16(storeData[16:], 1)      // One variation axis.
+		binary.BigEndian.PutUint16(storeData[18:], 1)      // One variation region.
+		binary.BigEndian.PutUint16(storeData[20:], 0xc000) // Start = -1.
+		binary.BigEndian.PutUint16(storeData[24:], 0x4000) // End = +1.
+		binary.BigEndian.PutUint16(storeData[26:], 1)      // One delta row.
+		binary.BigEndian.PutUint16(storeData[28:], 1)      // One word delta.
+		binary.BigEndian.PutUint16(storeData[30:], 1)      // One region index.
+		binary.BigEndian.PutUint16(storeData[32:], 0)      // Region index 0.
+		storeData[34] = 1 // First byte of the int16 delta.
+		// The valid ClassDef header's leading zero completes the delta as +256.
+		if glyphClassOffset > 35 {
+			storeData[35] = 0
+		}
+		// The ClassDef format-1 header starts with 0x0001. In the truncated
+		// case its second byte is borrowed as the missing delta byte; in the
+		// control case the complete delta precedes this valid empty ClassDef.
+		copy(storeData[glyphClassOffset:], []byte{0, 1, 0, 0, 0, 0})
 
-	// The GlyphClassDef begins at store-relative offset 35. Its format-1
-	// header starts with 0x0001, which would complete the int16 delta as +1
-	// if the ItemVariationStore were incorrectly allowed to read sibling
-	// bytes. The empty ClassDef itself is valid.
-	copy(storeData[35:], []byte{0, 1, 0, 0, 0, 0})
-
-	gdef := make([]byte, 18+len(storeData))
-	binary.BigEndian.PutUint16(gdef[0:], 1)
-	binary.BigEndian.PutUint16(gdef[2:], 3)
-	binary.BigEndian.PutUint16(gdef[8:], 18+35) // GlyphClassDef sibling.
-	binary.BigEndian.PutUint32(gdef[14:], 18)   // ItemVariationStore.
-	copy(gdef[18:], storeData)
-
-	if _, err := parseOpenTypeGDEF(gdef, 8); err == nil {
-		t.Fatal("GDEF ItemVariationStore borrowed the final delta byte from the following GlyphClassDef")
+		gdef := make([]byte, 18+len(storeData))
+		binary.BigEndian.PutUint16(gdef[0:], 1)
+		binary.BigEndian.PutUint16(gdef[2:], 3)
+		binary.BigEndian.PutUint16(gdef[8:], uint16(18+glyphClassOffset)) // GlyphClassDef sibling.
+		binary.BigEndian.PutUint32(gdef[14:], 18)                         // ItemVariationStore.
+		copy(gdef[18:], storeData)
+		return gdef
 	}
+
+	t.Run("reject_delta_completed_by_sibling", func(t *testing.T) {
+		// The sibling begins at store-relative offset 35, leaving only one
+		// byte of the final int16 delta inside the ItemVariationStore.
+		if _, err := parseOpenTypeGDEF(buildGDEF(41, 35), 8); err == nil {
+			t.Fatal("GDEF ItemVariationStore borrowed the final delta byte from the following GlyphClassDef")
+		}
+	})
+
+	t.Run("accept_complete_delta_before_sibling", func(t *testing.T) {
+		// Move the same sibling one byte later. The final delta is now wholly
+		// inside the store, and the following empty ClassDef remains valid.
+		parsed, err := parseOpenTypeGDEF(buildGDEF(42, 36), 8)
+		if err != nil {
+			t.Fatalf("parse complete ItemVariationStore before sibling: %v", err)
+		}
+		if parsed.variationStore == nil {
+			t.Fatal("complete GDEF ItemVariationStore was not retained")
+		}
+		if len(parsed.variationStore.Data) != 1 ||
+			len(parsed.variationStore.Data[0].Deltas) != 1 ||
+			len(parsed.variationStore.Data[0].Deltas[0]) != 1 ||
+			parsed.variationStore.Data[0].Deltas[0][0] != 256 {
+			t.Fatalf("complete ItemVariationStore delta = %#v, want one row containing +256", parsed.variationStore.Data)
+		}
+		if len(parsed.glyphClasses) != 8 {
+			t.Fatalf("sibling GlyphClassDef length = %d, want 8", len(parsed.glyphClasses))
+		}
+	})
 }
