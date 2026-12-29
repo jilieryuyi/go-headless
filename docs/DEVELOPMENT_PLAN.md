@@ -35019,3 +35019,20 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Test commit:** `5786fbaf4f6e5c972b627569b0ef0a289e3f1085`.
 
+## Font Stage 4487 — verify flattened second-contour Anchor format-2 points through CursivePos (2026-12-29)
+
+- [x] Reuse the existing variable composite-gvar fixture and the existing `font_test.go`; no new test file.
+- [x] Resolve the first point of the second contour in composite glyph 2 and nested composite glyph 3, and use each flattened index as its CursivePos Anchor format-2 point.
+- [x] Verify LTR CursivePos computes both horizontal and cross-stream offsets from those flattened varied points.
+- [x] Verify RTL CursivePos computes horizontal and cross-stream offsets from the same flattened varied points across its independent positioning passes.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused `TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints` regression.
+- [ ] Run the variable-composite CursivePos, GPOS Anchor format-2, MarkToBase/MarkToLigature/MarkToMark, and CursivePos rollback regressions.
+- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** FLATTENED-POINT CursivePos REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. This complements Stage 4485's point-zero coverage by exercising a nonzero flattened point after the first contour boundary in both participating glyphs and both text directions.
+
+**Acceptance:** CursivePos LTR and RTL offsets match the active variable-font outline points selected by flattened second-contour Anchor format-2 indices.
+
+**Test commit:** `63291502a90a640dc044b90c13f5cbc733671e3d`.
+
