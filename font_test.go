@@ -64480,17 +64480,14 @@ func TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints(t *testi
 	}
 }
 
-
-
-
 // TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances verifies that the three GDEF glyph-class exclusion flags compose
 // when CursivePos traverses a mixed run, in both text directions. Excluded
 // bases, ligatures, marks, and non-glyph clusters remain untouched but their
 // advances still contribute to the visible cursive pair's pen position.
 func TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		lookupFlag uint16
+		name        string
+		lookupFlag  uint16
 		rightToLeft bool
 	}{
 		{name: "LTR_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks", lookupFlag: 0x000e},
