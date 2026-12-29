@@ -6,55 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   56f5c8481..aefa191fc  main       -> origin/main
-Updating 56f5c8481..aefa191fc
+   220771cf6..21076fd19  main       -> origin/main
+Updating 220771cf6..21076fd19
 Fast-forward
- DEVELOPMENT_PLAN.md | 23 +++++++++++++++++++----
- font_gdef_test.go   | 38 ++++++++++++++++++++++++++++++++++++++
- 2 files changed, 57 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md | 5 ++++-
+ font_gdef_test.go   | 7 +++++--
+ 2 files changed, 9 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go =====
 
 ===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
---- FAIL: TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset (0.00s)
-    --- FAIL: TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset/reject_store_truncated_at_table_end (0.00s)
-panic: runtime error: index out of range [1] with length 1 [recovered, repanicked]
-
-goroutine 4401 [running]:
-testing.tRunner.func1.2({0x7ff63639fac0, 0xa65c80b23a8})
-	C:/Program Files/Go/src/testing/testing.go:1974 +0x239
-testing.tRunner.func1()
-	C:/Program Files/Go/src/testing/testing.go:1977 +0x349
-panic({0x7ff63639fac0?, 0xa65c80b23a8?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-encoding/binary.bigEndian.PutUint16(...)
-	C:/Program Files/Go/src/encoding/binary/binary.go:162
-github.com/jilieryuyi/go-headless.TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset.func1(...)
-	D:/github/go-headless/font_gdef_test.go:6051
-github.com/jilieryuyi/go-headless.TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset.func3(0xa65c8517800?)
-	D:/github/go-headless/font_gdef_test.go:6070 +0x65
-testing.tRunner(0xa65c8517800, 0xa65c87083f0)
-	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-created by testing.(*T).Run in goroutine 4399
-	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-headless	5.718s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
-FAIL
-
-===== exit 1 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset|TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions)$' -count=1 -v -timeout=300s =====
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
@@ -86,49 +49,45 @@ FAIL
 === RUN   TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset
 === RUN   TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset/accept_store_beyond_uint16_range
 === RUN   TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset/reject_store_truncated_at_table_end
---- FAIL: TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset (0.00s)
+--- PASS: TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset (0.00s)
     --- PASS: TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset/accept_store_beyond_uint16_range (0.00s)
-    --- FAIL: TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset/reject_store_truncated_at_table_end (0.00s)
-panic: runtime error: index out of range [1] with length 1 [recovered, repanicked]
-
-goroutine 33 [running]:
-testing.tRunner.func1.2({0x7ff70decfac0, 0x2a307e59a210})
-	C:/Program Files/Go/src/testing/testing.go:1974 +0x239
-testing.tRunner.func1()
-	C:/Program Files/Go/src/testing/testing.go:1977 +0x349
-panic({0x7ff70decfac0?, 0x2a307e59a210?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-encoding/binary.bigEndian.PutUint16(...)
-	C:/Program Files/Go/src/encoding/binary/binary.go:162
-github.com/jilieryuyi/go-headless.TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset.func1(...)
-	D:/github/go-headless/font_gdef_test.go:6051
-github.com/jilieryuyi/go-headless.TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset.func3(0x2a307e71a200?)
-	D:/github/go-headless/font_gdef_test.go:6070 +0x65
-testing.tRunner(0x2a307e71a200, 0x2a307e711280)
-	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-created by testing.(*T).Run in goroutine 31
-	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-headless	0.658s
+    --- PASS: TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset/reject_store_truncated_at_table_end (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	2.269s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.638s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	1.275s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.265s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.522s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.289s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.553s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.588s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.758s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.564s [no tests to run]
-FAIL
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.522s [no tests to run]
 
-===== exit 1 =====
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+ok  	github.com/jilieryuyi/go-headless	24.562s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+
+===== exit 0 =====
