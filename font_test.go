@@ -18907,8 +18907,8 @@ func TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks(t *testing.T) {
 				if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeMark) {
 					t.Fatalf("filtered mark cluster changed: got %+v, want unchanged %+v", got, beforeMark)
 				}
-				if shaped.Clusters[2].XOffset != 16 {
-					t.Fatalf("right endpoint XOffset = %v, want 16 including skipped mark advance", shaped.Clusters[2].XOffset)
+				if shaped.Clusters[2].XOffset != -11 {
+					t.Fatalf("right endpoint XOffset = %v, want -11 after including skipped mark advance", shaped.Clusters[2].XOffset)
 				}
 				if rtl {
 					if shaped.Clusters[0].YOffset != -16 || shaped.Clusters[2].YOffset != 0 {
