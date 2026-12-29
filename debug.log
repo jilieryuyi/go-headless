@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   43a0e1754..2648f3b20  main       -> origin/main
-Updating 43a0e1754..2648f3b20
+   6f488cfa6..7eeaae6f5  main       -> origin/main
+Updating 6f488cfa6..7eeaae6f5
 Fast-forward
- DEVELOPMENT_PLAN.md |  14 +++--
- font_test.go        | 162 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 170 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md | 18 ++++++++++++++----
+ font_test.go        | 27 +++++++++++++++++++++------
+ 2 files changed, 35 insertions(+), 10 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,51 +19,296 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet$' -count=1 -v -timeout=120s =====
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL
-=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL
---- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	1.062s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+--- FAIL: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
+    font_test.go:21776: parse GDEF: goheadless: invalid GDEF MarkGlyphSet 0 Coverage: goheadless: invalid OpenType Coverage range record
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:64971: close of closed channel
+goroutine 37359 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDescendantRuntime.func1({0x7ff640963b20, 0x3b45316aa2d0}, 0x3b4531a98780)
+	D:/github/go-headless/page_test.go:22771 +0x319
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45316aa2d0?}, 0x3b4531cebb68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4535fbf700?}, {0x7ff640963b20?, 0x3b45316aa2d0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b4536312900, {0x7ff640965f68, 0x3b4531ec6e10})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 37337
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:64972: close of closed channel
+goroutine 37361 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDescendantRuntime.func1({0x7ff640963b20, 0x3b45316aa3c0}, 0x3b4531a98a00)
+	D:/github/go-headless/page_test.go:22771 +0x319
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45316aa3c0?}, 0x3b45319c9b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4535f42500?}, {0x7ff640963b20?, 0x3b45316aa3c0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b4536312a20, {0x7ff640965f68, 0x3b4531ec6e10})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 37337
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65177: close of closed channel
+goroutine 41267 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime.func1({0x7ff640963b20, 0x3b45320941e0}, 0x3b4531c98500)
+	D:/github/go-headless/page_test.go:29982 +0x2c5
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45320941e0?}, 0x3b4531cdfb68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4533ce4080?}, {0x7ff640963b20?, 0x3b45320941e0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45321823f0, {0x7ff640965f68, 0x3b4533d873e0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41088
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65178: close of closed channel
+goroutine 41256 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime.func1({0x7ff640963b20, 0x3b45320942d0}, 0x3b4531c988c0)
+	D:/github/go-headless/page_test.go:29982 +0x2c5
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45320942d0?}, 0x3b45320f5b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b45361b8200?}, {0x7ff640963b20?, 0x3b45320942d0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45320ac1b0, {0x7ff640965f68, 0x3b4533d873e0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41088
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65190: close of closed channel
+goroutine 41509 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime.func1({0x7ff640963b20, 0x3b453183c2d0}, 0x3b45318f2f00)
+	D:/github/go-headless/page_test.go:30495 +0x2d4
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b453183c2d0?}, 0x3b4531b31b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4535f43840?}, {0x7ff640963b20?, 0x3b453183c2d0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45320adb90, {0x7ff640965f68, 0x3b453624d4a0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 40792
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65191: close of closed channel
+goroutine 41514 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime.func1({0x7ff640963b20, 0x3b453183c3c0}, 0x3b4531c99900)
+	D:/github/go-headless/page_test.go:30495 +0x2d4
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b453183c3c0?}, 0x3b4531b2db68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b453180f4c0?}, {0x7ff640963b20?, 0x3b453183c3c0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45320ade60, {0x7ff640965f68, 0x3b453624d4a0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 40792
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65194: close of closed channel
+goroutine 41578 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime.func1({0x7ff640963b20, 0x3b4531b7c5a0}, 0x3b4532024f00)
+	D:/github/go-headless/page_test.go:30647 +0x374
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b4531b7c5a0?}, 0x3b4531a19b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b453604e100?}, {0x7ff640963b20?, 0x3b4531b7c5a0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b4536225830, {0x7ff640965f68, 0x3b4531d8bd10})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41487
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65195: close of closed channel
+goroutine 41558 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime.func1({0x7ff640963b20, 0x3b45316aa5a0}, 0x3b4531d63cc0)
+	D:/github/go-headless/page_test.go:30647 +0x374
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45316aa5a0?}, 0x3b4531b29b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b453604e200?}, {0x7ff640963b20?, 0x3b45316aa5a0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45361f6240, {0x7ff640965f68, 0x3b4531d8bd10})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41487
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65212: close of closed channel
+goroutine 41453 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime.func1({0x7ff640963b20, 0x3b453183c0f0}, 0x3b4531bda780)
+	D:/github/go-headless/page_test.go:31272 +0x279
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b453183c0f0?}, 0x3b4532287b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4535fbe380?}, {0x7ff640963b20?, 0x3b453183c0f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45320810e0, {0x7ff640965f68, 0x3b4531fba210})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41445
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65213: close of closed channel
+goroutine 41859 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime.func1({0x7ff640963b20, 0x3b45320e2000}, 0x3b45318f2000)
+	D:/github/go-headless/page_test.go:31272 +0x279
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45320e2000?}, 0x3b4531a6fb68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b453624a040?}, {0x7ff640963b20?, 0x3b45320e2000?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b4531e0f950, {0x7ff640965f68, 0x3b4531fba210})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41445
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65216: close of closed channel
+goroutine 41924 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime.func1({0x7ff640963b20, 0x3b45320e2690}, 0x3b45318f3540)
+	D:/github/go-headless/page_test.go:31411 +0x2e5
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45320e2690?}, 0x3b4531a3bb68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b45317f0880?}, {0x7ff640963b20?, 0x3b45320e2690?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45361d6870, {0x7ff640965f68, 0x3b453180c870})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41876
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65217: close of closed channel
+goroutine 41944 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime.func1({0x7ff640963b20, 0x3b4531b5a3c0}, 0x3b4531e0b540)
+	D:/github/go-headless/page_test.go:31411 +0x2e5
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b4531b5a3c0?}, 0x3b4532137b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4535fbf4c0?}, {0x7ff640963b20?, 0x3b4531b5a3c0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b4536225200, {0x7ff640965f68, 0x3b453180c870})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41876
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65244: close of closed channel
+goroutine 39712 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch.func1({0x7ff640963b20, 0x3b45316aa3c0}, 0x3b4531d0b400)
+	D:/github/go-headless/page_test.go:32383 +0x26f
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45316aa3c0?}, 0x3b45316ffb68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4531ba5400?}, {0x7ff640963b20?, 0x3b45316aa3c0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45320ad950, {0x7ff640965f68, 0x3b4531d45e30})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42406
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65252: close of closed channel
+goroutine 42638 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime.func1({0x7ff640963b20, 0x3b4532388000}, 0x3b4531bde000)
+	D:/github/go-headless/page_test.go:32738 +0x345
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b4532388000?}, 0x3b4535ad3b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b45326bd140?}, {0x7ff640963b20?, 0x3b4532388000?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b453194a5a0, {0x7ff640965f68, 0x3b4531d8bc80})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42602
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 17:47:59 http: panic serving 127.0.0.1:65253: close of closed channel
+goroutine 42561 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff640590ba0?, 0x7ff640956850?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime.func1({0x7ff640963b20, 0x3b45323880f0}, 0x3b4531bde140)
+	D:/github/go-headless/page_test.go:32738 +0x345
+net/http.HandlerFunc.ServeHTTP(0x7ff63f3474f9?, {0x7ff640963b20?, 0x3b45323880f0?}, 0x3b45319c9b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0x3b4531ba4080?}, {0x7ff640963b20?, 0x3b45323880f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0x3b45361f6120, {0x7ff640965f68, 0x3b4531d8bc80})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42602
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	25.090s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses$' -count=1 -v -timeout=120s =====
+=== RUN   TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses
+    font_test.go:21776: parse GDEF: goheadless: invalid GDEF MarkGlyphSet 0 Coverage: goheadless: invalid OpenType Coverage range record
+--- FAIL: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.977s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.185s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.243s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.127s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.174s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.128s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.174s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.167s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.196s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.174s [no tests to run]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'MarkFilteringSet|MarkGlyphSetsDef|Cursive|GDEF|LookupFlag|ExtensionPos' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'GDEF|MarkGlyphSetsDef|MarkFilteringSet|LookupFlag' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF
 --- PASS: TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF (0.00s)
 === RUN   TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF
@@ -158,22 +403,12 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
 --- PASS: TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks (0.00s)
 === RUN   TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark
 --- PASS: TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark (0.00s)
-=== RUN   TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs
---- PASS: TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs (0.00s)
 === RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType
 === RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/UseMarkFilteringSet
 === RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/MarkAttachmentType
 --- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType (0.00s)
     --- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/UseMarkFilteringSet (0.00s)
     --- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/MarkAttachmentType (0.00s)
-=== RUN   TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances
---- PASS: TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances (0.00s)
-=== RUN   TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline
---- PASS: TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline (0.00s)
-=== RUN   TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks
---- PASS: TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks (0.00s)
-=== RUN   TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs
---- PASS: TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs (0.00s)
 === RUN   TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices
 === RUN   TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices/inner_lookup_filters_intermediate_mark_and_keeps_original_target_index
 === RUN   TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices/inner_lookup_flag_rejects_its_own_referenced_start_glyph
@@ -224,54 +459,8 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
     --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_nonmember (0.00s)
     --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_takes_precedence (0.00s)
     --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_marks_takes_precedence (0.00s)
-=== RUN   TestOpenTypeExtensionPositioningSubtable
---- PASS: TestOpenTypeExtensionPositioningSubtable (0.00s)
-=== RUN   TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget
---- PASS: TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget (0.00s)
-=== RUN   TestOpenTypeCursivePositioning
---- PASS: TestOpenTypeCursivePositioning (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward
---- PASS: TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance
---- PASS: TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster
---- PASS: TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance
-=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark
-=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set
---- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence
-=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType
-=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/IgnoreMarks_takes_precedence_over_both_mark_filters
---- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/IgnoreMarks_takes_precedence_over_both_mark_filters (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair
---- PASS: TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair (0.00s)
 === RUN   TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation
 --- PASS: TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation (0.00s)
-=== RUN   TestSelectedGPOSCursiveLookupChainFlowsIntoMarkToMark
---- PASS: TestSelectedGPOSCursiveLookupChainFlowsIntoMarkToMark (0.00s)
-=== RUN   TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark
---- PASS: TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark (0.00s)
-=== RUN   TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext
---- PASS: TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext (0.00s)
-=== RUN   TestSelectedGPOSCursiveMatchStateIsScopedPerLookup
---- PASS: TestSelectedGPOSCursiveMatchStateIsScopedPerLookup (0.00s)
-=== RUN   TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure
---- PASS: TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure (0.00s)
-=== RUN   TestSelectedGPOSCursivePositioning
-=== RUN   TestSelectedGPOSCursivePositioning/direct
-=== RUN   TestSelectedGPOSCursivePositioning/ExtensionPos
-=== RUN   TestSelectedGPOSCursivePositioning/direct-RTL
-=== RUN   TestSelectedGPOSCursivePositioning/ExtensionPos-RTL
---- PASS: TestSelectedGPOSCursivePositioning (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioning/direct (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioning/direct-RTL (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos-RTL (0.00s)
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos
@@ -320,12 +509,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL (0.00s)
 === RUN   TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks
 --- PASS: TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks (0.00s)
-=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2
-=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/direct
-=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos
---- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2 (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/direct (0.00s)
-    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos (0.00s)
 === RUN   TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph
 --- PASS: TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph (0.00s)
 === RUN   TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag
@@ -333,7 +516,8 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
 === RUN   TestOpenTypeGPOSMarkFilteringSetMetadata
 --- PASS: TestOpenTypeGPOSMarkFilteringSetMetadata (0.00s)
 === RUN   TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses
---- PASS: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
+    font_test.go:21776: parse GDEF: goheadless: invalid GDEF MarkGlyphSet 0 Coverage: goheadless: invalid OpenType Coverage range record
+--- FAIL: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
 === RUN   TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets
 --- PASS: TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets (0.00s)
 === RUN   TestOpenTypeGSUBLookupFlagValidationUsesGDEF
@@ -388,12 +572,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
     --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToLigature_ignores_ligature_candidate (0.00s)
     --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/MarkToMark_skips_excluded_parent_mark (0.00s)
     --- PASS: TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal/Cursive_skips_ignored_mark_between_visible_glyphs (0.00s)
-=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance
-=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark
-=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set
---- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set (0.00s)
 === RUN   TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs
 === RUN   TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs/IgnoreBaseGlyphs
 === RUN   TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs/IgnoreLigatures
@@ -412,28 +590,8 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
 --- PASS: TestOpenTypeGSUBNestedMarkFilteringSetExpansionRemapsParentSequenceIndexes (0.00s)
 === RUN   TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndexes
 --- PASS: TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndexes (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets
-=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_overflow
-=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_computed_overflow
-=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_exit-anchor_addition_overflow
-=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_exit-anchor_addition_overflow
-=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_non-finite_source_offset
-=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/RTL_vertical_anchor_alignment_overflow
---- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_overflow (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_computed_overflow (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_exit-anchor_addition_overflow (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_exit-anchor_addition_overflow (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_non-finite_source_offset (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/RTL_vertical_anchor_alignment_overflow (0.00s)
 === RUN   TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation
 --- PASS: TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation (0.00s)
-=== RUN   TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState
---- PASS: TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState (0.00s)
-=== RUN   TestGPOSReferencedCursiveSeparateRegistriesDoNotShareMatchStateOrCache
---- PASS: TestGPOSReferencedCursiveSeparateRegistriesDoNotShareMatchStateOrCache (0.00s)
-=== RUN   TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext
---- PASS: TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext (0.00s)
 === RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag
 === RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/IgnoreMarks_matches_across_an_interstitial_mark
 === RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/without_IgnoreMarks_the_context_does_not_match
@@ -494,30 +652,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
 --- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet (0.00s)
     --- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/excluded_intermediate_mark_is_skipped_by_child_CursivePos (0.00s)
     --- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/included_intermediate_mark_remains_in_child_CursivePos_sequence (0.00s)
-=== RUN   TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair
---- PASS: TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair (0.00s)
-=== RUN   TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs
---- PASS: TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs (0.00s)
-=== RUN   TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft
---- PASS: TestGPOSContextualRTLChildCursiveRecordsResolveRightToLeft (0.00s)
-=== RUN   TestGPOSCursiveSubtablesShareVariationIndexCache
---- PASS: TestGPOSCursiveSubtablesShareVariationIndexCache (0.00s)
-=== RUN   TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache
---- PASS: TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache (0.00s)
-=== RUN   TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState
---- PASS: TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState (0.00s)
-=== RUN   TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair
---- PASS: TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair (0.00s)
-=== RUN   TestGPOSContextualRTLChildCursiveRollsBackWhenLaterRecordFails
---- PASS: TestGPOSContextualRTLChildCursiveRollsBackWhenLaterRecordFails (0.00s)
-=== RUN   TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationError
---- PASS: TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationError (0.00s)
-=== RUN   TestGPOSReferencedCursiveLookupStopsAfterFirstMatchingSubtable
---- PASS: TestGPOSReferencedCursiveLookupStopsAfterFirstMatchingSubtable (0.00s)
-=== RUN   TestGPOSReferencedCursiveLookupContinuesAfterNonmatchingSubtable
---- PASS: TestGPOSReferencedCursiveLookupContinuesAfterNonmatchingSubtable (0.00s)
-=== RUN   TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed
---- PASS: TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed (0.00s)
 === RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals
 === RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/matched_nil_does_not_skip_prior
 === RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/prior_nil_does_not_skip_matched
@@ -704,12 +838,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
     --- PASS: TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/invalid_sibling_subtable_preflight (0.00s)
 === RUN   TestGPOSBaseMarkAttachmentPreflightsSelectedLookupFlagsBeforeMutation
 --- PASS: TestGPOSBaseMarkAttachmentPreflightsSelectedLookupFlagsBeforeMutation (0.00s)
-=== RUN   TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags
-=== RUN   TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/MarkToMark_phase
-=== RUN   TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/CursivePos_sibling_in_selected_positioning_pass
---- PASS: TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags (0.00s)
-    --- PASS: TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/MarkToMark_phase (0.00s)
-    --- PASS: TestGPOSMarkToMarkAndCursivePreflightRejectReservedSiblingFlags/CursivePos_sibling_in_selected_positioning_pass (0.00s)
 === RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits
 === RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020
 === RUN   TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0020/MarkToBase
@@ -736,18 +864,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
         --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToBase (0.00s)
         --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToMark (0.00s)
         --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/selected_positioning_pass_with_CursivePos_sibling (0.00s)
-=== RUN   TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances
---- PASS: TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances (0.00s)
-=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs
-=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreBaseGlyphs
-=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreLigatures
---- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreBaseGlyphs (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreLigatures (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair
---- PASS: TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair (0.00s)
-=== RUN   TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes
---- PASS: TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes (0.00s)
 === RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones
 === RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_member_overrides_mismatching_attachment_class
 === RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_exclusion_overrides_matching_attachment_class
@@ -806,50 +922,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
     --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/UseMarkFilteringSet (0.00s)
 === RUN   TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence
 --- PASS: TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence (0.00s)
-=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence
-=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence/MarkFilteringSet_overrides_MarkAttachmentType
-=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence/IgnoreMarks_overrides_both_mark_filters
---- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence/MarkFilteringSet_overrides_MarkAttachmentType (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence/IgnoreMarks_overrides_both_mark_filters (0.00s)
-=== RUN   TestOpenTypeCursivePositioningLTRPreservesEarlierMatchedPair
---- PASS: TestOpenTypeCursivePositioningLTRPreservesEarlierMatchedPair (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRollsBackEarlierPairsAndCallerState
---- PASS: TestOpenTypeCursivePositioningRollsBackEarlierPairsAndCallerState (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState
---- PASS: TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow
---- PASS: TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow
---- PASS: TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow
---- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow (0.00s)
-=== RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow
---- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow (0.00s)
-=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline
-=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors
-=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes
---- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline (0.00s)
-    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors (0.00s)
-    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes (0.00s)
-=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically
-=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry
-=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry
---- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically (0.00s)
-    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry (0.00s)
-    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry (0.00s)
-=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints
-=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR
-=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL
---- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints (0.00s)
-    --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR (0.00s)
-    --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL (0.00s)
-=== RUN   TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances
-=== RUN   TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/LTR_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks
-=== RUN   TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/RTL_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks
---- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/LTR_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks (0.00s)
-    --- PASS: TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances/RTL_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks (0.00s)
 === RUN   FuzzOpenTypeGDEF
 === RUN   FuzzOpenTypeGDEF/seed#0
 === RUN   FuzzOpenTypeGDEF/seed#1
@@ -962,102 +1034,28 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.146s [no tests to run]
     --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#3 (0.00s)
     --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#4 (0.00s)
     --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#5 (0.00s)
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#0
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#1
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#2
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#3
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#4
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#5
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#6
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#7
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#8
-=== RUN   FuzzOpenTypeExtensionPositioningSubtable/seed#9
---- PASS: FuzzOpenTypeExtensionPositioningSubtable (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#0 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#1 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#2 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#3 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#4 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#5 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#6 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#7 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#8 (0.00s)
-    --- PASS: FuzzOpenTypeExtensionPositioningSubtable/seed#9 (0.00s)
-=== RUN   FuzzOpenTypeCursiveCoverage
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#0
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#1
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#2
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#3
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#4
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#5
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#6
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#7
-=== RUN   FuzzOpenTypeCursiveCoverage/seed#8
---- PASS: FuzzOpenTypeCursiveCoverage (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#0 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#1 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#2 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#3 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#4 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#5 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#6 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#7 (0.00s)
-    --- PASS: FuzzOpenTypeCursiveCoverage/seed#8 (0.00s)
-=== RUN   FuzzOpenTypeCursivePositioningParser
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#0
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#1
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#2
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#3
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#4
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#5
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#6
-=== RUN   FuzzOpenTypeCursivePositioningParser/seed#7
---- PASS: FuzzOpenTypeCursivePositioningParser (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#0 (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#1 (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#2 (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#3 (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#4 (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#5 (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#6 (0.00s)
-    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#7 (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.383s
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.937s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.228s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.840s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.165s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.311s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.188s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.332s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.208s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.783s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.164s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.755s [no tests to run]
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	23.874s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
-
-===== exit 0 =====
+===== exit 1 =====
