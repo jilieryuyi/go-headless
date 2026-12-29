@@ -5902,3 +5902,79 @@ func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling(t *testing.T) {
 		}
 	})
 }
+
+// TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings verifies
+// that the VariationRegionList and each ItemVariationData subtable have
+// independent physical extents inside an ItemVariationStore.
+func TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings(t *testing.T) {
+	buildStore := func(regionCount uint16, secondDataOffset int) []byte {
+		data := make([]byte, 42)
+		binary.BigEndian.PutUint16(data[0:], 1)                         // ItemVariationStore format.
+		binary.BigEndian.PutUint32(data[2:], 16)                        // VariationRegionList offset.
+		binary.BigEndian.PutUint16(data[6:], 2)                         // Two ItemVariationData subtables.
+		binary.BigEndian.PutUint32(data[8:], 26)                        // First ItemVariationData offset.
+		binary.BigEndian.PutUint32(data[12:], uint32(secondDataOffset)) // Second ItemVariationData offset.
+		binary.BigEndian.PutUint16(data[16:], 1)                        // One variation axis.
+		binary.BigEndian.PutUint16(data[18:], regionCount)
+		binary.BigEndian.PutUint16(data[20:], 0xc000) // Start = -1.
+		binary.BigEndian.PutUint16(data[22:], 0)      // Peak = 0.
+		binary.BigEndian.PutUint16(data[24:], 0x4000) // End = +1.
+		if regionCount > 1 {
+			// The second region deliberately occupies the bytes at which the
+			// first ItemVariationData subtable is placed.
+			binary.BigEndian.PutUint16(data[26:], 0xc000)
+			binary.BigEndian.PutUint16(data[28:], 0)
+			binary.BigEndian.PutUint16(data[30:], 0x4000)
+		}
+
+		// First ItemVariationData: one row, one int16 delta, region index 0.
+		binary.BigEndian.PutUint16(data[26:], 1)
+		binary.BigEndian.PutUint16(data[28:], 1)
+		binary.BigEndian.PutUint16(data[30:], 1)
+		binary.BigEndian.PutUint16(data[32:], 0)
+		binary.BigEndian.PutUint16(data[34:], 0x0100) // Delta = +256.
+
+		// Second ItemVariationData is a valid empty subtable. When placed at
+		// offset 35 it overlaps the last byte of the first subtable's delta.
+		binary.BigEndian.PutUint16(data[secondDataOffset:], 0)
+		binary.BigEndian.PutUint16(data[secondDataOffset+2:], 0)
+		binary.BigEndian.PutUint16(data[secondDataOffset+4:], 0)
+		return data
+	}
+
+	t.Run("reject_region_list_overlapping_first_item_data", func(t *testing.T) {
+		// Two axis records require bytes through offset 32, but the first
+		// ItemVariationData begins at 26 and must not complete the list.
+		if _, err := parseOpenTypeItemVariationStore(buildStore(2, 36)); err == nil {
+			t.Fatal("VariationRegionList borrowed bytes from the first ItemVariationData subtable")
+		}
+	})
+
+	t.Run("reject_delta_row_completed_by_next_item_data", func(t *testing.T) {
+		// The first delta row ends at 36; the next subtable begins at 35.
+		if _, err := parseOpenTypeItemVariationStore(buildStore(1, 35)); err == nil {
+			t.Fatal("first ItemVariationData borrowed its final delta byte from the next subtable")
+		}
+	})
+
+	t.Run("accept_adjacent_complete_child_subtables", func(t *testing.T) {
+		// The region list ends exactly where ItemVariationData 0 begins,
+		// and ItemVariationData 0 ends exactly where ItemVariationData 1 begins.
+		parsed, err := parseOpenTypeItemVariationStore(buildStore(1, 36))
+		if err != nil {
+			t.Fatalf("parse adjacent complete ItemVariationStore children: %v", err)
+		}
+		if parsed == nil || len(parsed.Regions) != 1 || len(parsed.Data) != 2 {
+			t.Fatalf("parsed ItemVariationStore dimensions = %#v, want one region and two data subtables", parsed)
+		}
+		if len(parsed.Data[0].Deltas) != 1 ||
+			len(parsed.Data[0].Deltas[0]) != 1 ||
+			parsed.Data[0].Deltas[0][0] != 256 {
+			t.Fatalf("first ItemVariationData deltas = %#v, want one row containing +256", parsed.Data[0].Deltas)
+		}
+		if len(parsed.Data[1].Deltas) != 0 {
+			t.Fatalf("second empty ItemVariationData rows = %#v, want no rows", parsed.Data[1].Deltas)
+		}
+	})
+}
+
