@@ -398,10 +398,10 @@ func TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets(t *testing.T) {
 // Coverage keeps contiguous glyph ranges in one continuous Coverage index space.
 func TestGDEFMarkGlyphSetsDefExpandsAdjacentCoverageRanges(t *testing.T) {
 	data := make([]byte, 4+4+4+12)
-	binary.BigEndian.PutUint16(data[0:], 1) // MarkGlyphSetsDef format 1.
-	binary.BigEndian.PutUint16(data[2:], 1) // One mark glyph set.
-	binary.BigEndian.PutUint32(data[4:], 8) // Coverage begins after the offset array.
-	binary.BigEndian.PutUint16(data[8:], 2) // Coverage format 2.
+	binary.BigEndian.PutUint16(data[0:], 1)  // MarkGlyphSetsDef format 1.
+	binary.BigEndian.PutUint16(data[2:], 1)  // One mark glyph set.
+	binary.BigEndian.PutUint32(data[4:], 8)  // Coverage begins after the offset array.
+	binary.BigEndian.PutUint16(data[8:], 2)  // Coverage format 2.
 	binary.BigEndian.PutUint16(data[10:], 2) // Two adjacent ranges.
 	// [1,2] starts at Coverage index 0; [3,4] starts at index 2.
 	binary.BigEndian.PutUint16(data[12:], 1)
