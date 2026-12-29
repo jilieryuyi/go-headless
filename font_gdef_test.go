@@ -7200,7 +7200,6 @@ func TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias(t *testing.T) {
 	}
 }
 
-
 // TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings
 // verifies that each opaque top-level child retains its complete four-byte
 // header before the next GDEF child begins.

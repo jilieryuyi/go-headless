@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"math"
 	"math/bits"
-	"sort"
 	"slices"
+	"sort"
 )
 
 // gposPairAdjustment contains the scalar positioning values from both
@@ -15,40 +15,55 @@ import (
 // Device/VariationIndex references. The first record occupies Device slots
 // 0–3 and the second record occupies slots 4–7.
 type gposPairAdjustment struct {
-	XPlacement int16
-	YPlacement int16
-	XAdvance int16
-	YAdvance int16
+	XPlacement       int16
+	YPlacement       int16
+	XAdvance         int16
+	YAdvance         int16
 	SecondXPlacement int16
 	SecondYPlacement int16
-	SecondXAdvance int16
-	SecondYAdvance int16
-	Devices [8]*gposDeviceTable
-	DeviceOffsets [8]uint16
+	SecondXAdvance   int16
+	SecondYAdvance   int16
+	Devices          [8]*gposDeviceTable
+	DeviceOffsets    [8]uint16
 	// SecondValueRecordPresent distinguishes a null ValueRecord2 (format 2 == 0),
 	// which permits the second glyph to be reused as the next first glyph.
 	SecondValueRecordPresent bool
 }
 
 type gposMarkBaseAnchor struct {
-	X, Y int16
-	AnchorFormat uint16
-	PointIndex uint16
+	X, Y             int16
+	AnchorFormat     uint16
+	PointIndex       uint16
 	XDevice, YDevice *gposDeviceTable
 }
-type gposMarkBaseRecord struct { Class uint16; Anchor gposMarkBaseAnchor }
-type gposMarkBaseLookup struct { marks map[uint16]gposMarkBaseRecord; bases map[uint16][]*gposMarkBaseAnchor; classCount uint16 }
-type gposMarkLigatureAttach struct { Components [][]*gposMarkBaseAnchor }
-type gposMarkLigatureLookup struct { marks map[uint16]gposMarkBaseRecord; ligatures map[uint16]gposMarkLigatureAttach; classCount uint16 }
-type gposMarkMarkLookup struct { marks map[uint16]gposMarkBaseRecord; mark2 map[uint16][]*gposMarkBaseAnchor; classCount uint16 }
-type gposCursiveRecord struct { Entry, Exit *gposMarkBaseAnchor }
-type gposCursiveLookup struct { records map[uint16]gposCursiveRecord }
+type gposMarkBaseRecord struct {
+	Class  uint16
+	Anchor gposMarkBaseAnchor
+}
+type gposMarkBaseLookup struct {
+	marks      map[uint16]gposMarkBaseRecord
+	bases      map[uint16][]*gposMarkBaseAnchor
+	classCount uint16
+}
+type gposMarkLigatureAttach struct{ Components [][]*gposMarkBaseAnchor }
+type gposMarkLigatureLookup struct {
+	marks      map[uint16]gposMarkBaseRecord
+	ligatures  map[uint16]gposMarkLigatureAttach
+	classCount uint16
+}
+type gposMarkMarkLookup struct {
+	marks      map[uint16]gposMarkBaseRecord
+	mark2      map[uint16][]*gposMarkBaseAnchor
+	classCount uint16
+}
+type gposCursiveRecord struct{ Entry, Exit *gposMarkBaseAnchor }
+type gposCursiveLookup struct{ records map[uint16]gposCursiveRecord }
 
 type gposGlyphDefinition struct {
-	glyphClasses      []uint16
-	markAttachClasses []uint16
-	markGlyphSets     [][]uint16
-	variationStore    *itemVariationStore
+	glyphClasses          []uint16
+	markAttachClasses     []uint16
+	markGlyphSets         [][]uint16
+	variationStore        *itemVariationStore
 	hasGlyphClassDef      bool
 	hasMarkAttachClassDef bool
 }
@@ -243,7 +258,6 @@ func gdefMarkGlyphSetContains(gdef *gposGlyphDefinition, setIndex int, glyph uin
 	return index < len(set) && set[index] == glyph
 }
 
-
 // gposLookupIgnoresGlyph applies the GDEF-dependent filtering portion of a
 // lookup's LookupFlag. Non-mark glyphs are affected only by IgnoreBaseGlyphs
 // and IgnoreLigatures; mark-specific filters never suppress bases/ligatures.
@@ -343,32 +357,32 @@ func validateGPOSLookupFlag(flag, markFilteringSet uint16, gdef *gposGlyphDefini
 type gposPairLookup struct {
 	// lookupListIndex is the source LookupList entry, not the position in the
 	// selected-feature result slice. Contextual PosLookupRecords use this index.
-	lookupListIndex int
-	lookupFlag uint16
+	lookupListIndex  int
+	lookupFlag       uint16
 	markFilteringSet uint16
-	glyphDefinition *gposGlyphDefinition
-	featureSelected bool
-	unsupported bool
+	glyphDefinition  *gposGlyphDefinition
+	featureSelected  bool
+	unsupported      bool
 	// Occurrence-keyed match state shared by subtables from the same Lookup.
 	matchedAttachmentGlyphs map[int]bool
 	// priorMarkToBaseAttachments tracks marks attached by an earlier distinct MarkToBase Lookup.
 	// Subsequent MarkToBase anchors add their anchor delta without subtracting the run advance again.
 	priorMarkToBaseAttachments map[int]bool
-	matchedCursivePairs map[uint64]bool
-	markBase *gposMarkBaseLookup
-	markLigature *gposMarkLigatureLookup
-	markMark *gposMarkMarkLookup
-	cursive *gposCursiveLookup
-	contextual []gposContextRule
-	chainedContextual []gposContextRule
-	single map[uint16]gposPairAdjustment
-	format1 map[uint32]gposPairAdjustment
-	coverage []bool
-	class1 []uint16
-	class2 []uint16
-	class1Count uint16
-	class2Count uint16
-	classMatrix []gposPairAdjustment
+	matchedCursivePairs        map[uint64]bool
+	markBase                   *gposMarkBaseLookup
+	markLigature               *gposMarkLigatureLookup
+	markMark                   *gposMarkMarkLookup
+	cursive                    *gposCursiveLookup
+	contextual                 []gposContextRule
+	chainedContextual          []gposContextRule
+	single                     map[uint16]gposPairAdjustment
+	format1                    map[uint32]gposPairAdjustment
+	coverage                   []bool
+	class1                     []uint16
+	class2                     []uint16
+	class1Count                uint16
+	class2Count                uint16
+	classMatrix                []gposPairAdjustment
 }
 
 // appendGPOSContextLookupReferences extends a lookup worklist with exact
@@ -524,7 +538,6 @@ func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float6
 	*cluster = updated
 	return nil
 }
-
 
 // gposVariationDeviceCache reuses expensive VariationIndex evaluations within
 // one GPOS Lookup execution. Its bounded fixed capacity avoids map allocation
@@ -714,12 +727,16 @@ func (lookup gposPairLookup) adjustment(first, second uint16) (gposPairAdjustmen
 		return gposPairAdjustment{}, false
 	}
 	class1, class2 := uint16(0), uint16(0)
-	if int(first) < len(lookup.class1) { class1 = lookup.class1[first] }
-	if int(second) < len(lookup.class2) { class2 = lookup.class2[second] }
+	if int(first) < len(lookup.class1) {
+		class1 = lookup.class1[first]
+	}
+	if int(second) < len(lookup.class2) {
+		class2 = lookup.class2[second]
+	}
 	if class1 >= lookup.class1Count || class2 >= lookup.class2Count {
 		return gposPairAdjustment{}, false
 	}
-	index := int(class1)*int(lookup.class2Count)+int(class2)
+	index := int(class1)*int(lookup.class2Count) + int(class2)
 	if len(lookup.classMatrix) == 0 {
 		return gposPairAdjustment{}, true
 	}
@@ -860,11 +877,11 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 				return nil, fmt.Errorf("goheadless: unsupported selected GPOS lookup type %d", lookupType)
 			}
 			result = append(result, gposPairLookup{
-				lookupListIndex: index,
-				lookupFlag: lookupFlag,
+				lookupListIndex:  index,
+				lookupFlag:       lookupFlag,
 				markFilteringSet: markFilteringSet,
-				featureSelected: featureSelected[index],
-				unsupported: true,
+				featureSelected:  featureSelected[index],
+				unsupported:      true,
 			})
 			continue
 		}
@@ -1034,7 +1051,6 @@ func openTypeFeatureTable(data []byte, featureListOffset, featureIndex int) ([]b
 	return openTypeFeatureTableWithOffsets(data, featureListOffset, featureIndex, ordered)
 }
 
-
 // openTypePositioningFeatureLookupIndices validates the GPOS Feature header
 // and returns its LookupList indices. Optional FeatureParams offsets are
 // checked against the bounded payload so they cannot overlap lookup indices.
@@ -1062,7 +1078,9 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 }
 
 func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffset, featureOffset int, requestedScriptTag, requestedLanguageTag string) ([]int, error) {
-	if err := validateOpenTypeScriptLanguageTags(requestedScriptTag, requestedLanguageTag); err != nil { return nil, err }
+	if err := validateOpenTypeScriptLanguageTags(requestedScriptTag, requestedLanguageTag); err != nil {
+		return nil, err
+	}
 	if scriptOffset < 0 || scriptOffset > len(data)-2 || featureOffset < 0 || featureOffset > len(data)-2 {
 		return nil, errors.New("goheadless: invalid GPOS ScriptList or FeatureList offset")
 	}
@@ -1095,12 +1113,18 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 	}
 	selectedScript := -1
 	wantedScripts := []string{requestedScriptTag}
-	if requestedScriptTag == "" { wantedScripts = []string{"DFLT", "latn"} }
+	if requestedScriptTag == "" {
+		wantedScripts = []string{"DFLT", "latn"}
+	}
 	for _, wanted := range wantedScripts {
-		if wanted == "" { continue }
+		if wanted == "" {
+			continue
+		}
 		for i := 0; i < scriptCount; i++ {
 			record := data[scriptOffset+2+i*6 : scriptOffset+8+i*6]
-			if string(record[:4]) != wanted { continue }
+			if string(record[:4]) != wanted {
+				continue
+			}
 			relative := int(binary.BigEndian.Uint16(record[4:6]))
 			if relative < scriptRecordsEnd || relative > len(data)-scriptOffset-4 {
 				return nil, errors.New("goheadless: selected GPOS Script offset is invalid or truncated")
@@ -1108,7 +1132,9 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 			selectedScript = scriptOffset + relative
 			break
 		}
-		if selectedScript >= 0 { break }
+		if selectedScript >= 0 {
+			break
+		}
 	}
 	if requestedScriptTag != "" && selectedScript < 0 {
 		return nil, fmt.Errorf("goheadless: GPOS requested ScriptTag %q is not present", requestedScriptTag)
@@ -1174,7 +1200,9 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 		}
 	}
 	sort.Slice(ranges, func(i, j int) bool {
-		if ranges[i].start != ranges[j].start { return ranges[i].start < ranges[j].start }
+		if ranges[i].start != ranges[j].start {
+			return ranges[i].start < ranges[j].start
+		}
 		return ranges[i].end < ranges[j].end
 	})
 	if len(ranges) > 1 {
@@ -1194,10 +1222,15 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 	selectedLangOffset := defaultOffset
 	if requestedLanguageTag != "" {
 		for _, entry := range ranges {
-			if entry.tag == requestedLanguageTag { selectedLangOffset = entry.start; break }
+			if entry.tag == requestedLanguageTag {
+				selectedLangOffset = entry.start
+				break
+			}
 		}
 	}
-	if selectedLangOffset == 0 { return nil, nil }
+	if selectedLangOffset == 0 {
+		return nil, nil
+	}
 	lang := script[selectedLangOffset:]
 	lookupOrder := binary.BigEndian.Uint16(lang[:2])
 	if lookupOrder != 0 {
@@ -1249,7 +1282,9 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 		featureRanges = append(featureRanges, featureRange{tag: tag, start: relative, end: relative + featureSize})
 	}
 	sort.Slice(featureRanges, func(i, j int) bool {
-		if featureRanges[i].start != featureRanges[j].start { return featureRanges[i].start < featureRanges[j].start }
+		if featureRanges[i].start != featureRanges[j].start {
+			return featureRanges[i].start < featureRanges[j].start
+		}
 		return featureRanges[i].end < featureRanges[j].end
 	})
 	if len(featureRanges) > 1 {
@@ -1510,8 +1545,8 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 	recordSize2 := bits.OnesCount16(valueFormat2) * 2
 	entrySize := 2 + recordSize1 + recordSize2
 	type parsedPair struct {
-		key uint32
-		first gposPairAdjustment
+		key    uint32
+		first  gposPairAdjustment
 		second gposPairAdjustment
 	}
 	pairs := make([]parsedPair, 0)
@@ -1669,28 +1704,38 @@ func parseOpenTypeValueRecord(data []byte, format uint16) (gposPairAdjustment, e
 }
 
 func resolveOpenTypeValueRecordDevices(subtable []byte, value *gposPairAdjustment, minimumOffset int) error {
-	if value == nil { return nil }
+	if value == nil {
+		return nil
+	}
 	for i, offset := range value.DeviceOffsets {
-		if offset == 0 { continue }
+		if offset == 0 {
+			continue
+		}
 		deviceOffset := int(offset)
 		if deviceOffset < minimumOffset || deviceOffset > len(subtable)-6 {
 			return fmt.Errorf("goheadless: GPOS ValueRecord Device offset %d out of bounds", deviceOffset)
 		}
 		device, err := parseOpenTypeDeviceTable(subtable[deviceOffset:])
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		value.Devices[i] = &device
 	}
 	return nil
 }
 
 func parseOpenTypeValueRecordAt(subtable []byte, offset int, format uint16, minimumDeviceOffset int) (gposPairAdjustment, error) {
-	size := bits.OnesCount16(format)*2
+	size := bits.OnesCount16(format) * 2
 	if offset < 0 || offset > len(subtable)-size {
 		return gposPairAdjustment{}, errors.New("goheadless: GPOS ValueRecord offset out of bounds")
 	}
 	value, err := parseOpenTypeValueRecord(subtable[offset:offset+size], format)
-	if err != nil { return value, err }
-	if err := resolveOpenTypeValueRecordDevices(subtable, &value, minimumDeviceOffset); err != nil { return value, err }
+	if err != nil {
+		return value, err
+	}
+	if err := resolveOpenTypeValueRecordDevices(subtable, &value, minimumDeviceOffset); err != nil {
+		return value, err
+	}
 	return value, nil
 }
 
@@ -1720,7 +1765,9 @@ func applyGPOSReferencedLookupAtWithContexts(clusters []ShapedCluster, allLookup
 	}
 	for _, lookup := range allLookups {
 		if lookup.lookupListIndex == lookupListIndex {
-			if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return err }
+			if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+				return err
+			}
 		}
 	}
 	entry := collectGPOSLookupEntry(allLookups, lookupListIndex)
@@ -2023,7 +2070,9 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 		if lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil {
 			matched := make(map[int]bool, len(clusters))
 			for i := range clusters {
-				if i != target { matched[i] = true }
+				if i != target {
+					matched[i] = true
+				}
 			}
 			lookup.matchedAttachmentGlyphs = matched
 			shaped := &ShapedText{Clusters: clusters}
@@ -2032,27 +2081,39 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			// match is visible to the shared per-record match-state map and
 			// later subtables cannot incorrectly run after the first match.
 			if lookup.markBase != nil {
-				if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, lookup.markBase, &lookup, scale, lookupDeviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, lookup.markBase, &lookup, scale, lookupDeviceContext); err != nil {
+					return err
+				}
 			}
 			if lookup.markLigature != nil {
-				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, lookup.markLigature, &lookup, scale, lookupDeviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, lookup.markLigature, &lookup, scale, lookupDeviceContext); err != nil {
+					return err
+				}
 			}
 			if lookup.markMark != nil {
-				if err := applyOpenTypeMarkToMarkWithLookupInPlace(shaped, lookup.markMark, &lookup, scale, lookupDeviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToMarkWithLookupInPlace(shaped, lookup.markMark, &lookup, scale, lookupDeviceContext); err != nil {
+					return err
+				}
 			}
-			if matched[target] { return nil }
+			if matched[target] {
+				return nil
+			}
 			continue
 		}
 		if lookup.cursive != nil {
 			leftIndex := target
-			if gposLookupIgnoresGlyph(lookup, clusters[leftIndex].GlyphID) { continue }
+			if gposLookupIgnoresGlyph(lookup, clusters[leftIndex].GlyphID) {
+				continue
+			}
 			rightIndex := nextGPOSLookupGlyph(clusters, leftIndex+1, lookup)
 			if rightIndex < 0 {
 				// A PosLookupRecord applies at its target glyph. For CursivePos
 				// that target can be the second glyph of an attachment pair, so
 				// fall back to the preceding glyph in the child's visible stream.
 				leftIndex = previousGPOSLookupGlyph(clusters, target-1, lookup)
-				if leftIndex < 0 { continue }
+				if leftIndex < 0 {
+					continue
+				}
 				rightIndex = target
 			}
 			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
@@ -2069,11 +2130,17 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			}
 			for i := 0; i < len(clusters); i++ {
 				left := nextGPOSLookupGlyph(clusters, i, lookup)
-				if left < 0 { break }
+				if left < 0 {
+					break
+				}
 				right := nextGPOSLookupGlyph(clusters, left+1, lookup)
-				if right < 0 { break }
+				if right < 0 {
+					break
+				}
 				key := uint64(uint32(left))<<32 | uint64(uint32(right))
-				if key != pairKey { matched[key] = true }
+				if key != pairKey {
+					matched[key] = true
+				}
 				i = left
 			}
 			lookup.matchedCursivePairs = matched
@@ -2081,7 +2148,9 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			// Lookup in place so repeated PosLookupRecords reuse its Lookup-scoped
 			// VariationIndex cache; the public wrapper deliberately isolates direct
 			// callers and would discard these child-cache writes.
-			if err := applySelectedGPOSCursiveSubtableInPlace(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, lookupDeviceContext); err != nil { return err }
+			if err := applySelectedGPOSCursiveSubtableInPlace(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, lookupDeviceContext); err != nil {
+				return err
+			}
 			if matched[pairKey] {
 				if lookupDeviceContext.cursiveMatchState == nil {
 					lookupDeviceContext.cursiveMatchState = make(map[uint64]bool)
@@ -2103,12 +2172,16 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 func gposLookupEntryIsSparsePositioningOnly(lookups []gposPairLookup, lookupListIndex int) (bool, error) {
 	found := false
 	for _, lookup := range lookups {
-		if lookup.lookupListIndex != lookupListIndex { continue }
+		if lookup.lookupListIndex != lookupListIndex {
+			continue
+		}
 		found = true
 		pairPos := lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil
 		if lookup.unsupported || (lookup.single == nil && !pairPos) ||
 			lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
-			len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 { return false, nil }
+			len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
+			return false, nil
+		}
 	}
 	return found, nil
 }
@@ -2178,6 +2251,7 @@ func gposContextualLookupSparsePositioningOnlyEntry(lookups, entry []gposPairLoo
 	}
 	return true, hasRecords, nil
 }
+
 // gposContextualDependencyHashSlot mixes the low, bounded LookupList index
 // bits before selecting a power-of-two probe-table bucket. This avoids
 // clustering when valid indices share the table's low-bit pattern.
@@ -2479,7 +2553,9 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 }
 
 func firstGPOSDeviceContext(deviceContexts []*gposDeviceContext) *gposDeviceContext {
-	if len(deviceContexts) == 0 { return nil }
+	if len(deviceContexts) == 0 {
+		return nil
+	}
 	return deviceContexts[0]
 }
 
@@ -2690,7 +2766,7 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 		// The complete contextual Lookup is atomic, including nested
 		// PosLookupRecord executions and every position visited by this pass.
 		// Roll back memoized VariationIndex results whenever glyph staging or
-			// the sparse undo journal is rolled back by an error.
+		// the sparse undo journal is rolled back by an error.
 		defer func() {
 			if resultErr != nil {
 				lookupCache = gposVariationDeviceCache{}
@@ -2982,10 +3058,15 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	}
 	deviceContext := &gposDeviceContext{Font: s.Font, PPEM: s.DevicePPEM, VariationCoordinates: s.VariationCoordinates}
 	for _, lookup := range lookups {
-		if lookup.glyphDefinition != nil && lookup.glyphDefinition.variationStore != nil { deviceContext.Store = lookup.glyphDefinition.variationStore; break }
+		if lookup.glyphDefinition != nil && lookup.glyphDefinition.variationStore != nil {
+			deviceContext.Store = lookup.glyphDefinition.variationStore
+			break
+		}
 	}
 	coordinates, coordinateErr := s.Font.normalizedVariationCoordinatesInAxisOrder(s.VariationCoordinates)
-	if coordinateErr != nil { return coordinateErr }
+	if coordinateErr != nil {
+		return coordinateErr
+	}
 	deviceContext.Coordinates = coordinates
 
 	return applySelectedGPOSPositioningPass(shaped, lookups, scale, deviceContext)
@@ -3045,9 +3126,14 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 		}
 		if pairs.cursive != nil {
 			matched := matchedCursivePairsByLookup[pairs.lookupListIndex]
-			if matched == nil { matched = make(map[uint64]bool); matchedCursivePairsByLookup[pairs.lookupListIndex] = matched }
+			if matched == nil {
+				matched = make(map[uint64]bool)
+				matchedCursivePairsByLookup[pairs.lookupListIndex] = matched
+			}
 			pairs.matchedCursivePairs = matched
-			if err := applySelectedGPOSCursiveSubtableInPlace(shaped, pairs.cursive, &pairs, scale, lookupDeviceContext); err != nil { return err }
+			if err := applySelectedGPOSCursiveSubtableInPlace(shaped, pairs.cursive, &pairs, scale, lookupDeviceContext); err != nil {
+				return err
+			}
 		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
@@ -3070,7 +3156,9 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 				// The first SinglePos subtable matching this glyph occurrence
 				// wins, including when its ValueRecord contains only zeroes.
 				matchedGlyphs[i] = true
-				if err := applyOpenTypeGPOSValueRecord(cluster, value, scale, lookupDeviceContext); err != nil { return err }
+				if err := applyOpenTypeGPOSValueRecord(cluster, value, scale, lookupDeviceContext); err != nil {
+					return err
+				}
 			}
 		}
 		for i := 0; i < len(shaped.Clusters); i++ {
@@ -3143,8 +3231,6 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 	return nil
 }
 
-
-
 // applyOpenTypeMarkToLigature attaches marks after a GSUB ligature to its
 // final source component. The shaper records component boundaries during GSUB;
 // marks are never attached when that metadata is absent or inconsistent.
@@ -3163,7 +3249,9 @@ func validateGPOSMarkOffsets(x, y float64) error {
 // together with the cluster positions they describe. A failed later anchor
 // must not leave earlier marks marked as attached in the caller's lookup state.
 func cloneGPOSAttachmentLookupFlags(flags *gposPairLookup) *gposPairLookup {
-	if flags == nil { return nil }
+	if flags == nil {
+		return nil
+	}
 	staged := *flags
 	if flags.matchedAttachmentGlyphs != nil {
 		staged.matchedAttachmentGlyphs = make(map[int]bool, len(flags.matchedAttachmentGlyphs))
@@ -3215,39 +3303,63 @@ func gposAttachmentOperationDeviceContext(context *gposDeviceContext) (*gposDevi
 }
 
 func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil || lookup == nil { return nil }
+	if shaped == nil || lookup == nil {
+		return nil
+	}
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
 	operationContext, cache, publishCache := gposAttachmentOperationDeviceContext(deviceContext)
 	var cacheSnapshot gposVariationDeviceCache
-	if cache != nil { cacheSnapshot = *cache }
+	if cache != nil {
+		cacheSnapshot = *cache
+	}
 	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, operationContext); err != nil {
-		if cache != nil { *cache = cacheSnapshot }
+		if cache != nil {
+			*cache = cacheSnapshot
+		}
 		return err
 	}
-	if publishCache { deviceContext.variationCache = cache }
+	if publishCache {
+		deviceContext.variationCache = cache
+	}
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
 }
 
 func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil || lookup == nil { return nil }
+	if shaped == nil || lookup == nil {
+		return nil
+	}
 	var deviceContext *gposDeviceContext
-	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
+	if len(deviceContexts) > 0 {
+		deviceContext = deviceContexts[0]
+	}
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
-		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
-		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) { continue }
+		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] {
+			continue
+		}
+		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) {
+			continue
+		}
 		markRecord, isMark := lookup.marks[mark.GlyphID]
-		if !isMark { continue }
+		if !isMark {
+			continue
+		}
 		baseIndex := -1
-		for j := i-1; j >= 0; j-- {
+		for j := i - 1; j >= 0; j-- {
 			candidate := &shaped.Clusters[j]
-			if candidate.LigatureSpanContinuation { continue }
-			if !candidate.HasGlyph { break }
-			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) { continue }
+			if candidate.LigatureSpanContinuation {
+				continue
+			}
+			if !candidate.HasGlyph {
+				break
+			}
+			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) {
+				continue
+			}
 			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark {
 				// Marks covered by this subtable may form a normal attachment stack.
 				continue
@@ -3256,13 +3368,20 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 				// Do not cross a visible mark outside this subtable's Mark Coverage.
 				break
 			}
-			if _, ok := lookup.ligatures[candidate.GlyphID]; ok { baseIndex = j; break }
+			if _, ok := lookup.ligatures[candidate.GlyphID]; ok {
+				baseIndex = j
+				break
+			}
 			break
 		}
-		if baseIndex < 0 { continue }
+		if baseIndex < 0 {
+			continue
+		}
 		base := &shaped.Clusters[baseIndex]
 		attach := lookup.ligatures[base.GlyphID]
-		if len(base.LigatureComponents) == 0 || len(base.LigatureComponents) != len(attach.Components) { continue }
+		if len(base.LigatureComponents) == 0 || len(base.LigatureComponents) != len(attach.Components) {
+			continue
+		}
 		// A mark retained inside a non-contiguous GSUB ligature span belongs
 		// to the component immediately preceding it in source order. The
 		// source-only continuation clusters preserve those component boundaries.
@@ -3335,7 +3454,9 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 			}
 		}
 		component := attach.Components[componentIndex]
-		if int(markRecord.Class) >= len(component) || component[markRecord.Class] == nil { continue }
+		if int(markRecord.Class) >= len(component) || component[markRecord.Class] == nil {
+			continue
+		}
 		precedingAdvance := 0.0
 		for j := baseIndex; j < i; j++ {
 			precedingAdvance += shaped.Clusters[j].Advance
@@ -3345,9 +3466,13 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 		}
 		anchor := component[markRecord.Class]
 		baseX, baseY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, base.GlyphID)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark.GlyphID)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		// Preserve both glyph origins while resolving this attachment. The
 		// outer Lookup executor rebases covered marks to the phase-entry
 		// snapshot before a later MarkToLigature Lookup, so replacement across
@@ -3372,7 +3497,9 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 			return errors.New("goheadless: GPOS MarkToLigature advance adjustment overflow")
 		}
 		mark.XOffset, mark.YOffset = newXOffset, newYOffset
-		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
+		if flags != nil && flags.matchedAttachmentGlyphs != nil {
+			flags.matchedAttachmentGlyphs[i] = true
+		}
 	}
 	return nil
 }
@@ -3381,13 +3508,13 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 // reference. VariationIndex values are resolved later through GDEF's
 // ItemVariationStore; they must not be decoded as packed Device deltas.
 type gposDeviceTable struct {
-	StartSize       uint16
-	EndSize         uint16
-	DeltaFormat     uint16
-	Deltas          []int16
-	VariationIndex  bool
-	OuterIndex      uint16
-	InnerIndex      uint16
+	StartSize      uint16
+	EndSize        uint16
+	DeltaFormat    uint16
+	Deltas         []int16
+	VariationIndex bool
+	OuterIndex     uint16
+	InnerIndex     uint16
 }
 
 // parseOpenTypeDeviceTable parses a Device table (or preserves the two indices
@@ -3490,8 +3617,8 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 	}
 	format := binary.BigEndian.Uint16(anchor[:2])
 	result := &gposMarkBaseAnchor{
-		X: int16(binary.BigEndian.Uint16(anchor[2:4])),
-		Y: int16(binary.BigEndian.Uint16(anchor[4:6])),
+		X:            int16(binary.BigEndian.Uint16(anchor[2:4])),
+		Y:            int16(binary.BigEndian.Uint16(anchor[4:6])),
 		AnchorFormat: format,
 	}
 	switch format {
@@ -3654,34 +3781,46 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 
 // parseOpenTypeCursiveCoverage expands Coverage formats 1 and 2 and verifies
 // sorted glyph/range order, contiguous coverage indices, and glyph bounds.
-func parseOpenTypeCursiveCoverage(data []byte, glyphCount uint16) ([]uint16,error) {
-	if len(data)<4 { return nil,errors.New("goheadless: truncated GPOS CursivePos Coverage") }
-	format:=binary.BigEndian.Uint16(data[:2])
-	count:=int(binary.BigEndian.Uint16(data[2:4]))
+func parseOpenTypeCursiveCoverage(data []byte, glyphCount uint16) ([]uint16, error) {
+	if len(data) < 4 {
+		return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage")
+	}
+	format := binary.BigEndian.Uint16(data[:2])
+	count := int(binary.BigEndian.Uint16(data[2:4]))
 	var glyphs []uint16
 	switch format {
 	case 1:
-		if count>(len(data)-4)/2 { return nil,errors.New("goheadless: truncated GPOS CursivePos Coverage glyphs") }
-		glyphs=make([]uint16,count)
-		for i:=0;i<count;i++ {
-			g:=binary.BigEndian.Uint16(data[4+i*2:])
-			if g>=glyphCount || i>0 && g<=glyphs[i-1] { return nil,errors.New("goheadless: invalid GPOS CursivePos Coverage glyph order or range") }
-			glyphs[i]=g
+		if count > (len(data)-4)/2 {
+			return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage glyphs")
+		}
+		glyphs = make([]uint16, count)
+		for i := 0; i < count; i++ {
+			g := binary.BigEndian.Uint16(data[4+i*2:])
+			if g >= glyphCount || i > 0 && g <= glyphs[i-1] {
+				return nil, errors.New("goheadless: invalid GPOS CursivePos Coverage glyph order or range")
+			}
+			glyphs[i] = g
 		}
 	case 2:
-		if count>(len(data)-4)/6 { return nil,errors.New("goheadless: truncated GPOS CursivePos Coverage ranges") }
-		nextIndex:=0
-		for i:=0;i<count;i++ {
-			r:=data[4+i*6:]
-			start,end,index:=binary.BigEndian.Uint16(r),binary.BigEndian.Uint16(r[2:]),int(binary.BigEndian.Uint16(r[4:]))
-			if start>end || end>=glyphCount || index!=nextIndex || i>0 && start<=glyphs[len(glyphs)-1] { return nil,errors.New("goheadless: invalid GPOS CursivePos Coverage range") }
-			for g:=uint32(start);g<=uint32(end);g++ { glyphs=append(glyphs,uint16(g)) }
-			nextIndex+=int(end-start)+1
+		if count > (len(data)-4)/6 {
+			return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage ranges")
+		}
+		nextIndex := 0
+		for i := 0; i < count; i++ {
+			r := data[4+i*6:]
+			start, end, index := binary.BigEndian.Uint16(r), binary.BigEndian.Uint16(r[2:]), int(binary.BigEndian.Uint16(r[4:]))
+			if start > end || end >= glyphCount || index != nextIndex || i > 0 && start <= glyphs[len(glyphs)-1] {
+				return nil, errors.New("goheadless: invalid GPOS CursivePos Coverage range")
+			}
+			for g := uint32(start); g <= uint32(end); g++ {
+				glyphs = append(glyphs, uint16(g))
+			}
+			nextIndex += int(end-start) + 1
 		}
 	default:
-		return nil,errors.New("goheadless: unsupported GPOS CursivePos Coverage format")
+		return nil, errors.New("goheadless: unsupported GPOS CursivePos Coverage format")
 	}
-	return glyphs,nil
+	return glyphs, nil
 }
 
 // applyOpenTypeCursivePositioning connects adjacent covered glyphs in the
@@ -3947,12 +4086,15 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 	if classCount == 0 {
 		return nil, errors.New("goheadless: invalid GPOS MarkToBase class count")
 	}
-	type sibling struct { name string; offset int }
+	type sibling struct {
+		name   string
+		offset int
+	}
 	siblings := []sibling{
-		{name:"MarkCoverage", offset:markCoverageOffset},
-		{name:"BaseCoverage", offset:baseCoverageOffset},
-		{name:"MarkArray", offset:markArrayOffset},
-		{name:"BaseArray", offset:baseArrayOffset},
+		{name: "MarkCoverage", offset: markCoverageOffset},
+		{name: "BaseCoverage", offset: baseCoverageOffset},
+		{name: "MarkArray", offset: markArrayOffset},
+		{name: "BaseArray", offset: baseArrayOffset},
 	}
 	ordered := make([]int, len(siblings))
 	for i, item := range siblings {
@@ -3962,80 +4104,122 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 		ordered[i] = item.offset
 	}
 	sort.Ints(ordered)
-	for i:=1;i<len(ordered);i++ { if ordered[i]==ordered[i-1] { return nil, errors.New("goheadless: duplicate GPOS MarkToBase sibling offset") } }
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i] == ordered[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS MarkToBase sibling offset")
+		}
+	}
 	bounded := func(offset int) []byte {
 		end := contextualSiblingEnd(offset, ordered, len(data))
 		return data[offset:end]
 	}
-	markCoverage,err:=parseOpenTypeCoverage(bounded(markCoverageOffset),glyphCount)
-	if err!=nil{return nil,err}
-	baseCoverage,err:=parseOpenTypeCoverage(bounded(baseCoverageOffset),glyphCount)
-	if err!=nil{return nil,err}
-	markArray,baseArray:=bounded(markArrayOffset),bounded(baseArrayOffset)
-	if len(markArray)<2||len(baseArray)<2{return nil,errors.New("goheadless: truncated GPOS Mark/Base array")}
-	markCount:=int(binary.BigEndian.Uint16(markArray[:2]))
-	baseCount:=int(binary.BigEndian.Uint16(baseArray[:2]))
-	if markCount!=len(markCoverage)||baseCount!=len(baseCoverage)||markCount>(len(markArray)-2)/4{return nil,errors.New("goheadless: GPOS Mark/Base array count does not match Coverage")}
-	recordSize:=2*int(classCount)
-	if baseCount>(len(baseArray)-2)/recordSize{return nil,errors.New("goheadless: truncated GPOS BaseArray records")}
+	markCoverage, err := parseOpenTypeCoverage(bounded(markCoverageOffset), glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	baseCoverage, err := parseOpenTypeCoverage(bounded(baseCoverageOffset), glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	markArray, baseArray := bounded(markArrayOffset), bounded(baseArrayOffset)
+	if len(markArray) < 2 || len(baseArray) < 2 {
+		return nil, errors.New("goheadless: truncated GPOS Mark/Base array")
+	}
+	markCount := int(binary.BigEndian.Uint16(markArray[:2]))
+	baseCount := int(binary.BigEndian.Uint16(baseArray[:2]))
+	if markCount != len(markCoverage) || baseCount != len(baseCoverage) || markCount > (len(markArray)-2)/4 {
+		return nil, errors.New("goheadless: GPOS Mark/Base array count does not match Coverage")
+	}
+	recordSize := 2 * int(classCount)
+	if baseCount > (len(baseArray)-2)/recordSize {
+		return nil, errors.New("goheadless: truncated GPOS BaseArray records")
+	}
 
-	markRecordEnd:=2+markCount*4
-	markOffsets:=make([]int,0,markCount)
-	for i:=0;i<markCount;i++ {
-		offset:=int(binary.BigEndian.Uint16(markArray[2+i*4+2:]))
-		if offset<markRecordEnd||offset>len(markArray)-6{return nil,errors.New("goheadless: invalid GPOS MarkRecord anchor offset")}
-		markOffsets=append(markOffsets,offset)
+	markRecordEnd := 2 + markCount*4
+	markOffsets := make([]int, 0, markCount)
+	for i := 0; i < markCount; i++ {
+		offset := int(binary.BigEndian.Uint16(markArray[2+i*4+2:]))
+		if offset < markRecordEnd || offset > len(markArray)-6 {
+			return nil, errors.New("goheadless: invalid GPOS MarkRecord anchor offset")
+		}
+		markOffsets = append(markOffsets, offset)
 	}
 	sort.Ints(markOffsets)
 	orderedMarks := markOffsets
-	for i:=1;i<len(orderedMarks);i++ { if orderedMarks[i]==orderedMarks[i-1] { return nil,errors.New("goheadless: duplicate GPOS MarkArray anchor offset") } }
+	for i := 1; i < len(orderedMarks); i++ {
+		if orderedMarks[i] == orderedMarks[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS MarkArray anchor offset")
+		}
+	}
 	markAnchor := func(offset int) []byte {
 		end := contextualSiblingEnd(offset, orderedMarks, len(markArray))
 		return markArray[offset:end]
 	}
 
-	baseRecordEnd:=2+baseCount*recordSize
-	baseOffsets:=make([]int,0,baseCount*int(classCount))
-	for i:=0;i<baseCount;i++ {
-		record:=baseArray[2+i*recordSize:2+(i+1)*recordSize]
-		for class:=0;class<int(classCount);class++ {
-			offset:=int(binary.BigEndian.Uint16(record[class*2:]))
-			if offset==0{continue}
-			if offset<baseRecordEnd||offset>len(baseArray)-6{return nil,errors.New("goheadless: GPOS BaseAnchor offset out of bounds")}
-			baseOffsets=append(baseOffsets,offset)
+	baseRecordEnd := 2 + baseCount*recordSize
+	baseOffsets := make([]int, 0, baseCount*int(classCount))
+	for i := 0; i < baseCount; i++ {
+		record := baseArray[2+i*recordSize : 2+(i+1)*recordSize]
+		for class := 0; class < int(classCount); class++ {
+			offset := int(binary.BigEndian.Uint16(record[class*2:]))
+			if offset == 0 {
+				continue
+			}
+			if offset < baseRecordEnd || offset > len(baseArray)-6 {
+				return nil, errors.New("goheadless: GPOS BaseAnchor offset out of bounds")
+			}
+			baseOffsets = append(baseOffsets, offset)
 		}
 	}
 	sort.Ints(baseOffsets)
 	orderedBases := baseOffsets
-	for i:=1;i<len(orderedBases);i++ { if orderedBases[i]==orderedBases[i-1] { return nil,errors.New("goheadless: duplicate GPOS BaseArray anchor offset") } }
+	for i := 1; i < len(orderedBases); i++ {
+		if orderedBases[i] == orderedBases[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS BaseArray anchor offset")
+		}
+	}
 	baseAnchor := func(offset int) []byte {
 		end := contextualSiblingEnd(offset, orderedBases, len(baseArray))
 		return baseArray[offset:end]
 	}
 
-	result:=&gposMarkBaseLookup{marks:make(map[uint16]gposMarkBaseRecord,markCount),bases:make(map[uint16][]*gposMarkBaseAnchor,baseCount),classCount:classCount}
-	for i,glyph:=range markCoverage {
-		record:=markArray[2+i*4:2+(i+1)*4]
-		class:=binary.BigEndian.Uint16(record[:2]);offset:=int(binary.BigEndian.Uint16(record[2:]))
-		if class>=classCount{return nil,errors.New("goheadless: invalid GPOS MarkRecord class")}
-		anchor,anchorErr:=parseOpenTypeAnchorData(markAnchor(offset))
-		if anchorErr!=nil{return nil,fmt.Errorf("goheadless: invalid GPOS MarkToBase MarkRecord anchor for glyph %d at MarkArray offset %d: %w",glyph,offset,anchorErr)}
-		if anchor==nil{return nil,errors.New("goheadless: missing GPOS MarkRecord anchor")}
-		result.marks[glyph]=gposMarkBaseRecord{Class:class,Anchor:*anchor}
-	}
-	for i,glyph:=range baseCoverage {
-		record:=baseArray[2+i*recordSize:2+(i+1)*recordSize]
-		anchors:=make([]*gposMarkBaseAnchor,int(classCount))
-		for class:=0;class<int(classCount);class++ {
-			offset:=int(binary.BigEndian.Uint16(record[class*2:]));if offset==0{continue}
-			anchor,anchorErr:=parseOpenTypeAnchorData(baseAnchor(offset))
-			if anchorErr!=nil{return nil,fmt.Errorf("goheadless: invalid GPOS MarkToBase BaseAnchor for glyph %d class %d at BaseArray offset %d: %w",glyph,class,offset,anchorErr)}
-			if anchor==nil{return nil,errors.New("goheadless: missing GPOS BaseAnchor")}
-			anchors[class]=anchor
+	result := &gposMarkBaseLookup{marks: make(map[uint16]gposMarkBaseRecord, markCount), bases: make(map[uint16][]*gposMarkBaseAnchor, baseCount), classCount: classCount}
+	for i, glyph := range markCoverage {
+		record := markArray[2+i*4 : 2+(i+1)*4]
+		class := binary.BigEndian.Uint16(record[:2])
+		offset := int(binary.BigEndian.Uint16(record[2:]))
+		if class >= classCount {
+			return nil, errors.New("goheadless: invalid GPOS MarkRecord class")
 		}
-		result.bases[glyph]=anchors
+		anchor, anchorErr := parseOpenTypeAnchorData(markAnchor(offset))
+		if anchorErr != nil {
+			return nil, fmt.Errorf("goheadless: invalid GPOS MarkToBase MarkRecord anchor for glyph %d at MarkArray offset %d: %w", glyph, offset, anchorErr)
+		}
+		if anchor == nil {
+			return nil, errors.New("goheadless: missing GPOS MarkRecord anchor")
+		}
+		result.marks[glyph] = gposMarkBaseRecord{Class: class, Anchor: *anchor}
 	}
-	return result,nil
+	for i, glyph := range baseCoverage {
+		record := baseArray[2+i*recordSize : 2+(i+1)*recordSize]
+		anchors := make([]*gposMarkBaseAnchor, int(classCount))
+		for class := 0; class < int(classCount); class++ {
+			offset := int(binary.BigEndian.Uint16(record[class*2:]))
+			if offset == 0 {
+				continue
+			}
+			anchor, anchorErr := parseOpenTypeAnchorData(baseAnchor(offset))
+			if anchorErr != nil {
+				return nil, fmt.Errorf("goheadless: invalid GPOS MarkToBase BaseAnchor for glyph %d class %d at BaseArray offset %d: %w", glyph, class, offset, anchorErr)
+			}
+			if anchor == nil {
+				return nil, errors.New("goheadless: missing GPOS BaseAnchor")
+			}
+			anchors[class] = anchor
+		}
+		result.bases[glyph] = anchors
+	}
+	return result, nil
 }
 
 // applyOpenTypeMarkToBase aligns each combining mark with the matching
@@ -4046,7 +4230,9 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 }
 
 func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil || lookup == nil { return nil }
+	if shaped == nil || lookup == nil {
+		return nil
+	}
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	parentDeviceContext := firstGPOSDeviceContext(deviceContexts)
@@ -4058,10 +4244,14 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 		cacheSnapshot = *cache
 	}
 	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, operationContext); err != nil {
-		if cache != nil { *cache = cacheSnapshot }
+		if cache != nil {
+			*cache = cacheSnapshot
+		}
 		return err
 	}
-	if publishCache { parentDeviceContext.variationCache = cache }
+	if publishCache {
+		parentDeviceContext.variationCache = cache
+	}
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
@@ -4214,9 +4404,13 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		return data[offset:end]
 	}
 	markCoverage, err := parseOpenTypeCoverage(bounded(markCoverageOffset), glyphCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	ligatureCoverage, err := parseOpenTypeCoverage(bounded(ligatureCoverageOffset), glyphCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	markArray, ligatureArray := bounded(markArrayOffset), bounded(ligatureArrayOffset)
 	if len(markArray) < 2 || len(ligatureArray) < 2 {
 		return nil, errors.New("goheadless: truncated GPOS MarkToLigature arrays")
@@ -4248,17 +4442,21 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		return markArray[offset:end]
 	}
 	result := &gposMarkLigatureLookup{
-		marks: make(map[uint16]gposMarkBaseRecord, markCount),
-		ligatures: make(map[uint16]gposMarkLigatureAttach, ligatureCount),
+		marks:      make(map[uint16]gposMarkBaseRecord, markCount),
+		ligatures:  make(map[uint16]gposMarkLigatureAttach, ligatureCount),
 		classCount: classCount,
 	}
 	for i, glyph := range markCoverage {
-		record := markArray[2+i*4:2+(i+1)*4]
+		record := markArray[2+i*4 : 2+(i+1)*4]
 		class := binary.BigEndian.Uint16(record[:2])
 		offset := int(binary.BigEndian.Uint16(record[2:]))
-		if class >= classCount { return nil, errors.New("goheadless: invalid GPOS MarkRecord class") }
+		if class >= classCount {
+			return nil, errors.New("goheadless: invalid GPOS MarkRecord class")
+		}
 		anchor, anchorErr := parseOpenTypeAnchorData(markAnchorData(offset))
-		if anchorErr != nil { return nil, anchorErr }
+		if anchorErr != nil {
+			return nil, anchorErr
+		}
 		result.marks[glyph] = gposMarkBaseRecord{Class: class, Anchor: *anchor}
 	}
 	attachOffsets := make([]int, 0, ligatureCount)
@@ -4289,10 +4487,12 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		componentRecordsEnd := 2 + componentCount*recordSize
 		anchorOffsets := make([]int, 0, componentCount*int(classCount))
 		for component := 0; component < componentCount; component++ {
-			record := attach[2+component*recordSize:2+(component+1)*recordSize]
+			record := attach[2+component*recordSize : 2+(component+1)*recordSize]
 			for class := 0; class < int(classCount); class++ {
 				offset := int(binary.BigEndian.Uint16(record[class*2:]))
-				if offset == 0 { continue }
+				if offset == 0 {
+					continue
+				}
 				if offset < componentRecordsEnd || offset > len(attach)-6 {
 					return nil, errors.New("goheadless: GPOS LigatureAttach anchor offset out of bounds")
 				}
@@ -4308,14 +4508,18 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		}
 		components := make([][]*gposMarkBaseAnchor, componentCount)
 		for component := 0; component < componentCount; component++ {
-			record := attach[2+component*recordSize:2+(component+1)*recordSize]
+			record := attach[2+component*recordSize : 2+(component+1)*recordSize]
 			anchors := make([]*gposMarkBaseAnchor, int(classCount))
 			for class := 0; class < int(classCount); class++ {
 				offset := int(binary.BigEndian.Uint16(record[class*2:]))
-				if offset == 0 { continue }
+				if offset == 0 {
+					continue
+				}
 				end := contextualSiblingEnd(offset, orderedAnchors, len(attach))
 				anchor, anchorErr := parseOpenTypeAnchorData(attach[offset:end])
-				if anchorErr != nil { return nil, anchorErr }
+				if anchorErr != nil {
+					return nil, anchorErr
+				}
 				anchors[class] = anchor
 			}
 			components[component] = anchors
@@ -4357,9 +4561,13 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 		return data[offset:end]
 	}
 	mark1Coverage, err := parseOpenTypeCoverage(bounded(mark1CoverageOffset), glyphCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	mark2Coverage, err := parseOpenTypeCoverage(bounded(mark2CoverageOffset), glyphCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	mark1Array, mark2Array := bounded(mark1ArrayOffset), bounded(mark2ArrayOffset)
 	if len(mark1Array) < 2 || len(mark2Array) < 2 {
 		return nil, errors.New("goheadless: truncated GPOS Mark1/Mark2 arrays")
@@ -4374,7 +4582,7 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 	mark1RecordEnd := 2 + mark1Count*4
 	mark1Offsets := make([]int, 0, mark1Count)
 	for i := 0; i < mark1Count; i++ {
-		record := mark1Array[2+i*4:2+(i+1)*4]
+		record := mark1Array[2+i*4 : 2+(i+1)*4]
 		class := binary.BigEndian.Uint16(record[:2])
 		offset := int(binary.BigEndian.Uint16(record[2:]))
 		if class >= classCount || offset < mark1RecordEnd || offset > len(mark1Array)-6 {
@@ -4394,25 +4602,29 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 		return mark1Array[offset:end]
 	}
 	result := &gposMarkMarkLookup{
-		marks: make(map[uint16]gposMarkBaseRecord, mark1Count),
-		mark2: make(map[uint16][]*gposMarkBaseAnchor, mark2Count),
+		marks:      make(map[uint16]gposMarkBaseRecord, mark1Count),
+		mark2:      make(map[uint16][]*gposMarkBaseAnchor, mark2Count),
 		classCount: classCount,
 	}
 	for i, glyph := range mark1Coverage {
-		record := mark1Array[2+i*4:2+(i+1)*4]
+		record := mark1Array[2+i*4 : 2+(i+1)*4]
 		class := binary.BigEndian.Uint16(record[:2])
 		offset := int(binary.BigEndian.Uint16(record[2:]))
 		anchor, anchorErr := parseOpenTypeAnchorData(mark1Anchor(offset))
-		if anchorErr != nil { return nil, anchorErr }
+		if anchorErr != nil {
+			return nil, anchorErr
+		}
 		result.marks[glyph] = gposMarkBaseRecord{Class: class, Anchor: *anchor}
 	}
 	mark2RecordEnd := 2 + mark2Count*recordSize
 	mark2Offsets := make([]int, 0, mark2Count*int(classCount))
 	for i := 0; i < mark2Count; i++ {
-		record := mark2Array[2+i*recordSize:2+(i+1)*recordSize]
+		record := mark2Array[2+i*recordSize : 2+(i+1)*recordSize]
 		for class := 0; class < int(classCount); class++ {
 			offset := int(binary.BigEndian.Uint16(record[class*2:]))
-			if offset == 0 { continue }
+			if offset == 0 {
+				continue
+			}
 			if offset < mark2RecordEnd || offset > len(mark2Array)-6 {
 				return nil, errors.New("goheadless: GPOS Mark2Anchor offset out of bounds")
 			}
@@ -4427,14 +4639,18 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 		}
 	}
 	for i, glyph := range mark2Coverage {
-		record := mark2Array[2+i*recordSize:2+(i+1)*recordSize]
+		record := mark2Array[2+i*recordSize : 2+(i+1)*recordSize]
 		anchors := make([]*gposMarkBaseAnchor, int(classCount))
 		for class := 0; class < int(classCount); class++ {
 			offset := int(binary.BigEndian.Uint16(record[class*2:]))
-			if offset == 0 { continue }
+			if offset == 0 {
+				continue
+			}
 			end := contextualSiblingEnd(offset, orderedMark2, len(mark2Array))
 			anchor, anchorErr := parseOpenTypeAnchorData(mark2Array[offset:end])
-			if anchorErr != nil { return nil, anchorErr }
+			if anchorErr != nil {
+				return nil, anchorErr
+			}
 			anchors[class] = anchor
 		}
 		result.mark2[glyph] = anchors
@@ -4457,34 +4673,52 @@ func applySelectedGPOSMarkToMarkSubtableInPlace(shaped *ShapedText, lookup *gpos
 }
 
 func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil || lookup == nil { return nil }
+	if shaped == nil || lookup == nil {
+		return nil
+	}
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
 	operationContext, cache, publishCache := gposAttachmentOperationDeviceContext(deviceContext)
 	var cacheSnapshot gposVariationDeviceCache
-	if cache != nil { cacheSnapshot = *cache }
+	if cache != nil {
+		cacheSnapshot = *cache
+	}
 	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, operationContext); err != nil {
-		if cache != nil { *cache = cacheSnapshot }
+		if cache != nil {
+			*cache = cacheSnapshot
+		}
 		return err
 	}
-	if publishCache { deviceContext.variationCache = cache }
+	if publishCache {
+		deviceContext.variationCache = cache
+	}
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
 }
 
 func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil || lookup == nil { return nil }
+	if shaped == nil || lookup == nil {
+		return nil
+	}
 	var deviceContext *gposDeviceContext
-	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
+	if len(deviceContexts) > 0 {
+		deviceContext = deviceContexts[0]
+	}
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
-		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
-		if !mark1.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark1.GlyphID)) { continue }
+		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] {
+			continue
+		}
+		if !mark1.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark1.GlyphID)) {
+			continue
+		}
 		markRecord, ok := lookup.marks[mark1.GlyphID]
-		if !ok { continue }
-		parentIndex := i-1
+		if !ok {
+			continue
+		}
+		parentIndex := i - 1
 		for parentIndex >= 0 {
 			candidate := &shaped.Clusters[parentIndex]
 			if candidate.HasGlyph && (flags == nil || !gposLookupIgnoresGlyph(*flags, candidate.GlyphID)) {
@@ -4492,10 +4726,14 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			}
 			parentIndex--
 		}
-		if parentIndex < 0 { continue }
+		if parentIndex < 0 {
+			continue
+		}
 		parent := &shaped.Clusters[parentIndex]
 		anchors, ok := lookup.mark2[parent.GlyphID]
-		if !ok || int(markRecord.Class) >= len(anchors) || anchors[markRecord.Class] == nil { continue }
+		if !ok || int(markRecord.Class) >= len(anchors) || anchors[markRecord.Class] == nil {
+			continue
+		}
 		// LookupFlag may skip glyphs between the parent mark and this mark.
 		// Those glyphs still occupy advance in the run, so account for every
 		// intervening cluster when converting the parent-relative anchor into
@@ -4508,8 +4746,14 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			}
 		}
 		anchor := anchors[markRecord.Class]
-		parentX, parentY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, parent.GlyphID); if err != nil { return err }
-		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark1.GlyphID); if err != nil { return err }
+		parentX, parentY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, parent.GlyphID)
+		if err != nil {
+			return err
+		}
+		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark1.GlyphID)
+		if err != nil {
+			return err
+		}
 		// MarkToMark establishes the child's position from the parent's
 		// resolved origin and the two attachment anchors. The child's previous
 		// placement is replaced; carrying it forward would double-apply an
@@ -4534,7 +4778,9 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			return errors.New("goheadless: GPOS MarkToMark advance adjustment overflow")
 		}
 		mark1.XOffset, mark1.YOffset = newXOffset, newYOffset
-		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
+		if flags != nil && flags.matchedAttachmentGlyphs != nil {
+			flags.matchedAttachmentGlyphs[i] = true
+		}
 	}
 	return nil
 }
@@ -4776,20 +5022,19 @@ func parseOpenTypeExtensionPositioningSubtable(extension []byte) ([]byte, error)
 	return extension[int(targetOffset):], nil
 }
 
-
 // gposLookupRecord identifies a positioning lookup to execute at one input
 // sequence position. Contextual lookup execution is intentionally separate
 // from binary parsing so records can be validated before being dispatched.
 type gposLookupRecord struct {
-	SequenceIndex uint16
+	SequenceIndex   uint16
 	LookupListIndex uint16
 }
 
 type gposContextRule struct {
 	Backtrack [][]uint16
-	Input [][]uint16
+	Input     [][]uint16
 	Lookahead [][]uint16
-	Records []gposLookupRecord
+	Records   []gposLookupRecord
 	// sortedGlyphSets is set only by parsers that build candidate lists from
 	// OpenType Coverage or ascending ClassDef expansion.
 	sortedGlyphSets bool
@@ -4820,9 +5065,13 @@ func parseOpenTypeContextPositionFormat3(data []byte, glyphCount, lookupCount ui
 		}
 	}
 	coverages, err := parseOpenTypeContextCoverageSiblings(data, offsets, glyphCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	records, err := parseOpenTypePositionLookupRecords(data[headerEnd:headerEnd+recordCount*4], recordCount, inputCount, lookupCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	return []gposContextRule{{Input: coverages, Records: records, sortedGlyphSets: true}}, nil
 }
 
@@ -5029,7 +5278,6 @@ func parseOpenTypePositionLookupRecords(data []byte, count, inputCount int, look
 	return result, nil
 }
 
-
 // parseOpenTypeContextPositionFormat1 parses glyph-based ContextPos rules.
 // RuleSet and PosRule offsets are resolved against their bounded sibling
 // regions; each rule's first glyph is supplied by the parent Coverage index.
@@ -5073,7 +5321,9 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	}
 	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	if len(coverage) != ruleSetCount {
 		return nil, errors.New("goheadless: GPOS ContextPos Coverage count does not match RuleSet count")
 	}
@@ -5081,11 +5331,17 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	setBoundaries := siblings
 	for i := 0; i < ruleSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
-		if offset == 0 { continue }
+		if offset == 0 {
+			continue
+		}
 		end := contextualSiblingEnd(offset, setBoundaries, len(data))
-		if offset > end-2 { return nil, errors.New("goheadless: truncated GPOS ContextPos RuleSet") }
+		if offset > end-2 {
+			return nil, errors.New("goheadless: truncated GPOS ContextPos RuleSet")
+		}
 		count := int(binary.BigEndian.Uint16(data[offset:]))
-		if count > (end-offset-2)/2 { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule offsets") }
+		if count > (end-offset-2)/2 {
+			return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule offsets")
+		}
 		ruleOffsets := make([]int, count)
 		for j := range ruleOffsets {
 			ruleOffsets[j] = offset + int(binary.BigEndian.Uint16(data[offset+2+j*2:]))
@@ -5094,29 +5350,41 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 			}
 		}
 		ruleBoundaries, err := sortOpenTypeContextSiblingOffsetsOwned(ruleOffsets)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		for _, ruleOffset := range ruleOffsets {
 			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, end)
-			if ruleOffset > ruleEnd-4 { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule") }
+			if ruleOffset > ruleEnd-4 {
+				return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule")
+			}
 			glyphs := int(binary.BigEndian.Uint16(data[ruleOffset:]))
 			recordCount := int(binary.BigEndian.Uint16(data[ruleOffset+2:]))
-			if glyphs == 0 { return nil, errors.New("goheadless: GPOS ContextPos PosRule has zero input glyphs") }
-			inputEnd := ruleOffset+4+(glyphs-1)*2
-			recordsEnd := inputEnd+recordCount*4
-			if inputEnd > ruleEnd || recordsEnd > ruleEnd { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule glyphs or records") }
+			if glyphs == 0 {
+				return nil, errors.New("goheadless: GPOS ContextPos PosRule has zero input glyphs")
+			}
+			inputEnd := ruleOffset + 4 + (glyphs-1)*2
+			recordsEnd := inputEnd + recordCount*4
+			if inputEnd > ruleEnd || recordsEnd > ruleEnd {
+				return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule glyphs or records")
+			}
 			input := make([][]uint16, glyphs)
 			input[0] = []uint16{coverage[i]}
-			for k:=1;k<glyphs;k++ {
-				gid:=binary.BigEndian.Uint16(data[ruleOffset+4+(k-1)*2:])
-				if gid>=glyphCount { return nil, errors.New("goheadless: GPOS ContextPos input glyph out of range") }
-				input[k]=[]uint16{gid}
+			for k := 1; k < glyphs; k++ {
+				gid := binary.BigEndian.Uint16(data[ruleOffset+4+(k-1)*2:])
+				if gid >= glyphCount {
+					return nil, errors.New("goheadless: GPOS ContextPos input glyph out of range")
+				}
+				input[k] = []uint16{gid}
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[inputEnd:recordsEnd], recordCount, glyphs, lookupCount)
-			if err != nil { return nil, err }
-			rules=append(rules,gposContextRule{Input:input,Records:records,sortedGlyphSets:true})
+			if err != nil {
+				return nil, err
+			}
+			rules = append(rules, gposContextRule{Input: input, Records: records, sortedGlyphSets: true})
 		}
 	}
-	return rules,nil
+	return rules, nil
 }
 
 // mergeSortedOpenTypeOffsets combines two ascending, duplicate-free offset
@@ -5178,7 +5446,6 @@ func contextualSiblingEnd(offset int, siblings []int, fallback int) int {
 	}
 	return fallback
 }
-
 
 // parseOpenTypeContextPositionFormat2 parses class-based ContextPos rules.
 // ClassDef values select the first-glyph PosClassSet; each PosClassRule then
@@ -5380,7 +5647,6 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 	return classes, nil
 }
 
-
 // parseOpenTypeChainContextPositionFormat1 parses glyph-based chained
 // ContextPos rules. Backtrack glyphs are stored nearest-first, followed by
 // input glyphs (excluding the first glyph supplied by Coverage), lookahead
@@ -5476,15 +5742,21 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 						return nil, fmt.Errorf("goheadless: GPOS ChainContextPos %s glyph out of range", label)
 					}
 				}
-				position += count*2
+				position += count * 2
 				return glyphs, nil
 			}
 			backtrack, err := readGlyphs("backtrack")
-			if err != nil { return nil, err }
+			if err != nil {
+				return nil, err
+			}
 			inputTail, err := readGlyphs("input")
-			if err != nil { return nil, err }
+			if err != nil {
+				return nil, err
+			}
 			lookahead, err := readGlyphs("lookahead")
-			if err != nil { return nil, err }
+			if err != nil {
+				return nil, err
+			}
 			if position > ruleEnd-2 {
 				return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosCount")
 			}
@@ -5507,7 +5779,9 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 				look[i] = []uint16{glyph}
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, len(input), lookupCount)
-			if err != nil { return nil, err }
+			if err != nil {
+				return nil, err
+			}
 			rules = append(rules, gposContextRule{Backtrack: back, Input: input, Lookahead: look, Records: records, sortedGlyphSets: true})
 		}
 	}
@@ -5551,18 +5825,33 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 	siblings = append(siblings, childOffsets[:]...)
 	var err error
 	siblings, err = sortOpenTypeContextSiblingOffsetsOwned(siblings)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	readClassDef := func(offset int) ([]uint16, error) {
 		end := contextualSiblingEnd(offset, siblings, len(data))
 		return parseOpenTypeContextClassDefinition(data[offset:end], glyphCount, 0xffff)
 	}
 	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
-	if err != nil { return nil, err }
-	if len(coverage) == 0 { return nil, errors.New("goheadless: GPOS ChainContextPos format 2 Coverage is empty") }
-	backClasses, err := readClassDef(backClassOffset); if err != nil { return nil, err }
-	inputClasses, err := readClassDef(inputClassOffset); if err != nil { return nil, err }
-	lookClasses, err := readClassDef(lookClassOffset); if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
+	if len(coverage) == 0 {
+		return nil, errors.New("goheadless: GPOS ChainContextPos format 2 Coverage is empty")
+	}
+	backClasses, err := readClassDef(backClassOffset)
+	if err != nil {
+		return nil, err
+	}
+	inputClasses, err := readClassDef(inputClassOffset)
+	if err != nil {
+		return nil, err
+	}
+	lookClasses, err := readClassDef(lookClassOffset)
+	if err != nil {
+		return nil, err
+	}
 	backGlyphs, inputGlyphs, lookGlyphs := expandOpenTypeClassGlyphs(backClasses), expandOpenTypeClassGlyphs(inputClasses), expandOpenTypeClassGlyphs(lookClasses)
 	coverageByClass := make(map[uint16][]uint16)
 	for _, glyph := range coverage {
@@ -5575,11 +5864,17 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 	var rules []gposContextRule
 	for classID := 0; classID < classSetCount; classID++ {
 		setOffset := int(binary.BigEndian.Uint16(data[12+classID*2:]))
-		if setOffset == 0 { continue }
+		if setOffset == 0 {
+			continue
+		}
 		setEnd := contextualSiblingEnd(setOffset, siblings, len(data))
-		if setOffset > setEnd-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosClassSet") }
+		if setOffset > setEnd-2 {
+			return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosClassSet")
+		}
 		ruleCount := int(binary.BigEndian.Uint16(data[setOffset:]))
-		if ruleCount > (setEnd-setOffset-2)/2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosClassRule offsets") }
+		if ruleCount > (setEnd-setOffset-2)/2 {
+			return nil, errors.New("goheadless: truncated GPOS ChainContextPos ChainPosClassRule offsets")
+		}
 		ruleOffsets := make([]int, ruleCount)
 		for i := range ruleOffsets {
 			ruleOffsets[i] = setOffset + int(binary.BigEndian.Uint16(data[setOffset+2+i*2:]))
@@ -5588,26 +5883,45 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 			}
 		}
 		ruleBoundaries, err := sortOpenTypeContextSiblingOffsetsOwned(ruleOffsets)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		for _, ruleOffset := range ruleOffsets {
 			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, setEnd)
 			position := ruleOffset
 			readClasses := func(label string) ([]uint16, error) {
-				if position > ruleEnd-2 { return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s class count", label) }
-				count := int(binary.BigEndian.Uint16(data[position:])); position += 2
-				if count > (ruleEnd-position)/2 { return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s classes", label) }
+				if position > ruleEnd-2 {
+					return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s class count", label)
+				}
+				count := int(binary.BigEndian.Uint16(data[position:]))
+				position += 2
+				if count > (ruleEnd-position)/2 {
+					return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s classes", label)
+				}
 				values := make([]uint16, count)
 				for i := range values {
 					values[i] = binary.BigEndian.Uint16(data[position+i*2:])
 				}
-				position += count*2
+				position += count * 2
 				return values, nil
 			}
-			back, err := readClasses("backtrack"); if err != nil { return nil, err }
-			inputTail, err := readClasses("input"); if err != nil { return nil, err }
-			look, err := readClasses("lookahead"); if err != nil { return nil, err }
-			if position > ruleEnd-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosCount") }
-			recordCount := int(binary.BigEndian.Uint16(data[position:])); position += 2
+			back, err := readClasses("backtrack")
+			if err != nil {
+				return nil, err
+			}
+			inputTail, err := readClasses("input")
+			if err != nil {
+				return nil, err
+			}
+			look, err := readClasses("lookahead")
+			if err != nil {
+				return nil, err
+			}
+			if position > ruleEnd-2 {
+				return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosCount")
+			}
+			recordCount := int(binary.BigEndian.Uint16(data[position:]))
+			position += 2
 			if recordCount > (ruleEnd-position)/4 || position+recordCount*4 != ruleEnd {
 				return nil, errors.New("goheadless: invalid GPOS ChainContextPos PosLookupRecords bounds")
 			}
@@ -5624,13 +5938,14 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 				lookahead[i] = lookGlyphs[c]
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, len(input), lookupCount)
-			if err != nil { return nil, err }
+			if err != nil {
+				return nil, err
+			}
 			rules = append(rules, gposContextRule{Backtrack: backtrack, Input: input, Lookahead: lookahead, Records: records, sortedGlyphSets: true})
 		}
 	}
 	return rules, nil
 }
-
 
 // matchOpenTypeContextRule checks one contextual rule against glyph-bearing
 // shaped clusters. Backtrack entries are matched nearest-first; non-glyph
@@ -5671,12 +5986,18 @@ func openTypeContextGlyphSetContains(allowed []uint16, glyph uint16, sorted bool
 		low, high := 0, len(allowed)
 		for low < high {
 			mid := low + (high-low)/2
-			if allowed[mid] < glyph { low = mid + 1 } else { high = mid }
+			if allowed[mid] < glyph {
+				low = mid + 1
+			} else {
+				high = mid
+			}
 		}
 		return low < len(allowed) && allowed[low] == glyph
 	}
 	for _, candidate := range allowed {
-		if candidate == glyph { return true }
+		if candidate == glyph {
+			return true
+		}
 	}
 	return false
 }
@@ -5737,19 +6058,19 @@ func matchOpenTypeContextRuleWithLookupMode(clusters []ShapedCluster, position i
 }
 
 type gposDeviceAdjustment struct {
-	Delta        float64
-	Variation    bool
+	Delta     float64
+	Variation bool
 }
 
 type gposDeviceContext struct {
-	Font *FontContainer
-	PPEM uint16
-	Store *itemVariationStore
-	Coordinates    []float64
+	Font        *FontContainer
+	PPEM        uint16
+	Store       *itemVariationStore
+	Coordinates []float64
 	// VariationCoordinates are user-space fvar coordinates used to resolve
 	// Anchor format 2 points against the varied glyph outline.
 	VariationCoordinates map[string]float64
-	variationCache *gposVariationDeviceCache
+	variationCache       *gposVariationDeviceCache
 	// cursiveMatchState tracks pairs already consumed by contextual
 	// PosLookupRecords that share this child Lookup execution context.
 	cursiveMatchState map[uint64]bool
@@ -5784,7 +6105,9 @@ func gposGlyphOutlinePoint(font *FontContainer, glyph, pointIndex uint16, coordi
 // effectiveGPOSAnchorPosition applies Anchor format 3 Device and VariationIndex
 // deltas after scaling the base design-unit coordinates.
 func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64) (float64, float64, error) {
-	if anchor == nil { return 0, 0, nil }
+	if anchor == nil {
+		return 0, 0, nil
+	}
 	if anchor.AnchorFormat == 2 {
 		return 0, 0, errors.New("goheadless: GPOS Anchor format 2 requires glyph outline point resolution")
 	}
@@ -5794,7 +6117,9 @@ func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDevice
 // effectiveGPOSAnchorPositionForGlyph resolves an Anchor format 2 point against
 // the expanded outline of the glyph that owns this anchor.
 func effectiveGPOSAnchorPositionForGlyph(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64, glyph uint16) (float64, float64, error) {
-	if anchor == nil { return 0, 0, nil }
+	if anchor == nil {
+		return 0, 0, nil
+	}
 	if anchor.AnchorFormat != 2 {
 		return effectiveGPOSAnchorPosition(anchor, context, scale)
 	}
@@ -5802,7 +6127,9 @@ func effectiveGPOSAnchorPositionForGlyph(anchor *gposMarkBaseAnchor, context *gp
 		return 0, 0, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
 	}
 	point, err := gposGlyphOutlinePoint(context.Font, glyph, anchor.PointIndex, context.VariationCoordinates)
-	if err != nil { return 0, 0, err }
+	if err != nil {
+		return 0, 0, err
+	}
 	return effectiveGPOSAnchorCoordinates(anchor, float64(point.X), float64(point.Y), context, scale)
 }
 
@@ -5937,13 +6264,20 @@ func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY
 	// The X/Y Device adjustments form one Anchor format 3 operation. Do not
 	// retain an X VariationIndex memoization write if the Y adjustment fails.
 	cacheSnapshot := *cache
-	for _, adjustment := range []struct { device *gposDeviceTable; target *float64 }{{anchor.XDevice, &x}, {anchor.YDevice, &y}} {
+	for _, adjustment := range []struct {
+		device *gposDeviceTable
+		target *float64
+	}{{anchor.XDevice, &x}, {anchor.YDevice, &y}} {
 		value, err := cache.evaluate(adjustment.device, context)
 		if err != nil {
 			*cache = cacheSnapshot
 			return 0, 0, err
 		}
-		if value.Variation { *adjustment.target += value.Delta * scale } else { *adjustment.target += value.Delta }
+		if value.Variation {
+			*adjustment.target += value.Delta * scale
+		} else {
+			*adjustment.target += value.Delta
+		}
 	}
 	if math.IsNaN(x) || math.IsInf(x, 0) || math.IsNaN(y) || math.IsInf(y, 0) {
 		*cache = cacheSnapshot
