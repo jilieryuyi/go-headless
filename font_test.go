@@ -64355,3 +64355,66 @@ func TestGPOSCursivePositioningUsesVariationAwareCompositeOutline(t *testing.T) 
 		}
 	})
 }
+
+// TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically
+// verifies that an invalid Anchor format-2 point in a later CursivePos pair
+// rolls back earlier pair offsets and caller-owned match bookkeeping in both
+// the LTR and RTL execution orders.
+func TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	context := &gposDeviceContext{Font: font, VariationCoordinates: map[string]float64{"wght": 200}}
+	valid := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}
+	invalid := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0xffff}
+
+	tests := []struct {
+		name   string
+		flags  *gposPairLookup
+		records map[uint16]gposCursiveRecord
+	}{
+		{
+			name: "LTR later pair has invalid nested composite entry",
+			records: map[uint16]gposCursiveRecord{
+				2: {Exit: valid, Entry: invalid},
+				3: {Entry: valid, Exit: valid},
+			},
+		},
+		{
+			name:  "RTL later pair has invalid nested composite entry",
+			flags: &gposPairLookup{lookupFlag: 0x0001},
+			records: map[uint16]gposCursiveRecord{
+				2: {Exit: valid, Entry: valid},
+				3: {Entry: invalid, Exit: valid},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 2, HasGlyph: true, Advance: 120, XOffset: 7, YOffset: 11},
+				{GlyphID: 3, HasGlyph: true, Advance: 90, XOffset: 13, YOffset: 17},
+				{GlyphID: 2, HasGlyph: true, Advance: 80, XOffset: 19, YOffset: 23},
+			}}
+			originalClusters := append([]ShapedCluster(nil), shaped.Clusters...)
+			flags := test.flags
+			if flags == nil {
+				flags = &gposPairLookup{}
+			}
+			const priorPair = uint64(7)<<32 | 8
+			flags.matchedCursivePairs = map[uint64]bool{priorPair: true}
+			originalMatches := map[uint64]bool{priorPair: true}
+			lookup := &gposCursiveLookup{records: test.records}
+
+			err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1, context)
+			if err == nil || !strings.Contains(err.Error(), "point index") {
+				t.Fatalf("CursivePos invalid variable composite anchor error = %v, want point-index error", err)
+			}
+			if !reflect.DeepEqual(shaped.Clusters, originalClusters) {
+				t.Fatalf("failed CursivePos changed earlier pair offsets: got %#v, want %#v", shaped.Clusters, originalClusters)
+			}
+			if !reflect.DeepEqual(flags.matchedCursivePairs, originalMatches) {
+				t.Fatalf("failed CursivePos changed caller match journal: got %#v, want %#v", flags.matchedCursivePairs, originalMatches)
+			}
+		})
+	}
+}
+
