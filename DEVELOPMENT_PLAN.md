@@ -1025,20 +1025,36 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4552 — reject opaque/typed GDEF top-level child aliases (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add GDEF 1.2 alias cases for GlyphClassDef/AttachList and LigCaretList/MarkGlyphSetsDef.
+- [x] Require duplicate-offset rejection before either child parser interprets the shared payload.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4552 test.
+- [ ] Run Stage 4551 typed-child alias tests plus GDEF top-level offset, ItemVariationStore alias, and MarkGlyphSets sibling-boundary regressions.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `cabc77bcd625eed2637ab072931198ad13245e86`. Existing production logic rejects duplicate top-level child offsets before dispatching typed or opaque child parsers; this stage extends coverage to mixed opaque/typed pairs.
+
+**Acceptance:** GDEF must reject shared offsets between opaque AttachList/LigCaretList entries and typed GlyphClassDef/MarkGlyphSetsDef entries before interpreting the shared payload.
+
+---
+
 ## Font Stage 4551 — reject aliased typed GDEF top-level children (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add typed-child alias cases for GlyphClassDef/MarkAttachClassDef in GDEF 1.0, and GlyphClassDef/MarkGlyphSetsDef plus MarkAttachClassDef/MarkGlyphSetsDef in GDEF 1.2.
 - [x] Require the parser to reject each shared child offset with the duplicate-child-offset error.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4551 test.
-- [ ] Run related GDEF top-level offset, ItemVariationStore alias, MarkGlyphSets sibling-boundary, and ClassDef sibling-boundary regressions.
-- [ ] Rerun focused tests for Stages 4550, 4549, and 4548 to close their logged-command mismatches.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
-- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused Stage 4551 test; latest user root `debug.log` confirms PASS.
+- [x] Run related GDEF top-level offset, ItemVariationStore alias, MarkGlyphSets sibling-boundary, and ClassDef sibling-boundary regressions; latest user root `debug.log` confirms PASS.
+- [x] Rerun focused tests for Stages 4550, 4549, and 4548; latest user root `debug.log` confirms PASS.
+- [x] Run `go test ./... -timeout=300s`; latest user root `debug.log` confirms all packages PASS (exit 0). Ignore CI results.
+- [x] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `33c63261c32a372a4d531f957f02b8278135b544`. The existing GDEF parser already sorts the top-level child offsets and rejects duplicates before parsing child payloads; this stage locks that invariant for typed child combinations.
+**Status:** ACCEPTED. Test commit: `33c63261c32a372a4d531f957f02b8278135b544`. The latest user root `debug.log` (SHA `05ecbb33ed64b000f87474a5a7f680410b389ba8`) confirms formatting, focused alias coverage, selected GDEF regressions, and the full local Go suite passed. Production code was unchanged.
 
-**Acceptance:** Distinct typed GDEF child entries must not share an offset, including class-definition and MarkGlyphSetsDef combinations; the parser must reject the alias before interpreting the shared payload as either child type.
+**Acceptance:** Distinct typed GDEF child entries must not share an offset, including class-definition and MarkGlyphSetsDef combinations; the parser rejects the alias before interpreting the shared payload as either child type.
 
 ---
 
