@@ -645,22 +645,35 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Make the earlier child contain one region index and no delta rows, so its extent is determined by the index array rather than row data.
 - [x] Assert the decoder preserves logical entry order and empty row semantics.
 - [x] Assert `itemVariationStoreEncodedLength` includes the farthest child and `itemVariationStoreItemDataRanges` returns the two exact adjacent physical ranges.
-- [x] User-provided root `debug.log`: Stage 4511 regression passed within the related variation/GDEF suite; formatting, fuzz seeds, and non-JSON full suite passed.
-- [ ] A standalone Stage 4511 focused command was not present in the log; run it in the next verification round. JSON-mode full suite remains unverified. Ignore CI results.
+- [x] User-provided root `debug.log`: the focused Stage 4511/4512 command, overlap/alias/adjacency group, both ItemVariationStore fuzz targets, related variation/GDEF suite, formatting, and non-JSON full suite all passed.
+- [ ] JSON-mode full suite remains unverified. Ignore CI results.
 
-**Status:** STAGE 4511 ACCEPTANCE MET FROM RELATED SUITE AND FULL NON-JSON TESTS; standalone focused command and JSON-mode suite pending.
+**Status:** STAGE 4511 ACCEPTED; focused regression and full non-JSON suite passed from user-provided `debug.log`.
 
 **Acceptance:** Zero-row ItemVariationData records retain their region-index bytes as part of the physical child extent; adjacent children remain non-overlapping; physical sorting does not alter logical offset-table order.
 
 
 ## Font Stage 4512 — reject sibling headers embedded in zero-row region-index payloads (2026-12-29)
 
-- [ ] Extend the existing `font_test.go`; do not add a test file.
-- [ ] Construct a zero-row ItemVariationData child with a non-empty region-index array and place the next child's fixed six-byte header inside that array.
-- [ ] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the overlap.
-- [ ] Keep the fixture otherwise valid: the first child's region reference resolves, both child headers are individually readable, and the only structural defect is their physical overlap.
-- [ ] Run `gofmt -w font_test.go`, the focused Stage 4511/4512 regressions, existing adjacency/alias/overlap tests, ItemVariationStore fuzz seeds, related variation/GDEF tests, and the non-JSON full suite; ignore CI results.
+- [x] Extend the existing `font_test.go`; no new test file.
+- [x] Construct a zero-row ItemVariationData child with a non-empty region-index array and place the next child's fixed six-byte header inside that array.
+- [x] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the overlap.
+- [x] Keep the fixture otherwise valid: the first child's region reference resolves, both child headers are individually readable, and the only structural defect is their physical overlap.
+- [x] User-provided root `debug.log` confirms all three subtests passed, together with the focused Stage 4511/4512 regressions, overlap/alias/adjacency tests, fuzz seeds, related variation/GDEF suite, formatting, and non-JSON full suite. Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local verification pending user feedback.
+**Status:** STAGE 4512 ACCEPTED; all three structural validation paths reject the forged overlap.
 
 **Acceptance:** The region-index array remains part of a zero-row child's extent, so no following ItemVariationData header can begin inside it; decoder, preflight, and range probe agree on rejection.
+
+
+## Font Stage 4513 — reject truncated region-index payloads in zero-row ItemVariationData (2026-12-29)
+
+- [ ] Extend the existing `font_test.go`; do not add a test file.
+- [ ] Build a valid ItemVariationStore header and region list with a complete zero-row ItemVariationData fixed header that declares a region-index array longer than the remaining encoded bytes.
+- [ ] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the truncated index payload with their respective diagnostics.
+- [ ] Keep delta-row count at zero to prove that empty rows do not bypass required region-index storage validation.
+- [ ] Run formatting, the focused Stage 4511–4513 regressions, related overlap/alias/adjacency tests, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and the non-JSON full suite; ignore CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO `main`; local verification pending user feedback.
+
+**Acceptance:** A zero-row ItemVariationData record still requires its full declared region-index array; all three validation paths reject truncated index storage consistently.
