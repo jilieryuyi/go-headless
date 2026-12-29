@@ -998,14 +998,27 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Acceptance:** GDEF rejects a MarkGlyphSetsDef Coverage table whose final required glyph byte is borrowed from the next set, while accepting exact adjacency and retaining both decoded sets.
 
  
-## Font Stage 4539 — bound MarkGlyphSets format 2 Coverage header by next set (2026-12-29)
+## Font Stage 4540 — bound MarkGlyphSets format 1 Coverage header by next set (2026-12-29)
 
 - [ ] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
-- [ ] Add two MarkGlyphSets Coverage entries where the first uses Coverage format 2 with a zero range count and the second Coverage begins inside the first Coverage's 4-byte header.
-- [ ] Verify the truncated range-count field is rejected and exact adjacency accepts both empty Coverage sets.
-- [ ] Run gofmt, the focused Stage 4539 test, related MarkGlyphSets format 1/2 and GDEF sibling-boundary regressions, then the full local Go suite. Ignore CI results.
+- [ ] Add two MarkGlyphSets Coverage entries where the first uses Coverage format 1 with a zero glyph count and the second Coverage begins inside the first Coverage's 4-byte header.
+- [ ] Verify the truncated glyph-count field is rejected and exact adjacency accepts both empty Coverage sets.
+- [ ] Run gofmt, the focused Stage 4540 test, related MarkGlyphSets format 1/2 and GDEF sibling-boundary regressions, then the full local Go suite. Ignore CI results.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This isolates the format 2 header/count boundary, complementing Stage 4538's range-record boundary. Production code remains unchanged unless the test demonstrates a parser defect.
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This covers the format 1 Coverage header/count boundary, complementing the existing format 1 glyph-array and format 2 header/range-record boundaries. Production code remains unchanged unless the test demonstrates a parser defect.
+
+**Acceptance:** A Coverage format 1 header must be wholly contained before the next MarkGlyphSet Coverage; exact adjacency remains valid.
+
+---
+
+## Font Stage 4539 — bound MarkGlyphSets format 2 Coverage header by next set (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
+- [x] Add two MarkGlyphSets Coverage entries where the first uses Coverage format 2 with a zero range count and the second Coverage begins inside the first Coverage's 4-byte header.
+- [x] Verify the truncated range-count field is rejected and exact adjacency accepts both empty Coverage sets.
+- [x] Run gofmt, the focused Stage 4539 test, related MarkGlyphSets format 1/2 and GDEF sibling-boundary regressions, then the full local Go suite. Ignore CI results.
+
+**Status:** ACCEPTED. The user's latest root `debug.log` confirms the focused format 2 header-boundary test, related MarkGlyphSets/GDEF regressions, and full local Go suite all pass. Production code is unchanged. This isolates the format 2 header/count boundary, complementing Stage 4538's range-record boundary. Production code remains unchanged unless the test demonstrates a parser defect.
 
 **Acceptance:** A Coverage format 2 header must be wholly contained before the next MarkGlyphSet Coverage; exact adjacency remains valid.
 
