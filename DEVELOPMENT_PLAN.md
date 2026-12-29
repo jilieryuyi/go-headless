@@ -321,13 +321,15 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4491 — selected CursivePos MarkFilteringSet integration (2026-12-29)
 
-- [ ] Add selected parser-to-executor coverage for LookupFlag UseMarkFilteringSet using a GDEF 1.2 MarkGlyphSetsDef fixture in existing `font_test.go`.
-- [ ] Cover a mark outside the selected set (skipped) and a mark inside the selected set (retained and blocks the uncovered CursivePos pair).
-- [ ] Cover direct and ExtensionPos lookup paths and verify the skipped mark cluster remains unchanged while its advance still contributes to endpoint alignment.
+- [x] Add selected parser-to-executor coverage for LookupFlag UseMarkFilteringSet using a GDEF 1.2 MarkGlyphSetsDef fixture in existing `font_test.go`.
+- [x] Cover a mark outside the selected set (skipped) and a mark inside the selected set (retained and blocks the uncovered CursivePos pair).
+- [x] Cover direct and ExtensionPos lookup paths, LTR/RTL, and verify the skipped mark cluster remains unchanged while its advance contributes to endpoint alignment.
 - [ ] Run gofmt and focused Stage 4491 regression locally.
 - [ ] Run related GDEF MarkGlyphSetsDef, LookupFlag, CursivePos, and ExtensionPos tests, then `go test ./... -json -timeout=300s`. Ignore CI results.
 
-**Status:** PLANNED; existing lower-level MarkFilteringSet behavior is covered, but selected CursivePos parser-to-executor coverage remains to be closed.
+**Status:** IMPLEMENTATION COMMITTED TO MAIN; local formatting and runtime validation are pending user feedback.
+
+**Acceptance:** Selected direct and ExtensionPos CursivePos lookups must honor the selected GDEF 1.2 mark set in both directions, leaving skipped marks unchanged and retaining their advances in endpoint alignment.
 
 ## Contributor workflow requirements
 
@@ -341,6 +343,6 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Review the new fixture's encoded CursivePos anchors and intervening skipped-mark advance: left exit X=10, right entry X=30, left glyph advance=5, and skipped mark advance=4 imply `5 + 4 + 10 - 30 = -11`.
 - [x] Correct the regression expectation from the incorrect `-15` to `-11`; CursivePos horizontal alignment includes advances of glyphs skipped by LookupFlag, while the mark cluster itself remains unchanged.
-- [ ] Run gofmt and the focused Stage 4490 regression locally; the current `debug.log` records this failure and does not yet validate the corrected assertion.
+- [x] Run gofmt and the focused Stage 4490 regression locally; subsequent user-provided `debug.log` confirmed the corrected assertion and related/full tests passed.
 
-**Status:** FIXTURE EXPECTATION CORRECTED; local formatting and runtime validation remain pending. The implementation already includes intervening skipped-glyph advances.
+**Status:** COMPLETED; the corrected expectation is `-11`, including the skipped mark's advance.
