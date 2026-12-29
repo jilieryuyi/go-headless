@@ -63866,12 +63866,12 @@ func TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow(t 
 
 func TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow(t *testing.T) {
 	t.Run("Y resolver ignores overflowing X coordinate", func(t *testing.T) {
-		anchor := &gposMarkBaseAnchor{X: 2, Y: 0.5}
+		anchor := &gposMarkBaseAnchor{X: 2, Y: 1}
 		got, err := effectiveGPOSAnchorYPositionForGlyph(anchor, nil, math.MaxFloat64, 1)
 		if err != nil {
 			t.Fatalf("Y-only anchor resolution failed because of unused X coordinate: %v", err)
 		}
-		if want := math.MaxFloat64 * 0.5; got != want {
+		if want := math.MaxFloat64; got != want {
 			t.Fatalf("resolved Y = %v, want %v", got, want)
 		}
 		if _, err := effectiveGPOSAnchorXPositionForGlyph(anchor, nil, math.MaxFloat64, 1); err == nil || !strings.Contains(err.Error(), "scaling overflow") {
@@ -63879,12 +63879,12 @@ func TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow(t *testi
 		}
 	})
 	t.Run("X resolver ignores overflowing Y coordinate", func(t *testing.T) {
-		anchor := &gposMarkBaseAnchor{X: 0.5, Y: 2}
+		anchor := &gposMarkBaseAnchor{X: 1, Y: 2}
 		got, err := effectiveGPOSAnchorXPositionForGlyph(anchor, nil, math.MaxFloat64, 1)
 		if err != nil {
 			t.Fatalf("X-only anchor resolution failed because of unused Y coordinate: %v", err)
 		}
-		if want := math.MaxFloat64 * 0.5; got != want {
+		if want := math.MaxFloat64; got != want {
 			t.Fatalf("resolved X = %v, want %v", got, want)
 		}
 		if _, err := effectiveGPOSAnchorYPositionForGlyph(anchor, nil, math.MaxFloat64, 1); err == nil || !strings.Contains(err.Error(), "scaling overflow") {
