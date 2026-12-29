@@ -7981,3 +7981,31 @@ func TestOpenTypeGDEFMaximumUint16ChildOffset(t *testing.T) {
 		})
 	}
 }
+
+// TestOpenTypeGDEF13AcceptsUint32ItemVariationStoreOffset verifies the GDEF
+// 1.3 ItemVariationStore offset is treated as a full 32-bit relative offset,
+// including valid child tables located beyond the uint16 address range.
+func TestOpenTypeGDEF13AcceptsUint32ItemVariationStoreOffset(t *testing.T) {
+	const itemVariationStoreOffset = 1 << 16
+	const itemVariationStoreSize = 12
+
+	data := make([]byte, itemVariationStoreOffset+itemVariationStoreSize)
+	binary.BigEndian.PutUint32(data[0:], 0x00010003) // GDEF 1.3.
+	binary.BigEndian.PutUint32(data[14:], itemVariationStoreOffset)
+
+	// A valid empty ItemVariationStore: format 1, an empty VariationRegionList,
+	// and no ItemVariationData subtables.
+	binary.BigEndian.PutUint16(data[itemVariationStoreOffset:], 1)
+	binary.BigEndian.PutUint32(data[itemVariationStoreOffset+2:], 8)
+	binary.BigEndian.PutUint16(data[itemVariationStoreOffset+6:], 0)
+	binary.BigEndian.PutUint16(data[itemVariationStoreOffset+8:], 0)  // axisCount
+	binary.BigEndian.PutUint16(data[itemVariationStoreOffset+10:], 0) // regionCount
+
+	parsed, err := parseOpenTypeGDEF(data, 8)
+	if err != nil {
+		t.Fatalf("parse GDEF 1.3 ItemVariationStore at uint32 offset %d: %v", itemVariationStoreOffset, err)
+	}
+	if parsed.variationStore == nil {
+		t.Fatal("GDEF 1.3 ItemVariationStore at uint32 offset was not parsed")
+	}
+}
