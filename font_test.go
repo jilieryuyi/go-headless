@@ -23481,6 +23481,67 @@ func TestItemVariationStoreAcceptsRegionRecordsEndingAtTableBoundary(t *testing.
 	}
 }
 
+// TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary verifies
+// that a VariationRegion axis triple cannot borrow its final byte from beyond
+// the enclosing ItemVariationStore, across every decoder and range reader.
+func TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary(t *testing.T) {
+	const regionListOffset = 8
+	// The VariationRegionList declares one axis and one region, so its payload
+	// requires six bytes. Keep only five to model a one-byte-short final record.
+	data := make([]byte, regionListOffset+4+5)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+	binary.BigEndian.PutUint16(data[6:8], 0)                                   // No ItemVariationData subtables.
+	binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)   // axisCount
+	binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1) // regionCount
+	// Five payload bytes are present; the final F2DOT14 coordinate byte is absent.
+
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "region-index preflight",
+			fn:   validateItemVariationStoreRegionIndices,
+		},
+		{
+			name: "region-list range probe",
+			fn: func(b []byte) error {
+				_, _, err := itemVariationStoreRegionListRange(b)
+				return err
+			},
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+	for _, check := range checks {
+		t.Run(check.name, func(t *testing.T) {
+			if err := check.fn(data); err == nil {
+				t.Fatal("accepted a VariationRegion axis triple truncated by one byte at the table boundary")
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
