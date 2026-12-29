@@ -66179,3 +66179,77 @@ func TestItemVariationStoreHighAxisDecodedBudgetBoundary(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget(t *testing.T) {
+	const (
+		axisCount   = 63
+		regionCount = 16383
+		exactData   = 32
+	)
+	makeGDEF := func(childCount int) ([]byte, []byte) {
+		headerEnd := 8 + childCount*4
+		regionOffset := headerEnd
+		regionBytes := 4 + axisCount*regionCount*6
+		firstChild := regionOffset + regionBytes
+		storeData := make([]byte, firstChild+childCount*6)
+		binary.BigEndian.PutUint16(storeData[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(storeData[2:6], uint32(regionOffset))
+		binary.BigEndian.PutUint16(storeData[6:8], uint16(childCount))
+		binary.BigEndian.PutUint16(storeData[regionOffset:regionOffset+2], axisCount)
+		binary.BigEndian.PutUint16(storeData[regionOffset+2:regionOffset+4], regionCount)
+		for i := 0; i < childCount; i++ {
+			offset := firstChild + i*6
+			binary.BigEndian.PutUint32(storeData[8+i*4:12+i*4], uint32(offset))
+		}
+		gdef := make([]byte, 18+len(storeData))
+		binary.BigEndian.PutUint16(gdef[0:2], 1)
+		binary.BigEndian.PutUint16(gdef[2:4], 3)
+		binary.BigEndian.PutUint32(gdef[14:18], 18)
+		copy(gdef[18:], storeData)
+		return gdef, storeData
+	}
+
+	t.Run("valid exact-budget store is retained by GDEF", func(t *testing.T) {
+		gdef, _ := makeGDEF(exactData)
+		parsed, err := parseOpenTypeGDEF(gdef, 1)
+		if err != nil {
+			t.Fatalf("parse GDEF with exact-budget ItemVariationStore: %v", err)
+		}
+		if parsed == nil || parsed.variationStore == nil {
+			t.Fatal("GDEF did not retain its valid exact-budget ItemVariationStore")
+		}
+		if parsed.variationStore.AxisCount != axisCount ||
+			len(parsed.variationStore.Regions) != regionCount ||
+			len(parsed.variationStore.Data) != exactData {
+			t.Fatalf("retained VariationStore dimensions = axes:%d regions:%d data:%d",
+				parsed.variationStore.AxisCount, len(parsed.variationStore.Regions), len(parsed.variationStore.Data))
+		}
+	})
+
+	t.Run("over-budget store is rejected by GDEF and standalone preflight", func(t *testing.T) {
+		gdef, storeData := makeGDEF(exactData + 1)
+		parsed, err := parseOpenTypeGDEF(gdef, 1)
+		if err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("GDEF parse error = %v, want decoded-value budget rejection", err)
+		}
+		if parsed != nil && parsed.variationStore != nil {
+			t.Fatal("GDEF retained a partial over-budget ItemVariationStore")
+		}
+		if _, err := parseOpenTypeItemVariationStore(storeData); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Errorf("standalone decoder error = %v, want decoded-value budget rejection", err)
+		}
+		if _, err := itemVariationStoreEncodedLength(storeData); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Errorf("encoded-length preflight error = %v, want decoded-value budget rejection", err)
+		}
+		ranges, err := itemVariationStoreItemDataRanges(storeData)
+		if err != nil {
+			t.Fatalf("allocation-free range probe rejected physical extents: %v", err)
+		}
+		if len(ranges) != exactData+1 {
+			t.Fatalf("physical child range count = %d, want %d", len(ranges), exactData+1)
+		}
+	})
+}
