@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6aa0156db..e87797ed2  main       -> origin/main
-Updating 6aa0156db..e87797ed2
+   f5d2143ea..a9697e127  main       -> origin/main
+Updating f5d2143ea..a9697e127
 Fast-forward
- DEVELOPMENT_PLAN.md | 13 +++++++++++++
- font_test.go        | 35 +++++++++++++++++++++++++++++++++++
- 2 files changed, 48 insertions(+)
+ DEVELOPMENT_PLAN.md |  55 ++++++++++++++----
+ font_test.go        | 157 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 200 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,7 +19,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestItemVariationStoreZeroRow(TruncatedRegionIndicesRejected|WordCountCannotExceedRegionIndices|IndexPayloadCannotOverlapNextChild|SubtablesKeepIndexExtentsAndLogicalOrder)$' -count=1 -v -timeout=120s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestItemVariationStoreZeroRowSubtablesKeepIndexExtentsAndLogicalOrder|TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild|TestItemVariationStoreZeroRowTruncatedRegionIndicesRejected|TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices|TestItemVariationStoreZeroRowLongWordsKeepsAdjacentSubtableExtent|TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap)$' -count=1 -v -timeout=120s =====
 === RUN   TestItemVariationStoreZeroRowSubtablesKeepIndexExtentsAndLogicalOrder
 --- PASS: TestItemVariationStoreZeroRowSubtablesKeepIndexExtentsAndLogicalOrder (0.00s)
 === RUN   TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild
@@ -46,158 +46,36 @@ Fast-forward
     --- PASS: TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices/decoder (0.00s)
     --- PASS: TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices/encoded_length_preflight (0.00s)
     --- PASS: TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices/physical_range_probe (0.00s)
+=== RUN   TestItemVariationStoreZeroRowLongWordsKeepsAdjacentSubtableExtent
+--- PASS: TestItemVariationStoreZeroRowLongWordsKeepsAdjacentSubtableExtent (0.00s)
+=== RUN   TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap
+=== RUN   TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/mixed-width_rows_decode_and_end_exactly_at_adjacent_child
+=== RUN   TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/next_child_cannot_borrow_the_final_mixed-width_row_byte
+--- PASS: TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap (0.00s)
+    --- PASS: TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/mixed-width_rows_decode_and_end_exactly_at_adjacent_child (0.00s)
+    --- PASS: TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/next_child_cannot_borrow_the_final_mixed-width_row_byte (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.502s
+ok  	github.com/jilieryuyi/go-headless	3.104s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.349s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.390s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.313s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.364s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.313s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.364s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.314s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.572s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.313s [no tests to run]
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'ItemVariationStore.*(Overlap|Aliased|Adjacent)|ItemVariationStoreRejectsAliasedItemDataOffsets' -count=1 -v -timeout=120s =====
-=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables
-=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/zero-row_subtable_still_validates_region_references
-=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_overlaps_region_list
-=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/region_axis_allocation_budget
-=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/decoded_allocation_budget
-=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/large_unsorted_non-overlapping_data_offsets
-=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_subtables_overlap
---- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/zero-row_subtable_still_validates_region_references (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_overlaps_region_list (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/region_axis_allocation_budget (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/decoded_allocation_budget (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/large_unsorted_non-overlapping_data_offsets (0.00s)
-    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_subtables_overlap (0.00s)
-=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures
-=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/unsupported_format
-=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/region_list_overlaps_offset_array
-=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_offset_array
-=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_region_list
-=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtables_overlap
---- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures (0.00s)
-    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/unsupported_format (0.00s)
-    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/region_list_overlaps_offset_array (0.00s)
-    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_offset_array (0.00s)
-    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_region_list (0.00s)
-    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtables_overlap (0.00s)
-=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables
-=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/duplicate_subtable_offsets
-=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/subtable_starts_inside_region_list
---- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables (0.00s)
-    --- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/duplicate_subtable_offsets (0.00s)
-    --- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/subtable_starts_inside_region_list (0.00s)
-=== RUN   TestItemVariationStoreRejectsAliasedItemDataOffsets
---- PASS: TestItemVariationStoreRejectsAliasedItemDataOffsets (0.00s)
-=== RUN   TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable
---- PASS: TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable (0.00s)
-=== RUN   TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild
-=== RUN   TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild/decoder
-=== RUN   TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild/encoded_length_preflight
-=== RUN   TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild/physical_range_probe
---- PASS: TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild (0.00s)
-    --- PASS: TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild/decoder (0.00s)
-    --- PASS: TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild/encoded_length_preflight (0.00s)
-    --- PASS: TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild/physical_range_probe (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.451s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.265s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.227s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.184s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.246s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.202s [no tests to run]
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^FuzzItemVariationStore(ExtentPreflightMatchesDecoder|SubtableRangesMatchDecoder)$' -count=1 -v -timeout=120s =====
-=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder
-=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#0
-=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#1
-=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#2
-=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#3
---- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder (0.00s)
-    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#0 (0.00s)
-    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#1 (0.00s)
-    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#2 (0.00s)
-    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#3 (0.00s)
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#0
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#1
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#2
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#3
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#4
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#5
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#6
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9
-=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10
---- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#0 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#1 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#2 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#3 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#4 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#5 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#6 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
-    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10 (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.343s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.258s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.231s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.165s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.231s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.231s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.364s [no tests to run]
 
 ===== exit 0 =====
 
@@ -1266,6 +1144,14 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.231s [no tests to run]
     --- PASS: TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices/decoder (0.00s)
     --- PASS: TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices/encoded_length_preflight (0.00s)
     --- PASS: TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices/physical_range_probe (0.00s)
+=== RUN   TestItemVariationStoreZeroRowLongWordsKeepsAdjacentSubtableExtent
+--- PASS: TestItemVariationStoreZeroRowLongWordsKeepsAdjacentSubtableExtent (0.00s)
+=== RUN   TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap
+=== RUN   TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/mixed-width_rows_decode_and_end_exactly_at_adjacent_child
+=== RUN   TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/next_child_cannot_borrow_the_final_mixed-width_row_byte
+--- PASS: TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap (0.00s)
+    --- PASS: TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/mixed-width_rows_decode_and_end_exactly_at_adjacent_child (0.00s)
+    --- PASS: TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap/next_child_cannot_borrow_the_final_mixed-width_row_byte (0.00s)
 === RUN   FuzzOpenTypeVariationRegionScalarInvariants
 === RUN   FuzzOpenTypeVariationRegionScalarInvariants/seed#0
 === RUN   FuzzOpenTypeVariationRegionScalarInvariants/seed#1
@@ -1383,32 +1269,32 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.231s [no tests to run]
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.648s
+ok  	github.com/jilieryuyi/go-headless	0.974s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.377s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.497s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.280s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.437s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.318s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.437s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.318s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.437s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.260s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.380s [no tests to run]
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	30.137s
+ok  	github.com/jilieryuyi/go-headless	24.139s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
