@@ -65661,3 +65661,89 @@ func TestItemVariationStoreRegionAxisBudgetBoundary(t *testing.T) {
 		}
 	})
 }
+
+// TestItemVariationStoreDecodedMatrixBudgetBoundary verifies that the
+// itemCount*regionIndexCount matrix term is charged in addition to the
+// per-row and per-index decoded values.
+func TestItemVariationStoreDecodedMatrixBudgetBoundary(t *testing.T) {
+	const (
+		regionCount = maxVariationRegions - 1
+		itemCount = 30
+		overBudgetItemCount = itemCount + 1
+		// dataCount*2 + regionCount + itemCount +
+		// regionCount + itemCount*regionCount == decoded budget.
+	)
+	makeStore := func(rows int) []byte {
+		const dataCount = 1
+		headerEnd := 8 + dataCount*4
+		regionEnd := headerEnd + 4 // Zero axes; region records have no axis payload.
+		indicesBytes := regionCount * 2
+		deltaBytes := rows * regionCount // wordDeltaCount=0: one byte per delta.
+		data := make([]byte, regionEnd+6+indicesBytes+deltaBytes)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], uint32(headerEnd))
+		binary.BigEndian.PutUint16(data[6:8], dataCount)
+		binary.BigEndian.PutUint16(data[headerEnd:headerEnd+2], 0)
+		binary.BigEndian.PutUint16(data[headerEnd+2:headerEnd+4], regionCount)
+		childOffset := regionEnd
+		binary.BigEndian.PutUint32(data[8:12], uint32(childOffset))
+		binary.BigEndian.PutUint16(data[childOffset:childOffset+2], uint16(rows))
+		binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0)
+		binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], regionCount)
+		for i := 0; i < regionCount; i++ {
+			binary.BigEndian.PutUint16(data[childOffset+6+i*2:childOffset+8+i*2], uint16(i))
+		}
+		return data
+	}
+
+	t.Run("matrix accounting exactly fills budget", func(t *testing.T) {
+		data := makeStore(itemCount)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("decode store at exact matrix budget: %v", err)
+		}
+		if len(store.Regions) != regionCount || len(store.Data) != 1 {
+			t.Fatalf("decoded dimensions = regions:%d data:%d; want regions:%d data:1",
+				len(store.Regions), len(store.Data), regionCount)
+		}
+		if len(store.Data[0].RegionIndices) != regionCount || len(store.Data[0].Deltas) != itemCount {
+			t.Fatalf("decoded matrix dimensions = indices:%d rows:%d; want indices:%d rows:%d",
+				len(store.Data[0].RegionIndices), len(store.Data[0].Deltas), regionCount, itemCount)
+		}
+		for row := range store.Data[0].Deltas {
+			if len(store.Data[0].Deltas[row]) != regionCount {
+				t.Fatalf("row %d delta width = %d, want %d", row, len(store.Data[0].Deltas[row]), regionCount)
+			}
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("exact matrix-budget extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+	})
+
+	t.Run("first additional matrix row exceeds budget", func(t *testing.T) {
+		data := makeStore(overBudgetItemCount)
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("over-budget decoder error = %v, want decoded-value budget rejection", err)
+		}
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("over-budget extent error = %v, want decoded-value budget rejection", err)
+		}
+		// The extent-only range probe intentionally ignores decoded allocation
+		// budgets and must still report the complete physical child range.
+		ranges, err := itemVariationStoreItemDataRanges(data)
+		if err != nil {
+			t.Fatalf("probe over-budget physical range: %v", err)
+		}
+		if len(ranges) != 1 || ranges[0].start != uint64(regionEndForMatrixBudget(regionCount)) ||
+			ranges[0].end != uint64(len(data)) {
+			t.Fatalf("over-budget physical ranges = %+v, want one complete child range [16,%d)", ranges, len(data))
+		}
+	})
+}
+
+func regionEndForMatrixBudget(regionCount int) int {
+	// Store header (one offset) followed by a zero-axis RegionList header.
+	return 8 + 4 + 4 + regionCount*0
+}
