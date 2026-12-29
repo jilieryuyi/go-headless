@@ -65943,7 +65943,7 @@ func TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap(t *testing.T
 		end := secondOffset + childBytes
 		data := make([]byte, end)
 		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
-		binary.BigEndian.PutUint32(data[2:6], regionEnd)
+		binary.BigEndian.PutUint32(data[2:6], headerEnd)
 		binary.BigEndian.PutUint16(data[6:8], subtableCount)
 		binary.BigEndian.PutUint32(data[8:12], firstChildOffset)
 		binary.BigEndian.PutUint32(data[12:16], uint32(secondOffset))
