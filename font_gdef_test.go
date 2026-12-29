@@ -6219,3 +6219,62 @@ func TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling(t *testin
 		}
 	})
 }
+
+// TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling
+// verifies that the ItemVariationData region-index array is bounded by the
+// following top-level GDEF child, including its final encoded index byte.
+func TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling(t *testing.T) {
+	build := func(siblingOffset int) []byte {
+		// The store begins at 18. The two-region VariationRegionList occupies
+		// [12, 28), and ItemVariationData occupies [28, 40): its two region
+		// indices are [34, 38), followed by two compact delta bytes.
+		data := make([]byte, 62)
+		binary.BigEndian.PutUint32(data[0:], 0x00010003)
+		binary.BigEndian.PutUint16(data[4:], uint16(siblingOffset))
+		binary.BigEndian.PutUint32(data[14:], 18)
+		store := data[18:]
+		binary.BigEndian.PutUint16(store[0:], 1)
+		binary.BigEndian.PutUint32(store[2:], 12)
+		binary.BigEndian.PutUint16(store[6:], 1)
+		binary.BigEndian.PutUint32(store[8:], 28)
+		binary.BigEndian.PutUint16(store[12:], 1) // One axis.
+		binary.BigEndian.PutUint16(store[14:], 2) // Two regions.
+		// Two zero-valued support regions occupy [16, 28).
+		binary.BigEndian.PutUint16(store[28:], 1) // One item.
+		binary.BigEndian.PutUint16(store[30:], 0) // Compact byte deltas.
+		binary.BigEndian.PutUint16(store[32:], 2) // Two region indices.
+		binary.BigEndian.PutUint16(store[34:], 0)
+		binary.BigEndian.PutUint16(store[36:], 1)
+		store[38], store[39] = 7, 9
+		binary.BigEndian.PutUint16(data[siblingOffset:], 1)
+		binary.BigEndian.PutUint16(data[siblingOffset+2:], 0)
+		binary.BigEndian.PutUint16(data[siblingOffset+4:], 0)
+		return data
+	}
+
+	t.Run("reject_sibling_intruding_into_final_region_index_byte", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(55), 8); err == nil {
+			t.Fatal("GDEF ItemVariationData borrowed its final region-index byte from GlyphClassDef")
+		}
+	})
+
+	t.Run("accept_exact_region_index_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(56), 8)
+		if err != nil {
+			t.Fatalf("parse adjacent complete ItemVariationData and GlyphClassDef: %v", err)
+		}
+		if parsed.variationStore == nil || len(parsed.variationStore.Data) != 1 {
+			t.Fatalf("parsed variation store = %#v, want one ItemVariationData", parsed.variationStore)
+		}
+		entry := parsed.variationStore.Data[0]
+		if len(entry.RegionIndices) != 2 || entry.RegionIndices[0] != 0 || entry.RegionIndices[1] != 1 {
+			t.Fatalf("region indices = %v, want [0 1]", entry.RegionIndices)
+		}
+		if len(entry.Deltas) != 1 || len(entry.Deltas[0]) != 2 || entry.Deltas[0][0] != 7 || entry.Deltas[0][1] != 9 {
+			t.Fatalf("delta rows = %v, want [[7 9]]", entry.Deltas)
+		}
+		if len(parsed.glyphClasses) != 8 {
+			t.Fatalf("adjacent GlyphClassDef length = %d, want 8", len(parsed.glyphClasses))
+		}
+	})
+}
