@@ -65919,7 +65919,6 @@ func TestItemVariationStoreDecodedMatrixBudgetBoundary(t *testing.T) {
 	})
 }
 
-
 // TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap verifies that
 // the physical range probe still rejects overlapping children independently
 // of the decoded-value budget enforced by the decoder and extent preflight.
