@@ -28,13 +28,30 @@
 
 - [x] Add `TestGDEFMarkGlyphSetContainsMaximumIndex` to the existing `font_gdef_test.go`; no new test file.
 - [x] Cover membership and non-membership for glyph IDs around the 16-bit upper boundary, plus negative and out-of-range set indices.
-- [ ] Run gofmt and the focused runtime-membership test.
-- [ ] Run the Stage 4563 LookupFlag boundary test, Stage 4562 maximum-count parser test, MarkGlyphSets regressions, and full local Go suite. Ignore CI results.
-- [x] Commit directly to `main`; provide the next local test command.
+- [x] User-local `gofmt -w font_gdef_test.go` passed.
+- [x] Focused runtime-membership test passed, including all six subtests.
+- [x] Run the Stage 4563 LookupFlag boundary test, Stage 4562 maximum-count parser test, and MarkGlyphSets regressions; all passed.
+- [x] Run `go test ./... -timeout=300s`; main package passed in 29.115s.
+- [x] Review user root `debug.log` (blob SHA `ec90b0f7445bf4971b8b88d669731d8ea7b8b91a`); all recorded commands exited 0. Ignore CI results.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `1eb9ac25a0f4bd56b8c076461ca6c5854032886c`. Stage 4563 acceptance/Stage 4564 planning commit: `337ee5496c0e6c3e988ce72236f0d413871ba289`. Production code is unchanged.
+**Status:** ACCEPTED. The user-local log confirms formatting, the focused runtime-membership test, the combined MarkGlyphSets/GDEF boundary regressions, and the full Go suite all passed. Production code is unchanged.
 
 **Acceptance:** The final MarkGlyphSet is addressable at index 65,534; membership checks correctly distinguish glyph 65,534 from adjacent absent glyphs; negative and index-65,535 lookups return false.
+
+---
+
+## Font Stage 4565 — preserve the full uint16 glyph-ID domain through parsed MarkGlyphSets (2026-12-30)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production change.
+- [x] Add a format 2 MarkGlyphSetsDef fixture with one Coverage range spanning glyph IDs 65,534–65,535 and a glyph count of 65,536.
+- [x] Verify both maximum uint16 glyph IDs survive parsing and are found by runtime membership, while an unrelated glyph remains absent.
+- [ ] Run gofmt, the focused Stage 4565 test, and the Stage 4564/4563/4562 GDEF MarkGlyphSets boundary regressions.
+- [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
+- [x] Commit directly to `main`; provide the next local test command after the commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `1d77981f10a3a3b12ab4aae5c61b32b7346fcc5a`. Production code is unchanged.
+
+**Acceptance:** Parsing a MarkGlyphSetsDef with glyphCount 65,536 preserves glyph IDs 65,534 and 65,535 in its format 2 Coverage, and `gdefMarkGlyphSetContains` reports both as members.
 
 ---
 
