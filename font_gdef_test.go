@@ -5776,7 +5776,6 @@ func TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange(t *testing.T
 	}
 }
 
-
 // TestOpenTypeGDEFClassDefinitionFormat1Bounds verifies format-1 ClassDef
 // range validation for both GDEF class-definition namespaces, including the
 // legal empty range at the glyph-domain endpoint.
