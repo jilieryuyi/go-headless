@@ -10,7 +10,7 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	24.584s
+ok  	github.com/jilieryuyi/go-headless	(cached)
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -24,34 +24,170 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints$' -count=1 -v -timeout=120s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'CursivePositioning|CursivePos|AnchorFormat2' -count=1 -v -timeout=300s =====
+=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline
+=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToBase_state
+=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToLigature_state
+=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToMark_state
+--- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline (0.00s)
+    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToBase_state (0.00s)
+    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToLigature_state (0.00s)
+    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToMark_state (0.00s)
+=== RUN   TestOpenTypeCursivePositioning
+--- PASS: TestOpenTypeCursivePositioning (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward
+--- PASS: TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance
+--- PASS: TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster
+--- PASS: TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance
+=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark
+=== RUN   TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set
+--- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence
+=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType
+=== RUN   TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/IgnoreMarks_takes_precedence_over_both_mark_filters
+--- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/IgnoreMarks_takes_precedence_over_both_mark_filters (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair
+--- PASS: TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation
+--- PASS: TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioning
+=== RUN   TestSelectedGPOSCursivePositioning/direct
+=== RUN   TestSelectedGPOSCursivePositioning/ExtensionPos
+=== RUN   TestSelectedGPOSCursivePositioning/direct-RTL
+=== RUN   TestSelectedGPOSCursivePositioning/ExtensionPos-RTL
+--- PASS: TestSelectedGPOSCursivePositioning (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/direct-RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos-RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/direct
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos
+--- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2 (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos (0.00s)
+=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance
+=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark
+=== RUN   TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set
+--- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkAttachmentType_excludes_nonmatching_mark (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance/MarkFilteringSet_excludes_mark_outside_set (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_computed_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_exit-anchor_addition_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_exit-anchor_addition_overflow
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_non-finite_source_offset
+=== RUN   TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/RTL_vertical_anchor_alignment_overflow
+--- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_computed_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/horizontal_exit-anchor_addition_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_exit-anchor_addition_overflow (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/vertical_non-finite_source_offset (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningRejectsNonFiniteOffsets/RTL_vertical_anchor_alignment_overflow (0.00s)
+=== RUN   TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair
+--- PASS: TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair (0.00s)
+=== RUN   TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs
+--- PASS: TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs (0.00s)
+=== RUN   TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache
+--- PASS: TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache (0.00s)
+=== RUN   TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances
+--- PASS: TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances (0.00s)
+=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs
+=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreBaseGlyphs
+=== RUN   TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreLigatures
+--- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreBaseGlyphs (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningSkipsFilteredBaseAndLigatureGlyphs/IgnoreLigatures (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair
+--- PASS: TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair (0.00s)
+=== RUN   TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes
+--- PASS: TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes (0.00s)
+=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence
+=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence/MarkFilteringSet_overrides_MarkAttachmentType
+=== RUN   TestOpenTypeCursivePositioningMarkFilterPrecedence/IgnoreMarks_overrides_both_mark_filters
+--- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence/MarkFilteringSet_overrides_MarkAttachmentType (0.00s)
+    --- PASS: TestOpenTypeCursivePositioningMarkFilterPrecedence/IgnoreMarks_overrides_both_mark_filters (0.00s)
+=== RUN   TestOpenTypeCursivePositioningLTRPreservesEarlierMatchedPair
+--- PASS: TestOpenTypeCursivePositioningLTRPreservesEarlierMatchedPair (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRollsBackEarlierPairsAndCallerState
+--- PASS: TestOpenTypeCursivePositioningRollsBackEarlierPairsAndCallerState (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow (0.00s)
+=== RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow
+--- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow (0.00s)
+=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline
+=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors
+=== RUN   TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes
+--- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/LTR_resolves_both_varied_point_anchors (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline/RTL_resolves_varied_points_in_both_axis_passes (0.00s)
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry
+=== RUN   TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry
+--- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically (0.00s)
+    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry (0.00s)
+    --- PASS: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry (0.00s)
 === RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints
 === RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR
 === RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL
 --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints (0.00s)
     --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR (0.00s)
     --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL (0.00s)
+=== RUN   FuzzOpenTypeCursivePositioningParser
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#0
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#1
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#2
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#3
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#4
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#5
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#6
+=== RUN   FuzzOpenTypeCursivePositioningParser/seed#7
+--- PASS: FuzzOpenTypeCursivePositioningParser (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeCursivePositioningParser/seed#7 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.396s
+ok  	github.com/jilieryuyi/go-headless	0.580s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.306s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.415s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.219s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.294s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.264s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.203s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.288s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.292s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.264s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.222s [no tests to run]
 
 ===== exit 0 =====
