@@ -66030,13 +66030,12 @@ func TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap(t *testing.T
 	})
 }
 
-
 // TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList verifies
 // that a child beginning before the VariationRegionList cannot extend into it.
 func TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList(t *testing.T) {
 	const (
-		headerEnd  = 12
-		childOffset = headerEnd
+		headerEnd    = 12
+		childOffset  = headerEnd
 		regionOffset = 20
 	)
 	makeStore := func(itemCount uint16) []byte {
@@ -66045,7 +66044,7 @@ func TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList(t *testi
 		binary.BigEndian.PutUint32(data[2:6], regionOffset)
 		binary.BigEndian.PutUint16(data[6:8], 1)
 		binary.BigEndian.PutUint32(data[8:12], childOffset)
-		binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0) // axisCount
+		binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)   // axisCount
 		binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 1) // regionCount
 		binary.BigEndian.PutUint16(data[childOffset:childOffset+2], itemCount)
 		binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0) // wordDeltaCount

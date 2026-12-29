@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   7c53ce329..4d4d926d6  main       -> origin/main
-Updating 7c53ce329..4d4d926d6
+   45f416c3a..db6e403f7  main       -> origin/main
+Updating 45f416c3a..db6e403f7
 Fast-forward
- DEVELOPMENT_PLAN.md |  12 +++---
- font_test.go        | 112 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 118 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md | 20 +++++++++++++++--
+ font_test.go        | 65 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 83 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	42.312s
+ok  	github.com/jilieryuyi/go-headless	34.026s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,35 +34,35 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap$' -count=1 -v -timeout=180s =====
-=== RUN   TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap
-=== RUN   TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap/overlapping_children_are_rejected_by_range_probe_despite_budget_overflow
-=== RUN   TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap/non-overlapping_over-budget_children_retain_both_complete_ranges
---- PASS: TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap (0.00s)
-    --- PASS: TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap/overlapping_children_are_rejected_by_range_probe_despite_budget_overflow (0.00s)
-    --- PASS: TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap/non-overlapping_over-budget_children_retain_both_complete_ranges (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList$' -count=1 -v -timeout=180s =====
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/child_ending_exactly_at_region_list_is_accepted
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/one_delta_byte_intruding_into_region_list_is_rejected
+--- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList (0.00s)
+    --- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/child_ending_exactly_at_region_list_is_accepted (0.00s)
+    --- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/one_delta_byte_intruding_into_region_list_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.526s
+ok  	github.com/jilieryuyi/go-headless	1.356s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.334s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.763s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.286s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	1.311s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.314s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.688s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.286s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	1.285s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.286s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	1.285s [no tests to run]
 
 ===== exit 0 =====
 
@@ -1143,27 +1143,27 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.286s [no tests to run]
 === RUN   TestItemVariationStoreDecodedValueBudgetBoundary/exact_budget_accepted
 === RUN   TestItemVariationStoreDecodedValueBudgetBoundary/first_value_above_budget_rejected_before_allocation
 --- PASS: TestItemVariationStoreDecodedValueBudgetBoundary (0.02s)
-    --- PASS: TestItemVariationStoreDecodedValueBudgetBoundary/exact_budget_accepted (0.02s)
+    --- PASS: TestItemVariationStoreDecodedValueBudgetBoundary/exact_budget_accepted (0.01s)
     --- PASS: TestItemVariationStoreDecodedValueBudgetBoundary/first_value_above_budget_rejected_before_allocation (0.00s)
 === RUN   TestItemVariationStoreRegionAxisBudgetBoundary
 === RUN   TestItemVariationStoreRegionAxisBudgetBoundary/region_axes_and_data_headers_exactly_fill_budget
 === RUN   TestItemVariationStoreRegionAxisBudgetBoundary/first_additional_data_header_exceeds_budget
---- PASS: TestItemVariationStoreRegionAxisBudgetBoundary (0.04s)
-    --- PASS: TestItemVariationStoreRegionAxisBudgetBoundary/region_axes_and_data_headers_exactly_fill_budget (0.04s)
+--- PASS: TestItemVariationStoreRegionAxisBudgetBoundary (0.03s)
+    --- PASS: TestItemVariationStoreRegionAxisBudgetBoundary/region_axes_and_data_headers_exactly_fill_budget (0.03s)
     --- PASS: TestItemVariationStoreRegionAxisBudgetBoundary/first_additional_data_header_exceeds_budget (0.00s)
 === RUN   TestItemVariationStoreExactMatrixBudgetAcrossSubtables
 === RUN   TestItemVariationStoreExactMatrixBudgetAcrossSubtables/aggregate_exact_budget_accepted
 === RUN   TestItemVariationStoreExactMatrixBudgetAcrossSubtables/first_aggregate_value_above_budget_rejected
---- PASS: TestItemVariationStoreExactMatrixBudgetAcrossSubtables (0.01s)
-    --- PASS: TestItemVariationStoreExactMatrixBudgetAcrossSubtables/aggregate_exact_budget_accepted (0.01s)
+--- PASS: TestItemVariationStoreExactMatrixBudgetAcrossSubtables (0.00s)
+    --- PASS: TestItemVariationStoreExactMatrixBudgetAcrossSubtables/aggregate_exact_budget_accepted (0.00s)
     --- PASS: TestItemVariationStoreExactMatrixBudgetAcrossSubtables/first_aggregate_value_above_budget_rejected (0.00s)
 === RUN   TestItemVariationStoreMatrixBudgetAccumulatesAcrossSubtables
 --- PASS: TestItemVariationStoreMatrixBudgetAccumulatesAcrossSubtables (0.00s)
 === RUN   TestItemVariationStoreDecodedMatrixBudgetBoundary
 === RUN   TestItemVariationStoreDecodedMatrixBudgetBoundary/matrix_accounting_exactly_fills_budget
 === RUN   TestItemVariationStoreDecodedMatrixBudgetBoundary/first_additional_matrix_row_exceeds_budget
---- PASS: TestItemVariationStoreDecodedMatrixBudgetBoundary (0.01s)
-    --- PASS: TestItemVariationStoreDecodedMatrixBudgetBoundary/matrix_accounting_exactly_fills_budget (0.01s)
+--- PASS: TestItemVariationStoreDecodedMatrixBudgetBoundary (0.00s)
+    --- PASS: TestItemVariationStoreDecodedMatrixBudgetBoundary/matrix_accounting_exactly_fills_budget (0.00s)
     --- PASS: TestItemVariationStoreDecodedMatrixBudgetBoundary/first_additional_matrix_row_exceeds_budget (0.00s)
 === RUN   TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap
 === RUN   TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap/overlapping_children_are_rejected_by_range_probe_despite_budget_overflow
@@ -1171,6 +1171,12 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.286s [no tests to run]
 --- PASS: TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap (0.00s)
     --- PASS: TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap/overlapping_children_are_rejected_by_range_probe_despite_budget_overflow (0.00s)
     --- PASS: TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap/non-overlapping_over-budget_children_retain_both_complete_ranges (0.00s)
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/child_ending_exactly_at_region_list_is_accepted
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/one_delta_byte_intruding_into_region_list_is_rejected
+--- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList (0.00s)
+    --- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/child_ending_exactly_at_region_list_is_accepted (0.00s)
+    --- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/one_delta_byte_intruding_into_region_list_is_rejected (0.00s)
 === RUN   FuzzOpenTypeVariationRegionScalarInvariants
 === RUN   FuzzOpenTypeVariationRegionScalarInvariants/seed#0
 === RUN   FuzzOpenTypeVariationRegionScalarInvariants/seed#1
@@ -1288,26 +1294,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.286s [no tests to run]
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.173s
+ok  	github.com/jilieryuyi/go-headless	0.853s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.805s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.601s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.729s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.449s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.730s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.519s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.768s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.519s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.729s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.518s [no tests to run]
 
 ===== exit 0 =====
