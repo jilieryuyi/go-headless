@@ -554,9 +554,25 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Extend the existing `font_gdef_test.go`; no new test file.
 - [x] Add a LONG_WORDS ItemVariationData fixture with a four-byte int32 delta row.
 - [x] Place the next ItemVariationData header one byte before the int32 row ends, exercising the sibling-overlap preflight for the LONG_WORDS encoding.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused nested-child regression.
-- [ ] Run related ItemVariationStore / VariationIndex / variation-font tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_gdef_test.go` exited 0.
+- [x] Focused `TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings` passed all four cases, including the LONG_WORDS int32 delta boundary.
+- [x] Related `ItemVariationStore|VariationIndex|VariationRegion|GDEF` tests passed across all packages.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` passed across all packages.
+- [ ] Run `go test ./... -json -timeout=300s`; this exact JSON-mode command is not present in the log. Ignore all CI results.
 
-**Status:** LONG_WORDS BOUNDARY REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+**Status:** LONG_WORDS REGRESSION, FORMATTING, FOCUSED, RELATED, AND NON-JSON FULL TESTS VERIFIED FROM USER LOG; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** A LONG_WORDS delta row must fit wholly inside its ItemVariationData subtable; a following sibling cannot supply any part of its final int32 delta.
+
+
+## Font Stage 4507 — preserve ItemVariationData offset-table order during physical overlap sorting (2026-12-29)
+
+- [x] Reuse the existing TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets in `font_test.go`; no new test file.
+- [x] Replace the two empty subtables with valid non-empty subtables at reversed physical offsets.
+- [x] Assert physical ranges are sorted by start offset while decoded store.Data remains in logical offset-table order, using distinct +111 and +222 delta sentinels.
+- [ ] Run `gofmt -w font_test.go` and the focused ordering regression.
+- [ ] Run related ItemVariationStore / VariationIndex / variation-font tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** OFFSET-TABLE ORDER REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** Sorting physical ranges for overlap detection must not reorder the logical ItemVariationData entries returned by the parser.
