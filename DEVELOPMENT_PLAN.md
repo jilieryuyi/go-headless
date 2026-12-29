@@ -492,3 +492,20 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** REGRESSION TEST COMMITTED TO MAIN; formatting and runtime validation are pending user feedback. The existing parser's bounded-child design is the behavior under test; no production-code change is made unless the new regression exposes a defect.
 
 **Acceptance:** GDEF 1.3 ItemVariationStore parsing rejects a truncated final delta row rather than consuming bytes owned by the following top-level GDEF child.
+
+
+## Font Stage 4503 — prove GDEF ItemVariationStore sibling-boundary fixture with a valid control (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Retain the negative case where GlyphClassDef begins after the first byte of the final int16 delta, so only an incorrectly unbounded ItemVariationStore can complete the row.
+- [x] Add a positive control moving the same valid empty GlyphClassDef one byte later, proving a complete delta row is accepted and the parsed variation store is retained.
+- [x] Keep the negative and positive cases in one focused test with a shared fixture builder; no production code changes.
+- [ ] Run `gofmt -w font_gdef_test.go`.
+- [ ] Run `go test ./... -run '^TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling$' -count=1 -v -timeout=120s`.
+- [ ] Run related GDEF ItemVariationStore / VariationIndex / GPOS VariationIndex tests, then `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** TEST CONTROL COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. This closes a false-positive gap in Stage 4502: the negative assertion alone could also pass if another part of the fixture were malformed. The adjacent positive control demonstrates that the exact same store structure parses when its final delta is complete before the sibling boundary.
+
+**Commit:** `f69a2f1a8d1e9d41fd4b85c97c2186657414f942`.
+
+**Acceptance:** The truncated fixture is rejected specifically because the final delta row crosses the GlyphClassDef boundary, while the one-byte-later sibling fixture is accepted with a non-nil parsed variation store and an intact eight-glyph GlyphClassDef.
