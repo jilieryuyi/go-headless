@@ -5,46 +5,53 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   bc62b64ab..9ee6c62ea  main       -> origin/main
-Updating bc62b64ab..9ee6c62ea
-Fast-forward
- docs/DEVELOPMENT_PLAN.md | 27 +++++++++++++++++----
- font_test.go             | 63 ++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 85 insertions(+), 5 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline$' -count=1 -v -timeout=120s =====
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToBase_state
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToLigature_state
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToMark_state
---- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline (0.00s)
-    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToBase_state (0.00s)
-    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToLigature_state (0.00s)
-    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToMark_state (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+ok  	github.com/jilieryuyi/go-headless	24.584s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints$' -count=1 -v -timeout=120s =====
+=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints
+=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR
+=== RUN   TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL
+--- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/LTR (0.00s)
+    --- PASS: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints/RTL (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	3.957s
+ok  	github.com/jilieryuyi/go-headless	0.396s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.348s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.306s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.318s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.219s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.318s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.264s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.253s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.288s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.317s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.264s [no tests to run]
 
 ===== exit 0 =====
