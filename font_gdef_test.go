@@ -7645,3 +7645,50 @@ func TestGDEFClassDefinitionMaximumClassCountBoundary(t *testing.T) {
 		})
 	}
 }
+
+// TestGDEFMarkAttachClassDefinitionRespectsLookupFlagWidth verifies that the
+// MarkAttachClassDef class domain matches the 8-bit MarkAttachmentType field.
+func TestGDEFMarkAttachClassDefinitionRespectsLookupFlagWidth(t *testing.T) {
+	tests := []struct {
+		name string
+		data []byte
+	}{
+		{
+			name: "format 1",
+			data: []byte{0, 1, 0, 0, 0, 1, 0, 255},
+		},
+		{
+			name: "format 2",
+			data: []byte{0, 2, 0, 1, 0, 0, 0, 0, 0, 255},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name+"/maximum representable attachment class", func(t *testing.T) {
+			gdefData := make([]byte, 12+len(tc.data))
+			binary.BigEndian.PutUint16(gdefData[0:], 1)
+			binary.BigEndian.PutUint16(gdefData[10:], 12)
+			copy(gdefData[12:], tc.data)
+			gdef, err := parseOpenTypeGDEF(gdefData, 1)
+			if err != nil {
+				t.Fatalf("parse MarkAttachClassDef class 255: %v", err)
+			}
+			if !gdef.hasMarkAttachClassDef || len(gdef.markAttachClasses) != 1 ||
+				gdef.markAttachClasses[0] != 255 {
+				t.Fatalf("MarkAttachClassDef = %+v, want glyph 0 class 255", gdef)
+			}
+		})
+
+		t.Run(tc.name+"/first unaddressable attachment class", func(t *testing.T) {
+			invalid := append([]byte(nil), tc.data...)
+			binary.BigEndian.PutUint16(invalid[len(invalid)-2:], 256)
+			gdefData := make([]byte, 12+len(invalid))
+			binary.BigEndian.PutUint16(gdefData[0:], 1)
+			binary.BigEndian.PutUint16(gdefData[10:], 12)
+			copy(gdefData[12:], invalid)
+			if _, err := parseOpenTypeGDEF(gdefData, 1); err == nil {
+				t.Fatal("accepted MarkAttachClassDef class 256, which cannot be selected by MarkAttachmentType")
+			}
+		})
+	}
+}
