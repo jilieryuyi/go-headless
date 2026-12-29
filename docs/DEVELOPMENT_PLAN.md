@@ -34959,10 +34959,24 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Select the first point after the first contour boundary in nested composite glyph 3, ensuring the Anchor format-2 index is flattened across contours.
 - [x] Verify MarkToBase, MarkToLigature, and MarkToMark all apply that nested-composite anchor and produce offsets matching the active varied outline point.
 - [x] Keep coverage in the existing font_test.go; do not add a test file or alter production code.
-- [ ] Run gofmt -w font_test.go.
-- [ ] Run the focused TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline regression.
-- [ ] Run related composite-gvar and mark-attachment regressions, then the full local Go suite. Ignore all CI results.
+- [x] Run gofmt -w font_test.go; the user's 2026-12-29 debug.log reports exit 0.
+- [x] Run the focused TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline regression; the user's debug.log reports PASS.
+- [x] Run related composite-gvar and mark-attachment regressions and the full local Go suite; the user's debug.log reports all packages passing. Ignore all CI results.
 
-**Status:** TEST COVERAGE COMMITTED TO main; local formatting and runtime validation pending. This extends end-to-end coverage from a directly composite glyph to a nested composite, and deliberately uses a point beyond the first contour so incorrect per-contour index reset is observable in each mark-attachment executor.
+**Status:** COMPLETED. The user's 2026-12-29 root debug.log confirms formatting, the focused nested-composite regression, related mark-attachment regressions, and the full Go suite all passed. The end-to-end assertions exercise a point beyond the first contour in all three mark-attachment executors.
 
 **Acceptance:** MarkToBase, MarkToLigature, and MarkToMark all resolve a nonzero flattened Anchor format-2 point index against nested composite glyph 3's active varied outline and apply the exact expected X/Y offsets.
+
+
+## Font Stage 4484 — reject invalid nested-composite anchors without partial attachment (2026-12-29)
+
+- [x] Extend the existing TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline in font_test.go; no new test file.
+- [x] Exercise out-of-range nested-composite Anchor format-2 point indices through MarkToBase, MarkToLigature, and MarkToMark.
+- [x] Assert each executor returns an error and leaves the shaped clusters and attachment bookkeeping unchanged.
+- [ ] Run gofmt -w font_test.go.
+- [ ] Run the focused TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline regression.
+- [ ] Run related mark-attachment rollback tests and the full local Go suite. Ignore all CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO main; local formatting and runtime validation pending. The fixture uses a deliberately out-of-range uint16 point index against nested composite glyph 3 and verifies per-attachment atomicity across all three mark attachment types.
+
+**Acceptance:** Each of MarkToBase, MarkToLigature, and MarkToMark rejects the invalid point with an error and preserves all cluster offsets and attachment flags/bookkeeping.
