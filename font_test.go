@@ -2023,6 +2023,36 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 		t.Fatalf("varied format-2 Y-only anchor = %v, %v; want %d, nil", axisY, err, want.Y)
 	}
 
+	// Point indices are flattened across contour boundaries. Composite glyph 2
+	// has two independently varied component contours; glyph 3 nests that
+	// composite and must preserve the same flattened point ordering.
+	for _, glyph := range []uint16{2, 3} {
+		outline, outlineErr := font.GlyphOutlineAtVariation(glyph, coordinates)
+		if outlineErr != nil {
+			t.Fatalf("resolve varied composite glyph %d: %v", glyph, outlineErr)
+		}
+		if len(outline.Contours) < 2 {
+			t.Fatalf("fixture glyph %d has %d contours; want multiple component contours", glyph, len(outline.Contours))
+		}
+		pointIndex := 0
+		for contourIndex, contour := range outline.Contours {
+			for pointInContour, point := range contour {
+				if pointIndex > int(^uint16(0)) {
+					t.Fatalf("glyph %d outline point index %d exceeds Anchor format-2 range", glyph, pointIndex)
+				}
+				pointAnchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: uint16(pointIndex)}
+				gotX, gotY, pointErr := effectiveGPOSAnchorPositionForGlyph(pointAnchor, context, 1, glyph)
+				if pointErr != nil {
+					t.Fatalf("resolve glyph %d contour %d point %d (flattened %d): %v", glyph, contourIndex, pointInContour, pointIndex, pointErr)
+				}
+				if gotX != float64(point.X) || gotY != float64(point.Y) {
+					t.Fatalf("glyph %d contour %d point %d (flattened %d) anchor = (%v,%v); want (%d,%d)", glyph, contourIndex, pointInContour, pointIndex, gotX, gotY, point.X, point.Y)
+				}
+				pointIndex++
+			}
+		}
+	}
+
 	// Lookup-scoped contexts must snapshot user-space variation coordinates so
 	// later caller mutations cannot change point resolution mid-lookup.
 	lookupContext := gposLookupDeviceContext(context)
