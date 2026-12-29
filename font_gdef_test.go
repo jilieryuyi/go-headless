@@ -6454,3 +6454,43 @@ func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationSto
 		}
 	})
 }
+
+
+func TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild(t *testing.T) {
+	build := func(glyphClassOffset int) []byte {
+		data := make([]byte, 32)
+		binary.BigEndian.PutUint32(data[0:], 0x00010002)
+		binary.BigEndian.PutUint16(data[4:], uint16(glyphClassOffset)) // GlyphClassDef.
+		binary.BigEndian.PutUint16(data[12:], 14)                      // MarkGlyphSetsDef.
+
+		sets := data[14:]
+		binary.BigEndian.PutUint16(sets[0:], 1) // MarkGlyphSetsDef format.
+		binary.BigEndian.PutUint16(sets[2:], 1) // One mark glyph set.
+		binary.BigEndian.PutUint32(sets[4:], 8) // Empty Coverage immediately follows the directory.
+
+		// GlyphClassDef format 1 with an empty range is a valid following child.
+		binary.BigEndian.PutUint16(data[glyphClassOffset:], 1)
+		binary.BigEndian.PutUint16(data[glyphClassOffset+2:], 0)
+		binary.BigEndian.PutUint16(data[glyphClassOffset+4:], 0)
+		return data
+	}
+
+	t.Run("reject_offset_directory_truncated_by_one_byte", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(21), 8); err == nil {
+			t.Fatal("MarkGlyphSetsDef offset directory borrowed its final byte from GlyphClassDef")
+		}
+	})
+
+	t.Run("accept_exact_child_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(22), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent MarkGlyphSetsDef and GlyphClassDef: %v", err)
+		}
+		if len(parsed.markGlyphSets) != 1 || len(parsed.markGlyphSets[0]) != 0 {
+			t.Fatalf("mark glyph sets = %v, want one empty set", parsed.markGlyphSets)
+		}
+		if len(parsed.glyphClasses) != 8 {
+			t.Fatalf("glyph classes length = %d, want 8", len(parsed.glyphClasses))
+		}
+	})
+}
