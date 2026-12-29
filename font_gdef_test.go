@@ -5336,7 +5336,7 @@ func TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges(t *test
 		t.Run(version.name, func(t *testing.T) {
 			// AttachList and LigCaretList are opaque to this parser, but their
 			// offsets must still identify at least four bytes within the table.
-			data := make([]byte, 32)
+			data := make([]byte, 36)
 			binary.BigEndian.PutUint32(data, version.value)
 			binary.BigEndian.PutUint16(data[6:], uint16(version.headerEnd))
 			binary.BigEndian.PutUint16(data[8:], uint16(len(data)-8))
