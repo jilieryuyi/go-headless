@@ -3815,12 +3815,11 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 		if err != nil {
 			return err
 		}
-		newXOffset := leftPenX + exitX - entryX
-		if err := validateGPOSMarkOffsets(newXOffset, 0); err != nil {
-			return errors.New("goheadless: GPOS CursivePos horizontal anchor alignment overflow")
-		}
-
 		if rightToLeft {
+			// The reverse pass is exclusively responsible for cross-stream
+			// alignment. Horizontal origins are resolved in the dedicated
+			// left-to-right pass below; computing them here can overflow on an
+			// intermediate value that is never used by the RTL algorithm.
 			// For RTL attachment, the second glyph keeps its original
 			// cross-stream position; adjust the first glyph to meet it.
 			newYOffset := right.YOffset + entryY - exitY
@@ -3829,18 +3828,20 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			}
 			left.YOffset = newYOffset
 		} else {
+			newXOffset := leftPenX + exitX - entryX
+			if err := validateGPOSMarkOffsets(newXOffset, 0); err != nil {
+				return errors.New("goheadless: GPOS CursivePos horizontal anchor alignment overflow")
+			}
 			newYOffset := leftPenY + exitY - entryY
 			if err := validateGPOSMarkOffsets(0, newYOffset); err != nil {
 				return errors.New("goheadless: GPOS CursivePos anchor alignment overflow")
 			}
+			right.XOffset = newXOffset
 			right.YOffset = newYOffset
 		}
 		appliedPairs[pairKey] = true
 		if flags != nil && flags.matchedCursivePairs != nil {
 			flags.matchedCursivePairs[pairKey] = true
-		}
-		if !rightToLeft {
-			right.XOffset = newXOffset
 		}
 	}
 	if rightToLeft {
