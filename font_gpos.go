@@ -144,8 +144,8 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 		}
 		return data[offset:end]
 	}
-	// AttachList and LigCaretList are retained as opaque children, but each
-	// still has a four-byte header that must fit before its next sibling.
+	// AttachList and LigCaretList are not expanded by this parser, but their
+	// offset directories must still fit within their bounded sibling regions.
 	for _, child := range []struct {
 		name   string
 		offset int
@@ -153,8 +153,11 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 		{name: "AttachList", offset: int(binary.BigEndian.Uint16(data[6:8]))},
 		{name: "LigCaretList", offset: int(binary.BigEndian.Uint16(data[8:10]))},
 	} {
-		if child.offset != 0 && len(bounded(child.offset)) < 4 {
-			return nil, fmt.Errorf("goheadless: truncated GDEF %s header", child.name)
+		if child.offset == 0 {
+			continue
+		}
+		if err := validateOpenTypeGDEFOpaqueOffsetDirectory(bounded(child.offset), child.name); err != nil {
+			return nil, err
 		}
 	}
 	result := &gposGlyphDefinition{}
@@ -6315,3 +6318,16 @@ func evaluateOpenTypeDeviceAdjustment(device *gposDeviceTable, ppem uint16, stor
 	}
 	return gposDeviceAdjustment{Delta: float64(device.Deltas[index])}, nil
 }
+
+func validateOpenTypeGDEFOpaqueOffsetDirectory(data []byte, childName string) error {
+	if len(data) < 4 {
+		return fmt.Errorf("goheadless: truncated GDEF %s header", childName)
+	}
+	count := int(binary.BigEndian.Uint16(data[2:4]))
+	directoryEnd := 4 + count*2
+	if directoryEnd > len(data) {
+		return fmt.Errorf("goheadless: truncated GDEF %s offset array", childName)
+	}
+	return nil
+}
+
