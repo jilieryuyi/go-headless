@@ -1,16 +1,33 @@
 # Mandatory development and test-feedback rule
 
+## Font Stage 4574 — accept the maximum GDEF ClassDef Format 2 range count (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; do not add a test file or modify production code without a demonstrated defect.
+- [x] Add the maximum 65,535 singleton range records for both GlyphClassDef and MarkAttachClassDef, covering every glyph ID from 0 through 65,534.
+- [x] Verify all expanded class values and both GDEF ClassDef presence flags.
+- [ ] Run gofmt and the focused Stage 4574 test locally.
+- [ ] Run related GDEF ClassDef Format 1/2, maximum glyph/class ID, and adjacent-range regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+
+**Status:** TEST COMMITTED TO `main`; local validation is pending.
+
+**Acceptance:** Both GDEF ClassDef Format 2 namespaces accept the maximum uint16 record count, expand all 65,535 valid glyph IDs, and preserve each record's class value, including the final glyph.
+
+---
+
 ## Font Stage 4573 — preserve adjacent GDEF MarkGlyphSet Coverage ranges (2026-12-30)
 
 - [x] Reuse the existing `font_gdef_test.go`; do not add a test file.
 - [x] Add a MarkGlyphSetsDef Format 1 fixture containing one Coverage Format 2 table with adjacent ranges `[1,2]` and `[3,4]`.
 - [x] Verify the second range begins at Coverage index 2 and the expanded set preserves glyph order as `[1,2,3,4]`.
-- [ ] Run gofmt and the focused Stage 4573 test locally.
-- [ ] Run related MarkGlyphSets empty-set, unordered-offset, malformed-Coverage, and large-set-count regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` (blob SHA `2e90543261c979e9b504e006241203cc63153ff0`) records exit 0.
+- [x] Run the focused Stage 4573 test; exit 0.
+- [x] Run related MarkGlyphSets empty-set, unordered-offset, malformed-Coverage, and large-set-count regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Ignore CI results; only user-local log results are used.
 
-**Status:** TEST COMMITTED TO `main`; local validation is pending.
+**Status:** ACCEPTED. The latest user root `debug.log` confirms formatting, the focused adjacent-range test, related MarkGlyphSets regressions, and the complete local Go suite all passed (exit 0). No production parser change was required.
 
 **Acceptance:** A GDEF MarkGlyphSet Coverage Format 2 table accepts consecutive non-overlapping ranges when their Coverage indices are continuous and returns the ordered glyph membership without gaps or duplicates.
 
