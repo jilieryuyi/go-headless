@@ -1,16 +1,33 @@
 # Mandatory development and test-feedback rule
 
+## Font Stage 4575 — preserve maximum GDEF MarkGlyphSet Coverage ranges (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; do not add a test file or modify production code without a demonstrated defect.
+- [x] Add one MarkGlyphSetsDef set whose Coverage Format 2 contains the maximum 65,535 singleton range records.
+- [x] Verify the wrapper expands all glyph IDs from 0 through 65,534 in exact order.
+- [ ] Run gofmt and the focused Stage 4575 test locally.
+- [ ] Run related MarkGlyphSets malformed-offset, unordered-offset, empty-set, maximum-set-count, and glyph-domain boundary regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+
+**Status:** TEST COMMITTED TO `main`; local validation is pending.
+
+**Acceptance:** The MarkGlyphSetsDef parser accepts a maximum-record-count Coverage Format 2 set, preserves the complete valid glyph domain, and returns all glyph IDs in ascending order.
+
+---
+
 ## Font Stage 4574 — accept the maximum GDEF ClassDef Format 2 range count (2026-12-30)
 
 - [x] Reuse the existing `font_gdef_test.go`; do not add a test file or modify production code without a demonstrated defect.
 - [x] Add the maximum 65,535 singleton range records for both GlyphClassDef and MarkAttachClassDef, covering every glyph ID from 0 through 65,534.
 - [x] Verify all expanded class values and both GDEF ClassDef presence flags.
-- [ ] Run gofmt and the focused Stage 4574 test locally.
-- [ ] Run related GDEF ClassDef Format 1/2, maximum glyph/class ID, and adjacent-range regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` (blob SHA `32e89e4ce7227be03158aa6b890e2fcb4e918c74`) records exit 0.
+- [x] Run the focused Stage 4574 test; exit 0 (both ClassDef namespaces).
+- [x] Run related GDEF ClassDef Format 1/2, maximum glyph/class ID, and adjacent-range regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Ignore CI results; only user-local log results are used.
 
-**Status:** TEST COMMITTED TO `main`; local validation is pending.
+**Status:** ACCEPTED. The latest user root `debug.log` confirms formatting, the focused maximum-range-count test, the GDEF ClassDef regression group, and the complete local Go suite all passed (exit 0). No production parser change was required.
 
 **Acceptance:** Both GDEF ClassDef Format 2 namespaces accept the maximum uint16 record count, expand all 65,535 valid glyph IDs, and preserve each record's class value, including the final glyph.
 
