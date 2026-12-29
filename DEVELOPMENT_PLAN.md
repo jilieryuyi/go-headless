@@ -1043,6 +1043,20 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add truncation and exact-header-length controls for GDEF 1.0 (12 bytes), 1.2 (14 bytes), and 1.3 (18 bytes).
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4558 test.
+- [ ] Run the existing GDEF version, top-level offset, and sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This stage adds direct coverage for the minimum complete length of each supported versioned header. It does not alter parser behavior.
+
+**Acceptance:** GDEF 1.0, 1.2, and 1.3 reject a table one byte shorter than their respective fixed header and accept a table ending exactly at the required header length.
+
+---
+
 ## Font Stage 4556 — bound opaque GDEF child offset directories by siblings (2026-12-30)
 
 - [x] Reuse `font_gdef_test.go`; no new test file.
