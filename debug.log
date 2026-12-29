@@ -6,12 +6,11 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   301310e94..847cc5a06  main       -> origin/main
-Updating 301310e94..847cc5a06
+   5a3467408..e9f7f3bd0  main       -> origin/main
+Updating 5a3467408..e9f7f3bd0
 Fast-forward
- docs/DEVELOPMENT_PLAN.md | 20 +++++++++++---
- font_test.go             | 69 ++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 86 insertions(+), 3 deletions(-)
+ docs/DEVELOPMENT_PLAN.md | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +19,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	24.781s
+ok  	github.com/jilieryuyi/go-headless	(cached)
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,66 +33,16 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c git switch main =====
-Already on 'main'
-M	debug.log
-M	font_test.go
-Your branch is up to date with 'origin/main'.
+===== C:\Program Files\Git\bin\bash.exe -c git restore =====
+fatal: you must specify path(s) to restore
+
+===== exit 128 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c git status --short =====
+ M debug.log
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c git pull --ff-only origin main =====
-From https://github.com/jilieryuyi/go-headless
- * branch                main       -> FETCH_HEAD
-Already up to date.
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline$' -count=1 -v -timeout=120s =====
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToBase_state
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToLigature_state
-=== RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToMark_state
---- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline (0.00s)
-    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToBase_state (0.00s)
-    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToLigature_state (0.00s)
-    --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline/invalid_nested_Anchor_format-2_preserves_MarkToMark_state (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.395s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.293s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.265s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.226s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.265s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.203s [no tests to run]
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'Test(GPOSAnchorFormat2|OpenTypeMarkToBase|OpenTypeMarkToLigature|OpenTypeMarkToMark|CompositeGlyphOutline)' -count=1 -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	0.508s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js	0.211s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/file	0.153s [no tests to run]
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.173s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.191s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.133s [no tests to run]
+===== C:\Program Files\Git\bin\bash.exe -c git diff -- font_test.go =====
 
 ===== exit 0 =====
