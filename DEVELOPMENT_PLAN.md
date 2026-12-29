@@ -517,13 +517,27 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Strengthen the valid adjacent-sibling control to assert the retained ItemVariationStore contains exactly one decoded delta row with value +256, rather than only checking that the store pointer is non-nil.
 - [x] Inspect the user-provided root `debug.log`: `gofmt` passed, but the focused and non-JSON full suites failed at the positive control because the fixture wrote the child offset to GDEF bytes 8–9 (AttachListOffset), not bytes 4–5 (GlyphClassDefOffset).
 - [x] Correct the fixture to place the sibling offset in the actual GlyphClassDefOffset field at bytes 4–5.
-- [ ] Run `gofmt -w font_gdef_test.go`.
-- [ ] Run `go test ./... -run '^TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling$' -count=1 -v -timeout=120s`.
-- [ ] Run related GDEF / ItemVariationStore / VariationIndex tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Read the latest root `debug.log`: `gofmt -w font_gdef_test.go` exited 0.
+- [x] Focused `TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling` passed, including both the truncated-delta rejection and complete +256-delta acceptance controls.
+- [x] Related `GDEF|ItemVariationStore|VariationIndex` tests passed across all packages.
+- [x] Full `go test ./... -timeout=300s` passed across all packages.
+- [ ] Run `go test ./... -json -timeout=300s`; this exact JSON-mode command is not present in the log. Ignore all CI results.
 
-**Status:** ROOT CAUSE IDENTIFIED AND FIX COMMITTED TO `main`; LOCAL FORMATTING AND RUNTIME VALIDATION PENDING.
+**Status:** FORMATTING, FOCUSED, RELATED, AND NON-JSON FULL SUITE VERIFIED FROM USER-PROVIDED ROOT `debug.log`; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** The positive control must exercise a real GDEF GlyphClassDef sibling, retain the decoded +256 delta, and produce an eight-entry glyph-class slice. The negative control must reject the truncated delta row.
 
 **Commits:** `ea6f67b53967e7be1acf7bdd52bfe44e703e37fe` (delta assertion); `73a9222dc14fe497029e74a2d285c88251560c07` (correct child offset).
 
+
+
+## Font Stage 4505 — audit nested GDEF ItemVariationStore child-region boundaries (2026-12-29)
+
+- [ ] Inspect the ItemVariationStore parser's internal offset model for the VariationRegionList and each ItemVariationData child; verify every child is sliced to its own bounded region rather than the entire remaining store.
+- [ ] Extend the existing font test module (prefer `font_gdef_test.go`; do not add a test file) with adversarial fixtures where a truncated VariationRegionList or ItemVariationData record could otherwise borrow bytes from an adjacent child.
+- [ ] Add valid neighboring controls proving a complete child immediately before the next sibling remains accepted.
+- [ ] Run focused ItemVariationStore boundary tests, related VariationIndex/variation-font tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** PLANNED; parser audit and fixture design are the next implementation task.
+
+**Acceptance:** ItemVariationStore nested children cannot consume bytes belonging to another child, and valid adjacent child records continue to parse.
