@@ -170,7 +170,7 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 		result.hasGlyphClassDef = true
 	}
 	if offset := int(binary.BigEndian.Uint16(data[10:12])); offset != 0 {
-		classes, err := parseOpenTypeContextClassDefinition(bounded(offset), glyphCount, 256)
+		classes, err := parseOpenTypeContextClassDefinition(bounded(offset), glyphCount, 0)
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: invalid GDEF MarkAttachClassDef: %w", err)
 		}
