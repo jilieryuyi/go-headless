@@ -6415,7 +6415,7 @@ func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationSto
 	build := func(storeOffset int) []byte {
 		data := make([]byte, 44)
 		binary.BigEndian.PutUint32(data[0:], 0x00010003)
-		binary.BigEndian.PutUint16(data[12:], 18)       // MarkGlyphSetsDef.
+		binary.BigEndian.PutUint16(data[12:], 18)                  // MarkGlyphSetsDef.
 		binary.BigEndian.PutUint32(data[14:], uint32(storeOffset)) // ItemVariationStore.
 
 		sets := data[18:]
@@ -6427,10 +6427,10 @@ func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationSto
 		binary.BigEndian.PutUint16(sets[12:], 2)
 
 		store := data[storeOffset:]
-		binary.BigEndian.PutUint16(store[0:], 1) // ItemVariationStore format.
-		binary.BigEndian.PutUint32(store[2:], 8) // VariationRegionList offset.
-		binary.BigEndian.PutUint16(store[6:], 0) // No ItemVariationData subtables.
-		binary.BigEndian.PutUint16(store[8:], 0) // Zero variation axes.
+		binary.BigEndian.PutUint16(store[0:], 1)  // ItemVariationStore format.
+		binary.BigEndian.PutUint32(store[2:], 8)  // VariationRegionList offset.
+		binary.BigEndian.PutUint16(store[6:], 0)  // No ItemVariationData subtables.
+		binary.BigEndian.PutUint16(store[8:], 0)  // Zero variation axes.
 		binary.BigEndian.PutUint16(store[10:], 0) // Zero variation regions.
 		return data
 	}
