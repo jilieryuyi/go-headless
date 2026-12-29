@@ -36,7 +36,7 @@
 - [ ] Run related MarkToBase/MarkToLigature/MarkToMark/CursivePos and VariationIndex tests.
 - [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Status:** TEST ADDED AND COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. The production MarkToBase path already uses the shared glyph-aware anchor resolver; this regression ensures the active variation context reaches that integration point. The existing `font_test.go` is retained to avoid test-file growth.
+**Status:** COMPLETED. The user's 2026-12-29 root `debug.log` records `gofmt -w font_test.go`, the focused variable Anchor format-2 regression, related attachment/variation tests, and `go test ./... -timeout=300s` with exit 0. The end-to-end MarkToBase assertion passed. No new test file was added.
 
 **Commit:** `1111f345bf5986e0a5af04701e848ab3bb43088f`.
 
@@ -34920,3 +34920,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Status:** FIXTURE PRECONDITION DIAGNOSTICS COMMITTED TO `main`; local runtime validation remains pending. The preflight does not mask the original failure: if it passes and the first pair still fails, the defect is in the execution path/context/cache rather than the declared test rows.
 
+
+
+## Font Stage 4481 — verify variable Anchor format-2 across MarkToLigature and MarkToMark (2026-12-29)
+
+- [x] Reuse the existing variable composite-gvar fixture and default-instance GPOS Anchor format-2 point in `TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline`.
+- [x] Add end-to-end MarkToLigature coverage using the varied composite ligature glyph as the anchor owner; assert final mark offsets match the default varied outline point.
+- [x] Add end-to-end MarkToMark coverage using the varied composite parent mark as the anchor owner; assert final mark offsets match the default varied outline point.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused variable Anchor format-2 regression and related MarkToBase/MarkToLigature/MarkToMark tests.
+- [ ] Run the related CursivePos, composite-gvar, and VariationIndex test groups.
+- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** REGRESSION TESTS COMMITTED TO `main`; local formatting and runtime validation pending user feedback. Production code is unchanged because all three mark attachment implementations already call the shared glyph-aware Anchor resolver. No new test file was added.
+
+**Commit:** `ef84b5c1780094deb083dd8394e6766f809f423e`.
+
+**Acceptance:** MarkToBase, MarkToLigature, and MarkToMark all resolve Anchor format-2 from the active variable-font default outline, including a default instance with active `gvar` deltas.
