@@ -23794,6 +23794,141 @@ func TestItemVariationStoreAcceptsCompleteDataHeaderAtTableBoundary(t *testing.T
 	}
 }
 
+func TestItemVariationStoreRejectsTruncatedDeltaRowsAtTableBoundary(t *testing.T) {
+	const (
+		regionListOffset = 16
+		dataOffset       = 32
+		itemCount        = 2
+		regionIndexCount = 2
+	)
+	modes := []struct {
+		name      string
+		wordRaw   uint16
+		rowBytes  int
+	}{
+		{name: "short_words", wordRaw: 1, rowBytes: 3},
+		{name: "long_words", wordRaw: 0x8001, rowBytes: 6},
+	}
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+
+	for _, mode := range modes {
+		mode := mode
+		totalRowBytes := itemCount * mode.rowBytes
+		for prefixBytes := 0; prefixBytes < totalRowBytes; prefixBytes++ {
+			prefixBytes := prefixBytes
+			data := make([]byte, dataOffset+6+regionIndexCount*2+prefixBytes)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+			binary.BigEndian.PutUint16(data[6:8], 1)
+			binary.BigEndian.PutUint32(data[8:12], dataOffset)
+			binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+			binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 2)
+			// Two complete one-axis F2DOT14 region records.
+			for region := 0; region < 2; region++ {
+				pos := regionListOffset + 4 + region*6
+				binary.BigEndian.PutUint16(data[pos:pos+2], 0)
+				binary.BigEndian.PutUint16(data[pos+2:pos+4], 0)
+				binary.BigEndian.PutUint16(data[pos+4:pos+6], 0)
+			}
+			binary.BigEndian.PutUint16(data[dataOffset:dataOffset+2], itemCount)
+			binary.BigEndian.PutUint16(data[dataOffset+2:dataOffset+4], mode.wordRaw)
+			binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], regionIndexCount)
+			binary.BigEndian.PutUint16(data[dataOffset+6:dataOffset+8], 0)
+			binary.BigEndian.PutUint16(data[dataOffset+8:dataOffset+10], 1)
+
+			t.Run(fmt.Sprintf("%s/row_payload_bytes_%d_of_%d", mode.name, prefixBytes, totalRowBytes), func(t *testing.T) {
+				for _, check := range checks {
+					t.Run(check.name, func(t *testing.T) {
+						if err := check.fn(data); err == nil {
+							t.Fatalf("accepted truncated %s delta rows with %d of %d payload bytes",
+								mode.name, prefixBytes, totalRowBytes)
+						}
+					})
+				}
+			})
+		}
+	}
+}
+
+func TestItemVariationStoreAcceptsCompleteDeltaRowsAtTableBoundary(t *testing.T) {
+	const (
+		regionListOffset = 16
+		dataOffset       = 32
+		itemCount        = 2
+		regionIndexCount = 2
+	)
+	modes := []struct {
+		name     string
+		wordRaw  uint16
+		rowBytes int
+	}{
+		{name: "short_words", wordRaw: 1, rowBytes: 3},
+		{name: "long_words", wordRaw: 0x8001, rowBytes: 6},
+	}
+	for _, mode := range modes {
+		mode := mode
+		t.Run(mode.name, func(t *testing.T) {
+			data := make([]byte, dataOffset+6+regionIndexCount*2+itemCount*mode.rowBytes)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+			binary.BigEndian.PutUint16(data[6:8], 1)
+			binary.BigEndian.PutUint32(data[8:12], dataOffset)
+			binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+			binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 2)
+			for region := 0; region < 2; region++ {
+				pos := regionListOffset + 4 + region*6
+				binary.BigEndian.PutUint16(data[pos:pos+2], 0)
+				binary.BigEndian.PutUint16(data[pos+2:pos+4], 0)
+				binary.BigEndian.PutUint16(data[pos+4:pos+6], 0)
+			}
+			binary.BigEndian.PutUint16(data[dataOffset:dataOffset+2], itemCount)
+			binary.BigEndian.PutUint16(data[dataOffset+2:dataOffset+4], mode.wordRaw)
+			binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], regionIndexCount)
+			binary.BigEndian.PutUint16(data[dataOffset+6:dataOffset+8], 0)
+			binary.BigEndian.PutUint16(data[dataOffset+8:dataOffset+10], 1)
+
+			if _, err := parseOpenTypeItemVariationStore(data); err != nil {
+				t.Fatalf("decoder rejected complete delta rows ending at table boundary: %v", err)
+			}
+			encodedLength, err := itemVariationStoreEncodedLength(data)
+			if err != nil {
+				t.Fatalf("encoded-length preflight rejected complete delta rows: %v", err)
+			}
+			if encodedLength != len(data) {
+				t.Fatalf("encoded-length preflight returned %d, want exact table boundary %d", encodedLength, len(data))
+			}
+			if _, err := itemVariationStoreItemDataRanges(data); err != nil {
+				t.Fatalf("ItemVariationData range probe rejected complete delta rows: %v", err)
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
