@@ -1048,15 +1048,29 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse the existing `TestOpenTypeGDEFMarkGlyphSetsCoverageRegions` in `font_gdef_test.go`; no new test file.
 - [x] Add a maximum `uint32` Coverage offset case to ensure it is rejected rather than wrapping into an in-range signed/architecture-sized offset.
 - [x] Add duplicate Coverage-offset rejection for two MarkGlyphSets entries that alias the same child table.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused MarkGlyphSets Coverage region test.
-- [ ] Run MarkGlyphSets sibling-boundary and GDEF versioned-header/offset regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
-- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused MarkGlyphSets Coverage region test.
+- [x] Run MarkGlyphSets sibling-boundary and GDEF versioned-header/offset regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. The parser already bounds 32-bit Coverage offsets and rejects aliases; this stage adds direct regressions for the extreme unsigned value and duplicate target case without changing production behavior.
+**Status:** ACCEPTED. The latest root `debug.log` (blob SHA `3f8683bfe266ee4e389ddd16733a804645a8a307`) confirms formatting, the focused Stage 4560 test, all five MarkGlyphSets boundary regressions, and `go test ./... -timeout=300s` passed (exit 0). The full main package completed in 28.117s. The parser required no production change. Ignore CI results.
 
 **Acceptance:** A `0xffffffff` Coverage offset is rejected on supported architectures; two MarkGlyphSets entries sharing one Coverage offset are rejected; existing reverse-ordered offsets and exact sibling-adjacency behavior remain valid.
 
 ---
+## Font Stage 4561 — reject truncated maximum-count GDEF MarkGlyphSets offset directories (2026-12-30)
+
+- [x] Reuse `TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets` in `font_gdef_test.go`; no new test file.
+- [x] Add a MarkGlyphSetsDef with the maximum encoded set count (`0xffff`) but only the four-byte fixed header, requiring the complete 32-bit-per-set offset directory.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused malformed MarkGlyphSetsDef test.
+- [ ] Run the MarkGlyphSets count/offset/format and GDEF child-boundary regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This isolates the maximum representable set count with a truncated offset directory; the existing parser's checked directory-length guard should reject it before allocating or reading any set offsets.
+
+**Acceptance:** A MarkGlyphSetsDef declaring 65,535 sets but containing no offset directory is rejected as truncated; zero-set and complete directories remain valid.
+
+---
+
 
 Font Stage 4559 — reject versioned GDEF child offsets into extended headers (2026-12-30)
 
