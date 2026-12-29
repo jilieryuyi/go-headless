@@ -35059,16 +35059,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Extend the existing `font_test.go`; no new test file.
 - [x] Build selected direct CursivePos and ExtensionPos fixtures with a real GDEF 1.0 GlyphClassDef and the IgnoreMarks LookupFlag.
 - [x] Exercise LTR and RTL runs containing an intervening GDEF-classified mark that is absent from the CursivePos Coverage.
-- [x] Assert the selected SFNTShaper pipeline retains the parsed GDEF metadata, skips the mark, preserves the mark cluster byte-for-byte, and includes its advance in the endpoint horizontal origin.
+- [x] Assert the selected SFNTShaper pipeline retains the parsed GDEF metadata, skips the mark, preserves the mark cluster, and includes its advance in the endpoint horizontal origin.
 - [x] Assert selected lookup parsing rejects IgnoreMarks when the GDEF GlyphClassDef is missing, before shaped clusters are mutated.
+- [x] Review the user's root `debug.log`: gofmt exited 0, but the focused, related, and full-suite commands all stopped at compile time because `ShapedCluster` contains a slice and cannot be compared with `!=`.
+- [x] Replace the invalid struct comparison with `reflect.DeepEqual` in the existing test file; fix committed as `4da47667a5fe0aff6febe81d27465c3df2cc5b5a`.
 - [ ] Run `gofmt -w font_test.go` and the focused `TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks` and `TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks` regressions locally.
 - [ ] Run related selected GPOS CursivePos, GDEF LookupFlag, ExtensionPos, and CursivePos filtering tests. Ignore all CI results.
 - [ ] Run the full local `go test ./... -json -timeout=300s` suite after these Stage 4489 additions. Ignore all CI results.
 - [ ] Report the next local test command in every response after committing new code; keep this instruction in the development plan and contribution guidance.
 
-**Status:** IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation are pending. The tests cover the parser-to-executor boundary using the real font tables and verify both direct and extension lookup forms in LTR/RTL. Production code was not changed because the selected GPOS parser already parses GDEF and attaches the resulting glyph definition and LookupFlag to each selected lookup; this stage locks that integration down with end-to-end regressions.
+**Status:** IMPLEMENTATION COMMITTED TO `main`; the first user validation exposed a compile-time test bug, now corrected. No runtime test has passed for Stage 4489 yet. The selected parser/executor integration tests cover direct and extension lookup forms in LTR/RTL using real GDEF table data. Production code was not changed because the selected GPOS parser already attaches parsed GDEF metadata to selected lookups.
 
 **Acceptance:** The selected SFNTShaper pipeline parses GDEF and CursivePos LookupFlags together, applies the correct eligible glyph stream in both directions, preserves skipped advances and source clusters, and fails before mutation when required filtering metadata is absent.
 
-**Test commits:** `be1125a4434f37ec627c7c674a3f63e37d9ec8a2` (integration tests); `415c7a1e0f468c16fbb2e7592a35fff91693db5d` (correct GDEF fixture encoding).
+**Test commits:** `be1125a4434f37ec627c7c674a3f63e37d9ec8a2`, `415c7a1e0f468c16fbb2e7592a35fff91693db5d`, and `4da47667a5fe0aff6febe81d27465c3df2cc5b5a`.
 
