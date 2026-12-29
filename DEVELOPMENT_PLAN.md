@@ -801,11 +801,29 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4521 — verify exact cumulative decoded-matrix budget across multiple subtables (2026-12-29)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Build a two-subtable, zero-axis ItemVariationStore whose combined region records, top-level data headers, per-child row/index counts, and delta matrices exactly equal `maxItemVariationStoreDecodedValues`.
-- [ ] Use 30 region records and 30 region indices per child, with 16,911 rows in each child, so neither child alone reaches the limit but the complete store does.
-- [ ] Assert the decoder accepts the exact aggregate boundary and materializes both complete delta matrices; assert the encoded-length preflight returns the exact complete physical extent.
-- [ ] Add a first-over-budget control by increasing the second child by one row; require decoder and encoded-length preflight to reject it, while the allocation-free range probe still returns both child extents.
-- [ ] Run formatting, the focused Stage 4521 regression, all four budget-boundary tests, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests and fuzz seeds, and `go test ./... -timeout=300s`; ignore CI results.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Build a two-subtable, zero-axis ItemVariationStore whose combined region records, top-level data headers, per-child row/index counts, and delta matrices exactly equal `maxItemVariationStoreDecodedValues`.
+- [x] Use 30 region records and 30 region indices per child, with 16,911 rows in each child, so neither child alone reaches the limit but the complete store does.
+- [x] Assert the decoder accepts the exact aggregate boundary and materializes both complete delta matrices; assert the encoded-length preflight returns the exact complete physical extent.
+- [x] Add a first-over-budget control by increasing the second child by one row; require decoder and encoded-length preflight to reject it, while the allocation-free range probe still returns both child extents.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused Stage 4521 exact-boundary and first-over-budget subtests passed.
+- [x] All four budget-boundary regressions, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and relevant fuzz seeds passed.
+- [x] Full non-JSON suite `go test ./... -timeout=300s` exited 0.
+- [ ] JSON-mode full suite was not present in the log; do not infer its result. Ignore CI results.
 
-**Status:** PLANNED; regression coverage and local validation pending. This complements Stage 4520 by checking the exact cumulative acceptance boundary, not just aggregate rejection.
+**Status:** ACCEPTED; formatting, focused, related, fuzz-seed, and full non-JSON validation verified from the latest user-provided root `debug.log`. The exact cumulative decoded-value budget is accepted across both children, while one additional row is rejected by the decoder and encoded-length preflight; the physical range probe still reports both complete ranges.
+
+**Commit:** `05967d9ef17c9302b11943671b9bb9985febbd8f` (test).
+
+
+## Font Stage 4522 — cross-check ItemVariationStore physical overlap rejection at decoded-budget overflow (2026-12-29)
+
+- [ ] Reuse `font_test.go`; do not add a test file.
+- [ ] Build an aggregate-over-budget store with multiple ItemVariationData children and deliberately make their physical extents overlap while keeping each child header and row payload readable.
+- [ ] Require the allocation-free range probe to reject the physical overlap even though it intentionally does not enforce the decoded-allocation budget.
+- [ ] Assert the allocating decoder and encoded-length preflight reject the same fixture without accepting a partially decoded store; document the expected validation precedence if their diagnostics differ.
+- [ ] Keep a non-overlapping over-budget control proving the range probe still returns every complete child extent.
+- [ ] Run formatting, focused Stage 4522 tests, all existing ItemVariationStore overlap/alias/adjacency and budget-boundary regressions, relevant fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
+
+**Status:** PLANNED. This tests the boundary between the range probe's physical-structure contract and the decoder/preflight decoded-allocation budget, ensuring an over-budget input cannot conceal overlapping child storage.
