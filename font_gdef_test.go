@@ -5836,7 +5836,6 @@ func TestOpenTypeGDEFClassDefinitionFormat1Bounds(t *testing.T) {
 	}
 }
 
-
 // TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling verifies that a
 // GDEF 1.3 ItemVariationStore's final delta row is bounded by the next
 // top-level GDEF child, even when the sibling bytes would complete that row.
