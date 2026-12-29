@@ -6044,11 +6044,11 @@ func TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset(t *testing.T) {
 		data := make([]byte, storeOffset+storeLength)
 		binary.BigEndian.PutUint32(data[0:], 0x00010003)
 		binary.BigEndian.PutUint32(data[14:], storeOffset)
-		binary.BigEndian.PutUint16(data[storeOffset:], 1)     // ItemVariationStore format.
-		binary.BigEndian.PutUint32(data[storeOffset+2:], 8)   // Empty VariationRegionList.
-		binary.BigEndian.PutUint16(data[storeOffset+6:], 0)   // No ItemVariationData subtables.
-		binary.BigEndian.PutUint16(data[storeOffset+8:], 0)   // Zero variation axes.
-		binary.BigEndian.PutUint16(data[storeOffset+10:], 0)  // Zero variation regions.
+		binary.BigEndian.PutUint16(data[storeOffset:], 1)    // ItemVariationStore format.
+		binary.BigEndian.PutUint32(data[storeOffset+2:], 8)  // Empty VariationRegionList.
+		binary.BigEndian.PutUint16(data[storeOffset+6:], 0)  // No ItemVariationData subtables.
+		binary.BigEndian.PutUint16(data[storeOffset+8:], 0)  // Zero variation axes.
+		binary.BigEndian.PutUint16(data[storeOffset+10:], 0) // Zero variation regions.
 		return data
 	}
 
