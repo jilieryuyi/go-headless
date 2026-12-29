@@ -22,16 +22,36 @@
 - [x] Reuse the existing `font_gdef_test.go`; no new test file and no production change without a demonstrated defect.
 - [x] Add boundary cases placing GlyphClassDef, MarkAttachClassDef, and GDEF 1.2 MarkGlyphSetsDef at byte offset 65,535, with each child's complete minimum header ending at the table boundary.
 - [x] Assert all three child types parse successfully and preserve their expected empty-table semantics.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4576 test locally.
-- [ ] Run related GDEF versioned-header, top-level-offset, ClassDef, and MarkGlyphSets boundary regressions.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` (blob SHA `c58916aadbd989f238d7c943999700e3818a5a21`) records exit 0.
+- [x] Run the focused Stage 4576 test; exit 0 (all three child types).
+- [x] Run related GDEF versioned-header, top-level-offset, ClassDef, and MarkGlyphSets boundary regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Ignore CI results; only user-local log results are used.
+
+**Status:** ACCEPTED. The latest user root `debug.log` confirms formatting, the focused maximum-offset test, related GDEF regressions, and the complete local Go suite all passed. No production parser change was required.
+
+**Acceptance:** The maximum uint16 relative child offset (65,535) is accepted for both GDEF 1.0 ClassDef namespaces and GDEF 1.2 MarkGlyphSetsDef when the complete minimum child table fits exactly within the enclosing table.
+
+---
+
+## Font Stage 4577 — reject out-of-range GDEF major and minor versions (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGDEFRejectsUndefinedVersion` in `font_gdef_test.go`; no new test file.
+- [x] Preserve positive cases for GDEF 1.0, 1.2, and 1.3.
+- [x] Add invalid minor-version boundaries 1.1, 1.4, and 1.65535.
+- [x] Add invalid major versions 0, 2, and 65535, including combinations with otherwise recognized minor versions.
+- [x] Require all unsupported combinations to return the explicit unsupported-version error before header-length validation.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused version test locally.
+- [ ] Run related GDEF versioned-header length, extended-header offset, top-level child-offset, and maximum-offset regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
 
 **Status:** TEST COMMITTED TO `main`; local validation is pending.
 
-**Acceptance:** The maximum uint16 relative child offset (65,535) is accepted for both GDEF 1.0 ClassDef namespaces and GDEF 1.2 MarkGlyphSetsDef when the complete minimum child table fits exactly within the enclosing table.
+**Acceptance:** Only GDEF versions 1.0, 1.2, and 1.3 are accepted. Invalid major/minor combinations, including uint16 maximum values, are consistently rejected as unsupported versions.
 
 ---
+
 
 
 ## Font Stage 4574 — accept the maximum GDEF ClassDef Format 2 range count (2026-12-30)
