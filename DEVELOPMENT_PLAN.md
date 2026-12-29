@@ -538,9 +538,25 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Add an adversarial VariationRegionList fixture whose declared second axis record would overlap the first ItemVariationData child.
 - [x] Add an adversarial ItemVariationData fixture where the next subtable starts one byte before the preceding delta row ends.
 - [x] Add a valid control with the VariationRegionList ending exactly at the first ItemVariationData offset and the first data subtable ending exactly at the second.
+- [x] User-provided root `debug.log`: `gofmt -w font_gdef_test.go` exited 0.
+- [x] Focused `TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings` passed all three cases: region-list/data overlap rejection, adjacent-data overlap rejection, and valid adjacent-child acceptance.
+- [x] Related `ItemVariationStore|VariationIndex|VariationRegion|GDEF` tests passed across all packages.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` passed across all packages.
+- [ ] Run `go test ./... -json -timeout=300s`; this exact JSON-mode command is not present in the log. Ignore all CI results.
+
+**Status:** PARSER AUDIT, FORMATTING, FOCUSED, RELATED, AND NON-JSON FULL TESTS VERIFIED FROM USER LOG; JSON-MODE FULL SUITE PENDING.
+
+**Acceptance:** ItemVariationStore nested children cannot consume bytes belonging to another child, and valid adjacent child records continue to parse.
+
+
+## Font Stage 4506 — prevent LONG_WORDS delta rows from borrowing sibling bytes (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; no new test file.
+- [x] Add a LONG_WORDS ItemVariationData fixture with a four-byte int32 delta row.
+- [x] Place the next ItemVariationData header one byte before the int32 row ends, exercising the sibling-overlap preflight for the LONG_WORDS encoding.
 - [ ] Run `gofmt -w font_gdef_test.go` and the focused nested-child regression.
 - [ ] Run related ItemVariationStore / VariationIndex / variation-font tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Status:** PARSER AUDIT AND REGRESSION FIXTURES COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+**Status:** LONG_WORDS BOUNDARY REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
 
-**Acceptance:** ItemVariationStore nested children cannot consume bytes belonging to another child, and valid adjacent child records continue to parse.
+**Acceptance:** A LONG_WORDS delta row must fit wholly inside its ItemVariationData subtable; a following sibling cannot supply any part of its final int32 delta.
