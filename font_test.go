@@ -63789,4 +63789,3 @@ func TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow(t *te
 		t.Fatalf("failed RTL CursivePos horizontal alignment changed caller match journal: got %#v, want %#v", flags.matchedCursivePairs, originalMatches)
 	}
 }
-
