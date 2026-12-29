@@ -310,17 +310,24 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 ## Font Stage 4490 — selected CursivePos MarkAttachmentType integration (2026-12-29)
 
 - [x] Extend existing `font_test.go`; no new test file.
-- [x] Add parsed GDEF MarkAttachClassDef fixtures to selected direct and ExtensionPos CursivePos lookups.
-- [x] Cover LTR/RTL and positive/negative attachment-class matches: mismatched marks are skipped, matching marks remain visible and block the uncovered CursivePos pair.
-- [x] Assert GDEF metadata, filtering decisions, unchanged skipped mark clusters, and positioning/no-positioning outcomes.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run `go test ./... -run '^TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType$' -count=1 -v -timeout=120s`.
-- [ ] Run related GDEF LookupFlag/MarkAttachmentType/MarkFilteringSet/CursivePos tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
-- [x] After committing code, provide the next local test command in the response.
+- [x] Cover parsed GDEF MarkAttachClassDef for selected direct and ExtensionPos CursivePos lookups.
+- [x] Cover LTR/RTL and matching/mismatching attachment classes; verify filtered marks remain unchanged and matching marks block the pair.
+- [x] Correct the fixture expectation to include the skipped mark's Advance: `5 + 4 + 10 - 30 = -11`.
+- [x] Read the latest root `debug.log`: `gofmt -w font_test.go`, all 8 focused subtests, related GDEF/LookupFlag/CursivePos tests, and full `go test ./... -timeout=300s` passed. Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation pending. Production code is unchanged; this stage closes selected parser-to-executor coverage for existing MarkAttachmentType support.
+**Status:** COMPLETED from user-provided root `debug.log` after commit `d28256798cce6f31b755ede2298b10eab9b28d53`.
 
-**Commit:** `a4bc7f394ab9ffc60d0c6b51aa8d4c90490dd84f`.
+**Acceptance:** Selected CursivePos honors GDEF MarkAttachmentType filtering consistently across direct/ExtensionPos and LTR/RTL execution, preserving skipped mark state and intervening advances.
+
+## Font Stage 4491 — selected CursivePos MarkFilteringSet integration (2026-12-29)
+
+- [ ] Add selected parser-to-executor coverage for LookupFlag UseMarkFilteringSet using a GDEF 1.2 MarkGlyphSetsDef fixture in existing `font_test.go`.
+- [ ] Cover a mark outside the selected set (skipped) and a mark inside the selected set (retained and blocks the uncovered CursivePos pair).
+- [ ] Cover direct and ExtensionPos lookup paths and verify the skipped mark cluster remains unchanged while its advance still contributes to endpoint alignment.
+- [ ] Run gofmt and focused Stage 4491 regression locally.
+- [ ] Run related GDEF MarkGlyphSetsDef, LookupFlag, CursivePos, and ExtensionPos tests, then `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** PLANNED; existing lower-level MarkFilteringSet behavior is covered, but selected CursivePos parser-to-executor coverage remains to be closed.
 
 ## Contributor workflow requirements
 
