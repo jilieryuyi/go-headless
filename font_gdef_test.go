@@ -6673,11 +6673,11 @@ func TestOpenTypeGDEFMarkGlyphSetFormat2MultipleRangeRecordsCannotBorrowFromFoll
 		binary.BigEndian.PutUint32(sets[8:], uint32(secondCoverageOffset))
 
 		first := sets[12:]
-		binary.BigEndian.PutUint16(first[0:], 2) // Coverage format 2.
-		binary.BigEndian.PutUint16(first[2:], 2) // Two range records.
-		binary.BigEndian.PutUint16(first[4:], 2) // First range start.
-		binary.BigEndian.PutUint16(first[6:], 2) // First range end.
-		binary.BigEndian.PutUint16(first[8:], 0) // First coverage index.
+		binary.BigEndian.PutUint16(first[0:], 2)  // Coverage format 2.
+		binary.BigEndian.PutUint16(first[2:], 2)  // Two range records.
+		binary.BigEndian.PutUint16(first[4:], 2)  // First range start.
+		binary.BigEndian.PutUint16(first[6:], 2)  // First range end.
+		binary.BigEndian.PutUint16(first[8:], 0)  // First coverage index.
 		binary.BigEndian.PutUint16(first[10:], 5) // Second range start.
 		binary.BigEndian.PutUint16(first[12:], 5) // Second range end.
 		binary.BigEndian.PutUint16(first[14:], 1) // Second coverage index.
