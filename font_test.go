@@ -2123,6 +2123,75 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 		t.Fatalf("nested composite MarkToMark offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, nestedWant.X, nestedWant.Y)
 	}
 
+	// Invalid nested-composite point indices must propagate through each mark
+	// attachment executor without partially changing the shaped run or its
+	// lookup-scoped attachment bookkeeping.
+	invalidNestedAnchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: ^uint16(0)}
+	t.Run("invalid nested Anchor format-2 preserves MarkToBase state", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: 9},
+			{GlyphID: 0, HasGlyph: true, XOffset: 11, YOffset: 13},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		flags := &gposPairLookup{
+			matchedAttachmentGlyphs: map[int]bool{99: true},
+			priorMarkToBaseAttachments: map[int]bool{99: true},
+		}
+		beforeMatched := map[int]bool{99: true}
+		beforePrior := map[int]bool{99: true}
+		lookup := &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}}},
+			bases: map[uint16][]*gposMarkBaseAnchor{3: {invalidNestedAnchor}},
+		}
+		if err := applyOpenTypeMarkToBaseWithLookupInPlace(&shaped, lookup, flags, 1, context); err == nil {
+			t.Fatal("MarkToBase accepted an out-of-range nested-composite Anchor format-2 point")
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) {
+			t.Fatalf("failed MarkToBase changed clusters: got %+v, want %+v", shaped.Clusters, before)
+		}
+		if !reflect.DeepEqual(flags.matchedAttachmentGlyphs, beforeMatched) || !reflect.DeepEqual(flags.priorMarkToBaseAttachments, beforePrior) {
+			t.Fatalf("failed MarkToBase changed attachment bookkeeping: matched=%v prior=%v", flags.matchedAttachmentGlyphs, flags.priorMarkToBaseAttachments)
+		}
+	})
+	t.Run("invalid nested Anchor format-2 preserves MarkToLigature state", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 3, HasGlyph: true, LigatureComponents: []string{"a"}, XOffset: 7, YOffset: 9},
+			{GlyphID: 0, HasGlyph: true, XOffset: 11, YOffset: 13},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		flags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{99: true}}
+		beforeFlags := map[int]bool{99: true}
+		lookup := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}}},
+			ligatures: map[uint16]gposMarkLigatureAttach{3: {Components: [][]*gposMarkBaseAnchor{{invalidNestedAnchor}}}},
+		}
+		if err := applyOpenTypeMarkToLigatureWithLookupInPlace(&shaped, lookup, flags, 1, context); err == nil {
+			t.Fatal("MarkToLigature accepted an out-of-range nested-composite Anchor format-2 point")
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) || !reflect.DeepEqual(flags.matchedAttachmentGlyphs, beforeFlags) {
+			t.Fatalf("failed MarkToLigature changed state: clusters=%+v flags=%v", shaped.Clusters, flags.matchedAttachmentGlyphs)
+		}
+	})
+	t.Run("invalid nested Anchor format-2 preserves MarkToMark state", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: 9},
+			{GlyphID: 0, HasGlyph: true, XOffset: 11, YOffset: 13},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		flags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{99: true}}
+		beforeFlags := map[int]bool{99: true}
+		lookup := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}}},
+			mark2: map[uint16][]*gposMarkBaseAnchor{3: {invalidNestedAnchor}},
+		}
+		if err := applyOpenTypeMarkToMarkWithLookupInPlace(&shaped, lookup, flags, 1, context); err == nil {
+			t.Fatal("MarkToMark accepted an out-of-range nested-composite Anchor format-2 point")
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) || !reflect.DeepEqual(flags.matchedAttachmentGlyphs, beforeFlags) {
+			t.Fatalf("failed MarkToMark changed state: clusters=%+v flags=%v", shaped.Clusters, flags.matchedAttachmentGlyphs)
+		}
+	})
+
 	// Lookup-scoped contexts must snapshot user-space variation coordinates so
 	// later caller mutations cannot change point resolution mid-lookup.
 	lookupContext := gposLookupDeviceContext(context)
