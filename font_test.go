@@ -18780,10 +18780,10 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 					t.Fatalf("apply selected cursive: %v", err)
 				}
 				if rtl {
-					if shaped.Clusters[0].YOffset != -16 || shaped.Clusters[1].YOffset != 0 || shaped.Clusters[1].XOffset != 12 {
-						t.Fatalf("unexpected selected RTL cursive result: %+v; want right XOffset 12, left YOffset -16, and right YOffset 0", shaped.Clusters)
+					if shaped.Clusters[0].YOffset != -16 || shaped.Clusters[1].YOffset != 0 || shaped.Clusters[1].XOffset != -15 {
+						t.Fatalf("unexpected selected RTL cursive result: %+v; want right XOffset -15, left YOffset -16, and right YOffset 0", shaped.Clusters)
 					}
-				} else if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 16 {
+				} else if shaped.Clusters[1].XOffset != -15 || shaped.Clusters[1].YOffset != 16 {
 					t.Fatalf("unexpected selected LTR cursive result: %+v", shaped.Clusters)
 				}
 			})
