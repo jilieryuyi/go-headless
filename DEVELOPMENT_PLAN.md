@@ -944,12 +944,28 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4530 — verify GDEF ItemVariationStore child extent ends before the next top-level sibling (2026-12-29)
 
-- [ ] Reuse `font_gdef_test.go`; no new test file.
-- [ ] Add paired GDEF 1.3 fixtures with a valid ItemVariationStore followed by a valid GlyphClassDef: exact adjacency must be accepted, while moving the sibling start one byte into the ItemVariationStore's final required field must be rejected.
-- [ ] Keep the ItemVariationStore's internal VariationRegionList valid and minimal, and assert both parsed child results in the adjacency control so the test proves the shared GDEF child-range directory bounds the complete nested store.
-- [ ] Run `gofmt -w font_gdef_test.go`, focused Stage 4530 plus Stage 4529/4528/4527 offset tests, related GDEF and ItemVariationStore extent/budget/VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
-- [ ] Keep changes on `main`, avoid additional test files, update this plan from user-provided root logs, and provide the next local test command after each code commit.
+- [x] Reuse `font_gdef_test.go`; no new test file.
+- [x] Add paired GDEF 1.3 fixtures with a valid ItemVariationStore followed by a valid GlyphClassDef: exact adjacency must be accepted, while moving the sibling start one byte into the ItemVariationStore's final required field must be rejected.
+- [x] Keep the ItemVariationStore's internal VariationRegionList valid and minimal, and assert both parsed child results in the adjacency control so the test proves the shared GDEF child-range directory bounds the complete nested store.
+- [x] Run `gofmt -w font_gdef_test.go`, focused Stage 4530 plus Stage 4529/4528/4527 offset tests, related GDEF and ItemVariationStore extent/budget/VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Keep changes on `main`, avoid additional test files, update this plan from user-provided root logs, and provide the next local test command after each code commit.
 
-**Status:** IN PROGRESS; boundary regression coverage committed, awaiting user-local validation.
+**Status:** ACCEPTED; user-local formatting, focused GDEF boundary regressions, and the complete Go test suite all passed (debug.log, 2026-12-29).
 
 **Acceptance:** GDEF rejects an ItemVariationStore whose required final byte overlaps the next top-level child, while accepting exact adjacency with both complete children parsed and retained.
+
+
+---
+
+## Font Stage 4531 — bound GDEF ItemVariationData rows at sibling boundaries (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file.
+- [x] Add a GDEF 1.3 fixture whose ItemVariationData final delta byte is cut off by a following GlyphClassDef, plus an exact-adjacency control.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4531 test.
+- [ ] Run the Stage 4530–4527 GDEF offset/extent regressions and related ItemVariationStore overlap, budget, and VariationIndex tests.
+- [ ] Run `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after each code commit.
+
+**Status:** TEST COMMITTED; awaiting user-local validation.
+
+**Acceptance:** GDEF rejects an ItemVariationData delta row whose final required byte lies in the next top-level child, while accepting exact adjacency and retaining both parsed child results.
