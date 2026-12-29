@@ -1,12 +1,27 @@
+## Font Stage 4477 — resolve GPOS Anchor format-2 points from the active variable-font instance (2026-12-29)
+
+- [x] Carry the Shaper's user-space variation coordinates into the GPOS device context and snapshot them in Lookup-scoped contexts.
+- [x] Resolve Anchor format-2 point indices against `GlyphOutlineAtVariation` when variation coordinates are present; retain the static outline fast path otherwise.
+- [x] Reuse the existing `font_test.go` composite-gvar fixture and add a regression for full-coordinate and axis-specific point anchors, including Lookup-context coordinate snapshot isolation.
+- [ ] Run gofmt on `font_gpos.go` and `font_test.go`.
+- [ ] Run the focused variable-outline anchor regression and related MarkToBase/MarkToLigature/MarkToMark/CursivePos tests.
+- [ ] Run the full local Go suite. Ignore all CI results.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No new test file was added.
+
+**Acceptance:** Format-2 anchors resolve the point coordinates from the active gvar instance, all GPOS positioning paths continue using the shared resolver, and nested Lookup execution cannot observe later mutations to the caller's variation-coordinate map.
+
+---
+
 ## Font Stage 4476 — cover axis-specific resolution of format-2 point anchors (2026-12-29)
 
 - [x] Reuse the existing composite-glyph outline fixture in `font_test.go`; do not add a new test file.
 - [x] Verify X-only and Y-only resolvers return the corresponding coordinate from the expanded composite outline point.
 - [x] Verify an invalid unused-axis VariationIndex is ignored while the selected-axis VariationIndex still reports the missing GDEF ItemVariationStore.
-- [ ] Run gofmt and the focused composite-outline/format-2 anchor regression locally.
-- [ ] Run related MarkToBase, MarkToLigature, MarkToMark, CursivePos, and VariationIndex tests plus the full local Go suite. Ignore CI results.
+- [x] Run gofmt, the focused composite-outline/format-2 anchor regression, related MarkToBase/MarkToLigature/MarkToMark/CursivePos/VariationIndex tests, and the full local Go suite; user-provided root `debug.log` reports every command passed with exit code 0 on 2026-12-29. Ignore CI results.
 
-**Status:** TEST COVERAGE COMMITTED TO `main`; local formatting and runtime validation pending. No production behavior changed and no new test file was added.
+**Status:** COMPLETED. Composite outline point resolution, axis-specific Format-2 resolution, unused-axis VariationIndex isolation, attachment paths, and the full local suite passed per user-provided root `debug.log`.
+
 
 **Acceptance:** Both axis-specific helpers resolve the correct transformed composite point coordinate; each ignores only the opposite axis's invalid VariationIndex and still rejects an invalid VariationIndex on its own axis.
 
