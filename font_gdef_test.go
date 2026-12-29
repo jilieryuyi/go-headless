@@ -7589,13 +7589,13 @@ func TestGDEFParsedMarkGlyphSetRespectsMaximumGlyphCountBoundary(t *testing.T) {
 	binary.BigEndian.PutUint16(data[14:], ^uint16(0))
 	binary.BigEndian.PutUint16(data[16:], 0) // startCoverageIndex.
 
-	if _, err := parseOpenTypeGDEFMarkGlyphSets(data, int(^uint16(0))); err == nil {
+	if _, err := parseOpenTypeGDEFMarkGlyphSets(data, ^uint16(0)); err == nil {
 		t.Fatal("parsed MarkGlyphSetsDef containing glyph ID 65,535 with glyphCount 65,535")
 	}
 
 	// The same range ending at glyph ID 65,534 is valid for glyphCount 65,535.
 	binary.BigEndian.PutUint16(data[14:], ^uint16(0)-1)
-	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, int(^uint16(0)))
+	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, ^uint16(0))
 	if err != nil {
 		t.Fatalf("parse MarkGlyphSetsDef ending at maximum valid glyph ID: %v", err)
 	}
