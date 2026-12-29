@@ -5853,6 +5853,47 @@ func TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges(t *testing.T) {
 	}
 }
 
+// TestOpenTypeGDEFClassDefinitionFormat2AcceptsAdjacentRanges verifies that
+// non-overlapping ranges whose endpoints are consecutive remain valid in both
+// GDEF ClassDef namespaces.
+func TestOpenTypeGDEFClassDefinitionFormat2AcceptsAdjacentRanges(t *testing.T) {
+	for _, classDef := range []struct {
+		name  string
+		field int
+	}{
+		{name: "GlyphClassDef", field: 4},
+		{name: "MarkAttachClassDef", field: 10},
+	} {
+		t.Run(classDef.name, func(t *testing.T) {
+			data := make([]byte, 12+16)
+			binary.BigEndian.PutUint32(data, 0x00010000)
+			binary.BigEndian.PutUint16(data[classDef.field:], 12)
+			binary.BigEndian.PutUint16(data[12:], 2) // ClassDef format 2.
+			binary.BigEndian.PutUint16(data[14:], 2) // Two adjacent ranges.
+			// [1,2] and [3,4] are consecutive, not overlapping.
+			binary.BigEndian.PutUint16(data[16:], 1)
+			binary.BigEndian.PutUint16(data[18:], 2)
+			binary.BigEndian.PutUint16(data[20:], 1)
+			binary.BigEndian.PutUint16(data[22:], 3)
+			binary.BigEndian.PutUint16(data[24:], 4)
+			binary.BigEndian.PutUint16(data[26:], 2)
+
+			parsed, err := parseOpenTypeGDEF(data, 6)
+			if err != nil {
+				t.Fatalf("parse adjacent %s ranges: %v", classDef.name, err)
+			}
+			classes := parsed.glyphClasses
+			if classDef.field == 10 {
+				classes = parsed.markAttachClasses
+			}
+			want := []uint16{0, 1, 1, 2, 2, 0}
+			if !reflect.DeepEqual(classes, want) {
+				t.Fatalf("%s classes = %v, want %v", classDef.name, classes, want)
+			}
+		})
+	}
+}
+
 // TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges checks the
 // shared GlyphClassDef and MarkAttachClassDef format-2 parser against malformed
 // range records and glyph bounds.
