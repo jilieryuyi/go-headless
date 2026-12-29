@@ -7268,8 +7268,8 @@ func TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings(t *tes
 			t.Fatalf("overlapped AttachList offset directory error = %v, want bounded-directory rejection", err)
 		}
 
-		if _, err := parseOpenTypeGDEF(build(20), 8); err != nil {
-			t.Fatalf("parse AttachList with exact offset-directory adjacency: %v", err)
+		if err := validateOpenTypeGDEFOpaqueOffsetDirectory(build(20)[14:], "AttachList"); err != nil {
+			t.Fatalf("validate AttachList exact offset-directory adjacency: %v", err)
 		}
 	})
 
@@ -7293,8 +7293,92 @@ func TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings(t *tes
 			t.Fatalf("overlapped LigCaretList offset directory error = %v, want bounded-directory rejection", err)
 		}
 
-		if _, err := parseOpenTypeGDEF(build(18), 8); err != nil {
-			t.Fatalf("parse LigCaretList with exact offset-directory adjacency: %v", err)
+		if err := validateOpenTypeGDEFOpaqueOffsetDirectory(build(18)[12:], "LigCaretList"); err != nil {
+			t.Fatalf("validate LigCaretList exact offset-directory adjacency: %v", err)
 		}
 	})
+}
+
+
+// TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions verifies
+// that AttachList and LigCaretList child offsets cannot point into their own
+// headers/directories or beyond the next GDEF sibling.
+func TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions(t *testing.T) {
+	tests := []struct {
+		name string
+		childName string
+		build func(coverageOffset, childOffset int) []byte
+		validCoverageOffset int
+		validChildOffset int
+		coverageError string
+		childError string
+	}{
+		{
+			name: "AttachList",
+			childName: "AttachList",
+			build: func(coverageOffset, childOffset int) []byte {
+				data := make([]byte, 30)
+				binary.BigEndian.PutUint32(data, 0x00010000)
+				binary.BigEndian.PutUint16(data[6:], 12)
+				binary.BigEndian.PutUint16(data[10:], 24)
+				binary.BigEndian.PutUint16(data[12:], uint16(coverageOffset))
+				binary.BigEndian.PutUint16(data[14:], 1)
+				binary.BigEndian.PutUint16(data[16:], uint16(childOffset))
+				binary.BigEndian.PutUint16(data[18:], 1)
+				binary.BigEndian.PutUint16(data[20:], 0)
+				binary.BigEndian.PutUint16(data[22:], 0)
+				binary.BigEndian.PutUint16(data[24:], 1)
+				binary.BigEndian.PutUint16(data[26:], 0)
+				binary.BigEndian.PutUint16(data[28:], 0)
+				return data
+			},
+			validCoverageOffset: 6,
+			validChildOffset: 10,
+			coverageError: "invalid GDEF AttachList Coverage offset",
+			childError: "invalid GDEF AttachList AttachPoint offset",
+		},
+		{
+			name: "LigCaretList",
+			childName: "LigCaretList",
+			build: func(coverageOffset, childOffset int) []byte {
+				data := make([]byte, 30)
+				binary.BigEndian.PutUint32(data, 0x00010000)
+				binary.BigEndian.PutUint16(data[8:], 12)
+				binary.BigEndian.PutUint16(data[10:], 24)
+				binary.BigEndian.PutUint16(data[12:], uint16(coverageOffset))
+				binary.BigEndian.PutUint16(data[14:], 1)
+				binary.BigEndian.PutUint16(data[16:], uint16(childOffset))
+				binary.BigEndian.PutUint16(data[18:], 1)
+				binary.BigEndian.PutUint16(data[20:], 0)
+				binary.BigEndian.PutUint16(data[22:], 0)
+				binary.BigEndian.PutUint16(data[24:], 1)
+				binary.BigEndian.PutUint16(data[26:], 0)
+				binary.BigEndian.PutUint16(data[28:], 0)
+				return data
+			},
+			validCoverageOffset: 6,
+			validChildOffset: 10,
+			coverageError: "invalid GDEF LigCaretList Coverage offset",
+			childError: "invalid GDEF LigCaretList LigGlyph offset",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(tt.build(4, tt.validChildOffset), 8); err == nil ||
+				!strings.Contains(err.Error(), tt.coverageError) {
+				t.Fatalf("header-overlapping Coverage offset error = %v, want %q", err, tt.coverageError)
+			}
+			if _, err := parseOpenTypeGDEF(tt.build(tt.validCoverageOffset, 4), 8); err == nil ||
+				!strings.Contains(err.Error(), tt.childError) {
+				t.Fatalf("directory-overlapping child offset error = %v, want %q", err, tt.childError)
+			}
+			if _, err := parseOpenTypeGDEF(tt.build(tt.validCoverageOffset, 11), 8); err == nil ||
+				!strings.Contains(err.Error(), tt.childError) {
+				t.Fatalf("out-of-bounds child offset error = %v, want %q", err, tt.childError)
+			}
+			if _, err := parseOpenTypeGDEF(tt.build(tt.validCoverageOffset, tt.validChildOffset), 8); err != nil {
+				t.Fatalf("parse valid %s offsets at exact child boundaries: %v", tt.childName, err)
+			}
+		})
+	}
 }
