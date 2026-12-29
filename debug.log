@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   88c952ed1..bf15fafaa  main       -> origin/main
-Updating 88c952ed1..bf15fafaa
+   28a782c71..81c3cdc5c  main       -> origin/main
+Updating 28a782c71..81c3cdc5c
 Fast-forward
- DEVELOPMENT_PLAN.md | 26 +++++++++++++++++++++-----
- font_gdef_test.go   | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 70 insertions(+), 5 deletions(-)
+ DEVELOPMENT_PLAN.md | 25 ++++++++++++++++++++-----
+ font_gdef_test.go   | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 68 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -27,27 +27,27 @@ Fast-forward
     --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemVariationStore/reject_sibling_overlapping_glyph_count_header_byte (0.00s)
     --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemVariationStore/accept_exact_format1_header_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.100s
+ok  	github.com/jilieryuyi/go-headless	2.244s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.194s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.312s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.134s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.294s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.115s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.275s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.175s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.252s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.157s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.250s [no tests to run]
 
 ===== exit 0 =====
 
@@ -89,32 +89,32 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.157s [no tests to run]
     --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemVariationStore/reject_sibling_overlapping_glyph_count_header_byte (0.00s)
     --- PASS: TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemVariationStore/accept_exact_format1_header_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.274s
+ok  	github.com/jilieryuyi/go-headless	0.434s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.228s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.301s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.209s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.274s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.147s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.229s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.191s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.229s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.171s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.255s [no tests to run]
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	22.699s
+ok  	github.com/jilieryuyi/go-headless	24.921s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
