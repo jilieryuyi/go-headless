@@ -23429,7 +23429,7 @@ func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T
 		},
 		{
 			name: "region-index preflight",
-			fn: validateItemVariationStoreRegionIndices,
+			fn:   validateItemVariationStoreRegionIndices,
 		},
 		{
 			name: "region-list range probe",
