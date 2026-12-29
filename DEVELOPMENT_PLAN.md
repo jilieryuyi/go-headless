@@ -998,14 +998,27 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Acceptance:** GDEF rejects a MarkGlyphSetsDef Coverage table whose final required glyph byte is borrowed from the next set, while accepting exact adjacency and retaining both decoded sets.
 
  
-## Font Stage 4537 — bound MarkGlyphSetsDef offset directory by next GDEF child (2026-12-29)
+## Font Stage 4538 — bound MarkGlyphSets format 2 Coverage range records by next set (2026-12-29)
 
 - [ ] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
-- [ ] Add a GDEF 1.2 MarkGlyphSetsDef with two Coverage offsets whose eight-byte directory tail is truncated by the following GlyphClassDef child.
-- [ ] Verify the parser rejects a one-byte-short MarkGlyphSetsDef directory and accepts exact child adjacency with two valid empty Coverage tables.
-- [ ] Run gofmt, the focused Stage 4537 test, related MarkGlyphSetsDef header/coverage and GDEF top-level sibling-boundary regressions, then the full local Go suite. Ignore CI results.
+- [ ] Add two MarkGlyphSets Coverage entries where the first uses Coverage format 2 with one complete range record and the second Coverage begins at the final byte of that record.
+- [ ] Verify the truncated format 2 record is rejected and exact adjacency parses the first glyph plus the second empty set.
+- [ ] Run gofmt, the focused Stage 4538 test, related MarkGlyphSets Coverage format 1/2 and GDEF sibling-boundary regressions, then the full local Go suite. Ignore CI results.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This targets the MarkGlyphSetsDef offset directory itself, distinct from the previously covered Coverage payload boundaries. Production code remains unchanged unless the test demonstrates a parser defect.
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This extends sibling-boundary coverage from the existing format 1 Coverage case to format 2 range records. Production code remains unchanged unless the test demonstrates a parser defect.
+
+**Acceptance:** A format 2 Coverage range record may not borrow its final byte from the next MarkGlyphSet Coverage; exact adjacency remains valid.
+
+---
+
+## Font Stage 4537 — bound MarkGlyphSetsDef offset directory by next GDEF child (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file.
+- [x] Add a GDEF 1.2 MarkGlyphSetsDef with two Coverage offsets whose eight-byte directory tail is truncated by the following GlyphClassDef child.
+- [x] Verify the parser rejects a one-byte-short MarkGlyphSetsDef directory and accepts exact child adjacency with two valid empty Coverage tables.
+- [x] User-local gofmt, focused Stage 4537 test, related MarkGlyphSetsDef header/coverage and GDEF top-level sibling-boundary regressions, and `go test ./... -timeout=300s` all passed. Ignore CI results.
+
+**Status:** ACCEPTED. The user's latest root `debug.log` confirms the truncated offset directory is rejected, exact child adjacency parses both empty sets, all selected GDEF regressions pass, and the full local Go suite passes. Production code is unchanged.
 
 **Acceptance:** The MarkGlyphSetsDef child must contain its complete 4-byte-per-set offset directory before the next top-level GDEF child; exact adjacency remains valid.
 
