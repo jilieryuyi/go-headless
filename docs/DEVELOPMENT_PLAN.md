@@ -35063,6 +35063,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Assert selected lookup parsing rejects IgnoreMarks when the GDEF GlyphClassDef is missing, before shaped clusters are mutated.
 - [x] Review the user's root `debug.log`: gofmt exited 0, but the focused, related, and full-suite commands all stopped at compile time because `ShapedCluster` contains a slice and cannot be compared with `!=`.
 - [x] Replace the invalid struct comparison with `reflect.DeepEqual` in the existing test file; fix committed as `4da47667a5fe0aff6febe81d27465c3df2cc5b5a`.
+- [x] Correct the fixture's expected endpoint X offset to `-11`, derived from the two anchor coordinates and both participating advances; fix committed as `d9c0a3c0c42bd2bf343beefeb251cd1bc9741f34`.
 - [ ] Run `gofmt -w font_test.go` and the focused `TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks` and `TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks` regressions locally.
 - [ ] Run related selected GPOS CursivePos, GDEF LookupFlag, ExtensionPos, and CursivePos filtering tests. Ignore all CI results.
 - [ ] Run the full local `go test ./... -json -timeout=300s` suite after these Stage 4489 additions. Ignore all CI results.
@@ -35072,5 +35073,5 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Acceptance:** The selected SFNTShaper pipeline parses GDEF and CursivePos LookupFlags together, applies the correct eligible glyph stream in both directions, preserves skipped advances and source clusters, and fails before mutation when required filtering metadata is absent.
 
-**Test commits:** `be1125a4434f37ec627c7c674a3f63e37d9ec8a2`, `415c7a1e0f468c16fbb2e7592a35fff91693db5d`, and `4da47667a5fe0aff6febe81d27465c3df2cc5b5a`.
+**Test commits:** `be1125a4434f37ec627c7c674a3f63e37d9ec8a2`, `415c7a1e0f468c16fbb2e7592a35fff91693db5d`, `4da47667a5fe0aff6febe81d27465c3df2cc5b5a`, and `d9c0a3c0c42bd2bf343beefeb251cd1bc9741f34`.
 
