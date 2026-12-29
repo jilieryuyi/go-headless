@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   17580c051..459b6561c  main       -> origin/main
-Updating 17580c051..459b6561c
+   55aa942d6..d684168e2  main       -> origin/main
+Updating 55aa942d6..d684168e2
 Fast-forward
- DEVELOPMENT_PLAN.md | 30 +++++++++++++++++++++++-------
- font_gdef_test.go   | 25 +++++++++++++++++++++++++
- 2 files changed, 48 insertions(+), 7 deletions(-)
+ DEVELOPMENT_PLAN.md | 26 +++++++++++++++++++++-----
+ font_gdef_test.go   | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 49 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	27.001s
+ok  	github.com/jilieryuyi/go-headless	26.501s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,39 +34,45 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias$' -count=1 -v -timeout=300s =====
-=== RUN   TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias
-=== RUN   TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_AttachList
-=== RUN   TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/LigCaretList_and_MarkGlyphSetsDef
---- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_AttachList (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/LigCaretList_and_MarkGlyphSetsDef (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/GlyphClassDef_and_LigCaretList
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_LigCaretList
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkAttachClassDef
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkGlyphSetsDef
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/LigCaretList_and_MarkAttachClassDef
+--- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/GlyphClassDef_and_LigCaretList (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_LigCaretList (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkAttachClassDef (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkGlyphSetsDef (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/LigCaretList_and_MarkAttachClassDef (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.426s
+ok  	github.com/jilieryuyi/go-headless	0.319s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.293s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.244s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.246s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.219s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.246s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.181s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.273s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.219s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.246s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.156s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions)$' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions)$' -count=1 -v -timeout=300s =====
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
@@ -95,46 +101,44 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.246s [no tests to run]
 --- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias (0.00s)
     --- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_AttachList (0.00s)
     --- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/LigCaretList_and_MarkGlyphSetsDef (0.00s)
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/GlyphClassDef_and_LigCaretList
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_LigCaretList
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkAttachClassDef
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkGlyphSetsDef
+=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/LigCaretList_and_MarkAttachClassDef
+--- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/GlyphClassDef_and_LigCaretList (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_LigCaretList (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkAttachClassDef (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkGlyphSetsDef (0.00s)
+    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/LigCaretList_and_MarkAttachClassDef (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.794s
+ok  	github.com/jilieryuyi/go-headless	0.359s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.775s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.263s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.758s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.192s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.740s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.192s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.723s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.235s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.703s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.235s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions|TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling|TestOpenTypeGDEF13ItemVariationStoreOffsetEndBoundaries|TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat2MultipleRangeRecordsCannotBorrowFromFollowingSet)$' -count=1 -v -timeout=300s =====
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap
---- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling|TestOpenTypeGDEF13ItemVariationStoreOffsetEndBoundaries|TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat2MultipleRangeRecordsCannotBorrowFromFollowingSet)$' -count=1 -v -timeout=300s =====
 === RUN   TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling
 === RUN   TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling/GlyphClassDef
 === RUN   TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling/AttachList
@@ -182,26 +186,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.703s [no tests to run]
     --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat2MultipleRangeRecordsCannotBorrowFromFollowingSet/reject_final_range_record_truncated_by_next_set (0.00s)
     --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat2MultipleRangeRecordsCannotBorrowFromFollowingSet/accept_exact_multiple_range_record_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.971s
+ok  	github.com/jilieryuyi/go-headless	0.351s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.940s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.252s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.906s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.214s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.907s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.190s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.906s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.231s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.850s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.190s [no tests to run]
 
 ===== exit 0 =====

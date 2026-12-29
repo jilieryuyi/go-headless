@@ -7163,4 +7163,3 @@ func TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias(t *testing.T) {
 		})
 	}
 }
-
