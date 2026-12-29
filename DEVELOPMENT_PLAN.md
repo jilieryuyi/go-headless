@@ -40,18 +40,18 @@
 
 ---
 
-## Font Stage 4565 — preserve the full uint16 glyph-ID domain through parsed MarkGlyphSets (2026-12-30)
+## Font Stage 4565 — enforce the maximum glyph-count boundary in parsed MarkGlyphSets (2026-12-30)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production change.
-- [x] Add a format 2 MarkGlyphSetsDef fixture with one Coverage range spanning glyph IDs 65,534–65,535 and a glyph count of 65,536.
-- [x] Verify both maximum uint16 glyph IDs survive parsing and are found by runtime membership, while an unrelated glyph remains absent.
+- [x] Add a format 2 MarkGlyphSetsDef Coverage range ending at glyph ID 65,535 and parse with the maximum representable `maxp.numGlyphs` value, 65,535.
+- [x] Verify glyph ID 65,535 is rejected as outside the valid range [0, 65,535), while glyph ID 65,534 is accepted and found by runtime membership.
 - [ ] Run gofmt, the focused Stage 4565 test, and the Stage 4564/4563/4562 GDEF MarkGlyphSets boundary regressions.
 - [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
 - [x] Commit directly to `main`; provide the next local test command after the commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `1d77981f10a3a3b12ab4aae5c61b32b7346fcc5a`. Production code is unchanged.
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Initial fixture assumption that a font could expose 65,536 glyphs was corrected: `maxp.numGlyphs` is a 16-bit field, so 65,535 is the maximum count and 65,534 is the maximum valid glyph ID. Corrected test commit: `5558419fd1509090270a350248efad2361d365d5`. Initial test commit: `1d77981f10a3a3b12ab4aae5c61b32b7346fcc5a`. Production code is unchanged.
 
-**Acceptance:** Parsing a MarkGlyphSetsDef with glyphCount 65,536 preserves glyph IDs 65,534 and 65,535 in its format 2 Coverage, and `gdefMarkGlyphSetContains` reports both as members.
+**Acceptance:** Parsing a MarkGlyphSetsDef with glyphCount 65,535 rejects a format 2 Coverage containing glyph ID 65,535, accepts glyph ID 65,534, and runtime membership reports only the latter as present.
 
 ---
 
