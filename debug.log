@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   f95932c60..a28fed3e0  main       -> origin/main
-Updating f95932c60..a28fed3e0
+   0ebe65bc1..b8123f732  main       -> origin/main
+Updating 0ebe65bc1..b8123f732
 Fast-forward
- docs/DEVELOPMENT_PLAN.md | 3 ++-
- font_test.go             | 2 +-
- 2 files changed, 3 insertions(+), 2 deletions(-)
+ docs/DEVELOPMENT_PLAN.md | 11 +++++++++++
+ font_test.go             |  6 +++---
+ 2 files changed, 14 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -33,67 +33,62 @@ Fast-forward
 === RUN   TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks
 --- PASS: TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.232s
+ok  	github.com/jilieryuyi/go-headless	2.233s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.212s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.311s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.186s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.172s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.186s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.128s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.186s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.189s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.123s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.154s [no tests to run]
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestSelectedGPOSCursivePositioning$' -count=1 -v -timeout=120s =====
 === RUN   TestSelectedGPOSCursivePositioning
 === RUN   TestSelectedGPOSCursivePositioning/direct
-    font_test.go:18787: unexpected selected LTR cursive result: [{Text:left Advance:5 BreakAfter:false GlyphID:1 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:0 YOffset:0 YAdvance:0} {Text:right Advance:7 BreakAfter:false GlyphID:2 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:-15 YOffset:16 YAdvance:0}]
 === RUN   TestSelectedGPOSCursivePositioning/ExtensionPos
-    font_test.go:18787: unexpected selected LTR cursive result: [{Text:left Advance:5 BreakAfter:false GlyphID:1 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:0 YOffset:0 YAdvance:0} {Text:right Advance:7 BreakAfter:false GlyphID:2 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:-15 YOffset:16 YAdvance:0}]
 === RUN   TestSelectedGPOSCursivePositioning/direct-RTL
-    font_test.go:18784: unexpected selected RTL cursive result: [{Text:left Advance:5 BreakAfter:false GlyphID:1 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:0 YOffset:-16 YAdvance:0} {Text:right Advance:7 BreakAfter:false GlyphID:2 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:-15 YOffset:0 YAdvance:0}]; want right XOffset 12, left YOffset -16, and right YOffset 0
 === RUN   TestSelectedGPOSCursivePositioning/ExtensionPos-RTL
-    font_test.go:18784: unexpected selected RTL cursive result: [{Text:left Advance:5 BreakAfter:false GlyphID:1 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:0 YOffset:-16 YAdvance:0} {Text:right Advance:7 BreakAfter:false GlyphID:2 HasGlyph:true LigatureComponents:[] LigatureSpanContinuation:false XOffset:-15 YOffset:0 YAdvance:0}]; want right XOffset 12, left YOffset -16, and right YOffset 0
---- FAIL: TestSelectedGPOSCursivePositioning (0.00s)
-    --- FAIL: TestSelectedGPOSCursivePositioning/direct (0.00s)
-    --- FAIL: TestSelectedGPOSCursivePositioning/ExtensionPos (0.00s)
-    --- FAIL: TestSelectedGPOSCursivePositioning/direct-RTL (0.00s)
-    --- FAIL: TestSelectedGPOSCursivePositioning/ExtensionPos-RTL (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.252s
+--- PASS: TestSelectedGPOSCursivePositioning (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/direct-RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioning/ExtensionPos-RTL (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.621s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.211s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.594s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.151s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.568s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.150s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.504s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.173s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.568s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.191s [no tests to run]
-FAIL
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.569s [no tests to run]
 
-===== exit 1 =====
+===== exit 0 =====
