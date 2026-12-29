@@ -47777,6 +47777,28 @@ func TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets
 	}
 }
 
+func TestItemVariationStoreRejectsAliasedItemDataOffsets(t *testing.T) {
+	// Both logical entries point at the same six-byte empty ItemVariationData
+	// child. Exact aliases are not valid here: unlike DeltaSetIndexMaps,
+	// each ItemVariationData offset denotes a distinct child structure.
+	data := []byte{
+		0, 1, 0, 0, 0, 22, 0, 2,
+		0, 0, 0, 16,
+		0, 0, 0, 16,
+		0, 0, 0, 0, 0, 0, // One physical ItemVariationData child at [16,22).
+		0, 0, 0, 0, // Empty VariationRegionList at [22,26).
+	}
+	if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "overlaps ItemVariationData") {
+		t.Fatalf("decoder error = %v, want aliased ItemVariationData overlap", err)
+	}
+	if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "overlaps ItemVariationData") {
+		t.Fatalf("extent preflight error = %v, want aliased ItemVariationData overlap", err)
+	}
+	if _, err := itemVariationStoreItemDataRanges(data); err == nil || !strings.Contains(err.Error(), "overlapping ItemVariationData") {
+		t.Fatalf("range probe error = %v, want aliased ItemVariationData overlap", err)
+	}
+}
+
 func TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable(t *testing.T) {
 	data := []byte{
 		0, 1, 0, 0, 0, 12, 0, 1,
