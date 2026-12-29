@@ -5,16 +5,18 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go =====
+From https://github.com/jilieryuyi/go-headless
+   8eac156e6..3c5cf8cec  main       -> origin/main
+Updating 8eac156e6..3c5cf8cec
+Fast-forward
+ DEVELOPMENT_PLAN.md | 22 +++++++++++++++++++---
+ font_test.go        |  3 +++
+ 2 files changed, 22 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	(cached)
+ok  	github.com/jilieryuyi/go-headless	31.386s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -36,27 +38,77 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets
 --- PASS: TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.487s
+ok  	github.com/jilieryuyi/go-headless	1.427s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	2.161s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.634s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	2.091s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.528s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	2.110s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.600s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	2.463s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.599s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	2.130s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.547s [no tests to run]
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^FuzzItemVariationStoreSubtableRangesMatchDecoder$' -count=1 -v -timeout=120s =====
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#0
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#1
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#2
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#3
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#4
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#5
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#6
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10
+--- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#0 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#1 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#2 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#3 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#4 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#5 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#6 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10 (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	1.755s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js	0.885s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/file	0.959s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.920s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.979s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.938s [no tests to run]
 
 ===== exit 0 =====
 
@@ -1186,6 +1238,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	2.130s [no tests to run]
 === RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7
 === RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8
 === RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10
 --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#0 (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#1 (0.00s)
@@ -1197,27 +1250,28 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	2.130s [no tests to run]
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7 (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8 (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#10 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.207s
+ok  	github.com/jilieryuyi/go-headless	1.029s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	1.044s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.493s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.943s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.437s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	1.016s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.438s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.925s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.437s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.987s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.367s [no tests to run]
 
 ===== exit 0 =====
