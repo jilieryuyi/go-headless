@@ -2031,6 +2031,36 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 	if err != nil || lookupX != float64(want.X) || lookupY != float64(want.Y) {
 		t.Fatalf("lookup context did not preserve variation coordinates: got (%v,%v), err %v; want (%d,%d)", lookupX, lookupY, err, want.X, want.Y)
 	}
+
+	// A variable font's default fvar instance can itself carry non-zero gvar
+	// deltas. Format-2 anchors must therefore use GlyphOutlineAtVariation even
+	// when the caller supplies no explicit user-space coordinate overrides.
+	defaultFont := buildCompositeGvarOutlinePlacementTestFont()
+	fvar := defaultFont.tables["fvar"]
+	binary.BigEndian.PutUint32(defaultFont.data[int(fvar.Offset)+24:], uint32(200<<16))
+	defaultStatic, err := defaultFont.GlyphOutlinePoint(2, 0)
+	if err != nil {
+		t.Fatalf("resolve default-instance static point: %v", err)
+	}
+	defaultOutline, err := defaultFont.GlyphOutlineAtVariation(2, nil)
+	if err != nil {
+		t.Fatalf("resolve default variable-font outline: %v", err)
+	}
+	if len(defaultOutline.Contours) == 0 || len(defaultOutline.Contours[0]) == 0 {
+		t.Fatal("default variable-font outline has no point zero")
+	}
+	defaultWant := defaultOutline.Contours[0][0]
+	if defaultWant == defaultStatic {
+		t.Fatalf("fixture default instance did not apply gvar deltas: static=%+v default=%+v", defaultStatic, defaultWant)
+	}
+	defaultContext := &gposDeviceContext{Font: defaultFont}
+	defaultX, defaultY, err := effectiveGPOSAnchorPositionForGlyph(anchor, defaultContext, 1, 2)
+	if err != nil {
+		t.Fatalf("resolve default-instance format-2 anchor: %v", err)
+	}
+	if defaultX != float64(defaultWant.X) || defaultY != float64(defaultWant.Y) {
+		t.Fatalf("default-instance format-2 anchor = (%v,%v); want (%d,%d)", defaultX, defaultY, defaultWant.X, defaultWant.Y)
+	}
 }
 
 func TestCompositeGlyphOutline(t *testing.T) {
