@@ -6749,3 +6749,51 @@ func TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling(t *tes
 		}
 	})
 }
+
+// TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore
+// verifies that MarkAttachClassDef format 2 range records cannot extend into
+// the following GDEF 1.3 ItemVariationStore child.
+func TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItemVariationStore(t *testing.T) {
+	build := func(itemVariationStoreOffset int) []byte {
+		data := make([]byte, 40)
+		binary.BigEndian.PutUint32(data[0:], 0x00010003)
+		binary.BigEndian.PutUint16(data[10:], 18) // MarkAttachClassDef.
+		binary.BigEndian.PutUint32(data[14:], uint32(itemVariationStoreOffset))
+
+		// MarkAttachClassDef format 2 occupies [18, 28): one range record
+		// assigning glyph 3 to attachment class 1.
+		binary.BigEndian.PutUint16(data[18:], 2)
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 3)
+		binary.BigEndian.PutUint16(data[24:], 3)
+		binary.BigEndian.PutUint16(data[26:], 1)
+
+		// A valid empty ItemVariationStore: format 1, an empty
+		// VariationRegionList at offset 8, and no ItemVariationData tables.
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset:], 1)
+		binary.BigEndian.PutUint32(data[itemVariationStoreOffset+2:], 8)
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+6:], 0)
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+8:], 0) // axisCount
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+10:], 0) // regionCount
+		return data
+	}
+
+	t.Run("reject_sibling_overlapping_final_class_value_byte", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(27), 8); err == nil {
+			t.Fatal("MarkAttachClassDef format 2 borrowed its final class-value byte from ItemVariationStore")
+		}
+	})
+
+	t.Run("accept_exact_format2_record_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(28), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent MarkAttachClassDef and ItemVariationStore: %v", err)
+		}
+		if len(parsed.markAttachClasses) != 8 || parsed.markAttachClasses[3] != 1 {
+			t.Fatalf("mark attachment classes = %v, want glyph 3 in class 1", parsed.markAttachClasses)
+		}
+		if parsed.variationStore == nil || len(parsed.variationStore.Regions) != 0 || len(parsed.variationStore.Data) != 0 {
+			t.Fatalf("variation store = %#v, want a valid empty store", parsed.variationStore)
+		}
+	})
+}
