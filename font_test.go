@@ -2068,6 +2068,36 @@ func TestCompositeGlyphOutline(t *testing.T) {
 	if anchorX != float64(anchorPoint.X) || anchorY != float64(anchorPoint.Y) {
 		t.Fatalf("resolved GPOS point anchor = (%v,%v); want (%d,%d)", anchorX, anchorY, anchorPoint.X, anchorPoint.Y)
 	}
+	pointContext := &gposDeviceContext{Font: f}
+	axisX, axisXErr := effectiveGPOSAnchorXPositionForGlyph(pointAnchor, pointContext, 1, 1)
+	if axisXErr != nil || axisX != float64(anchorPoint.X) {
+		t.Fatalf("resolve format-2 X-only anchor = %v, %v; want %d, nil", axisX, axisXErr, anchorPoint.X)
+	}
+	axisY, axisYErr := effectiveGPOSAnchorYPositionForGlyph(pointAnchor, pointContext, 1, 1)
+	if axisYErr != nil || axisY != float64(anchorPoint.Y) {
+		t.Fatalf("resolve format-2 Y-only anchor = %v, %v; want %d, nil", axisY, axisYErr, anchorPoint.Y)
+	}
+
+	// Format-2 point lookup must remain compatible with the axis-specific
+	// VariationIndex isolation used by the RTL CursivePos passes.
+	xDevicePointAnchor := *pointAnchor
+	xDevicePointAnchor.XDevice = &gposDeviceTable{VariationIndex: true, OuterIndex: 99}
+	if got, err := effectiveGPOSAnchorYPositionForGlyph(&xDevicePointAnchor, pointContext, 1, 1); err != nil || got != float64(anchorPoint.Y) {
+		t.Fatalf("format-2 Y-only resolver evaluated unused X VariationIndex: got %v, err %v", got, err)
+	}
+	if _, err := effectiveGPOSAnchorXPositionForGlyph(&xDevicePointAnchor, pointContext, 1, 1); err == nil || !strings.Contains(err.Error(), "VariationIndex requires a GDEF ItemVariationStore") {
+		t.Fatalf("format-2 X-only resolver error = %v, want missing VariationIndex store", err)
+	}
+
+	yDevicePointAnchor := *pointAnchor
+	yDevicePointAnchor.YDevice = &gposDeviceTable{VariationIndex: true, OuterIndex: 99}
+	if got, err := effectiveGPOSAnchorXPositionForGlyph(&yDevicePointAnchor, pointContext, 1, 1); err != nil || got != float64(anchorPoint.X) {
+		t.Fatalf("format-2 X-only resolver evaluated unused Y VariationIndex: got %v, err %v", got, err)
+	}
+	if _, err := effectiveGPOSAnchorYPositionForGlyph(&yDevicePointAnchor, pointContext, 1, 1); err == nil || !strings.Contains(err.Error(), "VariationIndex requires a GDEF ItemVariationStore") {
+		t.Fatalf("format-2 Y-only resolver error = %v, want missing VariationIndex store", err)
+	}
+
 	// Exercise the complete MarkToBase attachment path with a format-2 base
 	// anchor. The base is the composite glyph, so the expected offsets must use
 	// its transformed outline point rather than the Anchor table's X/Y fields.
