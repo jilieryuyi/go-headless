@@ -59,14 +59,32 @@
 - [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
 - [x] Add a malformed ItemVariationStore with the maximum uint32 VariationRegionList offset (`0xffffffff`) and no ItemVariationData children.
 - [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject the offset.
-- [ ] Run `gofmt -w font_test.go` and the focused Stage 4580 test locally.
-- [ ] Run related ItemVariationStore malformed-offset, extent, overlap, and GDEF 1.3 uint32-offset regressions.
+- [x] Run `gofmt -w font_test.go`; user root `debug.log` blob SHA `5b403a1c13029bba35ead18bb1c58b3e4556f478`, exit 0.
+- [x] Run focused `TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets`; exit 0, parent and all five subtests passed.
+- [x] Run related ItemVariationStore malformed-offset, extent, overlap, and GDEF 1.3 uint32-offset regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Parse the complete JSONL stream: 17,606 run events, 17,604 test pass events, 6 package pass events, zero fail events, zero build-fail events.
+- [x] Ignore CI results; acceptance is based only on the user-provided local log.
+
+**Status:** ACCEPTED. Focused test, related regressions, and full local suite all passed. The five independent readers rejected the maximum uint32 offset. No production code changed.
+
+**Acceptance:** Every ItemVariationStore decoder/preflight/range helper rejects a maximum uint32 VariationRegionList offset that lies outside the enclosing table, without overflow or out-of-bounds access.
+
+---
+
+## Font Stage 4581 — accept a VariationRegionList ending exactly at the store boundary (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add another test file or modify production code without a demonstrated defect.
+- [x] Add a minimal valid ItemVariationStore whose 32-bit region-list offset is 8 and whose empty VariationRegionList occupies the final four bytes of the table.
+- [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all accept the exact inclusive boundary.
+- [ ] Run `gofmt -w font_test.go` and the focused Stage 4581 test locally.
+- [ ] Run the Stage 4580 out-of-range uint32 guard and related ItemVariationStore extent/overlap regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
 
 **Status:** TEST COMMITTED TO `main`; local validation is pending.
 
-**Acceptance:** Every ItemVariationStore decoder/preflight/range helper rejects a maximum uint32 VariationRegionList offset that lies outside the enclosing table, without overflow or out-of-bounds access.
+**Acceptance:** A valid empty VariationRegionList whose four-byte header ends exactly at the enclosing ItemVariationStore boundary is accepted consistently by all decoder and preflight helpers.
 
 ---
 
