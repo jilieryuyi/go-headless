@@ -274,6 +274,12 @@ func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
 	}{
 		{name: "unsupported format", data: []byte{0, 2, 0, 0}, want: "unsupported or truncated GDEF MarkGlyphSetsDef"},
 		{name: "truncated offset array", data: []byte{0, 1, 0, 1, 0, 0}, want: "truncated GDEF MarkGlyphSetsDef offsets"},
+		{name: "maximum set count with truncated offset directory", data: func() []byte {
+			b := make([]byte, 4)
+			binary.BigEndian.PutUint16(b[0:], 1)
+			binary.BigEndian.PutUint16(b[2:], ^uint16(0))
+			return b
+		}(), want: "truncated GDEF MarkGlyphSetsDef offsets"},
 		{name: "coverage offset points into header", data: func() []byte {
 			b := newTable(1)
 			binary.BigEndian.PutUint32(b[4:], 4)
