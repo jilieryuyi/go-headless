@@ -753,12 +753,28 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Assert the allocating decoder accepts the exact-budget fixture and materializes the expected region/axis/data dimensions; assert the encoded-length preflight returns the complete physical extent.
 - [x] Add a first-over-budget fixture with one additional empty ItemVariationData header; require the decoder and encoded-length preflight to reject it with the decoded-value budget diagnostic.
 - [x] Assert the allocation-free physical range probe still reports all 17 structurally valid empty child ranges because it does not materialize decoded region axes.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run `go test ./... -run '^TestItemVariationStoreRegionAxisBudgetBoundary
- -count=1 -v -timeout=180s`.
-- [ ] Run both decoded-budget boundary tests, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR regressions, and fuzz seed suites.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused `TestItemVariationStoreRegionAxisBudgetBoundary` passed both exact-budget and first-over-budget cases.
+- [x] Related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR regressions and fuzz seeds passed.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0. Ignore CI results.
 
-**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation pending user-provided results. The fixture stresses the per-region axis-slice accounting rather than delta-row accounting; no production behavior change is intended unless validation exposes a discrepancy.
+**Status:** ACCEPTED; formatting, focused, related, fuzz-seed, and non-JSON full-suite validation verified from the latest user-provided root `debug.log`. No production behavior change was needed.
 
 **Commit:** `3cd2c11857a1993cfc04d3f25191da97e7d92817` (test).
+
+
+## Font Stage 4519 — verify the ItemVariationStore decoded matrix budget boundary (2026-12-29)
+
+- [x] Reuse `font_test.go`; do not add a test file.
+- [x] Build a single-subtable fixture with the maximum permitted region count, 30 delta rows, and one region index per region; its `itemCount * regionIndexCount` matrix plus region records, row/index values, and top-level data header exactly fills `maxItemVariationStoreDecodedValues`.
+- [x] Assert the allocating decoder materializes the complete 30 × 32767 delta matrix and the encoded-length preflight reports the complete physical extent.
+- [x] Add a first-over-budget control with one additional row; require decoder and encoded-length preflight to reject it with the decoded-value budget diagnostic.
+- [x] Assert the allocation-free physical range probe still returns the full child range for the structurally valid over-budget fixture.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run `go test ./... -run '^TestItemVariationStoreDecodedMatrixBudgetBoundary$' -count=1 -v -timeout=180s`.
+- [ ] Run all three decoded-budget boundary tests and related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR regressions and fuzz seed suites.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+
+**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation pending user-provided results. This isolates the multiplicative decoded matrix term (`itemCount * regionIndexCount`) from the row/index/header terms. No production behavior change is intended unless validation exposes a discrepancy.
+
+**Commits:** `5b3a2c4aa585e706f3cd20252e52b02fa8a66292` (test); `0e7006e7134e0ee2a6d026ac92c41a4cfce22b83` (fixture cleanup).
