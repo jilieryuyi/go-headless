@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d140d4ab8..d951ee932  main       -> origin/main
-Updating d140d4ab8..d951ee932
+   7f5fe6078..272092149  main       -> origin/main
+Updating 7f5fe6078..272092149
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 ++++++++++++++++++--
- font_gdef_test.go   | 29 +++++++++++++++++++++++++++++
- 2 files changed, 47 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 22 +++++++++++++++++++---
+ font_test.go        | 21 +++++++++++++++------
+ 2 files changed, 34 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	28.577s
+ok  	github.com/jilieryuyi/go-headless	29.875s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -46,27 +46,27 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
     --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/accept_adjacent_complete_child_subtables (0.00s)
     --- PASS: TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings/reject_long_words_delta_row_completed_by_next_subtable (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.412s
+ok  	github.com/jilieryuyi/go-headless	1.178s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.584s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.507s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.480s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.486s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.536s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.453s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.499s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.454s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.559s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.413s [no tests to run]
 
 ===== exit 0 =====
 
@@ -784,26 +784,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.559s [no tests to run]
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8 (0.00s)
     --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.073s
+ok  	github.com/jilieryuyi/go-headless	0.737s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.519s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.435s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.436s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.382s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.461s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.344s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.498s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.382s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.480s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.327s [no tests to run]
 
 ===== exit 0 =====
