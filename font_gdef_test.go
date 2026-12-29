@@ -392,6 +392,34 @@ func TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets(t *testing.T) {
 	}
 }
 
+// TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount verifies the largest count
+// representable by MarkGlyphSetsDef and all corresponding 32-bit offsets.
+func TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount(t *testing.T) {
+	const setCount = int(^uint16(0))
+	headerEnd := 4 + setCount*4
+	data := make([]byte, headerEnd+setCount*4)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], uint16(setCount))
+	for set := 0; set < setCount; set++ {
+		offset := headerEnd + set*4
+		binary.BigEndian.PutUint32(data[4+set*4:], uint32(offset))
+		binary.BigEndian.PutUint16(data[offset:], 1) // Empty Coverage Format 1.
+	}
+
+	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, 0)
+	if err != nil {
+		t.Fatalf("parse maximum-count MarkGlyphSetsDef: %v", err)
+	}
+	if len(sets) != setCount {
+		t.Fatalf("decoded %d MarkGlyphSets, want %d", len(sets), setCount)
+	}
+	for i, glyphs := range sets {
+		if len(glyphs) != 0 {
+			t.Fatalf("MarkGlyphSet %d = %v, want empty Coverage", i, glyphs)
+		}
+	}
+}
+
 func TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets(t *testing.T) {
 	const setCount = 4096
 	headerEnd := 4 + setCount*4
