@@ -726,3 +726,20 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** REGRESSION COVERAGE, FORMATTING, FOCUSED, RELATED, FUZZ-SEED, AND NON-JSON FULL-SUITE VALIDATION VERIFIED FROM USER LOG; JSON-MODE FULL SUITE NOT RUN. The production decoder, encoded-length preflight, and range probe already use the same LONG_WORDS width rule; this stage adds an explicit mixed-width, multi-row agreement regression.
 
 **Commits:** `0252a0453f54d7b0f036b235b748c3205d216784` (test); `18c6acfcc1b6b3a3c435ab18bdc76243a361ee4e` (signed fixture encoding).
+
+
+## Font Stage 4517 — verify the ItemVariationStore decoded-value budget boundary (2026-12-29)
+
+- [x] Reuse `font_test.go`; do not add a test file.
+- [x] Build a compact nine-subtable fixture whose combined decoded-value accounting lands exactly on `maxItemVariationStoreDecodedValues`, distributing rows so every encoded ItemVariationData row count remains within uint16.
+- [x] Assert the allocating decoder accepts the exact-budget store, materializes the expected row/delta dimensions, and agrees with `itemVariationStoreEncodedLength` on the complete physical extent.
+- [x] Add a first-over-budget control with one additional row; require the allocating decoder and encoded-length preflight to reject it with the decoded-value budget diagnostic before materializing the decoded structure.
+- [x] Assert the allocation-free physical range probe still accepts the structurally valid over-budget store and reports all nine child ranges; its contract is physical extent inspection, not decoded-allocation budgeting.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run `go test ./... -run '^TestItemVariationStoreDecodedValueBudgetBoundary$' -count=1 -v -timeout=180s`.
+- [ ] Run related ItemVariationStore budget/extent/overlap tests and fuzz seed suites.
+- [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
+
+**Status:** TEST COVERAGE COMMITTED TO `main`; local formatting and runtime validation pending user-provided results. The new test exercises the exact accepted budget and the first row beyond it without changing production behavior.
+
+**Commits:** `fcf935c22e9a0256e9f0bd6d8fb338dabe9d647a` (test); `2d3ecea55889ae91c83fa3fbc6a41b102fa170d7` (fixture cleanup).
