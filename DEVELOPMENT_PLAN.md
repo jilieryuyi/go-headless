@@ -8,6 +8,20 @@
 
 ---
 
+## Font Stage 4563 — validate the maximum MarkFilteringSet index (2026-12-30)
+
+- [ ] Add a boundary regression to the existing `font_gdef_test.go` for the largest valid 16-bit MarkFilteringSet index (65,534) against a GDEF containing 65,535 sets.
+- [ ] Verify index 65,535 is rejected as out of range for both GSUB and GPOS lookup-flag validation.
+- [ ] Run gofmt and the focused boundary test.
+- [ ] Run the Stage 4562 maximum-set parser test, MarkGlyphSets ordering/malformed-offset regressions, and the full local Go suite. Ignore CI results.
+- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+
+**Status:** TEST PLANNED; implementation pending. This checks the consumer-side 16-bit index boundary independently of Stage 4562's parser-side maximum set-count acceptance. No production change is planned unless the regression exposes a defect.
+
+**Acceptance:** For a GDEF with 65,535 MarkGlyphSets, index 65,534 is valid and index 65,535 is rejected by both GSUB and GPOS lookup-flag validation.
+
+---
+
 ## Font Stage 4455 — enforce recursion limits across shared dependency paths (2026-12-29)
 
 - [x] Identify a depth-accounting flaw in the recursive GPOS dependency preflight: a boolean visited set could suppress a second traversal when a shared Lookup was reached through a deeper path.
@@ -1079,7 +1093,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run the malformed/max-count/reverse-order MarkGlyphSets regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
 - [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This complements Stage 4561's truncated maximum-count rejection with a fully populated maximum-count success case; no production change is planned unless the test exposes a defect.
+**Status:** ACCEPTED. User root `debug.log` blob SHA `9865c2572624aba7695d4e172db64808518efc14` confirms `gofmt -w font_gdef_test.go`, the focused maximum-count test, the malformed/max-count/reverse-order MarkGlyphSets regression group, and `go test ./... -timeout=300s` all exited 0. The full main package completed in 27.319s. The maximum 65,535-set table decoded successfully with every empty Coverage retained; no production code changed. Ignore CI results.
 
 **Acceptance:** A complete MarkGlyphSetsDef with the maximum 16-bit set count parses successfully, produces exactly 65,535 sets, preserves set-index ordering, and does not confuse the final Coverage range with the offset directory.
 
