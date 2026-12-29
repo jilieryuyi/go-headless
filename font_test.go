@@ -66093,3 +66093,90 @@ func TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList(t *testi
 		}
 	})
 }
+
+
+// TestItemVariationStoreHighAxisDecodedBudgetBoundary verifies that a
+// high-axis region list and empty child headers share the decoded-value budget.
+func TestItemVariationStoreHighAxisDecodedBudgetBoundary(t *testing.T) {
+	const (
+		axisCount     = 63
+		regionCount   = 16383
+		exactChildren = 32
+	)
+	makeStore := func(childCount int) []byte {
+		headerEnd := 8 + childCount*4
+		regionOffset := headerEnd
+		regionBytes := 4 + axisCount*regionCount*6
+		firstChild := regionOffset + regionBytes
+		data := make([]byte, firstChild+childCount*6)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], uint32(regionOffset))
+		binary.BigEndian.PutUint16(data[6:8], uint16(childCount))
+		binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], axisCount)
+		binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], regionCount)
+		for i := 0; i < childCount; i++ {
+			offset := firstChild + i*6
+			binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(offset))
+			// Empty ItemVariationData: zero rows, zero word deltas,
+			// and zero region indices.
+		}
+		return data
+	}
+
+	const exactDecodedValues = exactChildren*2 + regionCount*(1+axisCount)
+	if exactDecodedValues != maxItemVariationStoreDecodedValues {
+		t.Fatalf("exact fixture accounting = %d, want budget %d",
+			exactDecodedValues, maxItemVariationStoreDecodedValues)
+	}
+
+	t.Run("63 axes and 32 child headers exactly fill budget", func(t *testing.T) {
+		data := makeStore(exactChildren)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("decode exact high-axis budget: %v", err)
+		}
+		if store.AxisCount != axisCount || len(store.Regions) != regionCount || len(store.Data) != exactChildren {
+			t.Fatalf("decoded dimensions = axes:%d regions:%d children:%d; want %d, %d, %d",
+				store.AxisCount, len(store.Regions), len(store.Data), axisCount, regionCount, exactChildren)
+		}
+		for i, region := range store.Regions {
+			if len(region.Axes) != axisCount {
+				t.Fatalf("region %d axis count = %d, want %d", i, len(region.Axes), axisCount)
+			}
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("exact high-axis extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+	})
+
+	t.Run("33rd child header exceeds budget but remains physically probeable", func(t *testing.T) {
+		data := makeStore(exactChildren + 1)
+		for name, check := range map[string]func() error{
+			"decoder": func() error {
+				_, err := parseOpenTypeItemVariationStore(data)
+				return err
+			},
+			"encoded-length preflight": func() error {
+				_, err := itemVariationStoreEncodedLength(data)
+				return err
+			},
+		} {
+			if err := check(); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+				t.Errorf("%s error = %v, want decoded-value budget rejection", name, err)
+			}
+		}
+		ranges, err := itemVariationStoreItemDataRanges(data)
+		if err != nil {
+			t.Fatalf("probe physical ranges for over-budget high-axis store: %v", err)
+		}
+		if len(ranges) != exactChildren+1 {
+			t.Fatalf("physical range count = %d, want %d", len(ranges), exactChildren+1)
+		}
+		for i, r := range ranges {
+			wantStart := uint64(8+(exactChildren+1)*4+4+axisCount*regionCount*6+i*6)
+			if r.start != wantStart || r.end != wantStart+6 {
+				t.Fatalf("range %d = [%d,%d), want [%d,%d)", i, r.start, r.end, wantStart, wantStart+6)
+			}
+		}
+	})
+}
