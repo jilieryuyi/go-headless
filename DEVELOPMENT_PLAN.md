@@ -113,15 +113,32 @@
 - [x] Reuse the existing `font_test.go`; do not create a new test file or modify production parsing without a demonstrated defect.
 - [x] Extend `TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary` to cover every incomplete payload length from zero through five bytes of the required six-byte F2DOT14 axis triple.
 - [x] Apply all five existing decoder/preflight/range readers to every truncated prefix, retaining explicit subtest names for payload length and reader.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary`.
-- [ ] Run Stage 4582 exact-boundary acceptance, Stage 4581 empty-list boundary, Stage 4580 uint32 overflow, and related ItemVariationStore extent/overlap regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [x] Run `gofmt -w font_test.go`; user root `debug.log` (blob SHA `6a5099e3253b6d7534421b62504fe0d6f7546bc3`) records exit 0.
+- [x] Run the complete local `go test -p 1 ./... -json -timeout=300s`; it executed the new test but exposed a defect in `validateItemVariationStoreRegionIndices`.
+- [x] Inspect all six truncation lengths: the decoder, encoded-length preflight, region-list range probe, and ItemVariationData range probe rejected them; region-index preflight incorrectly accepted them all.
+- [x] Ignore CI results; acceptance is based only on user-provided local logs.
 
-**Status:** TEST EXPANSION COMMITTED TO `main`; local validation is pending. The change strengthens an existing module test without adding files or changing production behavior.
+**Status:** TEST EXPANSION COMMITTED; VALIDATION FOUND A PRODUCTION DEFECT. The latest user root log records failures only in the region-index preflight subtests for payload lengths 0–5. The other four readers rejected the malformed records. Do not mark this stage accepted until the corrected region-index preflight passes the focused test and related regressions.
 
 **Acceptance:** All five readers reject every incomplete VariationRegion axis-record prefix (0–5 of 6 bytes), while the exact six-byte boundary remains accepted by Stage 4582.
+
+---
+
+## Font Stage 4584 — bound region-index preflight by VariationRegionList payload (2026-12-30)
+
+- [x] Reuse the existing `font_variations.go` implementation and `font_test.go` Stage 4583 regression; do not add a new test file.
+- [x] Update `validateItemVariationStoreRegionIndices` to read the VariationRegionList axis count and region count, calculate its complete physical extent using uint64 arithmetic, and reject a list extending beyond the ItemVariationStore input before reading ItemVariationData region indices.
+- [x] Preserve the preflight's allocation-free behavior and its existing per-index semantic checks.
+- [ ] Run `gofmt -w font_variations.go font_test.go`.
+- [ ] Run focused `TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary`; all 30 reader/prefix combinations must reject truncated input.
+- [ ] Run Stage 4582 exact-record-boundary acceptance, Stage 4581 empty-list boundary, Stage 4580 uint32-offset rejection, and related ItemVariationStore extent/overlap regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update Stages 4583 and 4584.
+
+**Status:** PRODUCTION FIX COMMITTED TO `main`; local formatting and test validation are pending. Commit: `3e34c033ff7de31046e37ff63822f0992a8fe2b1`.
+
+**Acceptance:** The region-index preflight rejects every physically truncated VariationRegion axis payload before it can accept ItemVariationData references, while continuing to accept a complete six-byte axis record ending exactly at the enclosing store boundary.
+
 ---
 
 
