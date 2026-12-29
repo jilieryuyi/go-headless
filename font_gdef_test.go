@@ -7886,3 +7886,40 @@ func TestOpenTypeGDEFClassDefinitionFormat2MaximumRangeCount(t *testing.T) {
 		})
 	}
 }
+
+// TestGDEFMarkGlyphSetsDefMaximumCoverageRangeCount verifies the MarkGlyphSets
+// wrapper preserves the complete glyph domain when its Coverage Format 2
+// table uses the maximum uint16 range-record count.
+func TestGDEFMarkGlyphSetsDefMaximumCoverageRangeCount(t *testing.T) {
+	const glyphCount = 65535
+	const coverageOffset = 8
+	data := make([]byte, coverageOffset+4+glyphCount*6)
+	binary.BigEndian.PutUint16(data[0:], 1) // MarkGlyphSetsDef format 1.
+	binary.BigEndian.PutUint16(data[2:], 1) // One MarkGlyphSet.
+	binary.BigEndian.PutUint32(data[4:], coverageOffset)
+	binary.BigEndian.PutUint16(data[coverageOffset:], 2) // Coverage Format 2.
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], glyphCount)
+
+	for glyph := 0; glyph < glyphCount; glyph++ {
+		record := data[coverageOffset+4+glyph*6 : coverageOffset+10+glyph*6]
+		binary.BigEndian.PutUint16(record[0:], uint16(glyph))
+		binary.BigEndian.PutUint16(record[2:], uint16(glyph))
+		binary.BigEndian.PutUint16(record[4:], uint16(glyph))
+	}
+
+	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, glyphCount)
+	if err != nil {
+		t.Fatalf("parse MarkGlyphSetsDef with maximum Coverage range count: %v", err)
+	}
+	if len(sets) != 1 {
+		t.Fatalf("MarkGlyphSets count = %d, want 1", len(sets))
+	}
+	if len(sets[0]) != glyphCount {
+		t.Fatalf("MarkGlyphSet contains %d glyphs, want %d", len(sets[0]), glyphCount)
+	}
+	for glyph, got := range sets[0] {
+		if want := uint16(glyph); got != want {
+			t.Fatalf("MarkGlyphSet glyph[%d] = %d, want %d", glyph, got, want)
+		}
+	}
+}
