@@ -863,11 +863,11 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4525 — verify GDEF 1.3 propagates ItemVariationStore decoded-budget rejection (2026-12-29)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Construct a GDEF 1.3 table whose ItemVariationStore offset references a structurally readable but decoded-value-over-budget store; exercise the public GDEF parsing path rather than only the standalone ItemVariationStore decoder.
-- [ ] Require GDEF parsing to propagate the decoded-value-budget failure without retaining a partial variation store or silently accepting the GDEF table.
-- [ ] Keep a valid in-budget GDEF 1.3 control to prove the wrapper still retains and evaluates its VariationStore.
+- [x] Reuse the existing `font_test.go`; no test file added.
+- [x] Add `TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget` with a GDEF 1.3 wrapper around exact-budget and first-over-budget 63-axis ItemVariationStores.
+- [x] Assert GDEF parsing rejects the over-budget store with the decoded-value-budget diagnostic and does not retain a partial variation store.
+- [x] Assert the exact-budget GDEF control is accepted and retains the expected 63-axis, 16,383-region, 32-child VariationStore.
 - [ ] Verify the standalone decoder, encoded-length preflight, and allocation-free physical range probe retain their distinct documented contracts for the same over-budget payload.
 - [ ] Run formatting, focused Stage 4525 tests, related GDEF / ItemVariationStore budget and extent regressions plus relevant fuzz seeds, and `go test ./... -timeout=300s`. Ignore CI results.
 
-**Status:** PLANNED; closes the integration boundary between the already-tested ItemVariationStore budget enforcement and the GDEF 1.3 consumer, while preserving the existing successful GDEF VariationIndex evaluation path.
+**Status:** IMPLEMENTED; focused and regression validation is pending. The new test also checks standalone decoder and encoded-length rejection alongside successful allocation-free physical range enumeration. The existing GDEF VariationIndex evaluation regression remains in place.
