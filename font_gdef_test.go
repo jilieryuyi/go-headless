@@ -5474,6 +5474,61 @@ func TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions(t *testing.T) {
 
 // TestOpenTypeGDEFClassDefinitionRegions verifies that GDEF ClassDef parsers
 // cannot consume bytes belonging to the next top-level child table.
+
+
+// TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds verifies the five
+// standardized glyph classes are enforced without constraining attachment
+// class IDs, which use a separate namespace.
+func TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds(t *testing.T) {
+	classDef := func(format, classID uint16) []byte {
+		data := make([]byte, 20)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[4:], 12)
+		binary.BigEndian.PutUint16(data[12:], format)
+		if format == 1 {
+			binary.BigEndian.PutUint16(data[14:], 0) // startGlyph
+			binary.BigEndian.PutUint16(data[16:], 1) // glyphCount
+			binary.BigEndian.PutUint16(data[18:], classID)
+		} else {
+			binary.BigEndian.PutUint16(data[14:], 1) // rangeCount
+			binary.BigEndian.PutUint16(data[16:], 0) // startGlyph
+			binary.BigEndian.PutUint16(data[18:], 0) // endGlyph
+			data = append(data, byte(classID>>8), byte(classID))
+		}
+		return data
+	}
+
+	for _, format := range []uint16{1, 2} {
+		formatName := "format_1"
+		if format == 2 {
+			formatName = "format_2"
+		}
+		t.Run(formatName+"/reject_class_5", func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(classDef(format, 5), 8); err == nil {
+				t.Fatal("GlyphClassDef class ID 5 was accepted; valid IDs are 0 through 4")
+			}
+		})
+		t.Run(formatName+"/accept_class_4", func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(classDef(format, 4), 8); err != nil {
+				t.Fatalf("GlyphClassDef class ID 4 was rejected: %v", err)
+			}
+		})
+	}
+
+	t.Run("MarkAttachClassDef_accepts_uint16_class_ID", func(t *testing.T) {
+		data := make([]byte, 20)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[10:], 12)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 0)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 0xffff)
+		if _, err := parseOpenTypeGDEF(data, 8); err != nil {
+			t.Fatalf("MarkAttachClassDef uint16 class ID was rejected: %v", err)
+		}
+	})
+}
+
 func TestOpenTypeGDEFClassDefinitionRegions(t *testing.T) {
 	for _, classDef := range []struct {
 		name    string

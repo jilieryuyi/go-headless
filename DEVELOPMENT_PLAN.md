@@ -358,12 +358,23 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Inspect the shared GDEF child-offset bounding logic and confirm GlyphClassDef and MarkAttachClassDef are parsed from bounded sibling slices.
 - [x] Add regression coverage in the existing `font_gdef_test.go` for truncated ClassDef format 1 and format 2 records that would otherwise borrow bytes from the following GDEF sibling.
-- [ ] Run gofmt and the focused GDEF ClassDef region-boundary test locally.
-- [ ] Run related GDEF/ClassDef parser tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Read root `debug.log`: it fast-forwarded to commit `bdc509d1f6949a6e53ba1f03bb44b02f90b4217a`; all four `TestOpenTypeGDEFClassDefinitionRegions` subtests, related GDEF/MarkGlyphSetsDef/LookupFlag tests, and the full `go test ./... -timeout=300s` run passed.
+- [ ] Run `gofmt -w font_gdef_test.go`; the recorded formatting command targeted `font_test.go`, not this stage's modified test file. Ignore CI results.
+
+**Status:** FUNCTIONAL TESTS COMPLETED; formatting verification remains pending.
+
+**Acceptance:** Both GDEF GlyphClassDef and MarkAttachClassDef reject ClassDef format 1/2 structures truncated by the next top-level child offset; bytes owned by a sibling table cannot complete a ClassDef record.
+
+## Font Stage 4495 — validate GDEF GlyphClassDef class-ID bounds (2026-12-29)
+
+- [x] Inspect GDEF GlyphClassDef parsing: class IDs are constrained to the defined glyph classes 0 through 4; MarkAttachClassDef uses its separate unconstrained attachment-class namespace.
+- [x] Extend the existing `font_gdef_test.go` with format 1 and format 2 tests rejecting GlyphClassDef class ID 5, plus boundary acceptance checks for class ID 4 and MarkAttachClassDef class ID 65535.
+- [ ] Run gofmt on `font_gdef_test.go` and the focused class-ID regression locally.
+- [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
 
 **Status:** REGRESSION TESTS COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
 
-**Acceptance:** Both GDEF GlyphClassDef and MarkAttachClassDef must reject ClassDef format 1/2 structures truncated by the next top-level child offset; bytes owned by a sibling table cannot complete a ClassDef record.
+**Acceptance:** GDEF GlyphClassDef rejects class IDs outside 0–4 in both formats, accepts the highest defined glyph class, and does not incorrectly apply GlyphClassDef's class-count limit to MarkAttachClassDef.
 
 ## Contributor workflow requirements
 
