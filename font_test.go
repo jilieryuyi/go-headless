@@ -65283,3 +65283,42 @@ func TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild(t *testing.
 		}
 	})
 }
+
+func TestItemVariationStoreZeroRowTruncatedRegionIndicesRejected(t *testing.T) {
+	// The fixed child header is complete, but its declared two-byte region
+	// index array has only one byte available. Zero delta rows must not make
+	// the decoder or either extent probe skip this required payload.
+	data := make([]byte, 33)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], 16)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], 26)
+
+	binary.BigEndian.PutUint16(data[16:18], 1) // One axis.
+	binary.BigEndian.PutUint16(data[18:20], 1) // One region.
+	// The sole region's support coordinates are all zero and valid.
+
+	binary.BigEndian.PutUint16(data[26:28], 0) // Zero delta rows.
+	binary.BigEndian.PutUint16(data[28:30], 0) // Zero word deltas.
+	binary.BigEndian.PutUint16(data[30:32], 1) // One region index.
+	data[32] = 0                               // Truncated uint16 region index.
+
+	t.Run("decoder", func(t *testing.T) {
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "truncated ItemVariationData region indices") {
+			t.Fatalf("decoder error = %v, want truncated region-index rejection", err)
+		}
+	})
+	t.Run("encoded length preflight", func(t *testing.T) {
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "truncated ItemVariationData indices") {
+			t.Fatalf("preflight error = %v, want truncated region-index rejection", err)
+		}
+	})
+	t.Run("physical range probe", func(t *testing.T) {
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil ||
+			!strings.Contains(err.Error(), "truncated ItemVariationData indices") {
+			t.Fatalf("range probe error = %v, want truncated region-index rejection", err)
+		}
+	})
+}
