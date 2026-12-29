@@ -2053,6 +2053,76 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 		}
 	}
 
+	// Exercise the same flattened point numbering through all three mark
+	// attachment execution paths, using a point in the second contour of a
+	// nested composite glyph rather than only the low-level anchor resolver.
+	nestedOutline, err := font.GlyphOutlineAtVariation(3, coordinates)
+	if err != nil {
+		t.Fatalf("resolve nested composite outline for attachment: %v", err)
+	}
+	if len(nestedOutline.Contours) < 2 || len(nestedOutline.Contours[1]) == 0 {
+		t.Fatalf("nested composite glyph 3 has no point after its first contour")
+	}
+	nestedPointIndex := len(nestedOutline.Contours[0])
+	if nestedPointIndex > int(^uint16(0)) {
+		t.Fatalf("nested composite second-contour point index %d exceeds Anchor format-2 range", nestedPointIndex)
+	}
+	nestedWant := nestedOutline.Contours[1][0]
+	nestedAnchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: uint16(nestedPointIndex)}
+
+	nestedMarkToBase := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{3: {nestedAnchor}},
+	}
+	nestedBaseAttached := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 3, HasGlyph: true},
+		{GlyphID: 0, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(&nestedBaseAttached, nestedMarkToBase, nil, 1, context); err != nil {
+		t.Fatalf("apply nested composite MarkToBase format-2 anchor: %v", err)
+	}
+	if got := nestedBaseAttached.Clusters[1]; got.XOffset != float64(nestedWant.X) || got.YOffset != float64(nestedWant.Y) {
+		t.Fatalf("nested composite MarkToBase offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, nestedWant.X, nestedWant.Y)
+	}
+
+	nestedMarkToLigature := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			3: {Components: [][]*gposMarkBaseAnchor{{nestedAnchor}}},
+		},
+	}
+	nestedLigatureAttached := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 3, HasGlyph: true, LigatureComponents: []string{"a"}},
+		{GlyphID: 0, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(&nestedLigatureAttached, nestedMarkToLigature, nil, 1, context); err != nil {
+		t.Fatalf("apply nested composite MarkToLigature format-2 anchor: %v", err)
+	}
+	if got := nestedLigatureAttached.Clusters[1]; got.XOffset != float64(nestedWant.X) || got.YOffset != float64(nestedWant.Y) {
+		t.Fatalf("nested composite MarkToLigature offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, nestedWant.X, nestedWant.Y)
+	}
+
+	nestedMarkToMark := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{3: {nestedAnchor}},
+	}
+	nestedMarkAttached := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 3, HasGlyph: true},
+		{GlyphID: 0, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(&nestedMarkAttached, nestedMarkToMark, nil, 1, context); err != nil {
+		t.Fatalf("apply nested composite MarkToMark format-2 anchor: %v", err)
+	}
+	if got := nestedMarkAttached.Clusters[1]; got.XOffset != float64(nestedWant.X) || got.YOffset != float64(nestedWant.Y) {
+		t.Fatalf("nested composite MarkToMark offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, nestedWant.X, nestedWant.Y)
+	}
+
 	// Lookup-scoped contexts must snapshot user-space variation coordinates so
 	// later caller mutations cannot change point resolution mid-lookup.
 	lookupContext := gposLookupDeviceContext(context)
