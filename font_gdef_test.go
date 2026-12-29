@@ -6166,7 +6166,6 @@ func TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset(t *testing.T) {
 	})
 }
 
-
 // TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling verifies
 // that an ItemVariationData delta row is bounded by the next top-level GDEF
 // child, not merely by the enclosing GDEF table.
