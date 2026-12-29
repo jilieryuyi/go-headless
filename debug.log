@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   0d556badc..eb81ddda3  main       -> origin/main
-Updating 0d556badc..eb81ddda3
+   fb71a19c9..432b84885  main       -> origin/main
+Updating fb71a19c9..432b84885
 Fast-forward
  DEVELOPMENT_PLAN.md | 23 ++++++++++++++++++-----
- font_gdef_test.go   | 40 ++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 58 insertions(+), 5 deletions(-)
+ font_gdef_test.go   | 41 +++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 59 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	24.764s
+ok  	github.com/jilieryuyi/go-headless	26.525s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,39 +34,39 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet$' -count=1 -v -timeout=300s =====
-=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet
-=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet/reject_glyph_count_truncated_by_next_set
-=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet/accept_exact_format1_header_adjacency
---- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet/reject_glyph_count_truncated_by_next_set (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet/accept_exact_format1_header_adjacency (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/reject_final_glyph_id_truncated_by_next_set
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/accept_exact_format1_glyph_array_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/reject_final_glyph_id_truncated_by_next_set (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/accept_exact_format1_glyph_array_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.796s
+ok  	github.com/jilieryuyi/go-headless	0.760s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.458s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.417s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.429s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.308s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.371s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.369s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.429s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.352s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.430s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.333s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat2HeaderCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore|TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets|TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets)$' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat2HeaderCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore|TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets|TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets)$' -count=1 -v -timeout=300s =====
 === RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets
 === RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format
 === RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array
@@ -141,27 +141,33 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.430s [no tests to run]
 --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet (0.00s)
     --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet/reject_glyph_count_truncated_by_next_set (0.00s)
     --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet/accept_exact_format1_header_adjacency (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/reject_final_glyph_id_truncated_by_next_set
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/accept_exact_format1_glyph_array_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/reject_final_glyph_id_truncated_by_next_set (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet/accept_exact_format1_glyph_array_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.424s
+ok  	github.com/jilieryuyi/go-headless	0.670s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.274s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.443s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.228s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.345s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.203s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.390s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.184s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.344s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.247s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.373s [no tests to run]
 
 ===== exit 0 =====
