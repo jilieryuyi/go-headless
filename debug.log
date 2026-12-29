@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   5b0e442ca..1bebd0424  main       -> origin/main
-Auto-merging font_gdef_test.go
-Merge made by the 'ort' strategy.
- DEVELOPMENT_PLAN.md | 41 +++++++++++++++++++++---
- font_gdef_test.go   | 90 +++++++++++++++++++++++++++++++++++------------------
- 2 files changed, 97 insertions(+), 34 deletions(-)
+   a5363004e..c0ae1cce1  main       -> origin/main
+Updating a5363004e..c0ae1cce1
+Fast-forward
+ DEVELOPMENT_PLAN.md | 8 +++++---
+ font_gdef_test.go   | 2 +-
+ 2 files changed, 6 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,252 +19,720 @@ Merge made by the 'ort' strategy.
 
 ===== exit 0 =====
 
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling$' -count=1 -v -timeout=120s =====
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling
+--- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	1.183s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js	0.615s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/file	0.577s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.577s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.577s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.577s [no tests to run]
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'GDEF|ItemVariationStore|VariationIndex' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order
+--- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets
+--- PASS: TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptySetList
+--- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptySetList (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets
+--- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets
+--- PASS: TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets (0.00s)
+=== RUN   TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF
+--- PASS: TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF (0.00s)
+=== RUN   TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF
+--- PASS: TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF (0.00s)
+=== RUN   TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToBase_skips_filtered_mark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToLigature_skips_filtered_mark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToBase
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/matching_backtrack_and_lookahead
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/lookahead_mismatch_prevents_nested_attachment
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToMark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToMark
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToLigature
+=== RUN   TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToLigature
+--- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToBase_skips_filtered_mark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/MarkToLigature_skips_filtered_mark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToBase (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead (0.00s)
+        --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/matching_backtrack_and_lookahead (0.00s)
+        --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_honors_backtrack_and_lookahead/lookahead_mismatch_prevents_nested_attachment (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToMark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToMark (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ContextPos_invokes_GDEF-filtered_MarkToLigature (0.00s)
+    --- PASS: TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF/parsed_ChainContextPos_invokes_GDEF-filtered_MarkToLigature (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF (0.00s)
+=== RUN   TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF
+--- PASS: TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF (0.00s)
+=== RUN   TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks
+--- PASS: TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks (0.00s)
+=== RUN   TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks
+--- PASS: TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks (0.00s)
+=== RUN   TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark
+--- PASS: TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark (0.00s)
+=== RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType
+=== RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/UseMarkFilteringSet
+=== RUN   TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/MarkAttachmentType
+--- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType (0.00s)
+    --- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/UseMarkFilteringSet (0.00s)
+    --- PASS: TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType/MarkAttachmentType (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsUndefinedVersion
+--- PASS: TestOpenTypeGDEFRejectsUndefinedVersion (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap
+--- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap (0.00s)
+=== RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds
+=== RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_1/reject_class_5
+=== RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_1/accept_class_4
+=== RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_2/reject_class_5
+=== RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_2/accept_class_4
+=== RUN   TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/MarkAttachClassDef_accepts_uint16_class_ID
+--- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds (0.00s)
+    --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_1/reject_class_5 (0.00s)
+    --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_1/accept_class_4 (0.00s)
+    --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_2/reject_class_5 (0.00s)
+    --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/format_2/accept_class_4 (0.00s)
+    --- PASS: TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds/MarkAttachClassDef_accepts_uint16_class_ID (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionRegions
+=== RUN   TestOpenTypeGDEFClassDefinitionRegions/GlyphClassDef/format_1_cannot_borrow_from_sibling
+=== RUN   TestOpenTypeGDEFClassDefinitionRegions/GlyphClassDef/format_2_cannot_borrow_from_sibling
+=== RUN   TestOpenTypeGDEFClassDefinitionRegions/MarkAttachClassDef/format_1_cannot_borrow_from_sibling
+=== RUN   TestOpenTypeGDEFClassDefinitionRegions/MarkAttachClassDef/format_2_cannot_borrow_from_sibling
+--- PASS: TestOpenTypeGDEFClassDefinitionRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionRegions/GlyphClassDef/format_1_cannot_borrow_from_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionRegions/GlyphClassDef/format_2_cannot_borrow_from_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionRegions/MarkAttachClassDef/format_1_cannot_borrow_from_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionRegions/MarkAttachClassDef/format_2_cannot_borrow_from_sibling (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/truncated_range_record
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/reversed_range
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/overlapping_ranges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/range_exceeds_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/truncated_range_record
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/reversed_range
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/overlapping_ranges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/range_exceeds_glyph_count
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/truncated_range_record (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/reversed_range (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/range_exceeds_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/truncated_range_record (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/reversed_range (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/range_exceeds_glyph_count (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges/GlyphClassDef
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges/MarkAttachClassDef
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges/GlyphClassDef (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges/MarkAttachClassDef (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/reject_start_beyond_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/reject_range_beyond_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/reject_truncated_class_values
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/accept_empty_range_at_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/reject_start_beyond_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/reject_range_beyond_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/reject_truncated_class_values
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/accept_empty_range_at_glyph_count
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/reject_start_beyond_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/reject_range_beyond_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/reject_truncated_class_values (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/GlyphClassDef/accept_empty_range_at_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/reject_start_beyond_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/reject_range_beyond_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/reject_truncated_class_values (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat1Bounds/MarkAttachClassDef/accept_empty_range_at_glyph_count (0.00s)
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling
+--- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling (0.00s)
+=== RUN   TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute
+--- PASS: TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute (0.00s)
+=== RUN   TestOpenTypePairPositionFormat1VariationIndexReferenceBounds
+=== RUN   TestOpenTypePairPositionFormat1VariationIndexReferenceBounds/shared_VariationIndex_table
+=== RUN   TestOpenTypePairPositionFormat1VariationIndexReferenceBounds/truncated_six-byte_VariationIndex_record
+=== RUN   TestOpenTypePairPositionFormat1VariationIndexReferenceBounds/VariationIndex_record_crosses_next_sibling_boundary
+--- PASS: TestOpenTypePairPositionFormat1VariationIndexReferenceBounds (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat1VariationIndexReferenceBounds/shared_VariationIndex_table (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat1VariationIndexReferenceBounds/truncated_six-byte_VariationIndex_record (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat1VariationIndexReferenceBounds/VariationIndex_record_crosses_next_sibling_boundary (0.00s)
+=== RUN   TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute
+--- PASS: TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute (0.00s)
+=== RUN   TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation
+--- PASS: TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation (0.00s)
+=== RUN   TestOpenTypePairPositionFormat2VariationIndexReferenceBounds
+=== RUN   TestOpenTypePairPositionFormat2VariationIndexReferenceBounds/shared_class-matrix_VariationIndex_reference
+=== RUN   TestOpenTypePairPositionFormat2VariationIndexReferenceBounds/truncated_six-byte_VariationIndex_record
+=== RUN   TestOpenTypePairPositionFormat2VariationIndexReferenceBounds/VariationIndex_record_crosses_next_sibling_boundary
+--- PASS: TestOpenTypePairPositionFormat2VariationIndexReferenceBounds (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2VariationIndexReferenceBounds/shared_class-matrix_VariationIndex_reference (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2VariationIndexReferenceBounds/truncated_six-byte_VariationIndex_record (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2VariationIndexReferenceBounds/VariationIndex_record_crosses_next_sibling_boundary (0.00s)
+=== RUN   TestGPOSVariationDeviceCacheReusesRepeatedVariationIndex
+--- PASS: TestGPOSVariationDeviceCacheReusesRepeatedVariationIndex (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct-RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos-RTL
+--- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/direct-RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks/ExtensionPos-RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible/RTL
+--- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType (0.02s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible (0.01s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped (0.01s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/different_attachment_class_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/direct/matching_attachment_class_remains_visible/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/different_attachment_class_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType/ExtensionPos/matching_attachment_class_remains_visible/RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL
+=== RUN   TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL
+--- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_outside_selected_set_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/direct/mark_inside_selected_set_remains_visible/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_outside_selected_set_is_skipped/RTL (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks
+--- PASS: TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks (0.00s)
+=== RUN   TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses
+--- PASS: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets
+--- PASS: TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets (0.00s)
+=== RUN   TestOpenTypeGSUBLookupFlagValidationUsesGDEF
+--- PASS: TestOpenTypeGSUBLookupFlagValidationUsesGDEF (0.00s)
+=== RUN   TestOpenTypeGPOSLookupFlagValidationUsesGDEF
+--- PASS: TestOpenTypeGPOSLookupFlagValidationUsesGDEF (0.00s)
+=== RUN   TestItemVariationStoreEncodedLengthDeltaWidthLayouts
+=== RUN   TestItemVariationStoreEncodedLengthDeltaWidthLayouts/compact_byte_deltas
+=== RUN   TestItemVariationStoreEncodedLengthDeltaWidthLayouts/long_word_deltas
+=== RUN   TestItemVariationStoreEncodedLengthDeltaWidthLayouts/empty_delta_rows
+--- PASS: TestItemVariationStoreEncodedLengthDeltaWidthLayouts (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthDeltaWidthLayouts/compact_byte_deltas (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthDeltaWidthLayouts/long_word_deltas (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthDeltaWidthLayouts/empty_delta_rows (0.00s)
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_header
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_region_list
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/invalid_region_offset
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/invalid_data_offset
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/invalid_word_count
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_indices
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_rows
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/support_start_outside_normalized_range
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/support_peak_precedes_start
+=== RUN   TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/support_end_precedes_peak
+--- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_header (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_region_list (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/invalid_region_offset (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/invalid_data_offset (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/invalid_word_count (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_indices (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/truncated_rows (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/support_start_outside_normalized_range (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/support_peak_precedes_start (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsTruncatedExtents/support_end_precedes_peak (0.00s)
+=== RUN   TestItemVariationStoreEncodedLengthUsesFarthestDataSubtable
+--- PASS: TestItemVariationStoreEncodedLengthUsesFarthestDataSubtable (0.00s)
+=== RUN   TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes
+--- PASS: TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreParsing
+--- PASS: TestOpenTypeItemVariationStoreParsing (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_int16_and_int8
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_int32_and_int16
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_signed_width_boundaries
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_signed_width_boundaries
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_multiple_rows_advance_mixed-width_cursor
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_multiple_rows_advance_mixed-width_cursor
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_flag_with_zero_wide_columns
+=== RUN   TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_all-wide_columns
+--- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_int16_and_int8 (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_int32_and_int16 (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_signed_width_boundaries (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_signed_width_boundaries (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_multiple_rows_advance_mixed-width_cursor (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_multiple_rows_advance_mixed-width_cursor (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/LONG_WORDS_flag_with_zero_wide_columns (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths/ordinary_all-wide_columns (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions
+=== RUN   TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions/rows_with_no_region_indices
+=== RUN   TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions/region_indices_with_no_rows
+--- PASS: TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions/rows_with_no_region_indices (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions/region_indices_with_no_rows (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/truncated_header
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/truncated_data_offset_array
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/region_list_overlaps_offset_array
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/data_subtable_overlaps_offset_array
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/invalid_format
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/region_offset_out_of_bounds
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/invalid_support_coordinates
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/support_start_below_F2DOT14_domain
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/missing_region_index
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/truncated_delta_row
+=== RUN   TestOpenTypeItemVariationStoreRejectsMalformedData/word_delta_count_exceeds_region_count
+--- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/truncated_header (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/truncated_data_offset_array (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/region_list_overlaps_offset_array (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/data_subtable_overlaps_offset_array (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/invalid_format (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/region_offset_out_of_bounds (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/invalid_support_coordinates (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/support_start_below_F2DOT14_domain (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/missing_region_index (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/truncated_delta_row (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsMalformedData/word_delta_count_exceeds_region_count (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables
+=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/zero-row_subtable_still_validates_region_references
+=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_overlaps_region_list
+=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/region_axis_allocation_budget
+=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/decoded_allocation_budget
+=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/large_unsorted_non-overlapping_data_offsets
+=== RUN   TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_subtables_overlap
+--- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables (0.03s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/zero-row_subtable_still_validates_region_references (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_overlaps_region_list (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/region_axis_allocation_budget (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/decoded_allocation_budget (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/large_unsorted_non-overlapping_data_offsets (0.03s)
+    --- PASS: TestOpenTypeItemVariationStoreRejectsOverlappingSubtables/data_subtables_overlap (0.00s)
+=== RUN   TestOpenTypeItemVariationStorePreservesOffsetTableOrder
+--- PASS: TestOpenTypeItemVariationStorePreservesOffsetTableOrder (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences
+=== RUN   TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/region_index_out_of_range
+=== RUN   TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/region_axis_count_mismatch
+=== RUN   TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/invalid_normalized_coordinate
+--- PASS: TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/region_index_out_of_range (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/region_axis_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/invalid_normalized_coordinate (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows
+=== RUN   TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows/short_row
+=== RUN   TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows/long_row
+--- PASS: TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows/short_row (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows/long_row (0.00s)
+=== RUN   TestOpenTypeGDEFLoadsItemVariationStore
+--- PASS: TestOpenTypeGDEFLoadsItemVariationStore (0.00s)
+=== RUN   TestOpenTypeGDEFRejectsMalformedItemVariationStore
+--- PASS: TestOpenTypeGDEFRejectsMalformedItemVariationStore (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreParsesCompactAndLongWordDeltas
+--- PASS: TestOpenTypeItemVariationStoreParsesCompactAndLongWordDeltas (0.00s)
+=== RUN   TestGPOSPairLookupsIsolateVariationIndexCaches
+--- PASS: TestGPOSPairLookupsIsolateVariationIndexCaches (0.00s)
+=== RUN   TestGPOSPairValueRecordsShareVariationIndexCache
+--- PASS: TestGPOSPairValueRecordsShareVariationIndexCache (0.00s)
+=== RUN   TestGPOSBaseMarkSubtablesShareVariationIndexCache
+--- PASS: TestGPOSBaseMarkSubtablesShareVariationIndexCache (0.00s)
+=== RUN   TestGPOSMarkToMarkSubtablesShareVariationIndexCache
+--- PASS: TestGPOSMarkToMarkSubtablesShareVariationIndexCache (0.00s)
+=== RUN   TestGPOSAttachmentLookupSharesAnchorVariationIndexCache
+--- PASS: TestGPOSAttachmentLookupSharesAnchorVariationIndexCache (0.00s)
+=== RUN   TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions
+=== RUN   TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/valid_coordinates
+=== RUN   TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/wrong_axis_count
+=== RUN   TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/NaN_coordinate
+=== RUN   TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/infinite_coordinate
+=== RUN   TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/coordinate_below_normalized_range
+=== RUN   TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/coordinate_above_normalized_range
+--- PASS: TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/valid_coordinates (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/wrong_axis_count (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/NaN_coordinate (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/infinite_coordinate (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/coordinate_below_normalized_range (0.00s)
+    --- PASS: TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions/coordinate_above_normalized_range (0.00s)
+=== RUN   TestGPOSNestedContextualRecordsShareGrandchildVariationIndexCache
+--- PASS: TestGPOSNestedContextualRecordsShareGrandchildVariationIndexCache (0.00s)
+=== RUN   TestSelectedGPOSVariationIndexAdjustmentAccumulatesAfterEarlierLookup
+--- PASS: TestSelectedGPOSVariationIndexAdjustmentAccumulatesAfterEarlierLookup (0.00s)
+=== RUN   TestDeltaSetIndexMapVariationIndexUint16Boundaries
+--- PASS: TestDeltaSetIndexMapVariationIndexUint16Boundaries (0.00s)
+=== RUN   TestNormalizeVariationCoordinatesRejectsOutOfRangeImplicitAvar2VariationIndex
+--- PASS: TestNormalizeVariationCoordinatesRejectsOutOfRangeImplicitAvar2VariationIndex (0.00s)
+=== RUN   TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths
+=== RUN   TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/compact_signed_widths
+=== RUN   TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/LONG_WORDS_signed_widths
+--- PASS: TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths (0.00s)
+    --- PASS: TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/compact_signed_widths (0.00s)
+    --- PASS: TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths/LONG_WORDS_signed_widths (0.00s)
+=== RUN   TestItemVariationStoreRejectsReservedRegionCountBit
+--- PASS: TestItemVariationStoreRejectsReservedRegionCountBit (0.00s)
+=== RUN   TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget
+=== RUN   TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget/reject_missing_region_reference
+=== RUN   TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget/reject_decoded_value_budget_before_materialization
+--- PASS: TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget/reject_missing_region_reference (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget/reject_decoded_value_budget_before_materialization (0.00s)
+=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures
+=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/unsupported_format
+=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/region_list_overlaps_offset_array
+=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_offset_array
+=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_region_list
+=== RUN   TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtables_overlap
+--- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/unsupported_format (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/region_list_overlaps_offset_array (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_offset_array (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtable_overlaps_region_list (0.00s)
+    --- PASS: TestItemVariationStoreEncodedLengthRejectsOverlappingStructures/data_subtables_overlap (0.00s)
+=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables
+=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/duplicate_subtable_offsets
+=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/subtable_starts_inside_region_list
+--- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables (0.00s)
+    --- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/duplicate_subtable_offsets (0.00s)
+    --- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/subtable_starts_inside_region_list (0.00s)
+=== RUN   TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets
+--- PASS: TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets (0.00s)
+=== RUN   TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable
+--- PASS: TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable (0.00s)
+=== RUN   TestItemVariationStoreExtentIncludesRegionListAfterItemData
+--- PASS: TestItemVariationStoreExtentIncludesRegionListAfterItemData (0.00s)
+=== RUN   TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering
+=== RUN   TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/start_below_normalized_minimum
+=== RUN   TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/peak_above_normalized_maximum
+=== RUN   TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/start_exceeds_peak
+=== RUN   TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/peak_exceeds_end
+--- PASS: TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering (0.01s)
+    --- PASS: TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/start_below_normalized_minimum (0.00s)
+    --- PASS: TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/peak_above_normalized_maximum (0.00s)
+    --- PASS: TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/start_exceeds_peak (0.00s)
+    --- PASS: TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering/peak_exceeds_end (0.00s)
+=== RUN   TestItemVariationStoreSupportCoordinatesAcceptNormalizedBoundaries
+--- PASS: TestItemVariationStoreSupportCoordinatesAcceptNormalizedBoundaries (0.00s)
+=== RUN   TestItemVariationStoreDimensionLimitsAcceptMaximumValues
+=== RUN   TestItemVariationStoreDimensionLimitsAcceptMaximumValues/maximum_axis_count
+=== RUN   TestItemVariationStoreDimensionLimitsAcceptMaximumValues/maximum_permitted_region_count
+--- PASS: TestItemVariationStoreDimensionLimitsAcceptMaximumValues (0.00s)
+    --- PASS: TestItemVariationStoreDimensionLimitsAcceptMaximumValues/maximum_axis_count (0.00s)
+    --- PASS: TestItemVariationStoreDimensionLimitsAcceptMaximumValues/maximum_permitted_region_count (0.00s)
+=== RUN   TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues
+=== RUN   TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues/axis_count
+=== RUN   TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues/region_count
+--- PASS: TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues (0.00s)
+    --- PASS: TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues/axis_count (0.00s)
+    --- PASS: TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues/region_count (0.00s)
+=== RUN   TestGPOSContextualWholeLookupRollsBackNestedAttachmentVariationIndexOnLaterError
+--- PASS: TestGPOSContextualWholeLookupRollsBackNestedAttachmentVariationIndexOnLaterError (0.00s)
+=== RUN   TestGPOSCursiveSubtablesShareVariationIndexCache
+--- PASS: TestGPOSCursiveSubtablesShareVariationIndexCache (0.00s)
+=== RUN   TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache
+--- PASS: TestGPOSContextualCursivePosRecordsReuseChildVariationIndexCache (0.00s)
+=== RUN   TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState
+--- PASS: TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState (0.00s)
+=== RUN   TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair
+--- PASS: TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair (0.00s)
+=== RUN   TestGPOSRepeatedPosLookupRecordsShareChildVariationIndexCache
+--- PASS: TestGPOSRepeatedPosLookupRecordsShareChildVariationIndexCache (0.00s)
+=== RUN   TestGPOSVariationIndexAnchorCoordinatesPopulateLookupCache
+--- PASS: TestGPOSVariationIndexAnchorCoordinatesPopulateLookupCache (0.00s)
+=== RUN   TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache
+--- PASS: TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache (0.00s)
+=== RUN   TestGPOSSparseContextualRecordsShareChildVariationIndexCache
+--- PASS: TestGPOSSparseContextualRecordsShareChildVariationIndexCache (0.00s)
+=== RUN   TestGPOSReferencedLookupOwnsVariationIndexCache
+--- PASS: TestGPOSReferencedLookupOwnsVariationIndexCache (0.00s)
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_leaves_base_visible
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_skips_its_own_base_glyph
+=== RUN   TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/deepest_level_rejects_its_own_ligature_start
+--- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated (0.00s)
+    --- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_leaves_base_visible (0.00s)
+    --- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/middle_level_skips_its_own_base_glyph (0.00s)
+    --- PASS: TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated/deepest_level_rejects_its_own_ligature_start (0.00s)
+=== RUN   TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes
+--- PASS: TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes (0.00s)
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_ligature_remains_eligible
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_base_is_filtered
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_ligature_remains_eligible
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_base_is_filtered
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_ligature_remains_eligible
+=== RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_base_is_filtered
+--- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_ligature_remains_eligible (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_base_is_filtered (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_ligature_remains_eligible (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/input/deep_base_is_filtered (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_ligature_remains_eligible (0.00s)
+    --- PASS: TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/lookahead/deep_base_is_filtered (0.00s)
+=== RUN   TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions
+=== RUN   TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_ligature_using_its_own_GDEF
+=== RUN   TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_base_using_its_own_GDEF
+--- PASS: TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions (0.00s)
+    --- PASS: TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_ligature_using_its_own_GDEF (0.00s)
+    --- PASS: TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions/parent_ignores_base_using_its_own_GDEF (0.00s)
+=== RUN   TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF
+=== RUN   TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/parent_ignores_mark_while_child_matches_it
+=== RUN   TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/child_ignores_mark_while_parent_matches_it
+--- PASS: TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF (0.00s)
+    --- PASS: TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/parent_ignores_mark_while_child_matches_it (0.00s)
+    --- PASS: TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF/child_ignores_mark_while_parent_matches_it (0.00s)
+=== RUN   TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors
+=== RUN   TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/MarkAttachmentType
+=== RUN   TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/UseMarkFilteringSet
+--- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors (0.00s)
+    --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/MarkAttachmentType (0.00s)
+    --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/UseMarkFilteringSet (0.00s)
+=== RUN   FuzzOpenTypeGDEF
+=== RUN   FuzzOpenTypeGDEF/seed#0
+=== RUN   FuzzOpenTypeGDEF/seed#1
+=== RUN   FuzzOpenTypeGDEF/seed#2
+=== RUN   FuzzOpenTypeGDEF/seed#3
+=== RUN   FuzzOpenTypeGDEF/seed#4
+=== RUN   FuzzOpenTypeGDEF/seed#5
+=== RUN   FuzzOpenTypeGDEF/seed#6
+=== RUN   FuzzOpenTypeGDEF/seed#7
+=== RUN   FuzzOpenTypeGDEF/seed#8
+=== RUN   FuzzOpenTypeGDEF/seed#9
+=== RUN   FuzzOpenTypeGDEF/seed#10
+=== RUN   FuzzOpenTypeGDEF/seed#11
+=== RUN   FuzzOpenTypeGDEF/seed#12
+=== RUN   FuzzOpenTypeGDEF/seed#13
+=== RUN   FuzzOpenTypeGDEF/seed#14
+=== RUN   FuzzOpenTypeGDEF/seed#15
+=== RUN   FuzzOpenTypeGDEF/seed#16
+--- PASS: FuzzOpenTypeGDEF (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#9 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#10 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#11 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#12 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#13 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#14 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#15 (0.00s)
+    --- PASS: FuzzOpenTypeGDEF/seed#16 (0.00s)
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#0
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#1
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#2
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#3
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#4
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#5
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#6
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#7
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#8
+=== RUN   FuzzOpenTypeGDEFMarkGlyphSets/seed#9
+--- PASS: FuzzOpenTypeGDEFMarkGlyphSets (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#9 (0.00s)
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#0
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#1
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#2
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#3
+=== RUN   FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#4
+--- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#0 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#1 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#2 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#3 (0.00s)
+    --- PASS: FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle/seed#4 (0.00s)
+=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder
+=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#0
+=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#1
+=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#2
+=== RUN   FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#3
+--- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder (0.00s)
+    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#0 (0.00s)
+    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#1 (0.00s)
+    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#2 (0.00s)
+    --- PASS: FuzzItemVariationStoreExtentPreflightMatchesDecoder/seed#3 (0.00s)
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#0
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#1
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#2
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#3
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#4
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#5
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#6
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8
+=== RUN   FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9
+--- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#0 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#1 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#2 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#3 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#4 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#5 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#6 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#7 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#8 (0.00s)
+    --- PASS: FuzzItemVariationStoreSubtableRangesMatchDecoder/seed#9 (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	1.927s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js	0.692s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/file	0.628s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.599s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.647s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.672s [no tests to run]
+
+===== exit 0 =====
+
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
---- FAIL: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling (0.00s)
-    --- FAIL: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling (0.00s)
-        font_gdef_test.go:5901: sibling GlyphClassDef length = 0, want 8
-2026/12/29 19:07:37 http: panic serving 127.0.0.1:53645: close of closed channel
-goroutine 36942 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7accaa4b0}, 0x32b7ace4bb80)
-	D:/github/go-headless/page_test.go:22771 +0x319
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7accaa4b0?}, 0x32b7ace4fb68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ace31100?}, {0x7ff7ea8690a0?, 0x32b7accaa4b0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7acf22ab0, {0x7ff7ea86b4e8, 0x32b7af6a0150})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 37217
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:37 http: panic serving 127.0.0.1:53649: close of closed channel
-goroutine 37318 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7accaa5a0}, 0x32b7ac914000)
-	D:/github/go-headless/page_test.go:22771 +0x319
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7accaa5a0?}, 0x32b7acc2db68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ace31dc0?}, {0x7ff7ea8690a0?, 0x32b7accaa5a0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad209a70, {0x7ff7ea86b4e8, 0x32b7af6a0150})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 37217
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53854: close of closed channel
-goroutine 41226 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7acb483c0}, 0x32b7ac93f900)
-	D:/github/go-headless/page_test.go:29982 +0x2c5
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7acb483c0?}, 0x32b7acbc5b68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ace68240?}, {0x7ff7ea8690a0?, 0x32b7acb483c0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad2098c0, {0x7ff7ea86b4e8, 0x32b7acd85800})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41121
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53856: close of closed channel
-goroutine 41236 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7acef80f0}, 0x32b7acef7040)
-	D:/github/go-headless/page_test.go:29982 +0x2c5
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7acef80f0?}, 0x32b7acbc9b68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ad194dc0?}, {0x7ff7ea8690a0?, 0x32b7acef80f0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7acd0ecf0, {0x7ff7ea86b4e8, 0x32b7acd85800})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41121
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53870: close of closed channel
-goroutine 41136 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7ea8690a0, 0x32b7ac5f20f0}, 0x32b7acb08140)
-	D:/github/go-headless/page_test.go:30495 +0x2d4
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ac5f20f0?}, 0x32b7acbf1b68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ace30d00?}, {0x7ff7ea8690a0?, 0x32b7ac5f20f0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad768900, {0x7ff7ea86b4e8, 0x32b7ad256c90})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41415
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53871: close of closed channel
-goroutine 41041 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7ea8690a0, 0x32b7ac72a0f0}, 0x32b7acd1af00)
-	D:/github/go-headless/page_test.go:30495 +0x2d4
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ac72a0f0?}, 0x32b7acbf1b68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ace31980?}, {0x7ff7ea8690a0?, 0x32b7ac72a0f0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7acca1050, {0x7ff7ea86b4e8, 0x32b7ad256c90})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41415
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53874: close of closed channel
-goroutine 41530 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime.func1({0x7ff7ea8690a0, 0x32b7ac7d02d0}, 0x32b7ac9148c0)
-	D:/github/go-headless/page_test.go:30647 +0x374
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ac7d02d0?}, 0x32b7ac639b68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7accb4240?}, {0x7ff7ea8690a0?, 0x32b7ac7d02d0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad096ab0, {0x7ff7ea86b4e8, 0x32b7af6a10b0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41448
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53875: close of closed channel
-goroutine 41517 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime.func1({0x7ff7ea8690a0, 0x32b7accae3c0}, 0x32b7acce2500)
-	D:/github/go-headless/page_test.go:30647 +0x374
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7accae3c0?}, 0x32b7acd7fb68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ad28dcc0?}, {0x7ff7ea8690a0?, 0x32b7accae3c0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad1801b0, {0x7ff7ea86b4e8, 0x32b7af6a10b0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41448
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53891: close of closed channel
-goroutine 41777 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7ad00e0f0}, 0x32b7acd1a8c0)
-	D:/github/go-headless/page_test.go:31272 +0x279
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ad00e0f0?}, 0x32b7acecbb68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7acb541c0?}, {0x7ff7ea8690a0?, 0x32b7ad00e0f0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ac8870e0, {0x7ff7ea86b4e8, 0x32b7ad2120c0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41762
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53892: close of closed channel
-goroutine 41798 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7ad094000}, 0x32b7ac914000)
-	D:/github/go-headless/page_test.go:31272 +0x279
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ad094000?}, 0x32b7ad0cdb68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ac7a0300?}, {0x7ff7ea8690a0?, 0x32b7ad094000?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7acea3290, {0x7ff7ea86b4e8, 0x32b7ad2120c0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 41762
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53895: close of closed channel
-goroutine 41873 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7acea64b0}, 0x32b7aca8e780)
-	D:/github/go-headless/page_test.go:31411 +0x2e5
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7acea64b0?}, 0x32b7acddbb68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7af66d980?}, {0x7ff7ea8690a0?, 0x32b7acea64b0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7acf08510, {0x7ff7ea86b4e8, 0x32b7acfe01e0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 40509
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53896: close of closed channel
-goroutine 41876 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime.func1({0x7ff7ea8690a0, 0x32b7ad094690}, 0x32b7ac9152c0)
-	D:/github/go-headless/page_test.go:31411 +0x2e5
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ad094690?}, 0x32b7ad0cdb68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ac7a1ec0?}, {0x7ff7ea8690a0?, 0x32b7ad094690?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7acf08630, {0x7ff7ea86b4e8, 0x32b7acfe01e0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 40509
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53923: close of closed channel
-goroutine 42450 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch.func1({0x7ff7ea8690a0, 0x32b7ac8c6000}, 0x32b7ac82e000)
-	D:/github/go-headless/page_test.go:32383 +0x26f
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ac8c6000?}, 0x32b7acb0bb68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7af66c280?}, {0x7ff7ea8690a0?, 0x32b7ac8c6000?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad769a70, {0x7ff7ea86b4e8, 0x32b7acfb3d10})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 42303
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53931: close of closed channel
-goroutine 42610 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7ea8690a0, 0x32b7acefe2d0}, 0x32b7ac915680)
-	D:/github/go-headless/page_test.go:32738 +0x345
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7acefe2d0?}, 0x32b7acc2db68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ad19d780?}, {0x7ff7ea8690a0?, 0x32b7acefe2d0?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad311710, {0x7ff7ea86b4e8, 0x32b7aceec4e0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 42544
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-2026/12/29 19:07:38 http: panic serving 127.0.0.1:53932: close of closed channel
-goroutine 42612 [running]:
-net/http.(*conn).serve.func1()
-	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
-panic({0x7ff7ea494e60?, 0x7ff7ea85bdd0?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7ea8690a0, 0x32b7ac85c000}, 0x32b7ad01ef00)
-	D:/github/go-headless/page_test.go:32738 +0x345
-net/http.HandlerFunc.ServeHTTP(0x7ff7e92474f9?, {0x7ff7ea8690a0?, 0x32b7ac85c000?}, 0x32b7acc29b68?)
-	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
-net/http.serverHandler.ServeHTTP({0x32b7ad28cc40?}, {0x7ff7ea8690a0?, 0x32b7ac85c000?}, 0x1?)
-	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
-net/http.(*conn).serve(0x32b7ad311830, {0x7ff7ea86b4e8, 0x32b7aceec4e0})
-	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
-created by net/http.(*Server).Serve in goroutine 42544
-	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	30.367s
+ok  	github.com/jilieryuyi/go-headless	30.349s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -275,40 +743,5 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
-FAIL
 
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling$' -count=1 -v -timeout=120s =====
-=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling
-=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling
-=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling
-    font_gdef_test.go:5901: sibling GlyphClassDef length = 0, want 8
---- FAIL: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling (0.00s)
-    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling (0.00s)
-    --- FAIL: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.914s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.533s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.502s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.502s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.502s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.432s [no tests to run]
-FAIL
-
-===== exit 1 =====
+===== exit 0 =====
