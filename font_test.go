@@ -47777,6 +47777,64 @@ func TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets
 	}
 }
 
+func TestItemVariationStoreThreeSubtablesPreserveEveryOffsetPermutation(t *testing.T) {
+	permutations := [][3]int{
+		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+	}
+	deltas := [3]int32{11, 22, 33}
+	for _, permutation := range permutations {
+		name := fmt.Sprintf("%d-%d-%d", permutation[0], permutation[1], permutation[2])
+		t.Run(name, func(t *testing.T) {
+			// Header [0,20), one-region list [20,30), and three
+			// physically ordered ten-byte ItemVariationData children.
+			data := make([]byte, 60)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], 20)
+			binary.BigEndian.PutUint16(data[6:8], 3)
+			for logical, physical := range permutation {
+				binary.BigEndian.PutUint32(data[8+logical*4:12+logical*4], uint32(30+physical*10))
+			}
+			binary.BigEndian.PutUint16(data[20:22], 1) // One axis.
+			binary.BigEndian.PutUint16(data[22:24], 1) // One region.
+			binary.BigEndian.PutUint16(data[24:26], uint16(int16(-16384)))
+			binary.BigEndian.PutUint16(data[26:28], 0)
+			binary.BigEndian.PutUint16(data[28:30], uint16(int16(16384)))
+			for physical, delta := range deltas {
+				start := 30 + physical*10
+				binary.BigEndian.PutUint16(data[start:start+2], 1)
+				binary.BigEndian.PutUint16(data[start+2:start+4], 1)
+				binary.BigEndian.PutUint16(data[start+4:start+6], 1)
+				binary.BigEndian.PutUint16(data[start+6:start+8], 0)
+				data[start+8] = byte(int8(delta))
+				data[start+9] = 0 // Keep each child ten bytes with one compact delta row.
+			}
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil {
+				t.Fatalf("decode permutation %v: %v", permutation, err)
+			}
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil {
+				t.Fatalf("probe permutation %v: %v", permutation, err)
+			}
+			if len(store.Data) != 3 || len(ranges) != 3 {
+				t.Fatalf("decoded subtables=%d, ranges=%d; want 3 each", len(store.Data), len(ranges))
+			}
+			for physical := range deltas {
+				if ranges[physical].start != uint64(30+physical*10) {
+					t.Fatalf("physical range %d = %+v; want start %d", physical, ranges[physical], 30+physical*10)
+				}
+			}
+			for logical, physical := range permutation {
+				if got := store.Data[logical].Deltas[0][0]; got != deltas[physical] {
+					t.Fatalf("logical subtable %d maps to physical %d: delta=%d, want %d",
+						logical, physical, got, deltas[physical])
+				}
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreRejectsAliasedItemDataOffsets(t *testing.T) {
 	// Both logical entries point at the same six-byte empty ItemVariationData
 	// child. Exact aliases are not valid here: unlike DeltaSetIndexMaps,
