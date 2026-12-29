@@ -65662,6 +65662,76 @@ func TestItemVariationStoreRegionAxisBudgetBoundary(t *testing.T) {
 	})
 }
 
+// TestItemVariationStoreMatrixBudgetAccumulatesAcrossSubtables verifies that
+// the decoded matrix budget is cumulative across all ItemVariationData children.
+func TestItemVariationStoreMatrixBudgetAccumulatesAcrossSubtables(t *testing.T) {
+	const (
+		regionCount       = maxVariationRegions - 1
+		subtableCount     = 2
+		itemCount         = 25
+		regionIndexCount  = 20000
+		childHeaderSize   = 6
+		regionIndexBytes  = regionIndexCount * 2
+		deltaMatrixBytes  = itemCount * regionIndexCount
+		childEncodedBytes = childHeaderSize + regionIndexBytes + deltaMatrixBytes
+	)
+
+	headerEnd := 8 + subtableCount*4
+	regionEnd := headerEnd + 4 // Zero axes; the region records have no axis payload.
+	data := make([]byte, regionEnd+subtableCount*childEncodedBytes)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], uint32(headerEnd))
+	binary.BigEndian.PutUint16(data[6:8], subtableCount)
+	binary.BigEndian.PutUint16(data[headerEnd:headerEnd+2], 0)
+	binary.BigEndian.PutUint16(data[headerEnd+2:headerEnd+4], regionCount)
+
+	for child := 0; child < subtableCount; child++ {
+		offset := regionEnd + child*childEncodedBytes
+		binary.BigEndian.PutUint32(data[8+child*4:12+child*4], uint32(offset))
+		binary.BigEndian.PutUint16(data[offset:offset+2], itemCount)
+		binary.BigEndian.PutUint16(data[offset+2:offset+4], 0)
+		binary.BigEndian.PutUint16(data[offset+4:offset+6], regionIndexCount)
+		for i := 0; i < regionIndexCount; i++ {
+			binary.BigEndian.PutUint16(data[offset+6+i*2:offset+8+i*2], uint16(i))
+		}
+	}
+
+	// Each child contributes 25 + 20,000 + (25 * 20,000) decoded values,
+	// which is below the budget in isolation. Their sum plus the shared
+	// region records and two top-level headers exceeds the store-wide budget.
+	perChildValues := uint64(itemCount + regionIndexCount + itemCount*regionIndexCount)
+	sharedValues := uint64(subtableCount*2 + regionCount)
+	if perChildValues >= uint64(maxItemVariationStoreDecodedValues) ||
+		sharedValues+uint64(subtableCount)*perChildValues <= uint64(maxItemVariationStoreDecodedValues) {
+		t.Fatalf("fixture accounting is not an aggregate-only overflow: shared=%d per-child=%d budget=%d",
+			sharedValues, perChildValues, maxItemVariationStoreDecodedValues)
+	}
+
+	if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+		!strings.Contains(err.Error(), "decoded value budget") {
+		t.Fatalf("aggregate over-budget decoder error = %v, want decoded-value budget rejection", err)
+	}
+	if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+		!strings.Contains(err.Error(), "decoded value budget") {
+		t.Fatalf("aggregate over-budget extent error = %v, want decoded-value budget rejection", err)
+	}
+
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe aggregate over-budget physical ranges: %v", err)
+	}
+	if len(ranges) != subtableCount {
+		t.Fatalf("aggregate over-budget physical range count = %d, want %d", len(ranges), subtableCount)
+	}
+	for i, r := range ranges {
+		wantStart := uint64(regionEnd + i*childEncodedBytes)
+		wantEnd := wantStart + uint64(childEncodedBytes)
+		if r.start != wantStart || r.end != wantEnd {
+			t.Fatalf("physical range %d = [%d,%d), want [%d,%d)", i, r.start, r.end, wantStart, wantEnd)
+		}
+	}
+}
+
 // TestItemVariationStoreDecodedMatrixBudgetBoundary verifies that the
 // itemCount*regionIndexCount matrix term is charged in addition to the
 // per-row and per-index decoded values.
