@@ -6,21 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e901fc5d6..7483d065c  main       -> origin/main
-Updating e901fc5d6..7483d065c
+   bb9bf048b..716bdf223  main       -> origin/main
+Updating bb9bf048b..716bdf223
 Fast-forward
- DEVELOPMENT_PLAN.md | 19 +++++++++++++++++--
- font_gdef_test.go   | 24 ++++++++++++++++++++++++
- 2 files changed, 41 insertions(+), 2 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go font_gpos.go =====
+ DEVELOPMENT_PLAN.md | 22 ++++++++++++++++++----
+ font_gdef_test.go   |  6 ++++++
+ 2 files changed, 24 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	28.117s
+ok  	github.com/jilieryuyi/go-headless	27.285s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -38,45 +34,105 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkGlyphSetsCoverageRegions$' -count=1 -v -timeout=120s =====
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_uint32_maximum_coverage_offset_without_wrapping
-=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_duplicate_coverage_offsets
---- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_uint32_maximum_coverage_offset_without_wrapping (0.00s)
-    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_duplicate_coverage_offsets (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets$' -count=1 -v -timeout=120s =====
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/maximum_set_count_with_truncated_offset_directory
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order
+--- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/maximum_set_count_with_truncated_offset_directory (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.716s
+ok  	github.com/jilieryuyi/go-headless	0.582s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.452s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.477s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.421s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.407s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.421s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.458s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.421s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.437s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.420s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.407s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkGlyphSetsCoverageRegions|TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets|TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets|TestGDEFMarkGlyphSetsDefAcceptsEmptySetList|TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets|TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets|TestOpenTypeGDEFMarkGlyphSetsCoverageRegions|TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet)$' -count=1 -v -timeout=180s =====
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/maximum_set_count_with_truncated_offset_directory
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap
+=== RUN   TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order
+--- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/unsupported_format (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_offset_array (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/maximum_set_count_with_truncated_offset_directory (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_points_into_header (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/coverage_offset_exceeds_table (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/32-bit_coverage_offset_cannot_wrap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/duplicate_coverage_offsets (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_referenced_coverage (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/invalid_coverage_glyph_range (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/truncated_format_2_range_records (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_start_exceeds_end (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_range_exceeds_glyph_count (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_coverage_index_mismatch (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_overlap (0.00s)
+    --- PASS: TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets/format_2_ranges_out_of_glyph_order (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets
+--- PASS: TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptySetList
+--- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptySetList (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets
+--- PASS: TestGDEFMarkGlyphSetsDefAcceptsEmptyAndFormat2CoverageSets (0.00s)
+=== RUN   TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets
+--- PASS: TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets (0.00s)
 === RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions
 === RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently
 === RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling
@@ -114,26 +170,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.420s [no tests to run]
     --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet/reject_format2_range_record_truncated_by_next_set (0.00s)
     --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet/accept_exact_format2_coverage_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.828s
+ok  	github.com/jilieryuyi/go-headless	0.660s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.486s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.386s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.420s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.290s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.466s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.355s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.438s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.355s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.420s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.309s [no tests to run]
 
 ===== exit 0 =====
