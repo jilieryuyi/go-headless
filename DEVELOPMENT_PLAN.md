@@ -998,15 +998,28 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Acceptance:** GDEF rejects a MarkGlyphSetsDef Coverage table whose final required glyph byte is borrowed from the next set, while accepting exact adjacency and retaining both decoded sets.
 
  
+## Font Stage 4537 — bound MarkGlyphSetsDef offset directory by next GDEF child (2026-12-29)
+
+- [ ] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
+- [ ] Add a GDEF 1.2 MarkGlyphSetsDef with one Coverage offset whose four-byte directory entry is truncated by the following GlyphClassDef child.
+- [ ] Verify the parser rejects a one-byte-short MarkGlyphSetsDef directory and accepts exact child adjacency with a valid empty Coverage.
+- [ ] Run gofmt, the focused Stage 4537 test, related MarkGlyphSetsDef header/coverage and GDEF top-level sibling-boundary regressions, then the full local Go suite. Ignore CI results.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This targets the MarkGlyphSetsDef offset directory itself, distinct from the previously covered Coverage payload boundaries. Production code remains unchanged unless the test demonstrates a parser defect.
+
+**Acceptance:** The MarkGlyphSetsDef child must contain its complete 4-byte-per-set offset directory before the next top-level GDEF child; exact adjacency remains valid.
+
+---
+
 ## Font Stage 4536 — bound GDEF MarkGlyphSetsDef before ItemVariationStore (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file.
 - [x] Add a GDEF 1.3 fixture with MarkGlyphSetsDef immediately before ItemVariationStore.
 - [x] Verify the Coverage's final glyph byte cannot be borrowed from the following ItemVariationStore.
 - [x] Verify exact adjacency parses both the mark set and a valid empty ItemVariationStore.
-- [ ] Run gofmt, the focused Stage 4536 test, the related GDEF MarkGlyphSets/ItemVariationStore sibling-boundary regressions, then the full local Go suite. Ignore CI results.
+- [x] User-local gofmt, focused Stage 4536 test, related GDEF MarkGlyphSets/ItemVariationStore sibling-boundary regressions, and `go test ./... -timeout=300s` all passed. Ignore CI results.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This exercises the GDEF 1.3 top-level child ordering where MarkGlyphSetsDef is bounded by the 32-bit ItemVariationStore offset. Production code is unchanged.
+**Status:** ACCEPTED. The user's latest root `debug.log` confirms the Coverage cannot borrow from the following ItemVariationStore, exact adjacency parses both children, all related GDEF sibling-boundary regressions pass, and the full local Go suite passes. Production code is unchanged.
 
 **Acceptance:** A MarkGlyphSetsDef Coverage ending one byte beyond the ItemVariationStore offset is rejected; an exactly adjacent Coverage and valid ItemVariationStore are both parsed.
 
