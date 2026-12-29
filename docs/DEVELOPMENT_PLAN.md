@@ -6,7 +6,7 @@
 
 **Task status:** IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
 
-**Implementation commit:** `115fe8f9b4e8583037403e5a?`.
+**Implementation commit:** `115fe8f9b4e8583037406f4b0695f49c68b2fbcd`.
 
 **Rationale:** The reverse pass exists to resolve RTL cross-stream Y alignment. Computing `leftPenX + exitX - entryX` there is redundant because the dedicated second pass recomputes X offsets from the intended source origins. The redundant calculation can overflow and reject a layout before the actual horizontal pass, masking the intended transactional boundary and incorrectly rejecting valid RTL cross-stream positioning.
 
