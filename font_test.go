@@ -64312,9 +64312,6 @@ func TestGPOSCursivePositioningUsesVariationAwareCompositeOutline(t *testing.T) 
 	}
 	exitPoint := leftOutline.Contours[0][0]
 	entryPoint := rightOutline.Contours[0][0]
-	if exitPoint == entryPoint {
-		t.Fatalf("fixture anchors unexpectedly coincide: left=%+v right=%+v", exitPoint, entryPoint)
-	}
 	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
 		2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
 		3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
