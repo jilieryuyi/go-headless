@@ -63747,3 +63747,46 @@ func TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow(t *testing
 		t.Fatalf("failed RTL CursivePos horizontal pass changed caller journal cardinality: %#v", flags.matchedCursivePairs)
 	}
 }
+
+// TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow verifies
+// that a late anchor-alignment overflow in the RTL horizontal-origin pass does
+// not publish the earlier pair's successfully staged XOffset or match record.
+func TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 1, XOffset: 2, YOffset: 3},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, XOffset: 4, YOffset: 6},
+		{GlyphID: 3, HasGlyph: true, Advance: 1, XOffset: 7, YOffset: 9},
+	}}
+	originalClusters := append([]ShapedCluster(nil), shaped.Clusters...)
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 0, Y: 0}},
+		2: {
+			Entry: &gposMarkBaseAnchor{X: 0, Y: 0},
+			Exit:  &gposMarkBaseAnchor{X: 20000, Y: 0},
+		},
+		3: {Entry: &gposMarkBaseAnchor{X: -20000, Y: 0}},
+	}}
+	const priorPair = uint64(8)<<32 | 9
+	flags := &gposPairLookup{
+		lookupFlag: 0x0001, // RightToLeft.
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses:     []uint16{0, 1, 1, 1},
+			hasGlyphClassDef: true,
+		},
+		matchedCursivePairs: map[uint64]bool{priorPair: true},
+	}
+	originalMatches := map[uint64]bool{priorPair: true}
+	scale := math.MaxFloat64 / 20000
+
+	err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, scale)
+	if err == nil || !strings.Contains(err.Error(), "horizontal anchor alignment overflow") {
+		t.Fatalf("RTL CursivePos horizontal-pass failure = %v, want horizontal anchor alignment overflow", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, originalClusters) {
+		t.Fatalf("failed RTL CursivePos horizontal alignment changed clusters: got %#v, want %#v", shaped.Clusters, originalClusters)
+	}
+	if !reflect.DeepEqual(flags.matchedCursivePairs, originalMatches) {
+		t.Fatalf("failed RTL CursivePos horizontal alignment changed caller match journal: got %#v, want %#v", flags.matchedCursivePairs, originalMatches)
+	}
+}
+
