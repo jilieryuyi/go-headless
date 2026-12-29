@@ -6049,9 +6049,9 @@ func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling(t *testi
 		binary.BigEndian.PutUint32(data[14:], 18)
 		binary.BigEndian.PutUint16(data[18:], 1) // ItemVariationStore format.
 		binary.BigEndian.PutUint32(data[20:], 8)
-		binary.BigEndian.PutUint16(data[24:], 0) // No ItemVariationData subtables.
-		binary.BigEndian.PutUint16(data[26:], 0) // Zero axes.
-		binary.BigEndian.PutUint16(data[28:], 0) // Zero regions.
+		binary.BigEndian.PutUint16(data[24:], 0)            // No ItemVariationData subtables.
+		binary.BigEndian.PutUint16(data[26:], 0)            // Zero axes.
+		binary.BigEndian.PutUint16(data[28:], 0)            // Zero regions.
 		binary.BigEndian.PutUint16(data[siblingOffset:], 1) // ClassDef format 1.
 		binary.BigEndian.PutUint16(data[siblingOffset+2:], 0)
 		binary.BigEndian.PutUint16(data[siblingOffset+4:], 0)
