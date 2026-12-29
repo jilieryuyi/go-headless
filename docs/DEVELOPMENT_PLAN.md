@@ -16,14 +16,29 @@
 
 - [x] Reuse the existing variable composite-gvar anchor regression in `font_test.go`; do not add a test file.
 - [x] Add negative coverage proving the combined, X-only, and Y-only Anchor format-2 resolvers all reject an out-of-range outline point index.
-- [ ] Run gofmt on `font_gpos.go` and `font_test.go`.
-- [ ] Run the focused `TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline` regression.
-- [ ] Run the static composite outline/GPOS point-anchor test and related MarkToBase/MarkToLigature/MarkToMark/CursivePos/VariationIndex tests.
-- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; the user's root `debug.log` records exit 0.
+- [x] Run the focused `TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline` regression and related GPOS attachment, composite-gvar, MarkToBase/MarkToLigature/MarkToMark/CursivePos tests; all passed in the user's log.
+- [x] Run `go test ./... -timeout=300s`; the user's root `debug.log` records exit 0. Ignore all CI results.
 
-**Status:** REGRESSION ADDED AND COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. The production resolver already returns the outline lookup error; this stage locks that behavior across all three entry points. The existing `font_test.go` is retained to avoid test-file growth.
+**Status:** COMPLETED. The full local Go suite passed, including the new invalid-index assertions in the existing variable composite-gvar regression. The log confirms `font_test.go` formatting; `font_gpos.go` was not modified in this stage and was not included in the formatting command. No new test file was added.
 
 **Commit:** `0b28c2036308d4110863f0d2f5727cf2f42581ce`.
+
+---
+
+## Font Stage 4480 — exercise variable Anchor format-2 through MarkToBase attachment (2026-12-29)
+
+- [x] Extend the existing `TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline` test in `font_test.go`; do not add a test file.
+- [x] Add an end-to-end MarkToBase case where the base glyph is a composite variable-font glyph and the default instance activates gvar deltas.
+- [x] Assert the mark offsets use the varied default-instance outline point rather than the static outline or Anchor table's unused X/Y fields.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused variable Anchor format-2 regression and the static composite outline / MarkToBase tests.
+- [ ] Run related MarkToBase/MarkToLigature/MarkToMark/CursivePos and VariationIndex tests.
+- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** TEST ADDED AND COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. The production MarkToBase path already uses the shared glyph-aware anchor resolver; this regression ensures the active variation context reaches that integration point. The existing `font_test.go` is retained to avoid test-file growth.
+
+**Commit:** `1111f345bf5986e0a5af04701e848ab3bb43088f`.
 
 **Acceptance:** A variable font whose default normalized coordinate activates `gvar` deltas resolves Anchor format-2 points from that default varied outline even when `VariationCoordinates` is nil.
 
