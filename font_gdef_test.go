@@ -6892,3 +6892,53 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemV
 		}
 	})
 }
+
+
+// TestOpenTypeGDEFClassDefinitionFormat1GlyphArrayCannotBorrowFromSibling
+// verifies that a GlyphClassDef format 1 class-value array is bounded by the
+// following MarkAttachClassDef child.
+func TestOpenTypeGDEFClassDefinitionFormat1GlyphArrayCannotBorrowFromSibling(t *testing.T) {
+	build := func(markAttachOffset int) []byte {
+		data := make([]byte, 32)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[4:], 12) // GlyphClassDef.
+		binary.BigEndian.PutUint16(data[10:], uint16(markAttachOffset))
+
+		// GlyphClassDef format 1 occupies [12, 20): start glyph 1,
+		// one class value assigning that glyph to class 1.
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 1)
+
+		// MarkAttachClassDef format 1 with an empty range is a valid sibling.
+		binary.BigEndian.PutUint16(data[markAttachOffset:], 1)
+		binary.BigEndian.PutUint16(data[markAttachOffset+2:], 0)
+		binary.BigEndian.PutUint16(data[markAttachOffset+4:], 0)
+		return data
+	}
+
+	t.Run("reject_sibling_overlapping_final_class_value_byte", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(19), 8); err == nil {
+			t.Fatal("GlyphClassDef format 1 borrowed its final class-value byte from MarkAttachClassDef")
+		}
+	})
+
+	t.Run("accept_exact_format1_array_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(20), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent GlyphClassDef format 1 and MarkAttachClassDef: %v", err)
+		}
+		if len(parsed.glyphClasses) != 8 || parsed.glyphClasses[1] != 1 {
+			t.Fatalf("glyph classes = %v, want glyph 1 in class 1", parsed.glyphClasses)
+		}
+		if len(parsed.markAttachClasses) != 8 {
+			t.Fatalf("mark attachment classes length = %d, want 8", len(parsed.markAttachClasses))
+		}
+		for glyph, class := range parsed.markAttachClasses {
+			if class != 0 {
+				t.Fatalf("mark attachment class for glyph %d = %d, want default class 0", glyph, class)
+			}
+		}
+	})
+}
