@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   0e056736d..0adbefeb0  main       -> origin/main
-Updating 0e056736d..0adbefeb0
+   4f95a4dc5..b20c4bae7  main       -> origin/main
+Updating 4f95a4dc5..b20c4bae7
 Fast-forward
- docs/DEVELOPMENT_PLAN.md |  6 +++---
- font_test.go             | 21 +++++++++++++++++++--
- 2 files changed, 22 insertions(+), 5 deletions(-)
+ docs/DEVELOPMENT_PLAN.md | 22 +++++++++++++++++++---
+ font_test.go             | 13 +++++++++++++
+ 2 files changed, 32 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	32.903s
+ok  	github.com/jilieryuyi/go-headless	37.660s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -38,27 +38,27 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline
 --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.838s
+ok  	github.com/jilieryuyi/go-headless	0.573s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.775s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.464s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.668s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.438s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.701s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.438s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.721s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.373s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.667s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.439s [no tests to run]
 
 ===== exit 0 =====
 
@@ -238,26 +238,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.667s [no tests to run]
 === RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow
 --- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.327s
+ok  	github.com/jilieryuyi/go-headless	0.877s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.654s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.639s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.578s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.548s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.573s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.548s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.507s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.589s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.583s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.547s [no tests to run]
 
 ===== exit 0 =====
