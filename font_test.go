@@ -65918,3 +65918,115 @@ func TestItemVariationStoreDecodedMatrixBudgetBoundary(t *testing.T) {
 		}
 	})
 }
+
+
+// TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap verifies that
+// the physical range probe still rejects overlapping children independently
+// of the decoded-value budget enforced by the decoder and extent preflight.
+func TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap(t *testing.T) {
+	const (
+		regionCount      = maxVariationRegions - 1
+		subtableCount    = 2
+		itemCount        = 25
+		regionIndexCount = 20000
+		headerEnd        = 8 + subtableCount*4
+		regionEnd        = headerEnd + 4 // Zero axes; no encoded region-axis payload.
+		childHeaderBytes = 6
+		indexBytes       = regionIndexCount * 2
+		rowBytes         = regionIndexCount // wordDeltaCount=0: one byte per delta.
+		childBytes       = childHeaderBytes + indexBytes + itemCount*rowBytes
+		firstChildOffset = regionEnd
+		overlapOffset    = firstChildOffset + 1000 // Inside the first child's index array.
+	)
+
+	makeStore := func(secondOffset int) []byte {
+		end := secondOffset + childBytes
+		data := make([]byte, end)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], regionEnd)
+		binary.BigEndian.PutUint16(data[6:8], subtableCount)
+		binary.BigEndian.PutUint32(data[8:12], firstChildOffset)
+		binary.BigEndian.PutUint32(data[12:16], uint32(secondOffset))
+		binary.BigEndian.PutUint16(data[headerEnd:headerEnd+2], 0)
+		binary.BigEndian.PutUint16(data[headerEnd+2:headerEnd+4], regionCount)
+
+		for child, offset := range []int{firstChildOffset, secondOffset} {
+			binary.BigEndian.PutUint16(data[offset:offset+2], itemCount)
+			binary.BigEndian.PutUint16(data[offset+2:offset+4], 0)
+			binary.BigEndian.PutUint16(data[offset+4:offset+6], regionIndexCount)
+			// Region zero is valid for every index. In the overlap fixture,
+			// the second header replaces three first-child index entries;
+			// its bytes decode as valid region indices as well.
+			for i := 0; i < regionIndexCount; i++ {
+				binary.BigEndian.PutUint16(data[offset+6+i*2:offset+8+i*2], 0)
+			}
+			_ = child
+		}
+		return data
+	}
+
+	// Each child contributes 25 + 20,000 + (25 * 20,000) decoded
+	// values. The complete store exceeds the budget, while each child
+	// considered independently remains below it.
+	perChildValues := uint64(itemCount + regionIndexCount + itemCount*regionIndexCount)
+	sharedValues := uint64(subtableCount*2 + regionCount)
+	if perChildValues >= uint64(maxItemVariationStoreDecodedValues) ||
+		sharedValues+uint64(subtableCount)*perChildValues <= uint64(maxItemVariationStoreDecodedValues) {
+		t.Fatalf("fixture is not an aggregate-only budget overflow: shared=%d per-child=%d budget=%d",
+			sharedValues, perChildValues, maxItemVariationStoreDecodedValues)
+	}
+
+	t.Run("overlapping children are rejected by range probe despite budget overflow", func(t *testing.T) {
+		data := makeStore(overlapOffset)
+		firstEnd := firstChildOffset + childBytes
+		secondEnd := overlapOffset + childBytes
+		if overlapOffset >= firstEnd || secondEnd <= firstEnd {
+			t.Fatalf("fixture ranges do not partially overlap: first=[%d,%d) second=[%d,%d)",
+				firstChildOffset, firstEnd, overlapOffset, secondEnd)
+		}
+
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("decoder error = %v, want aggregate decoded-value budget rejection", err)
+		}
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("encoded-length preflight error = %v, want aggregate decoded-value budget rejection", err)
+		}
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil ||
+			!strings.Contains(err.Error(), "overlapping ItemVariationData") {
+			t.Fatalf("physical range probe error = %v, want physical child overlap rejection", err)
+		}
+	})
+
+	t.Run("non-overlapping over-budget children retain both complete ranges", func(t *testing.T) {
+		secondOffset := firstChildOffset + childBytes
+		data := makeStore(secondOffset)
+		for name, check := range map[string]func() error{
+			"decoder": func() error {
+				_, err := parseOpenTypeItemVariationStore(data)
+				return err
+			},
+			"encoded-length preflight": func() error {
+				_, err := itemVariationStoreEncodedLength(data)
+				return err
+			},
+		} {
+			if err := check(); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+				t.Errorf("%s error = %v, want aggregate decoded-value budget rejection", name, err)
+			}
+		}
+
+		ranges, err := itemVariationStoreItemDataRanges(data)
+		if err != nil {
+			t.Fatalf("probe non-overlapping over-budget ranges: %v", err)
+		}
+		want := []variationStorageRange{
+			{start: uint64(firstChildOffset), end: uint64(firstChildOffset + childBytes), kind: variationRangeStore},
+			{start: uint64(secondOffset), end: uint64(secondOffset + childBytes), kind: variationRangeStore},
+		}
+		if !reflect.DeepEqual(ranges, want) {
+			t.Fatalf("physical ranges = %+v, want %+v", ranges, want)
+		}
+	})
+}
