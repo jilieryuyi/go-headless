@@ -65174,3 +65174,68 @@ func TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances(
 		})
 	}
 }
+
+
+// TestItemVariationStoreZeroRowSubtablesKeepIndexExtentsAndLogicalOrder ensures
+// zero-row children still own their region-index bytes when checking sibling
+// boundaries, and that physical sorting does not reorder the offset table.
+func TestItemVariationStoreZeroRowSubtablesKeepIndexExtentsAndLogicalOrder(t *testing.T) {
+	data := make([]byte, 44)
+	binary.BigEndian.PutUint16(data[0:], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:], 20) // VariationRegionList.
+	binary.BigEndian.PutUint16(data[6:], 2)
+	// Logical entry zero points to the later, empty child; entry one points
+	// to the earlier child whose region-index array is its entire payload.
+	binary.BigEndian.PutUint32(data[8:], 38)
+	binary.BigEndian.PutUint32(data[12:], 30)
+
+	binary.BigEndian.PutUint16(data[20:], 1) // One axis.
+	binary.BigEndian.PutUint16(data[22:], 1) // One region.
+	// The region has a valid zero-peak support on the sole axis.
+
+	binary.BigEndian.PutUint16(data[30:], 0) // Zero delta rows.
+	binary.BigEndian.PutUint16(data[32:], 0) // Zero word deltas.
+	binary.BigEndian.PutUint16(data[34:], 1) // One region index.
+	binary.BigEndian.PutUint16(data[36:], 0) // Region zero.
+
+	binary.BigEndian.PutUint16(data[38:], 0) // Zero delta rows.
+	binary.BigEndian.PutUint16(data[40:], 0) // Zero word deltas.
+	binary.BigEndian.PutUint16(data[42:], 0) // No region indices.
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("parse zero-row adjacent subtables: %v", err)
+	}
+	if len(store.Data) != 2 {
+		t.Fatalf("decoded data entries = %d, want 2", len(store.Data))
+	}
+	if len(store.Data[0].RegionIndices) != 0 || len(store.Data[0].Deltas) != 0 {
+		t.Fatalf("logical entry zero = %+v, want empty later child", store.Data[0])
+	}
+	if !reflect.DeepEqual(store.Data[1].RegionIndices, []uint16{0}) || len(store.Data[1].Deltas) != 0 {
+		t.Fatalf("logical entry one = %+v, want zero-row child with region index [0]", store.Data[1])
+	}
+
+	encodedLength, err := itemVariationStoreEncodedLength(data)
+	if err != nil {
+		t.Fatalf("measure zero-row adjacent subtables: %v", err)
+	}
+	if encodedLength != len(data) {
+		t.Fatalf("encoded length = %d, want %d", encodedLength, len(data))
+	}
+
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe zero-row adjacent subtable ranges: %v", err)
+	}
+	if len(ranges) != 2 {
+		t.Fatalf("physical ranges = %+v, want two ranges", ranges)
+	}
+	want := []variationStorageRange{
+		{start: 30, end: 38, kind: variationRangeStore},
+		{start: 38, end: 44, kind: variationRangeStore},
+	}
+	if !reflect.DeepEqual(ranges, want) {
+		t.Fatalf("physical ranges = %+v, want %+v", ranges, want)
+	}
+}
