@@ -6282,7 +6282,6 @@ func TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling(t 
 	})
 }
 
-
 // TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet verifies
 // that each MarkGlyphSetsDef Coverage table is bounded by the next set.
 func TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet(t *testing.T) {
