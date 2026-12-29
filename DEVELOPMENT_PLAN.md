@@ -8,6 +8,22 @@
 
 ---
 
+## Font Stage 4566 — enforce the maximum ClassDef class-count boundary (2026-12-30)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add direct Format 1 and Format 2 ClassDef cases at the maximum 16-bit class count (65,535).
+- [x] Verify class ID 65,534 is accepted and mapped, while class ID 65,535 is rejected for both formats.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4566 test.
+- [ ] Run related GDEF MarkGlyphSets, ClassDef format/range, and maximum glyph-count boundary regressions.
+- [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This stage isolates the exclusive ClassDef class-count boundary from the already-covered glyph-count boundary. No production change is made unless the new cases demonstrate a parser defect.
+
+**Acceptance:** With classCount 65,535, both ClassDef formats accept class ID 65,534 and reject the first out-of-range class ID, 65,535.
+
+---
+
 ## Font Stage 4563 — validate the maximum MarkFilteringSet index (2026-12-30)
 
 - [x] Add `TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary` to the existing `font_gdef_test.go`; no new test file.
@@ -45,15 +61,18 @@
 - [x] Reuse `font_gdef_test.go`; no new test file or production change.
 - [x] Add a format 2 MarkGlyphSetsDef Coverage range ending at glyph ID 65,535 and parse with the maximum representable `maxp.numGlyphs` value, 65,535.
 - [x] Verify glyph ID 65,535 is rejected as outside the valid range [0, 65,535), while glyph ID 65,534 is accepted and found by runtime membership.
-- [x] First user-local validation exposed a compile-time type mismatch: `parseOpenTypeGDEFMarkGlyphSets` accepts `uint16` for glyphCount, but the test passed `int`.
-- [x] Correct both calls to pass `^uint16(0)`, matching the parser signature and maximum representable `maxp.numGlyphs`.
-- [ ] Run gofmt, the focused Stage 4565 test, and the Stage 4564/4563/4562 GDEF MarkGlyphSets boundary regressions.
-- [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
-- [x] Commit directly to `main`; provide the next local test command after the commit.
+- [x] Correct the initial test's compile-time type mismatch by passing `^uint16(0)`, matching the parser's `uint16` glyph-count parameter.
+- [x] Run `gofmt -w font_gdef_test.go`; user-local log confirms exit 0.
+- [x] Run the focused Stage 4565 test; user-local log confirms PASS.
+- [x] Run Stage 4564/4563/4562 and related MarkGlyphSets boundary regressions; user-local log confirms all PASS.
+- [x] Run `go test ./... -timeout=300s`; all packages passed, main package 24.101s.
+- [x] Review user root `debug.log` (blob SHA `c52e62c71e7d1f720e2c92635cada96403239581`); all recorded commands exited 0. Ignore CI results.
+- [x] Commit directly to `main`; provide the next local test command after each code commit.
 
-**Status:** CORRECTED TEST COMMITTED TO MAIN; awaiting repeat user-local validation. The previous user log (blob SHA `9379d8548da17e4b81af7562a4aa97d18ef777c4`) showed the full suite, focused test, and combined regression command all blocked by the same compile-time type mismatch; no runtime assertions ran. The parser signature was inspected and confirmed to take `uint16`. The test now passes the maximum count with the correct type. Type-fix commit: `b29b74204a07906d8c246468d9ba8fb0d7464de0`. Initial fixture assumption that a font could expose 65,536 glyphs was corrected: `maxp.numGlyphs` is a 16-bit field, so 65,535 is the maximum count and 65,534 is the maximum valid glyph ID. Corrected fixture commit: `5558419fd1509090270a350248efad2361d365d5`; superseded fixture cleanup: `fd8405e1df4f58cf08caec328c7a64f8f5e20c9a`; initial test commit: `1d77981f10a3a3b12ab4aae6c5854032886c`. Production code is unchanged.
+**Status:** ACCEPTED. The earlier compile failure was caused by passing `int` where the parser requires `uint16`; both calls now use `^uint16(0)`. The latest user-local log confirms formatting, the focused maximum-glyph-count test, the combined GDEF regressions, and the full local Go suite all passed. Production code is unchanged.
 
 **Acceptance:** Parsing a MarkGlyphSetsDef with glyphCount 65,535 rejects a format 2 Coverage containing glyph ID 65,535, accepts glyph ID 65,534, and runtime membership reports only the latter as present.
+
 ---
 
 ## Font Stage 4455 — enforce recursion limits across shared dependency paths (2026-12-29)
