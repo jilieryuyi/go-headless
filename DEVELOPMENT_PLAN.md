@@ -993,6 +993,20 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run related GDEF MarkGlyphSets format/offset/duplicate-offset and sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
 - [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
 
-**Status:** IN PROGRESS; test fixture committed for user-local validation. The coverage offsets are relative to MarkGlyphSetsDef; first Coverage occupies local bytes [12, 18), so offset 17 overlaps its final glyph byte and offset 18 is exact adjacency.
+**Status:** ACCEPTED. The latest user-provided root `debug.log` confirms `gofmt -w font_gdef_test.go` (exit 0) and the complete `go test ./... -timeout=300s` suite (all packages passed, exit 0). The focused Stage 4533 test was included in the full-suite run.
 
 **Acceptance:** GDEF rejects a MarkGlyphSetsDef Coverage table whose final required glyph byte is borrowed from the next set, while accepting exact adjacency and retaining both decoded sets.
+
+ 
+## Font Stage 4534 — bound GDEF MarkGlyphSetsDef by the next top-level child (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file.
+- [x] Add a GDEF 1.2 MarkGlyphSetsDef Coverage whose final glyph byte is cut off by the following GlyphClassDef child.
+- [x] Add an exact-adjacency control and assert both MarkGlyphSets and GlyphClassDef are parsed.
+- [ ] Run `gofmt -w font_gdef_test.go` and focused Stage 4534/4533 tests.
+- [ ] Run related GDEF top-level offset, MarkGlyphSets format/offset, and sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, avoid new test files, and provide the next local test command after every code commit.
+
+**Status:** IN PROGRESS; test committed for user-local validation. The MarkGlyphSetsDef child begins at GDEF offset 14; its Coverage occupies child-relative [8, 14). A GlyphClassDef at absolute offset 27 truncates the final Coverage glyph byte, while offset 28 is exact adjacency.
+
+**Acceptance:** GDEF rejects MarkGlyphSetsDef Coverage data that crosses the next top-level child boundary, while accepting exact adjacency and retaining both decoded child results.
