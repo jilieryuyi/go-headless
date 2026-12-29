@@ -124,21 +124,7 @@
 **Acceptance:** All five readers reject every incomplete VariationRegion axis-record prefix (0–5 of 6 bytes), while the exact six-byte boundary remains accepted by Stage 4582.
 ---
 
-## Font Stage 4583 — reject a VariationRegion axis triple truncated at the table boundary (2026-12-30)
 
-- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
-- [x] Add a one-axis, one-region ItemVariationStore whose final F2DOT14 axis triple is one byte short.
-- [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject the truncated record.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary`.
-- [ ] Run related Stage 4581/4582 boundary tests, malformed/truncated ItemVariationStore extent tests, and GDEF 1.3 offset regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the latest user root `debug*.log`; record exact exits and JSONL failures, ignore CI results.
-- [ ] Keep all changes on `main`; after each code commit, provide the next local test command in the conversation.
-
-**Status:** TEST COMMITTED TO `main`; local validation pending. Test-only change; production parser unchanged.
-
-**Acceptance:** A VariationRegionList declaring a complete six-byte axis triple but ending with only five payload bytes is rejected by every ItemVariationStore decoder and range/preflight reader.
 ---
 
 ## Font Stage 4578 — honor GDEF 1.3 32-bit ItemVariationStore offsets (2026-12-30)
