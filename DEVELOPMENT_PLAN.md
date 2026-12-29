@@ -889,4 +889,23 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 **Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation are pending. The test is intentionally narrow: it checks duplicate 16-bit/32-bit child offsets are rejected before either aliased child payload is interpreted. Production code is unchanged.
 
-**Acceptance:** A GDEF 1.3 ItemVariationStore offset cannot alias either GlyphClassDef or MarkGlyphSetsDef; the parser must reject the shared child offset with the duplicate-child-offset diagnostic.
+**Status:** ACCEPTED. The user's root `debug.log` confirms `gofmt -w font_gdef_test.go`, the new test's GlyphClassDef and MarkGlyphSetsDef subtests, existing GDEF top-level offset and ItemVariationStore sibling-boundary regressions, and the complete `go test ./... -timeout=300s` suite all passed (exit 0). Ignore CI results.
+
+**Validation evidence:** root `debug.log` on `main` after commit `996146983be524ce0b25ccb2de797bcd5ed282fc`.
+
+**Acceptance:** A GDEF 1.3 ItemVariationStore offset cannot alias either GlyphClassDef or MarkGlyphSetsDef; the parser rejects the shared child offset with the duplicate-child-offset diagnostic.
+
+
+## Font Stage 4527 — cover ItemVariationStore offset aliases against every GDEF sibling offset (2026-12-29)
+
+- [x] Reuse the existing `TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling` in `font_gdef_test.go`.
+- [x] Extend duplicate-offset coverage from GlyphClassDef and MarkGlyphSetsDef to AttachList, LigCaretList, and MarkAttachClassDef.
+- [x] Keep production parsing unchanged; the shared GDEF child-offset directory already checks all five legacy child offset fields together with the GDEF 1.3 32-bit ItemVariationStore offset.
+- [ ] Run `gofmt -w font_gdef_test.go`.
+- [ ] Run the focused `TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling` test and existing GDEF top-level offset validation.
+- [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Keep tests in existing font test files and report the next local test command after every code commit.
+
+**Status:** TEST EXTENSION COMMITTED TO `main`; local formatting and runtime validation are pending. This stage ensures all five GDEF legacy 16-bit child offsets (GlyphClassDef, AttachList, LigCaretList, MarkAttachClassDef, and MarkGlyphSetsDef) are checked against the GDEF 1.3 ItemVariationStore offset.
+
+**Acceptance:** Each of the five 16-bit sibling offsets, when equal to the 32-bit ItemVariationStore offset, is rejected as a duplicate GDEF child table offset.
