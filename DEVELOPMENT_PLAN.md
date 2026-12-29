@@ -640,13 +640,27 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4511 — preserve zero-row ItemVariationData extents and logical order (2026-12-29)
 
-- [ ] Extend the existing `font_test.go`; do not add a test file.
-- [ ] Add two physically adjacent zero-row ItemVariationData children whose logical offset-table order is reversed.
-- [ ] Make the earlier child contain one region index and no delta rows, so its extent is determined by the index array rather than row data.
-- [ ] Assert the decoder preserves logical entry order and empty row semantics.
-- [ ] Assert `itemVariationStoreEncodedLength` includes the farthest child and `itemVariationStoreItemDataRanges` returns the two exact adjacent physical ranges.
-- [ ] Run `gofmt -w font_test.go`, the focused regression, adjacent/overlap tests, ItemVariationStore fuzz seeds, related variation/GDEF tests, and the full non-JSON suite; ignore CI results.
+- [x] Extend the existing `font_test.go`; no new test file.
+- [x] Add two physically adjacent zero-row ItemVariationData children whose logical offset-table order is reversed.
+- [x] Make the earlier child contain one region index and no delta rows, so its extent is determined by the index array rather than row data.
+- [x] Assert the decoder preserves logical entry order and empty row semantics.
+- [x] Assert `itemVariationStoreEncodedLength` includes the farthest child and `itemVariationStoreItemDataRanges` returns the two exact adjacent physical ranges.
+- [x] User-provided root `debug.log`: Stage 4511 regression passed within the related variation/GDEF suite; formatting, fuzz seeds, and non-JSON full suite passed.
+- [ ] A standalone Stage 4511 focused command was not present in the log; run it in the next verification round. JSON-mode full suite remains unverified. Ignore CI results.
 
-**Status:** IMPLEMENTATION COMMITTED TO `main`; local verification pending user feedback.
+**Status:** STAGE 4511 ACCEPTANCE MET FROM RELATED SUITE AND FULL NON-JSON TESTS; standalone focused command and JSON-mode suite pending.
 
 **Acceptance:** Zero-row ItemVariationData records retain their region-index bytes as part of the physical child extent; adjacent children remain non-overlapping; physical sorting does not alter logical offset-table order.
+
+
+## Font Stage 4512 — reject sibling headers embedded in zero-row region-index payloads (2026-12-29)
+
+- [ ] Extend the existing `font_test.go`; do not add a test file.
+- [ ] Construct a zero-row ItemVariationData child with a non-empty region-index array and place the next child's fixed six-byte header inside that array.
+- [ ] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the overlap.
+- [ ] Keep the fixture otherwise valid: the first child's region reference resolves, both child headers are individually readable, and the only structural defect is their physical overlap.
+- [ ] Run `gofmt -w font_test.go`, the focused Stage 4511/4512 regressions, existing adjacency/alias/overlap tests, ItemVariationStore fuzz seeds, related variation/GDEF tests, and the non-JSON full suite; ignore CI results.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local verification pending user feedback.
+
+**Acceptance:** The region-index array remains part of a zero-row child's extent, so no following ItemVariationData header can begin inside it; decoder, preflight, and range probe agree on rejection.
