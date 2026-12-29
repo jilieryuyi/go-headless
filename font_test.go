@@ -18932,13 +18932,17 @@ func TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType(t *testing.T) 
 			for _, tc := range []struct {
 				name        string
 				markClass   uint16
+				selector    uint8
 				wantIgnored bool
 				wantRightX  float64
 			}{
-				{name: "different attachment class is skipped", markClass: 2, wantIgnored: true, wantRightX: -11},
-				{name: "class 256 is outside the LookupFlag selector domain", markClass: 256, wantIgnored: true, wantRightX: -11},
-				{name: "class 65535 is outside the LookupFlag selector domain", markClass: 65535, wantIgnored: true, wantRightX: -11},
-				{name: "matching attachment class remains visible", markClass: 1, wantIgnored: false, wantRightX: 0},
+				{name: "different attachment class is skipped", markClass: 2, selector: 1, wantIgnored: true, wantRightX: -11},
+				{name: "class 256 is outside the LookupFlag selector domain", markClass: 256, selector: 1, wantIgnored: true, wantRightX: -11},
+				{name: "class 65535 is outside the LookupFlag selector domain", markClass: 65535, selector: 1, wantIgnored: true, wantRightX: -11},
+				{name: "matching attachment class remains visible", markClass: 1, selector: 1, wantIgnored: false, wantRightX: 0},
+				{name: "maximum selector matches class 255", markClass: 255, selector: 255, wantIgnored: false, wantRightX: 0},
+				{name: "class 256 does not match maximum selector", markClass: 256, selector: 255, wantIgnored: true, wantRightX: -11},
+				{name: "class 65535 does not match maximum selector", markClass: 65535, selector: 255, wantIgnored: true, wantRightX: -11},
 			} {
 				name := "direct/" + tc.name
 				lookupType, subtableStart := uint16(3), 56
@@ -18970,7 +18974,7 @@ func TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType(t *testing.T) 
 					binary.BigEndian.PutUint16(gpos[44:], 1)
 					binary.BigEndian.PutUint16(gpos[46:], 4)
 					binary.BigEndian.PutUint16(gpos[48:], lookupType)
-					lookupFlag := uint16(0x0100) // MarkAttachmentType = 1.
+					lookupFlag := uint16(tc.selector) << 8 // MarkAttachmentType selector.
 					if rtl {
 						lookupFlag |= 0x0001 // RIGHT_TO_LEFT.
 					}
