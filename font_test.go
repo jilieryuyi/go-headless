@@ -65513,7 +65513,6 @@ func TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap(t *
 	})
 }
 
-
 // TestItemVariationStoreDecodedValueBudgetBoundary keeps the allocating
 // decoder and the lightweight extent preflight aligned at the exact decoded
 // value budget, then verifies that the first additional row is rejected.
@@ -65543,7 +65542,7 @@ func TestItemVariationStoreDecodedValueBudgetBoundary(t *testing.T) {
 			remainingRows -= rows
 			if i == dataCount-1 && remainingRows != 0 {
 				t.Fatalf("fixture row distribution left %d rows", remainingRows)
-				}
+			}
 			offset := len(data)
 			binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(offset))
 			child := make([]byte, 8+rows)
