@@ -6704,3 +6704,48 @@ func TestOpenTypeGDEFMarkGlyphSetFormat2MultipleRangeRecordsCannotBorrowFromFoll
 		}
 	})
 }
+
+// TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling
+// verifies that a GDEF GlyphClassDef format 2 range record is bounded by the
+// following MarkAttachClassDef child, including its final class-value byte.
+func TestOpenTypeGDEFClassDefinitionFormat2RecordsCannotBorrowFromSibling(t *testing.T) {
+	build := func(markAttachOffset int) []byte {
+		data := make([]byte, 32)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[4:], 12) // GlyphClassDef.
+		binary.BigEndian.PutUint16(data[10:], uint16(markAttachOffset))
+
+		// GlyphClassDef format 2 occupies [12, 22): one range record
+		// assigning glyph 1 to class 1.
+		binary.BigEndian.PutUint16(data[12:], 2)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint16(data[20:], 1)
+
+		// MarkAttachClassDef format 1 with an empty range is a valid sibling.
+		binary.BigEndian.PutUint16(data[markAttachOffset:], 1)
+		binary.BigEndian.PutUint16(data[markAttachOffset+2:], 0)
+		binary.BigEndian.PutUint16(data[markAttachOffset+4:], 0)
+		return data
+	}
+
+	t.Run("reject_sibling_overlapping_final_range_class_byte", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(21), 8); err == nil {
+			t.Fatal("GlyphClassDef format 2 borrowed its final class-value byte from MarkAttachClassDef")
+		}
+	})
+
+	t.Run("accept_exact_format2_record_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(22), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent GDEF ClassDef format 2 children: %v", err)
+		}
+		if len(parsed.glyphClasses) != 8 || parsed.glyphClasses[1] != 1 {
+			t.Fatalf("glyph classes = %v, want glyph 1 in class 1", parsed.glyphClasses)
+		}
+		if len(parsed.markAttachClasses) != 8 || parsed.markAttachClasses[0] != 0 {
+			t.Fatalf("mark attachment classes = %v, want 8 zero-valued entries", parsed.markAttachClasses)
+		}
+	})
+}
