@@ -155,7 +155,25 @@
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 
-**Status:** TESTS COMMITTED TO `main`; local formatting and validation pending. Commit: `6785c1c3b1f3df43b2a5e59459fd90a635b23c44`.
+**Status:** ACCEPTED. User root `debug.log` blob SHA `a298f6b19e70eabae4329a35c2502c79dc8659ec` confirms formatting and the full local Go suite exited 0. Both new tests have explicit JSONL run/pass events: every incomplete region-index prefix (0/2 and 1/2 bytes) is rejected by all four relevant readers, and a complete uint16 index ending exactly at the store boundary is accepted by all four. Focused commands were not separately run; these tests passed in the full suite. No production change was required. Commit: `6785c1c3b1f3df43b2a5e59459fd90a635b23c44`.
+
+---
+
+## Font Stage 4586 — reject truncated ItemVariationData fixed-header prefixes (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Cover every incomplete fixed-header prefix from zero through five bytes of the six-byte ItemVariationData header.
+- [x] Require the decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject every incomplete prefix.
+- [x] Add a valid zero-row/zero-index six-byte ItemVariationData header whose final byte ends exactly at the enclosing store boundary; require all four readers to accept it.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreRejectsTruncatedDataHeaderAtTableBoundary` and `TestItemVariationStoreAcceptsCompleteDataHeaderAtTableBoundary`.
+- [ ] Run related truncated region-index, complete region-index, truncated region-record, exact-boundary, extent, overlap, and GDEF VariationStore regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+
+**Status:** TESTS COMMITTED TO `main`; local formatting and validation pending. Commit: `ddd81017240d90d37621fab951f526a10e9617b0`.
+
+**Acceptance:** All four ItemVariationData readers reject every incomplete fixed-header prefix (0–5 of 6 bytes), while accepting a complete six-byte header ending exactly at the enclosing ItemVariationStore boundary.
 
 **Acceptance:** Every reader that consumes ItemVariationData region-index entries rejects incomplete uint16 entries, including a one-byte final prefix, while accepting a complete index ending exactly at the store boundary.
 
