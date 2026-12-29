@@ -23485,17 +23485,11 @@ func TestItemVariationStoreAcceptsRegionRecordsEndingAtTableBoundary(t *testing.
 // that a VariationRegion axis triple cannot borrow its final byte from beyond
 // the enclosing ItemVariationStore, across every decoder and range reader.
 func TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary(t *testing.T) {
-	const regionListOffset = 8
-	// The VariationRegionList declares one axis and one region, so its payload
-	// requires six bytes. Keep only five to model a one-byte-short final record.
-	data := make([]byte, regionListOffset+4+5)
-	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
-	binary.BigEndian.PutUint32(data[2:6], regionListOffset)
-	binary.BigEndian.PutUint16(data[6:8], 0)                                   // No ItemVariationData subtables.
-	binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)   // axisCount
-	binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1) // regionCount
-	// Five payload bytes are present; the final F2DOT14 coordinate byte is absent.
-
+	const (
+		regionListOffset = 8
+		regionHeaderSize = 4
+		axisRecordSize   = 6
+	)
 	checks := []struct {
 		name string
 		fn   func([]byte) error
@@ -23533,10 +23527,26 @@ func TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary(t *testin
 			},
 		},
 	}
-	for _, check := range checks {
-		t.Run(check.name, func(t *testing.T) {
-			if err := check.fn(data); err == nil {
-				t.Fatal("accepted a VariationRegion axis triple truncated by one byte at the table boundary")
+
+	// Exercise every possible truncated prefix of the six-byte F2DOT14 axis
+	// triple. Each helper must reject the same physical boundary, whether no
+	// payload byte is present or only the final byte is missing.
+	for payloadBytes := 0; payloadBytes < axisRecordSize; payloadBytes++ {
+		data := make([]byte, regionListOffset+regionHeaderSize+payloadBytes)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+		binary.BigEndian.PutUint16(data[6:8], 0) // No ItemVariationData subtables.
+		binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+		binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1)
+
+		t.Run(fmt.Sprintf("payload_bytes_%d_of_%d", payloadBytes, axisRecordSize), func(t *testing.T) {
+			for _, check := range checks {
+				t.Run(check.name, func(t *testing.T) {
+					if err := check.fn(data); err == nil {
+						t.Fatalf("accepted truncated VariationRegion axis triple with %d of %d payload bytes",
+							payloadBytes, axisRecordSize)
+					}
+				})
 			}
 		})
 	}
