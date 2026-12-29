@@ -1,3 +1,21 @@
+## Font Stage 4471 — verify RTL CursivePos rollback on late horizontal anchor-alignment overflow (2026-12-29)
+
+- [x] Add the regression to the existing `font_test.go`; do not create a new test file.
+- [x] Arrange a three-glyph RTL chain where the first horizontal-origin pair is valid and the later pair overflows while computing `leftPenX + exitX - entryX`.
+- [x] Keep each scaled anchor coordinate finite and representable; trigger overflow only in the alignment arithmetic, not during anchor scaling or the reverse cross-stream pass.
+- [x] Assert the direct wrapper restores every original cluster and preserves the caller's pre-existing CursivePos match journal.
+- [ ] Run gofmt, the focused Stage 4471 regression, related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
+
+**Task status:** TEST REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+
+**Implementation commit:** `1f862bc3a8ba50fd1b7eee24a85d60bcf00420d6`.
+
+**Rationale:** Stage 4470 covers overflow while calculating a mark's accumulated source pen. The RTL horizontal-origin pass has a separate failure boundary when finite exit and entry anchor coordinates produce an overflowing alignment expression. This test ensures a prior pair's staged XOffset and match record remain private when a later pair fails specifically at that arithmetic boundary.
+
+**Acceptance:** Reverse cross-stream positioning succeeds; the first horizontal pair stages a valid correction; the next pair returns the horizontal anchor-alignment overflow error; caller clusters and the pre-existing match journal remain byte-for-byte equivalent to their original state.
+
+---
+
 ## Font Stage 4469 — verify RTL direct CursivePos rollback after a later-pair failure (2026-12-29)
 
 - [x] Add the regression to the existing `font_test.go`; no new test file.
@@ -19,7 +37,7 @@
 
 - [x] Inspect the user-provided root `debug.log`: all three Go test commands were blocked by the same compile error at `font_test.go:62223`; no runtime test executed.
 - [x] Correct the fixture: move the large finite origin source to the first base glyph's `Advance` (`math.MaxFloat64 * 0.75`), keep the following mark's advance at `math.MaxFloat64 * 0.5`, and use a representable `int16` anchor coordinate. This makes the first horizontal adjustment position the mark near 0.75·MaxFloat64 and the next source-pen addition overflow as intended.
-- [ ] Re-run gofmt, the focused Stage 4470 regression, related RTL CursivePos chain/rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Re-run `gofmt -w font_test.go`, the focused Stage 4470 regression, related RTL CursivePos chain/rollback tests, and the full `go test ./... -timeout=300s`; user reported all commands passed in root `debug.log` on 2026-12-29. Ignore all CI results.
 
 **Follow-up to test feedback (2026-12-29):** The original fixture mistakenly assigned a float64-sized constant to `gposMarkBaseAnchor.X`, whose declared type is `int16`. The test setup has been corrected and committed separately as `cfcc723bf6c47c91547838ae46cdb4034a24dead`. The overflow is now generated through valid float64 glyph advances and the mark's positioned origin, rather than an impossible anchor value. Compilation and runtime behavior are still unverified; no test pass is claimed.
 
@@ -32,7 +50,7 @@
 - [x] Run `gofmt -w font_test.go`; user reported formatting passed on 2026-12-29.
 - [ ] Run the focused Stage 4470 regression, related RTL CursivePos chain/rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Task status:** REGRESSION COMMITTED TO `main`; formatting passed per user feedback on 2026-12-29. Focused and full runtime validation remain pending. No test pass is claimed.
+**Task status:** COMPLETED (user reported gofmt, the focused horizontal-pass overflow regression, related RTL CursivePos chain/rollback tests, and the full Go suite all passed on 2026-12-29).
 
 **Implementation commit:** `8e34126ccd7af8e8197b59c0664fdfd1bcdd54c4`.
 
