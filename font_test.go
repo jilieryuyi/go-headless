@@ -66180,7 +66180,6 @@ func TestItemVariationStoreHighAxisDecodedBudgetBoundary(t *testing.T) {
 	})
 }
 
-
 func TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget(t *testing.T) {
 	const (
 		axisCount   = 63
