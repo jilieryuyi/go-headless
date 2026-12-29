@@ -1025,18 +1025,35 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4556 — bound opaque GDEF child offset directories by siblings (2026-12-30)
+
+- [x] Reuse `font_gdef_test.go`; no new test file.
+- [x] Add AttachList and LigCaretList cases whose encoded child-offset directories would consume bytes from the next top-level sibling.
+- [x] Add exact-adjacency controls for both directory layouts.
+- [x] Validate the four-byte child header plus its `count * 2` offset directory against the bounded sibling slice, with overflow-safe integer arithmetic for the 16-bit count.
+- [ ] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4556 test.
+- [ ] Run Stage 4555 header-boundary tests, Stage 4554 versioned header/table-edge tests, and top-level alias regressions.
+- [ ] Run GDEF MarkGlyphSets/ItemVariationStore boundary regressions and `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST AND PARSER FIX COMMITTED TO MAIN; awaiting user-local validation. Test commit: `ef611da9693a8a2078481a125a1c9d45d6ba39b3`. Parser commit: `9cb91a052743eb4515c97d15919b41ae296c181d`. The shared validator checks the four-byte AttachList/LigCaretList header and the complete 16-bit-count offset directory within the already bounded sibling region. The parser still leaves the referenced child payloads opaque.
+
+**Acceptance:** A child offset directory may end exactly at the next GDEF sibling, but may not borrow any byte from it. Truncated directory cases must return a child-specific error.
+
+---
+
 ## Font Stage 4555 — enforce opaque GDEF child header bounds at sibling boundaries (2026-12-30)
 
 - [x] Reuse `font_gdef_test.go`; no new test file.
 - [x] Add AttachList/LigCaretList and LigCaretList/MarkAttachClassDef cases where the next child starts inside the opaque child's four-byte header.
 - [x] Add exact-adjacency controls proving a complete four-byte opaque header remains accepted.
 - [x] Enforce the four-byte minimum header range for opaque AttachList and LigCaretList children in `parseOpenTypeGDEF`, using the already sorted top-level sibling directory.
-- [ ] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4555 test.
-- [ ] Run Stage 4554 versioned header/table-edge coverage, Stage 4551–4553 alias regressions, and GDEF MarkGlyphSets/ItemVariationStore boundary regressions.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [x] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4555 test; latest user log confirms both sibling-boundary cases PASS.
+- [x] Run Stage 4554 versioned header/table-edge coverage and Stage 4551–4553 alias regressions; latest user log confirms PASS.
+- [x] Run `go test ./... -timeout=300s`; latest user log confirms all packages PASS (main package 24.609s). Ignore CI results.
 - [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST AND PARSER FIX COMMITTED TO MAIN; awaiting user-local validation. Test commit: `65b80748bc95d657ba89942dd4957ed9e8a7675f`. Parser fix commit: `0503bbdd511758acd0b8d7464c0135be3d5b2b8d`. The fix rejects opaque AttachList/LigCaretList regions shorter than their four-byte headers after applying the next top-level sibling boundary; exact four-byte adjacency is retained. No CI result is used for acceptance.
+**Status:** ACCEPTED. Latest user root `debug.log` SHA `e72f508e50302839109ef7636effca5f914054d0` confirms gofmt, Stage 4555 focused cases, Stage 4554 versioned edge cases, Stage 4551–4553 alias regressions, and full local Go suite all passed (main package 24.609s).
 
 **Acceptance:** An opaque AttachList or LigatureCaretList may not borrow any byte of its four-byte header from the next GDEF child. Three-byte sibling regions are rejected; exact four-byte regions are accepted.
 
