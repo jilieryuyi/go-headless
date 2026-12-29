@@ -5357,7 +5357,9 @@ func TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges(t *test
 	}
 }
 
-// TestOpenTypeGDEFRejectsUndefinedVersion verifies that only the standardized\n// GDEF 1.0, 1.2, and 1.3 headers are accepted.\nfunc TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
+// TestOpenTypeGDEFRejectsUndefinedVersion verifies that only the standardized
+// GDEF 1.0, 1.2, and 1.3 headers are accepted.
+func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
 	for _, version := range []struct {
 		minor   uint16
 		wantErr bool
