@@ -485,14 +485,14 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Inspect GDEF 1.3 parsing and confirm top-level child offsets are sorted to bound the ItemVariationStore slice.
 - [x] Extend the existing `font_gdef_test.go`; do not add a test file.
 - [x] Add a regression where the final int16 delta row has only one byte before the next GDEF GlyphClassDef; the sibling's valid `0x0001` ClassDef format header would complete the delta if the store crossed its boundary.
-- [ ] Run `gofmt -w font_gdef_test.go`.
-- [ ] Run the focused sibling-boundary regression and the related GDEF/ItemVariationStore tests.
-- [ ] Run `go test ./... -json -timeout=300s`; the latest supplied log did not include this command and was pulled only through `b1357fe6`, before the current `main` head `4727e595`. Ignore CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_gdef_test.go` exited 0.
+- [x] User-provided root `debug.log`: `go test ./... -timeout=300s` passed all packages, including the focused regression.
+- [x] Confirm the negative case rejects the truncated final delta row through the full-suite run.
+- [ ] Run `go test ./... -json -timeout=300s`; JSON-mode full suite remains unverified. Ignore CI results.
 
-**Status:** REGRESSION TEST COMMITTED TO MAIN; formatting and runtime validation are pending user feedback. The existing parser's bounded-child design is the behavior under test; no production-code change is made unless the new regression exposes a defect.
+**Status:** FORMATTING AND NON-JSON FULL SUITE VERIFIED FROM USER LOG; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** GDEF 1.3 ItemVariationStore parsing rejects a truncated final delta row rather than consuming bytes owned by the following top-level GDEF child.
-
 
 ## Font Stage 4503 — prove GDEF ItemVariationStore sibling-boundary fixture with a valid control (2026-12-29)
 
@@ -500,12 +500,28 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Retain the negative case where GlyphClassDef begins after the first byte of the final int16 delta, so only an incorrectly unbounded ItemVariationStore can complete the row.
 - [x] Add a positive control moving the same valid empty GlyphClassDef one byte later, proving a complete delta row is accepted and the parsed variation store is retained.
 - [x] Keep the negative and positive cases in one focused test with a shared fixture builder; no production code changes.
+- [x] User-provided root `debug.log`: formatting and `go test ./... -timeout=300s` both exited 0 on the pulled revision.
+- [ ] Run `go test ./... -json -timeout=300s`; this exact JSON-mode command remains unverified.
+
+**Status:** FOCUSED REGRESSION INCLUDED IN A PASSING NON-JSON FULL SUITE; JSON-MODE FULL SUITE PENDING.
+
+**Commits:** `f69a2f1a8d1e9d41fd4b85c97c2186657414f942` (fixture control); `35d0d09a37505fa907361dd299b0d9be01d1822d` (same +256 delta across cases).
+
+**Acceptance:** The truncated fixture is rejected specifically because the final delta row crosses the GlyphClassDef boundary; moving the same sibling one byte later keeps the complete `0x0100` (+256) row inside the store and is accepted.
+
+
+## Font Stage 4504 — assert decoded GDEF ItemVariationStore delta in the positive boundary control (2026-12-29)
+
+- [x] Reuse the existing `font_gdef_test.go` regression; no new test file.
+- [x] Remove a duplicated test comment discovered during log review.
+- [x] Strengthen the valid adjacent-sibling control to assert the retained ItemVariationStore contains exactly one decoded delta row with value +256, rather than only checking that the store pointer is non-nil.
 - [ ] Run `gofmt -w font_gdef_test.go`.
 - [ ] Run `go test ./... -run '^TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling$' -count=1 -v -timeout=120s`.
-- [ ] Run related GDEF ItemVariationStore / VariationIndex / GPOS VariationIndex tests, then `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [ ] Run related GDEF / ItemVariationStore / VariationIndex tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Status:** TEST CONTROL COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. This closes a false-positive gap in Stage 4502: the negative assertion alone could also pass if another part of the fixture were malformed. The adjacent positive control demonstrates that the exact same store structure parses when its final delta is complete before the sibling boundary.
+**Status:** TEST STRENGTHENING COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
 
-**Commits:** `f69a2f1a8d1e9d41fd4b85c97c2186657414f942` (negative/positive fixture control); `35d0d09a37505fa907361dd299b0d9be01d1822d` (make the borrowed byte complete the same +256 delta in the negative case and its valid control).
+**Acceptance:** The positive control proves both that the GDEF sibling is independently parsed and that the ItemVariationStore's complete +256 delta survives decoding unchanged; the negative control continues to reject a row completed by sibling bytes.
 
-**Acceptance:** The truncated fixture is rejected specifically because the final delta row crosses the GlyphClassDef boundary: the sibling's leading zero byte would complete the row's `0x0100` (+256) delta. Moving the same sibling one byte later keeps the complete `0x0100` row inside the store and is accepted with a non-nil parsed variation store and an intact eight-glyph GlyphClassDef.
+**Commit:** `ea6f67b53967e7be1acf7bdd52bfe44e703e37fe`.
+
