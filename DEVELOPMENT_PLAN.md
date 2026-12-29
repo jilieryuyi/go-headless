@@ -768,13 +768,26 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse `font_test.go`; do not add a test file.
 - [x] Build a single-subtable fixture with the maximum permitted region count, 30 delta rows, and one region index per region; its `itemCount * regionIndexCount` matrix plus region records, row/index values, and top-level data header exactly fills `maxItemVariationStoreDecodedValues`.
 - [x] Assert the allocating decoder materializes the complete 30 × 32767 delta matrix and the encoded-length preflight reports the complete physical extent.
-- [x] Add a first-over-budget control with one additional row; require decoder and encoded-length preflight to reject it with the decoded-value budget diagnostic.
+- [x] Add a first-over-budget control with one additional row; require decoder and encoded-length preflight to reject it with the decoded value budget diagnostic.
 - [x] Assert the allocation-free physical range probe still returns the full child range for the structurally valid over-budget fixture.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run `go test ./... -run '^TestItemVariationStoreDecodedMatrixBudgetBoundary$' -count=1 -v -timeout=180s`.
-- [ ] Run all three decoded-budget boundary tests and related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR regressions and fuzz seed suites.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused `TestItemVariationStoreDecodedMatrixBudgetBoundary` passed both exact-budget and first-over-budget cases.
+- [x] All three decoded-budget boundary tests, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR regressions, and ItemVariationStore / GDEF / VariationRegion fuzz seeds passed.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0.
+- [ ] JSON-mode full suite `go test ./... -json -timeout=300s` was not present in the log; do not infer its result. Ignore CI results.
 
-**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation pending user-provided results. This isolates the multiplicative decoded matrix term (`itemCount * regionIndexCount`) from the row/index/header terms. No production behavior change is intended unless validation exposes a discrepancy.
+**Status:** ACCEPTED; formatting, focused, related, fuzz-seed, and non-JSON full-suite validation verified from the latest user-provided root `debug.log`. The exact-budget fixture materializes the full 30 × 32767 matrix; the first additional row is rejected by the decoder and encoded-length preflight, while the allocation-free physical range probe still reports the valid over-budget child extent. No production behavior change was needed.
 
 **Commits:** `5b3a2c4aa585e706f3cd20252e52b02fa8a66292` (test); `0e7006e7134e0ee2a6d026ac92c41a4cfce22b83` (fixture cleanup).
+
+
+## Font Stage 4520 — enforce the decoded matrix budget across multiple ItemVariationData subtables (2026-12-29)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Construct two individually sub-budget ItemVariationData subtables, each with 25 rows and 20,000 region indices, sharing one valid 32,767-region, zero-axis VariationRegionList.
+- [ ] Prove the combined decoded accounting exceeds `maxItemVariationStoreDecodedValues` only after both subtables are included; this guards against accidentally applying the limit independently per child instead of cumulatively across the store.
+- [ ] Require the allocating decoder and encoded-length preflight to reject the aggregate over-budget store.
+- [ ] Require the allocation-free physical range probe to return both complete, non-overlapping child ranges because it does not materialize the decoded matrix.
+- [ ] Run formatting, the focused Stage 4520 regression, all three exact/over-budget boundary regressions, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests and fuzz seeds, and `go test ./... -timeout=300s`; ignore CI results.
+
+**Status:** PLANNED; test coverage and local validation pending. This isolates cumulative accounting across multiple children rather than repeating the single-child matrix boundary from Stage 4519.
