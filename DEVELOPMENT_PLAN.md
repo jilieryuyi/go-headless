@@ -976,9 +976,9 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
 - [x] Add a two-region ItemVariationStore fixture where the final byte of the ItemVariationData region-index array is overlapped by the following GlyphClassDef.
 - [x] Add an exact-adjacency control and assert both decoded region indices, delta values, and the following GlyphClassDef survive parsing.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4532 test. The first user-local run exposed a fixture-coordinate error: ItemVariationData ends at store-relative offset 40, which is absolute GDEF offset 58 (not 56); the sibling offsets and fixture extent have been corrected.
-- [ ] Run Stage 4531/4530–4527 GDEF sibling-boundary regressions plus ItemVariationStore range/overlap/adjacency tests.
-- [ ] Run `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused Stage 4532 test; the user-local run passed before the final boundary-target precision correction from offset 57 to 55.
+- [x] Run Stage 4531/4530–4527 GDEF sibling-boundary regressions plus ItemVariationStore range/overlap/adjacency tests; all passed before the final offset-only precision correction.
+- [x] Run `go test ./... -timeout=300s`; all packages passed before the final offset-only precision correction. Ignore CI results.
 - [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
 
-**Status:** IN PROGRESS; first local run confirmed the intrusion case rejects correctly but exposed a fixture-only absolute-versus-store-relative offset error in the exact-adjacency control. The store-local end offset 40 plus GDEF store base 18 gives absolute sibling start 58; corrected fixture committed, awaiting revalidation.
+**Status:** IN PROGRESS; focused, regression, and full-suite user-local tests all passed. Final fixture review found the intrusion offset 57 overlapped the final delta byte rather than the final region-index byte; corrected it to absolute offset 55 (the index array ends at 56), while preserving exact adjacency at offset 58. The focused test must be rerun against this precision correction before acceptance.
