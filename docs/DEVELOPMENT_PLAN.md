@@ -17,6 +17,12 @@
 
 ---
 
+- [x] Inspect the user-provided root `debug.log`: all three Go test commands were blocked by the same compile error at `font_test.go:62223`; no runtime test executed.
+- [x] Correct the fixture: move the large finite origin source to the first base glyph's `Advance` (`math.MaxFloat64 * 0.75`), keep the following mark's advance at `math.MaxFloat64 * 0.5`, and use a representable `int16` anchor coordinate. This makes the first horizontal adjustment position the mark near 0.75·MaxFloat64 and the next source-pen addition overflow as intended.
+- [ ] Re-run gofmt, the focused Stage 4470 regression, related RTL CursivePos chain/rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Follow-up to test feedback (2026-12-29):** The original fixture mistakenly assigned a float64-sized constant to `gposMarkBaseAnchor.X`, whose declared type is `int16`. The test setup has been corrected and committed separately as `cfcc723bf6c47c91547838ae46cdb4034a24dead`. The overflow is now generated through valid float64 glyph advances and the mark's positioned origin, rather than an impossible anchor value. Compilation and runtime behavior are still unverified; no test pass is claimed.
+
 ## Font Stage 4470 — verify RTL CursivePos rollback when the horizontal-origin pass overflows (2026-12-29)
 
 - [x] Add a regression to the existing `font_test.go`; do not create a new test file.
