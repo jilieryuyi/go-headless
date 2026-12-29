@@ -5338,8 +5338,8 @@ func TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges(t *test
 			// offsets must still identify at least four bytes within the table.
 			data := make([]byte, 32)
 			binary.BigEndian.PutUint32(data, version.value)
-			binary.BigEndian.PutUint16(data[4:], uint16(version.headerEnd))
-			binary.BigEndian.PutUint16(data[6:], uint16(len(data)-4))
+			binary.BigEndian.PutUint16(data[6:], uint16(version.headerEnd))
+			binary.BigEndian.PutUint16(data[8:], uint16(len(data)-4))
 			if _, err := parseOpenTypeGDEF(data, 8); err != nil {
 				t.Fatalf("accept opaque children at header end and final four-byte range: %v", err)
 			}
@@ -5347,7 +5347,7 @@ func TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges(t *test
 			for _, offset := range []int{version.headerEnd - 1, len(data) - 3} {
 				bad := make([]byte, len(data))
 				binary.BigEndian.PutUint32(bad, version.value)
-				binary.BigEndian.PutUint16(bad[4:], uint16(offset))
+				binary.BigEndian.PutUint16(bad[6:], uint16(offset))
 				if _, err := parseOpenTypeGDEF(bad, 8); err == nil ||
 					!strings.Contains(err.Error(), "GDEF child table offset out of bounds") {
 					t.Errorf("opaque child offset %d error = %v, want out-of-bounds rejection", offset, err)
