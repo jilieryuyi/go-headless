@@ -420,6 +420,28 @@ func TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount(t *testing.T) {
 	}
 }
 
+// TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary verifies the largest
+// valid 16-bit MarkFilteringSet index and the first out-of-range index.
+func TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary(t *testing.T) {
+	gdef := &gposGlyphDefinition{markGlyphSets: make([][]uint16, int(^uint16(0)))}
+	validIndex := uint16(^uint16(0) - 1)
+	invalidIndex := ^uint16(0)
+
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		t.Run(tag+"/maximum_valid_index", func(t *testing.T) {
+			if err := validateOpenTypeLookupFlag(tag, 0x0010, validIndex, gdef); err != nil {
+				t.Fatalf("validate %s MarkFilteringSet index %d: %v", tag, validIndex, err)
+			}
+		})
+		t.Run(tag+"/first_out_of_range_index", func(t *testing.T) {
+			err := validateOpenTypeLookupFlag(tag, 0x0010, invalidIndex, gdef)
+			if err == nil || !strings.Contains(err.Error(), "MarkFilteringSet index 65535 out of range") {
+				t.Fatalf("validate %s MarkFilteringSet index %d error = %v, want out-of-range rejection", tag, invalidIndex, err)
+			}
+		})
+	}
+}
+
 func TestGDEFMarkGlyphSetsDefHandlesManyReverseOrderedCoverageOffsets(t *testing.T) {
 	const setCount = 4096
 	headerEnd := 4 + setCount*4
