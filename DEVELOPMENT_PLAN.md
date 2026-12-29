@@ -45,14 +45,15 @@
 - [x] Reuse `font_gdef_test.go`; no new test file or production change.
 - [x] Add a format 2 MarkGlyphSetsDef Coverage range ending at glyph ID 65,535 and parse with the maximum representable `maxp.numGlyphs` value, 65,535.
 - [x] Verify glyph ID 65,535 is rejected as outside the valid range [0, 65,535), while glyph ID 65,534 is accepted and found by runtime membership.
+- [x] First user-local validation exposed a compile-time type mismatch: `parseOpenTypeGDEFMarkGlyphSets` accepts `uint16` for glyphCount, but the test passed `int`.
+- [x] Correct both calls to pass `^uint16(0)`, matching the parser signature and maximum representable `maxp.numGlyphs`.
 - [ ] Run gofmt, the focused Stage 4565 test, and the Stage 4564/4563/4562 GDEF MarkGlyphSets boundary regressions.
 - [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
 - [x] Commit directly to `main`; provide the next local test command after the commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Initial fixture assumption that a font could expose 65,536 glyphs was corrected: `maxp.numGlyphs` is a 16-bit field, so 65,535 is the maximum count and 65,534 is the maximum valid glyph ID. Corrected test commit: `5558419fd1509090270a350248efad2361d365d5`; superseded fixture cleanup: `fd8405e1df4f58cf08caec328c7a64f8f5e20c9a`. Initial test commit: `1d77981f10a3a3b12ab4aae5c61b32b7346fcc5a`. Production code is unchanged.
+**Status:** CORRECTED TEST COMMITTED TO MAIN; awaiting repeat user-local validation. The previous user log (blob SHA `9379d8548da17e4b81af7562a4aa97d18ef777c4`) showed the full suite, focused test, and combined regression command all blocked by the same compile-time type mismatch; no runtime assertions ran. The parser signature was inspected and confirmed to take `uint16`. The test now passes the maximum count with the correct type. Type-fix commit: `b29b74204a07906d8c246468d9ba8fb0d7464de0`. Initial fixture assumption that a font could expose 65,536 glyphs was corrected: `maxp.numGlyphs` is a 16-bit field, so 65,535 is the maximum count and 65,534 is the maximum valid glyph ID. Corrected fixture commit: `5558419fd1509090270a350248efad2361d365d5`; superseded fixture cleanup: `fd8405e1df4f58cf08caec328c7a64f8f5e20c9a`; initial test commit: `1d77981f10a3a3b12ab4aae6c5854032886c`. Production code is unchanged.
 
 **Acceptance:** Parsing a MarkGlyphSetsDef with glyphCount 65,535 rejects a format 2 Coverage containing glyph ID 65,535, accepts glyph ID 65,534, and runtime membership reports only the latter as present.
-
 ---
 
 ## Font Stage 4455 — enforce recursion limits across shared dependency paths (2026-12-29)
