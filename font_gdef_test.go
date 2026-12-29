@@ -5743,7 +5743,7 @@ func TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange(t *testing.T
 	binary.BigEndian.PutUint16(data[10:], 22) // MarkAttachClassDef.
 
 	for _, def := range []struct {
-		offset int
+		offset  int
 		classes []uint16
 	}{
 		{offset: 12, classes: []uint16{4, 3}},
@@ -5775,4 +5775,3 @@ func TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange(t *testing.T
 		t.Fatal("maximum-domain ClassDef format 1 expansion changed the preceding default-class gap")
 	}
 }
-
