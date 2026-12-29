@@ -1025,6 +1025,22 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4547 — bound GlyphClassDef format 1 class-value array by MarkAttachClassDef (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add a GDEF 1.0 GlyphClassDef format 1 fixture with one class value and a following valid empty MarkAttachClassDef.
+- [x] Verify a MarkAttachClassDef offset overlapping the final GlyphClassDef class-value byte is rejected and exact adjacency parses both class arrays.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4547 test.
+- [ ] Run related GlyphClassDef format 1/2 sibling, MarkAttachClassDef format 1/2, and GDEF offset-boundary regressions.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. The fixture isolates the GlyphClassDef format 1 class-value array boundary; no production parser change is made because the existing bounded-child parser already enforces the sibling extent.
+
+**Acceptance:** GlyphClassDef format 1 cannot borrow its final class-value byte from the following MarkAttachClassDef; exact adjacency remains valid and both decoded class arrays retain their expected values.
+
+---
+
 ## Font Stage 4546 — bound MarkAttachClassDef format 1 header by ItemVariationStore (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
