@@ -34,6 +34,23 @@
 
 ---
 
+
+## Font Stage 4578 — honor GDEF 1.3 32-bit ItemVariationStore offsets (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Add a valid GDEF 1.3 fixture whose ItemVariationStore begins at relative offset 65,536, beyond the uint16 range.
+- [x] Use a complete empty ItemVariationStore and assert the parser retains a non-nil parsed store, proving the 32-bit offset is not truncated to 16 bits.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4578 test locally.
+- [ ] Run related GDEF 1.3 versioned-header, ItemVariationStore offset-overflow, sibling-boundary, and maximum uint16 child-offset regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+
+**Status:** TEST COMMITTED TO `main`; local validation is pending.
+
+**Acceptance:** A GDEF 1.3 ItemVariationStore at a valid relative offset greater than 65,535 is parsed using the full 32-bit offset, with its empty store retained.
+
+---
+
 ## Font Stage 4577 — reject out-of-range GDEF major and minor versions (2026-12-30)
 
 - [x] Extend the existing `TestOpenTypeGDEFRejectsUndefinedVersion` in `font_gdef_test.go`; no new test file.
@@ -41,12 +58,13 @@
 - [x] Add invalid minor-version boundaries 1.1, 1.4, and 1.65535.
 - [x] Add invalid major versions 0, 2, and 65535, including combinations with otherwise recognized minor versions.
 - [x] Require all unsupported combinations to return the explicit unsupported-version error before header-length validation.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused version test locally.
-- [ ] Run related GDEF versioned-header length, extended-header offset, top-level child-offset, and maximum-offset regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` (blob SHA `54967665a63a8376b567f227ed5375ae4f81c3ac`) records exit 0.
+- [x] Run the focused version test; exit 0.
+- [x] Run related GDEF versioned-header length, extended-header offset, top-level child-offset, and maximum-offset regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0, with no JSONL `fail` or `build-fail` events.
+- [x] Ignore CI results; only user-local log results are used.
 
-**Status:** TEST COMMITTED TO `main`; local validation is pending.
+**Status:** ACCEPTED. The user's latest root `debug.log` confirms all focused and full-suite validations passed (exit 0). No production parser change was required.
 
 **Acceptance:** Only GDEF versions 1.0, 1.2, and 1.3 are accepted. Invalid major/minor combinations, including uint16 maximum values, are consistently rejected as unsupported versions.
 
