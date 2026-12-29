@@ -392,10 +392,11 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Extend the existing `font_gdef_test.go`; do not add a test file.
 - [x] Add malformed format-2 cases for truncated range records, reversed ranges, overlapping ranges, and glyph IDs beyond glyphCount, applied to both GlyphClassDef and MarkAttachClassDef.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused malformed-range regression.
-- [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Read root `debug.log`: `gofmt -w font_gdef_test.go`, the focused malformed-range regression (all 8 subtests), and related GDEF/ClassDef/Coverage/MarkGlyphSetsDef/LookupFlag tests passed.
+- [x] Confirm the full `go test ./... -timeout=300s` suite passed on the pulled main revision.
+- [ ] Run the requested JSON-mode full suite `go test ./... -json -timeout=300s`; this exact command is not present in the log. Ignore CI results.
 
-**Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+**Status:** FORMATTING, FOCUSED, RELATED, AND NON-JSON FULL TESTS VERIFIED FROM USER LOG; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** GDEF rejects malformed ClassDef format-2 range structures for both class-definition tables, including truncated, reversed, overlapping, and out-of-bounds ranges.
 
@@ -414,3 +415,15 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Run gofmt and the focused Stage 4490 regression locally; subsequent user-provided `debug.log` confirmed the corrected assertion and related/full tests passed.
 
 **Status:** COMPLETED; the corrected expectation is `-11`, including the skipped mark's advance.
+
+
+## Font Stage 4498 — accept empty GDEF ClassDef format 2 ranges (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add a GDEF parser regression for empty format-2 ClassDef range lists in both GlyphClassDef and MarkAttachClassDef.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused empty-range regression.
+- [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** An empty ClassDef format-2 range list is accepted as a valid all-default-class definition for both GDEF class-definition tables.

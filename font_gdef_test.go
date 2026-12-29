@@ -5657,3 +5657,39 @@ func TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges(t *testing.T) 
 		}
 	}
 }
+
+
+func TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges(t *testing.T) {
+	for _, classDef := range []struct {
+		name  string
+		field int
+	}{
+		{name: "GlyphClassDef", field: 4},
+		{name: "MarkAttachClassDef", field: 10},
+	} {
+		t.Run(classDef.name, func(t *testing.T) {
+			data := make([]byte, 16)
+			binary.BigEndian.PutUint32(data, 0x00010000)
+			binary.BigEndian.PutUint16(data[classDef.field:], 12)
+			binary.BigEndian.PutUint16(data[12:], 2) // ClassDef format 2.
+			binary.BigEndian.PutUint16(data[14:], 0) // No explicit glyph ranges.
+
+			parsed, err := parseOpenTypeGDEF(data, 8)
+			if err != nil {
+				t.Fatalf("parse empty %s format 2: %v", classDef.name, err)
+			}
+			classes := parsed.glyphClasses
+			if classDef.field == 10 {
+				classes = parsed.markAttachClasses
+			}
+			if len(classes) != 8 {
+				t.Fatalf("%s classes length = %d, want 8", classDef.name, len(classes))
+			}
+			for glyph, classID := range classes {
+				if classID != 0 {
+					t.Fatalf("%s glyph %d class = %d, want default class 0", classDef.name, glyph, classID)
+				}
+			}
+		})
+	}
+}
