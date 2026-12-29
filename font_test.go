@@ -2098,6 +2098,44 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 		t.Fatalf("default-instance variable MarkToBase offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, defaultWant.X, defaultWant.Y)
 	}
 
+	// The same variable outline point must be used by the other mark
+	// attachment formats that share the glyph-aware anchor resolver.
+	defaultLigatureLookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			2: {Components: [][]*gposMarkBaseAnchor{{anchor}}},
+		},
+	}
+	defaultLigatureAttached := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 2, HasGlyph: true, LigatureComponents: []string{"a"}},
+		{GlyphID: 0, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(&defaultLigatureAttached, defaultLigatureLookup, nil, 1, defaultContext); err != nil {
+		t.Fatalf("apply default-instance variable MarkToLigature format-2 anchor: %v", err)
+	}
+	if got := defaultLigatureAttached.Clusters[1]; got.XOffset != float64(defaultWant.X) || got.YOffset != float64(defaultWant.Y) {
+		t.Fatalf("default-instance variable MarkToLigature offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, defaultWant.X, defaultWant.Y)
+	}
+
+	defaultMarkToMarkLookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{2: {anchor}},
+	}
+	defaultMarkToMarkAttached := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 0, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(&defaultMarkToMarkAttached, defaultMarkToMarkLookup, nil, 1, defaultContext); err != nil {
+		t.Fatalf("apply default-instance variable MarkToMark format-2 anchor: %v", err)
+	}
+	if got := defaultMarkToMarkAttached.Clusters[1]; got.XOffset != float64(defaultWant.X) || got.YOffset != float64(defaultWant.Y) {
+		t.Fatalf("default-instance variable MarkToMark offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, defaultWant.X, defaultWant.Y)
+	}
+
 	// Invalid point indices must fail consistently through both the combined
 	// and axis-specific resolvers instead of being treated as a zero anchor.
 	invalidPointAnchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: ^uint16(0)}
