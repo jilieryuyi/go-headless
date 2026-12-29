@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   afcea36c5..3203d675f  main       -> origin/main
-Updating afcea36c5..3203d675f
+   1f5f94b90..996146983  main       -> origin/main
+Updating 1f5f94b90..996146983
 Fast-forward
- DEVELOPMENT_PLAN.md | 24 ++++++++++++-----
- font_test.go        | 74 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 92 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md | 25 ++++++++++++++++++++++---
+ font_gdef_test.go   | 25 +++++++++++++++++++++++++
+ 2 files changed, 47 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,46 +19,8 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget|TestItemVariationStoreHighAxisDecodedBudgetBoundary)$' -count=1 -v -timeout=300s =====
-=== RUN   TestItemVariationStoreHighAxisDecodedBudgetBoundary
-=== RUN   TestItemVariationStoreHighAxisDecodedBudgetBoundary/63_axes_and_32_child_headers_exactly_fill_budget
-=== RUN   TestItemVariationStoreHighAxisDecodedBudgetBoundary/33rd_child_header_exceeds_budget_but_remains_physically_probeable
---- PASS: TestItemVariationStoreHighAxisDecodedBudgetBoundary (0.03s)
-    --- PASS: TestItemVariationStoreHighAxisDecodedBudgetBoundary/63_axes_and_32_child_headers_exactly_fill_budget (0.03s)
-    --- PASS: TestItemVariationStoreHighAxisDecodedBudgetBoundary/33rd_child_header_exceeds_budget_but_remains_physically_probeable (0.00s)
-=== RUN   TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget
-=== RUN   TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget/valid_exact-budget_store_is_retained_by_GDEF
-=== RUN   TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget/over-budget_store_is_rejected_by_GDEF_and_standalone_preflight
---- PASS: TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget (0.02s)
-    --- PASS: TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget/valid_exact-budget_store_is_retained_by_GDEF (0.02s)
-    --- PASS: TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget/over-budget_store_is_rejected_by_GDEF_and_standalone_preflight (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	2.973s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.599s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.572s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.504s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.571s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.531s [no tests to run]
-
-===== exit 0 =====
-
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	26.000s
+ok  	github.com/jilieryuyi/go-headless	28.764s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -69,5 +31,61 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions|TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling)$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header
+=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap
+--- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header (0.00s)
+    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap (0.00s)
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling
+=== RUN   TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling
+--- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/reject_delta_completed_by_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling/accept_complete_delta_before_sibling (0.00s)
+=== RUN   TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling
+=== RUN   TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling/GlyphClassDef
+=== RUN   TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling/MarkGlyphSetsDef
+--- PASS: TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling (0.00s)
+    --- PASS: TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling/GlyphClassDef (0.00s)
+    --- PASS: TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling/MarkGlyphSetsDef (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	1.443s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js	0.729s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/file	0.602s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.687s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.648s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.667s [no tests to run]
 
 ===== exit 0 =====
