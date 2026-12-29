@@ -64417,3 +64417,66 @@ func TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically(
 		})
 	}
 }
+
+// TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints verifies
+// that CursivePos Anchor format-2 indices continue across the first contour
+// boundary for both a composite glyph and a nested composite glyph.
+func TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	coordinates := map[string]float64{"wght": 200}
+	context := &gposDeviceContext{Font: font, VariationCoordinates: coordinates}
+	pointAtSecondContour := func(glyph uint16) (GlyphPoint, uint16) {
+		t.Helper()
+		outline, err := font.GlyphOutlineAtVariation(glyph, coordinates)
+		if err != nil {
+			t.Fatalf("resolve varied outline for glyph %d: %v", glyph, err)
+		}
+		if len(outline.Contours) < 2 || len(outline.Contours[0]) == 0 || len(outline.Contours[1]) == 0 {
+			t.Fatalf("glyph %d fixture lacks points on both sides of first contour boundary", glyph)
+		}
+		index := len(outline.Contours[0])
+		if index > int(^uint16(0)) {
+			t.Fatalf("glyph %d flattened point index %d exceeds Anchor format-2 range", glyph, index)
+		}
+		return outline.Contours[1][0], uint16(index)
+	}
+	exitPoint, exitIndex := pointAtSecondContour(2)
+	entryPoint, entryIndex := pointAtSecondContour(3)
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: exitIndex}},
+		3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: entryIndex}},
+	}}
+	for _, test := range []struct {
+		name  string
+		flags *gposPairLookup
+	}{
+		{name: "LTR"},
+		{name: "RTL", flags: &gposPairLookup{lookupFlag: 0x0001}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 2, HasGlyph: true, Advance: 120, XOffset: 7, YOffset: 11},
+				{GlyphID: 3, HasGlyph: true, Advance: 90, XOffset: 13, YOffset: 17},
+			}}
+			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, test.flags, 1, context); err != nil {
+				t.Fatalf("apply %s CursivePos with flattened nested-composite anchors: %v", test.name, err)
+			}
+			wantX := 7 + 120 + float64(exitPoint.X) - float64(entryPoint.X)
+			if got := shaped.Clusters[1].XOffset; got != wantX {
+				t.Fatalf("%s right XOffset = %v; want %v from flattened second-contour points", test.name, got, wantX)
+			}
+			if test.flags == nil {
+				wantY := 11 + float64(exitPoint.Y) - float64(entryPoint.Y)
+				if got := shaped.Clusters[1].YOffset; got != wantY {
+					t.Fatalf("LTR right YOffset = %v; want %v from flattened second-contour points", got, wantY)
+				}
+			} else {
+				wantY := 17 + float64(entryPoint.Y) - float64(exitPoint.Y)
+				if got := shaped.Clusters[0].YOffset; got != wantY {
+					t.Fatalf("RTL left YOffset = %v; want %v from flattened second-contour points", got, wantY)
+				}
+			}
+		})
+	}
+}
+
