@@ -5976,4 +5976,33 @@ func TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings(t *testi
 			t.Fatalf("second empty ItemVariationData rows = %#v, want no rows", parsed.Data[1].Deltas)
 		}
 	})
+
+	t.Run("reject_long_words_delta_row_completed_by_next_subtable", func(t *testing.T) {
+		data := make([]byte, 44)
+		binary.BigEndian.PutUint16(data[0:], 1)   // ItemVariationStore format.
+		binary.BigEndian.PutUint32(data[2:], 16)  // VariationRegionList offset.
+		binary.BigEndian.PutUint16(data[6:], 2)   // Two ItemVariationData subtables.
+		binary.BigEndian.PutUint32(data[8:], 26)  // First ItemVariationData offset.
+		binary.BigEndian.PutUint32(data[12:], 37) // Second starts one byte before first row ends.
+		binary.BigEndian.PutUint16(data[16:], 1)  // One variation axis.
+		binary.BigEndian.PutUint16(data[18:], 1)  // One variation region.
+		binary.BigEndian.PutUint16(data[20:], 0xc000)
+		binary.BigEndian.PutUint16(data[22:], 0)
+		binary.BigEndian.PutUint16(data[24:], 0x4000)
+
+		// LONG_WORDS stores the first delta as int32. Its four-byte row
+		// occupies [34, 38), but the next child begins at 37.
+		binary.BigEndian.PutUint16(data[26:], 1)      // One item.
+		binary.BigEndian.PutUint16(data[28:], 0x8001) // LONG_WORDS, one int32 delta.
+		binary.BigEndian.PutUint16(data[30:], 1)      // One region index.
+		binary.BigEndian.PutUint16(data[32:], 0)
+		binary.BigEndian.PutUint32(data[34:], 0x00000100)
+		binary.BigEndian.PutUint16(data[37:], 0) // Empty next ItemVariationData.
+		binary.BigEndian.PutUint16(data[39:], 0)
+		binary.BigEndian.PutUint16(data[41:], 0)
+
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil {
+			t.Fatal("LONG_WORDS delta row borrowed its final byte from the next ItemVariationData subtable")
+		}
+	})
 }
