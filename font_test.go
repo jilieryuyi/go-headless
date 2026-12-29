@@ -23409,7 +23409,7 @@ func TestItemVariationStoreAcceptsRegionListEndingAtTableBoundary(t *testing.T) 
 	data := make([]byte, regionListOffset+4)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
 	binary.BigEndian.PutUint32(data[2:6], regionListOffset)
-	binary.BigEndian.PutUint16(data[6:8], 0) // No ItemVariationData subtables.
+	binary.BigEndian.PutUint16(data[6:8], 0)                                   // No ItemVariationData subtables.
 	binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 0)   // axisCount
 	binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 0) // regionCount
 
