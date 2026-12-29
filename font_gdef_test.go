@@ -7248,7 +7248,6 @@ func TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings(t *t
 	})
 }
 
-
 // TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings
 // verifies that AttachList and LigCaretList offset directories fit wholly
 // inside their bounded top-level child regions.

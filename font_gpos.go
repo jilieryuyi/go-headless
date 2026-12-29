@@ -6330,4 +6330,3 @@ func validateOpenTypeGDEFOpaqueOffsetDirectory(data []byte, childName string) er
 	}
 	return nil
 }
-

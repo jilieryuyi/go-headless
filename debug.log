@@ -6,22 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4d76e8b2a..6eb3e6c46  main       -> origin/main
-Updating 4d76e8b2a..6eb3e6c46
+   eb3bd2449..ee7fd649b  main       -> origin/main
+Updating eb3bd2449..ee7fd649b
 Fast-forward
  DEVELOPMENT_PLAN.md | 27 ++++++++++++++++++++++-----
- font_gdef_test.go   | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
- font_gpos.go        | 13 +++++++++++++
- 3 files changed, 84 insertions(+), 5 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go =====
+ font_gdef_test.go   | 52 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ font_gpos.go        | 24 ++++++++++++++++++++----
+ 3 files changed, 94 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	24.609s
+ok  	github.com/jilieryuyi/go-headless	24.515s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -39,39 +35,39 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings$' -count=1 -v -timeout=300s =====
-=== RUN   TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings
-=== RUN   TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/AttachList_before_LigCaretList
-=== RUN   TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/LigCaretList_before_MarkAttachClassDef
---- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/AttachList_before_LigCaretList (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/LigCaretList_before_MarkAttachClassDef (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef
+--- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings (0.00s)
+    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList (0.00s)
+    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.086s
+ok  	github.com/jilieryuyi/go-headless	0.225s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.360s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.205s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.272s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.144s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.291s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.169s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.336s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.187s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.318s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.144s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings|TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges)$' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings|TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings|TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges)$' -count=1 -v -timeout=300s =====
 === RUN   TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges
 === RUN   TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges/GDEF_1.0
 === RUN   TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges/GDEF_1.2
@@ -86,32 +82,38 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.318s [no tests to run]
 --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings (0.00s)
     --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/AttachList_before_LigCaretList (0.00s)
     --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/LigCaretList_before_MarkAttachClassDef (0.00s)
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef
+--- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings (0.00s)
+    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList (0.00s)
+    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.753s
+ok  	github.com/jilieryuyi/go-headless	0.249s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.336s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.207s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.289s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.126s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.289s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.145s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.317s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.167s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.289s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.187s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings|TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions|TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias)$' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings|TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings|TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions|TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias)$' -count=1 -v -timeout=300s =====
 === RUN   TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges
 === RUN   TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges/GDEF_1.0
 === RUN   TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges/GDEF_1.2
@@ -166,27 +168,33 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.289s [no tests to run]
 --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings (0.00s)
     --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/AttachList_before_LigCaretList (0.00s)
     --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/LigCaretList_before_MarkAttachClassDef (0.00s)
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList
+=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef
+--- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings (0.00s)
+    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList (0.00s)
+    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.404s
+ok  	github.com/jilieryuyi/go-headless	0.240s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.379s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.216s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.310s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.191s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.310s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.130s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.351s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.190s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.328s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.150s [no tests to run]
 
 ===== exit 0 =====
