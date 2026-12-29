@@ -97,7 +97,33 @@
 - [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe accept the exact record boundary; verify the decoded axis triple is `0, 0.5, 1`.
 - [x] First local validation attempt exposed a test-only compile error: `variationRegion` is a struct, and its axis slice is `Regions[0].Axes`. The initial run's `debug.log` blob SHA is `faa20e55f644fc050fcb9bdf7e7aa3afab75c351`; full, focused, and regression commands exited 1 before the target test could run.
 - [x] Correct the assertion to inspect `Regions[0].Axes` and verify the normalized axis triple; fix committed to `main` as `863705616945dabc99d7e4d815a1d876f61733cb`.
-- [ ] Run `gofmt -w font_test.go` and the focused Stage 4582 test locally.
+- [x] Run `gofmt -w font_test.go`; latest user root `debug.log` blob SHA `57d807b101f53388c0c4e110564e06bab5ed44d0` records exit 0.
+- [x] Run focused `TestItemVariationStoreAcceptsRegionRecordsEndingAtTableBoundary`; exit 0.
+- [x] Run related ItemVariationStore boundary/offset/extent/overlap and GDEF uint32-offset regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. Full JSONL stream contains no failing test or build-fail event.
+- [x] Ignore CI results; acceptance is based only on the user-provided local log.
+
+**Status:** ACCEPTED. The corrected test compiled and passed in both the focused run and full local suite. The five independent decoder/preflight/range paths accept a complete final six-byte axis record exactly at the table boundary. No production code changed.
+
+**Acceptance:** A complete VariationRegion axis triple ending exactly at the enclosing ItemVariationStore boundary is accepted consistently by all decoder and preflight helpers.
+
+---
+
+## Font Stage 4583 — reject a VariationRegion axis triple truncated at the table boundary (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Add a one-axis, one-region ItemVariationStore whose final F2DOT14 axis triple is one byte short.
+- [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject the truncated record.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary`.
+- [ ] Run related Stage 4581/4582 boundary tests, malformed/truncated ItemVariationStore extent tests, and GDEF 1.3 offset regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the latest user root `debug*.log`; record exact exits and JSONL failures, ignore CI results.
+- [ ] Keep all changes on `main`; after each code commit, provide the next local test command in the conversation.
+
+**Status:** TEST COMMITTED TO `main`; local validation pending. Test-only change; production parser unchanged.
+
+**Acceptance:** A VariationRegionList declaring a complete six-byte axis triple but ending with only five payload bytes is rejected by every ItemVariationStore decoder and range/preflight reader.
 - [ ] Run the Stage 4581 empty-list exact-boundary case, Stage 4580 out-of-range uint32 guard, and related ItemVariationStore extent/overlap regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, and update this stage.
