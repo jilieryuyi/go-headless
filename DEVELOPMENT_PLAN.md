@@ -783,11 +783,29 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4520 — enforce the decoded matrix budget across multiple ItemVariationData subtables (2026-12-29)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Construct two individually sub-budget ItemVariationData subtables, each with 25 rows and 20,000 region indices, sharing one valid 32,767-region, zero-axis VariationRegionList.
-- [ ] Prove the combined decoded accounting exceeds `maxItemVariationStoreDecodedValues` only after both subtables are included; this guards against accidentally applying the limit independently per child instead of cumulatively across the store.
-- [ ] Require the allocating decoder and encoded-length preflight to reject the aggregate over-budget store.
-- [ ] Require the allocation-free physical range probe to return both complete, non-overlapping child ranges because it does not materialize the decoded matrix.
-- [ ] Run formatting, the focused Stage 4520 regression, all three exact/over-budget boundary regressions, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests and fuzz seeds, and `go test ./... -timeout=300s`; ignore CI results.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Construct two individually sub-budget ItemVariationData subtables, each with 25 rows and 20,000 region indices, sharing one valid 32,767-region, zero-axis VariationRegionList.
+- [x] Verify combined decoded accounting exceeds `maxItemVariationStoreDecodedValues` only after both subtables are included.
+- [x] Require the allocating decoder and encoded-length preflight to reject the aggregate over-budget store.
+- [x] Require the allocation-free physical range probe to return both complete, non-overlapping child ranges.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused `TestItemVariationStoreMatrixBudgetAccumulatesAcrossSubtables` passed.
+- [x] All three exact/over-budget boundary tests, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR regressions, and relevant fuzz seeds passed.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0.
+- [ ] JSON-mode full suite was not present in the log; do not infer its result. Ignore CI results.
 
-**Status:** PLANNED; test coverage and local validation pending. This isolates cumulative accounting across multiple children rather than repeating the single-child matrix boundary from Stage 4519.
+**Status:** ACCEPTED; formatting, focused, related, fuzz-seed, and non-JSON full-suite validation verified from the latest user-provided root `debug.log`. Both children are individually below the decoded-value limit, but their combined matrix, row, index, region, and header accounting is rejected by the decoder and encoded-length preflight. The allocation-free range probe still returns both complete physical ranges.
+
+**Commit:** `354c6de28ae35debb9d086d0137a31f947f31ad5` (test).
+
+
+## Font Stage 4521 — verify exact cumulative decoded-matrix budget across multiple subtables (2026-12-29)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Build a two-subtable, zero-axis ItemVariationStore whose combined region records, top-level data headers, per-child row/index counts, and delta matrices exactly equal `maxItemVariationStoreDecodedValues`.
+- [ ] Use 30 region records and 30 region indices per child, with 16,911 rows in each child, so neither child alone reaches the limit but the complete store does.
+- [ ] Assert the decoder accepts the exact aggregate boundary and materializes both complete delta matrices; assert the encoded-length preflight returns the exact complete physical extent.
+- [ ] Add a first-over-budget control by increasing the second child by one row; require decoder and encoded-length preflight to reject it, while the allocation-free range probe still returns both child extents.
+- [ ] Run formatting, the focused Stage 4521 regression, all four budget-boundary tests, related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests and fuzz seeds, and `go test ./... -timeout=300s`; ignore CI results.
+
+**Status:** PLANNED; regression coverage and local validation pending. This complements Stage 4520 by checking the exact cumulative acceptance boundary, not just aggregate rejection.
