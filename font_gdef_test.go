@@ -6337,7 +6337,7 @@ func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild(t *tes
 		binary.BigEndian.PutUint32(data[0:], 0x00010002)
 		binary.BigEndian.PutUint16(data[4:], uint16(glyphClassOffset))
 		binary.BigEndian.PutUint16(data[12:], 14)
-		sets := data[14:glyphClassOffset]
+		sets := data[14:]
 		binary.BigEndian.PutUint16(sets[0:], 1) // MarkGlyphSetsDef format.
 		binary.BigEndian.PutUint16(sets[2:], 1) // One mark glyph set.
 		binary.BigEndian.PutUint32(sets[4:], 8)
