@@ -64289,3 +64289,72 @@ func TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow(t *testi
 		}
 	})
 }
+
+// TestGPOSCursivePositioningUsesVariationAwareCompositeOutline verifies that
+// CursivePos resolves Anchor format-2 points from each glyph's active
+// variable-font outline in both LTR and RTL positioning passes.
+func TestGPOSCursivePositioningUsesVariationAwareCompositeOutline(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	coordinates := map[string]float64{"wght": 200}
+	context := &gposDeviceContext{Font: font, VariationCoordinates: coordinates}
+
+	leftOutline, err := font.GlyphOutlineAtVariation(2, coordinates)
+	if err != nil {
+		t.Fatalf("resolve varied left composite outline: %v", err)
+	}
+	rightOutline, err := font.GlyphOutlineAtVariation(3, coordinates)
+	if err != nil {
+		t.Fatalf("resolve varied right nested-composite outline: %v", err)
+	}
+	if len(leftOutline.Contours) == 0 || len(leftOutline.Contours[0]) == 0 ||
+		len(rightOutline.Contours) == 0 || len(rightOutline.Contours[0]) == 0 {
+		t.Fatal("variable composite fixture has no point zero")
+	}
+	exitPoint := leftOutline.Contours[0][0]
+	entryPoint := rightOutline.Contours[0][0]
+	if exitPoint == entryPoint {
+		t.Fatalf("fixture anchors unexpectedly coincide: left=%+v right=%+v", exitPoint, entryPoint)
+	}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
+		3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
+	}}
+
+	t.Run("LTR resolves both varied point anchors", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 2, HasGlyph: true, Advance: 120, XOffset: 7, YOffset: 11},
+			{GlyphID: 3, HasGlyph: true, Advance: 90, XOffset: 13, YOffset: 17},
+		}}
+		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, nil, 1, context); err != nil {
+			t.Fatalf("apply LTR variable composite CursivePos: %v", err)
+		}
+		wantX := 7 + 120 + float64(exitPoint.X) - float64(entryPoint.X)
+		wantY := 11 + float64(exitPoint.Y) - float64(entryPoint.Y)
+		got := shaped.Clusters[1]
+		if got.XOffset != wantX || got.YOffset != wantY {
+			t.Fatalf("LTR CursivePos offsets = (%v,%v); want (%v,%v) from varied points", got.XOffset, got.YOffset, wantX, wantY)
+		}
+	})
+
+	t.Run("RTL resolves varied points in both axis passes", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 2, HasGlyph: true, Advance: 120, XOffset: 7, YOffset: 11},
+			{GlyphID: 3, HasGlyph: true, Advance: 90, XOffset: 13, YOffset: 17},
+		}}
+		flags := &gposPairLookup{lookupFlag: 0x0001} // RightToLeft.
+		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1, context); err != nil {
+			t.Fatalf("apply RTL variable composite CursivePos: %v", err)
+		}
+		wantLeftY := 17 + float64(entryPoint.Y) - float64(exitPoint.Y)
+		wantRightX := 7 + 120 + float64(exitPoint.X) - float64(entryPoint.X)
+		if got := shaped.Clusters[0].YOffset; got != wantLeftY {
+			t.Fatalf("RTL left YOffset = %v; want %v from varied points", got, wantLeftY)
+		}
+		if got := shaped.Clusters[1].XOffset; got != wantRightX {
+			t.Fatalf("RTL right XOffset = %v; want %v from varied points", got, wantRightX)
+		}
+		if got := shaped.Clusters[1].YOffset; got != 17 {
+			t.Fatalf("RTL right YOffset = %v; want unchanged 17", got)
+		}
+	})
+}
