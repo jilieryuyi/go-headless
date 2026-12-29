@@ -7816,3 +7816,73 @@ func TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues(t *testing.T) {
 		}
 	}
 }
+
+// TestOpenTypeGDEFClassDefinitionFormat2MaximumRangeCount verifies that both
+// GDEF ClassDef namespaces accept the largest uint16 range-record count while
+// preserving every glyph's class across adjacent singleton ranges.
+func TestOpenTypeGDEFClassDefinitionFormat2MaximumRangeCount(t *testing.T) {
+	const glyphCount = 65535
+	for _, tc := range []struct {
+		name       string
+		offsetAt   int
+		classValue func(int) uint16
+	}{
+		{
+			name:     "GlyphClassDef",
+			offsetAt: 4,
+			classValue: func(glyph int) uint16 {
+				return uint16(glyph % 5)
+			},
+		},
+		{
+			name:     "MarkAttachClassDef",
+			offsetAt: 10,
+			classValue: func(glyph int) uint16 {
+				return uint16(glyph)
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const classDefOffset = 12
+			data := make([]byte, classDefOffset+4+glyphCount*6)
+			binary.BigEndian.PutUint32(data[0:], 0x00010000)
+			binary.BigEndian.PutUint16(data[tc.offsetAt:], classDefOffset)
+			binary.BigEndian.PutUint16(data[classDefOffset:], 2) // ClassDef Format 2.
+			binary.BigEndian.PutUint16(data[classDefOffset+2:], glyphCount)
+
+			for glyph := 0; glyph < glyphCount; glyph++ {
+				record := data[classDefOffset+4+glyph*6 : classDefOffset+10+glyph*6]
+				binary.BigEndian.PutUint16(record[0:], uint16(glyph))
+				binary.BigEndian.PutUint16(record[2:], uint16(glyph))
+				binary.BigEndian.PutUint16(record[4:], tc.classValue(glyph))
+			}
+
+			got, err := parseOpenTypeGDEF(data, glyphCount)
+			if err != nil {
+				t.Fatalf("parse maximum-count %s Format 2: %v", tc.name, err)
+			}
+
+			var classes []uint16
+			switch tc.name {
+			case "GlyphClassDef":
+				if !got.hasGlyphClassDef {
+					t.Fatal("GlyphClassDef presence flag is false")
+				}
+				classes = got.glyphClasses
+			case "MarkAttachClassDef":
+				if !got.hasMarkAttachClassDef {
+					t.Fatal("MarkAttachClassDef presence flag is false")
+				}
+				classes = got.markAttachClasses
+			}
+			if len(classes) != glyphCount {
+				t.Fatalf("%s decoded %d glyph classes, want %d", tc.name, len(classes), glyphCount)
+			}
+			for glyph, classValue := range classes {
+				if want := tc.classValue(glyph); classValue != want {
+					t.Fatalf("%s glyph %d class = %d, want %d", tc.name, glyph, classValue, want)
+				}
+			}
+		})
+	}
+}
