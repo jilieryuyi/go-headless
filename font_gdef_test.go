@@ -6016,6 +6016,9 @@ func TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling(t *testing
 		field int
 	}{
 		{name: "GlyphClassDef", field: 4},
+		{name: "AttachList", field: 6},
+		{name: "LigCaretList", field: 8},
+		{name: "MarkAttachClassDef", field: 10},
 		{name: "MarkGlyphSetsDef", field: 12},
 	} {
 		t.Run(sibling.name, func(t *testing.T) {
