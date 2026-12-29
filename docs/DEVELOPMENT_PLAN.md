@@ -34983,3 +34983,20 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Test commit:** e2c5d75d23ef02bb47bc19436ca5da40b9aa36f4.
 **Plan/test-status commit:** 847cc5a06085693fd982b924ddf9dda12e8203de.
+
+## Font Stage 4485 — exercise variable composite Anchor format-2 through CursivePos (2026-12-29)
+
+- [x] Add coverage to the existing font_test.go; do not create a new test file.
+- [x] Build both CursivePos anchors from point zero of distinct variable composite glyphs (a composite and a nested composite), resolving expected points from GlyphOutlineAtVariation.
+- [x] Verify LTR CursivePos uses the varied exit and entry points for both offsets.
+- [x] Verify RTL CursivePos uses the varied points in its separate Y-only reverse pass and X-only horizontal pass.
+- [ ] Run gofmt -w font_test.go.
+- [ ] Run the focused TestGPOSCursivePositioningUsesVariationAwareCompositeOutline regression.
+- [ ] Run related CursivePos, GPOS Anchor format-2, variable composite-outline and rollback tests.
+- [ ] Run go test ./... -json -timeout=300s. Ignore all CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO main; formatting and local runtime validation pending. The test reuses the existing variable composite-gvar fixture and adds no test file or production-code change.
+
+**Acceptance:** LTR and RTL CursivePos offsets match the active variable-font outline points for both participating glyphs; RTL verifies both independent axis passes.
+ 
+**Test commit:** 8d6f386b1be2f5d069173dee444e4afbe3887f7b.
