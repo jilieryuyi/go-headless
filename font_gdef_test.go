@@ -5339,9 +5339,13 @@ func TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges(t *test
 			data := make([]byte, 32)
 			binary.BigEndian.PutUint32(data, version.value)
 			binary.BigEndian.PutUint16(data[6:], uint16(version.headerEnd))
-			binary.BigEndian.PutUint16(data[8:], uint16(len(data)-4))
+			binary.BigEndian.PutUint16(data[8:], uint16(len(data)-8))
+			// Each opaque child still has a CoverageOffset; place a minimal
+			// four-byte Coverage header immediately after its fixed header.
+			binary.BigEndian.PutUint16(data[version.headerEnd:], 4)
+			binary.BigEndian.PutUint16(data[len(data)-8:], 4)
 			if _, err := parseOpenTypeGDEF(data, 8); err != nil {
-				t.Fatalf("accept opaque children at header end and final four-byte range: %v", err)
+				t.Fatalf("accept opaque children at header end with bounded Coverage headers: %v", err)
 			}
 
 			for _, offset := range []int{version.headerEnd - 1, len(data) - 3} {
@@ -7206,29 +7210,32 @@ func TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias(t *testing.T) {
 func TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings(t *testing.T) {
 	t.Run("AttachList_before_LigCaretList", func(t *testing.T) {
 		build := func(ligCaretOffset int) []byte {
-			data := make([]byte, 22)
+			data := make([]byte, 28)
 			binary.BigEndian.PutUint32(data, 0x00010002)
 			binary.BigEndian.PutUint16(data[6:], 14) // AttachList.
 			binary.BigEndian.PutUint16(data[8:], uint16(ligCaretOffset))
+			binary.BigEndian.PutUint16(data[14:], 4) // CoverageOffset.
+			binary.BigEndian.PutUint16(data[ligCaretOffset:], 4) // CoverageOffset.
 			return data
 		}
 
-		if _, err := parseOpenTypeGDEF(build(17), 8); err == nil ||
+		if _, err := parseOpenTypeGDEF(build(21), 8); err == nil ||
 			!strings.Contains(err.Error(), "truncated GDEF AttachList header") {
 			t.Fatalf("overlapped AttachList header error = %v, want truncated-header rejection", err)
 		}
 
-		if _, err := parseOpenTypeGDEF(build(18), 8); err != nil {
+		if _, err := parseOpenTypeGDEF(build(22), 8); err != nil {
 			t.Fatalf("parse AttachList with exact four-byte sibling adjacency: %v", err)
 		}
 	})
 
 	t.Run("LigCaretList_before_MarkAttachClassDef", func(t *testing.T) {
 		build := func(markAttachOffset int) []byte {
-			data := make([]byte, 22)
+			data := make([]byte, 26)
 			binary.BigEndian.PutUint32(data, 0x00010000)
 			binary.BigEndian.PutUint16(data[8:], 12) // LigCaretList.
 			binary.BigEndian.PutUint16(data[10:], uint16(markAttachOffset))
+			binary.BigEndian.PutUint16(data[12:], 4) // CoverageOffset.
 			// MarkAttachClassDef format 1 with zero glyphs is a valid
 			// six-byte child and makes the sibling boundary explicit.
 			binary.BigEndian.PutUint16(data[markAttachOffset:], 1)
@@ -7242,7 +7249,7 @@ func TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings(t *t
 			t.Fatalf("overlapped LigCaretList header error = %v, want truncated-header rejection", err)
 		}
 
-		if _, err := parseOpenTypeGDEF(build(16), 8); err != nil {
+		if _, err := parseOpenTypeGDEF(build(20), 8); err != nil {
 			t.Fatalf("parse LigCaretList with exact four-byte sibling adjacency: %v", err)
 		}
 	})
