@@ -7607,3 +7607,41 @@ func TestGDEFParsedMarkGlyphSetRespectsMaximumGlyphCountBoundary(t *testing.T) {
 		t.Fatal("parsed MarkGlyphSet unexpectedly contains out-of-range glyph ID 65,535")
 	}
 }
+
+// TestGDEFClassDefinitionMaximumClassCountBoundary verifies that the largest
+// representable ClassDef class count admits class 65,534 but not class 65,535.
+func TestGDEFClassDefinitionMaximumClassCountBoundary(t *testing.T) {
+	tests := []struct {
+		name string
+		data []byte
+	}{
+		{
+			name: "format 1",
+			data: []byte{0, 1, 0, 0, 0, 1, 0xff, 0xfe},
+		},
+		{
+			name: "format 2",
+			data: []byte{0, 2, 0, 1, 0, 0, 0, 0, 0xff, 0xfe},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name+"/maximum valid class", func(t *testing.T) {
+			classes, err := parseOpenTypeClassDefinition(tc.data, 0, 1, ^uint16(0))
+			if err != nil {
+				t.Fatalf("parse maximum valid class ID 65,534: %v", err)
+			}
+			if len(classes) != 1 || classes[0] != ^uint16(0)-1 {
+				t.Fatalf("ClassDef classes = %v, want [65534]", classes)
+			}
+		})
+
+		t.Run(tc.name+"/first out-of-range class", func(t *testing.T) {
+			invalid := append([]byte(nil), tc.data...)
+			binary.BigEndian.PutUint16(invalid[len(invalid)-2:], ^uint16(0))
+			if _, err := parseOpenTypeClassDefinition(invalid, 0, 1, ^uint16(0)); err == nil {
+				t.Fatal("accepted class ID 65,535 with classCount 65,535")
+			}
+		})
+	}
+}
