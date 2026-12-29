@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1ce2a3961..b09935edb  main       -> origin/main
-Updating 1ce2a3961..b09935edb
+   e901fc5d6..7483d065c  main       -> origin/main
+Updating e901fc5d6..7483d065c
 Fast-forward
  DEVELOPMENT_PLAN.md | 19 +++++++++++++++++--
- font_gdef_test.go   | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 66 insertions(+), 2 deletions(-)
+ font_gdef_test.go   | 24 ++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	28.597s
+ok  	github.com/jilieryuyi/go-headless	28.117s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -38,240 +38,102 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader$' -count=1 -v -timeout=120s =====
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_4
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_5
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_6
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_4
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_5
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_6
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/32-bit_ItemVariationStore_offset
---- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_4 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_5 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_6 (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_4 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_5 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_6 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/32-bit_ItemVariationStore_offset (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFMarkGlyphSetsCoverageRegions$' -count=1 -v -timeout=120s =====
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_uint32_maximum_coverage_offset_without_wrapping
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_duplicate_coverage_offsets
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_uint32_maximum_coverage_offset_without_wrapping (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_duplicate_coverage_offsets (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.669s
+ok  	github.com/jilieryuyi/go-headless	0.716s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.463s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.452s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.434s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.421s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.371s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.421s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.433s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.421s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.432s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.420s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader|TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength)$' -count=1 -v -timeout=120s =====
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_4
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_5
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_6
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_4
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_5
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_6
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/32-bit_ItemVariationStore_offset
---- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_4 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_5 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_6 (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_4 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_5 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_6 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/32-bit_ItemVariationStore_offset (0.00s)
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.0
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.2
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.3
---- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.0 (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.2 (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.3 (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFMarkGlyphSetsCoverageRegions|TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet|TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild|TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet)$' -count=1 -v -timeout=180s =====
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_uint32_maximum_coverage_offset_without_wrapping
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_duplicate_coverage_offsets
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reverse-ordered_coverage_offsets_decode_independently (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_cannot_borrow_bytes_from_following_sibling (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_uint32_maximum_coverage_offset_without_wrapping (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/reject_duplicate_coverage_offsets (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet
+=== RUN   TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet/reject_second_set_overlapping_final_coverage_glyph_byte
+=== RUN   TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet/accept_exact_coverage_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet/reject_second_set_overlapping_final_coverage_glyph_byte (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet/accept_exact_coverage_adjacency (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild/reject_mark_glyph_sets_coverage_borrowing_from_next_child
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild/accept_exact_gdef_child_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild/reject_mark_glyph_sets_coverage_borrowing_from_next_child (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild/accept_exact_gdef_child_adjacency (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/reject_offset_directory_truncated_by_one_byte
+=== RUN   TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/accept_exact_child_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/reject_offset_directory_truncated_by_one_byte (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetsOffsetDirectoryCannotBorrowFromFollowingGDEFChild/accept_exact_child_adjacency (0.00s)
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet/reject_format2_range_record_truncated_by_next_set
+=== RUN   TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet/accept_exact_format2_coverage_adjacency
+--- PASS: TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet/reject_format2_range_record_truncated_by_next_set (0.00s)
+    --- PASS: TestOpenTypeGDEFMarkGlyphSetFormat2CoverageCannotBorrowFromFollowingSet/accept_exact_format2_coverage_adjacency (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.732s
+ok  	github.com/jilieryuyi/go-headless	0.828s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.426s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.486s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.344s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.420s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.371s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.466s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.389s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.438s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.407s [no tests to run]
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFRejectsUndefinedVersion|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions|TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength|TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader|TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions|TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings|TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings|TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias|TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias)$' -count=1 -v -timeout=180s =====
-=== RUN   TestOpenTypeGDEFRejectsUndefinedVersion
---- PASS: TestOpenTypeGDEFRejectsUndefinedVersion (0.00s)
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_4
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_5
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_6
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_2
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_3
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_4
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_5
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_6
-=== RUN   TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/32-bit_ItemVariationStore_offset
---- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_4 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_5 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.2/offset_slot_6 (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_2 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_3 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_4 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_5 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/offset_slot_6 (0.00s)
-        --- PASS: TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader/GDEF_1.3/32-bit_ItemVariationStore_offset (0.00s)
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.0
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.2
-=== RUN   TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.3
---- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.0 (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.2 (0.00s)
-    --- PASS: TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength/GDEF_1.3 (0.00s)
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header
-=== RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap
---- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/duplicate_opaque_sibling_offsets_are_rejected (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.2_MarkGlyphSets_offset_cannot_overlap_header (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_offset_cannot_overlap_header (0.00s)
-    --- PASS: TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.3_ItemVariationStore_uint32_offset_cannot_wrap (0.00s)
-=== RUN   TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias
-=== RUN   TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_MarkAttachClassDef
-=== RUN   TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_MarkGlyphSetsDef
-=== RUN   TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias/MarkAttachClassDef_and_MarkGlyphSetsDef
---- PASS: TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias (0.00s)
-    --- PASS: TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_MarkAttachClassDef (0.00s)
-    --- PASS: TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_MarkGlyphSetsDef (0.00s)
-    --- PASS: TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias/MarkAttachClassDef_and_MarkGlyphSetsDef (0.00s)
-=== RUN   TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias
-=== RUN   TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_AttachList
-=== RUN   TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/LigCaretList_and_MarkGlyphSetsDef
---- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/GlyphClassDef_and_AttachList (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias/LigCaretList_and_MarkGlyphSetsDef (0.00s)
-=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias
-=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/GlyphClassDef_and_LigCaretList
-=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_LigCaretList
-=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkAttachClassDef
-=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkGlyphSetsDef
-=== RUN   TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/LigCaretList_and_MarkAttachClassDef
---- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias (0.00s)
-    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/GlyphClassDef_and_LigCaretList (0.00s)
-    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_LigCaretList (0.00s)
-    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkAttachClassDef (0.00s)
-    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/AttachList_and_MarkGlyphSetsDef (0.00s)
-    --- PASS: TestOpenTypeGDEFOtherTopLevelChildrenCannotAlias/LigCaretList_and_MarkAttachClassDef (0.00s)
-=== RUN   TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings
-=== RUN   TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/AttachList_before_LigCaretList
-=== RUN   TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/LigCaretList_before_MarkAttachClassDef
---- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/AttachList_before_LigCaretList (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings/LigCaretList_before_MarkAttachClassDef (0.00s)
-=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings
-=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList
-=== RUN   TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef
---- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/AttachList_directory_before_LigCaretList (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings/LigCaretList_directory_before_MarkAttachClassDef (0.00s)
-=== RUN   TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions
-=== RUN   TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions/AttachList
-=== RUN   TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions/LigCaretList
---- PASS: TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions/AttachList (0.00s)
-    --- PASS: TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions/LigCaretList (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.621s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.502s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.470s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.408s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.470s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.470s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.420s [no tests to run]
 
 ===== exit 0 =====
