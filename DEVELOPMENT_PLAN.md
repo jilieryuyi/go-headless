@@ -1025,6 +1025,23 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4551 — reject aliased typed GDEF top-level children (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add typed-child alias cases for GlyphClassDef/MarkAttachClassDef in GDEF 1.0, and GlyphClassDef/MarkGlyphSetsDef plus MarkAttachClassDef/MarkGlyphSetsDef in GDEF 1.2.
+- [x] Require the parser to reject each shared child offset with the duplicate-child-offset error.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4551 test.
+- [ ] Run related GDEF top-level offset, ItemVariationStore alias, MarkGlyphSets sibling-boundary, and ClassDef sibling-boundary regressions.
+- [ ] Rerun focused tests for Stages 4550, 4549, and 4548 to close their logged-command mismatches.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `33c63261c32a372a4d531f957f02b8278135b544`. The existing GDEF parser already sorts the top-level child offsets and rejects duplicates before parsing child payloads; this stage locks that invariant for typed child combinations.
+
+**Acceptance:** Distinct typed GDEF child entries must not share an offset, including class-definition and MarkGlyphSetsDef combinations; the parser must reject the alias before interpreting the shared payload as either child type.
+
+---
+
 ## Font Stage 4550 — bound MarkAttachClassDef format 2 header by ItemVariationStore (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
@@ -1033,10 +1050,10 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4550 test.
 - [ ] Run related MarkAttachClassDef format 1/2 header and record/array, GlyphClassDef format 1/2 header and record/array, and GDEF offset-boundary regressions.
 - [ ] Rerun the Stage 4549 and Stage 4548 focused tests to close their logged-command mismatches.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [x] Run `go test ./... -timeout=300s`; passed (exit 0). Ignore CI results.
 - [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `dc5bbf02f6c245b68dfd7f36dad81338e1361963`. The fixture isolates the MarkAttachClassDef format 2 four-byte header boundary; no production parser change is made because the existing bounded-child parser already enforces the sibling extent.
+**Status:** ACCEPTED WITH LOGGING NOTE. The latest root `debug.log` shows the full suite passed (exit 0), which includes Stage 4550. However, the logged focused and related commands targeted earlier GDEF cases and did not name Stage 4550; a matching focused rerun remains requested. No production parser change was needed.
 
 **Acceptance:** MarkAttachClassDef format 2 cannot borrow its final range-count header byte from the following ItemVariationStore; exact adjacency remains valid and the empty variation store is decoded.
 
