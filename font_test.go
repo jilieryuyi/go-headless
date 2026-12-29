@@ -47797,7 +47797,8 @@ func TestItemVariationStoreThreeSubtablesPreserveEveryOffsetPermutation(t *testi
 			}
 			binary.BigEndian.PutUint16(data[20:22], 1) // One axis.
 			binary.BigEndian.PutUint16(data[22:24], 1) // One region.
-			binary.BigEndian.PutUint16(data[24:26], uint16(int16(-16384)))
+			negativeRegionStart := int16(-16384)
+			binary.BigEndian.PutUint16(data[24:26], uint16(negativeRegionStart))
 			binary.BigEndian.PutUint16(data[26:28], 0)
 			binary.BigEndian.PutUint16(data[28:30], uint16(int16(16384)))
 			for physical, delta := range deltas {
