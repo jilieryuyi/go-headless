@@ -819,11 +819,11 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4522 — cross-check ItemVariationStore physical overlap rejection at decoded-budget overflow (2026-12-29)
 
-- [ ] Reuse `font_test.go`; do not add a test file.
-- [ ] Build an aggregate-over-budget store with multiple ItemVariationData children and deliberately make their physical extents overlap while keeping each child header and row payload readable.
-- [ ] Require the allocation-free range probe to reject the physical overlap even though it intentionally does not enforce the decoded-allocation budget.
-- [ ] Assert the allocating decoder and encoded-length preflight reject the same fixture without accepting a partially decoded store; document the expected validation precedence if their diagnostics differ.
-- [ ] Keep a non-overlapping over-budget control proving the range probe still returns every complete child extent.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Build an aggregate-over-budget store with two individually sub-budget ItemVariationData children whose physical extents overlap while both child headers and row payloads remain readable.
+- [x] Require the allocation-free range probe to reject the physical overlap even though it intentionally does not enforce the decoded-allocation budget.
+- [x] Assert the allocating decoder and encoded-length preflight reject the same fixture. Their expected diagnostic is the decoded-value budget: both perform cumulative budget accounting while walking children, before the final sorted-range overlap pass. The range probe, which omits decoded-budget accounting, reaches and reports the physical overlap.
+- [x] Keep a non-overlapping over-budget control proving the range probe still returns both exact complete child extents while decoder and preflight reject the aggregate budget.
 - [ ] Run formatting, focused Stage 4522 tests, all existing ItemVariationStore overlap/alias/adjacency and budget-boundary regressions, relevant fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
 
-**Status:** PLANNED. This tests the boundary between the range probe's physical-structure contract and the decoder/preflight decoded-allocation budget, ensuring an over-budget input cannot conceal overlapping child storage.
+**Status:** IMPLEMENTED; awaiting user local validation. This stage tests the boundary between the range probe's physical-structure contract and the decoder/preflight decoded-allocation budget. Validation precedence is intentional: decoder and preflight report budget overflow before their later overlap check; the physical range probe independently rejects overlapping child storage.
