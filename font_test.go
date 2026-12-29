@@ -65535,7 +65535,6 @@ func TestItemVariationStoreDecodedValueBudgetBoundary(t *testing.T) {
 		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
 		binary.BigEndian.PutUint32(data[2:6], uint32(len(data)))
 		binary.BigEndian.PutUint16(data[6:8], dataCount)
-		regionOffset := len(data)
 		data = append(data, 0, 0, 0, 1) // Zero axes, one empty region.
 
 		remainingRows := rowTotal + extraRows
@@ -65553,7 +65552,6 @@ func TestItemVariationStoreDecodedValueBudgetBoundary(t *testing.T) {
 			binary.BigEndian.PutUint16(child[6:8], 0) // Region zero.
 			data = append(data, child...)
 		}
-		_ = regionOffset
 		return data
 	}
 
