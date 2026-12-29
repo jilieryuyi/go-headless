@@ -74,17 +74,36 @@
 
 ## Font Stage 4581 — accept a VariationRegionList ending exactly at the store boundary (2026-12-30)
 
-- [x] Reuse the existing `font_test.go`; do not add another test file or modify production code without a demonstrated defect.
+- [x] Reuse the existing `font_test.go`; no new test file and no production change.
 - [x] Add a minimal valid ItemVariationStore whose 32-bit region-list offset is 8 and whose empty VariationRegionList occupies the final four bytes of the table.
 - [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all accept the exact inclusive boundary.
-- [ ] Run `gofmt -w font_test.go` and the focused Stage 4581 test locally.
-- [ ] Run the Stage 4580 out-of-range uint32 guard and related ItemVariationStore extent/overlap regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+- [x] Run `gofmt -w font_test.go`; user root `debug.log` blob SHA `039c32db1af5cd2faf0f046e7e9c05c9fbff0bce`, exit 0.
+- [x] Run focused `TestItemVariationStoreAcceptsRegionListEndingAtTableBoundary`; exit 0, parent test passed.
+- [x] Run Stage 4580 out-of-range uint32 guard and related ItemVariationStore extent/overlap/GDEF uint32-offset regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 17,607 run events, 17,611 pass events (including package pass events), 7 skip events, zero fail events, zero build-fail events.
+- [x] Ignore CI results; acceptance is based only on the user-provided local log.
 
-**Status:** TEST COMMITTED TO `main`; local validation is pending.
+**Status:** ACCEPTED. The exact empty VariationRegionList boundary is accepted by all five decoder/preflight/range readers; the focused test, related regressions, and full local suite passed. The focused test appears as a run/pass event in the full JSONL stream and was also run directly. Production code is unchanged.
 
 **Acceptance:** A valid empty VariationRegionList whose four-byte header ends exactly at the enclosing ItemVariationStore boundary is accepted consistently by all decoder and preflight helpers.
+
+
+---
+
+## Font Stage 4582 — accept VariationRegionList records ending exactly at the store boundary (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Add a valid ItemVariationStore with one axis and one region whose six-byte F2DOT14 axis triple occupies the final six bytes of the enclosing table.
+- [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe accept the exact record boundary; verify one decoded axis triple.
+- [ ] Run `gofmt -w font_test.go` and the focused Stage 4582 test locally.
+- [ ] Run the Stage 4581 empty-list exact-boundary case, Stage 4580 out-of-range uint32 guard, and related ItemVariationStore extent/overlap regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, and update this stage.
+
+**Status:** TEST COMMITTED TO `main`; local validation is pending. Production code is unchanged.
+
+**Acceptance:** A VariationRegionList containing one complete axis triple whose final byte is exactly the last byte of the ItemVariationStore is accepted by every decoder/preflight reader; a subsequent out-of-range or truncated boundary must remain rejected.
+
 
 ---
 
