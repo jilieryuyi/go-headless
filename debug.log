@@ -1,17 +1,11 @@
 
 ===== git checkout . =====
-Updated 0 paths from the index
+Updated 2 paths from the index
 
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   94717cd97..3fa1a36fe  main       -> origin/main
-Updating 94717cd97..3fa1a36fe
-Fast-forward
- DEVELOPMENT_PLAN.md | 12 ++++++++++++
- font_gdef_test.go   | 43 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 55 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -19,50 +13,55 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	28.182s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses$' -count=1 -v -timeout=120s =====
-=== RUN   TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses
---- PASS: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges$' -count=1 -v -timeout=120s =====
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/truncated_range_record
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/reversed_range
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/overlapping_ranges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/range_exceeds_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/truncated_range_record
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/reversed_range
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/overlapping_ranges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/range_exceeds_glyph_count
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/truncated_range_record (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/reversed_range (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/range_exceeds_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/truncated_range_record (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/reversed_range (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/range_exceeds_glyph_count (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.590s
+ok  	github.com/jilieryuyi/go-headless	1.760s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.439s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.818s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.371s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.836s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.419s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.799s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.398s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.856s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.874s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'GDEF|MarkGlyphSetsDef|MarkFilteringSet|LookupFlag' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'GDEF|ClassDef|Coverage|MarkGlyphSetsDef|LookupFlag' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF
 --- PASS: TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF (0.00s)
 === RUN   TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF
@@ -157,6 +156,24 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
     --- PASS: TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/both_lookups_independently_filter_intermediate_mark (0.00s)
     --- PASS: TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not (0.00s)
     --- PASS: TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags/nested_attachment_filters_but_context_does_not_match (0.00s)
+=== RUN   TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords
+=== RUN   TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords/ContextPos
+=== RUN   TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords/ChainContextPos
+--- PASS: TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords (0.00s)
+    --- PASS: TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords/ContextPos (0.00s)
+    --- PASS: TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords/ChainContextPos (0.00s)
+=== RUN   TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary
+=== RUN   TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary/backtrack
+=== RUN   TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary/input
+=== RUN   TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary/lookahead
+--- PASS: TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary (0.00s)
+    --- PASS: TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary/backtrack (0.00s)
+    --- PASS: TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary/input (0.00s)
+    --- PASS: TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary/lookahead (0.00s)
+=== RUN   TestGPOSChainContextFormat3AllowsSharedCoverageOffset
+--- PASS: TestGPOSChainContextFormat3AllowsSharedCoverageOffset (0.00s)
+=== RUN   TestGPOSContextFormat3AllowsSharedCoverageOffset
+--- PASS: TestGPOSContextFormat3AllowsSharedCoverageOffset (0.00s)
 === RUN   TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF
 --- PASS: TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF (0.00s)
 === RUN   TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF
@@ -229,6 +246,24 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
     --- PASS: TestOpenTypeGDEFMarkGlyphSetsCoverageRegions/coverage_offset_cannot_point_into_offset_array (0.00s)
 === RUN   TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges
 --- PASS: TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges (0.00s)
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/truncated_range_record
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/reversed_range
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/overlapping_ranges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/range_exceeds_glyph_count
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/truncated_range_record
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/reversed_range
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/overlapping_ranges
+=== RUN   TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/range_exceeds_glyph_count
+--- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/truncated_range_record (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/reversed_range (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/GlyphClassDef/range_exceeds_glyph_count (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/truncated_range_record (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/reversed_range (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges/MarkAttachClassDef/range_exceeds_glyph_count (0.00s)
 === RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs
 === RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_base
 === RUN   TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_ligature
@@ -249,6 +284,56 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
     --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_nonmember (0.00s)
     --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/mark_filtering_set_takes_precedence (0.00s)
     --- PASS: TestOpenTypeGSUBLookupFlagFiltersGlyphs/ignore_marks_takes_precedence (0.00s)
+=== RUN   TestOpenTypePairPositionFormat1RejectsMalformedCoverage
+--- PASS: TestOpenTypePairPositionFormat1RejectsMalformedCoverage (0.00s)
+=== RUN   TestOpenTypePairPositionFormat2SparseClassDefinitionsDefaultToZero
+--- PASS: TestOpenTypePairPositionFormat2SparseClassDefinitionsDefaultToZero (0.00s)
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/reversed_glyph_range
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/glyph_range_exceeds_glyph_count
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/class_ID_equals_class_count
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/class_ID_exceeds_class_count
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/overlapping_sparse_ranges
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/descending_sparse_ranges
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/truncated_range_record
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/truncated_records
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/reversed_range
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/overlapping_ranges
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/descending_ranges
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/contextual_single_full-domain_range
+=== RUN   TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/contextual_sparse_final-domain_range
+--- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/reversed_glyph_range (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/glyph_range_exceeds_glyph_count (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/class_ID_equals_class_count (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/class_ID_exceeds_class_count (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/overlapping_sparse_ranges (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/descending_sparse_ranges (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/truncated_range_record (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/truncated_records (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/reversed_range (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/zero_class_bound/descending_ranges (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/contextual_single_full-domain_range (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges/contextual_sparse_final-domain_range (0.00s)
+=== RUN   TestOpenTypeClassDefinitionRejectsInvalidRanges
+--- PASS: TestOpenTypeClassDefinitionRejectsInvalidRanges (0.00s)
+=== RUN   TestSelectedGPOSSinglePositioningCoverageFormat2
+--- PASS: TestSelectedGPOSSinglePositioningCoverageFormat2 (0.00s)
+=== RUN   TestOpenTypeClassDefinitionFormat2
+=== RUN   TestOpenTypeClassDefinitionFormat2/zero-bound_nonzero_offset_and_guard_bytes
+=== RUN   TestOpenTypeClassDefinitionFormat2/generic_parser_enforces_zero_exclusive_class_bound
+=== RUN   TestOpenTypeClassDefinitionFormat2/contextual_parser_treats_zero_class_count_as_unbounded
+--- PASS: TestOpenTypeClassDefinitionFormat2 (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2/zero-bound_nonzero_offset_and_guard_bytes (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2/generic_parser_enforces_zero_exclusive_class_bound (0.00s)
+    --- PASS: TestOpenTypeClassDefinitionFormat2/contextual_parser_treats_zero_class_count_as_unbounded (0.00s)
+=== RUN   TestSelectedGPOSMarkToBaseCoverageFormat2
+--- PASS: TestSelectedGPOSMarkToBaseCoverageFormat2 (0.00s)
+=== RUN   TestSelectedGPOSMarkToLigatureCoverageFormat2
+--- PASS: TestSelectedGPOSMarkToLigatureCoverageFormat2 (0.00s)
+=== RUN   TestSelectedGPOSMarkToMarkCoverageFormat2
+--- PASS: TestSelectedGPOSMarkToMarkCoverageFormat2 (0.00s)
 === RUN   TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation
 --- PASS: TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation (0.00s)
 === RUN   TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks
@@ -299,12 +384,16 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
     --- PASS: TestSelectedGPOSCursivePositioningUsesGDEFMarkFilteringSet/ExtensionPos/mark_inside_selected_set_remains_visible/RTL (0.00s)
 === RUN   TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks
 --- PASS: TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks (0.00s)
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/direct
+=== RUN   TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos
+--- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2 (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/direct (0.00s)
+    --- PASS: TestSelectedGPOSCursivePositioningCoverageFormat2/ExtensionPos (0.00s)
 === RUN   TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph
 --- PASS: TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph (0.00s)
 === RUN   TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag
 --- PASS: TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag (0.00s)
-=== RUN   TestOpenTypeGPOSMarkFilteringSetMetadata
---- PASS: TestOpenTypeGPOSMarkFilteringSetMetadata (0.00s)
 === RUN   TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses
 --- PASS: TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses (0.00s)
 === RUN   TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets
@@ -371,16 +460,226 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
 --- PASS: TestOpenTypeGDEFLoadsItemVariationStore (0.00s)
 === RUN   TestOpenTypeGDEFRejectsMalformedItemVariationStore
 --- PASS: TestOpenTypeGDEFRejectsMalformedItemVariationStore (0.00s)
-=== RUN   TestOpenTypeGSUBNestedMarkFilteringSetMultipleRecordsRollbackAtomically
---- PASS: TestOpenTypeGSUBNestedMarkFilteringSetMultipleRecordsRollbackAtomically (0.00s)
-=== RUN   TestOpenTypeGSUBNestedMarkFilteringSetRemapsMultipleLookupRecords
---- PASS: TestOpenTypeGSUBNestedMarkFilteringSetRemapsMultipleLookupRecords (0.00s)
-=== RUN   TestOpenTypeGSUBNestedMarkFilteringSetExpansionRemapsParentSequenceIndexes
---- PASS: TestOpenTypeGSUBNestedMarkFilteringSetExpansionRemapsParentSequenceIndexes (0.00s)
-=== RUN   TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndexes
---- PASS: TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndexes (0.00s)
+=== RUN   TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically
+=== RUN   TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically/invalid_ClassDef1
+=== RUN   TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically/invalid_ClassDef2
+=== RUN   TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically/invalid_Coverage_after_matrix_allocation
+--- PASS: TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically/invalid_ClassDef1 (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically/invalid_ClassDef2 (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically/invalid_Coverage_after_matrix_allocation (0.00s)
+=== RUN   TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions
+=== RUN   TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions/ClassDef_format_1_rejects_class_equal_to_class_count
+=== RUN   TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions/ClassDef_format_2_rejects_class_equal_to_class_count
+--- PASS: TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions/ClassDef_format_1_rejects_class_equal_to_class_count (0.00s)
+    --- PASS: TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions/ClassDef_format_2_rejects_class_equal_to_class_count (0.00s)
+=== RUN   TestSelectedGPOSPairPositionFormat2CoverageFormat2
+--- PASS: TestSelectedGPOSPairPositionFormat2CoverageFormat2 (0.00s)
+=== RUN   TestSelectedGPOSPairPositionFormat1CoverageFormat2
+--- PASS: TestSelectedGPOSPairPositionFormat1CoverageFormat2 (0.00s)
+=== RUN   TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages
+=== RUN   TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/backtrack_coverage_mismatch
+=== RUN   TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/first_input_coverage_mismatch
+=== RUN   TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/second_input_coverage_mismatch
+=== RUN   TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/lookahead_coverage_mismatch
+--- PASS: TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages (0.00s)
+    --- PASS: TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/backtrack_coverage_mismatch (0.00s)
+    --- PASS: TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/first_input_coverage_mismatch (0.00s)
+    --- PASS: TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/second_input_coverage_mismatch (0.00s)
+    --- PASS: TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages/lookahead_coverage_mismatch (0.00s)
+=== RUN   TestOpenTypeMultipleSubstitutionCoverageFormat2
+--- PASS: TestOpenTypeMultipleSubstitutionCoverageFormat2 (0.00s)
+=== RUN   TestSFNTShaperMultipleSubstitutionCoverageFormat2
+--- PASS: TestSFNTShaperMultipleSubstitutionCoverageFormat2 (0.00s)
+=== RUN   TestOpenTypeMultipleSubstitutionCoverageFormat2SupportsDisjointRanges
+--- PASS: TestOpenTypeMultipleSubstitutionCoverageFormat2SupportsDisjointRanges (0.00s)
+=== RUN   TestSFNTShaperMultipleSubstitutionCoverageFormat2DisjointRanges
+--- PASS: TestSFNTShaperMultipleSubstitutionCoverageFormat2DisjointRanges (0.00s)
 === RUN   TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation
 --- PASS: TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation (0.00s)
+=== RUN   TestApplyOpenTypeReverseChainMultipleContextCoverages
+=== RUN   TestApplyOpenTypeReverseChainMultipleContextCoverages/matches_ordered_multi-glyph_context
+=== RUN   TestApplyOpenTypeReverseChainMultipleContextCoverages/rejects_reversed_backtrack_order
+=== RUN   TestApplyOpenTypeReverseChainMultipleContextCoverages/rejects_reversed_lookahead_order
+--- PASS: TestApplyOpenTypeReverseChainMultipleContextCoverages (0.00s)
+    --- PASS: TestApplyOpenTypeReverseChainMultipleContextCoverages/matches_ordered_multi-glyph_context (0.00s)
+    --- PASS: TestApplyOpenTypeReverseChainMultipleContextCoverages/rejects_reversed_backtrack_order (0.00s)
+    --- PASS: TestApplyOpenTypeReverseChainMultipleContextCoverages/rejects_reversed_lookahead_order (0.00s)
+=== RUN   TestOpenTypeCoverageGlyphIndexUpperBoundary
+=== RUN   TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_1_accepts_highest_glyph_below_exclusive_bound
+=== RUN   TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_1_rejects_exclusive_upper_bound
+=== RUN   TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_2_accepts_highest_glyph_below_exclusive_bound
+=== RUN   TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_2_rejects_exclusive_upper_bound
+--- PASS: TestOpenTypeCoverageGlyphIndexUpperBoundary (0.00s)
+    --- PASS: TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_1_accepts_highest_glyph_below_exclusive_bound (0.00s)
+    --- PASS: TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_1_rejects_exclusive_upper_bound (0.00s)
+    --- PASS: TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_2_accepts_highest_glyph_below_exclusive_bound (0.00s)
+    --- PASS: TestOpenTypeCoverageGlyphIndexUpperBoundary/Format_2_rejects_exclusive_upper_bound (0.00s)
+=== RUN   TestOpenTypeCoverageFullGlyphDomainFormatEquivalence
+--- PASS: TestOpenTypeCoverageFullGlyphDomainFormatEquivalence (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2RejectsDuplicateAfterMaximumFragmentation
+--- PASS: TestOpenTypeCoverageFormat2RejectsDuplicateAfterMaximumFragmentation (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2RejectsTruncatedMaximumRecordCount
+--- PASS: TestOpenTypeCoverageFormat2RejectsTruncatedMaximumRecordCount (0.00s)
+=== RUN   TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays
+=== RUN   TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/zero_array
+=== RUN   TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/one_byte
+=== RUN   TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/one_glyph
+=== RUN   TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/one_byte_short
+=== RUN   TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/maximum_count_one_byte_short
+--- PASS: TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/zero_array (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/one_byte (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/one_glyph (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/one_byte_short (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays/maximum_count_one_byte_short (0.00s)
+=== RUN   TestOpenTypeCoverageAcceptsEmptySupportedFormats
+=== RUN   TestOpenTypeCoverageAcceptsEmptySupportedFormats/format_1
+=== RUN   TestOpenTypeCoverageAcceptsEmptySupportedFormats/format_2
+--- PASS: TestOpenTypeCoverageAcceptsEmptySupportedFormats (0.00s)
+    --- PASS: TestOpenTypeCoverageAcceptsEmptySupportedFormats/format_1 (0.00s)
+    --- PASS: TestOpenTypeCoverageAcceptsEmptySupportedFormats/format_2 (0.00s)
+=== RUN   TestOpenTypeCoverageRejectsUnsupportedFormats
+=== RUN   TestOpenTypeCoverageRejectsUnsupportedFormats/format_0
+=== RUN   TestOpenTypeCoverageRejectsUnsupportedFormats/format_3
+=== RUN   TestOpenTypeCoverageRejectsUnsupportedFormats/format_65535
+--- PASS: TestOpenTypeCoverageRejectsUnsupportedFormats (0.00s)
+    --- PASS: TestOpenTypeCoverageRejectsUnsupportedFormats/format_0 (0.00s)
+    --- PASS: TestOpenTypeCoverageRejectsUnsupportedFormats/format_3 (0.00s)
+    --- PASS: TestOpenTypeCoverageRejectsUnsupportedFormats/format_65535 (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2RejectsTruncatedHeaders
+=== RUN   TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_0
+=== RUN   TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_1
+=== RUN   TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_2
+=== RUN   TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_3
+--- PASS: TestOpenTypeCoverageFormat2RejectsTruncatedHeaders (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_0 (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_1 (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_2 (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsTruncatedHeaders/header_length_3 (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation
+=== RUN   TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_1_bytes
+=== RUN   TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_2_bytes
+=== RUN   TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_3_bytes
+=== RUN   TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_4_bytes
+=== RUN   TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_5_bytes
+=== RUN   TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_6_bytes
+--- PASS: TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_1_bytes (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_2_bytes (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_3_bytes (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_4_bytes (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_5_bytes (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation/missing_6_bytes (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2MaximumRecordCount
+--- PASS: TestOpenTypeCoverageFormat2MaximumRecordCount (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2MaximumFragmentation
+--- PASS: TestOpenTypeCoverageFormat2MaximumFragmentation (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2FullGlyphDomain
+--- PASS: TestOpenTypeCoverageFormat2FullGlyphDomain (0.00s)
+=== RUN   TestOpenTypeCoverageTableSizeRejectsTruncatedRecords
+=== RUN   TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_1_missing_glyph
+=== RUN   TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_2_missing_range
+=== RUN   TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_2_overflowing_range_count
+=== RUN   TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_2_partial_range
+--- PASS: TestOpenTypeCoverageTableSizeRejectsTruncatedRecords (0.00s)
+    --- PASS: TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_1_missing_glyph (0.00s)
+    --- PASS: TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_2_missing_range (0.00s)
+    --- PASS: TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_2_overflowing_range_count (0.00s)
+    --- PASS: TestOpenTypeCoverageTableSizeRejectsTruncatedRecords/format_2_partial_range (0.00s)
+=== RUN   TestOpenTypeContextPositionFormat2RejectsAliasedCoverageAndClassDef
+--- PASS: TestOpenTypeContextPositionFormat2RejectsAliasedCoverageAndClassDef (0.00s)
+=== RUN   TestOpenTypeContextPositionFormat2RejectsClassSetClassDefAlias
+--- PASS: TestOpenTypeContextPositionFormat2RejectsClassSetClassDefAlias (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsClassSetClassDefAlias
+--- PASS: TestOpenTypeChainContextPositionFormat2RejectsClassSetClassDefAlias (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions/backtrack-input
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions/input-lookahead
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions/backtrack-lookahead
+--- PASS: TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions/backtrack-input (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions/input-lookahead (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions/backtrack-lookahead (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases/backtrack
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases/input
+=== RUN   TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases/lookahead
+--- PASS: TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases/backtrack (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases/input (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases/lookahead (0.00s)
+=== RUN   TestOpenTypeContextCoverageSiblingsHandlesManySharedOffsets
+--- PASS: TestOpenTypeContextCoverageSiblingsHandlesManySharedOffsets (0.00s)
+=== RUN   TestOpenTypeContextCoverageSiblingsSmallAndWideScratch
+=== RUN   TestOpenTypeContextCoverageSiblingsSmallAndWideScratch/references_31
+=== RUN   TestOpenTypeContextCoverageSiblingsSmallAndWideScratch/references_32
+=== RUN   TestOpenTypeContextCoverageSiblingsSmallAndWideScratch/references_33
+--- PASS: TestOpenTypeContextCoverageSiblingsSmallAndWideScratch (0.00s)
+    --- PASS: TestOpenTypeContextCoverageSiblingsSmallAndWideScratch/references_31 (0.00s)
+    --- PASS: TestOpenTypeContextCoverageSiblingsSmallAndWideScratch/references_32 (0.00s)
+    --- PASS: TestOpenTypeContextCoverageSiblingsSmallAndWideScratch/references_33 (0.00s)
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/empty_glyph_array
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/single_glyph
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/multiple_ordered_glyphs
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/duplicate_glyph_IDs
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/descending_glyph_IDs
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/glyph_equals_glyph_count
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/truncated_glyph_array
+=== RUN   TestOpenTypeCoverageFormat1GlyphArrayValidation/truncated_header
+--- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/empty_glyph_array (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/single_glyph (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/multiple_ordered_glyphs (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/duplicate_glyph_IDs (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/descending_glyph_IDs (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/glyph_equals_glyph_count (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/truncated_glyph_array (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat1GlyphArrayValidation/truncated_header (0.00s)
+=== RUN   TestOpenTypeCoverageFormat2RangeValidation
+=== RUN   TestOpenTypeCoverageFormat2RangeValidation/overlapping_ranges
+=== RUN   TestOpenTypeCoverageFormat2RangeValidation/non-contiguous_coverage_index
+=== RUN   TestOpenTypeCoverageFormat2RangeValidation/descending_glyph_range
+=== RUN   TestOpenTypeCoverageFormat2RangeValidation/glyph_outside_font
+=== RUN   TestOpenTypeCoverageFormat2RangeValidation/truncated_range_array
+--- PASS: TestOpenTypeCoverageFormat2RangeValidation (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RangeValidation/overlapping_ranges (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RangeValidation/non-contiguous_coverage_index (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RangeValidation/descending_glyph_range (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RangeValidation/glyph_outside_font (0.00s)
+    --- PASS: TestOpenTypeCoverageFormat2RangeValidation/truncated_range_array (0.00s)
+=== RUN   TestOpenTypeContextCoverageFormat1Fixture
+--- PASS: TestOpenTypeContextCoverageFormat1Fixture (0.00s)
+=== RUN   TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets
+--- PASS: TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets (0.00s)
+=== RUN   TestOpenTypeChainContextCoverageFormat3HandlesManySharedOffsets
+--- PASS: TestOpenTypeChainContextCoverageFormat3HandlesManySharedOffsets (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3AllowsSharedCoverageOffsets
+--- PASS: TestOpenTypeChainContextPositionFormat3AllowsSharedCoverageOffsets (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3AllowsCrossSectionSharedCoverage
+--- PASS: TestOpenTypeChainContextPositionFormat3AllowsCrossSectionSharedCoverage (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps
+=== RUN   TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps/backtrack-input
+=== RUN   TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps/input-lookahead
+=== RUN   TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps/backtrack-lookahead
+--- PASS: TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps/backtrack-input (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps/input-lookahead (0.00s)
+    --- PASS: TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps/backtrack-lookahead (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3HandlesManyDistinctInputCoverages
+--- PASS: TestOpenTypeChainContextPositionFormat3HandlesManyDistinctInputCoverages (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3HandlesManyDistinctSectionCoverages
+--- PASS: TestOpenTypeChainContextPositionFormat3HandlesManyDistinctSectionCoverages (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3HandlesManySharedSectionCoverages
+--- PASS: TestOpenTypeChainContextPositionFormat3HandlesManySharedSectionCoverages (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3RejectsCoverageCrossingAdjacentSibling
+--- PASS: TestOpenTypeChainContextPositionFormat3RejectsCoverageCrossingAdjacentSibling (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3BoundsAdjacentFormat2Coverages
+--- PASS: TestOpenTypeChainContextPositionFormat3BoundsAdjacentFormat2Coverages (0.00s)
+=== RUN   TestOpenTypeChainContextPositionFormat3HandlesMixedSectionCoverageFanOut
+--- PASS: TestOpenTypeChainContextPositionFormat3HandlesMixedSectionCoverageFanOut (0.00s)
 === RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag
 === RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/IgnoreMarks_matches_across_an_interstitial_mark
 === RUN   TestOpenTypeNestedChainContextUsesItsOwnLookupFlag/without_IgnoreMarks_the_context_does_not_match
@@ -417,30 +716,14 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
     --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_supersedes_both_mark_filters (0.00s)
     --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_filters_its_own_backtrack_input_and_lookahead (0.00s)
     --- PASS: TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences/nested_IgnoreMarks_applies_to_its_own_action_target (0.00s)
-=== RUN   TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet
-=== RUN   TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_attachment_lookup
-=== RUN   TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_attachment_lookup
---- PASS: TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_attachment_lookup (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_attachment_lookup (0.00s)
-=== RUN   TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet
-=== RUN   TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToMark_lookup
-=== RUN   TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/visible_intermediate_mark_becomes_the_child_lookup_parent_candidate
---- PASS: TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToMark_lookup (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet/visible_intermediate_mark_becomes_the_child_lookup_parent_candidate (0.00s)
-=== RUN   TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet
-=== RUN   TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToLigature_lookup
-=== RUN   TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_ligature_attachment
---- PASS: TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/filtered_intermediate_mark_is_skipped_by_child_MarkToLigature_lookup (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet/visible_intermediate_mark_blocks_child_ligature_attachment (0.00s)
-=== RUN   TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet
-=== RUN   TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/excluded_intermediate_mark_is_skipped_by_child_CursivePos
-=== RUN   TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/included_intermediate_mark_remains_in_child_CursivePos_sequence
---- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/excluded_intermediate_mark_is_skipped_by_child_CursivePos (0.00s)
-    --- PASS: TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet/included_intermediate_mark_remains_in_child_CursivePos_sequence (0.00s)
+=== RUN   TestOpenTypeContextSubstitutionFormat3CoverageBoundaryIndexScale
+--- PASS: TestOpenTypeContextSubstitutionFormat3CoverageBoundaryIndexScale (0.00s)
+=== RUN   TestOpenTypeContextCoverageSiblingScaleAndAliases
+--- PASS: TestOpenTypeContextCoverageSiblingScaleAndAliases (0.00s)
+=== RUN   TestOpenTypeContextRuleMatchingWideCoverage
+--- PASS: TestOpenTypeContextRuleMatchingWideCoverage (0.00s)
+=== RUN   TestOpenTypeContextCoverageSiblingsPreserveSortedAndUnsortedOrder
+--- PASS: TestOpenTypeContextCoverageSiblingsPreserveSortedAndUnsortedOrder (0.00s)
 === RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals
 === RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/matched_nil_does_not_skip_prior
 === RUN   TestGPOSAttachmentLookupFlagsCommitIndependentJournals/prior_nil_does_not_skip_matched
@@ -615,8 +898,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
 --- PASS: TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters (0.00s)
     --- PASS: TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters/MarkAttachmentType (0.00s)
     --- PASS: TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters/UseMarkFilteringSet (0.00s)
-=== RUN   TestOpenTypeGSUBNestedChainContextAppliesChildMarkFilteringSet
---- PASS: TestOpenTypeGSUBNestedChainContextAppliesChildMarkFilteringSet (0.00s)
 === RUN   TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically
 === RUN   TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/selected_contextual_lookup
 === RUN   TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically/nested_referenced_lookup
@@ -653,20 +934,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
         --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToBase (0.00s)
         --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/MarkToMark (0.00s)
         --- PASS: TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits/flag_0080/selected_positioning_pass_with_CursivePos_sibling (0.00s)
-=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones
-=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_member_overrides_mismatching_attachment_class
-=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_exclusion_overrides_matching_attachment_class
-=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_member_overrides_mismatching_attachment_class
-=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_exclusion_overrides_matching_attachment_class
-=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_member_overrides_mismatching_attachment_class
-=== RUN   TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_exclusion_overrides_matching_attachment_class
---- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones (0.00s)
-    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_member_overrides_mismatching_attachment_class (0.00s)
-    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/backtrack/set_exclusion_overrides_matching_attachment_class (0.00s)
-    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_member_overrides_mismatching_attachment_class (0.00s)
-    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/input/set_exclusion_overrides_matching_attachment_class (0.00s)
-    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_member_overrides_mismatching_attachment_class (0.00s)
-    --- PASS: TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones/lookahead/set_exclusion_overrides_matching_attachment_class (0.00s)
 === RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones
 === RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_ligature_remains_eligible
 === RUN   TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones/backtrack/deep_base_is_filtered
@@ -709,8 +976,168 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
 --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors (0.00s)
     --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/MarkAttachmentType (0.00s)
     --- PASS: TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors/UseMarkFilteringSet (0.00s)
-=== RUN   TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence
---- PASS: TestGPOSSparseRollbackHonorsMarkFilteringSetPrecedence (0.00s)
+=== RUN   TestRasterizeDisplayListWithTextCoverage
+--- PASS: TestRasterizeDisplayListWithTextCoverage (0.00s)
+=== RUN   TestRasterizeFractionalSolidBorderCornerUsesSubpixelCoverage
+--- PASS: TestRasterizeFractionalSolidBorderCornerUsesSubpixelCoverage (0.00s)
+=== RUN   TestRasterizeBorderCornerViewportCoverageIntersectsFractionalClip
+--- PASS: TestRasterizeBorderCornerViewportCoverageIntersectsFractionalClip (0.00s)
+=== RUN   TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport
+=== RUN   TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport/clip_-0.75_-0.5_3.5_3.25
+=== RUN   TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport/clip_-10.25_-8.5_20.5_18.25
+--- PASS: TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport (0.00s)
+    --- PASS: TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport/clip_-0.75_-0.5_3.5_3.25 (0.00s)
+    --- PASS: TestRasterizeBorderCornerViewportClippedCoverageIgnoresClipOutsideViewport/clip_-10.25_-8.5_20.5_18.25 (0.00s)
+=== RUN   TestRasterTriangleTopLeftCoverageIsScaleInvariant
+=== RUN   TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1e-06
+=== RUN   TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-0.001
+=== RUN   TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1
+=== RUN   TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1000
+=== RUN   TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1e+06
+--- PASS: TestRasterTriangleTopLeftCoverageIsScaleInvariant (0.00s)
+    --- PASS: TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1e-06 (0.00s)
+    --- PASS: TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-0.001 (0.00s)
+    --- PASS: TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1 (0.00s)
+    --- PASS: TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1000 (0.00s)
+    --- PASS: TestRasterTriangleTopLeftCoverageIsScaleInvariant/scale-1e+06 (0.00s)
+=== RUN   TestRasterizeBorderCornerViewportClippedCoverageAtPixelAlignedClipBoundary
+--- PASS: TestRasterizeBorderCornerViewportClippedCoverageAtPixelAlignedClipBoundary (0.00s)
+=== RUN   TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToIntegerTranslation
+--- PASS: TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToIntegerTranslation (0.00s)
+=== RUN   TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToVertexWinding
+--- PASS: TestRasterizeBorderCornerViewportClippedCoverageIsInvariantToVertexWinding (0.00s)
+=== RUN   TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding
+--- PASS: TestRasterizeBorderCornerCoverageIsInvariantToVertexWinding (0.00s)
+=== RUN   TestRasterizeBorderCornerClippedCoverageIsInvariantToVertexWinding
+--- PASS: TestRasterizeBorderCornerClippedCoverageIsInvariantToVertexWinding (0.00s)
+=== RUN   TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring
+=== RUN   TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/rotate_90
+=== RUN   TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/rotate_180
+=== RUN   TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/rotate_270
+=== RUN   TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/mirror_horizontal
+=== RUN   TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/mirror_vertical
+--- PASS: TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring (0.00s)
+    --- PASS: TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/rotate_90 (0.00s)
+    --- PASS: TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/rotate_180 (0.00s)
+    --- PASS: TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/rotate_270 (0.00s)
+    --- PASS: TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/mirror_horizontal (0.00s)
+    --- PASS: TestRasterizeBorderCornerCoverageAreaIsInvariantToQuarterTurnsAndMirroring/mirror_vertical (0.00s)
+=== RUN   TestRasterizeBorderCornerFractionalCoverageCompositesOverBackground
+--- PASS: TestRasterizeBorderCornerFractionalCoverageCompositesOverBackground (0.00s)
+=== RUN   TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage
+--- PASS: TestRasterizeBorderCornerFractionalClipUsesSubpixelCoverage (0.00s)
+=== RUN   TestRasterizeSolidBorderUsesFractionalGeometryCoverage
+=== RUN   TestRasterizeSolidBorderUsesFractionalGeometryCoverage/half-pixel_strip
+=== RUN   TestRasterizeSolidBorderUsesFractionalGeometryCoverage/fractional_clip
+=== RUN   TestRasterizeSolidBorderUsesFractionalGeometryCoverage/quarter-pixel_area
+--- PASS: TestRasterizeSolidBorderUsesFractionalGeometryCoverage (0.00s)
+    --- PASS: TestRasterizeSolidBorderUsesFractionalGeometryCoverage/half-pixel_strip (0.00s)
+    --- PASS: TestRasterizeSolidBorderUsesFractionalGeometryCoverage/fractional_clip (0.00s)
+    --- PASS: TestRasterizeSolidBorderUsesFractionalGeometryCoverage/quarter-pixel_area (0.00s)
+=== RUN   TestRasterizeDashedAndDottedBordersUseFractionalCoverage
+=== RUN   TestRasterizeDashedAndDottedBordersUseFractionalCoverage/dashed_half-pixel_strip
+=== RUN   TestRasterizeDashedAndDottedBordersUseFractionalCoverage/dotted_half-pixel_strip
+=== RUN   TestRasterizeDashedAndDottedBordersUseFractionalCoverage/dashed_fractional_clip
+--- PASS: TestRasterizeDashedAndDottedBordersUseFractionalCoverage (0.00s)
+    --- PASS: TestRasterizeDashedAndDottedBordersUseFractionalCoverage/dashed_half-pixel_strip (0.00s)
+    --- PASS: TestRasterizeDashedAndDottedBordersUseFractionalCoverage/dotted_half-pixel_strip (0.00s)
+    --- PASS: TestRasterizeDashedAndDottedBordersUseFractionalCoverage/dashed_fractional_clip (0.00s)
+=== RUN   TestRasterizeDoubleAndBevelBordersUseFractionalCoverage
+=== RUN   TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/double
+=== RUN   TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/groove
+=== RUN   TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/ridge
+=== RUN   TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/inset
+=== RUN   TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/outset
+--- PASS: TestRasterizeDoubleAndBevelBordersUseFractionalCoverage (0.00s)
+    --- PASS: TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/double (0.00s)
+    --- PASS: TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/groove (0.00s)
+    --- PASS: TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/ridge (0.00s)
+    --- PASS: TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/inset (0.00s)
+    --- PASS: TestRasterizeDoubleAndBevelBordersUseFractionalCoverage/outset (0.00s)
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_top
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_left
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_top_dark_half
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_bottom_light_half
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_top_light_half
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_bottom_dark_half
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_top
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_left
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_top
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_left
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_bottom
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_right
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_left
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_right
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_left
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_right
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_bottom
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_right
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_bottom
+=== RUN   TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_right
+--- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_top (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_left (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_top_dark_half (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_bottom_light_half (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_top_light_half (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_bottom_dark_half (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_top (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_left (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_top (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_left (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_bottom (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/double_right (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_left (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/groove_right (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_left (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/ridge_right (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_bottom (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/inset_right (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_bottom (0.00s)
+    --- PASS: TestRasterizeFractionalDoubleAndBevelBordersUseExactShadeCoverage/outset_right (0.00s)
+=== RUN   TestRasterizeFractionalDottedBordersUseCircularDotCoverage
+--- PASS: TestRasterizeFractionalDottedBordersUseCircularDotCoverage (0.00s)
+=== RUN   TestRasterizeFractionalDottedBorderCompositesCoverageOverBackground
+--- PASS: TestRasterizeFractionalDottedBorderCompositesCoverageOverBackground (0.00s)
+=== RUN   TestRasterizeFractionalDashedBorderCompositesCoverageOverBackground
+--- PASS: TestRasterizeFractionalDashedBorderCompositesCoverageOverBackground (0.00s)
+=== RUN   TestRasterizeFractionalClippedDashedBorderCompositesCoverageOverBackground
+--- PASS: TestRasterizeFractionalClippedDashedBorderCompositesCoverageOverBackground (0.00s)
+=== RUN   TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales
+=== RUN   TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales/very_large
+=== RUN   TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales/very_small
+--- PASS: TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales (0.00s)
+    --- PASS: TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales/very_large (0.00s)
+    --- PASS: TestRasterTriangleTopLeftCoverageSurvivesExtremeCoordinateScales/very_small (0.00s)
+=== RUN   TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries
+=== RUN   TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/sub-pixel-thin
+=== RUN   TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/thin
+=== RUN   TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/large-coordinate
+=== RUN   TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/large-positive-coordinate-near-precision-limit
+=== RUN   TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/large-negative-coordinate-near-precision-limit
+--- PASS: TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries (0.00s)
+    --- PASS: TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/sub-pixel-thin (0.00s)
+    --- PASS: TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/thin (0.00s)
+    --- PASS: TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/large-coordinate (0.00s)
+    --- PASS: TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/large-positive-coordinate-near-precision-limit (0.00s)
+    --- PASS: TestRasterThinTriangleCoverageIsStableAtPixelAndClipBoundaries/large-negative-coordinate-near-precision-limit (0.00s)
+=== RUN   TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly
+=== RUN   TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/half-smallest-subnormal-rounds-to-zero
+=== RUN   TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/smallest-subnormal
+=== RUN   TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/two-subnormal-units
+=== RUN   TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/largest-subnormal
+=== RUN   TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/smallest-normal
+=== RUN   TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/first-normal-successor
+--- PASS: TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly (0.00s)
+    --- PASS: TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/half-smallest-subnormal-rounds-to-zero (0.00s)
+    --- PASS: TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/smallest-subnormal (0.00s)
+    --- PASS: TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/two-subnormal-units (0.00s)
+    --- PASS: TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/largest-subnormal (0.00s)
+    --- PASS: TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/smallest-normal (0.00s)
+    --- PASS: TestRasterExactClippedPolygonAreaRoundsSubnormalCoverageCorrectly/first-normal-successor (0.00s)
+=== RUN   TestRasterTriangleTopLeftCoverageIsInvariantToCyclicVertexOrder
+--- PASS: TestRasterTriangleTopLeftCoverageIsInvariantToCyclicVertexOrder (0.00s)
 === RUN   FuzzOpenTypeGDEF
 === RUN   FuzzOpenTypeGDEF/seed#0
 === RUN   FuzzOpenTypeGDEF/seed#1
@@ -769,6 +1196,68 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
     --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#7 (0.00s)
     --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#8 (0.00s)
     --- PASS: FuzzOpenTypeGDEFMarkGlyphSets/seed#9 (0.00s)
+=== RUN   FuzzOpenTypeCoverageFormat1
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#0
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#1
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#2
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#3
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#4
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#5
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#6
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#7
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#8
+=== RUN   FuzzOpenTypeCoverageFormat1/seed#9
+--- PASS: FuzzOpenTypeCoverageFormat1 (0.01s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat1/seed#9 (0.00s)
+=== RUN   FuzzOpenTypeCoverageFormat2
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#0
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#1
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#2
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#3
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#4
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#5
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#6
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#7
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#8
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#9
+=== RUN   FuzzOpenTypeCoverageFormat2/seed#10
+--- PASS: FuzzOpenTypeCoverageFormat2 (0.02s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#8 (0.01s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#9 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageFormat2/seed#10 (0.01s)
+=== RUN   FuzzOpenTypeCoverageTableSize
+=== RUN   FuzzOpenTypeCoverageTableSize/seed#0
+=== RUN   FuzzOpenTypeCoverageTableSize/seed#1
+=== RUN   FuzzOpenTypeCoverageTableSize/seed#2
+=== RUN   FuzzOpenTypeCoverageTableSize/seed#3
+=== RUN   FuzzOpenTypeCoverageTableSize/seed#4
+=== RUN   FuzzOpenTypeCoverageTableSize/seed#5
+=== RUN   FuzzOpenTypeCoverageTableSize/seed#6
+--- PASS: FuzzOpenTypeCoverageTableSize (0.00s)
+    --- PASS: FuzzOpenTypeCoverageTableSize/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageTableSize/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageTableSize/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageTableSize/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageTableSize/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageTableSize/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageTableSize/seed#6 (0.00s)
 === RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream
 === RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#0
 === RUN   FuzzOpenTypeContextRuleLookupFlagVisibleStream/seed#1
@@ -823,27 +1312,418 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.344s [no tests to run]
     --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#3 (0.00s)
     --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#4 (0.00s)
     --- PASS: FuzzGPOSLookupFlagIgnoreOracle/seed#5 (0.00s)
+=== RUN   FuzzOpenTypeContextCoverageSiblings
+=== RUN   FuzzOpenTypeContextCoverageSiblings/seed#0
+=== RUN   FuzzOpenTypeContextCoverageSiblings/seed#1
+=== RUN   FuzzOpenTypeContextCoverageSiblings/seed#2
+=== RUN   FuzzOpenTypeContextCoverageSiblings/seed#3
+=== RUN   FuzzOpenTypeContextCoverageSiblings/seed#4
+--- PASS: FuzzOpenTypeContextCoverageSiblings (0.00s)
+    --- PASS: FuzzOpenTypeContextCoverageSiblings/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeContextCoverageSiblings/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeContextCoverageSiblings/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeContextCoverageSiblings/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeContextCoverageSiblings/seed#4 (0.00s)
+=== RUN   FuzzOpenTypeClassDefinition
+=== RUN   FuzzOpenTypeClassDefinition/seed#0
+=== RUN   FuzzOpenTypeClassDefinition/seed#1
+=== RUN   FuzzOpenTypeClassDefinition/seed#2
+=== RUN   FuzzOpenTypeClassDefinition/seed#3
+=== RUN   FuzzOpenTypeClassDefinition/seed#4
+=== RUN   FuzzOpenTypeClassDefinition/seed#5
+=== RUN   FuzzOpenTypeClassDefinition/seed#6
+=== RUN   FuzzOpenTypeClassDefinition/seed#7
+=== RUN   FuzzOpenTypeClassDefinition/seed#8
+=== RUN   FuzzOpenTypeClassDefinition/seed#9
+=== RUN   FuzzOpenTypeClassDefinition/seed#10
+=== RUN   FuzzOpenTypeClassDefinition/seed#11
+=== RUN   FuzzOpenTypeClassDefinition/seed#12
+=== RUN   FuzzOpenTypeClassDefinition/seed#13
+=== RUN   FuzzOpenTypeClassDefinition/seed#14
+=== RUN   FuzzOpenTypeClassDefinition/seed#15
+=== RUN   FuzzOpenTypeClassDefinition/seed#16
+=== RUN   FuzzOpenTypeClassDefinition/seed#17
+=== RUN   FuzzOpenTypeClassDefinition/seed#18
+=== RUN   FuzzOpenTypeClassDefinition/seed#19
+=== RUN   FuzzOpenTypeClassDefinition/seed#20
+=== RUN   FuzzOpenTypeClassDefinition/seed#21
+=== RUN   FuzzOpenTypeClassDefinition/seed#22
+=== RUN   FuzzOpenTypeClassDefinition/seed#23
+=== RUN   FuzzOpenTypeClassDefinition/seed#24
+=== RUN   FuzzOpenTypeClassDefinition/seed#25
+=== RUN   FuzzOpenTypeClassDefinition/seed#26
+=== RUN   FuzzOpenTypeClassDefinition/seed#27
+=== RUN   FuzzOpenTypeClassDefinition/seed#28
+=== RUN   FuzzOpenTypeClassDefinition/seed#29
+=== RUN   FuzzOpenTypeClassDefinition/seed#30
+=== RUN   FuzzOpenTypeClassDefinition/seed#31
+=== RUN   FuzzOpenTypeClassDefinition/seed#32
+=== RUN   FuzzOpenTypeClassDefinition/seed#33
+=== RUN   FuzzOpenTypeClassDefinition/seed#34
+=== RUN   FuzzOpenTypeClassDefinition/seed#35
+=== RUN   FuzzOpenTypeClassDefinition/seed#36
+=== RUN   FuzzOpenTypeClassDefinition/seed#37
+=== RUN   FuzzOpenTypeClassDefinition/seed#38
+=== RUN   FuzzOpenTypeClassDefinition/seed#39
+=== RUN   FuzzOpenTypeClassDefinition/seed#40
+=== RUN   FuzzOpenTypeClassDefinition/seed#41
+=== RUN   FuzzOpenTypeClassDefinition/seed#42
+=== RUN   FuzzOpenTypeClassDefinition/seed#43
+=== RUN   FuzzOpenTypeClassDefinition/seed#44
+=== RUN   FuzzOpenTypeClassDefinition/seed#45
+=== RUN   FuzzOpenTypeClassDefinition/seed#46
+=== RUN   FuzzOpenTypeClassDefinition/seed#47
+=== RUN   FuzzOpenTypeClassDefinition/seed#48
+=== RUN   FuzzOpenTypeClassDefinition/seed#49
+=== RUN   FuzzOpenTypeClassDefinition/seed#50
+=== RUN   FuzzOpenTypeClassDefinition/seed#51
+=== RUN   FuzzOpenTypeClassDefinition/seed#52
+=== RUN   FuzzOpenTypeClassDefinition/seed#53
+=== RUN   FuzzOpenTypeClassDefinition/seed#54
+=== RUN   FuzzOpenTypeClassDefinition/seed#55
+=== RUN   FuzzOpenTypeClassDefinition/seed#56
+=== RUN   FuzzOpenTypeClassDefinition/seed#57
+=== RUN   FuzzOpenTypeClassDefinition/seed#58
+=== RUN   FuzzOpenTypeClassDefinition/seed#59
+=== RUN   FuzzOpenTypeClassDefinition/seed#60
+=== RUN   FuzzOpenTypeClassDefinition/seed#61
+=== RUN   FuzzOpenTypeClassDefinition/seed#62
+=== RUN   FuzzOpenTypeClassDefinition/seed#63
+=== RUN   FuzzOpenTypeClassDefinition/seed#64
+=== RUN   FuzzOpenTypeClassDefinition/seed#65
+=== RUN   FuzzOpenTypeClassDefinition/seed#66
+=== RUN   FuzzOpenTypeClassDefinition/seed#67
+=== RUN   FuzzOpenTypeClassDefinition/seed#68
+=== RUN   FuzzOpenTypeClassDefinition/seed#69
+=== RUN   FuzzOpenTypeClassDefinition/seed#70
+=== RUN   FuzzOpenTypeClassDefinition/seed#71
+=== RUN   FuzzOpenTypeClassDefinition/seed#72
+=== RUN   FuzzOpenTypeClassDefinition/seed#73
+=== RUN   FuzzOpenTypeClassDefinition/seed#74
+=== RUN   FuzzOpenTypeClassDefinition/seed#75
+=== RUN   FuzzOpenTypeClassDefinition/seed#76
+=== RUN   FuzzOpenTypeClassDefinition/seed#77
+=== RUN   FuzzOpenTypeClassDefinition/seed#78
+=== RUN   FuzzOpenTypeClassDefinition/seed#79
+=== RUN   FuzzOpenTypeClassDefinition/seed#80
+=== RUN   FuzzOpenTypeClassDefinition/seed#81
+=== RUN   FuzzOpenTypeClassDefinition/seed#82
+=== RUN   FuzzOpenTypeClassDefinition/seed#83
+=== RUN   FuzzOpenTypeClassDefinition/seed#84
+=== RUN   FuzzOpenTypeClassDefinition/seed#85
+=== RUN   FuzzOpenTypeClassDefinition/seed#86
+=== RUN   FuzzOpenTypeClassDefinition/seed#87
+=== RUN   FuzzOpenTypeClassDefinition/seed#88
+--- PASS: FuzzOpenTypeClassDefinition (0.04s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#9 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#10 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#11 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#12 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#13 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#14 (0.01s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#15 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#16 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#17 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#18 (0.01s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#19 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#20 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#21 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#22 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#23 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#24 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#25 (0.01s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#26 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#27 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#28 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#29 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#30 (0.01s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#31 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#32 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#33 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#34 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#35 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#36 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#37 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#38 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#39 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#40 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#41 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#42 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#43 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#44 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#45 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#46 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#47 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#48 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#49 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#50 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#51 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#52 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#53 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#54 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#55 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#56 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#57 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#58 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#59 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#60 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#61 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#62 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#63 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#64 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#65 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#66 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#67 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#68 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#69 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#70 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#71 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#72 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#73 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#74 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#75 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#76 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#77 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#78 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#79 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#80 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#81 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#82 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#83 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#84 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#85 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#86 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#87 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#88 (0.00s)
+=== RUN   FuzzOpenTypeContextClassDefinition
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#0
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#1
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#2
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#3
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#4
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#5
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#6
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#7
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#8
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#9
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#10
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#11
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#12
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#13
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#14
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#15
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#16
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#17
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#18
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#19
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#20
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#21
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#22
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#23
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#24
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#25
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#26
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#27
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#28
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#29
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#30
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#31
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#32
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#33
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#34
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#35
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#36
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#37
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#38
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#39
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#40
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#41
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#42
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#43
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#44
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#45
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#46
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#47
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#48
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#49
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#50
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#51
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#52
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#53
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#54
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#55
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#56
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#57
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#58
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#59
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#60
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#61
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#62
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#63
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#64
+=== RUN   FuzzOpenTypeContextClassDefinition/seed#65
+--- PASS: FuzzOpenTypeContextClassDefinition (0.05s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#9 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#10 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#11 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#12 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#13 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#14 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#15 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#16 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#17 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#18 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#19 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#20 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#21 (0.01s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#22 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#23 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#24 (0.01s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#25 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#26 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#27 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#28 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#29 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#30 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#31 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#32 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#33 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#34 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#35 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#36 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#37 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#38 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#39 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#40 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#41 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#42 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#43 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#44 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#45 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#46 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#47 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#48 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#49 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#50 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#51 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#52 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#53 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#54 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#55 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#56 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#57 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#58 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#59 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#60 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#61 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#62 (0.00s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#63 (0.01s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#64 (0.01s)
+    --- PASS: FuzzOpenTypeContextClassDefinition/seed#65 (0.00s)
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#0
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#1
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#2
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#3
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#4
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#5
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#6
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#7
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#8
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#9
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#10
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#11
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#12
+=== RUN   FuzzOpenTypeCoverageSizeMatchesDecoder/seed#13
+--- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder (0.01s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#8 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#9 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#10 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#11 (0.00s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#12 (0.01s)
+    --- PASS: FuzzOpenTypeCoverageSizeMatchesDecoder/seed#13 (0.00s)
+=== RUN   FuzzOpenTypeCursiveCoverage
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#0
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#1
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#2
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#3
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#4
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#5
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#6
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#7
+=== RUN   FuzzOpenTypeCursiveCoverage/seed#8
+--- PASS: FuzzOpenTypeCursiveCoverage (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#0 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#1 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#2 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#3 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#4 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#5 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#6 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#7 (0.00s)
+    --- PASS: FuzzOpenTypeCursiveCoverage/seed#8 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.783s
+ok  	github.com/jilieryuyi/go-headless	1.723s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.484s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	1.393s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.389s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	1.313s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.369s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	1.333s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.441s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	1.352s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.435s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	1.372s [no tests to run]
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+ok  	github.com/jilieryuyi/go-headless	28.417s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====

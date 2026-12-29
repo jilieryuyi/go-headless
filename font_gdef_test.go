@@ -244,10 +244,6 @@ func TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF(t *testing.
 	}
 }
 
-
-
-
-
 // TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets exercises the
 // MarkGlyphSetsDef header and its 32-bit Coverage offset boundaries directly.
 func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
@@ -279,31 +275,41 @@ func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
 		{name: "unsupported format", data: []byte{0, 2, 0, 0}, want: "unsupported or truncated GDEF MarkGlyphSetsDef"},
 		{name: "truncated offset array", data: []byte{0, 1, 0, 1, 0, 0}, want: "truncated GDEF MarkGlyphSetsDef offsets"},
 		{name: "coverage offset points into header", data: func() []byte {
-			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 4); return b
+			b := newTable(1)
+			binary.BigEndian.PutUint32(b[4:], 4)
+			return b
 		}(), want: "GDEF MarkGlyphSet Coverage offset out of bounds"},
 		{name: "coverage offset exceeds table", data: func() []byte {
-			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8); return b
+			b := newTable(1)
+			binary.BigEndian.PutUint32(b[4:], 8)
+			return b
 		}(), want: "GDEF MarkGlyphSet Coverage offset out of bounds"},
 		{name: "32-bit coverage offset cannot wrap", data: func() []byte {
-			b := newTable(1); binary.BigEndian.PutUint32(b[4:], ^uint32(0)); return b
+			b := newTable(1)
+			binary.BigEndian.PutUint32(b[4:], ^uint32(0))
+			return b
 		}(), want: "GDEF MarkGlyphSet Coverage offset out of bounds"},
 		{name: "duplicate coverage offsets", data: func() []byte {
 			b := newTable(2)
-			binary.BigEndian.PutUint32(b[4:], 12); binary.BigEndian.PutUint32(b[8:], 12)
+			binary.BigEndian.PutUint32(b[4:], 12)
+			binary.BigEndian.PutUint32(b[8:], 12)
 			return append(b, 0, 1, 0, 0) // Empty Coverage format 1.
 		}(), want: "duplicate GDEF MarkGlyphSet Coverage offset shared by sets 0 and 1"},
 		{name: "truncated referenced coverage", data: func() []byte {
-			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
+			b := newTable(1)
+			binary.BigEndian.PutUint32(b[4:], 8)
 			// Keep the offset itself in bounds, but truncate the Coverage
 			// format-1 glyph array after its count field.
 			return append(b, 0, 1, 0, 1)
 		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
 		{name: "invalid coverage glyph range", data: func() []byte {
-			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
+			b := newTable(1)
+			binary.BigEndian.PutUint32(b[4:], 8)
 			return append(b, 0, 1, 0, 1, 0, 9)
 		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
 		{name: "truncated format 2 range records", data: func() []byte {
-			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
+			b := newTable(1)
+			binary.BigEndian.PutUint32(b[4:], 8)
 			return append(b, 0, 2, 0, 1, 0, 2, 0, 3)
 		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
 		{name: "format 2 range start exceeds end", data: format2Coverage(5, 4, 0), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
@@ -321,7 +327,6 @@ func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
 		})
 	}
 }
-
 
 func TestGDEFMarkGlyphSetsDefPreservesSetIndexWithUnorderedCoverageOffsets(t *testing.T) {
 	// The second set's Coverage precedes the first set's Coverage in memory.
@@ -468,10 +473,10 @@ func TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF(t *testing.T)
 	// outside set 0 (which contains glyph 3), so it is skipped by the lookup.
 	gdef := make([]byte, 46)
 	binary.BigEndian.PutUint32(gdef[0:], 0x00010002)
-	binary.BigEndian.PutUint16(gdef[4:], 18) // GlyphClassDef.
+	binary.BigEndian.PutUint16(gdef[4:], 18)  // GlyphClassDef.
 	binary.BigEndian.PutUint16(gdef[12:], 32) // MarkGlyphSetsDef.
-	binary.BigEndian.PutUint16(gdef[18:], 2) // GlyphClassDef format 2.
-	binary.BigEndian.PutUint16(gdef[20:], 1) // One glyph range.
+	binary.BigEndian.PutUint16(gdef[18:], 2)  // GlyphClassDef format 2.
+	binary.BigEndian.PutUint16(gdef[20:], 1)  // One glyph range.
 	binary.BigEndian.PutUint16(gdef[22:], 2)
 	binary.BigEndian.PutUint16(gdef[24:], 2)
 	binary.BigEndian.PutUint16(gdef[26:], 3) // Mark glyph class.
@@ -1132,7 +1137,7 @@ func TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF(t *testi
 	put16(gpos, 46, 0)
 	put16(gpos, 50, 1)
 	put16(gpos, 52, 4)
-	put16(gpos, 54, 1) // SinglePos lookup.
+	put16(gpos, 54, 1)      // SinglePos lookup.
 	put16(gpos, 56, 0x0010) // UseMarkFilteringSet.
 	put16(gpos, 58, 1)
 	put16(gpos, 60, 10)
@@ -1304,7 +1309,7 @@ func TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF(t *testin
 	put16(gpos, 46, 0)
 	put16(gpos, 50, 1)
 	put16(gpos, 52, 4)
-	put16(gpos, 54, 1) // SinglePos lookup.
+	put16(gpos, 54, 1)      // SinglePos lookup.
 	put16(gpos, 56, 0x0100) // MarkAttachmentType = 1.
 	put16(gpos, 58, 1)
 	put16(gpos, 60, 8)
@@ -1364,7 +1369,6 @@ func TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF(t *testin
 	}
 }
 
-
 // TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal covers the
 // execution-time LookupFlag behavior for all three mark attachment lookup
 // types. The filtered mark remains in the cluster stream but cannot become an
@@ -1387,9 +1391,9 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 		return gposPairLookup{
 			lookupFlag: 0x0100, // MarkAttachmentType = 1.
 			glyphDefinition: &gposGlyphDefinition{
-				glyphClasses: glyphClasses,
-				markAttachClasses: markAttachClasses,
-				hasGlyphClassDef: true,
+				glyphClasses:          glyphClasses,
+				markAttachClasses:     markAttachClasses,
+				hasGlyphClassDef:      true,
 				hasMarkAttachClassDef: true,
 			},
 		}
@@ -1414,8 +1418,8 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 	t.Run("MarkToBase skips filtered mark and attaches eligible marks", func(t *testing.T) {
 		shaped := ShapedText{Clusters: newClusters()}
 		lookup := &gposMarkBaseLookup{
-			marks: map[uint16]gposMarkBaseRecord{2: markRecord(), 3: markRecord(), 4: markRecord()},
-			bases: map[uint16][]*gposMarkBaseAnchor{1: {anchor}},
+			marks:      map[uint16]gposMarkBaseRecord{2: markRecord(), 3: markRecord(), 4: markRecord()},
+			bases:      map[uint16][]*gposMarkBaseAnchor{1: {anchor}},
 			classCount: 1,
 		}
 		flags := newFlags()
@@ -1458,8 +1462,8 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 			{GlyphID: 3, Text: "child-mark", HasGlyph: true, Advance: 0, XOffset: 1, YOffset: 2},
 		}}
 		lookup := &gposMarkMarkLookup{
-			marks: map[uint16]gposMarkBaseRecord{2: markRecord(), 3: markRecord(), 4: markRecord()},
-			mark2: map[uint16][]*gposMarkBaseAnchor{4: {anchor}},
+			marks:      map[uint16]gposMarkBaseRecord{2: markRecord(), 3: markRecord(), 4: markRecord()},
+			mark2:      map[uint16][]*gposMarkBaseAnchor{4: {anchor}},
 			classCount: 1,
 		}
 		flags := newFlags()
@@ -1479,7 +1483,6 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 		}
 	})
 }
-
 
 // TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF exercises parsed
 // GDEF attachment classes during the complete GPOS MarkToMark lookup path.
@@ -1536,21 +1539,21 @@ func TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF(t *testing.T) {
 	// attachment class 2 and must be skipped; glyphs 3 and 4 use class 1.
 	gdef := make([]byte, 38)
 	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
-	binary.BigEndian.PutUint16(gdef[4:], 12) // GlyphClassDef.
+	binary.BigEndian.PutUint16(gdef[4:], 12)  // GlyphClassDef.
 	binary.BigEndian.PutUint16(gdef[10:], 26) // MarkAttachClassDef.
-	binary.BigEndian.PutUint16(gdef[12:], 1) // GlyphClassDef format 1.
-	binary.BigEndian.PutUint16(gdef[14:], 1) // First glyph.
-	binary.BigEndian.PutUint16(gdef[16:], 4) // Four glyphs.
-	binary.BigEndian.PutUint16(gdef[18:], 1) // Glyph 1: base.
-	binary.BigEndian.PutUint16(gdef[20:], 3) // Glyph 2: mark.
-	binary.BigEndian.PutUint16(gdef[22:], 3) // Glyph 3: mark.
-	binary.BigEndian.PutUint16(gdef[24:], 3) // Glyph 4: mark.
-	binary.BigEndian.PutUint16(gdef[26:], 1) // MarkAttachClassDef format 1.
-	binary.BigEndian.PutUint16(gdef[28:], 2) // First mark glyph.
-	binary.BigEndian.PutUint16(gdef[30:], 3) // Three glyphs.
-	binary.BigEndian.PutUint16(gdef[32:], 2) // Glyph 2: filtered class.
-	binary.BigEndian.PutUint16(gdef[34:], 1) // Glyph 3: eligible class.
-	binary.BigEndian.PutUint16(gdef[36:], 1) // Glyph 4: eligible class.
+	binary.BigEndian.PutUint16(gdef[12:], 1)  // GlyphClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[14:], 1)  // First glyph.
+	binary.BigEndian.PutUint16(gdef[16:], 4)  // Four glyphs.
+	binary.BigEndian.PutUint16(gdef[18:], 1)  // Glyph 1: base.
+	binary.BigEndian.PutUint16(gdef[20:], 3)  // Glyph 2: mark.
+	binary.BigEndian.PutUint16(gdef[22:], 3)  // Glyph 3: mark.
+	binary.BigEndian.PutUint16(gdef[24:], 3)  // Glyph 4: mark.
+	binary.BigEndian.PutUint16(gdef[26:], 1)  // MarkAttachClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[28:], 2)  // First mark glyph.
+	binary.BigEndian.PutUint16(gdef[30:], 3)  // Three glyphs.
+	binary.BigEndian.PutUint16(gdef[32:], 2)  // Glyph 2: filtered class.
+	binary.BigEndian.PutUint16(gdef[34:], 1)  // Glyph 3: eligible class.
+	binary.BigEndian.PutUint16(gdef[36:], 1)  // Glyph 4: eligible class.
 
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:], 1000)
@@ -1595,7 +1598,6 @@ func TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF child mark = %+v, want offsets (17,36) from parent-origin anchor replacement and unchanged advance", child)
 	}
 }
-
 
 // TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF verifies
 // parsed GDEF attachment filtering through the complete SFNT GPOS lookup path.
@@ -1857,7 +1859,6 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 		})
 	})
 
-
 	t.Run("parsed ContextPos invokes GDEF-filtered MarkToMark", func(t *testing.T) {
 		gpos := buildContextualMarkToBaseGPOS(t, 7)
 		// The helper's nested lookup is a 50-byte MarkToBase subtable. Its
@@ -1870,10 +1871,10 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 			sub[i] = 0
 		}
 		binary.BigEndian.PutUint16(sub[0:], 1)
-		binary.BigEndian.PutUint16(sub[2:], 12) // MarkCoverage.
-		binary.BigEndian.PutUint16(sub[4:], 20) // Mark2Coverage.
-		binary.BigEndian.PutUint16(sub[6:], 1)  // ClassCount.
-		binary.BigEndian.PutUint16(sub[8:], 28) // MarkArray.
+		binary.BigEndian.PutUint16(sub[2:], 12)  // MarkCoverage.
+		binary.BigEndian.PutUint16(sub[4:], 20)  // Mark2Coverage.
+		binary.BigEndian.PutUint16(sub[6:], 1)   // ClassCount.
+		binary.BigEndian.PutUint16(sub[8:], 28)  // MarkArray.
 		binary.BigEndian.PutUint16(sub[10:], 40) // Mark2Array.
 		binary.BigEndian.PutUint16(sub[12:], 1)
 		binary.BigEndian.PutUint16(sub[14:], 1)
@@ -1971,7 +1972,6 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 		}
 	})
 
-
 	for _, tc := range []struct {
 		name       string
 		lookupType uint16
@@ -2010,9 +2010,7 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 		})
 	}
 
-
 }
-
 
 // TestSFNTShaperGPOSContextualMultipleLookupRecords preserves record order
 // across independently parsed MarkToBase lookups at distinct input positions.
@@ -2445,16 +2443,15 @@ func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16, baseGlyph ..
 	return append(prefix, lookupList...)
 }
 
-
 // TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags verifies
 // that the contextual match and its referenced attachment lookup each apply
 // their own MarkAttachmentType filtering to the glyph stream.
 func TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags(t *testing.T) {
 	anchor := func(x, y int16) *gposMarkBaseAnchor { return &gposMarkBaseAnchor{X: x, Y: y} }
 	gdef := &gposGlyphDefinition{
-		glyphClasses:     []uint16{0, 1, 3, 3},
-		markAttachClasses: []uint16{0, 0, 2, 1},
-		hasGlyphClassDef: true,
+		glyphClasses:          []uint16{0, 1, 3, 3},
+		markAttachClasses:     []uint16{0, 0, 2, 1},
+		hasGlyphClassDef:      true,
 		hasMarkAttachClassDef: true,
 	}
 	newClusters := func() []ShapedCluster {
@@ -2515,16 +2512,14 @@ func TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags(t *testing
 	}
 }
 
-
-
 // TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags verifies
 // that the parent ContextPos and its referenced MarkToBase lookup each apply
 // their own GDEF MarkFilteringSet while retaining original cluster indices.
 func TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags(t *testing.T) {
 	anchor := func(x, y int16) *gposMarkBaseAnchor { return &gposMarkBaseAnchor{X: x, Y: y} }
 	gdef := &gposGlyphDefinition{
-		glyphClasses:      []uint16{0, 1, 3, 3},
-		markGlyphSets:     [][]uint16{{3}}, // Glyph 2 is excluded; glyph 3 is included.
+		glyphClasses:     []uint16{0, 1, 3, 3},
+		markGlyphSets:    [][]uint16{{3}}, // Glyph 2 is excluded; glyph 3 is included.
 		hasGlyphClassDef: true,
 	}
 	newClusters := func() []ShapedCluster {
@@ -2537,10 +2532,10 @@ func TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags(t *testi
 	newLookups := func(contextFlag, attachmentFlag uint16) []gposPairLookup {
 		return []gposPairLookup{
 			{
-				lookupListIndex: 0,
-				lookupFlag:      contextFlag,
+				lookupListIndex:  0,
+				lookupFlag:       contextFlag,
 				markFilteringSet: 0,
-				glyphDefinition: gdef,
+				glyphDefinition:  gdef,
 				contextual: []gposContextRule{{
 					Backtrack: [][]uint16{{1}},
 					Input:     [][]uint16{{3}},
@@ -2548,10 +2543,10 @@ func TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags(t *testi
 				}},
 			},
 			{
-				lookupListIndex: 1,
-				lookupFlag:      attachmentFlag,
+				lookupListIndex:  1,
+				lookupFlag:       attachmentFlag,
 				markFilteringSet: 0,
-				glyphDefinition: gdef,
+				glyphDefinition:  gdef,
 				markBase: &gposMarkBaseLookup{
 					marks: map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: *anchor(5, 6)}},
 					bases: map[uint16][]*gposMarkBaseAnchor{1: {anchor(30, 40)}},
@@ -2587,7 +2582,6 @@ func TestGPOSContextualNestedMarkFilteringSetUsesIndependentLookupFlags(t *testi
 	}
 }
 
-
 // TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences verifies
 // that one ContextPos rule dispatches multiple nested attachment lookups to
 // their own SequenceIndex targets without collapsing the glyph indices.
@@ -2596,8 +2590,8 @@ func TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences(t *test
 		return &gposMarkBaseAnchor{X: x, Y: y}
 	}
 	gdef := &gposGlyphDefinition{
-		glyphClasses:      []uint16{0, 1, 3, 1, 3, 1},
-		markAttachClasses: []uint16{0, 0, 1, 0, 1, 0},
+		glyphClasses:          []uint16{0, 1, 3, 1, 3, 1},
+		markAttachClasses:     []uint16{0, 0, 1, 0, 1, 0},
 		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
@@ -2660,7 +2654,6 @@ func TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences(t *test
 	}
 }
 
-
 // TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering verifies a
 // parsed-rule execution path where a contextual record invokes MarkToMark at
 // the child mark while its own LookupFlag skips an intermediate mark.
@@ -2669,8 +2662,8 @@ func TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering(t *testing.T) {
 		return &gposMarkBaseAnchor{X: x, Y: y}
 	}
 	gdef := &gposGlyphDefinition{
-		glyphClasses:      []uint16{0, 1, 3, 3, 3},
-		markAttachClasses: []uint16{0, 0, 2, 1, 1},
+		glyphClasses:          []uint16{0, 1, 3, 3, 3},
+		markAttachClasses:     []uint16{0, 0, 2, 1, 1},
 		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
@@ -2715,7 +2708,6 @@ func TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering(t *testing.T) {
 	}
 }
 
-
 // TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering verifies
 // that a contextual record invokes MarkToLigature at its own SequenceIndex
 // and that the nested lookup skips a filtered mark before resolving the ligature.
@@ -2724,8 +2716,8 @@ func TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering(t *testing.
 		return &gposMarkBaseAnchor{X: x, Y: y}
 	}
 	gdef := &gposGlyphDefinition{
-		glyphClasses:      []uint16{0, 2, 3, 3},
-		markAttachClasses: []uint16{0, 0, 2, 1},
+		glyphClasses:          []uint16{0, 2, 3, 3},
+		markAttachClasses:     []uint16{0, 0, 2, 1},
 		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
@@ -2770,7 +2762,6 @@ func TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering(t *testing.
 	}
 }
 
-
 // TestGPOSContextualNestedMarkToLigatureStopsAtVisibleMark ensures a nested
 // MarkToLigature lookup cannot attach through an intervening mark that remains
 // visible under the attachment lookup's own LookupFlag.
@@ -2787,7 +2778,7 @@ func TestGPOSContextualNestedMarkToLigatureStopsAtVisibleMark(t *testing.T) {
 			lookupListIndex: 0,
 			glyphDefinition: gdef,
 			contextual: []gposContextRule{{
-				Input: [][]uint16{{1}, {2}, {3}},
+				Input:   [][]uint16{{1}, {2}, {3}},
 				Records: []gposLookupRecord{{SequenceIndex: 2, LookupListIndex: 1}},
 			}},
 		},
@@ -2817,7 +2808,6 @@ func TestGPOSContextualNestedMarkToLigatureStopsAtVisibleMark(t *testing.T) {
 	}
 }
 
-
 // buildContextualMarkToLigatureGPOS constructs a parsed two-lookup GPOS table.
 // Lookup 0 is ContextPos/ChainContextPos; Lookup 1 is MarkToLigature with two
 // component anchors so execution must select the final component.
@@ -2840,10 +2830,10 @@ func buildContextualMarkToLigatureGPOS(t *testing.T, lookupType uint16) []byte {
 	binary.BigEndian.PutUint16(gpos[nestedLookupStart+6:], 8)
 	sub := gpos[nestedLookupStart+8:]
 	binary.BigEndian.PutUint16(sub[0:], 1)
-	binary.BigEndian.PutUint16(sub[2:], 12) // MarkCoverage.
-	binary.BigEndian.PutUint16(sub[4:], 20) // LigatureCoverage.
-	binary.BigEndian.PutUint16(sub[6:], 1)  // ClassCount.
-	binary.BigEndian.PutUint16(sub[8:], 28) // MarkArray.
+	binary.BigEndian.PutUint16(sub[2:], 12)  // MarkCoverage.
+	binary.BigEndian.PutUint16(sub[4:], 20)  // LigatureCoverage.
+	binary.BigEndian.PutUint16(sub[6:], 1)   // ClassCount.
+	binary.BigEndian.PutUint16(sub[8:], 28)  // MarkArray.
 	binary.BigEndian.PutUint16(sub[10:], 40) // LigatureArray.
 	binary.BigEndian.PutUint16(sub[12:], 1)
 	binary.BigEndian.PutUint16(sub[14:], 1)
@@ -2858,9 +2848,9 @@ func buildContextualMarkToLigatureGPOS(t *testing.T, lookupType uint16) []byte {
 	binary.BigEndian.PutUint16(sub[36:], 5)
 	binary.BigEndian.PutUint16(sub[38:], 6) // Mark anchor (5,6).
 	binary.BigEndian.PutUint16(sub[40:], 1)
-	binary.BigEndian.PutUint16(sub[42:], 4) // LigatureAttach offset.
-	binary.BigEndian.PutUint16(sub[44:], 2) // Two components.
-	binary.BigEndian.PutUint16(sub[46:], 6) // Component 1 anchor offset.
+	binary.BigEndian.PutUint16(sub[42:], 4)  // LigatureAttach offset.
+	binary.BigEndian.PutUint16(sub[44:], 2)  // Two components.
+	binary.BigEndian.PutUint16(sub[46:], 6)  // Component 1 anchor offset.
 	binary.BigEndian.PutUint16(sub[48:], 12) // Component 2 anchor offset.
 	binary.BigEndian.PutUint16(sub[50:], 1)
 	binary.BigEndian.PutUint16(sub[52:], 10)
@@ -2870,7 +2860,6 @@ func buildContextualMarkToLigatureGPOS(t *testing.T, lookupType uint16) []byte {
 	binary.BigEndian.PutUint16(sub[60:], 40) // Final component anchor.
 	return gpos
 }
-
 
 func TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords(t *testing.T) {
 	t.Run("ContextPos", func(t *testing.T) {
@@ -2915,20 +2904,19 @@ func TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords(t *testing.
 	})
 }
 
-
 func TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary(t *testing.T) {
 	makeData := func() []byte {
 		data := make([]byte, 38)
-		binary.BigEndian.PutUint16(data[0:], 3)  // PosFormat
-		binary.BigEndian.PutUint16(data[2:], 1)  // BacktrackGlyphCount
-		binary.BigEndian.PutUint16(data[4:], 20) // Backtrack Coverage
-		binary.BigEndian.PutUint16(data[6:], 1)  // InputGlyphCount
-		binary.BigEndian.PutUint16(data[8:], 26) // Input Coverage
-		binary.BigEndian.PutUint16(data[10:], 1) // LookaheadGlyphCount
+		binary.BigEndian.PutUint16(data[0:], 3)   // PosFormat
+		binary.BigEndian.PutUint16(data[2:], 1)   // BacktrackGlyphCount
+		binary.BigEndian.PutUint16(data[4:], 20)  // Backtrack Coverage
+		binary.BigEndian.PutUint16(data[6:], 1)   // InputGlyphCount
+		binary.BigEndian.PutUint16(data[8:], 26)  // Input Coverage
+		binary.BigEndian.PutUint16(data[10:], 1)  // LookaheadGlyphCount
 		binary.BigEndian.PutUint16(data[12:], 32) // Lookahead Coverage
-		binary.BigEndian.PutUint16(data[14:], 1) // PosCount
-		binary.BigEndian.PutUint16(data[16:], 0) // SequenceIndex
-		binary.BigEndian.PutUint16(data[18:], 0) // LookupListIndex
+		binary.BigEndian.PutUint16(data[14:], 1)  // PosCount
+		binary.BigEndian.PutUint16(data[16:], 0)  // SequenceIndex
+		binary.BigEndian.PutUint16(data[18:], 0)  // LookupListIndex
 		for i, glyph := range []uint16{2, 3, 4} {
 			off := 20 + i*6
 			binary.BigEndian.PutUint16(data[off:], 1) // Coverage Format 1
@@ -2958,19 +2946,18 @@ func TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary(t *testin
 	}
 }
 
-
 func TestGPOSChainContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
 	data := make([]byte, 26)
-	binary.BigEndian.PutUint16(data[0:], 3)  // PosFormat
-	binary.BigEndian.PutUint16(data[2:], 1)  // BacktrackGlyphCount
-	binary.BigEndian.PutUint16(data[4:], 20) // Shared Coverage.
-	binary.BigEndian.PutUint16(data[6:], 1)  // InputGlyphCount
-	binary.BigEndian.PutUint16(data[8:], 20) // Same Coverage offset.
-	binary.BigEndian.PutUint16(data[10:], 1) // LookaheadGlyphCount
+	binary.BigEndian.PutUint16(data[0:], 3)   // PosFormat
+	binary.BigEndian.PutUint16(data[2:], 1)   // BacktrackGlyphCount
+	binary.BigEndian.PutUint16(data[4:], 20)  // Shared Coverage.
+	binary.BigEndian.PutUint16(data[6:], 1)   // InputGlyphCount
+	binary.BigEndian.PutUint16(data[8:], 20)  // Same Coverage offset.
+	binary.BigEndian.PutUint16(data[10:], 1)  // LookaheadGlyphCount
 	binary.BigEndian.PutUint16(data[12:], 20) // Same Coverage offset.
-	binary.BigEndian.PutUint16(data[14:], 0) // PosCount.
-	binary.BigEndian.PutUint16(data[20:], 1) // Coverage Format 1.
-	binary.BigEndian.PutUint16(data[22:], 1) // One glyph.
+	binary.BigEndian.PutUint16(data[14:], 0)  // PosCount.
+	binary.BigEndian.PutUint16(data[20:], 1)  // Coverage Format 1.
+	binary.BigEndian.PutUint16(data[22:], 1)  // One glyph.
 	binary.BigEndian.PutUint16(data[24:], 7)
 	rules, err := parseOpenTypeChainContextPositionFormat3(data, 8, 0)
 	if err != nil {
@@ -2981,7 +2968,7 @@ func TestGPOSChainContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
 	}
 	for name, coverage := range map[string][]uint16{
 		"backtrack": rules[0].Backtrack[0],
-		"input": rules[0].Input[0],
+		"input":     rules[0].Input[0],
 		"lookahead": rules[0].Lookahead[0],
 	} {
 		if len(coverage) != 1 || coverage[0] != 7 {
@@ -2989,7 +2976,6 @@ func TestGPOSChainContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
 		}
 	}
 }
-
 
 func TestGPOSContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
 	data := make([]byte, 16)
@@ -3015,17 +3001,16 @@ func TestGPOSContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
 	}
 }
 
-
 func TestGPOSChainContextFormat3AllowsEmptyBacktrackAndLookahead(t *testing.T) {
 	data := make([]byte, 18)
-	binary.BigEndian.PutUint16(data[0:], 3)   // PosFormat.
-	binary.BigEndian.PutUint16(data[2:], 0)   // No backtrack glyphs.
-	binary.BigEndian.PutUint16(data[4:], 1)   // One input glyph.
-	binary.BigEndian.PutUint16(data[6:], 12)  // Input Coverage follows the header.
-	binary.BigEndian.PutUint16(data[8:], 0)   // No lookahead glyphs.
-	binary.BigEndian.PutUint16(data[10:], 0)  // No PosLookupRecords.
-	binary.BigEndian.PutUint16(data[12:], 1)  // Coverage Format 1.
-	binary.BigEndian.PutUint16(data[14:], 1)  // One glyph.
+	binary.BigEndian.PutUint16(data[0:], 3)  // PosFormat.
+	binary.BigEndian.PutUint16(data[2:], 0)  // No backtrack glyphs.
+	binary.BigEndian.PutUint16(data[4:], 1)  // One input glyph.
+	binary.BigEndian.PutUint16(data[6:], 12) // Input Coverage follows the header.
+	binary.BigEndian.PutUint16(data[8:], 0)  // No lookahead glyphs.
+	binary.BigEndian.PutUint16(data[10:], 0) // No PosLookupRecords.
+	binary.BigEndian.PutUint16(data[12:], 1) // Coverage Format 1.
+	binary.BigEndian.PutUint16(data[14:], 1) // One glyph.
 	binary.BigEndian.PutUint16(data[16:], 9)
 	rules, err := parseOpenTypeChainContextPositionFormat3(data, 16, 0)
 	if err != nil {
@@ -3038,7 +3023,6 @@ func TestGPOSChainContextFormat3AllowsEmptyBacktrackAndLookahead(t *testing.T) {
 		t.Fatalf("input Coverage = %v, want [9]", got)
 	}
 }
-
 
 func TestGPOSChainContextFormat3AllowsEachOptionalGroupToBeEmptyIndependently(t *testing.T) {
 	makeData := func(emptyBacktrack bool) []byte {
@@ -3070,7 +3054,7 @@ func TestGPOSChainContextFormat3AllowsEachOptionalGroupToBeEmptyIndependently(t 
 		return data
 	}
 	for _, tc := range []struct {
-		name          string
+		name           string
 		emptyBacktrack bool
 		wantBack       int
 		wantLookahead  int
@@ -3105,7 +3089,6 @@ func TestGPOSChainContextFormat3AllowsEachOptionalGroupToBeEmptyIndependently(t 
 	}
 }
 
-
 func TestGPOSChainContextFormat3PreservesBacktrackAndLookaheadOrder(t *testing.T) {
 	data := make([]byte, 50)
 	put16 := func(offset int, value uint16) {
@@ -3117,10 +3100,10 @@ func TestGPOSChainContextFormat3PreservesBacktrackAndLookaheadOrder(t *testing.T
 	put16(6, 26) // Farther backtrack Coverage second.
 	put16(8, 1)  // One input glyph.
 	put16(10, 32)
-	put16(12, 2) // Two lookahead glyphs.
+	put16(12, 2)  // Two lookahead glyphs.
 	put16(14, 38) // Nearest lookahead Coverage first.
 	put16(16, 44) // Farther lookahead Coverage second.
-	put16(18, 0) // No PosLookupRecords.
+	put16(18, 0)  // No PosLookupRecords.
 	for i, glyph := range []uint16{11, 12, 20, 21, 30} {
 		base := 20 + i*6
 		put16(base, 1) // Coverage Format 1.
@@ -3149,7 +3132,6 @@ func TestGPOSChainContextFormat3PreservesBacktrackAndLookaheadOrder(t *testing.T
 	assertGroups("input", rules[0].Input, []uint16{20})
 	assertGroups("lookahead", rules[0].Lookahead, []uint16{21, 30})
 }
-
 
 // TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF verifies that
 // parsed GSUB output is consumed by parsed ContextPos -> MarkToBase, while
@@ -3301,7 +3283,6 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF(t *testing.T) {
 		t.Fatalf("eligible mark attachment = %+v, want glyph 3 offsets (-475,34) and advance 500", got)
 	}
 }
-
 
 func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF(t *testing.T) {
 	put16 := func(data []byte, offset int, value uint16) {
@@ -3496,7 +3477,6 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF(t *testing.T) 
 	}
 }
 
-
 func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 	gpos := make([]byte, 106)
 	binary.BigEndian.PutUint16(gpos[0:], 1)
@@ -3601,21 +3581,21 @@ func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 	// attachment class 2 and must be skipped; glyphs 3 and 4 use class 1.
 	gdef := make([]byte, 38)
 	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
-	binary.BigEndian.PutUint16(gdef[4:], 12) // GlyphClassDef.
+	binary.BigEndian.PutUint16(gdef[4:], 12)  // GlyphClassDef.
 	binary.BigEndian.PutUint16(gdef[10:], 26) // MarkAttachClassDef.
-	binary.BigEndian.PutUint16(gdef[12:], 1) // GlyphClassDef format 1.
-	binary.BigEndian.PutUint16(gdef[14:], 1) // First glyph.
-	binary.BigEndian.PutUint16(gdef[16:], 4) // Four glyphs.
-	binary.BigEndian.PutUint16(gdef[18:], 1) // Glyph 1: base.
-	binary.BigEndian.PutUint16(gdef[20:], 3) // Glyph 2: mark.
-	binary.BigEndian.PutUint16(gdef[22:], 3) // Glyph 3: mark.
-	binary.BigEndian.PutUint16(gdef[24:], 3) // Glyph 4: mark.
-	binary.BigEndian.PutUint16(gdef[26:], 1) // MarkAttachClassDef format 1.
-	binary.BigEndian.PutUint16(gdef[28:], 2) // First mark glyph.
-	binary.BigEndian.PutUint16(gdef[30:], 3) // Three glyphs.
-	binary.BigEndian.PutUint16(gdef[32:], 2) // Glyph 2: filtered class.
-	binary.BigEndian.PutUint16(gdef[34:], 1) // Glyph 3: eligible class.
-	binary.BigEndian.PutUint16(gdef[36:], 1) // Glyph 4: eligible class.
+	binary.BigEndian.PutUint16(gdef[12:], 1)  // GlyphClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[14:], 1)  // First glyph.
+	binary.BigEndian.PutUint16(gdef[16:], 4)  // Four glyphs.
+	binary.BigEndian.PutUint16(gdef[18:], 1)  // Glyph 1: base.
+	binary.BigEndian.PutUint16(gdef[20:], 3)  // Glyph 2: mark.
+	binary.BigEndian.PutUint16(gdef[22:], 3)  // Glyph 3: mark.
+	binary.BigEndian.PutUint16(gdef[24:], 3)  // Glyph 4: mark.
+	binary.BigEndian.PutUint16(gdef[26:], 1)  // MarkAttachClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[28:], 2)  // First mark glyph.
+	binary.BigEndian.PutUint16(gdef[30:], 3)  // Three glyphs.
+	binary.BigEndian.PutUint16(gdef[32:], 2)  // Glyph 2: filtered class.
+	binary.BigEndian.PutUint16(gdef[34:], 1)  // Glyph 3: eligible class.
+	binary.BigEndian.PutUint16(gdef[36:], 1)  // Glyph 4: eligible class.
 
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:], 1000)
@@ -3672,7 +3652,6 @@ func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF child mark = %+v, want offsets (-483,36) with prior placement replaced and metric advance 500", child)
 	}
 }
-
 
 // TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature verifies that a
 // ligature produced by a parsed contextual GSUB lookup is consumed by parsed
@@ -3756,10 +3735,10 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	// observable in the resulting offsets.
 	gposSubtable := make([]byte, 72)
 	put16(gposSubtable, 0, 1)
-	put16(gposSubtable, 2, 12) // MarkCoverage.
-	put16(gposSubtable, 4, 20) // LigatureCoverage.
-	put16(gposSubtable, 6, 1)  // ClassCount.
-	put16(gposSubtable, 8, 26) // MarkArray.
+	put16(gposSubtable, 2, 12)  // MarkCoverage.
+	put16(gposSubtable, 4, 20)  // LigatureCoverage.
+	put16(gposSubtable, 6, 1)   // ClassCount.
+	put16(gposSubtable, 8, 26)  // MarkArray.
 	put16(gposSubtable, 10, 48) // LigatureArray.
 	put16(gposSubtable, 12, 1)
 	put16(gposSubtable, 14, 2)
@@ -3920,7 +3899,6 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	}
 }
 
-
 func TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan(t *testing.T) {
 	lookup := &gposMarkLigatureLookup{
 		marks: map[uint16]gposMarkBaseRecord{
@@ -4046,7 +4024,6 @@ func TestApplyOpenTypeMarkToLigatureCountsNestedSourceComponents(t *testing.T) {
 		t.Fatalf("nested source component mapping was not retained: %+v", shaped.Clusters[1])
 	}
 }
-
 
 func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent(t *testing.T) {
 	lookup := &gposMarkLigatureLookup{
@@ -4306,7 +4283,6 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 	}
 }
 
-
 // TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation verifies
 // that a later selected MarkToMark Lookup with invalid flags is rejected
 // before an earlier valid Lookup can change any mark offsets.
@@ -4318,7 +4294,7 @@ func TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation(t *testing.
 	before := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	lookups := []gposPairLookup{
 		{
-			lookupListIndex:  0,
+			lookupListIndex: 0,
 			featureSelected: true,
 			markMark: &gposMarkMarkLookup{
 				marks: map[uint16]gposMarkBaseRecord{
@@ -4331,8 +4307,8 @@ func TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation(t *testing.
 			},
 		},
 		{
-			lookupListIndex:  1,
-			lookupFlag:       0x0020, // Reserved LookupFlag bit.
+			lookupListIndex: 1,
+			lookupFlag:      0x0020, // Reserved LookupFlag bit.
 			featureSelected: true,
 			markMark:        &gposMarkMarkLookup{},
 		},
@@ -4344,7 +4320,6 @@ func TestGPOSMarkToMarkPreflightRejectsMalformedFlagsWithoutMutation(t *testing.
 		t.Fatalf("invalid later LookupFlag partially changed MarkToMark offsets: got %+v, want %+v", shaped, before)
 	}
 }
-
 
 // TestGPOSMarkToMarkSubtablePrecedenceIsScopedToLookup verifies that the
 // first matching MarkToMark subtable wins within one Lookup, while a later
@@ -4383,7 +4358,6 @@ func TestGPOSMarkToMarkSubtablePrecedenceIsScopedToLookup(t *testing.T) {
 	}
 }
 
-
 // TestApplyOpenTypeMarkToMarkResolvesChainedParentOffsets verifies that a
 // child mark uses the already-resolved offset of its parent mark, not the
 // parent's original unpositioned origin.
@@ -4414,7 +4388,6 @@ func TestApplyOpenTypeMarkToMarkResolvesChainedParentOffsets(t *testing.T) {
 		t.Fatalf("child mark offset = (%v,%v), want (-42,56) using resolved parent origin", got.XOffset, got.YOffset)
 	}
 }
-
 
 func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
 	lookup := &gposMarkMarkLookup{
@@ -4452,7 +4425,6 @@ func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
 		t.Fatalf("ignored intervening mark was unexpectedly modified: %+v", shaped.Clusters[1])
 	}
 }
-
 
 func TestApplyOpenTypeMarkToBaseInheritsPositionedBaseOffset(t *testing.T) {
 	lookup := &gposMarkBaseLookup{
@@ -4500,7 +4472,6 @@ func TestApplyOpenTypeMarkToLigatureInheritsPositionedLigatureOffset(t *testing.
 	}
 }
 
-
 func TestApplyOpenTypeMarkToBaseRejectsNonFiniteAdvanceWithoutMutation(t *testing.T) {
 	lookup := &gposMarkBaseLookup{
 		marks: map[uint16]gposMarkBaseRecord{
@@ -4523,7 +4494,6 @@ func TestApplyOpenTypeMarkToBaseRejectsNonFiniteAdvanceWithoutMutation(t *testin
 		t.Fatalf("failed MarkToBase partially mutated mark offsets to (%v,%v)", mark.XOffset, mark.YOffset)
 	}
 }
-
 
 func TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks(t *testing.T) {
 	lookup := &gposMarkBaseLookup{
@@ -4585,7 +4555,6 @@ func TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks(t *testing.T) {
 	}
 }
 
-
 func TestApplyOpenTypeMarkToMarkDoesNotSkipParticipatingNonMarkGlyph(t *testing.T) {
 	lookup := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{
@@ -4614,7 +4583,6 @@ func TestApplyOpenTypeMarkToMarkDoesNotSkipParticipatingNonMarkGlyph(t *testing.
 		t.Fatalf("MarkToMark crossed participating non-Mark glyph: offsets = (%v,%v), want unchanged (7,8)", mark.XOffset, mark.YOffset)
 	}
 }
-
 
 // TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark verifies that
 // MarkToMark does not attach through a visible GDEF mark outside Mark2
@@ -4649,7 +4617,6 @@ func TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark(t *testing.T) {
 	}
 }
 
-
 // TestApplyOpenTypeMarkToMarkRejectsNonFiniteAdvanceWithoutMutation verifies
 // that an invalid parent/ignored-glyph advance cannot partially reposition a
 // Mark1 glyph.
@@ -4676,7 +4643,6 @@ func TestApplyOpenTypeMarkToMarkRejectsNonFiniteAdvanceWithoutMutation(t *testin
 	}
 }
 
-
 // TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs verifies
 // that LookupFlag filtering lets CursivePos connect the neighboring eligible
 // glyphs without modifying the skipped mark cluster.
@@ -4690,7 +4656,7 @@ func TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs(t *testing.T)
 	flags := &gposPairLookup{
 		lookupFlag: 0x0008, // IgnoreMarks.
 		glyphDefinition: &gposGlyphDefinition{
-			glyphClasses: []uint16{0, 0, 3, 0},
+			glyphClasses:     []uint16{0, 0, 3, 0},
 			hasGlyphClassDef: true,
 		},
 		matchedCursivePairs: make(map[uint64]bool),
@@ -4713,26 +4679,25 @@ func TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs(t *testing.T)
 	}
 }
 
-
 // TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType verifies
 // that CursivePos neighbor selection uses both GDEF mark filtering mechanisms.
 func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		flag uint16
-		filterSet [][]uint16
-		attachClasses []uint16
+		name                  string
+		flag                  uint16
+		filterSet             [][]uint16
+		attachClasses         []uint16
 		hasMarkAttachClassDef bool
 	}{
 		{
-			name: "UseMarkFilteringSet",
-			flag: 0x0010,
+			name:      "UseMarkFilteringSet",
+			flag:      0x0010,
 			filterSet: [][]uint16{{3}},
 		},
 		{
-			name: "MarkAttachmentType",
-			flag: 0x0200,
-			attachClasses: []uint16{0, 0, 1, 2},
+			name:                  "MarkAttachmentType",
+			flag:                  0x0200,
+			attachClasses:         []uint16{0, 0, 1, 2},
 			hasMarkAttachClassDef: true,
 		},
 	} {
@@ -4744,15 +4709,15 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 			}}
 			beforeFiltered := shaped.Clusters[1]
 			gdef := &gposGlyphDefinition{
-				glyphClasses: []uint16{0, 0, 3, 0},
-				markAttachClasses: tc.attachClasses,
+				glyphClasses:          []uint16{0, 0, 3, 0},
+				markAttachClasses:     tc.attachClasses,
 				hasMarkAttachClassDef: tc.hasMarkAttachClassDef,
-				markGlyphSets: tc.filterSet,
+				markGlyphSets:         tc.filterSet,
 			}
 			flags := &gposPairLookup{
-				lookupFlag: tc.flag,
-				markFilteringSet: 0,
-				glyphDefinition: gdef,
+				lookupFlag:          tc.flag,
+				markFilteringSet:    0,
+				glyphDefinition:     gdef,
 				matchedCursivePairs: make(map[uint64]bool),
 			}
 			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
@@ -4774,7 +4739,6 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 		})
 	}
 }
-
 
 // TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances verifies that
 // source clusters without glyph output still contribute to the pen position
@@ -4801,7 +4765,6 @@ func TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances(t *testing.T) {
 	}
 }
 
-
 // TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline verifies that
 // RTL cursive attachment resolves a connected chain from its final glyph
 // backwards and applies cross-stream placement to preceding glyphs.
@@ -4813,7 +4776,7 @@ func TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline(t *testing.T) 
 	}}
 	originalFinal := shaped.Clusters[2]
 	flags := &gposPairLookup{
-		lookupFlag: 0x0001, // RightToLeft.
+		lookupFlag:          0x0001, // RightToLeft.
 		matchedCursivePairs: make(map[uint64]bool),
 	}
 	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
@@ -4842,7 +4805,6 @@ func TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline(t *testing.T) 
 	}
 }
 
-
 // TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks verifies that RTL
 // attachment retains the final eligible glyph baseline while preserving the
 // advance and positioning of a mark skipped by the lookup flags.
@@ -4857,7 +4819,7 @@ func TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks(t *testing.T) {
 	flags := &gposPairLookup{
 		lookupFlag: 0x0001 | 0x0008, // RightToLeft | IgnoreMarks.
 		glyphDefinition: &gposGlyphDefinition{
-			glyphClasses:      []uint16{0, 0, 3, 0},
+			glyphClasses:     []uint16{0, 0, 3, 0},
 			hasGlyphClassDef: true,
 		},
 		matchedCursivePairs: make(map[uint64]bool),
@@ -5064,10 +5026,10 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 
 	t.Run("referenced lookup validates GDEF-dependent flags", func(t *testing.T) {
 		tests := []struct {
-			name       string
-			flag       uint16
-			gdef       *gposGlyphDefinition
-			wantErr    string
+			name    string
+			flag    uint16
+			gdef    *gposGlyphDefinition
+			wantErr string
 		}{
 			{name: "mark filtering set without GDEF", flag: 0x0010, wantErr: "requires a GDEF table"},
 			{name: "mark filtering set index out of range", flag: 0x0010, gdef: &gposGlyphDefinition{}, wantErr: "MarkFilteringSet index 0 out of range"},
@@ -5163,7 +5125,7 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 		}
 		lookups[len(lookups)-1] = gposPairLookup{
 			lookupListIndex: len(lookups) - 1,
-			single: map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
+			single:          map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
 		}
 		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
 		if err == nil || !strings.Contains(err.Error(), "contextual GPOS lookup recursion exceeds depth") {
@@ -5190,7 +5152,7 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 			},
 			{
 				lookupListIndex: 1,
-				single: map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
+				single:          map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
 			},
 		}
 		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
@@ -5210,9 +5172,9 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 func TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices(t *testing.T) {
 	newFixture := func(innerFlag uint16) ([]ShapedCluster, []gposPairLookup) {
 		gdef := &gposGlyphDefinition{
-			glyphClasses:      []uint16{0, 1, 3, 3},
-			markAttachClasses: []uint16{0, 0, 2, 1},
-		hasMarkAttachClassDef: true,
+			glyphClasses:          []uint16{0, 1, 3, 3},
+			markAttachClasses:     []uint16{0, 0, 2, 1},
+			hasMarkAttachClassDef: true,
 		}
 		clusters := []ShapedCluster{
 			{GlyphID: 1, Text: "backtrack-base", HasGlyph: true, Advance: 500},
@@ -5278,16 +5240,15 @@ func TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices(t *testing.T) {
 	})
 }
 
-
 // TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder checks executable ChainContextPos matching, not only binary parsing.
 // Backtrack is nearest-first, lookup-filtered marks disappear from the visible
 // stream, and lookahead remains ordered after the matched input sequence.
 func TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder(t *testing.T) {
 	newFixture := func(backtrack [][]uint16, lookahead uint16) ([]ShapedCluster, []gposPairLookup) {
 		gdef := &gposGlyphDefinition{
-			glyphClasses:      []uint16{0, 1, 3, 1, 1, 1, 1},
-			markAttachClasses: []uint16{0, 0, 2, 0, 0, 0, 0},
-		hasMarkAttachClassDef: true,
+			glyphClasses:          []uint16{0, 1, 3, 1, 1, 1, 1},
+			markAttachClasses:     []uint16{0, 0, 2, 0, 0, 0, 0},
+			hasMarkAttachClassDef: true,
 		}
 		clusters := []ShapedCluster{
 			{GlyphID: 4, Text: "far-backtrack", HasGlyph: true},
@@ -5360,12 +5321,11 @@ func TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder(t 
 	})
 }
 
-
 // TestOpenTypeGDEFRejectsUndefinedVersion verifies that only the standardized
 // GDEF 1.0, 1.2, and 1.3 headers are accepted.
 func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
 	for _, version := range []struct {
-		minor uint16
+		minor   uint16
 		wantErr bool
 	}{
 		{minor: 0},
@@ -5471,10 +5431,8 @@ func TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions(t *testing.T) {
 // TestOpenTypeGDEFMarkGlyphSetsCoverageRegions verifies MarkGlyphSets coverage
 // offsets are bounded independently, regardless of their encoded order.
 
-
 // TestOpenTypeGDEFClassDefinitionRegions verifies that GDEF ClassDef parsers
 // cannot consume bytes belonging to the next top-level child table.
-
 
 // TestOpenTypeGDEFGlyphClassDefinitionClassIDBounds verifies the five
 // standardized glyph classes are enforced without constraining attachment
@@ -5623,14 +5581,13 @@ func TestOpenTypeGDEFMarkGlyphSetsCoverageRegions(t *testing.T) {
 	})
 }
 
-
 // TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges verifies that
 // ClassDef format 2 preserves explicit classes while leaving uncovered glyphs
 // in class zero for both GDEF class-definition namespaces.
 func TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges(t *testing.T) {
 	data := make([]byte, 44)
 	binary.BigEndian.PutUint32(data, 0x00010000)
-	binary.BigEndian.PutUint16(data[4:], 12) // GlyphClassDef.
+	binary.BigEndian.PutUint16(data[4:], 12)  // GlyphClassDef.
 	binary.BigEndian.PutUint16(data[10:], 28) // MarkAttachClassDef.
 
 	// GlyphClassDef: [1,2] -> class 1; [5,6] -> class 4.
@@ -5666,7 +5623,6 @@ func TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges(t *testing.T) {
 		t.Errorf("MarkAttachClassDef classes = %v, want %v", got.markAttachClasses, wantMarkAttachClasses)
 	}
 }
-
 
 // TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges checks the
 // shared GlyphClassDef and MarkAttachClassDef format-2 parser against malformed
