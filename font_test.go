@@ -1986,6 +1986,53 @@ func TestShortLocaGlyphOutline(t *testing.T) {
 	}
 }
 
+func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	coordinates := map[string]float64{"wght": 200}
+	staticPoint, err := font.GlyphOutlinePoint(2, 0)
+	if err != nil {
+		t.Fatalf("resolve static composite point: %v", err)
+	}
+	variedOutline, err := font.GlyphOutlineAtVariation(2, coordinates)
+	if err != nil {
+		t.Fatalf("resolve varied composite outline: %v", err)
+	}
+	if len(variedOutline.Contours) == 0 || len(variedOutline.Contours[0]) == 0 {
+		t.Fatal("varied composite outline has no point zero")
+	}
+	want := variedOutline.Contours[0][0]
+	if want.X == staticPoint.X && want.Y == staticPoint.Y {
+		t.Fatalf("fixture point did not move under gvar: static=%+v varied=%+v", staticPoint, want)
+	}
+
+	context := &gposDeviceContext{Font: font, VariationCoordinates: coordinates}
+	anchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}
+	gotX, gotY, err := effectiveGPOSAnchorPositionForGlyph(anchor, context, 1, 2)
+	if err != nil {
+		t.Fatalf("resolve varied format-2 anchor: %v", err)
+	}
+	if gotX != float64(want.X) || gotY != float64(want.Y) {
+		t.Fatalf("varied format-2 anchor = (%v,%v); want (%d,%d)", gotX, gotY, want.X, want.Y)
+	}
+	axisX, err := effectiveGPOSAnchorXPositionForGlyph(anchor, context, 1, 2)
+	if err != nil || axisX != float64(want.X) {
+		t.Fatalf("varied format-2 X-only anchor = %v, %v; want %d, nil", axisX, err, want.X)
+	}
+	axisY, err := effectiveGPOSAnchorYPositionForGlyph(anchor, context, 1, 2)
+	if err != nil || axisY != float64(want.Y) {
+		t.Fatalf("varied format-2 Y-only anchor = %v, %v; want %d, nil", axisY, err, want.Y)
+	}
+
+	// Lookup-scoped contexts must snapshot user-space variation coordinates so
+	// later caller mutations cannot change point resolution mid-lookup.
+	lookupContext := gposLookupDeviceContext(context)
+	coordinates["wght"] = 100
+	lookupX, lookupY, err := effectiveGPOSAnchorPositionForGlyph(anchor, lookupContext, 1, 2)
+	if err != nil || lookupX != float64(want.X) || lookupY != float64(want.Y) {
+		t.Fatalf("lookup context did not preserve variation coordinates: got (%v,%v), err %v; want (%d,%d)", lookupX, lookupY, err, want.X, want.Y)
+	}
+}
+
 func TestCompositeGlyphOutline(t *testing.T) {
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:], 1000)
