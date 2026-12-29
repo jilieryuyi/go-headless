@@ -171,11 +171,29 @@
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 
-**Status:** TESTS COMMITTED TO `main`; local formatting and validation pending. Commit: `ddd81017240d90d37621fab951f526a10e9617b0`.
+**Status:** ACCEPTED. User root `debug.log` blob SHA `c6eaf9021d0bbb6775930246eef344a1b8befd07` records `gofmt -w font_variations.go font_test.go`, the focused Stage 4586 tests, the related ItemVariationStore/GDEF regression command, and the complete `go test -p 1 ./... -json -timeout=300s` all exiting 0. JSONL explicitly records all 24 rejection subtests (six incomplete header prefixes × four readers) and all four complete-header acceptance subtests passing. No production change was required. Commit: `ddd81017240d90d37621fab951f526a10e9617b0`.
 
 **Acceptance:** All four ItemVariationData readers reject every incomplete fixed-header prefix (0–5 of 6 bytes), while accepting a complete six-byte header ending exactly at the enclosing ItemVariationStore boundary.
 
 **Acceptance:** Every reader that consumes ItemVariationData region-index entries rejects incomplete uint16 entries, including a one-byte final prefix, while accepting a complete index ending exactly at the store boundary.
+
+
+## Font Stage 4587 — exhaustively reject truncated short/long ItemVariationData delta rows (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Cover short-word and long-word delta encodings, each with two rows and two region indices.
+- [x] For each encoding, test every incomplete total row-payload prefix from zero bytes through one byte short of the complete payload.
+- [x] Require the decoder, encoded-length preflight, and ItemVariationData range probe to reject every truncated payload; intentionally exclude region-index-only preflight because it validates references rather than row extents.
+- [x] Add complete short-word and long-word controls whose final delta byte ends exactly at the ItemVariationStore boundary; require all three extent-consuming readers to accept them and require encoded length to equal the table length.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreRejectsTruncatedDeltaRowsAtTableBoundary` and `TestItemVariationStoreAcceptsCompleteDeltaRowsAtTableBoundary`.
+- [ ] Run related ItemVariationStore header, region-index, region-record, truncated-row, exact-boundary, extent, overlap, and GDEF VariationStore regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+
+**Status:** TESTS COMMITTED TO `main`; local formatting and validation pending. Test commit: `de4ca28473c9522119f4da9c2b91b177d945fc0d`.
+
+**Acceptance:** Every incomplete short-word and long-word delta-row payload is rejected by the decoder and both extent readers; complete payloads ending exactly at the enclosing store boundary are accepted without over-reading.
 
 ---
 
