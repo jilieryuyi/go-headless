@@ -2078,6 +2078,19 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 	if defaultX != float64(defaultWant.X) || defaultY != float64(defaultWant.Y) {
 		t.Fatalf("default-instance format-2 anchor = (%v,%v); want (%d,%d)", defaultX, defaultY, defaultWant.X, defaultWant.Y)
 	}
+
+	// Invalid point indices must fail consistently through both the combined
+	// and axis-specific resolvers instead of being treated as a zero anchor.
+	invalidPointAnchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: ^uint16(0)}
+	if _, _, err := effectiveGPOSAnchorPositionForGlyph(invalidPointAnchor, defaultContext, 1, 2); err == nil {
+		t.Fatal("combined format-2 resolver accepted an out-of-range outline point")
+	}
+	if _, err := effectiveGPOSAnchorXPositionForGlyph(invalidPointAnchor, defaultContext, 1, 2); err == nil {
+		t.Fatal("X-only format-2 resolver accepted an out-of-range outline point")
+	}
+	if _, err := effectiveGPOSAnchorYPositionForGlyph(invalidPointAnchor, defaultContext, 1, 2); err == nil {
+		t.Fatal("Y-only format-2 resolver accepted an out-of-range outline point")
+	}
 }
 
 func TestCompositeGlyphOutline(t *testing.T) {
