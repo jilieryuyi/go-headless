@@ -668,25 +668,38 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4513 — reject truncated region-index payloads in zero-row ItemVariationData (2026-12-29)
 
-- [ ] Extend the existing `font_test.go`; do not add a test file.
-- [ ] Build a valid ItemVariationStore header and region list with a complete zero-row ItemVariationData fixed header that declares a region-index array longer than the remaining encoded bytes.
-- [ ] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the truncated index payload with their respective diagnostics.
-- [ ] Keep delta-row count at zero to prove that empty rows do not bypass required region-index storage validation.
-- [ ] Run formatting, the focused Stage 4511–4513 regressions, related overlap/alias/adjacency tests, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and the non-JSON full suite; ignore CI results.
+- [x] Extend the existing `font_test.go`; do not add a test file.
+- [x] Build a valid ItemVariationStore header and region list with a complete zero-row ItemVariationData fixed header that declares a region-index array longer than the remaining encoded bytes.
+- [x] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the truncated index payload with their respective diagnostics.
+- [x] Keep delta-row count at zero to prove that empty rows do not bypass required region-index storage validation.
+- [x] Run formatting, the focused Stage 4511–4513 regressions, related overlap/alias/adjacency tests, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and the non-JSON full suite; ignore CI results.
 
-**Status:** REGRESSION TEST COMMITTED TO `main`; local verification pending user feedback.
+**Status:** ACCEPTED; all focused, related, fuzz-seed, and non-JSON full-suite checks passed in the user's latest `debug.log`. JSON-mode full suite was not run; ignore CI results.
 
 **Acceptance:** A zero-row ItemVariationData record still requires its full declared region-index array; all three validation paths reject truncated index storage consistently.
 
 
 ## Font Stage 4514 — enforce zero-row ItemVariationData word-count invariants (2026-12-29)
 
-- [ ] Extend the existing `font_test.go`; do not add a test file.
-- [ ] Construct a zero-row ItemVariationData record whose fixed header declares a nonzero wordDeltaCount but zero region indices.
-- [ ] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the malformed fixed-header relationship.
-- [ ] Keep the store header and empty VariationRegionList structurally valid so the word-count invariant is the only defect.
-- [ ] Run formatting, focused Stage 4513/4514 regressions, the existing zero-row overlap/order regressions, overlap/alias/adjacency group, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and non-JSON full suite. Ignore CI results.
+- [x] Extend the existing `font_test.go`; do not add a test file.
+- [x] Construct a zero-row ItemVariationData record whose fixed header declares a nonzero wordDeltaCount but zero region indices.
+- [x] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the malformed fixed-header relationship.
+- [x] Keep the store header and empty VariationRegionList structurally valid so the word-count invariant is the only defect.
+- [x] Run formatting, focused Stage 4513/4514 regressions, the existing zero-row overlap/order regressions, overlap/alias/adjacency group, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and non-JSON full suite. Ignore CI results.
+
+**Status:** ACCEPTED; all focused, related, fuzz-seed, and non-JSON full-suite checks passed in the user's latest `debug.log`. JSON-mode full suite was not run; ignore CI results.
+
+**Acceptance:** Zero delta rows do not exempt ItemVariationData from the invariant `wordDeltaCount <= regionIndexCount`; all three validation paths reject the malformed header.
+
+
+## Font Stage 4515 — preserve zero-row LONG_WORDS extents with adjacent children (2026-12-29)
+
+- [x] Extend the existing `font_test.go`; no new test file.
+- [x] Add a zero-row ItemVariationData child with LONG_WORDS set, zero word deltas, and a non-empty region-index array.
+- [x] Place a second zero-row child exactly at the first child's physical end; reverse logical offset-table order to verify physical sorting does not reorder decoded entries.
+- [x] Assert the decoder retains the logical entries, encoded-length preflight returns the complete store length, and the physical range probe returns adjacent ranges `[26,34)` and `[34,40)`.
+- [ ] Run formatting, the focused Stage 4513–4515 zero-row regressions, existing zero-row overlap/order regressions, overlap/alias/adjacency tests, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and non-JSON full suite. Ignore CI results.
 
 **Status:** REGRESSION TEST COMMITTED TO `main`; local verification pending user feedback.
 
-**Acceptance:** Zero delta rows do not exempt ItemVariationData from the invariant `wordDeltaCount <= regionIndexCount`; all three validation paths reject the malformed header.
+**Acceptance:** The LONG_WORDS flag affects only encoded delta-row widths; with zero rows it contributes no bytes to the child extent, while region-index payload bytes remain included and an exactly adjacent sibling remains valid.
