@@ -1025,17 +1025,33 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4553 — cover remaining GDEF top-level child offset aliases (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add five remaining pairwise alias cases: GlyphClassDef/LigCaretList, AttachList/LigCaretList, AttachList/MarkAttachClassDef, AttachList/MarkGlyphSetsDef, and LigCaretList/MarkAttachClassDef.
+- [x] Require the parser to reject every shared offset before child parsing.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4553 test.
+- [ ] Run Stages 4551–4553 alias tests and the GDEF top-level offset regressions.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `018ebd32b8c8db38a0cecdfdd60cc9995d84c856`. Existing production duplicate-offset validation is reused; this stage fills remaining pairwise alias combinations without adding a test file.
+
+**Acceptance:** All remaining distinct GDEF top-level child pairs listed above must be rejected when their encoded offsets alias.
+
+---
+
 ## Font Stage 4552 — reject opaque/typed GDEF top-level child aliases (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add GDEF 1.2 alias cases for GlyphClassDef/AttachList and LigCaretList/MarkGlyphSetsDef.
 - [x] Require duplicate-offset rejection before either child parser interprets the shared payload.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4552 test.
-- [ ] Run Stage 4551 typed-child alias tests plus GDEF top-level offset, ItemVariationStore alias, and MarkGlyphSets sibling-boundary regressions.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
-- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused Stage 4552 test; latest user root `debug.log` confirms PASS.
+- [x] Run Stage 4551 typed-child alias tests plus GDEF top-level offset, ItemVariationStore alias, and MarkGlyphSets sibling-boundary regressions; latest user root `debug.log` confirms PASS.
+- [x] Run `go test ./... -timeout=300s`; latest user root `debug.log` confirms all packages PASS (exit 0). Ignore CI results.
+- [x] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `cabc77bcd625eed2637ab072931198ad13245e86`. Existing production logic rejects duplicate top-level child offsets before dispatching typed or opaque child parsers; this stage extends coverage to mixed opaque/typed pairs.
+**Status:** ACCEPTED. Test commit: `cabc77bcd625eed2637ab072931198ad13245e86`. Latest user root `debug.log` (SHA `be1e4ba3197286c72a405c778be79afab0d6e9f9`) confirms focused Stage 4552 cases, alias regressions, GDEF boundary regressions, formatting, and full-suite success. Production code was unchanged.
 
 **Acceptance:** GDEF must reject shared offsets between opaque AttachList/LigCaretList entries and typed GlyphClassDef/MarkGlyphSetsDef entries before interpreting the shared payload.
 
