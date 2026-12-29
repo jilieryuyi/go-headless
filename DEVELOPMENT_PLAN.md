@@ -1035,7 +1035,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run `go test ./... -timeout=300s`; ignore CI results.
 - [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commits: `eb45fc0d38b6f62f9580c913fdf8b5eb570b974a` (test) and `fbb9ac902a42e8054b8756f795a6ff1b22eb8493`, `74fedb3323724e58700dedb1ac6f7e698253e401` (test-comment corrections). The test exercises existing version-aware offset bounds; production code is unchanged.
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commits: `eb45fc0d38b6f62f9580c913fdf8b5eb570b974a` (initial test), `fbb9ac902a42e8054b8756f795a6ff1b22eb8493` and `74fedb3323724e58700dedb1ac6f7e698253e401` (comment corrections), and `5132292c1571c77a0e54807a4deac72f8f459e4b` (fixture correction). The first local run exposed a fixture mistake: it wrote the header-end offset into GlyphClassDef instead of the opaque AttachList field; the fixture now targets AttachList/LigCaretList fields 6 and 8. Production code is unchanged; focused and full validation must be rerun.
 
 **Acceptance:** Across GDEF 1.0/1.2/1.3, opaque child offsets at `headerEnd` and `len(data)-4` are accepted, while offsets before the header end or with fewer than four remaining bytes are rejected.
 
