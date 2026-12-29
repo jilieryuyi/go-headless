@@ -4,9 +4,12 @@
 - [x] Arrange a three-glyph RTL chain where the first horizontal-origin pair is valid and the later pair overflows while computing `leftPenX + exitX - entryX`.
 - [x] Keep each scaled anchor coordinate finite and representable; trigger overflow only in the alignment arithmetic, not during anchor scaling or the reverse cross-stream pass.
 - [x] Assert the direct wrapper restores every original cluster and preserves the caller's pre-existing CursivePos match journal.
-- [ ] Run gofmt, the focused Stage 4471 regression, related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success in root `debug.log` on 2026-12-29.
+- [x] Run the focused Stage 4471 regression; user reported PASS.
+- [x] Run related RTL CursivePos rollback/chain tests; user reported all passed, including Stage 4470 and Stage 4471 regressions.
+- [x] Run `go test ./... -timeout=300s`; user reported the full local suite passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** TEST REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+**Task status:** COMPLETED (formatting, focused regression, related RTL CursivePos tests, and full local suite all passed per user-provided `debug.log` on 2026-12-29).
 
 **Implementation commit:** `1f862bc3a8ba50fd1b7eee24a85d60bcf00420d6`.
 
