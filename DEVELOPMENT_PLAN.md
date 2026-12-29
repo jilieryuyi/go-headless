@@ -13,14 +13,32 @@
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add direct Format 1 and Format 2 ClassDef cases at the maximum 16-bit class count (65,535).
 - [x] Verify class ID 65,534 is accepted and mapped, while class ID 65,535 is rejected for both formats.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4566 test.
-- [ ] Run related GDEF MarkGlyphSets, ClassDef format/range, and maximum glyph-count boundary regressions.
+- [x] Run `gofmt -w font_gdef_test.go`; user-local log confirms exit 0.
+- [x] Run the focused Stage 4566 test; all four subtests passed.
+- [x] Run related GDEF MarkGlyphSets, ClassDef format/range, and maximum glyph-count regressions; all passed.
+- [x] Run `go test ./... -timeout=300s`; all packages passed, main package 26.195s.
+- [x] Review user root `debug.log` (blob SHA `c6043645afb9184199c97a79e8aebd225c195ee0`); all recorded commands exited 0. Ignore CI results.
+
+**Status:** ACCEPTED. The user-local log confirms formatting, all four focused Format 1/2 boundary subtests, the combined GDEF regression group, and the full Go suite passed. Production code is unchanged.
+
+**Acceptance:** With classCount 65,535, both ClassDef formats accept class ID 65,534 and reject the first out-of-range class ID, 65,535.
+
+---
+
+
+## Font Stage 4567 — bound GDEF MarkAttachClassDef to MarkAttachmentType width (2026-12-30)
+
+- [x] Confirm GDEF MarkAttachmentType is encoded in the high byte of LookupFlag and therefore carries an 8-bit class selector.
+- [x] Add Format 1 and Format 2 integration cases in existing `font_gdef_test.go`: class 255 is accepted; class 256 is rejected.
+- [x] Tighten the GDEF MarkAttachClassDef parser's exclusive class bound to 256; class zero remains the default/unassigned value.
+- [ ] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4567 test.
+- [ ] Run MarkAttachmentType filtering, GDEF parser, ClassDef, and LookupFlag regressions.
 - [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
 - [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This stage isolates the exclusive ClassDef class-count boundary from the already-covered glyph-count boundary. No production change is made unless the new cases demonstrate a parser defect.
+**Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED TO MAIN; awaiting user-local validation. The previous parser treated MarkAttachClassDef as unbounded, allowing class values that cannot be represented by the 8-bit MarkAttachmentType LookupFlag field. The parser now enforces the representable class domain. No new test file was added.
 
-**Acceptance:** With classCount 65,535, both ClassDef formats accept class ID 65,534 and reject the first out-of-range class ID, 65,535.
+**Acceptance:** MarkAttachClassDef Format 1 and Format 2 accept class ID 255 and reject class ID 256; GDEF class zero remains the implicit unassigned class.
 
 ---
 
