@@ -1,15 +1,15 @@
 ## Font Stage 4478 — verify GPOS format-2 anchors at a non-static default variable-font instance (2026-12-29)
 
 - [x] Extend the existing `font_test.go` variable composite-gvar regression; do not add a test file.
-- [x] Move the fixture's `fvar` default axis coordinate to its active gvar peak while leaving the caller's coordinate map empty.
+- [x] Retarget the fixture's embedded gvar tuple peaks to normalized coordinate zero while retaining the fvar default and leaving the caller's coordinate map empty.
 - [x] Assert the default varied outline differs from the static outline and that a GPOS format-2 anchor resolves the varied default-instance point.
 - [ ] Run gofmt on `font_gpos.go` and `font_test.go`.
 - [ ] Run the focused variable-outline anchor regression and related MarkToBase/MarkToLigature/MarkToMark/CursivePos tests.
 - [ ] Run the full local Go suite. Ignore all CI results.
 
-**Status:** Regression committed to `main`; local formatting and runtime validation pending. This closes the default-instance coverage gap: Stage 4477's implementation handles implicit fvar defaults, while its original test covered only explicit `wght` coordinates. No new test file was added.
+**Status:** Regression corrected and committed to `main`; local formatting and runtime validation pending. The previous test incorrectly changed the fvar default to the gvar peak, which normalizes to zero by definition and therefore did not activate a nonzero-peak tuple. The corrected fixture instead places the tuple peak at the default normalized coordinate. No new test file was added.
 
-**Acceptance:** A variable font whose default `fvar` coordinate activates `gvar` deltas resolves Anchor format-2 points from that default varied outline even when `VariationCoordinates` is nil.
+**Acceptance:** A variable font whose default normalized coordinate activates `gvar` deltas resolves Anchor format-2 points from that default varied outline even when `VariationCoordinates` is nil.
 
 ---
 
