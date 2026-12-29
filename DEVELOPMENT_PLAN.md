@@ -624,8 +624,10 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Keep the fixture compact and bounded: one axis, one region, three ten-byte child records.
 - [x] Inspect user-provided root `debug.log`: `gofmt -w font_test.go` exited 0, but compilation failed because the constant `-16384` was converted directly to `uint16` in the fixture (`font_test.go:47800`).
 - [x] Fix the fixture by first assigning `-16384` to an `int16` variable, then converting that runtime value to `uint16` for big-endian encoding; committed as `3bab3811848c1f43891240e019f79691b9168698`.
-- [ ] Rerun formatting, focused permutation/order/alias tests, ItemVariationStore fuzz seeds, related variation/GDEF tests, and `go test ./... -json -timeout=300s` after the compile fix. Ignore all CI results.
+- [x] Read the latest user-provided root `debug.log`: the signed-coordinate compile fix worked; Stage 4507 ordering, Stage 4509 alias rejection, 11 ItemVariationStore range fuzz seeds, and the related variation/GDEF suite passed. The six Stage 4510 cases exposed a second fixture bug: compact delta bytes were written as `0B 00`, `16 00`, `21 00`, so big-endian decoding yielded 2816/5632/8448 rather than +11/+22/+33.
+- [x] Correct the child delta encoding to write the complete signed 16-bit value with `binary.BigEndian.PutUint16`; committed as `7bab2a05d030f6120a115defaa64fb8d85953967`.
+- [ ] Rerun formatting, focused permutation/order/alias tests, ItemVariationStore fuzz seeds, related variation/GDEF tests, and `go test ./... -json -timeout=300s` after the endian fix. Ignore all CI results.
 
-**Status:** COMPILE FIX COMMITTED TO `main`; formatting and runtime validation after the fix pending user feedback. The previous log's test commands did not reach test execution.
+**Status:** Both fixture corrections are committed to `main`; latest log confirms the permutation test executes but fails due to the delta byte-order bug, now fixed. Final local validation is pending user feedback.
 
 **Acceptance:** Every offset-table permutation decodes the correct logical delta values while physical range results remain sorted by byte offset.
