@@ -867,7 +867,26 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Add `TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget` with a GDEF 1.3 wrapper around exact-budget and first-over-budget 63-axis ItemVariationStores.
 - [x] Assert GDEF parsing rejects the over-budget store with the decoded-value-budget diagnostic and does not retain a partial variation store.
 - [x] Assert the exact-budget GDEF control is accepted and retains the expected 63-axis, 16,383-region, 32-child VariationStore.
-- [ ] Verify the standalone decoder, encoded-length preflight, and allocation-free physical range probe retain their distinct documented contracts for the same over-budget payload.
-- [ ] Run formatting, focused Stage 4525 tests, related GDEF / ItemVariationStore budget and extent regressions plus relevant fuzz seeds, and `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Verify the standalone decoder and encoded-length preflight reject the same over-budget payload while the allocation-free physical range probe still enumerates all 33 complete child ranges.
+- [x] Run `gofmt -w font_test.go`; the user's root `debug.log` records exit 0.
+- [x] Run the focused `TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget` and `TestItemVariationStoreHighAxisDecodedBudgetBoundary` tests; all subtests passed.
+- [x] Run `go test ./... -timeout=300s`; all packages with tests passed, exit 0, in the user's root `debug.log`. Ignore CI results.
 
-**Status:** IMPLEMENTED; focused and regression validation is pending. The new test also checks standalone decoder and encoded-length rejection alongside successful allocation-free physical range enumeration. The existing GDEF VariationIndex evaluation regression remains in place.
+**Status:** ACCEPTED. The user's root `debug.log` confirms formatting, both focused Stage 4525 tests (including exact-budget acceptance, first-over-budget rejection, standalone decoder/preflight rejection, and physical-range enumeration), and the complete local Go suite all passed. No new test file was added; the existing GDEF VariationIndex evaluation coverage remains intact.
+
+**Validation evidence:** root `debug.log` on `main`, fetched after commit `3203d675fb6f143034777efa1a174274e9a886bc`; latest `main` subsequently contains only a whitespace cleanup in `font_test.go`.
+
+
+## Font Stage 4526 — reject GDEF 1.3 ItemVariationStore offsets aliased with 16-bit siblings (2026-12-29)
+
+- [x] Reuse the existing `font_gdef_test.go`; do not add a test file or change production parsing behavior.
+- [x] Add `TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling` for a GDEF 1.3 table whose 32-bit ItemVariationStore offset aliases the 16-bit GlyphClassDef offset.
+- [x] Cover the same duplicate-offset boundary against the 16-bit MarkGlyphSetsDef offset, proving both legacy offset families participate in the shared GDEF child directory.
+- [ ] Run `gofmt -w font_gdef_test.go`.
+- [ ] Run the focused `TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling` regression and the existing GDEF top-level offset / ItemVariationStore sibling-boundary tests.
+- [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Keep all tests in the existing font test files and report the next local test command after each code commit.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation are pending. The test is intentionally narrow: it checks duplicate 16-bit/32-bit child offsets are rejected before either aliased child payload is interpreted. Production code is unchanged.
+
+**Acceptance:** A GDEF 1.3 ItemVariationStore offset cannot alias either GlyphClassDef or MarkGlyphSetsDef; the parser must reject the shared child offset with the duplicate-child-offset diagnostic.
