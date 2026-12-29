@@ -7247,3 +7247,55 @@ func TestOpenTypeGDEFOpaqueChildrenCannotBorrowHeadersFromFollowingSiblings(t *t
 		}
 	})
 }
+
+
+// TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings
+// verifies that AttachList and LigCaretList offset directories fit wholly
+// inside their bounded top-level child regions.
+func TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings(t *testing.T) {
+	t.Run("AttachList_directory_before_LigCaretList", func(t *testing.T) {
+		build := func(ligCaretOffset int) []byte {
+			data := make([]byte, 24)
+			binary.BigEndian.PutUint32(data, 0x00010002)
+			binary.BigEndian.PutUint16(data[6:], 14) // AttachList.
+			binary.BigEndian.PutUint16(data[8:], uint16(ligCaretOffset))
+			binary.BigEndian.PutUint16(data[16:], 1) // glyphCount.
+			binary.BigEndian.PutUint16(data[18:], 6) // AttachPoint offset.
+			return data
+		}
+
+		if _, err := parseOpenTypeGDEF(build(19), 8); err == nil ||
+			!strings.Contains(err.Error(), "truncated GDEF AttachList offset array") {
+			t.Fatalf("overlapped AttachList offset directory error = %v, want bounded-directory rejection", err)
+		}
+
+		if _, err := parseOpenTypeGDEF(build(20), 8); err != nil {
+			t.Fatalf("parse AttachList with exact offset-directory adjacency: %v", err)
+		}
+	})
+
+	t.Run("LigCaretList_directory_before_MarkAttachClassDef", func(t *testing.T) {
+		build := func(markAttachOffset int) []byte {
+			data := make([]byte, 24)
+			binary.BigEndian.PutUint32(data, 0x00010000)
+			binary.BigEndian.PutUint16(data[8:], 12) // LigCaretList.
+			binary.BigEndian.PutUint16(data[10:], uint16(markAttachOffset))
+			binary.BigEndian.PutUint16(data[14:], 1) // ligGlyphCount.
+			binary.BigEndian.PutUint16(data[16:], 6) // LigGlyph offset.
+			// MarkAttachClassDef format 1 with zero glyphs.
+			binary.BigEndian.PutUint16(data[markAttachOffset:], 1)
+			binary.BigEndian.PutUint16(data[markAttachOffset+2:], 0)
+			binary.BigEndian.PutUint16(data[markAttachOffset+4:], 0)
+			return data
+		}
+
+		if _, err := parseOpenTypeGDEF(build(17), 8); err == nil ||
+			!strings.Contains(err.Error(), "truncated GDEF LigCaretList offset array") {
+			t.Fatalf("overlapped LigCaretList offset directory error = %v, want bounded-directory rejection", err)
+		}
+
+		if _, err := parseOpenTypeGDEF(build(18), 8); err != nil {
+			t.Fatalf("parse LigCaretList with exact offset-directory adjacency: %v", err)
+		}
+	})
+}
