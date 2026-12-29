@@ -5867,7 +5867,7 @@ func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling(t *testing.T) {
 		gdef := make([]byte, 18+len(storeData))
 		binary.BigEndian.PutUint16(gdef[0:], 1)
 		binary.BigEndian.PutUint16(gdef[2:], 3)
-		binary.BigEndian.PutUint16(gdef[8:], uint16(18+glyphClassOffset)) // GlyphClassDef sibling.
+		binary.BigEndian.PutUint16(gdef[4:], uint16(18+glyphClassOffset)) // GlyphClassDef sibling.
 		binary.BigEndian.PutUint32(gdef[14:], 18)                         // ItemVariationStore.
 		copy(gdef[18:], storeData)
 		return gdef
