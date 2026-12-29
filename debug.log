@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4f95a4dc5..b20c4bae7  main       -> origin/main
-Updating 4f95a4dc5..b20c4bae7
+   fc7ffbdbc..c7c096f67  main       -> origin/main
+Updating fc7ffbdbc..c7c096f67
 Fast-forward
- docs/DEVELOPMENT_PLAN.md | 22 +++++++++++++++++++---
- font_test.go             | 13 +++++++++++++
- 2 files changed, 32 insertions(+), 3 deletions(-)
+ docs/DEVELOPMENT_PLAN.md | 25 ++++++++++++++++++++-----
+ font_test.go             | 19 +++++++++++++++++++
+ 2 files changed, 39 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	37.660s
+ok  	github.com/jilieryuyi/go-headless	29.450s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -38,33 +38,309 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline
 --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.573s
+ok  	github.com/jilieryuyi/go-headless	0.949s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.464s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.591s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.438s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.554s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.438s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.483s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.373s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.554s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.439s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.554s [no tests to run]
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'TestGPOSAnchorFormat2|TestGlyphOutlineAtVariation|TestOpenTypeMarkToBasePositioning|TestOpenTypeMarkToLigaturePositioning|TestOpenTypeMarkToMarkPositioning|TestOpenTypeCursivePositioning' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run 'TestGPOSAnchorFormat2|TestCompositeGlyphOutline|TestOpenTypeMarkToBasePositioning|TestOpenTypeMarkToLigaturePositioning|TestOpenTypeMarkToMarkPositioning|TestOpenTypeCursivePositioning|TestGlyphOutlineAtVariation|TestVariationIndex' -count=1 -v -timeout=300s =====
 === RUN   TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline
 --- PASS: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline (0.00s)
+=== RUN   TestCompositeGlyphOutline
+=== RUN   TestCompositeGlyphOutline/scaled_offset
+=== RUN   TestCompositeGlyphOutline/unscaled_offset
+=== RUN   TestCompositeGlyphOutline/scaled_anisotropic_offset
+=== RUN   TestCompositeGlyphOutline/unscaled_anisotropic_offset
+=== RUN   TestCompositeGlyphOutline/ROUND_XY_TO_GRID/positive_half-grid
+=== RUN   TestCompositeGlyphOutline/ROUND_XY_TO_GRID/negative_half-grid
+=== RUN   TestCompositeGlyphOutline/USE_MY_METRICS
+=== RUN   TestCompositeGlyphOutline/OVERLAP_COMPOUND
+=== RUN   TestCompositeGlyphOutline/both_composite_metadata_flags
+=== RUN   TestCompositeGlyphOutline/default_offset
+=== RUN   TestCompositeGlyphOutline/explicit_unscaled_offset
+=== RUN   TestCompositeGlyphOutline/scaled_offset#01
+--- PASS: TestCompositeGlyphOutline (0.00s)
+    --- PASS: TestCompositeGlyphOutline/scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutline/unscaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutline/scaled_anisotropic_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutline/unscaled_anisotropic_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutline/ROUND_XY_TO_GRID/positive_half-grid (0.00s)
+    --- PASS: TestCompositeGlyphOutline/ROUND_XY_TO_GRID/negative_half-grid (0.00s)
+    --- PASS: TestCompositeGlyphOutline/USE_MY_METRICS (0.00s)
+    --- PASS: TestCompositeGlyphOutline/OVERLAP_COMPOUND (0.00s)
+    --- PASS: TestCompositeGlyphOutline/both_composite_metadata_flags (0.00s)
+    --- PASS: TestCompositeGlyphOutline/default_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutline/explicit_unscaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutline/scaled_offset#01 (0.00s)
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpComponentLimits
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpComponentLimits/component_count_at_declared_maximum
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpComponentLimits/component_count_exceeds_declared_maximum
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpComponentLimits/nested_depth_at_declared_maximum
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpComponentLimits/nested_depth_exceeds_declared_maximum
+--- PASS: TestCompositeGlyphOutlineHonorsMaxpComponentLimits (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpComponentLimits/component_count_at_declared_maximum (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpComponentLimits/component_count_exceeds_declared_maximum (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpComponentLimits/nested_depth_at_declared_maximum (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpComponentLimits/nested_depth_exceeds_declared_maximum (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedMaxpVersionOne
+--- PASS: TestCompositeGlyphOutlineRejectsTruncatedMaxpVersionOne (0.00s)
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/points_at_declared_maximum
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/points_exceed_declared_maximum
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/contours_at_declared_maximum
+=== RUN   TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/contours_exceed_declared_maximum
+--- PASS: TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/points_at_declared_maximum (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/points_exceed_declared_maximum (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/contours_at_declared_maximum (0.00s)
+    --- PASS: TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits/contours_exceed_declared_maximum (0.00s)
+=== RUN   TestCompositeGlyphOutlineDepthBoundary
+--- PASS: TestCompositeGlyphOutlineDepthBoundary (0.00s)
+=== RUN   TestCompositeGlyphOutlineTransformMatrixVariants
+=== RUN   TestCompositeGlyphOutlineTransformMatrixVariants/independent_x_and_y_scale
+=== RUN   TestCompositeGlyphOutlineTransformMatrixVariants/two_by_two_matrix
+=== RUN   TestCompositeGlyphOutlineTransformMatrixVariants/negative_two_by_two_matrix_coefficients
+=== RUN   TestCompositeGlyphOutlineTransformMatrixVariants/negative_two_by_two_matrix_d_coefficient
+=== RUN   TestCompositeGlyphOutlineTransformMatrixVariants/F2Dot14_signed_coefficient_extremes
+=== RUN   TestCompositeGlyphOutlineTransformMatrixVariants/all_four_F2Dot14_signed_coefficient_extremes
+--- PASS: TestCompositeGlyphOutlineTransformMatrixVariants (0.00s)
+    --- PASS: TestCompositeGlyphOutlineTransformMatrixVariants/independent_x_and_y_scale (0.00s)
+    --- PASS: TestCompositeGlyphOutlineTransformMatrixVariants/two_by_two_matrix (0.00s)
+    --- PASS: TestCompositeGlyphOutlineTransformMatrixVariants/negative_two_by_two_matrix_coefficients (0.00s)
+    --- PASS: TestCompositeGlyphOutlineTransformMatrixVariants/negative_two_by_two_matrix_d_coefficient (0.00s)
+    --- PASS: TestCompositeGlyphOutlineTransformMatrixVariants/F2Dot14_signed_coefficient_extremes (0.00s)
+    --- PASS: TestCompositeGlyphOutlineTransformMatrixVariants/all_four_F2Dot14_signed_coefficient_extremes (0.00s)
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/uniform_fractional_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/uniform_rounded_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/negative_half-grid_rounded_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/negative_fractional_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_unscaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_rounded_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_negative_fractional_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_negative_rounded_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_unscaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_rounded_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_negative_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_negative_rounded_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_y-cross-axis_unscaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_y-cross-axis_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_y-cross-axis_rounded_scaled_offset
+=== RUN   TestCompositeGlyphOutlineRoundScaledOffset/matrix_mixed-sign_rounded_scaled_offset
+--- PASS: TestCompositeGlyphOutlineRoundScaledOffset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/uniform_fractional_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/uniform_rounded_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/negative_half-grid_rounded_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/negative_fractional_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_unscaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_rounded_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_negative_fractional_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/non-uniform_negative_rounded_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_unscaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_rounded_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_negative_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_negative_rounded_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_y-cross-axis_unscaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_y-cross-axis_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_y-cross-axis_rounded_scaled_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRoundScaledOffset/matrix_mixed-sign_rounded_scaled_offset (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsTransformedCoordinateOverflow
+--- PASS: TestCompositeGlyphOutlineRejectsTransformedCoordinateOverflow (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow
+--- PASS: TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow
+--- PASS: TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow
+--- PASS: TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow
+=== RUN   TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow/positive_X_to_Y
+=== RUN   TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow/negative_X_to_Y
+--- PASS: TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow/positive_X_to_Y (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow/negative_X_to_Y (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset
+=== RUN   TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset/positive_offset
+=== RUN   TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset/negative_offset
+--- PASS: TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset/positive_offset (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset/negative_offset (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_4
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_13
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_14
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_15
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/instructions_before_final_component
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/first_component_requires_XY_arguments
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/conflicting_offset_modes
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/uniform_and_independent_scale_flags
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/uniform_and_2x2_scale_flags
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/independent_and_2x2_scale_flags
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/uniform_independent_and_2x2_scale_flags
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reversed_composite_bounds
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/USE_MY_METRICS
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/OVERLAP_COMPOUND
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/both_metadata_flags
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/OVERLAP_COMPOUND_on_first_component
+=== RUN   TestCompositeGlyphOutlineRejectsMalformedComponentFlags/OVERLAP_COMPOUND_on_second_component
+--- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_4 (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_13 (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_14 (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reserved_flag_bit_15 (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/instructions_before_final_component (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/first_component_requires_XY_arguments (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/conflicting_offset_modes (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/uniform_and_independent_scale_flags (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/uniform_and_2x2_scale_flags (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/independent_and_2x2_scale_flags (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/uniform_independent_and_2x2_scale_flags (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/reversed_composite_bounds (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/USE_MY_METRICS (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/OVERLAP_COMPOUND (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/both_metadata_flags (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/OVERLAP_COMPOUND_on_first_component (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsMalformedComponentFlags/OVERLAP_COMPOUND_on_second_component (0.00s)
+=== RUN   TestCompositeGlyphOutlineComponentBudgetBoundary
+=== RUN   TestCompositeGlyphOutlineComponentBudgetBoundary/exact_component_budget
+=== RUN   TestCompositeGlyphOutlineComponentBudgetBoundary/one_over_component_budget
+--- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary (0.10s)
+    --- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary/exact_component_budget (0.05s)
+    --- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary/one_over_component_budget (0.05s)
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/component_header
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/word_arguments
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/byte_arguments
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/uniform_scale
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/independent_x/y_scales
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_transform
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_a
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_b
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_c
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_d
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/instruction_length
+=== RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/instruction_payload
+--- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/component_header (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/word_arguments (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/byte_arguments (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/uniform_scale (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/independent_x/y_scales (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_transform (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_a (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_b (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_c (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/2x2_matrix_coefficient_d (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/instruction_length (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/instruction_payload (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints
+=== RUN   TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/rounding_ignored_for_point_attachment
+=== RUN   TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/scaled_offset_ignored_for_point_attachment
+=== RUN   TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/unscaled_offset_ignored_for_point_attachment
+=== RUN   TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/parent_point_out_of_range
+=== RUN   TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/child_point_out_of_range
+--- PASS: TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/rounding_ignored_for_point_attachment (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/scaled_offset_ignored_for_point_attachment (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/unscaled_offset_ignored_for_point_attachment (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/parent_point_out_of_range (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints/child_point_out_of_range (0.00s)
+=== RUN   TestCompositeGlyphOutlineByteXYArgumentsAreSigned
+=== RUN   TestCompositeGlyphOutlineByteXYArgumentsAreSigned/minimum_signed_offsets
+=== RUN   TestCompositeGlyphOutlineByteXYArgumentsAreSigned/maximum_signed_offsets
+=== RUN   TestCompositeGlyphOutlineByteXYArgumentsAreSigned/mixed_signed_offsets
+--- PASS: TestCompositeGlyphOutlineByteXYArgumentsAreSigned (0.00s)
+    --- PASS: TestCompositeGlyphOutlineByteXYArgumentsAreSigned/minimum_signed_offsets (0.00s)
+    --- PASS: TestCompositeGlyphOutlineByteXYArgumentsAreSigned/maximum_signed_offsets (0.00s)
+    --- PASS: TestCompositeGlyphOutlineByteXYArgumentsAreSigned/mixed_signed_offsets (0.00s)
+=== RUN   TestCompositeGlyphOutlineWordXYArgumentsAreSigned
+=== RUN   TestCompositeGlyphOutlineWordXYArgumentsAreSigned/minimum_signed_offsets
+=== RUN   TestCompositeGlyphOutlineWordXYArgumentsAreSigned/maximum_signed_offsets
+=== RUN   TestCompositeGlyphOutlineWordXYArgumentsAreSigned/mixed_signed_offsets
+--- PASS: TestCompositeGlyphOutlineWordXYArgumentsAreSigned (0.00s)
+    --- PASS: TestCompositeGlyphOutlineWordXYArgumentsAreSigned/minimum_signed_offsets (0.00s)
+    --- PASS: TestCompositeGlyphOutlineWordXYArgumentsAreSigned/maximum_signed_offsets (0.00s)
+    --- PASS: TestCompositeGlyphOutlineWordXYArgumentsAreSigned/mixed_signed_offsets (0.00s)
+=== RUN   TestCompositeGlyphOutlineExpandedPointBudgetBoundary
+=== RUN   TestCompositeGlyphOutlineExpandedPointBudgetBoundary/exact_expanded_allocation_budget
+=== RUN   TestCompositeGlyphOutlineExpandedPointBudgetBoundary/one_component_over_expanded_allocation_budget
+--- PASS: TestCompositeGlyphOutlineExpandedPointBudgetBoundary (0.03s)
+    --- PASS: TestCompositeGlyphOutlineExpandedPointBudgetBoundary/exact_expanded_allocation_budget (0.01s)
+    --- PASS: TestCompositeGlyphOutlineExpandedPointBudgetBoundary/one_component_over_expanded_allocation_budget (0.01s)
+=== RUN   TestCompositeGlyphOutlineNestedComponentBudgetBoundary
+=== RUN   TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exactly_reach_shared_limit
+=== RUN   TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exceed_shared_limit
+--- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary (0.02s)
+    --- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exactly_reach_shared_limit (0.01s)
+    --- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exceed_shared_limit (0.01s)
+=== RUN   TestCompositeGlyphOutlineRejectsCycles
+=== RUN   TestCompositeGlyphOutlineRejectsCycles/self-referencing_component
+=== RUN   TestCompositeGlyphOutlineRejectsCycles/two-glyph_cycle
+--- PASS: TestCompositeGlyphOutlineRejectsCycles (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsCycles/self-referencing_component (0.00s)
+    --- PASS: TestCompositeGlyphOutlineRejectsCycles/two-glyph_cycle (0.00s)
+=== RUN   TestCompositeGlyphOutlineAllowsSharedSubcomponents
+--- PASS: TestCompositeGlyphOutlineAllowsSharedSubcomponents (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsOutOfRangeComponentGlyph
+--- PASS: TestCompositeGlyphOutlineRejectsOutOfRangeComponentGlyph (0.00s)
+=== RUN   TestCompositeGlyphOutlineSkipsEmptyComponentAndContinues
+--- PASS: TestCompositeGlyphOutlineSkipsEmptyComponentAndContinues (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsPointAttachmentToEmptyComponent
+--- PASS: TestCompositeGlyphOutlineRejectsPointAttachmentToEmptyComponent (0.00s)
+=== RUN   TestCompositeGlyphOutlineRejectsPointAttachmentToEmptyParent
+--- PASS: TestCompositeGlyphOutlineRejectsPointAttachmentToEmptyParent (0.00s)
+=== RUN   TestCompositeGlyphOutlinePointAttachmentIgnoresEmptyComponents
+--- PASS: TestCompositeGlyphOutlinePointAttachmentIgnoresEmptyComponents (0.00s)
+=== RUN   TestCompositeGlyphOutlinePointAttachmentUsesTransformedParentAfterEmptyComponent
+--- PASS: TestCompositeGlyphOutlinePointAttachmentUsesTransformedParentAfterEmptyComponent (0.00s)
+=== RUN   TestCompositeGlyphOutlinePointAttachmentUsesTransformedChildAndParentPoints
+--- PASS: TestCompositeGlyphOutlinePointAttachmentUsesTransformedChildAndParentPoints (0.00s)
+=== RUN   TestCompositeGlyphOutlinePointAttachmentUsesTwoByTwoComponentTransforms
+--- PASS: TestCompositeGlyphOutlinePointAttachmentUsesTwoByTwoComponentTransforms (0.00s)
+=== RUN   TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents
+=== RUN   TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/multiple_components/exact_point_and_contour_limits
+=== RUN   TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/multiple_components/point_limit_exceeded
+=== RUN   TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/multiple_components/contour_limit_exceeded
+=== RUN   TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/nested_composite/exact_point_and_contour_limits
+=== RUN   TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/nested_composite/point_limit_exceeded
+=== RUN   TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/nested_composite/contour_limit_exceeded
+--- PASS: TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents (0.00s)
+    --- PASS: TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/multiple_components/exact_point_and_contour_limits (0.00s)
+    --- PASS: TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/multiple_components/point_limit_exceeded (0.00s)
+    --- PASS: TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/multiple_components/contour_limit_exceeded (0.00s)
+    --- PASS: TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/nested_composite/exact_point_and_contour_limits (0.00s)
+    --- PASS: TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/nested_composite/point_limit_exceeded (0.00s)
+    --- PASS: TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents/nested_composite/contour_limit_exceeded (0.00s)
+=== RUN   TestCompositeGlyphOutlineMaxpComponentDepthLongChain
+=== RUN   TestCompositeGlyphOutlineMaxpComponentDepthLongChain/exact_declared_depth
+=== RUN   TestCompositeGlyphOutlineMaxpComponentDepthLongChain/one_level_beyond_declared_depth
+=== RUN   TestCompositeGlyphOutlineMaxpComponentDepthLongChain/zero_declared_depth
+--- PASS: TestCompositeGlyphOutlineMaxpComponentDepthLongChain (0.00s)
+    --- PASS: TestCompositeGlyphOutlineMaxpComponentDepthLongChain/exact_declared_depth (0.00s)
+    --- PASS: TestCompositeGlyphOutlineMaxpComponentDepthLongChain/one_level_beyond_declared_depth (0.00s)
+    --- PASS: TestCompositeGlyphOutlineMaxpComponentDepthLongChain/zero_declared_depth (0.00s)
 === RUN   TestOpenTypeMarkToBasePositioning
 === RUN   TestOpenTypeMarkToBasePositioning/reject_Anchor_format_3_Device_offset_overlaps_Anchor_header
 === RUN   TestOpenTypeMarkToBasePositioning/reject_Anchor_format_3_X_Device_overlaps_next_Y_Device_sibling
@@ -238,26 +514,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.439s [no tests to run]
 === RUN   TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow
 --- PASS: TestOpenTypeCursivePositioningRTLRollsBackCrossStreamSubtractionOverflow (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.877s
+ok  	github.com/jilieryuyi/go-headless	0.840s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.639s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.413s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.548s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.270s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.548s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.293s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.589s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.331s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.547s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.331s [no tests to run]
 
 ===== exit 0 =====
