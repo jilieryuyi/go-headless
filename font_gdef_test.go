@@ -6893,7 +6893,6 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemV
 	})
 }
 
-
 // TestOpenTypeGDEFClassDefinitionFormat1GlyphArrayCannotBorrowFromSibling
 // verifies that a GlyphClassDef format 1 class-value array is bounded by the
 // following MarkAttachClassDef child.
