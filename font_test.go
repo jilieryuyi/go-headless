@@ -65512,3 +65512,89 @@ func TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap(t *
 		}
 	})
 }
+
+
+// TestItemVariationStoreDecodedValueBudgetBoundary keeps the allocating
+// decoder and the lightweight extent preflight aligned at the exact decoded
+// value budget, then verifies that the first additional row is rejected.
+func TestItemVariationStoreDecodedValueBudgetBoundary(t *testing.T) {
+	const (
+		dataCount = 9
+		budget    = maxItemVariationStoreDecodedValues
+		// The budget includes two values per ItemVariationData entry, one
+		// region value, and (for each row) its row header plus one delta.
+		baseValues = dataCount*3 + 1
+		rowTotal   = (budget - baseValues) / 2
+	)
+	if (budget-baseValues)%2 != 0 {
+		t.Fatalf("fixture cannot exactly fill decoded-value budget: budget=%d base=%d", budget, baseValues)
+	}
+
+	makeStore := func(extraRows int) []byte {
+		data := make([]byte, 8+dataCount*4)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], uint32(len(data)))
+		binary.BigEndian.PutUint16(data[6:8], dataCount)
+		regionOffset := len(data)
+		data = append(data, 0, 0, 0, 1) // Zero axes, one empty region.
+
+		remainingRows := rowTotal + extraRows
+		for i := 0; i < dataCount; i++ {
+			rows := remainingRows / (dataCount - i)
+			remainingRows -= rows
+			if i == dataCount-1 && remainingRows != 0 {
+				t.Fatalf("fixture row distribution left %d rows", remainingRows)
+				}
+			offset := len(data)
+			binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(offset))
+			child := make([]byte, 8+rows)
+			binary.BigEndian.PutUint16(child[0:2], uint16(rows))
+			binary.BigEndian.PutUint16(child[4:6], 1) // One region index.
+			binary.BigEndian.PutUint16(child[6:8], 0) // Region zero.
+			data = append(data, child...)
+		}
+		_ = regionOffset
+		return data
+	}
+
+	t.Run("exact budget accepted", func(t *testing.T) {
+		data := makeStore(0)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("decode store at exact value budget: %v", err)
+		}
+		if len(store.Data) != dataCount {
+			t.Fatalf("decoded ItemVariationData count = %d, want %d", len(store.Data), dataCount)
+		}
+		totalRows := 0
+		for i := range store.Data {
+			totalRows += len(store.Data[i].Deltas)
+			for row := range store.Data[i].Deltas {
+				if len(store.Data[i].Deltas[row]) != 1 {
+					t.Fatalf("subtable %d row %d delta width = %d, want 1", i, row, len(store.Data[i].Deltas[row]))
+				}
+			}
+		}
+		if totalRows != rowTotal {
+			t.Fatalf("decoded rows = %d, want %d", totalRows, rowTotal)
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("exact-budget encoded extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+	})
+
+	t.Run("first value above budget rejected before allocation", func(t *testing.T) {
+		data := makeStore(1)
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("over-budget decoder error = %v, want decoded-value budget rejection", err)
+		}
+		if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("over-budget extent error = %v, want decoded-value budget rejection", err)
+		}
+		// The range probe does not materialize decoded rows and therefore
+		// remains able to report the structurally valid physical extents.
+		if ranges, err := itemVariationStoreItemDataRanges(data); err != nil || len(ranges) != dataCount {
+			t.Fatalf("over-budget physical ranges = %d, error = %v; want %d valid ranges", len(ranges), err, dataCount)
+		}
+	})
+}
