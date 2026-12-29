@@ -622,10 +622,10 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Add all six permutations of three ItemVariationData offset-table entries over three physically ordered children.
 - [x] Give each physical child a distinct signed delta sentinel (+11, +22, +33), then assert physical range ordering remains sorted while decoded `store.Data` preserves each logical offset-table permutation.
 - [x] Keep the fixture compact and bounded: one axis, one region, three ten-byte child records.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestItemVariationStoreThreeSubtablesPreserveEveryOffsetPermutation`, Stage 4507 ordering, and Stage 4509 alias-rejection tests.
-- [ ] Run ItemVariationStore fuzz seeds, related variation/GDEF tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Inspect user-provided root `debug.log`: `gofmt -w font_test.go` exited 0, but compilation failed because the constant `-16384` was converted directly to `uint16` in the fixture (`font_test.go:47800`).
+- [x] Fix the fixture by first assigning `-16384` to an `int16` variable, then converting that runtime value to `uint16` for big-endian encoding; committed as `3bab3811848c1f43891240e019f79691b9168698`.
+- [ ] Rerun formatting, focused permutation/order/alias tests, ItemVariationStore fuzz seeds, related variation/GDEF tests, and `go test ./... -json -timeout=300s` after the compile fix. Ignore all CI results.
 
-**Status:** THREE-SUBTABLE PERMUTATION REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+**Status:** COMPILE FIX COMMITTED TO `main`; formatting and runtime validation after the fix pending user feedback. The previous log's test commands did not reach test execution.
 
 **Acceptance:** Every offset-table permutation decodes the correct logical delta values while physical range results remain sorted by byte offset.
