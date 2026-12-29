@@ -6035,6 +6035,53 @@ func TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling(t *testing
 	}
 }
 
+// TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling
+// verifies that the complete nested ItemVariationStore extent is bounded by
+// the next top-level GDEF child, including its final VariationRegionList byte.
+func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling(t *testing.T) {
+	build := func(siblingOffset int) []byte {
+		// GDEF header [0, 18), ItemVariationStore [18, 30), then
+		// a six-byte empty GlyphClassDef. The store's VariationRegionList
+		// header occupies [26, 30), so placing the sibling at 29 truncates it.
+		data := make([]byte, 36)
+		binary.BigEndian.PutUint32(data[0:], 0x00010003)
+		binary.BigEndian.PutUint16(data[4:], uint16(siblingOffset))
+		binary.BigEndian.PutUint32(data[14:], 18)
+		binary.BigEndian.PutUint16(data[18:], 1) // ItemVariationStore format.
+		binary.BigEndian.PutUint32(data[20:], 8)
+		binary.BigEndian.PutUint16(data[24:], 0) // No ItemVariationData subtables.
+		binary.BigEndian.PutUint16(data[26:], 0) // Zero axes.
+		binary.BigEndian.PutUint16(data[28:], 0) // Zero regions.
+		binary.BigEndian.PutUint16(data[siblingOffset:], 1) // ClassDef format 1.
+		binary.BigEndian.PutUint16(data[siblingOffset+2:], 0)
+		binary.BigEndian.PutUint16(data[siblingOffset+4:], 0)
+		return data
+	}
+
+	t.Run("reject_sibling_intruding_into_region_list_header", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(29), 8); err == nil {
+			t.Fatal("GDEF ItemVariationStore borrowed the final VariationRegionList header byte from GlyphClassDef")
+		}
+	})
+
+	t.Run("accept_exact_child_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(30), 8)
+		if err != nil {
+			t.Fatalf("parse adjacent complete GDEF children: %v", err)
+		}
+		if parsed.variationStore == nil {
+			t.Fatal("complete adjacent ItemVariationStore was not retained")
+		}
+		if len(parsed.variationStore.Regions) != 0 || len(parsed.variationStore.Data) != 0 {
+			t.Fatalf("empty adjacent ItemVariationStore decoded as regions=%d data=%d",
+				len(parsed.variationStore.Regions), len(parsed.variationStore.Data))
+		}
+		if len(parsed.glyphClasses) != 8 {
+			t.Fatalf("adjacent GlyphClassDef length = %d, want 8", len(parsed.glyphClasses))
+		}
+	})
+}
+
 // TestOpenTypeGDEF13ItemVariationStoreOffsetEndBoundaries verifies that
 // uint32 ItemVariationStore offsets are checked against the containing GDEF
 // table before any child header is read or an offset is converted to int.
