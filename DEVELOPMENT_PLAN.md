@@ -882,9 +882,9 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse the existing `font_gdef_test.go`; do not add a test file or change production parsing behavior.
 - [x] Add `TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling` for a GDEF 1.3 table whose 32-bit ItemVariationStore offset aliases the 16-bit GlyphClassDef offset.
 - [x] Cover the same duplicate-offset boundary against the 16-bit MarkGlyphSetsDef offset, proving both legacy offset families participate in the shared GDEF child directory.
-- [ ] Run `gofmt -w font_gdef_test.go`.
-- [ ] Run the focused `TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling` regression and the existing GDEF top-level offset / ItemVariationStore sibling-boundary tests.
-- [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` exit 0.
+- [x] Run the focused `TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling` regression and existing GDEF top-level offset validation; all five sibling cases and all top-level offset subtests passed.
+- [x] Run `go test ./... -timeout=300s`; all packages with tests passed, exit 0. Ignore CI results.
 - [x] Keep all tests in the existing font test files and report the next local test command after each code commit.
 
 **Status:** ACCEPTED. The user's root `debug.log` confirms `gofmt -w font_gdef_test.go`, the new test's GlyphClassDef and MarkGlyphSetsDef subtests, existing GDEF top-level offset and ItemVariationStore sibling-boundary regressions, and the complete `go test ./... -timeout=300s` suite all passed (exit 0). Ignore CI results.
@@ -904,6 +904,21 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
 - [x] Keep tests in existing font test files and report the next local test command after every code commit.
 
-**Status:** TEST EXTENSION COMMITTED TO `main`; local formatting and runtime validation are pending. This stage ensures all five GDEF legacy 16-bit child offsets (GlyphClassDef, AttachList, LigCaretList, MarkAttachClassDef, and MarkGlyphSetsDef) are checked against the GDEF 1.3 ItemVariationStore offset.
+**Status:** ACCEPTED. The latest user-provided root `debug.log` confirms formatting, all five duplicate-offset subtests, GDEF top-level offset validation, and the full non-JSON Go test suite passed (exit 0).
 
 **Acceptance:** Each of the five 16-bit sibling offsets, when equal to the 32-bit ItemVariationStore offset, is rejected as a duplicate GDEF child table offset.
+
+
+## Font Stage 4528 — verify GDEF 1.3 ItemVariationStore honors the full 32-bit offset (2026-12-29)
+
+- [x] Reuse the existing `font_gdef_test.go`; no new test file.
+- [x] Add `TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset` with a valid empty ItemVariationStore placed at offset `0x10000`, beyond the legacy 16-bit range.
+- [x] Add a one-byte-truncated table-end control to verify the VariationRegionList header cannot extend past the containing GDEF table.
+- [ ] Run `gofmt -w font_gdef_test.go`.
+- [ ] Run the focused Stage 4528 test and the Stage 4527 five-sibling alias / GDEF top-level offset tests.
+- [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Keep tests in existing font test files, work directly on `main`, and provide the next local test command after each code commit.
+
+**Status:** TEST COMMITTED TO `main`; formatting and local runtime validation are pending.
+
+**Acceptance:** A valid GDEF 1.3 ItemVariationStore at offset `0x10000` is parsed without uint16 truncation; a store whose required VariationRegionList header extends one byte beyond the GDEF table is rejected.
