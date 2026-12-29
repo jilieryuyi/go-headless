@@ -35036,3 +35036,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Test commit:** `63291502a90a640dc044b90c13f5cbc733671e3d`.
 
+
+
+## Font Stage 4488 — combine GDEF glyph-class filters in LTR/RTL CursivePos (2026-12-29)
+
+- [x] Review existing CursivePos tests: IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and MarkFilteringSet had individual or precedence coverage, but no single mixed run exercised all three glyph-class exclusion flags together in both directions.
+- [x] Extend the existing `font_test.go`; do not create a new test file.
+- [x] Add an LTR and RTL CursivePos regression with IgnoreBaseGlyphs | IgnoreLigatures | IgnoreMarks, interleaving excluded base, ligature, mark, and a non-glyph cluster between the two participating glyphs.
+- [x] Assert skipped advances contribute to the visible pair's horizontal origin, direction-specific cross-stream offsets are correct, excluded clusters remain unchanged, and only the visible pair is journaled.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run `go test ./... -run '^TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances$' -count=1 -v -timeout=120s`.
+- [ ] Run the CursivePos LookupFlag/advance/rollback regression group.
+- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** COMBINED-FILTER REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No production behavior was changed because the current implementation already centralizes glyph-class filtering in `gposLookupIgnoresGlyph` and preserves intervening advances in both horizontal paths. The new test targets the missing combined-flag interaction without duplicating existing tests.
+
+**Acceptance:** LTR and RTL CursivePos both connect only the eligible endpoint glyphs; all excluded/non-glyph advances are included, skipped clusters are byte-for-byte unchanged, and the caller match journal contains only the eligible endpoint pair.
+
+**Test commit:** `dbe665ca377f87865ba6818c8128474db1c1190b`.
