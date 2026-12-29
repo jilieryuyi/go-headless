@@ -324,12 +324,22 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Add selected parser-to-executor coverage for LookupFlag UseMarkFilteringSet using a GDEF 1.2 MarkGlyphSetsDef fixture in existing `font_test.go`.
 - [x] Cover a mark outside the selected set (skipped) and a mark inside the selected set (retained and blocks the uncovered CursivePos pair).
 - [x] Cover direct and ExtensionPos lookup paths, LTR/RTL, and verify the skipped mark cluster remains unchanged while its advance contributes to endpoint alignment.
-- [ ] Run gofmt and focused Stage 4491 regression locally.
-- [ ] Run related GDEF MarkGlyphSetsDef, LookupFlag, CursivePos, and ExtensionPos tests, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Read root `debug.log`: gofmt, all 8 focused subtests, related GDEF/LookupFlag/CursivePos/ExtensionPos tests and fuzz seeds passed; full `go test ./... -timeout=300s` passed. Ignore CI results.
 
-**Status:** IMPLEMENTATION COMMITTED TO MAIN; local formatting and runtime validation are pending user feedback.
+**Status:** COMPLETED from user-provided root `debug.log` after commit `2648f3b209c07db3adda8057384f5755f5b1e2dd`.
 
-**Acceptance:** Selected direct and ExtensionPos CursivePos lookups must honor the selected GDEF 1.2 mark set in both directions, leaving skipped marks unchanged and retaining their advances in endpoint alignment.
+**Acceptance:** Selected direct and ExtensionPos CursivePos lookups honor the selected GDEF 1.2 mark set in both directions, leaving skipped marks unchanged and retaining their advances in endpoint alignment.
+
+## Font Stage 4492 — GDEF MarkGlyphSetsDef Coverage format 2 ranges (2026-12-29)
+
+- [x] Extend the existing GDEF parser test in `font_test.go` to use Coverage format 2 rather than adding a test file.
+- [x] Cover two disjoint glyph ranges, their Coverage start indices, and gaps/out-of-range membership.
+- [ ] Run gofmt and the focused GDEF MarkGlyphSetsDef parser regression locally.
+- [ ] Run related GDEF, MarkGlyphSetsDef, MarkFilteringSet and LookupFlag tests, then `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** TEST FIXTURE COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** A GDEF 1.2 MarkGlyphSetsDef Coverage format 2 expands all glyphs in each declared range, preserves range-index ordering, and excludes gaps and out-of-range glyphs.
 
 ## Contributor workflow requirements
 

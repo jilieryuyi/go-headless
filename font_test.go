@@ -21735,8 +21735,8 @@ func TestOpenTypeGPOSMarkFilteringSetMetadata(t *testing.T) {
 
 func TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses(t *testing.T) {
 	// GDEF 1.2: GlyphClassDef (format 1), MarkAttachClassDef (format 2),
-	// and one MarkGlyphSet Coverage (format 1).
-	data := make([]byte, 50)
+	// and one MarkGlyphSet Coverage (format 2) with two disjoint ranges.
+	data := make([]byte, 58)
 	binary.BigEndian.PutUint16(data[0:], 1)
 	binary.BigEndian.PutUint16(data[2:], 2)
 	binary.BigEndian.PutUint16(data[4:], 14)
@@ -21757,14 +21757,19 @@ func TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses(t *testing.T) {
 	binary.BigEndian.PutUint16(data[30:], 6)
 	binary.BigEndian.PutUint16(data[32:], 7)
 
-	// MarkGlyphSetsDef: one Coverage at relative offset 8, containing 4, 5.
+	// MarkGlyphSetsDef: one Coverage at relative offset 8. Coverage
+	// format 2 maps glyphs 4-5 to indices 0-1 and 7-8 to indices 2-3.
 	binary.BigEndian.PutUint16(data[34:], 1)
 	binary.BigEndian.PutUint16(data[36:], 1)
 	binary.BigEndian.PutUint32(data[38:], 8)
-	binary.BigEndian.PutUint16(data[42:], 1)
+	binary.BigEndian.PutUint16(data[42:], 2)
 	binary.BigEndian.PutUint16(data[44:], 2)
 	binary.BigEndian.PutUint16(data[46:], 4)
 	binary.BigEndian.PutUint16(data[48:], 5)
+	binary.BigEndian.PutUint16(data[50:], 0)
+	binary.BigEndian.PutUint16(data[52:], 7)
+	binary.BigEndian.PutUint16(data[54:], 8)
+	binary.BigEndian.PutUint16(data[56:], 2)
 
 	gdef, err := parseOpenTypeGDEF(data, 8)
 	if err != nil {
@@ -21776,8 +21781,18 @@ func TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses(t *testing.T) {
 	if gdef.markAttachClasses[5] != 7 || gdef.markAttachClasses[6] != 7 || gdef.markAttachClasses[4] != 0 {
 		t.Fatalf("unexpected GDEF mark attachment classes: %v", gdef.markAttachClasses)
 	}
-	if len(gdef.markGlyphSets) != 1 || !gdefMarkGlyphSetContains(gdef, 0, 4) || !gdefMarkGlyphSetContains(gdef, 0, 5) || gdefMarkGlyphSetContains(gdef, 0, 6) {
-		t.Fatalf("unexpected GDEF mark glyph sets: %#v", gdef.markGlyphSets)
+	if len(gdef.markGlyphSets) != 1 {
+		t.Fatalf("GDEF MarkGlyphSetsDef count = %d, want 1", len(gdef.markGlyphSets))
+	}
+	for _, glyph := range []uint16{4, 5, 7, 8} {
+		if !gdefMarkGlyphSetContains(gdef, 0, glyph) {
+			t.Errorf("GDEF mark glyph set 0 does not contain range member %d: %#v", glyph, gdef.markGlyphSets)
+		}
+	}
+	for _, glyph := range []uint16{3, 6, 9} {
+		if gdefMarkGlyphSetContains(gdef, 0, glyph) {
+			t.Errorf("GDEF mark glyph set 0 unexpectedly contains gap/outside glyph %d: %#v", glyph, gdef.markGlyphSets)
+		}
 	}
 }
 
