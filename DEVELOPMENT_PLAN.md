@@ -1029,7 +1029,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Reuse `font_gdef_test.go`; no new test file.
 - [x] Cover AttachList CoverageOffset and AttachPointOffsets, plus LigCaretList CoverageOffset and LigGlyphOffsets.
-- [x] Reject offsets into the fixed header/offset directory and offsets that cannot provide the minimum referenced child header before the next top-level sibling.
+- [x] Reject offsets into the fixed header/offset directory and offsets that cannot provide the minimum referenced child header before the next top-level sibling, including Coverage targets crossing that sibling boundary.
 - [x] Preserve the separate Stage 4556 directory-extent check so exact directory adjacency remains independently testable.
 - [x] Keep referenced AttachPoint/LigGlyph payload parsing opaque; this stage validates only offset targets and minimum extents.
 - [ ] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4557 test.
@@ -1037,7 +1037,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run GDEF top-level alias, MarkGlyphSets/ItemVariationStore boundary regressions and `go test ./... -timeout=300s`; ignore CI results.
 - [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
 
-**Status:** TEST AND PARSER CHANGES COMMITTED TO MAIN; awaiting user-local validation. Test commits: `5497054dc472eb362361d1dc56539119057dae69`, `e98f04eb8f8e156851f3a7fdff14b21d902bbfa6`, `190349961df916223c51a2bd375775222be1b2cc`. Parser commits: `4112d500c4bbab2dcbf2110d28ffb97736806434`, `228fcb1393b905cee7f4d467b6ecc76f377082d9`. The validator bounds Coverage offsets to at least four bytes and AttachPoint/LigGlyph offsets to at least two bytes within each already sibling-bounded region. The payloads remain opaque.
+**Status:** TEST AND PARSER CHANGES COMMITTED TO MAIN; awaiting user-local validation. Test commits: `5497054dc472eb362361d1dc56539119057dae69`, `e98f04eb8f8e156851f3a7fdff14b21d902bbfa6`, `190349961df916223c51a2bd375775222be1b2cc`, `089fe0091c2aa3564165fe5733b9f5b04b3b12a8`. Parser commits: `4112d500c4bbab2dcbf2110d28ffb97736806434`, `228fcb1393b905cee7f4d467b6ecc76f377082d9`. The validator bounds Coverage offsets to at least four bytes and AttachPoint/LigGlyph offsets to at least two bytes within each already sibling-bounded region. The payloads remain opaque.
 
 **Acceptance:** Coverage and child-subtable offsets must begin after the complete offset directory and leave the minimum required header bytes inside the current GDEF child. Exact child-boundary starts are accepted; directory/header overlap and sibling-crossing targets are rejected.
 
