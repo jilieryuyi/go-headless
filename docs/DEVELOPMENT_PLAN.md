@@ -35044,13 +35044,32 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Extend the existing `font_test.go`; do not create a new test file.
 - [x] Add an LTR and RTL CursivePos regression with IgnoreBaseGlyphs | IgnoreLigatures | IgnoreMarks, interleaving excluded base, ligature, mark, and a non-glyph cluster between the two participating glyphs.
 - [x] Assert skipped advances contribute to the visible pair's horizontal origin, direction-specific cross-stream offsets are correct, excluded clusters remain unchanged, and only the visible pair is journaled.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run `go test ./... -run '^TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances$' -count=1 -v -timeout=120s`.
-- [ ] Run the CursivePos LookupFlag/advance/rollback regression group.
-- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
-
-**Status:** COMBINED-FILTER REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No production behavior was changed because the current implementation already centralizes glyph-class filtering in `gposLookupIgnoresGlyph` and preserves intervening advances in both horizontal paths. The new test targets the missing combined-flag interaction without duplicating existing tests.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run `go test ./... -run '^TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances
 
 **Acceptance:** LTR and RTL CursivePos both connect only the eligible endpoint glyphs; all excluded/non-glyph advances are included, skipped clusters are byte-for-byte unchanged, and the caller match journal contains only the eligible endpoint pair.
 
 **Test commit:** `dbe665ca377f87865ba6818c8128474db1c1190b`.
+ -count=1 -v -timeout=120s`; LTR and RTL subtests passed.
+- [x] Run the CursivePos LookupFlag/advance/rollback regression group via `go test ./... -run 'CursivePositioning|CursivePos|LookupFlag|MarkFilteringSet' -count=1 -v -timeout=300s`; all reported tests and fuzz seeds passed.
+- [ ] Run `go test ./... -json -timeout=300s` after this test addition. Ignore all CI results.
+
+**Status:** FOCUSED VALIDATION COMPLETED from the user's 2026-12-29 root `debug.log`; formatting, the new LTR/RTL combined-filter regression, and the broader CursivePos/LookupFlag/MarkFilteringSet regression group all exited 0. The latest log does not contain a full-suite run after the Stage 4488 test was added, so full-suite validation remains pending. No production behavior was changed because the current implementation already centralizes glyph-class filtering in `gposLookupIgnoresGlyph` and preserves intervening advances in both horizontal paths. The new test targets the combined-flag interaction without duplicating existing tests.
+
+**Acceptance:** LTR and RTL CursivePos both connect only the eligible endpoint glyphs; all excluded/non-glyph advances are included, skipped clusters are byte-for-byte unchanged, and the caller match journal contains only the eligible endpoint pair.
+
+**Test commit:** `dbe665ca377f87865ba6818c8128474db1c1190b`.
+
+
+## Font Stage 4489 — selected CursivePos parser-to-GDEF LookupFlag integration (2026-12-29)
+
+- [ ] Extend existing `font_test.go` coverage; do not add a test file.
+- [ ] Build a minimal selected GPOS CursivePos fixture with a real GDEF GlyphClassDef and LookupFlag filtering metadata, rather than only constructing `gposPairLookup` directly.
+- [ ] Verify selected lookup execution filters an intervening ignored glyph in both LTR and RTL while preserving its advance and leaving its cluster untouched.
+- [ ] Cover direct CursivePos and ExtensionPos selection where practical, without duplicating the existing parser-only and direct-execution tests.
+- [ ] Assert the selected lookup preflight rejects missing/invalid GDEF metadata before mutating shaped clusters.
+- [ ] Run gofmt, focused selected-lookup regression, related GDEF/GPOS selection tests, and the full `go test ./... -json -timeout=300s` suite. Ignore all CI results.
+
+**Status:** PLANNED. Existing direct-execution tests already cover combined filters and RTL precedence; existing selected-lookup tests cover direct/ExtensionPos and both directions, but their fixture does not combine selected parsing with actual GDEF filtering. This stage closes that integration boundary before moving to broader GPOS positioning features.
+
+**Acceptance:** The selected SFNTShaper pipeline parses GDEF and CursivePos LookupFlags together, applies the correct eligible glyph stream in both directions, preserves skipped advances and source clusters, and fails atomically on invalid filtering metadata.
