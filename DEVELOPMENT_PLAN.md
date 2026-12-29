@@ -1039,6 +1039,8 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 **Acceptance:** GlyphClassDef format 1 cannot borrow its final glyph-count header byte from the following MarkAttachClassDef; exact adjacency remains valid and both zero-count class arrays are decoded.
 
+---
+
 ## Font Stage 4547 — bound GlyphClassDef format 1 class-value array by MarkAttachClassDef (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
