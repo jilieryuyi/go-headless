@@ -586,9 +586,27 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse the existing `FuzzItemVariationStoreSubtableRangesMatchDecoder` in `font_test.go`; no new test file.
 - [x] Add a valid two-subtable seed with offset-table order reversed from physical order and non-empty compact delta rows (+111 and +222).
 - [x] Keep the seed aligned with the Stage 4507 deterministic regression so fuzz seed execution continuously exercises physical-range sorting and logical decode order together.
-- [ ] Run `gofmt -w font_test.go` and the focused fuzz seed test (`go test ./... -run '^FuzzItemVariationStoreSubtableRangesMatchDecoder$' -count=1 -v -timeout=120s`).
-- [ ] Run related ItemVariationStore / VariationIndex / HVAR / VVAR / MVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused `FuzzItemVariationStoreSubtableRangesMatchDecoder` seed execution passed, including the new reversed-order non-empty seed (#10).
+- [x] Related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests passed.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0.
+- [ ] JSON-mode full suite `go test ./... -json -timeout=300s` remains unverified; it was not present in the log. Ignore all CI results.
 
-**Status:** FUZZ SEED COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+**Status:** FORMATTING, FUZZ SEEDS, RELATED TESTS, AND NON-JSON FULL SUITE VERIFIED FROM USER LOG; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** The existing fuzz oracle accepts a structurally valid store whose two non-empty ItemVariationData children are physically ordered opposite to the offset table, without confusing the physical range order with the decoded logical order.
+
+
+## Font Stage 4509 — reject aliased ItemVariationData offset-table entries (2026-12-29)
+
+- [x] Inspect ItemVariationStore decoder, extent preflight, and physical range probe; all three sort physical child ranges and reject overlapping ItemVariationData ranges.
+- [x] Extend the existing `font_test.go`; do not add a test file.
+- [x] Add a compact fixture with two logical offset-table entries pointing to the same valid six-byte empty ItemVariationData child, followed by a separate empty VariationRegionList.
+- [x] Assert the allocating decoder, encoded-length preflight, and range probe all reject the alias as overlapping child structures; ItemVariationData offsets must identify distinct children, unlike permitted exact DeltaSetIndexMap aliases.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreRejectsAliasedItemDataOffsets`, Stage 4507 range-order regression, and existing ItemVariationStore fuzz seeds.
+- [ ] Run related ItemVariationStore / VariationIndex / HVAR / VVAR / MVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** ALIAS-REJECTION REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** No ItemVariationData offset-table entries may alias the same physical child; decoder, extent preflight, and range probe must agree on rejection.
