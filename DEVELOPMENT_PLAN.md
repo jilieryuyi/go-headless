@@ -506,6 +506,6 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 **Status:** TEST CONTROL COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. This closes a false-positive gap in Stage 4502: the negative assertion alone could also pass if another part of the fixture were malformed. The adjacent positive control demonstrates that the exact same store structure parses when its final delta is complete before the sibling boundary.
 
-**Commit:** `f69a2f1a8d1e9d41fd4b85c97c2186657414f942`.
+**Commits:** `f69a2f1a8d1e9d41fd4b85c97c2186657414f942` (negative/positive fixture control); `35d0d09a37505fa907361dd299b0d9be01d1822d` (make the borrowed byte complete the same +256 delta in the negative case and its valid control).
 
-**Acceptance:** The truncated fixture is rejected specifically because the final delta row crosses the GlyphClassDef boundary, while the one-byte-later sibling fixture is accepted with a non-nil parsed variation store and an intact eight-glyph GlyphClassDef.
+**Acceptance:** The truncated fixture is rejected specifically because the final delta row crosses the GlyphClassDef boundary: the sibling's leading zero byte would complete the row's `0x0100` (+256) delta. Moving the same sibling one byte later keeps the complete `0x0100` row inside the store and is accepted with a non-nil parsed variation store and an intact eight-glyph GlyphClassDef.
