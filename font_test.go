@@ -63790,7 +63790,6 @@ func TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow(t *te
 	}
 }
 
-
 // TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow verifies
 // a later RTL reverse-pass Y alignment overflow cannot publish an earlier pair.
 func TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow(t *testing.T) {
