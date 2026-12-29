@@ -7923,3 +7923,53 @@ func TestGDEFMarkGlyphSetsDefMaximumCoverageRangeCount(t *testing.T) {
 		}
 	}
 }
+
+// TestOpenTypeGDEFMaximumUint16ChildOffset verifies the largest representable
+// 16-bit GDEF child offset remains valid when the child begins at that byte
+// and its complete minimum header is present.
+func TestOpenTypeGDEFMaximumUint16ChildOffset(t *testing.T) {
+	const childOffset = int(^uint16(0))
+
+	for _, tc := range []struct {
+		name      string
+		version   uint32
+		offsetAt  int
+		childKind string
+	}{
+		{name: "GlyphClassDef", version: 0x00010000, offsetAt: 4, childKind: "ClassDef"},
+		{name: "MarkAttachClassDef", version: 0x00010000, offsetAt: 10, childKind: "ClassDef"},
+		{name: "MarkGlyphSetsDef", version: 0x00010002, offsetAt: 12, childKind: "MarkGlyphSetsDef"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := make([]byte, childOffset+4)
+			binary.BigEndian.PutUint32(data[0:], tc.version)
+			binary.BigEndian.PutUint16(data[tc.offsetAt:], uint16(childOffset))
+			if tc.childKind == "ClassDef" {
+				binary.BigEndian.PutUint16(data[childOffset:], 2) // Empty ClassDef Format 2.
+			} else {
+				binary.BigEndian.PutUint16(data[childOffset:], 1) // MarkGlyphSetsDef format 1.
+			}
+
+			got, err := parseOpenTypeGDEF(data, 1)
+			if err != nil {
+				t.Fatalf("parse GDEF child at maximum uint16 offset %d: %v", childOffset, err)
+			}
+			switch tc.name {
+			case "GlyphClassDef":
+				if !got.hasGlyphClassDef || !reflect.DeepEqual(got.glyphClasses, []uint16{0}) {
+					t.Fatalf("GlyphClassDef = present %t, classes %v; want present empty Format 2 expansion [0]",
+						got.hasGlyphClassDef, got.glyphClasses)
+				}
+			case "MarkAttachClassDef":
+				if !got.hasMarkAttachClassDef || !reflect.DeepEqual(got.markAttachClasses, []uint16{0}) {
+					t.Fatalf("MarkAttachClassDef = present %t, classes %v; want present empty Format 2 expansion [0]",
+						got.hasMarkAttachClassDef, got.markAttachClasses)
+				}
+			case "MarkGlyphSetsDef":
+				if len(got.markGlyphSets) != 0 {
+					t.Fatalf("MarkGlyphSetsDef decoded %d sets, want an empty set list", len(got.markGlyphSets))
+				}
+			}
+		})
+	}
+}
