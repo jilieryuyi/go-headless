@@ -5,12 +5,15 @@
 - [x] Reuse the existing `font_gdef_test.go`; do not add a new test file.
 - [x] Add Format 2 boundary coverage for both GlyphClassDef and MarkAttachClassDef with `glyphCount=65,535`.
 - [x] Verify glyph ID 65,535 is rejected as the first out-of-domain glyph, while glyph ID 65,534 is accepted and retains its class value.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4571 test locally.
+- [x] Review user root `debug.log` (blob SHA `48da51b512dbdf77e9fc7c1be93e852a6051999a`): formatting exited 0; related GDEF regressions exited 0; the new focused test and first full-suite run exposed one invalid test fixture.
+- [x] Diagnose the fixture: GlyphClassDef only permits its defined glyph-class values; class 7 was invalid. Keep class 4 for GlyphClassDef and class 7 for MarkAttachClassDef.
+- [x] Correct the fixture in the existing `font_gdef_test.go`; no new test file and no production parser change.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4571 test locally after the correction.
 - [ ] Run related GDEF ClassDef Format 1/2 maximum-range, malformed-range, and uint16 class-value regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
 
-**Status:** TEST COMMITTED TO `main`; user-local validation pending. The new test distinguishes the maximum uint16 glyph ID from the maximum valid glyph ID when the glyph count itself is 65,535. No production parser change was made because this stage adds a missing regression boundary around the shared ClassDef parser.
+**Status:** TEST FIX COMMITTED TO `main`; validation is pending. The initial failure was caused by an invalid GlyphClassDef class value in the test fixture, not by the glyph-count boundary behavior. The fixture now uses legal class 4 for GlyphClassDef and retains class 7 for MarkAttachClassDef.
 
 **Acceptance:** Both GDEF ClassDef Format 2 namespaces reject a range ending at glyph ID 65,535 for glyphCount 65,535, accept glyph ID 65,534, and preserve the expected class value without changing the preceding default-class gap.
 
