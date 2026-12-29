@@ -47659,6 +47659,9 @@ func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
 		{0, 1, 0, 0, 0, 24, 0, 1, 0, 0, 0, 12, 0, 1, 0x80, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1},
 		// Two valid empty subtables whose offset-table order is opposite physical order.
 		{0, 1, 0, 0, 0, 16, 0, 2, 0, 0, 0, 26, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		// Two non-empty subtables whose offset-table order is opposite physical order.
+		// Distinct delta sentinels ensure the decoder retains logical table order.
+		{0, 1, 0, 0, 0, 16, 0, 2, 0, 0, 0, 36, 0, 0, 0, 26, 0, 1, 0, 1, 0xc0, 0, 0, 0, 0x40, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0xde, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0x6f},
 		// An empty ItemVariationData subtable begins exactly at VariationRegionList end.
 		{0, 1, 0, 0, 0, 12, 0, 1, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		// ItemVariationData precedes the VariationRegionList in physical storage.
