@@ -2079,6 +2079,25 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 		t.Fatalf("default-instance format-2 anchor = (%v,%v); want (%d,%d)", defaultX, defaultY, defaultWant.X, defaultWant.Y)
 	}
 
+	// Verify the variable default-instance point also reaches the complete
+	// MarkToBase positioning path, not only the low-level anchor resolver.
+	defaultMarkToBase := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{2: {anchor}},
+	}
+	defaultAttached := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 0, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(&defaultAttached, defaultMarkToBase, nil, 1, defaultContext); err != nil {
+		t.Fatalf("apply default-instance variable MarkToBase format-2 anchor: %v", err)
+	}
+	if got := defaultAttached.Clusters[1]; got.XOffset != float64(defaultWant.X) || got.YOffset != float64(defaultWant.Y) {
+		t.Fatalf("default-instance variable MarkToBase offsets = (%v,%v); want (%d,%d)", got.XOffset, got.YOffset, defaultWant.X, defaultWant.Y)
+	}
+
 	// Invalid point indices must fail consistently through both the combined
 	// and axis-specific resolvers instead of being treated as a zero anchor.
 	invalidPointAnchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: ^uint16(0)}
