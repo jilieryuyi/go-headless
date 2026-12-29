@@ -603,10 +603,14 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Extend the existing `font_test.go`; do not add a test file.
 - [x] Add a compact fixture with two logical offset-table entries pointing to the same valid six-byte empty ItemVariationData child, followed by a separate empty VariationRegionList.
 - [x] Assert the allocating decoder, encoded-length preflight, and range probe all reject the alias as overlapping child structures; ItemVariationData offsets must identify distinct children, unlike permitted exact DeltaSetIndexMap aliases.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestItemVariationStoreRejectsAliasedItemDataOffsets`, Stage 4507 range-order regression, and existing ItemVariationStore fuzz seeds.
-- [ ] Run related ItemVariationStore / VariationIndex / HVAR / VVAR / MVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused `TestItemVariationStoreRejectsAliasedItemDataOffsets` passed.
+- [x] Stage 4507 physical-order/logical-offset regression passed.
+- [x] `FuzzItemVariationStoreSubtableRangesMatchDecoder` passed all 11 seeds.
+- [x] Related ItemVariationStore / VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests passed.
+- [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0.
+- [ ] JSON-mode full suite `go test ./... -json -timeout=300s` remains unverified; it was not present in the log. Ignore all CI results.
 
-**Status:** ALIAS-REJECTION REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+**Status:** ALIAS-REJECTION REGRESSION AND ALL LOGGED LOCAL VALIDATION PASSED; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** No ItemVariationData offset-table entries may alias the same physical child; decoder, extent preflight, and range probe must agree on rejection.
