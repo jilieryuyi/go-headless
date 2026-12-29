@@ -824,9 +824,15 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Require the allocation-free range probe to reject the physical overlap even though it intentionally does not enforce the decoded-allocation budget.
 - [x] Assert the allocating decoder and encoded-length preflight reject the same fixture. Their expected diagnostic is the decoded-value budget: both perform cumulative budget accounting while walking children, before the final sorted-range overlap pass. The range probe, which omits decoded-budget accounting, reaches and reports the physical overlap.
 - [x] Keep a non-overlapping over-budget control proving the range probe still returns both exact complete child extents while decoder and preflight reject the aggregate budget.
-- [ ] Run formatting, focused Stage 4522 tests, all existing ItemVariationStore overlap/alias/adjacency and budget-boundary regressions, relevant fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
+- [x] User-provided root `debug.log`: `gofmt -w font_test.go` exited 0.
+- [x] Focused `TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap` passed both overlapping and non-overlapping controls.
+- [x] ItemVariationStore overlap/alias/adjacency and all decoded-budget boundary regressions passed.
+- [x] Relevant ItemVariationStore / GDEF / VariationRegion fuzz seeds passed.
+- [x] Related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests passed.
+- [x] Full non-JSON suite `go test ./... -timeout=300s` exited 0. Ignore CI results.
+- [ ] JSON-mode full suite was not present in the log; do not infer its result. Ignore CI results.
 
-**Status:** IMPLEMENTED; awaiting user local validation. This stage tests the boundary between the range probe's physical-structure contract and the decoder/preflight decoded-allocation budget. Validation precedence is intentional: decoder and preflight report budget overflow before their later overlap check; the physical range probe independently rejects overlapping child storage.
+**Status:** ACCEPTED; formatting, focused, related, fuzz-seed, and non-JSON full-suite validation verified from the latest user-provided root `debug.log`. Decoder and encoded-length preflight report aggregate decoded-budget overflow before their final overlap pass; the allocation-free range probe independently rejects the physically overlapping children and returns complete ranges for the non-overlapping over-budget control.
 
 ## Font Stage 4523 — reject ItemVariationData payloads that intrude into a following VariationRegionList (2026-12-29)
 
