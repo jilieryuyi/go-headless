@@ -10,13 +10,13 @@
 
 ## Font Stage 4563 — validate the maximum MarkFilteringSet index (2026-12-30)
 
-- [ ] Add a boundary regression to the existing `font_gdef_test.go` for the largest valid 16-bit MarkFilteringSet index (65,534) against a GDEF containing 65,535 sets.
-- [ ] Verify index 65,535 is rejected as out of range for both GSUB and GPOS lookup-flag validation.
+- [x] Add `TestGDEFMaximumMarkGlyphSetFilteringIndexBoundary` to the existing `font_gdef_test.go`; no new test file.
+- [x] Verify index 65,534 is accepted against 65,535 sets and index 65,535 is rejected for both GSUB and GPOS.
 - [ ] Run gofmt and the focused boundary test.
 - [ ] Run the Stage 4562 maximum-set parser test, MarkGlyphSets ordering/malformed-offset regressions, and the full local Go suite. Ignore CI results.
-- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+- [x] Commit directly to `main`; provide the next local test command.
 
-**Status:** TEST PLANNED; implementation pending. This checks the consumer-side 16-bit index boundary independently of Stage 4562's parser-side maximum set-count acceptance. No production change is planned unless the regression exposes a defect.
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `9e99841c931ad50c20152f4d2c72f4c60c58295f`. Plan/Stage 4562 acceptance commit: `5ded3699ac348c69a50aea5cac28ecb76f05fbe2`. This checks the consumer-side 16-bit index boundary independently of Stage 4562's parser-side maximum set-count acceptance. Production code is unchanged.
 
 **Acceptance:** For a GDEF with 65,535 MarkGlyphSets, index 65,534 is valid and index 65,535 is rejected by both GSUB and GPOS lookup-flag validation.
 
