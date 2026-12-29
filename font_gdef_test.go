@@ -5835,3 +5835,41 @@ func TestOpenTypeGDEFClassDefinitionFormat1Bounds(t *testing.T) {
 		})
 	}
 }
+
+
+// TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling verifies that a
+// GDEF 1.3 ItemVariationStore's final delta row is bounded by the next
+// top-level GDEF child, even when the sibling bytes would complete that row.
+func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling(t *testing.T) {
+	storeData := make([]byte, 41)
+	binary.BigEndian.PutUint16(storeData[0:], 1)       // ItemVariationStore format.
+	binary.BigEndian.PutUint32(storeData[2:], 16)      // VariationRegionList offset.
+	binary.BigEndian.PutUint16(storeData[6:], 1)       // One ItemVariationData table.
+	binary.BigEndian.PutUint32(storeData[8:], 26)      // ItemVariationData offset.
+	binary.BigEndian.PutUint16(storeData[16:], 1)      // One variation axis.
+	binary.BigEndian.PutUint16(storeData[18:], 1)      // One variation region.
+	binary.BigEndian.PutUint16(storeData[20:], 0xc000) // Start = -1.
+	binary.BigEndian.PutUint16(storeData[24:], 0x4000) // End = +1.
+	binary.BigEndian.PutUint16(storeData[26:], 1)      // One delta row.
+	binary.BigEndian.PutUint16(storeData[28:], 1)      // One word delta.
+	binary.BigEndian.PutUint16(storeData[30:], 1)      // One region index.
+	binary.BigEndian.PutUint16(storeData[32:], 0)      // Region index 0.
+	storeData[34] = 0                                  // Only the first delta byte is in the store.
+
+	// The GlyphClassDef begins at store-relative offset 35. Its format-1
+	// header starts with 0x0001, which would complete the int16 delta as +1
+	// if the ItemVariationStore were incorrectly allowed to read sibling
+	// bytes. The empty ClassDef itself is valid.
+	copy(storeData[35:], []byte{0, 1, 0, 0, 0, 0})
+
+	gdef := make([]byte, 18+len(storeData))
+	binary.BigEndian.PutUint16(gdef[0:], 1)
+	binary.BigEndian.PutUint16(gdef[2:], 3)
+	binary.BigEndian.PutUint16(gdef[8:], 18+35) // GlyphClassDef sibling.
+	binary.BigEndian.PutUint32(gdef[14:], 18)   // ItemVariationStore.
+	copy(gdef[18:], storeData)
+
+	if _, err := parseOpenTypeGDEF(gdef, 8); err == nil {
+		t.Fatal("GDEF ItemVariationStore borrowed the final delta byte from the following GlyphClassDef")
+	}
+}

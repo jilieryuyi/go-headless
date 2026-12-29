@@ -451,7 +451,7 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Extend the existing `font_gdef_test.go`; no new test file.
 - [x] Add a maximum-domain format-1 regression for GlyphClassDef and MarkAttachClassDef, covering glyph IDs 0xFFFD–0xFFFE.
 - [x] Verify the preceding glyph remains class zero and the two class namespaces remain independent.
-- [x] User log pulled the code at commit `f76ec5d2a34e24a2b6bc682c3797f340bcf737b5), whose ancestry includes the Stage 4500 implementation.
+- [x] User log pulled the code at commit `f76ec5d2a34e24a2b6bc682c3797f340bcf737b5`, whose ancestry includes the Stage 4500 implementation.
 - [x] The exact focused maximum-domain command exited 0.
 - [x] Related GDEF/ClassDef/Coverage/MarkGlyphSetsDef/LookupFlag tests exited 0.
 - [x] Non-JSON full suite `go test ./... -timeout=300s` exited 0.
@@ -478,3 +478,17 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Acceptance:** ClassDef format 1 rejects starts and extents outside the glyph domain and truncated class arrays, while accepting a zero-length range positioned exactly at glyphCount.
 
 
+
+
+## Font Stage 4502 — bound GDEF 1.3 ItemVariationStore at the next top-level child (2026-12-29)
+
+- [x] Inspect GDEF 1.3 parsing and confirm top-level child offsets are sorted to bound the ItemVariationStore slice.
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add a regression where the final int16 delta row has only one byte before the next GDEF GlyphClassDef; the sibling's valid `0x0001` ClassDef format header would complete the delta if the store crossed its boundary.
+- [ ] Run `gofmt -w font_gdef_test.go`.
+- [ ] Run the focused sibling-boundary regression and the related GDEF/ItemVariationStore tests.
+- [ ] Run `go test ./... -json -timeout=300s`; the latest supplied log did not include this command and was pulled only through `b1357fe6`, before the current `main` head `4727e595`. Ignore CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO MAIN; formatting and runtime validation are pending user feedback. The existing parser's bounded-child design is the behavior under test; no production-code change is made unless the new regression exposes a defect.
+
+**Acceptance:** GDEF 1.3 ItemVariationStore parsing rejects a truncated final delta row rather than consuming bytes owned by the following top-level GDEF child.
