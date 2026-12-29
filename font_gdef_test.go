@@ -6853,11 +6853,11 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemV
 		binary.BigEndian.PutUint16(data[10:], 18) // MarkAttachClassDef.
 		binary.BigEndian.PutUint32(data[14:], uint32(itemVariationStoreOffset))
 
-		// Format 1 header occupies [18, 24); one class value follows.
+		// A zero-count Format 1 ClassDef consists of its six-byte header only.
+		// This isolates the header boundary from any following class-value array.
 		binary.BigEndian.PutUint16(data[18:], 1)
 		binary.BigEndian.PutUint16(data[20:], 3)
-		binary.BigEndian.PutUint16(data[22:], 1)
-		binary.BigEndian.PutUint16(data[24:], 1)
+		binary.BigEndian.PutUint16(data[22:], 0)
 
 		// A valid empty ItemVariationStore.
 		binary.BigEndian.PutUint16(data[itemVariationStoreOffset:], 1)
@@ -6879,8 +6879,13 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemV
 		if err != nil {
 			t.Fatalf("parse exactly adjacent MarkAttachClassDef and ItemVariationStore: %v", err)
 		}
-		if len(parsed.markAttachClasses) != 8 || parsed.markAttachClasses[3] != 1 {
-			t.Fatalf("mark attachment classes = %v, want glyph 3 in class 1", parsed.markAttachClasses)
+		if len(parsed.markAttachClasses) != 8 {
+			t.Fatalf("mark attachment classes length = %d, want 8", len(parsed.markAttachClasses))
+		}
+		for glyph, class := range parsed.markAttachClasses {
+			if class != 0 {
+				t.Fatalf("mark attachment class for glyph %d = %d, want zero-count ClassDef default", glyph, class)
+			}
 		}
 		if parsed.variationStore == nil || len(parsed.variationStore.Regions) != 0 || len(parsed.variationStore.Data) != 0 {
 			t.Fatalf("variation store = %#v, want a valid empty store", parsed.variationStore)
