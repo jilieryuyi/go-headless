@@ -57,12 +57,13 @@
 - [x] Extend the existing `TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType` in `font_test.go`; no new test file.
 - [x] Add unassigned MarkAttachClassDef class 0 cases with selectors 1 and 255.
 - [x] Retain direct/ExtensionPos and LTR/RTL coverage from the shared integration matrix.
-- [ ] Run gofmt and the focused MarkAttachmentType CursivePos integration test.
-- [ ] Run GDEF uint16 parser and MarkAttachmentType/MarkFilteringSet/IgnoreMarks precedence regressions.
-- [ ] Run the full local Go suite with bounded build parallelism; ignore CI results.
-- [ ] Update this plan from user-provided root logs and provide the next local test command after every code commit.
+- [x] User root `debug.log` confirms `gofmt -w font_test.go` exited 0.
+- [x] User root `debug.log` confirms the focused `TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType` matrix passed for direct/ExtensionPos and LTR/RTL (116 test events; all cases passed).
+- [x] User root `debug.log` confirms GDEF uint16, MarkAttachmentType traversal, MarkToMark, MarkFilteringSet, and IgnoreMarks regressions passed.
+- [x] User root `debug.log` confirms `go test -p 1 ./... -json -timeout=300s` passed across all packages (exit 0); ignore CI results.
+- [x] Record user root `debug.log` blob SHA `bd3cf8447ed330e846afd477ae5f3c00290592ed` as validation evidence.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation.
+**Status:** ACCEPTED. Formatting, focused integration coverage, related GDEF/GPOS regressions, and the full local suite all passed in the user-provided root log.
 
 **Acceptance:** A glyph classified as a GDEF mark but assigned no MarkAttachClassDef class (implicit class 0) is excluded when the lookup selects any nonzero MarkAttachmentType selector, including the minimum and maximum selectors.
 
