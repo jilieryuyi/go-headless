@@ -23552,6 +23552,128 @@ func TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary(t *testin
 	}
 }
 
+func TestItemVariationStoreRejectsTruncatedRegionIndexAtTableBoundary(t *testing.T) {
+	const (
+		regionListOffset = 16
+		dataOffset       = 26
+		indexHeaderSize  = 6
+		indexSize        = 2
+	)
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "region-index preflight",
+			fn:   validateItemVariationStoreRegionIndices,
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+
+	for payloadBytes := 0; payloadBytes < indexSize; payloadBytes++ {
+		data := make([]byte, dataOffset+indexHeaderSize+payloadBytes)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+		binary.BigEndian.PutUint16(data[6:8], 1)
+		binary.BigEndian.PutUint32(data[8:12], dataOffset)
+		binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+		binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1)
+		// The single region has a valid degenerate zero-peak support.
+		binary.BigEndian.PutUint16(data[regionListOffset+4:regionListOffset+6], 0)
+		binary.BigEndian.PutUint16(data[regionListOffset+6:regionListOffset+8], 0)
+		binary.BigEndian.PutUint16(data[regionListOffset+8:regionListOffset+10], 0)
+		binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], 1)
+
+		t.Run(fmt.Sprintf("payload_bytes_%d_of_%d", payloadBytes, indexSize), func(t *testing.T) {
+			for _, check := range checks {
+				t.Run(check.name, func(t *testing.T) {
+					if err := check.fn(data); err == nil {
+						t.Fatalf("accepted truncated ItemVariationData region index with %d of %d payload bytes",
+							payloadBytes, indexSize)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestItemVariationStoreAcceptsCompleteRegionIndexAtTableBoundary(t *testing.T) {
+	const (
+		regionListOffset = 16
+		dataOffset       = 26
+	)
+	data := make([]byte, dataOffset+8)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionListOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], dataOffset)
+	binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+	binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], 1)
+	binary.BigEndian.PutUint16(data[regionListOffset+4:regionListOffset+6], 0)
+	binary.BigEndian.PutUint16(data[regionListOffset+6:regionListOffset+8], 0)
+	binary.BigEndian.PutUint16(data[regionListOffset+8:regionListOffset+10], 0)
+	binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], 1)
+	binary.BigEndian.PutUint16(data[dataOffset+6:dataOffset+8], 0)
+
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "region-index preflight",
+			fn:   validateItemVariationStoreRegionIndices,
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+	for _, check := range checks {
+		t.Run(check.name, func(t *testing.T) {
+			if err := check.fn(data); err != nil {
+				t.Fatalf("rejected complete region index ending at table boundary: %v", err)
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
