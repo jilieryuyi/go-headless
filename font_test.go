@@ -18904,7 +18904,7 @@ func TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks(t *testing.T) {
 				if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 					t.Fatalf("apply selected GDEF-filtered cursive: %v", err)
 				}
-				if got := shaped.Clusters[1]; got != beforeMark {
+				if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeMark) {
 					t.Fatalf("filtered mark cluster changed: got %+v, want unchanged %+v", got, beforeMark)
 				}
 				if shaped.Clusters[2].XOffset != 16 {
