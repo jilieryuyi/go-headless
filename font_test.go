@@ -2134,7 +2134,7 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 		}}
 		before := append([]ShapedCluster(nil), shaped.Clusters...)
 		flags := &gposPairLookup{
-			matchedAttachmentGlyphs: map[int]bool{99: true},
+			matchedAttachmentGlyphs:    map[int]bool{99: true},
 			priorMarkToBaseAttachments: map[int]bool{99: true},
 		}
 		beforeMatched := map[int]bool{99: true}
@@ -2162,7 +2162,7 @@ func TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline(t *testing.T) {
 		flags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{99: true}}
 		beforeFlags := map[int]bool{99: true}
 		lookup := &gposMarkLigatureLookup{
-			marks: map[uint16]gposMarkBaseRecord{0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}}},
+			marks:     map[uint16]gposMarkBaseRecord{0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}}},
 			ligatures: map[uint16]gposMarkLigatureAttach{3: {Components: [][]*gposMarkBaseAnchor{{invalidNestedAnchor}}}},
 		}
 		if err := applyOpenTypeMarkToLigatureWithLookupInPlace(&shaped, lookup, flags, 1, context); err == nil {
