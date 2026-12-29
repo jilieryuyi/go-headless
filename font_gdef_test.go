@@ -6371,3 +6371,42 @@ func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild(t *tes
 		}
 	})
 }
+
+func TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency(t *testing.T) {
+	build := func(markAttachOffset int) []byte {
+		data := make([]byte, 26)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[4:], 12) // GlyphClassDef.
+		binary.BigEndian.PutUint16(data[10:], uint16(markAttachOffset))
+		// GlyphClassDef format 1 occupies [12, 20): one glyph, class 1.
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 0)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 1)
+		// MarkAttachClassDef format 1 occupies [markAttachOffset, +6):
+		// an empty class range is valid and does not consume GlyphClassDef bytes.
+		binary.BigEndian.PutUint16(data[markAttachOffset:], 1)
+		binary.BigEndian.PutUint16(data[markAttachOffset+2:], 0)
+		binary.BigEndian.PutUint16(data[markAttachOffset+4:], 0)
+		return data
+	}
+
+	t.Run("reject_one_byte_overlap", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(19), 8); err == nil {
+			t.Fatal("GlyphClassDef borrowed its final class-value byte from MarkAttachClassDef")
+		}
+	})
+
+	t.Run("accept_exact_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(20), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent GDEF ClassDef children: %v", err)
+		}
+		if len(parsed.glyphClasses) != 8 || parsed.glyphClasses[0] != 1 {
+			t.Fatalf("glyph classes = %v, want 8 entries beginning with class 1", parsed.glyphClasses)
+		}
+		if len(parsed.markAttachClasses) != 8 || parsed.markAttachClasses[0] != 0 {
+			t.Fatalf("mark attachment classes = %v, want 8 entries beginning with class 0", parsed.markAttachClasses)
+		}
+	})
+}
