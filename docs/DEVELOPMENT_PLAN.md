@@ -1,3 +1,21 @@
+## Font Stage 4472 — verify RTL CursivePos rollback on late cross-stream anchor-alignment overflow (2026-12-29)
+
+- [x] Add the regression to the existing `font_test.go`; do not create a new test file.
+- [x] Arrange a three-glyph RTL chain where the first reverse-pass pair stages a finite YOffset and the next pair overflows while computing `right.YOffset + entryY - exitY`.
+- [x] Keep all scaled anchor coordinates finite; trigger overflow only in the RTL cross-stream alignment arithmetic.
+- [x] Assert the direct wrapper restores every original cluster and preserves the caller's pre-existing CursivePos match journal.
+- [ ] Run gofmt, the focused Stage 4472 regression, related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
+
+**Task status:** TEST REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+
+**Implementation commit:** `9372412a68c8acc59ee395a889f4741d71df937b`.
+
+**Rationale:** Stages 4470 and 4471 cover RTL horizontal-pass source-pen and X anchor-alignment overflow. The reverse cross-stream pass has its own Y alignment expression and can fail after a later-visited pair has already staged a left-glyph YOffset and match record. This regression isolates that independent failure boundary.
+
+**Acceptance:** The first reverse-pass pair stages a finite YOffset; the next pair returns the RTL anchor-alignment overflow error; caller clusters and the pre-existing match journal remain unchanged.
+
+---
+
 ## Font Stage 4471 — verify RTL CursivePos rollback on late horizontal anchor-alignment overflow (2026-12-29)
 
 - [x] Add the regression to the existing `font_test.go`; do not create a new test file.
