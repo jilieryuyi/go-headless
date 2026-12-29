@@ -7299,22 +7299,21 @@ func TestOpenTypeGDEFOpaqueChildOffsetDirectoriesCannotBorrowFromSiblings(t *tes
 	})
 }
 
-
 // TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions verifies
 // that AttachList and LigCaretList child offsets cannot point into their own
 // headers/directories or beyond the next GDEF sibling.
 func TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions(t *testing.T) {
 	tests := []struct {
-		name string
-		childName string
-		build func(coverageOffset, childOffset int) []byte
+		name                string
+		childName           string
+		build               func(coverageOffset, childOffset int) []byte
 		validCoverageOffset int
-		validChildOffset int
-		coverageError string
-		childError string
+		validChildOffset    int
+		coverageError       string
+		childError          string
 	}{
 		{
-			name: "AttachList",
+			name:      "AttachList",
 			childName: "AttachList",
 			build: func(coverageOffset, childOffset int) []byte {
 				data := make([]byte, 30)
@@ -7333,12 +7332,12 @@ func TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions(t *testing.
 				return data
 			},
 			validCoverageOffset: 6,
-			validChildOffset: 10,
-			coverageError: "invalid GDEF AttachList Coverage offset",
-			childError: "invalid GDEF AttachList AttachPoint offset",
+			validChildOffset:    10,
+			coverageError:       "invalid GDEF AttachList Coverage offset",
+			childError:          "invalid GDEF AttachList AttachPoint offset",
 		},
 		{
-			name: "LigCaretList",
+			name:      "LigCaretList",
 			childName: "LigCaretList",
 			build: func(coverageOffset, childOffset int) []byte {
 				data := make([]byte, 30)
@@ -7357,9 +7356,9 @@ func TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions(t *testing.
 				return data
 			},
 			validCoverageOffset: 6,
-			validChildOffset: 10,
-			coverageError: "invalid GDEF LigCaretList Coverage offset",
-			childError: "invalid GDEF LigCaretList LigGlyph offset",
+			validChildOffset:    10,
+			coverageError:       "invalid GDEF LigCaretList Coverage offset",
+			childError:          "invalid GDEF LigCaretList LigGlyph offset",
 		},
 	}
 	for _, tt := range tests {
