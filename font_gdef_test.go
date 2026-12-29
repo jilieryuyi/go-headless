@@ -6281,3 +6281,51 @@ func TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling(t 
 		}
 	})
 }
+
+
+// TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet verifies
+// that each MarkGlyphSetsDef Coverage table is bounded by the next set.
+func TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet(t *testing.T) {
+	build := func(secondCoverageOffset int) []byte {
+		// GDEF 1.2 has a 14-byte header. MarkGlyphSetsDef starts immediately
+		// afterward; its two offsets are relative to that child table.
+		data := make([]byte, 38)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 2)
+		binary.BigEndian.PutUint16(data[12:], 14)
+		sets := data[14:]
+		binary.BigEndian.PutUint16(sets[0:], 1)  // MarkGlyphSetsDef format.
+		binary.BigEndian.PutUint16(sets[2:], 2)  // Two mark glyph sets.
+		binary.BigEndian.PutUint32(sets[4:], 12) // First Coverage.
+		binary.BigEndian.PutUint32(sets[8:], uint32(secondCoverageOffset))
+		for i, glyph := range []uint16{2, 5} {
+			offset := []int{12, secondCoverageOffset}[i]
+			binary.BigEndian.PutUint16(sets[offset:], 1)   // Coverage format 1.
+			binary.BigEndian.PutUint16(sets[offset+2:], 1) // One glyph.
+			binary.BigEndian.PutUint16(sets[offset+4:], glyph)
+		}
+		return data
+	}
+
+	t.Run("reject_second_set_overlapping_final_coverage_glyph_byte", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(17), 8); err == nil {
+			t.Fatal("first MarkGlyphSet Coverage borrowed its final glyph byte from the second set")
+		}
+	})
+
+	t.Run("accept_exact_coverage_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(18), 8)
+		if err != nil {
+			t.Fatalf("parse adjacent complete MarkGlyphSet Coverage tables: %v", err)
+		}
+		if len(parsed.markGlyphSets) != 2 {
+			t.Fatalf("mark glyph sets = %d, want 2", len(parsed.markGlyphSets))
+		}
+		if len(parsed.markGlyphSets[0]) != 1 || parsed.markGlyphSets[0][0] != 2 {
+			t.Fatalf("first mark glyph set = %v, want [2]", parsed.markGlyphSets[0])
+		}
+		if len(parsed.markGlyphSets[1]) != 1 || parsed.markGlyphSets[1][0] != 5 {
+			t.Fatalf("second mark glyph set = %v, want [5]", parsed.markGlyphSets[1])
+		}
+	})
+}
