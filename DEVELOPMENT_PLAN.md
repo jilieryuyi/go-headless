@@ -35,17 +35,36 @@
 ---
 
 
+
+## Font Stage 4579 — honor the ItemVariationStore 32-bit VariationRegionList offset (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; do not add a test file or change production code without a demonstrated defect.
+- [x] Add a valid GDEF 1.3 fixture with an ItemVariationStore at relative offset 18 and its VariationRegionList at relative offset 65,536 within the store.
+- [x] Encode an empty VariationRegionList and assert the GDEF parser retains the parsed variation store.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4579 test locally.
+- [ ] Run related ItemVariationStore region-list offset bounds, GDEF 1.3 32-bit top-level offset, sibling-overlap, and offset-wrap regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+
+**Status:** TEST COMMITTED TO `main`; local validation is pending.
+
+**Acceptance:** The ItemVariationStore parser interprets its 32-bit VariationRegionList offset relative to the ItemVariationStore itself and accepts a valid region list located beyond the uint16 range.
+
+---
+
 ## Font Stage 4578 — honor GDEF 1.3 32-bit ItemVariationStore offsets (2026-12-30)
 
 - [x] Reuse the existing `font_gdef_test.go`; no new test file and no production change without a demonstrated defect.
 - [x] Add a valid GDEF 1.3 fixture whose ItemVariationStore begins at relative offset 65,536, beyond the uint16 range.
 - [x] Use a complete empty ItemVariationStore and assert the parser retains a non-nil parsed store, proving the 32-bit offset is not truncated to 16 bits.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4578 test locally.
-- [ ] Run related GDEF 1.3 versioned-header, ItemVariationStore offset-overflow, sibling-boundary, and maximum uint16 child-offset regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` (blob SHA `d8401c291c9efa9fae2f24eeed7d9d1ad12734ae`) records exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. The JSONL stream contains both run and pass events for `TestOpenTypeGDEF13AcceptsUint32ItemVariationStoreOffset`.
+- [x] Run the GDEF versioned-header, extended-header offset, top-level child-offset overflow, and maximum uint16 child-offset regressions; exit 0.
+- [x] Confirm no JSONL `fail` or `build-fail` events and no nonzero command exit status.
+- [x] Record that the Stage 4578 focused command was not separately executed; the new test passed as part of the complete suite.
+- [x] Ignore CI results; only user-local log results are used.
 
-**Status:** TEST COMMITTED TO `main`; local validation is pending.
+**Status:** ACCEPTED. The complete local suite executed and passed the new >65,535 GDEF 1.3 ItemVariationStore-offset test. The focused test was covered by the full suite rather than a separate focused invocation.
 
 **Acceptance:** A GDEF 1.3 ItemVariationStore at a valid relative offset greater than 65,535 is parsed using the full 32-bit offset, with its empty store retained.
 
