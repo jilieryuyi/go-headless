@@ -7038,3 +7038,51 @@ func TestOpenTypeGDEFClassDefinitionFormat2HeaderCannotBorrowFromSibling(t *test
 		}
 	})
 }
+
+// TestOpenTypeGDEFMarkAttachClassDefinitionFormat2HeaderCannotBorrowFromItemVariationStore
+// verifies that the format 2 MarkAttachClassDef header is bounded by the
+// following GDEF 1.3 ItemVariationStore child.
+func TestOpenTypeGDEFMarkAttachClassDefinitionFormat2HeaderCannotBorrowFromItemVariationStore(t *testing.T) {
+	build := func(itemVariationStoreOffset int) []byte {
+		data := make([]byte, 40)
+		binary.BigEndian.PutUint32(data[0:], 0x00010003)
+		binary.BigEndian.PutUint16(data[10:], 18) // MarkAttachClassDef.
+		binary.BigEndian.PutUint32(data[14:], uint32(itemVariationStoreOffset))
+
+		// A zero-range format 2 ClassDef consists of its four-byte header.
+		binary.BigEndian.PutUint16(data[18:], 2)
+		binary.BigEndian.PutUint16(data[20:], 0)
+
+		// A valid empty ItemVariationStore follows the ClassDef.
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset:], 1)
+		binary.BigEndian.PutUint32(data[itemVariationStoreOffset+2:], 8)
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+6:], 0)
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+8:], 0)  // axisCount
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+10:], 0) // regionCount
+		return data
+	}
+
+	t.Run("reject_sibling_overlapping_final_range_count_header_byte", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(21), 8); err == nil {
+			t.Fatal("MarkAttachClassDef format 2 borrowed its final range-count header byte from ItemVariationStore")
+		}
+	})
+
+	t.Run("accept_exact_format2_header_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(22), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent MarkAttachClassDef format 2 header and ItemVariationStore: %v", err)
+		}
+		if len(parsed.markAttachClasses) != 8 {
+			t.Fatalf("mark attachment classes length = %d, want 8", len(parsed.markAttachClasses))
+		}
+		for glyph, class := range parsed.markAttachClasses {
+			if class != 0 {
+				t.Fatalf("mark attachment class for glyph %d = %d, want default class 0", glyph, class)
+			}
+		}
+		if parsed.variationStore == nil || len(parsed.variationStore.Regions) != 0 || len(parsed.variationStore.Data) != 0 {
+			t.Fatalf("variation store = %#v, want a valid empty store", parsed.variationStore)
+		}
+	})
+}
