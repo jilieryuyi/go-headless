@@ -7,7 +7,6 @@ import (
 	"sort"
 )
 
-
 // deltaSetIndexMapEncodedLength validates the bounded map header and computes
 // its encoded extent without allocating or decoding entries. Variation metric
 // tables use this preflight to reject maps that cross into an ItemVariationStore
@@ -127,7 +126,10 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 			}
 		}
 	}
-	type dataExtent struct { start, end uint64; index int }
+	type dataExtent struct {
+		start, end uint64
+		index      int
+	}
 	ranges := make([]dataExtent, 0, dataCount)
 	end := regionEnd
 	for i := 0; i < dataCount; i++ {
@@ -164,7 +166,7 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 			return 0, fmt.Errorf("goheadless: ItemVariationStore decoded value budget exceeded")
 		}
 		decodedValues += itemValues
-		rowBytes := wordCount*2 + (regionIndices-wordCount)
+		rowBytes := wordCount*2 + (regionIndices - wordCount)
 		if wordRaw&0x8000 != 0 {
 			rowBytes = wordCount*4 + (regionIndices-wordCount)*2
 		}
@@ -177,10 +179,14 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 			return 0, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
 		}
 		ranges = append(ranges, dataExtent{start: offset, end: dataEnd, index: i})
-		if dataEnd > end { end = dataEnd }
+		if dataEnd > end {
+			end = dataEnd
+		}
 	}
 	sort.Slice(ranges, func(i, j int) bool {
-		if ranges[i].start == ranges[j].start { return ranges[i].end < ranges[j].end }
+		if ranges[i].start == ranges[j].start {
+			return ranges[i].end < ranges[j].end
+		}
 		return ranges[i].start < ranges[j].start
 	})
 	for i := 1; i < len(ranges); i++ {
@@ -190,7 +196,6 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 	}
 	return int(end), nil
 }
-
 
 // validateItemVariationStoreRegionIndices checks the semantic references in
 // each ItemVariationData header before callers collapse extent failures into
@@ -226,7 +231,7 @@ func validateItemVariationStoreRegionIndices(data []byte) error {
 			return fmt.Errorf("goheadless: truncated ItemVariationData indices")
 		}
 		for j := uint64(0); j < indexCount; j++ {
-			index := binary.BigEndian.Uint16(data[int(indicesStart+j*2) : int(indicesStart+j*2+2)])
+			index := binary.BigEndian.Uint16(data[int(indicesStart+j*2):int(indicesStart+j*2+2)])
 			if uint64(index) >= regionCount {
 				return fmt.Errorf("goheadless: ItemVariationData references missing region %d", index)
 			}
@@ -234,7 +239,6 @@ func validateItemVariationStoreRegionIndices(data []byte) error {
 	}
 	return nil
 }
-
 
 // itemVariationStoreRegionListRange returns the declared physical range of a
 // store's VariationRegionList without interpreting its coordinate payload.
@@ -276,7 +280,7 @@ const (
 
 type variationStorageRange struct {
 	start, end uint64
-	kind variationStorageRangeKind
+	kind       variationStorageRangeKind
 }
 
 // itemVariationStoreItemDataRanges returns bounded physical ranges for each
@@ -294,8 +298,8 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 	if headerEnd > uint64(len(data)) || regionOffset < headerEnd || regionOffset > uint64(len(data))-4 {
 		return nil, fmt.Errorf("goheadless: invalid ItemVariationStore extent")
 	}
-	axisCount := uint64(binary.BigEndian.Uint16(data[int(regionOffset):int(regionOffset)+2]))
-	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionOffset)+2:int(regionOffset)+4]))
+	axisCount := uint64(binary.BigEndian.Uint16(data[int(regionOffset) : int(regionOffset)+2]))
+	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionOffset)+2 : int(regionOffset)+4]))
 	if axisCount > uint64(maxVariationAxes) || regionCount >= uint64(maxVariationRegions) {
 		return nil, fmt.Errorf("goheadless: invalid VariationRegionList dimensions")
 	}
@@ -326,7 +330,7 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 		if indexBytes > uint64(len(data))-indicesStart {
 			return nil, fmt.Errorf("goheadless: truncated ItemVariationData indices")
 		}
-		rowBytes := wordCount*2 + (regionIndices-wordCount)
+		rowBytes := wordCount*2 + (regionIndices - wordCount)
 		if wordRaw&0x8000 != 0 {
 			rowBytes = wordCount*4 + (regionIndices-wordCount)*2
 		}
@@ -341,8 +345,8 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 		}
 		ranges = append(ranges, variationStorageRange{
 			start: offset,
-			end: end,
-			kind: variationRangeStore,
+			end:   end,
+			kind:  variationRangeStore,
 		})
 	}
 	sort.Slice(ranges, func(i, j int) bool {
@@ -869,7 +873,6 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	return nil
 }
 
-
 const (
 	itemVariationStoreFormat = 1
 	maxVariationAxes         = 64
@@ -940,8 +943,8 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		return nil, fmt.Errorf("goheadless: invalid ItemVariationStore region list offset")
 	}
 	regionStart := int(regionOffset)
-	axisCount := int(binary.BigEndian.Uint16(data[regionStart:regionStart+2]))
-	regionCount := int(binary.BigEndian.Uint16(data[regionStart+2:regionStart+4]))
+	axisCount := int(binary.BigEndian.Uint16(data[regionStart : regionStart+2]))
+	regionCount := int(binary.BigEndian.Uint16(data[regionStart+2 : regionStart+4]))
 	if axisCount > maxVariationAxes || regionCount >= maxVariationRegions {
 		return nil, fmt.Errorf("goheadless: ItemVariationStore dimensions exceed limits")
 	}
@@ -1003,7 +1006,7 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if longWords {
 			rowBytes = wordDeltaCount*4 + (regionIndexCount-wordDeltaCount)*2
 		} else {
-			rowBytes = wordDeltaCount*2 + (regionIndexCount-wordDeltaCount)
+			rowBytes = wordDeltaCount*2 + (regionIndexCount - wordDeltaCount)
 		}
 		if itemCount != 0 && rowBytes > (uint64(len(data))-indicesEnd)/itemCount {
 			return nil, fmt.Errorf("goheadless: truncated ItemVariationData delta rows")
@@ -1078,7 +1081,7 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if longWords {
 			rowBytes = wordDeltaCount*4 + (regionIndexCount-wordDeltaCount)*2
 		} else {
-			rowBytes = wordDeltaCount*2 + (regionIndexCount-wordDeltaCount)
+			rowBytes = wordDeltaCount*2 + (regionIndexCount - wordDeltaCount)
 		}
 		remaining := len(data) - int(indicesEnd)
 		if itemCount != 0 && rowBytes > remaining/itemCount {
@@ -1110,7 +1113,6 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	}
 	return store, nil
 }
-
 
 // variationRegionScalar evaluates one support region against normalized
 // fvar coordinates. A zero peak means that axis does not participate.
@@ -1207,7 +1209,6 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	}
 	return result, nil
 }
-
 
 // normalizedVariationCoordinatesInAxisOrder returns normalized coordinates in
 // the exact fvar axis order required by ItemVariationStore region vectors.
