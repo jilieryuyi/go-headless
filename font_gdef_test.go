@@ -5971,7 +5971,7 @@ func TestGDEFClassDefinitionFormat2MaximumGlyphCountBoundary(t *testing.T) {
 		binary.BigEndian.PutUint32(data, 0x00010000)
 		binary.BigEndian.PutUint16(data[field:], 12)
 		binary.BigEndian.PutUint16(data[12:], 2) // ClassDef format 2.
-		binary.BigEndian.PutUint16(data[14:], 1)  // One range record.
+		binary.BigEndian.PutUint16(data[14:], 1) // One range record.
 		binary.BigEndian.PutUint16(data[16:], start)
 		binary.BigEndian.PutUint16(data[18:], end)
 		binary.BigEndian.PutUint16(data[20:], classID)
