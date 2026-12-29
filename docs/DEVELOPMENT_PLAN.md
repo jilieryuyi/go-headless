@@ -4,8 +4,9 @@
 - [x] Route the RTL reverse cross-stream pass through Y-only resolution and the RTL horizontal-origin pass through X-only resolution.
 - [x] Add both unused-axis-overflow regressions to the existing `font_test.go`; do not create a new test file.
 - [ ] Run gofmt, the focused axis-resolver regression, related CursivePos/GPOS anchor and VariationIndex tests, and the full local Go suite. Ignore all CI results.
+- [x] Fix the compile failure reported in `debug.log`: declare the local `err` used by the axis-specific and legacy anchor resolver branches; commit `e5d4b343f6490119d7730e36119fbe916e9b5087`.
 
-**Task status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+**Task status:** IMPLEMENTATION, REGRESSION TEST, AND COMPILE-FIX COMMITTED TO `main`; local formatting and runtime validation pending. The prior test run failed to compile at `font_gpos.go:3815` because `err` was undeclared; no test pass is claimed.
 
 **Implementation commits:** `caba996d8168b2aaa053cf203482e82f1d57a1ff`, `8a9f6a5da431e9cd9b042b48f58ae2fa42ec9fda`.
 **Test commit:** `f11f05a61eca83e064d86d8feab92d7d64853080`.
