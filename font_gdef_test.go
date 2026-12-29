@@ -6843,7 +6843,6 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat1GlyphArrayCannotBorrowFromI
 	})
 }
 
-
 // TestOpenTypeGDEFMarkAttachClassDefinitionFormat1HeaderCannotBorrowFromItemVariationStore
 // verifies that the format 1 startGlyph/glyphCount header is bounded by the
 // following GDEF 1.3 ItemVariationStore child.
