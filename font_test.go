@@ -65595,3 +65595,69 @@ func TestItemVariationStoreDecodedValueBudgetBoundary(t *testing.T) {
 		}
 	})
 }
+
+// TestItemVariationStoreRegionAxisBudgetBoundary verifies that VariationRegion
+// records and their per-region axis slices are included in the decoded-value
+// budget, independently of the ItemVariationData row budget.
+func TestItemVariationStoreRegionAxisBudgetBoundary(t *testing.T) {
+	const (
+		axisCount  = 31
+		regionCount = maxVariationRegions - 1
+		exactDataCount = 16
+	)
+
+	makeStore := func(dataCount int) []byte {
+		headerEnd := 8 + dataCount*4
+		regionEnd := headerEnd + 4 + axisCount*regionCount*6
+		data := make([]byte, regionEnd+dataCount*6)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], uint32(headerEnd))
+		binary.BigEndian.PutUint16(data[6:8], uint16(dataCount))
+		binary.BigEndian.PutUint16(data[headerEnd:headerEnd+2], axisCount)
+		binary.BigEndian.PutUint16(data[headerEnd+2:headerEnd+4], regionCount)
+		// The zero-filled support triples are valid [0, 0, 0] regions.
+		for i := 0; i < dataCount; i++ {
+			offset := regionEnd + i*6
+			binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(offset))
+			// Each ItemVariationData child is a valid empty six-byte header.
+		}
+		return data
+	}
+
+	t.Run("region axes and data headers exactly fill budget", func(t *testing.T) {
+		data := makeStore(exactDataCount)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("decode store at exact region-axis budget: %v", err)
+		}
+		if store.AxisCount != axisCount || len(store.Regions) != regionCount || len(store.Data) != exactDataCount {
+			t.Fatalf("decoded dimensions = axes:%d regions:%d data:%d; want axes:%d regions:%d data:%d",
+				store.AxisCount, len(store.Regions), len(store.Data), axisCount, regionCount, exactDataCount)
+		}
+		if len(store.Regions[0].Axes) != axisCount || len(store.Regions[len(store.Regions)-1].Axes) != axisCount {
+			t.Fatalf("decoded region axis dimensions = first:%d last:%d; want %d",
+				len(store.Regions[0].Axes), len(store.Regions[len(store.Regions)-1].Axes), axisCount)
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("exact-budget encoded extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+	})
+
+	t.Run("first additional data header exceeds budget", func(t *testing.T) {
+		data := makeStore(exactDataCount + 1)
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("over-budget decoder error = %v, want decoded-value budget rejection", err)
+		}
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("over-budget extent error = %v, want decoded-value budget rejection", err)
+		}
+		// Physical range inspection does not allocate decoded region axes or
+		// ItemVariationData rows, so it intentionally has no decoded budget.
+		if ranges, err := itemVariationStoreItemDataRanges(data); err != nil || len(ranges) != exactDataCount+1 {
+			t.Fatalf("over-budget physical ranges = %d, error = %v; want %d valid ranges",
+				len(ranges), err, exactDataCount+1)
+		}
+	})
+}
