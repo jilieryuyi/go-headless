@@ -94,13 +94,15 @@
 
 - [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
 - [x] Add a valid ItemVariationStore with one axis and one region whose six-byte F2DOT14 axis triple occupies the final six bytes of the enclosing table.
-- [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe accept the exact record boundary; verify one decoded axis triple.
+- [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe accept the exact record boundary; verify the decoded axis triple is `0, 0.5, 1`.
+- [x] First local validation attempt exposed a test-only compile error: `variationRegion` is a struct, and its axis slice is `Regions[0].Axes`. The initial run's `debug.log` blob SHA is `faa20e55f644fc050fcb9bdf7e7aa3afab75c351`; full, focused, and regression commands exited 1 before the target test could run.
+- [x] Correct the assertion to inspect `Regions[0].Axes` and verify the normalized axis triple; fix committed to `main` as `863705616945dabc99d7e4d815a1d876f61733cb`.
 - [ ] Run `gofmt -w font_test.go` and the focused Stage 4582 test locally.
 - [ ] Run the Stage 4581 empty-list exact-boundary case, Stage 4580 out-of-range uint32 guard, and related ItemVariationStore extent/overlap regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, and update this stage.
 
-**Status:** TEST COMMITTED TO `main`; local validation is pending. Production code is unchanged.
+**Status:** TEST FIX COMMITTED TO `main`; validation is pending. The failure was confined to a test assertion; production code remains unchanged.
 
 **Acceptance:** A VariationRegionList containing one complete axis triple whose final byte is exactly the last byte of the ItemVariationStore is accepted by every decoder/preflight reader; a subsequent out-of-range or truncated boundary must remain rejected.
 
