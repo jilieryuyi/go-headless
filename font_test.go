@@ -63789,3 +63789,41 @@ func TestOpenTypeCursivePositioningRTLRollsBackHorizontalAlignmentOverflow(t *te
 		t.Fatalf("failed RTL CursivePos horizontal alignment changed caller match journal: got %#v, want %#v", flags.matchedCursivePairs, originalMatches)
 	}
 }
+
+
+// TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow verifies
+// a later RTL reverse-pass Y alignment overflow cannot publish an earlier pair.
+func TestOpenTypeCursivePositioningRTLRollsBackCrossStreamAlignmentOverflow(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 1, XOffset: 2, YOffset: 3},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, XOffset: 4, YOffset: 6},
+		{GlyphID: 3, HasGlyph: true, Advance: 1, XOffset: 7, YOffset: math.MaxFloat64 * 0.75},
+	}}
+	originalClusters := append([]ShapedCluster(nil), shaped.Clusters...)
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 0, Y: -20000}},
+		2: {
+			Entry: &gposMarkBaseAnchor{X: 0, Y: 20000},
+			Exit:  &gposMarkBaseAnchor{X: 0, Y: 0},
+		},
+		3: {Entry: &gposMarkBaseAnchor{X: 0, Y: 0}},
+	}}
+	const priorPair = uint64(8)<<32 | 9
+	flags := &gposPairLookup{
+		lookupFlag:          0x0001, // RightToLeft.
+		matchedCursivePairs: map[uint64]bool{priorPair: true},
+	}
+	originalMatches := map[uint64]bool{priorPair: true}
+	scale := math.MaxFloat64 / 20000
+
+	err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, scale)
+	if err == nil || !strings.Contains(err.Error(), "RTL anchor alignment overflow") {
+		t.Fatalf("RTL CursivePos cross-stream failure = %v, want RTL anchor alignment overflow", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, originalClusters) {
+		t.Fatalf("failed RTL CursivePos cross-stream alignment changed clusters: got %#v, want %#v", shaped.Clusters, originalClusters)
+	}
+	if !reflect.DeepEqual(flags.matchedCursivePairs, originalMatches) {
+		t.Fatalf("failed RTL CursivePos cross-stream alignment changed caller match journal: got %#v, want %#v", flags.matchedCursivePairs, originalMatches)
+	}
+}
