@@ -7368,6 +7368,10 @@ func TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions(t *testing.
 				!strings.Contains(err.Error(), tt.coverageError) {
 				t.Fatalf("header-overlapping Coverage offset error = %v, want %q", err, tt.coverageError)
 			}
+			if _, err := parseOpenTypeGDEF(tt.build(9, tt.validChildOffset), 8); err == nil ||
+				!strings.Contains(err.Error(), tt.coverageError) {
+				t.Fatalf("sibling-crossing Coverage offset error = %v, want %q", err, tt.coverageError)
+			}
 			if _, err := parseOpenTypeGDEF(tt.build(tt.validCoverageOffset, 4), 8); err == nil ||
 				!strings.Contains(err.Error(), tt.childError) {
 				t.Fatalf("directory-overlapping child offset error = %v, want %q", err, tt.childError)
