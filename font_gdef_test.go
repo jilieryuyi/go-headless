@@ -7112,3 +7112,28 @@ func TestOpenTypeGDEFTypedTopLevelChildrenCannotAlias(t *testing.T) {
 		})
 	}
 }
+
+// TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias verifies that
+// opaque attachment/caret list offsets cannot alias typed GDEF child tables.
+func TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		fields []int
+	}{
+		{name: "GlyphClassDef_and_AttachList", fields: []int{4, 6}},
+		{name: "LigCaretList_and_MarkGlyphSetsDef", fields: []int{8, 12}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := make([]byte, 24)
+			binary.BigEndian.PutUint32(data, 0x00010002)
+			for _, field := range tc.fields {
+				binary.BigEndian.PutUint16(data[field:], 16)
+			}
+			if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+				!strings.Contains(err.Error(), "duplicate GDEF child table offset") {
+				t.Fatalf("aliased opaque/typed GDEF child offsets error = %v, want duplicate-offset rejection", err)
+			}
+		})
+	}
+}
+
