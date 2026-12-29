@@ -64480,3 +64480,73 @@ func TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints(t *testi
 	}
 }
 
+
+
+
+// TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances verifies that the three GDEF glyph-class exclusion flags compose
+// when CursivePos traverses a mixed run, in both text directions. Excluded
+// bases, ligatures, marks, and non-glyph clusters remain untouched but their
+// advances still contribute to the visible cursive pair's pen position.
+func TestOpenTypeCursivePositioningCombinedLookupFiltersPreserveSkippedAdvances(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		lookupFlag uint16
+		rightToLeft bool
+	}{
+		{name: "LTR_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks", lookupFlag: 0x000e},
+		{name: "RTL_combined_IgnoreBase_IgnoreLigatures_IgnoreMarks", lookupFlag: 0x000f, rightToLeft: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			glyphClasses := make([]uint16, 21)
+			glyphClasses[10] = 0
+			glyphClasses[20] = 0
+			glyphClasses = append(glyphClasses, make([]uint16, 73)...)
+			glyphClasses[90] = 1
+			glyphClasses[91] = 2
+			glyphClasses[92] = 3
+			flags := &gposPairLookup{
+				lookupFlag: tc.lookupFlag,
+				glyphDefinition: &gposGlyphDefinition{
+					glyphClasses:     glyphClasses,
+					hasGlyphClassDef: true,
+				},
+				matchedCursivePairs: make(map[uint64]bool),
+			}
+			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				10: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5}},
+				20: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+			}}
+			shaped := &ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 3},
+				{GlyphID: 90, HasGlyph: true, Advance: 3, XOffset: 17, YOffset: 19},
+				{GlyphID: 91, HasGlyph: true, Advance: 4, XOffset: 23, YOffset: 29},
+				{GlyphID: 92, HasGlyph: true, Advance: 5, XOffset: 31, YOffset: 37},
+				{Advance: 6, XOffset: 41, YOffset: 43},
+				{GlyphID: 20, HasGlyph: true, Advance: 7, XOffset: 11, YOffset: 13},
+			}}
+			before := append([]ShapedCluster(nil), shaped.Clusters...)
+			if err := applyOpenTypeCursivePositioningWithLookup(shaped, lookup, flags, 1); err != nil {
+				t.Fatalf("apply combined LookupFlag %#x: %v", tc.lookupFlag, err)
+			}
+			if got, want := shaped.Clusters[5].XOffset, float64(38); got != want {
+				t.Errorf("right glyph XOffset = %v, want %v including all skipped advances", got, want)
+			}
+			if tc.rightToLeft {
+				if got, want := shaped.Clusters[0].YOffset, float64(9); got != want {
+					t.Errorf("RTL left glyph YOffset = %v, want %v", got, want)
+				}
+			} else if got, want := shaped.Clusters[5].YOffset, float64(7); got != want {
+				t.Errorf("LTR right glyph YOffset = %v, want %v", got, want)
+			}
+			for _, index := range []int{1, 2, 3, 4} {
+				if !reflect.DeepEqual(shaped.Clusters[index], before[index]) {
+					t.Errorf("filtered/non-glyph cluster %d changed: got %+v, want %+v", index, shaped.Clusters[index], before[index])
+				}
+			}
+			pair := uint64(5)
+			if !flags.matchedCursivePairs[pair] || len(flags.matchedCursivePairs) != 1 {
+				t.Errorf("combined LookupFlag recorded pair journal = %+v, want only visible pair (0,5)", flags.matchedCursivePairs)
+			}
+		})
+	}
+}
