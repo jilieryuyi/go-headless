@@ -421,9 +421,23 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Extend the existing `font_gdef_test.go`; do not add a test file.
 - [x] Add a GDEF parser regression for empty format-2 ClassDef range lists in both GlyphClassDef and MarkAttachClassDef.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused empty-range regression.
+- [x] Read root `debug.log`: `gofmt -w font_gdef_test.go`, the focused empty-range regression (both subtests), and related GDEF/ClassDef/Coverage/MarkGlyphSetsDef/LookupFlag tests passed.
+- [x] Confirm `go test ./... -timeout=300s` passed on the pulled Stage 4498 revision.
+- [ ] Run `go test ./... -json -timeout=300s`; this exact command is not present in the log. Ignore CI results.
+
+**Status:** FORMATTING, FOCUSED, RELATED, AND NON-JSON FULL TESTS VERIFIED FROM USER LOG; JSON-MODE FULL SUITE PENDING.
+
+**Acceptance:** An empty ClassDef format-2 range list is accepted as a valid all-default-class definition for both GDEF class-definition tables.
+
+
+## Font Stage 4499 — expand GDEF ClassDef format 2 at the maximum glyph domain (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add a maximum-domain regression for both GlyphClassDef and MarkAttachClassDef using glyphCount 65535 and the final valid glyph IDs 0xFFFD–0xFFFE.
+- [x] Verify the final range values, preceding default-class gap, and independent GlyphClassDef/MarkAttachClassDef class namespaces.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused maximum-domain regression.
 - [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
 
 **Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
 
-**Acceptance:** An empty ClassDef format-2 range list is accepted as a valid all-default-class definition for both GDEF class-definition tables.
+**Acceptance:** GDEF format-2 range expansion handles the maximum uint16 glyph-count domain without endpoint overflow, while preserving the default gap and the separate attachment-class namespace.

@@ -5692,3 +5692,44 @@ func TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange(t *testing.T) {
+	data := make([]byte, 28)
+	binary.BigEndian.PutUint32(data, 0x00010000)
+	binary.BigEndian.PutUint16(data[4:], 12)  // GlyphClassDef.
+	binary.BigEndian.PutUint16(data[10:], 22) // MarkAttachClassDef.
+
+	// Both definitions cover the two highest valid glyph IDs for glyphCount
+	// 65535. GlyphClassDef uses its highest defined class; MarkAttachClassDef
+	// retains its independent uint16 class namespace.
+	for _, offset := range []int{12, 22} {
+		binary.BigEndian.PutUint16(data[offset:], 2) // ClassDef format 2.
+		binary.BigEndian.PutUint16(data[offset+2:], 1)
+		binary.BigEndian.PutUint16(data[offset+4:], 0xfffd)
+		binary.BigEndian.PutUint16(data[offset+6:], 0xfffe)
+		classID := uint16(4)
+		if offset == 22 {
+			classID = 0xffff
+		}
+		binary.BigEndian.PutUint16(data[offset+8:], classID)
+	}
+
+	parsed, err := parseOpenTypeGDEF(data, 0xffff)
+	if err != nil {
+		t.Fatalf("parse maximum-domain GDEF ClassDefs: %v", err)
+	}
+	if len(parsed.glyphClasses) != 0xffff ||
+		parsed.glyphClasses[0xfffd] != 4 || parsed.glyphClasses[0xfffe] != 4 {
+		t.Fatalf("GlyphClassDef maximum-domain values: len=%d [0xFFFD]=%d [0xFFFE]=%d; want 65535, 4, 4",
+			len(parsed.glyphClasses), parsed.glyphClasses[0xfffd], parsed.glyphClasses[0xfffe])
+	}
+	if len(parsed.markAttachClasses) != 0xffff ||
+		parsed.markAttachClasses[0xfffd] != 0xffff || parsed.markAttachClasses[0xfffe] != 0xffff {
+		t.Fatalf("MarkAttachClassDef maximum-domain values: len=%d [0xFFFD]=%d [0xFFFE]=%d; want 65535, 65535, 65535",
+			len(parsed.markAttachClasses), parsed.markAttachClasses[0xfffd], parsed.markAttachClasses[0xfffe])
+	}
+	if parsed.glyphClasses[0xfffc] != 0 || parsed.markAttachClasses[0xfffc] != 0 {
+		t.Fatal("maximum-domain ClassDef expansion changed the preceding default-class gap")
+	}
+}
