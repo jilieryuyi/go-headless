@@ -533,11 +533,14 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ## Font Stage 4505 — audit nested GDEF ItemVariationStore child-region boundaries (2026-12-29)
 
-- [ ] Inspect the ItemVariationStore parser's internal offset model for the VariationRegionList and each ItemVariationData child; verify every child is sliced to its own bounded region rather than the entire remaining store.
-- [ ] Extend the existing font test module (prefer `font_gdef_test.go`; do not add a test file) with adversarial fixtures where a truncated VariationRegionList or ItemVariationData record could otherwise borrow bytes from an adjacent child.
-- [ ] Add valid neighboring controls proving a complete child immediately before the next sibling remains accepted.
-- [ ] Run focused ItemVariationStore boundary tests, related VariationIndex/variation-font tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Inspect `parseOpenTypeItemVariationStore` in `font_variations.go`: the parser preflights VariationRegionList extent, computes every ItemVariationData extent, rejects region-list/data overlap, sorts data ranges independently of offset-table order, and rejects overlapping data subtables before allocating decoded rows.
+- [x] Extend the existing `font_gdef_test.go`; no new test file.
+- [x] Add an adversarial VariationRegionList fixture whose declared second axis record would overlap the first ItemVariationData child.
+- [x] Add an adversarial ItemVariationData fixture where the next subtable starts one byte before the preceding delta row ends.
+- [x] Add a valid control with the VariationRegionList ending exactly at the first ItemVariationData offset and the first data subtable ending exactly at the second.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused nested-child regression.
+- [ ] Run related ItemVariationStore / VariationIndex / variation-font tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Status:** PLANNED; parser audit and fixture design are the next implementation task.
+**Status:** PARSER AUDIT AND REGRESSION FIXTURES COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
 
 **Acceptance:** ItemVariationStore nested children cannot consume bytes belonging to another child, and valid adjacent child records continue to parse.
