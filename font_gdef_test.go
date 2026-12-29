@@ -7657,11 +7657,19 @@ func TestGDEFMarkAttachClassDefinitionRetainsUint16ClassValues(t *testing.T) {
 		{name: "format 1", format: 1},
 		{name: "format 2", format: 2},
 	}
-	classIDs := []uint16{255, 256, ^uint16(0)}
+	classIDs := []struct {
+		name string
+		id   uint16
+	}{
+		{name: "class_255", id: 255},
+		{name: "class_256", id: 256},
+		{name: "class_65535", id: ^uint16(0)},
+	}
 
 	for _, format := range formats {
-		for _, classID := range classIDs {
-			t.Run(fmt.Sprintf("%s/class_%d", format.name, classID), func(t *testing.T) {
+		for _, class := range classIDs {
+			t.Run(format.name+"/"+class.name, func(t *testing.T) {
+				classID := class.id
 				var classDef []byte
 				if format.format == 1 {
 					classDef = make([]byte, 8)
