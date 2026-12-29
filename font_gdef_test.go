@@ -6006,3 +6006,28 @@ func TestOpenTypeItemVariationStoreChildRegionsCannotBorrowFromSiblings(t *testi
 		}
 	})
 }
+
+// TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling verifies
+// that the 32-bit GDEF 1.3 ItemVariationStore offset participates in the same
+// top-level child-region uniqueness checks as the legacy 16-bit offsets.
+func TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling(t *testing.T) {
+	for _, sibling := range []struct {
+		name  string
+		field int
+	}{
+		{name: "GlyphClassDef", field: 4},
+		{name: "MarkGlyphSetsDef", field: 12},
+	} {
+		t.Run(sibling.name, func(t *testing.T) {
+			data := make([]byte, 26)
+			binary.BigEndian.PutUint32(data[0:], 0x00010003)
+			binary.BigEndian.PutUint16(data[sibling.field:], 18)
+			binary.BigEndian.PutUint32(data[14:], 18)
+			if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+				!strings.Contains(err.Error(), "duplicate GDEF child table offset") {
+				t.Fatalf("shared %s / ItemVariationStore offset error = %v, want duplicate-offset rejection",
+					sibling.name, err)
+			}
+		})
+	}
+}
