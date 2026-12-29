@@ -336,12 +336,24 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Cover two disjoint glyph ranges, their Coverage start indices, and gaps/out-of-range membership.
 - [x] Inspect the failed local run: the format-2 ranges were encoded correctly, but the fixture declared `glyphCount=8` while including glyph ID 8 (valid IDs are 0–8 only when the count is 9).
 - [x] Correct the fixture's GDEF glyph count to 9; retain the separate malformed/out-of-range regression that intentionally checks glyph 8 against count 8.
-- [ ] Run gofmt and the focused GDEF MarkGlyphSetsDef parser regression locally.
-- [ ] Run related GDEF, MarkGlyphSetsDef, MarkFilteringSet and LookupFlag tests, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Read the latest root `debug.log` for commit `29c0629df5986499b81e23285cf2075e128c67cf`: gofmt, focused GDEF parser regression, related GDEF/MarkGlyphSetsDef/MarkFilteringSet/LookupFlag tests and fuzz seeds passed; full `go test ./... -timeout=300s` passed. Ignore CI results.
 
-**Status:** FIXTURE BOUNDARY CORRECTION COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+**Status:** COMPLETED from user-provided root `debug.log` after commit `29c0629df5986499b81e23285cf2075e128c67cf`.
 
 **Acceptance:** A GDEF 1.2 MarkGlyphSetsDef Coverage format 2 expands all glyphs in each declared range, preserves range-index ordering, and excludes gaps and out-of-range glyphs.
+
+
+## Font Stage 4493 — reject malformed GDEF MarkGlyphSetsDef Coverage format 2 ranges (2026-12-29)
+
+- [x] Extend the existing malformed MarkGlyphSetsDef test in `font_gdef_test.go`; do not add a test file.
+- [x] Add malformed format-2 cases for truncated records, reversed ranges, glyph IDs outside glyphCount, incorrect startCoverageIndex, overlapping ranges, and out-of-order ranges.
+- [ ] Run gofmt and the focused malformed MarkGlyphSetsDef regression locally.
+- [ ] Run related GDEF/Coverage/MarkFilteringSet tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** REGRESSION TESTS COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** GDEF MarkGlyphSetsDef rejects malformed Coverage format-2 range records consistently, without accepting invalid glyph bounds, index sequences, overlaps, or ordering.
+
 
 ## Contributor workflow requirements
 

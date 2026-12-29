@@ -257,6 +257,20 @@ func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
 		binary.BigEndian.PutUint16(data[2:], uint16(count))
 		return data
 	}
+	format2Coverage := func(records ...uint16) []byte {
+		if len(records)%3 != 0 {
+			t.Fatalf("invalid test Coverage record fixture: %v", records)
+		}
+		data := newTable(1)
+		binary.BigEndian.PutUint32(data[4:], 8)
+		data = append(data, 0, 2, 0, byte(len(records)/3))
+		for _, value := range records {
+			var encoded [2]byte
+			binary.BigEndian.PutUint16(encoded[:], value)
+			data = append(data, encoded[:]...)
+		}
+		return data
+	}
 	tests := []struct {
 		name string
 		data []byte
@@ -288,6 +302,15 @@ func TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets(t *testing.T) {
 			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
 			return append(b, 0, 1, 0, 1, 0, 9)
 		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+		{name: "truncated format 2 range records", data: func() []byte {
+			b := newTable(1); binary.BigEndian.PutUint32(b[4:], 8)
+			return append(b, 0, 2, 0, 1, 0, 2, 0, 3)
+		}(), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+		{name: "format 2 range start exceeds end", data: format2Coverage(5, 4, 0), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+		{name: "format 2 range exceeds glyph count", data: format2Coverage(2, 8, 0), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+		{name: "format 2 coverage index mismatch", data: format2Coverage(2, 3, 1), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+		{name: "format 2 ranges overlap", data: format2Coverage(2, 3, 0, 3, 4, 2), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
+		{name: "format 2 ranges out of glyph order", data: format2Coverage(5, 6, 0, 2, 3, 2), want: "invalid GDEF MarkGlyphSet 0 Coverage"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
