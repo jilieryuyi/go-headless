@@ -437,9 +437,23 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Verify the final range values, preceding default-class gap, and independent GlyphClassDef/MarkAttachClassDef class namespaces.
 - [x] Inspect root `debug.log` pulled onto commit `3a90e19f5a36d3f248d5664fb08e5fd8495e49c4`: formatting passed, but the focused and related runs exposed a fixture panic before parser execution. The 28-byte fixture was too short for the second 10-byte ClassDef at offset 22.
 - [x] Correct the fixture allocation to 32 bytes, exactly covering the GDEF header and both adjacent 10-byte ClassDef records; retain the maximum-domain assertions.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused maximum-domain regression against this fix.
-- [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Read root `debug.log` pulled onto commit `fb54bdd7ebe12615a028bc9181446da7cdfbbbe8`: `gofmt -w font_gdef_test.go`, the focused maximum-domain regression, related GDEF/ClassDef/Coverage/MarkGlyphSetsDef/LookupFlag tests, and `go test ./... -timeout=300s` all exited 0.
+- [x] Confirmed the maximum-domain regression passes with the corrected 32-byte fixture.
+- [ ] Run `go test ./... -json -timeout=300s`; this exact JSON-mode command was not present in the log. Ignore CI results.
 
-**Status:** FIXTURE BOUNDS DEFECT IDENTIFIED AND CORRECTED ON MAIN; local formatting and runtime validation of the correction pending.
+**Status:** FORMATTING, FOCUSED, RELATED, AND NON-JSON FULL TESTS VERIFIED; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** GDEF format-2 range expansion handles the maximum uint16 glyph-count domain without endpoint overflow, while preserving the default gap and the separate attachment-class namespace.
+
+
+## Font Stage 4500 — expand GDEF ClassDef format 1 at the maximum glyph domain (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add a maximum-domain format-1 regression for both GlyphClassDef and MarkAttachClassDef, covering glyph IDs 0xFFFD–0xFFFE with distinct class values.
+- [x] Assert the preceding glyph remains class zero and preserve the independent GlyphClassDef and MarkAttachClassDef class namespaces.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4500 regression.
+- [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** GDEF ClassDef format 1 addresses the final valid glyph IDs for glyphCount 65535 without endpoint overflow or cross-namespace class-value corruption.

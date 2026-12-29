@@ -5732,3 +5732,47 @@ func TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange(t *testing.T
 		t.Fatal("maximum-domain ClassDef expansion changed the preceding default-class gap")
 	}
 }
+
+// TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange verifies
+// ClassDef format 1 can address the final valid glyph IDs without uint16
+// endpoint arithmetic wrapping at the maximum glyph count.
+func TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange(t *testing.T) {
+	data := make([]byte, 32)
+	binary.BigEndian.PutUint32(data, 0x00010000)
+	binary.BigEndian.PutUint16(data[4:], 12)  // GlyphClassDef.
+	binary.BigEndian.PutUint16(data[10:], 22) // MarkAttachClassDef.
+
+	for _, def := range []struct {
+		offset int
+		classes []uint16
+	}{
+		{offset: 12, classes: []uint16{4, 3}},
+		{offset: 22, classes: []uint16{0xffff, 0x8000}},
+	} {
+		binary.BigEndian.PutUint16(data[def.offset:], 1) // ClassDef format 1.
+		binary.BigEndian.PutUint16(data[def.offset+2:], 0xfffd)
+		binary.BigEndian.PutUint16(data[def.offset+4:], uint16(len(def.classes)))
+		for i, classID := range def.classes {
+			binary.BigEndian.PutUint16(data[def.offset+6+i*2:], classID)
+		}
+	}
+
+	parsed, err := parseOpenTypeGDEF(data, 0xffff)
+	if err != nil {
+		t.Fatalf("parse maximum-domain GDEF ClassDef format 1 tables: %v", err)
+	}
+	if len(parsed.glyphClasses) != 0xffff ||
+		parsed.glyphClasses[0xfffd] != 4 || parsed.glyphClasses[0xfffe] != 3 {
+		t.Fatalf("GlyphClassDef maximum-domain values: len=%d [0xFFFD]=%d [0xFFFE]=%d; want 65535, 4, 3",
+			len(parsed.glyphClasses), parsed.glyphClasses[0xfffd], parsed.glyphClasses[0xfffe])
+	}
+	if len(parsed.markAttachClasses) != 0xffff ||
+		parsed.markAttachClasses[0xfffd] != 0xffff || parsed.markAttachClasses[0xfffe] != 0x8000 {
+		t.Fatalf("MarkAttachClassDef maximum-domain values: len=%d [0xFFFD]=%d [0xFFFE]=%d; want 65535, 65535, 32768",
+			len(parsed.markAttachClasses), parsed.markAttachClasses[0xfffd], parsed.markAttachClasses[0xfffe])
+	}
+	if parsed.glyphClasses[0xfffc] != 0 || parsed.markAttachClasses[0xfffc] != 0 {
+		t.Fatal("maximum-domain ClassDef format 1 expansion changed the preceding default-class gap")
+	}
+}
+
