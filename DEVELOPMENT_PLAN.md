@@ -328,3 +328,12 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - Ignore all CI results; use user-provided local test logs as the runtime validation source.
 - Prefer extending tests in the existing module test file rather than creating one file per regression.
 - After every code commit, state the exact next local test command in the assistant response. Update the development plan with each stage's implementation and validation status.
+
+
+### Stage 4490 follow-up — anchor arithmetic review (2026-12-29)
+
+- [x] Review the new fixture's encoded CursivePos anchors: left exit X=10, right entry X=30, and left glyph advance=5 imply the skipped-mark endpoint XOffset is `5 + 10 - 30 = -15`.
+- [x] Correct the regression expectation from `-11` to `-15` in existing `font_test.go` (commit `1b9bd310c3935aceb8973e570f5742321bc80c24`).
+- [ ] Run gofmt and the focused Stage 4490 regression locally; the currently committed root `debug.log` predates Stage 4490 and does not validate this test.
+
+**Status:** EXPECTATION CORRECTED; local formatting and runtime validation remain pending. Do not treat the earlier Stage 4489 log as evidence for Stage 4490.
