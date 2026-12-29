@@ -5426,7 +5426,7 @@ func TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader(t *testi
 	} {
 		t.Run(version.name, func(t *testing.T) {
 			for _, field := range version.fields {
-				t.Run(fmt.Sprintf("offset field %d", field), func(t *testing.T) {
+				t.Run("offset_field_"+string(rune('0'+field)), func(t *testing.T) {
 					data := make([]byte, 24)
 					binary.BigEndian.PutUint32(data, version.value)
 					binary.BigEndian.PutUint16(data[field:], version.offsetValue)
