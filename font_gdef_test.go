@@ -6228,7 +6228,7 @@ func TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling(t 
 		// The store begins at 18. The two-region VariationRegionList occupies
 		// [12, 28), and ItemVariationData occupies [28, 40) relative to
 		// the store (absolute GDEF range [46, 58)). Its two region indices
-		// are [34, 38), followed by two compact delta bytes.
+		// are [34, 38) relative to the store (absolute [52, 56)); the final\n\t\t// index byte is therefore overlapped by a sibling at absolute offset 55.\n\t\t// Two compact delta bytes follow the index array.
 		data := make([]byte, 64)
 		binary.BigEndian.PutUint32(data[0:], 0x00010003)
 		binary.BigEndian.PutUint16(data[4:], uint16(siblingOffset))
@@ -6254,7 +6254,7 @@ func TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling(t 
 	}
 
 	t.Run("reject_sibling_intruding_into_final_region_index_byte", func(t *testing.T) {
-		if _, err := parseOpenTypeGDEF(build(57), 8); err == nil {
+		if _, err := parseOpenTypeGDEF(build(55), 8); err == nil {
 			t.Fatal("GDEF ItemVariationData borrowed its final region-index byte from GlyphClassDef")
 		}
 	})
