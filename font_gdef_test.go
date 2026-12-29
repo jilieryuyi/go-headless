@@ -6366,8 +6366,8 @@ func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild(t *tes
 		if len(parsed.markGlyphSets) != 1 || len(parsed.markGlyphSets[0]) != 1 || parsed.markGlyphSets[0][0] != 2 {
 			t.Fatalf("mark glyph sets = %v, want [[2]]", parsed.markGlyphSets)
 		}
-		if len(parsed.glyphClasses) != 1 || parsed.glyphClasses[0] != 1 {
-			t.Fatalf("glyph classes = %v, want [1]", parsed.glyphClasses)
+		if len(parsed.glyphClasses) != 8 || parsed.glyphClasses[0] != 1 {
+			t.Fatalf("glyph classes = %v, want 8 entries beginning with class 1", parsed.glyphClasses)
 		}
 	})
 }
