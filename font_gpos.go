@@ -6328,5 +6328,20 @@ func validateOpenTypeGDEFOpaqueOffsetDirectory(data []byte, childName string) er
 	if directoryEnd > len(data) {
 		return fmt.Errorf("goheadless: truncated GDEF %s offset array", childName)
 	}
+
+	coverageOffset := int(binary.BigEndian.Uint16(data[0:2]))
+	if coverageOffset < directoryEnd || coverageOffset > len(data)-4 {
+		return fmt.Errorf("goheadless: invalid GDEF %s Coverage offset", childName)
+	}
+	for i := 0; i < count; i++ {
+		offset := int(binary.BigEndian.Uint16(data[4+i*2:]))
+		if offset < directoryEnd || offset > len(data)-2 {
+			subtableName := "AttachPoint"
+			if childName == "LigCaretList" {
+				subtableName = "LigGlyph"
+			}
+			return fmt.Errorf("goheadless: invalid GDEF %s %s offset", childName, subtableName)
+		}
+	}
 	return nil
 }
