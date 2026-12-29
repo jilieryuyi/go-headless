@@ -124,15 +124,6 @@
 **Status:** TEST COMMITTED TO `main`; local validation pending. Test-only change; production parser unchanged.
 
 **Acceptance:** A VariationRegionList declaring a complete six-byte axis triple but ending with only five payload bytes is rejected by every ItemVariationStore decoder and range/preflight reader.
-- [ ] Run the Stage 4581 empty-list exact-boundary case, Stage 4580 out-of-range uint32 guard, and related ItemVariationStore extent/overlap regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, and update this stage.
-
-**Status:** TEST FIX COMMITTED TO `main`; validation is pending. The failure was confined to a test assertion; production code remains unchanged.
-
-**Acceptance:** A VariationRegionList containing one complete axis triple whose final byte is exactly the last byte of the ItemVariationStore is accepted by every decoder/preflight reader; a subsequent out-of-range or truncated boundary must remain rejected.
-
-
 ---
 
 ## Font Stage 4578 — honor GDEF 1.3 32-bit ItemVariationStore offsets (2026-12-30)
