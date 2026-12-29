@@ -6,12 +6,11 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1779e5558..8eb22c14b  main       -> origin/main
-Updating 1779e5558..8eb22c14b
+   b7a67f85a..0aee0ac5a  main       -> origin/main
+Updating b7a67f85a..0aee0ac5a
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 +++++++++++++++++---
- font_gdef_test.go   | 44 ++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 61 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +19,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	31.850s
+ok  	github.com/jilieryuyi/go-headless	(cached)
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -38,27 +37,27 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange
 --- PASS: TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.919s
+ok  	github.com/jilieryuyi/go-headless	0.489s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.491s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.470s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.433s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.438s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.433s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.376s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.472s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.438s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.433s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.401s [no tests to run]
 
 ===== exit 0 =====
 
@@ -1218,7 +1217,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.433s [no tests to run]
 === RUN   FuzzOpenTypeCoverageFormat1/seed#7
 === RUN   FuzzOpenTypeCoverageFormat1/seed#8
 === RUN   FuzzOpenTypeCoverageFormat1/seed#9
---- PASS: FuzzOpenTypeCoverageFormat1 (0.01s)
+--- PASS: FuzzOpenTypeCoverageFormat1 (0.00s)
     --- PASS: FuzzOpenTypeCoverageFormat1/seed#0 (0.00s)
     --- PASS: FuzzOpenTypeCoverageFormat1/seed#1 (0.00s)
     --- PASS: FuzzOpenTypeCoverageFormat1/seed#2 (0.00s)
@@ -1425,7 +1424,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.433s [no tests to run]
 === RUN   FuzzOpenTypeClassDefinition/seed#86
 === RUN   FuzzOpenTypeClassDefinition/seed#87
 === RUN   FuzzOpenTypeClassDefinition/seed#88
---- PASS: FuzzOpenTypeClassDefinition (0.03s)
+--- PASS: FuzzOpenTypeClassDefinition (0.04s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#0 (0.00s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#1 (0.00s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#2 (0.00s)
@@ -1456,7 +1455,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.433s [no tests to run]
     --- PASS: FuzzOpenTypeClassDefinition/seed#27 (0.00s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#28 (0.00s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#29 (0.00s)
-    --- PASS: FuzzOpenTypeClassDefinition/seed#30 (0.00s)
+    --- PASS: FuzzOpenTypeClassDefinition/seed#30 (0.01s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#31 (0.00s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#32 (0.00s)
     --- PASS: FuzzOpenTypeClassDefinition/seed#33 (0.00s)
@@ -1582,7 +1581,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.433s [no tests to run]
 === RUN   FuzzOpenTypeContextClassDefinition/seed#63
 === RUN   FuzzOpenTypeContextClassDefinition/seed#64
 === RUN   FuzzOpenTypeContextClassDefinition/seed#65
---- PASS: FuzzOpenTypeContextClassDefinition (0.04s)
+--- PASS: FuzzOpenTypeContextClassDefinition (0.05s)
     --- PASS: FuzzOpenTypeContextClassDefinition/seed#0 (0.00s)
     --- PASS: FuzzOpenTypeContextClassDefinition/seed#1 (0.00s)
     --- PASS: FuzzOpenTypeContextClassDefinition/seed#2 (0.00s)
@@ -1700,26 +1699,26 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.433s [no tests to run]
     --- PASS: FuzzOpenTypeCursiveCoverage/seed#7 (0.00s)
     --- PASS: FuzzOpenTypeCursiveCoverage/seed#8 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.911s
+ok  	github.com/jilieryuyi/go-headless	1.251s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.607s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.470s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.549s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.446s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.549s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.415s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.549s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.757s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.494s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.396s [no tests to run]
 
 ===== exit 0 =====
