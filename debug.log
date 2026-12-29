@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e8d986d09..338cf1330  main       -> origin/main
-Updating e8d986d09..338cf1330
+   3e6dfe64c..4e15634cf  main       -> origin/main
+Updating 3e6dfe64c..4e15634cf
 Fast-forward
- docs/DEVELOPMENT_PLAN.md | 18 ++++++++++++++++--
- font_test.go             | 30 ++++++++++++++++++++++++++++++
- 2 files changed, 46 insertions(+), 2 deletions(-)
+ docs/DEVELOPMENT_PLAN.md | 21 ++++++++++++++++++---
+ font_gpos.go             | 41 +++++++++++++++++++++++++++++++++++++----
+ font_test.go             | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 102 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +21,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	26.552s
+ok  	github.com/jilieryuyi/go-headless	33.177s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -62,27 +63,27 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
     --- PASS: TestCompositeGlyphOutline/explicit_unscaled_offset (0.00s)
     --- PASS: TestCompositeGlyphOutline/scaled_offset#01 (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.294s
+ok  	github.com/jilieryuyi/go-headless	1.402s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.262s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.464s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.234s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.443s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.234s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.413s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.234s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.759s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.167s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.726s [no tests to run]
 
 ===== exit 0 =====
 
@@ -248,9 +249,9 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.167s [no tests to run]
 === RUN   TestCompositeGlyphOutlineComponentBudgetBoundary
 === RUN   TestCompositeGlyphOutlineComponentBudgetBoundary/exact_component_budget
 === RUN   TestCompositeGlyphOutlineComponentBudgetBoundary/one_over_component_budget
---- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary (0.27s)
-    --- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary/exact_component_budget (0.13s)
-    --- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary/one_over_component_budget (0.14s)
+--- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary (0.14s)
+    --- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary/exact_component_budget (0.08s)
+    --- PASS: TestCompositeGlyphOutlineComponentBudgetBoundary/one_over_component_budget (0.07s)
 === RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords
 === RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/component_header
 === RUN   TestCompositeGlyphOutlineRejectsTruncatedComponentRecords/word_arguments
@@ -310,13 +311,13 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.167s [no tests to run]
 === RUN   TestCompositeGlyphOutlineExpandedPointBudgetBoundary/one_component_over_expanded_allocation_budget
 --- PASS: TestCompositeGlyphOutlineExpandedPointBudgetBoundary (0.03s)
     --- PASS: TestCompositeGlyphOutlineExpandedPointBudgetBoundary/exact_expanded_allocation_budget (0.01s)
-    --- PASS: TestCompositeGlyphOutlineExpandedPointBudgetBoundary/one_component_over_expanded_allocation_budget (0.01s)
+    --- PASS: TestCompositeGlyphOutlineExpandedPointBudgetBoundary/one_component_over_expanded_allocation_budget (0.02s)
 === RUN   TestCompositeGlyphOutlineNestedComponentBudgetBoundary
 === RUN   TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exactly_reach_shared_limit
 === RUN   TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exceed_shared_limit
---- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary (0.03s)
+--- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary (0.02s)
     --- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exactly_reach_shared_limit (0.01s)
-    --- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exceed_shared_limit (0.02s)
+    --- PASS: TestCompositeGlyphOutlineNestedComponentBudgetBoundary/nested_components_exceed_shared_limit (0.01s)
 === RUN   TestCompositeGlyphOutlineRejectsCycles
 === RUN   TestCompositeGlyphOutlineRejectsCycles/self-referencing_component
 === RUN   TestCompositeGlyphOutlineRejectsCycles/two-glyph_cycle
@@ -538,32 +539,32 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	0.167s [no tests to run]
 === RUN   TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow/X_resolver_ignores_overflowing_Y_coordinate
 === RUN   TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow/Y_resolver_ignores_invalid_unused_X_VariationIndex
 === RUN   TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow/X_resolver_ignores_invalid_unused_Y_VariationIndex
---- PASS: TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow (0.00s)
+--- PASS: TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow (0.01s)
     --- PASS: TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow/Y_resolver_ignores_overflowing_X_coordinate (0.00s)
     --- PASS: TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow/X_resolver_ignores_overflowing_Y_coordinate (0.00s)
     --- PASS: TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow/Y_resolver_ignores_invalid_unused_X_VariationIndex (0.00s)
     --- PASS: TestEffectiveGPOSAnchorAxisResolversIgnoreUnusedCoordinateOverflow/X_resolver_ignores_invalid_unused_Y_VariationIndex (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.983s
+ok  	github.com/jilieryuyi/go-headless	1.389s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.325s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.642s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.267s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.560s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.267s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.951s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.201s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.971s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.227s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.925s [no tests to run]
 
 ===== exit 0 =====
