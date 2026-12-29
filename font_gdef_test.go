@@ -6618,3 +6618,44 @@ func TestOpenTypeGDEFMarkGlyphSetFormat1HeaderCannotBorrowFromFollowingSet(t *te
 		}
 	})
 }
+
+func TestOpenTypeGDEFMarkGlyphSetFormat1GlyphArrayCannotBorrowFromFollowingSet(t *testing.T) {
+	build := func(secondCoverageOffset int) []byte {
+		data := make([]byte, 40)
+		binary.BigEndian.PutUint32(data[0:], 0x00010002)
+		binary.BigEndian.PutUint16(data[12:], 14) // MarkGlyphSetsDef.
+
+		sets := data[14:]
+		binary.BigEndian.PutUint16(sets[0:], 1)  // MarkGlyphSetsDef format.
+		binary.BigEndian.PutUint16(sets[2:], 2)  // Two mark glyph sets.
+		binary.BigEndian.PutUint32(sets[4:], 12) // First Coverage: format 1.
+		binary.BigEndian.PutUint32(sets[8:], uint32(secondCoverageOffset))
+
+		first := sets[12:]
+		binary.BigEndian.PutUint16(first[0:], 1) // Coverage format 1.
+		binary.BigEndian.PutUint16(first[2:], 2) // Two glyph IDs.
+		binary.BigEndian.PutUint16(first[4:], 2)
+		binary.BigEndian.PutUint16(first[6:], 5)
+
+		second := sets[secondCoverageOffset:]
+		binary.BigEndian.PutUint16(second[0:], 1) // Empty Coverage format 1.
+		binary.BigEndian.PutUint16(second[2:], 0)
+		return data
+	}
+
+	t.Run("reject_final_glyph_id_truncated_by_next_set", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(19), 8); err == nil {
+			t.Fatal("format 1 Coverage borrowed its final glyph-ID byte from the next MarkGlyphSet")
+		}
+	})
+
+	t.Run("accept_exact_format1_glyph_array_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(20), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent format 1 Coverage glyph array: %v", err)
+		}
+		if len(parsed.markGlyphSets) != 2 || !reflect.DeepEqual(parsed.markGlyphSets[0], []uint16{2, 5}) || len(parsed.markGlyphSets[1]) != 0 {
+			t.Fatalf("mark glyph sets = %v, want [[2 5] []]", parsed.markGlyphSets)
+		}
+	})
+}
