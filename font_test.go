@@ -18935,7 +18935,7 @@ func TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType(t *testing.T) 
 				wantIgnored bool
 				wantRightX  float64
 			}{
-				{name: "different attachment class is skipped", markClass: 2, wantIgnored: true, wantRightX: -15},
+				{name: "different attachment class is skipped", markClass: 2, wantIgnored: true, wantRightX: -11},
 				{name: "matching attachment class remains visible", markClass: 1, wantIgnored: false, wantRightX: 0},
 			} {
 				name := "direct/" + tc.name

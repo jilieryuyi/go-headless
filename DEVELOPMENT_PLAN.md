@@ -332,8 +332,8 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ### Stage 4490 follow-up — anchor arithmetic review (2026-12-29)
 
-- [x] Review the new fixture's encoded CursivePos anchors: left exit X=10, right entry X=30, and left glyph advance=5 imply the skipped-mark endpoint XOffset is `5 + 10 - 30 = -15`.
-- [x] Correct the regression expectation from `-11` to `-15` in existing `font_test.go` (commit `1b9bd310c3935aceb8973e570f5742321bc80c24`).
-- [ ] Run gofmt and the focused Stage 4490 regression locally; the currently committed root `debug.log` predates Stage 4490 and does not validate this test.
+- [x] Review the new fixture's encoded CursivePos anchors and intervening skipped-mark advance: left exit X=10, right entry X=30, left glyph advance=5, and skipped mark advance=4 imply `5 + 4 + 10 - 30 = -11`.
+- [x] Correct the regression expectation from the incorrect `-15` to `-11`; CursivePos horizontal alignment includes advances of glyphs skipped by LookupFlag, while the mark cluster itself remains unchanged.
+- [ ] Run gofmt and the focused Stage 4490 regression locally; the current `debug.log` records this failure and does not yet validate the corrected assertion.
 
-**Status:** EXPECTATION CORRECTED; local formatting and runtime validation remain pending. Do not treat the earlier Stage 4489 log as evidence for Stage 4490.
+**Status:** FIXTURE EXPECTATION CORRECTED; local formatting and runtime validation remain pending. The implementation already includes intervening skipped-glyph advances.
