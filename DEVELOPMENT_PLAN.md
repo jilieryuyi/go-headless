@@ -1,5 +1,21 @@
 # Mandatory development and test-feedback rule
 
+## Font Stage 4572 — accept adjacent GDEF ClassDef Format 2 ranges (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add adjacent `[1,2]` and `[3,4]` Format 2 range coverage for both GlyphClassDef and MarkAttachClassDef.
+- [x] Assert the expanded classes preserve the boundary between adjacent ranges and the default-class gaps.
+- [ ] Run gofmt and the focused Stage 4572 test locally.
+- [ ] Run related GDEF ClassDef Format 2 sparse, malformed, empty-range, and maximum-glyph-count regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+
+**Status:** TEST COMMITTED TO `main`; local validation is pending.
+
+**Acceptance:** Consecutive, non-overlapping Format 2 ranges are accepted by both GDEF ClassDef namespaces and expand to their respective class IDs without merging or overwriting neighboring glyph assignments.
+
+---
+
 ## Font Stage 4571 — enforce the maximum GDEF ClassDef glyph-count boundary (2026-12-30)
 
 - [x] Reuse the existing `font_gdef_test.go`; do not add a new test file.
@@ -8,12 +24,10 @@
 - [x] Review user root `debug.log` (blob SHA `48da51b512dbdf77e9fc7c1be93e852a6051999a`): formatting exited 0; related GDEF regressions exited 0; the new focused test and first full-suite run exposed one invalid test fixture.
 - [x] Diagnose the fixture: GlyphClassDef only permits its defined glyph-class values; class 7 was invalid. Keep class 4 for GlyphClassDef and class 7 for MarkAttachClassDef.
 - [x] Correct the fixture in the existing `font_gdef_test.go`; no new test file and no production parser change.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4571 test locally after the correction.
-- [ ] Run related GDEF ClassDef Format 1/2 maximum-range, malformed-range, and uint16 class-value regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+- [x] User root `debug.log` (blob SHA `1498c2845b9171f7e798fb57afc37581c3f680ae`) confirms gofmt, the corrected focused boundary test, related GDEF regressions, and the complete `go test -p 1 ./... -json -timeout=300s` all exited 0.
+- [x] Ignore CI results; only user-local log results are used.
 
-**Status:** TEST FIX COMMITTED TO `main`; validation is pending. The initial failure was caused by an invalid GlyphClassDef class value in the test fixture, not by the glyph-count boundary behavior. The fixture now uses legal class 4 for GlyphClassDef and retains class 7 for MarkAttachClassDef.
+**Status:** ACCEPTED. The initial failure was an invalid GlyphClassDef fixture value, not a parser defect. The corrected fixture uses legal class 4 for GlyphClassDef and class 7 for MarkAttachClassDef; all requested local validations subsequently passed.
 
 **Acceptance:** Both GDEF ClassDef Format 2 namespaces reject a range ending at glyph ID 65,535 for glyphCount 65,535, accept glyph ID 65,534, and preserve the expected class value without changing the preceding default-class gap.
 
