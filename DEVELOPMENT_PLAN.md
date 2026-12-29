@@ -576,3 +576,16 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** OFFSET-TABLE ORDER REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
 
 **Acceptance:** Sorting physical ranges for overlap detection must not reorder the logical ItemVariationData entries returned by the parser.
+
+
+## Font Stage 4508 — seed the variation-store range fuzz oracle with reversed non-empty offsets (2026-12-29)
+
+- [x] Reuse the existing `FuzzItemVariationStoreSubtableRangesMatchDecoder` in `font_test.go`; no new test file.
+- [x] Add a valid two-subtable seed with offset-table order reversed from physical order and non-empty compact delta rows (+111 and +222).
+- [x] Keep the seed aligned with the Stage 4507 deterministic regression so fuzz seed execution continuously exercises physical-range sorting and logical decode order together.
+- [ ] Run `gofmt -w font_test.go` and the focused fuzz seed test (`go test ./... -run '^FuzzItemVariationStoreSubtableRangesMatchDecoder$' -count=1 -v -timeout=120s`).
+- [ ] Run related ItemVariationStore / VariationIndex / HVAR / VVAR / MVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** FUZZ SEED COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** The existing fuzz oracle accepts a structurally valid store whose two non-empty ItemVariationData children are physically ordered opposite to the offset table, without confusing the physical range order with the decoded logical order.
