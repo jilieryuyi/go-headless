@@ -919,6 +919,9 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
 - [x] Keep tests in existing font test files, work directly on `main`, and provide the next local test command after each code commit.
 
-**Status:** TEST COMMITTED TO `main`; formatting and local runtime validation are pending.
+- [x] Inspect the user's root `debug.log`: the valid `0x10000` offset control passed, but the truncated-table subtest panicked while constructing the fixture because the fixture allocated only 11 bytes and then wrote a 2-byte field at relative offset 10.
+- [x] Fix the fixture to build the complete 12-byte ItemVariationStore first and only then truncate the containing GDEF byte slice to the requested table length. No production parser change.
+
+**Status:** TEST FIX COMMITTED TO `main`; rerun formatting and all Stage 4528 runtime validation. The original log failure is a test-fixture construction panic, not evidence of a parser failure.
 
 **Acceptance:** A valid GDEF 1.3 ItemVariationStore at offset `0x10000` is parsed without uint16 truncation; a store whose required VariationRegionList header extends one byte beyond the GDEF table is rejected.
