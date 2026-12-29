@@ -34942,39 +34942,26 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 ## Font Stage 4482 — verify flattened Anchor format-2 point indices across composite contours (2026-12-29)
 
-- [x] Reuse the existing variable composite-gvar fixture and extend `TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline` in `font_test.go`; do not add a test file.
-- [x] Exercise every real outline point in the two-contour composite glyph and its nested composite, using the flattened point numbering required by GPOS Anchor format 2.
-- [x] Compare each resolved anchor against the corresponding point in `GlyphOutlineAtVariation`, including points after the first contour boundary.
-- [x] Run `gofmt -w font_test.go`.
-- [x] Run `go test ./... -run '^TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline
-- [x] Run related composite-gvar, MarkToBase/MarkToLigature/MarkToMark, CursivePos, and VariationIndex test groups.
-- [x] Run `go test ./... -timeout=300s`; the user's root `debug.log` reports exit 0. Ignore all CI results.
+- [x] Reuse the existing variable composite-gvar fixture and extend the existing font test; no new test file.
+- [x] Exercise every real outline point in the composite glyph and its nested composite using flattened Anchor format-2 point numbering.
+- [x] Compare each resolved anchor against the corresponding point in GlyphOutlineAtVariation, including points after the first contour boundary.
+- [x] Run gofmt, the focused regression, related font tests, and the full local Go suite; the user's root debug.log reports exit 0. Ignore CI results.
 
-**Status:** COMPLETED. The user's 2026-12-29 root `debug.log` confirms formatting, the focused flattened-point regression, related font tests, and the full local Go suite all passed. The test covers every contour point in glyph 2 and nested composite glyph 3. Production code is unchanged; no new test file was added.
+**Status:** COMPLETED. The user's 2026-12-29 root debug.log confirms formatting, the focused flattened-point regression, related font tests, and the full local Go suite all passed. Production code is unchanged; no new test file was added.
 
-**Commit:** `a64555e7f2fae368b0d692065bd917850d03b85e`.
+**Commit:** a64555e7f2fae368b0d692065bd917850d03b85e.
 
-**Acceptance:** For each point in every contour of both varied composite glyphs, the GPOS Anchor format-2 resolver returns the exact X/Y coordinates from the corresponding flattened index in the active varied outline; indices after the first contour boundary resolve correctly.
- -count=1 -v -timeout=120s`.
-- [ ] Run related composite-gvar, MarkToBase/MarkToLigature/MarkToMark, CursivePos, and VariationIndex test groups.
-- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
-
-**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation are pending. The new assertions cover every contour point in glyph 2 and nested composite glyph 3, preventing an implementation from accidentally restarting point numbering at each contour. Production code is unchanged; no new test file was added.
-
-**Commit:** `a64555e7f2fae368b0d692065bd917850d03b85e`.
-
-**Acceptance:** For each point in every contour of both varied composite glyphs, the GPOS Anchor format-2 resolver returns the exact X/Y coordinates from the corresponding flattened index in the active varied outline; indices after the first contour boundary resolve correctly.
-
+**Acceptance:** For every point in the varied composite glyph and nested composite glyph, the GPOS Anchor format-2 resolver returns the exact X/Y coordinates from the corresponding flattened index in the active varied outline.
 
 ## Font Stage 4483 — exercise flattened nested-composite anchors through mark attachment (2026-12-29)
 
-- [x] Reuse the existing variable composite-gvar fixture and TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline in font_test.go.
+- [x] Reuse the existing variable composite-gvar fixture and extend the existing font test; no new test file.
 - [x] Select the first point after the first contour boundary in nested composite glyph 3, ensuring the Anchor format-2 index is flattened across contours.
 - [x] Verify MarkToBase, MarkToLigature, and MarkToMark all apply that nested-composite anchor and produce offsets matching the active varied outline point.
 - [x] Keep coverage in the existing font_test.go; do not add a test file or alter production code.
 - [ ] Run gofmt -w font_test.go.
-- [ ] Run go test ./... -run '^TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline$' -count=1 -v -timeout=120s.
-- [ ] Run related composite-gvar and mark-attachment regressions, then go test ./... -json -timeout=300s. Ignore all CI results.
+- [ ] Run the focused TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline regression.
+- [ ] Run related composite-gvar and mark-attachment regressions, then the full local Go suite. Ignore all CI results.
 
 **Status:** TEST COVERAGE COMMITTED TO main; local formatting and runtime validation pending. This extends end-to-end coverage from a directly composite glyph to a nested composite, and deliberately uses a point beyond the first contour so incorrect per-contour index reset is observable in each mark-attachment executor.
 
