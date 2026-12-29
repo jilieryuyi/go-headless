@@ -6773,7 +6773,7 @@ func TestOpenTypeGDEFMarkAttachClassDefinitionFormat2RecordsCannotBorrowFromItem
 		binary.BigEndian.PutUint16(data[itemVariationStoreOffset:], 1)
 		binary.BigEndian.PutUint32(data[itemVariationStoreOffset+2:], 8)
 		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+6:], 0)
-		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+8:], 0) // axisCount
+		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+8:], 0)  // axisCount
 		binary.BigEndian.PutUint16(data[itemVariationStoreOffset+10:], 0) // regionCount
 		return data
 	}
