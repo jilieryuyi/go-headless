@@ -65410,3 +65410,100 @@ func TestItemVariationStoreZeroRowLongWordsKeepsAdjacentSubtableExtent(t *testin
 		t.Fatalf("physical ranges = %#v, want adjacent [26,34) and [34,40)", ranges)
 	}
 }
+
+
+// TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap
+// verifies that LONG_WORDS widens only the leading word deltas to int32,
+// while the remaining deltas use int16, across both decoded and extent-only
+// ItemVariationStore paths.
+func TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap(t *testing.T) {
+	makeStore := func(secondOffset int) []byte {
+		data := make([]byte, secondOffset+6)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], 16) // VariationRegionList.
+		binary.BigEndian.PutUint16(data[6:8], 2)
+		binary.BigEndian.PutUint32(data[8:12], uint32(secondOffset))
+		binary.BigEndian.PutUint32(data[12:16], 26)
+
+		binary.BigEndian.PutUint16(data[16:18], 1) // One axis.
+		binary.BigEndian.PutUint16(data[18:20], 1) // One region.
+		binary.BigEndian.PutUint16(data[20:22], uint16(int16(-16384)))
+		binary.BigEndian.PutUint16(data[22:24], 0)
+		binary.BigEndian.PutUint16(data[24:26], uint16(int16(16384)))
+
+		// ItemVariationData at [26,54): two rows, one LONG_WORDS int32
+		// delta followed by two int16 deltas in each row.
+		binary.BigEndian.PutUint16(data[26:28], 2)      // itemCount.
+		binary.BigEndian.PutUint16(data[28:30], 0x8001) // LONG_WORDS | wordDeltaCount=1.
+		binary.BigEndian.PutUint16(data[30:32], 3)      // regionIndexCount.
+		for i := 0; i < 3; i++ {
+			binary.BigEndian.PutUint16(data[32+i*2:34+i*2], 0)
+		}
+		row := 38
+		binary.BigEndian.PutUint32(data[row:row+4], 0x01020304)
+		binary.BigEndian.PutUint16(data[row+4:row+6], uint16(int16(-2)))
+		binary.BigEndian.PutUint16(data[row+6:row+8], uint16(int16(300)))
+		row += 8
+		binary.BigEndian.PutUint32(data[row:row+4], uint32(int32(-7)))
+		binary.BigEndian.PutUint16(data[row+4:row+6], uint16(int16(8)))
+		binary.BigEndian.PutUint16(data[row+6:row+8], uint16(int16(-9)))
+
+		// The second child is empty. At offset 54 it is exactly adjacent;
+		// at offset 53 its header intrudes into the final byte of row two.
+		binary.BigEndian.PutUint16(data[secondOffset:secondOffset+2], 0)
+		binary.BigEndian.PutUint16(data[secondOffset+2:secondOffset+4], 0)
+		binary.BigEndian.PutUint16(data[secondOffset+4:secondOffset+6], 0)
+		return data
+	}
+
+	t.Run("mixed-width rows decode and end exactly at adjacent child", func(t *testing.T) {
+		data := makeStore(54)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse valid LONG_WORDS store: %v", err)
+		}
+		if len(store.Data) != 2 {
+			t.Fatalf("decoded subtable count = %d, want 2", len(store.Data))
+		}
+		if len(store.Data[0].RegionIndices) != 0 || len(store.Data[0].Deltas) != 0 {
+			t.Fatalf("logical first child = %#v, want empty child at physical offset 54", store.Data[0])
+		}
+		wantRows := [][]int32{{0x01020304, -2, 300}, {-7, 8, -9}}
+		if !reflect.DeepEqual(store.Data[1].Deltas, wantRows) {
+			t.Fatalf("decoded mixed-width rows = %v, want %v", store.Data[1].Deltas, wantRows)
+		}
+
+		extent, err := itemVariationStoreEncodedLength(data)
+		if err != nil {
+			t.Fatalf("calculate mixed-width store extent: %v", err)
+		}
+		if extent != len(data) {
+			t.Fatalf("encoded extent = %d, want %d", extent, len(data))
+		}
+		ranges, err := itemVariationStoreItemDataRanges(data)
+		if err != nil {
+			t.Fatalf("probe mixed-width subtable ranges: %v", err)
+		}
+		if len(ranges) != 2 ||
+			ranges[0].start != 26 || ranges[0].end != 54 ||
+			ranges[1].start != 54 || ranges[1].end != 60 {
+			t.Fatalf("physical ranges = %+v, want adjacent [26,54) and [54,60)", ranges)
+		}
+	})
+
+	t.Run("next child cannot borrow the final mixed-width row byte", func(t *testing.T) {
+		data := makeStore(53)
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "overlaps ItemVariationData") {
+			t.Fatalf("decoder error = %v, want mixed-width ItemVariationData overlap", err)
+		}
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "overlaps ItemVariationData") {
+			t.Fatalf("extent preflight error = %v, want mixed-width ItemVariationData overlap", err)
+		}
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil ||
+			!strings.Contains(err.Error(), "overlapping ItemVariationData") {
+			t.Fatalf("physical range probe error = %v, want mixed-width ItemVariationData overlap", err)
+		}
+	})
+}
