@@ -1001,8 +1001,8 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 ## Font Stage 4537 — bound MarkGlyphSetsDef offset directory by next GDEF child (2026-12-29)
 
 - [ ] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
-- [ ] Add a GDEF 1.2 MarkGlyphSetsDef with one Coverage offset whose four-byte directory entry is truncated by the following GlyphClassDef child.
-- [ ] Verify the parser rejects a one-byte-short MarkGlyphSetsDef directory and accepts exact child adjacency with a valid empty Coverage.
+- [ ] Add a GDEF 1.2 MarkGlyphSetsDef with two Coverage offsets whose eight-byte directory tail is truncated by the following GlyphClassDef child.
+- [ ] Verify the parser rejects a one-byte-short MarkGlyphSetsDef directory and accepts exact child adjacency with two valid empty Coverage tables.
 - [ ] Run gofmt, the focused Stage 4537 test, related MarkGlyphSetsDef header/coverage and GDEF top-level sibling-boundary regressions, then the full local Go suite. Ignore CI results.
 
 **Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This targets the MarkGlyphSetsDef offset directory itself, distinct from the previously covered Coverage payload boundaries. Production code remains unchanged unless the test demonstrates a parser defect.
