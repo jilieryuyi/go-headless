@@ -65736,14 +65736,9 @@ func TestItemVariationStoreDecodedMatrixBudgetBoundary(t *testing.T) {
 		if err != nil {
 			t.Fatalf("probe over-budget physical range: %v", err)
 		}
-		if len(ranges) != 1 || ranges[0].start != uint64(regionEndForMatrixBudget(regionCount)) ||
+		if len(ranges) != 1 || ranges[0].start != 16 ||
 			ranges[0].end != uint64(len(data)) {
 			t.Fatalf("over-budget physical ranges = %+v, want one complete child range [16,%d)", ranges, len(data))
 		}
 	})
-}
-
-func regionEndForMatrixBudget(regionCount int) int {
-	// Store header (one offset) followed by a zero-axis RegionList header.
-	return 8 + 4 + 4 + regionCount*0
 }
