@@ -5749,7 +5749,9 @@ func gposGlyphOutlinePoint(font *FontContainer, glyph, pointIndex uint16, coordi
 	if font == nil {
 		return GlyphPoint{}, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
 	}
-	if len(coordinates) == 0 {
+	// A variable font may have gvar deltas active at its default instance,
+	// even when the caller supplied no explicit axis overrides.
+	if _, variable := font.Table("fvar"); !variable {
 		return font.GlyphOutlinePoint(glyph, pointIndex)
 	}
 	outline, err := font.GlyphOutlineAtVariation(glyph, coordinates)
