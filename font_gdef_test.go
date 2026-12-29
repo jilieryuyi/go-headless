@@ -5476,37 +5476,45 @@ func TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges(t *test
 }
 
 // TestOpenTypeGDEFRejectsUndefinedVersion verifies that only the standardized
-// GDEF 1.0, 1.2, and 1.3 headers are accepted.
+// GDEF 1.0, 1.2, and 1.3 headers are accepted, including major-version bounds.
 func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
 	for _, version := range []struct {
+		major   uint16
 		minor   uint16
 		wantErr bool
 	}{
-		{minor: 0},
-		{minor: 1, wantErr: true},
-		{minor: 2},
-		{minor: 3},
-		{minor: 4, wantErr: true},
+		{major: 1, minor: 0},
+		{major: 1, minor: 1, wantErr: true},
+		{major: 1, minor: 2},
+		{major: 1, minor: 3},
+		{major: 1, minor: 4, wantErr: true},
+		{major: 1, minor: ^uint16(0), wantErr: true},
+		{major: 0, minor: 0, wantErr: true},
+		{major: 0, minor: 2, wantErr: true},
+		{major: 2, minor: 0, wantErr: true},
+		{major: 2, minor: 2, wantErr: true},
+		{major: ^uint16(0), minor: ^uint16(0), wantErr: true},
 	} {
 		headerSize := 12
-		if version.minor >= 2 && version.minor <= 3 {
+		if version.minor == 2 || version.minor == 3 {
 			headerSize = 14
 		}
 		if version.minor == 3 {
 			headerSize = 18
 		}
 		data := make([]byte, headerSize)
-		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[0:], version.major)
 		binary.BigEndian.PutUint16(data[2:], version.minor)
 		_, err := parseOpenTypeGDEF(data, 8)
 		if version.wantErr {
 			if err == nil || !strings.Contains(err.Error(), "unsupported GDEF version") {
-				t.Fatalf("GDEF version 1.%d error = %v, want unsupported-version error", version.minor, err)
+				t.Fatalf("GDEF version %d.%d error = %v, want unsupported-version error",
+					version.major, version.minor, err)
 			}
 			continue
 		}
 		if err != nil {
-			t.Fatalf("GDEF version 1.%d rejected: %v", version.minor, err)
+			t.Fatalf("GDEF version %d.%d rejected: %v", version.major, version.minor, err)
 		}
 	}
 }
