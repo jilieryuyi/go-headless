@@ -827,3 +827,13 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run formatting, focused Stage 4522 tests, all existing ItemVariationStore overlap/alias/adjacency and budget-boundary regressions, relevant fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
 
 **Status:** IMPLEMENTED; awaiting user local validation. This stage tests the boundary between the range probe's physical-structure contract and the decoder/preflight decoded-allocation budget. Validation precedence is intentional: decoder and preflight report budget overflow before their later overlap check; the physical range probe independently rejects overlapping child storage.
+
+## Font Stage 4523 — reject ItemVariationData payloads that intrude into a following VariationRegionList (2026-12-29)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a minimal ItemVariationStore fixture where the ItemVariationData header and region-index array end exactly at the VariationRegionList start; require the decoder, encoded-length preflight, and physical range probe to accept the adjacency.
+- [ ] Extend the same child by one delta-row byte into the VariationRegionList; require all three paths to reject the cross-structure overlap, even though the child header itself remains entirely before the region list.
+- [ ] Keep the VariationRegionList valid (one zero-axis region) and the overlapping row byte valid as a delta, so the regression isolates physical extent validation rather than malformed child contents.
+- [ ] Run formatting, focused Stage 4523 tests, existing ItemVariationStore overlap/adjacency/budget regressions and fuzz seeds, related VariationIndex / VariationRegion / GDEF / HVAR / VVAR / MVAR tests, and `go test ./... -timeout=300s`. Ignore CI results.
+
+**Status:** PLANNED; this closes the complementary case to the existing regression where an ItemVariationData fixed header starts inside a VariationRegionList: a child may start before the region list yet its computed payload can still intrude into it.
