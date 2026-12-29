@@ -5788,7 +5788,7 @@ func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 // CursivePos uses separate RTL cross-stream and horizontal passes, so resolving
 // the unused axis in either pass can introduce an irrelevant overflow or
 // VariationIndex failure before the coordinate is actually consumed.
-func effectiveGPOSAnchorAxis(anchor *gposMarkBaseAnchor, designValue float64, device *gposDeviceTable, context *gposDeviceContext, scale float64) (float64, error) {
+func effectiveGPOSAnchorAxis(designValue float64, device *gposDeviceTable, context *gposDeviceContext, scale float64) (float64, error) {
 	if math.IsNaN(scale) || math.IsInf(scale, 0) {
 		return 0, errors.New("goheadless: GPOS Anchor scale must be finite")
 	}
@@ -5843,7 +5843,7 @@ func effectiveGPOSAnchorXPositionForGlyph(anchor *gposMarkBaseAnchor, context *g
 		}
 		designX = float64(point.X)
 	}
-	return effectiveGPOSAnchorAxis(anchor, designX, anchor.XDevice, context, scale)
+	return effectiveGPOSAnchorAxis(designX, anchor.XDevice, context, scale)
 }
 
 func effectiveGPOSAnchorYPositionForGlyph(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64, glyph uint16) (float64, error) {
@@ -5861,7 +5861,7 @@ func effectiveGPOSAnchorYPositionForGlyph(anchor *gposMarkBaseAnchor, context *g
 		}
 		designY = float64(point.Y)
 	}
-	return effectiveGPOSAnchorAxis(anchor, designY, anchor.YDevice, context, scale)
+	return effectiveGPOSAnchorAxis(designY, anchor.YDevice, context, scale)
 }
 
 func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY float64, context *gposDeviceContext, scale float64) (float64, float64, error) {
