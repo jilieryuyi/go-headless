@@ -1025,16 +1025,32 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4544 — bound MarkAttachClassDef format 2 records by ItemVariationStore (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add a GDEF 1.3 MarkAttachClassDef format 2 fixture with one six-byte range record and a following valid empty ItemVariationStore.
+- [x] Verify an ItemVariationStore offset overlapping the final class-value byte is rejected, while exact adjacency parses both children and preserves the attachment class.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4544 test.
+- [ ] Run related MarkAttachClassDef/ClassDef format 1/2 and GDEF 1.3 ItemVariationStore sibling-boundary regressions.
+- [ ] Run `go test ./... -timeout=300s` in a fresh local test process/environment; investigate only reproducible product/test failures, not CI. Ignore CI results.
+- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. The fixture exercises the GDEF 1.3 32-bit ItemVariationStore offset as the sibling boundary for MarkAttachClassDef format 2.
+
+**Acceptance:** MarkAttachClassDef format 2 range records cannot borrow bytes from the following ItemVariationStore; exact adjacency must preserve the decoded attachment class and valid variation store.
+
+---
+
 ## Font Stage 4543 — bound GDEF ClassDef format 2 range records by the next sibling (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add a GDEF GlyphClassDef format 2 fixture with one range record followed by MarkAttachClassDef; overlap the sibling start with the final class-value byte.
 - [x] Verify the truncated range record is rejected and exact adjacency parses both class definitions with intact decoded values.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4543 test.
-- [ ] Run related GDEF ClassDef format 1/2, MarkAttachClassDef, and top-level sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
-- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
+- [x] User-local gofmt and the focused Stage 4543 test passed.
+- [x] User-local GDEF ClassDef format 1/2 and sibling-boundary regression command passed; the full suite was attempted but hit a Windows socket-buffer/queue resource error in an unrelated local HTTP navigation test, followed by test-handler double-close panics. Ignore CI results.
+- [x] Changes remain on `main`; latest root log reviewed and next local test commands are provided after commits.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This extends GDEF ClassDef sibling-boundary coverage from format 1's inline class array to format 2's six-byte range records. Production code remains unchanged unless the test demonstrates a parser defect.
+**Status:** FOCUSED ACCEPTED; FULL-SUITE ENVIRONMENTAL BLOCKER. The Stage 4543 focused test and related GDEF ClassDef regressions passed. The full-suite attempt failed before indicating a GDEF defect: a local HTTP navigation test could not acquire socket resources on Windows, and subsequent HTTP test handlers panicked while closing already-closed channels. Rerun the full suite in a fresh test process/environment to establish full-suite acceptance. Production code is unchanged.
 
 **Acceptance:** A GDEF GlyphClassDef format 2 range record must be wholly contained before MarkAttachClassDef; exact adjacency remains valid and preserves both parsed class arrays.
 
