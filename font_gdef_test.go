@@ -5666,3 +5666,38 @@ func TestOpenTypeGDEFClassDefinitionFormat2ExpandsSparseRanges(t *testing.T) {
 		t.Errorf("MarkAttachClassDef classes = %v, want %v", got.markAttachClasses, wantMarkAttachClasses)
 	}
 }
+
+
+// TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges checks the
+// shared GlyphClassDef and MarkAttachClassDef format-2 parser against malformed
+// range records and glyph bounds.
+func TestOpenTypeGDEFClassDefinitionFormat2RejectsMalformedRanges(t *testing.T) {
+	cases := []struct {
+		name string
+		def  []byte
+	}{
+		{name: "truncated_range_record", def: []byte{0, 2, 0, 1, 0, 1, 0, 2, 0}},
+		{name: "reversed_range", def: []byte{0, 2, 0, 1, 0, 3, 0, 2, 0, 1}},
+		{name: "overlapping_ranges", def: []byte{0, 2, 0, 2, 0, 1, 0, 3, 0, 1, 0, 3, 0, 4, 0, 2}},
+		{name: "range_exceeds_glyph_count", def: []byte{0, 2, 0, 1, 0, 7, 0, 8, 0, 1}},
+	}
+	for _, classDef := range []struct {
+		name  string
+		field int
+	}{
+		{name: "GlyphClassDef", field: 4},
+		{name: "MarkAttachClassDef", field: 10},
+	} {
+		for _, tc := range cases {
+			t.Run(classDef.name+"/"+tc.name, func(t *testing.T) {
+				data := make([]byte, 12+len(tc.def))
+				binary.BigEndian.PutUint32(data, 0x00010000)
+				binary.BigEndian.PutUint16(data[classDef.field:], 12)
+				copy(data[12:], tc.def)
+				if _, err := parseOpenTypeGDEF(data, 8); err == nil {
+					t.Fatalf("%s accepted malformed ClassDef format 2 data %x", classDef.name, tc.def)
+				}
+			})
+		}
+	}
+}

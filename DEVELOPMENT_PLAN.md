@@ -384,9 +384,20 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [ ] Run `gofmt -w font_gdef_test.go` (also closes the outstanding Stage 4494/4495 formatting check).
 - [ ] Run the focused sparse-range regression, related GDEF/ClassDef tests, and the full `go test ./... -json -timeout=300s` suite. Ignore CI results.
 
-**Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+**Status:** FUNCTIONAL TESTS COMPLETED from root `debug.log` pulled onto commit `3fa1a36fe3910f625d9714db888524e5625fb6b4`: the sparse-range regression passed in the related GDEF/MarkGlyphSetsDef/MarkFilteringSet/LookupFlag run, and the full `go test ./... -timeout=300s` suite passed. The log did not run `gofmt -w font_gdef_test.go` or the specifically requested JSON-mode full-suite command; those checks remain pending. Ignore CI results.
 
 **Acceptance:** ClassDef format 2 expands each declared range into the correct glyph slots, preserves gaps as class zero, and keeps GlyphClassDef's 0–4 class domain independent from MarkAttachClassDef's full uint16 attachment-class domain.
+
+## Font Stage 4497 — reject malformed GDEF ClassDef format 2 ranges (2026-12-29)
+
+- [x] Extend the existing `font_gdef_test.go`; do not add a test file.
+- [x] Add malformed format-2 cases for truncated range records, reversed ranges, overlapping ranges, and glyph IDs beyond glyphCount, applied to both GlyphClassDef and MarkAttachClassDef.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused malformed-range regression.
+- [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** GDEF rejects malformed ClassDef format-2 range structures for both class-definition tables, including truncated, reversed, overlapping, and out-of-bounds ranges.
 
 ## Contributor workflow requirements
 
