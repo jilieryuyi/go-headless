@@ -6328,3 +6328,46 @@ func TestOpenTypeGDEFMarkGlyphSetCoverageCannotBorrowFromFollowingSet(t *testing
 		}
 	})
 }
+
+// TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild verifies
+// that the MarkGlyphSetsDef child itself is bounded by the next GDEF child.
+func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingGDEFChild(t *testing.T) {
+	build := func(glyphClassOffset int) []byte {
+		data := make([]byte, 36)
+		binary.BigEndian.PutUint32(data[0:], 0x00010002)
+		binary.BigEndian.PutUint16(data[4:], uint16(glyphClassOffset))
+		binary.BigEndian.PutUint16(data[12:], 14)
+		sets := data[14:glyphClassOffset]
+		binary.BigEndian.PutUint16(sets[0:], 1) // MarkGlyphSetsDef format.
+		binary.BigEndian.PutUint16(sets[2:], 1) // One mark glyph set.
+		binary.BigEndian.PutUint32(sets[4:], 8)
+		binary.BigEndian.PutUint16(sets[8:], 1) // Coverage format 1.
+		binary.BigEndian.PutUint16(sets[10:], 1)
+		binary.BigEndian.PutUint16(sets[12:], 2)
+		classDef := data[glyphClassOffset:]
+		binary.BigEndian.PutUint16(classDef[0:], 1) // ClassDef format 1.
+		binary.BigEndian.PutUint16(classDef[2:], 0)
+		binary.BigEndian.PutUint16(classDef[4:], 1)
+		binary.BigEndian.PutUint16(classDef[6:], 1)
+		return data
+	}
+
+	t.Run("reject_mark_glyph_sets_coverage_borrowing_from_next_child", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(27), 8); err == nil {
+			t.Fatal("MarkGlyphSetsDef Coverage borrowed its final glyph byte from GlyphClassDef")
+		}
+	})
+
+	t.Run("accept_exact_gdef_child_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(28), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent GDEF children: %v", err)
+		}
+		if len(parsed.markGlyphSets) != 1 || len(parsed.markGlyphSets[0]) != 1 || parsed.markGlyphSets[0][0] != 2 {
+			t.Fatalf("mark glyph sets = %v, want [[2]]", parsed.markGlyphSets)
+		}
+		if len(parsed.glyphClasses) != 1 || parsed.glyphClasses[0] != 1 {
+			t.Fatalf("glyph classes = %v, want [1]", parsed.glyphClasses)
+		}
+	})
+}
