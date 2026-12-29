@@ -18791,6 +18791,207 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 	}
 }
 
+func TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks(t *testing.T) {
+	for _, rtl := range []bool{false, true} {
+		for _, extension := range []bool{false, true} {
+			name := "direct"
+			lookupType, subtableStart := uint16(3), 56
+			if extension {
+				name, lookupType, subtableStart = "ExtensionPos", 9, 64
+			}
+			if rtl {
+				name += "-RTL"
+			}
+			t.Run(name, func(t *testing.T) {
+				gpos := make([]byte, subtableStart+34)
+				binary.BigEndian.PutUint16(gpos[0:], 1)
+				binary.BigEndian.PutUint16(gpos[4:], 10)
+				binary.BigEndian.PutUint16(gpos[6:], 30)
+				binary.BigEndian.PutUint16(gpos[8:], 44)
+				binary.BigEndian.PutUint16(gpos[10:], 1)
+				copy(gpos[12:16], "DFLT")
+				binary.BigEndian.PutUint16(gpos[16:], 8)
+				binary.BigEndian.PutUint16(gpos[18:], 4)
+				binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+				binary.BigEndian.PutUint16(gpos[26:], 1)
+				binary.BigEndian.PutUint16(gpos[28:], 0)
+				binary.BigEndian.PutUint16(gpos[30:], 1)
+				copy(gpos[32:36], "curs")
+				binary.BigEndian.PutUint16(gpos[36:], 8)
+				binary.BigEndian.PutUint16(gpos[40:], 1)
+				binary.BigEndian.PutUint16(gpos[42:], 0)
+				binary.BigEndian.PutUint16(gpos[44:], 1)
+				binary.BigEndian.PutUint16(gpos[46:], 4)
+				binary.BigEndian.PutUint16(gpos[48:], lookupType)
+				lookupFlag := uint16(0x0008) // IGNORE_MARKS
+				if rtl {
+					lookupFlag |= 0x0001 // RIGHT_TO_LEFT
+				}
+				binary.BigEndian.PutUint16(gpos[50:], lookupFlag)
+				binary.BigEndian.PutUint16(gpos[52:], 1)
+				binary.BigEndian.PutUint16(gpos[54:], 8)
+				if extension {
+					binary.BigEndian.PutUint16(gpos[56:], 1)
+					binary.BigEndian.PutUint16(gpos[58:], 3)
+					binary.BigEndian.PutUint32(gpos[60:], 8)
+				}
+
+				sub := gpos[subtableStart:]
+				binary.BigEndian.PutUint16(sub[0:], 1)
+				binary.BigEndian.PutUint16(sub[2:], 14)
+				binary.BigEndian.PutUint16(sub[4:], 2)
+				binary.BigEndian.PutUint16(sub[8:], 22)
+				binary.BigEndian.PutUint16(sub[10:], 28)
+				// Coverage contains the two cursive endpoints; glyph 2 is
+				// deliberately absent and is filtered by the real GDEF class.
+				binary.BigEndian.PutUint16(sub[14:], 1)
+				binary.BigEndian.PutUint16(sub[16:], 2)
+				binary.BigEndian.PutUint16(sub[18:], 1)
+				binary.BigEndian.PutUint16(sub[20:], 3)
+				binary.BigEndian.PutUint16(sub[22:], 1)
+				binary.BigEndian.PutUint16(sub[24:], 10)
+				binary.BigEndian.PutUint16(sub[26:], 20)
+				binary.BigEndian.PutUint16(sub[28:], 1)
+				binary.BigEndian.PutUint16(sub[30:], 3)
+				binary.BigEndian.PutUint16(sub[32:], 4)
+
+				// GDEF 1.0 GlyphClassDef format 1: glyph 1 is a base,
+				// glyph 2 is a mark, and glyph 3 is a base.
+				gdef := make([]byte, 20)
+				binary.BigEndian.PutUint16(gdef[0:], 1)
+				binary.BigEndian.PutUint16(gdef[2:], 0)
+				binary.BigEndian.PutUint16(gdef[4:], 12)
+				binary.BigEndian.PutUint16(gdef[12:], 1)
+				binary.BigEndian.PutUint16(gdef[14:], 1)
+				binary.BigEndian.PutUint16(gdef[16:], 3)
+				binary.BigEndian.PutUint16(gdef[18:], 1)
+				// The third class value follows the two-byte class-count
+				// field; keep the complete format-1 record explicit.
+				gdef = append(gdef, 3, 1)
+
+				fontData := make([]byte, len(gpos)+len(gdef)+20+10+6)
+				copy(fontData, gpos)
+				gdefOffset := uint32(len(gpos))
+				copy(fontData[int(gdefOffset):], gdef)
+				headOffset := gdefOffset + uint32(len(gdef))
+				hheaOffset := headOffset + 20
+				maxpOffset := hheaOffset + 10
+				binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+				binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+				font := &FontContainer{data: fontData, tables: map[string]FontTable{
+					"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+					"GDEF": {Offset: gdefOffset, Length: uint32(len(gdef))},
+					"head": {Offset: headOffset, Length: 20},
+					"hhea": {Offset: hheaOffset, Length: 10},
+					"maxp": {Offset: maxpOffset, Length: 6},
+				}}
+				lookups, err := font.parseSelectedGPOSPairLookups(nil)
+				if err != nil {
+					t.Fatalf("select GDEF-filtered cursive lookup: %v", err)
+				}
+				if len(lookups) != 1 || lookups[0].cursive == nil || lookups[0].glyphDefinition == nil {
+					t.Fatalf("selected lookups = %+v, want CursivePos with parsed GDEF", lookups)
+				}
+				if !lookups[0].glyphDefinition.hasGlyphClassDef || !gposLookupIgnoresGlyph(lookups[0], 2) {
+					t.Fatalf("selected lookup did not retain GDEF IgnoreMarks metadata: %+v", lookups[0])
+				}
+
+				shaped := ShapedText{Clusters: []ShapedCluster{
+					{Text: "left", GlyphID: 1, HasGlyph: true, Advance: 5},
+					{Text: "mark", GlyphID: 2, HasGlyph: true, Advance: 4, XOffset: 7, YOffset: 8},
+					{Text: "right", GlyphID: 3, HasGlyph: true, Advance: 7},
+				}}
+				beforeMark := shaped.Clusters[1]
+				if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+					t.Fatalf("apply selected GDEF-filtered cursive: %v", err)
+				}
+				if got := shaped.Clusters[1]; got != beforeMark {
+					t.Fatalf("filtered mark cluster changed: got %+v, want unchanged %+v", got, beforeMark)
+				}
+				if shaped.Clusters[2].XOffset != 16 {
+					t.Fatalf("right endpoint XOffset = %v, want 16 including skipped mark advance", shaped.Clusters[2].XOffset)
+				}
+				if rtl {
+					if shaped.Clusters[0].YOffset != -16 || shaped.Clusters[2].YOffset != 0 {
+						t.Fatalf("RTL cross-stream placement = left %v, right %v; want -16 and 0", shaped.Clusters[0].YOffset, shaped.Clusters[2].YOffset)
+					}
+				} else if shaped.Clusters[2].YOffset != 16 {
+					t.Fatalf("LTR right endpoint YOffset = %v, want 16", shaped.Clusters[2].YOffset)
+				}
+			})
+		}
+	}
+}
+
+func TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks(t *testing.T) {
+	gpos := make([]byte, 56+34)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 30)
+	binary.BigEndian.PutUint16(gpos[8:], 44)
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "curs")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+	binary.BigEndian.PutUint16(gpos[46:], 4)
+	binary.BigEndian.PutUint16(gpos[48:], 3)
+	binary.BigEndian.PutUint16(gpos[50:], 0x0008)
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 8)
+	sub := gpos[56:]
+	binary.BigEndian.PutUint16(sub[0:], 1)
+	binary.BigEndian.PutUint16(sub[2:], 14)
+	binary.BigEndian.PutUint16(sub[4:], 2)
+	binary.BigEndian.PutUint16(sub[8:], 22)
+	binary.BigEndian.PutUint16(sub[10:], 28)
+	binary.BigEndian.PutUint16(sub[14:], 1)
+	binary.BigEndian.PutUint16(sub[16:], 2)
+	binary.BigEndian.PutUint16(sub[18:], 1)
+	binary.BigEndian.PutUint16(sub[20:], 3)
+	binary.BigEndian.PutUint16(sub[22:], 1)
+	binary.BigEndian.PutUint16(sub[24:], 10)
+	binary.BigEndian.PutUint16(sub[26:], 20)
+	binary.BigEndian.PutUint16(sub[28:], 1)
+	binary.BigEndian.PutUint16(sub[30:], 3)
+	binary.BigEndian.PutUint16(sub[32:], 4)
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{data: fontData, tables: map[string]FontTable{
+		"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+		"head": {Offset: headOffset, Length: 20},
+		"hhea": {Offset: hheaOffset, Length: 10},
+		"maxp": {Offset: maxpOffset, Length: 6},
+	}}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{Text: "left", GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 1},
+		{Text: "mark", GlyphID: 2, HasGlyph: true, Advance: 4, XOffset: 7, YOffset: 8},
+		{Text: "right", GlyphID: 3, HasGlyph: true, Advance: 7, YOffset: 2},
+	}}
+	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1)
+	if err == nil || !strings.Contains(err.Error(), "require a GDEF GlyphClassDef") {
+		t.Fatalf("selected IgnoreMarks without GDEF error = %v, want missing GlyphClassDef error", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("missing GDEF changed shaped clusters: got %+v, want %+v", shaped.Clusters, before)
+	}
+}
+
 func TestSelectedGPOSCursivePositioningCoverageFormat2(t *testing.T) {
 	for _, extension := range []bool{false, true} {
 		name, lookupType, subtableStart := "direct", uint16(3), 56
