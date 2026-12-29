@@ -65427,9 +65427,11 @@ func TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap(t *
 
 		binary.BigEndian.PutUint16(data[16:18], 1) // One axis.
 		binary.BigEndian.PutUint16(data[18:20], 1) // One region.
-		binary.BigEndian.PutUint16(data[20:22], uint16(int16(-16384)))
+		negativeRegionStart := int16(-16384)
+		positiveRegionEnd := int16(16384)
+		binary.BigEndian.PutUint16(data[20:22], uint16(negativeRegionStart))
 		binary.BigEndian.PutUint16(data[22:24], 0)
-		binary.BigEndian.PutUint16(data[24:26], uint16(int16(16384)))
+		binary.BigEndian.PutUint16(data[24:26], uint16(positiveRegionEnd))
 
 		// ItemVariationData at [26,54): two rows, one LONG_WORDS int32
 		// delta followed by two int16 deltas in each row.
@@ -65440,13 +65442,18 @@ func TestItemVariationStoreLongWordsMixedRowsPreserveExtentsAndRejectOverlap(t *
 			binary.BigEndian.PutUint16(data[32+i*2:34+i*2], 0)
 		}
 		row := 38
+		negativeShortDelta := int16(-2)
+		positiveShortDelta := int16(300)
+		negativeWordDelta := int32(-7)
+		positiveShortDelta2 := int16(8)
+		negativeShortDelta2 := int16(-9)
 		binary.BigEndian.PutUint32(data[row:row+4], 0x01020304)
-		binary.BigEndian.PutUint16(data[row+4:row+6], uint16(int16(-2)))
-		binary.BigEndian.PutUint16(data[row+6:row+8], uint16(int16(300)))
+		binary.BigEndian.PutUint16(data[row+4:row+6], uint16(negativeShortDelta))
+		binary.BigEndian.PutUint16(data[row+6:row+8], uint16(positiveShortDelta))
 		row += 8
-		binary.BigEndian.PutUint32(data[row:row+4], uint32(int32(-7)))
-		binary.BigEndian.PutUint16(data[row+4:row+6], uint16(int16(8)))
-		binary.BigEndian.PutUint16(data[row+6:row+8], uint16(int16(-9)))
+		binary.BigEndian.PutUint32(data[row:row+4], uint32(negativeWordDelta))
+		binary.BigEndian.PutUint16(data[row+4:row+6], uint16(positiveShortDelta2))
+		binary.BigEndian.PutUint16(data[row+6:row+8], uint16(negativeShortDelta2))
 
 		// The second child is empty. At offset 54 it is exactly adjacent;
 		// at offset 53 its header intrudes into the final byte of row two.
