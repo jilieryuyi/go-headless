@@ -6035,6 +6035,49 @@ func TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling(t *testing
 	}
 }
 
+// TestOpenTypeGDEF13ItemVariationStoreOffsetEndBoundaries verifies that
+// uint32 ItemVariationStore offsets are checked against the containing GDEF
+// table before any child header is read or an offset is converted to int.
+func TestOpenTypeGDEF13ItemVariationStoreOffsetEndBoundaries(t *testing.T) {
+	build := func(offset uint32) []byte {
+		data := make([]byte, 30)
+		binary.BigEndian.PutUint32(data[0:], 0x00010003)
+		binary.BigEndian.PutUint32(data[14:], offset)
+		// Minimal valid 12-byte ItemVariationStore at byte 18.
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint32(data[20:], 8)
+		binary.BigEndian.PutUint16(data[24:], 0)
+		binary.BigEndian.PutUint16(data[26:], 0)
+		binary.BigEndian.PutUint16(data[28:], 0)
+		return data
+	}
+
+	t.Run("accept_child_at_first_byte_after_header", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(18), 8)
+		if err != nil {
+			t.Fatalf("parse ItemVariationStore adjacent to GDEF header: %v", err)
+		}
+		if parsed.variationStore == nil {
+			t.Fatal("valid boundary ItemVariationStore was not retained")
+		}
+	})
+
+	for _, tc := range []struct {
+		name   string
+		offset uint32
+	}{
+		{name: "reject_offset_at_table_end", offset: 30},
+		{name: "reject_offset_one_byte_before_table_end", offset: 29},
+		{name: "reject_maximum_uint32_offset", offset: ^uint32(0)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(build(tc.offset), 8); err == nil {
+				t.Fatalf("GDEF accepted ItemVariationStore offset %#x outside its complete child range", tc.offset)
+			}
+		})
+	}
+}
+
 // TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset verifies that the
 // GDEF 1.3 ItemVariationStore offset is not truncated to the legacy uint16
 // range, and that the complete store extent is still bounded by the table.
