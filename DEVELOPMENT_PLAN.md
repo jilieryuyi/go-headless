@@ -703,3 +703,21 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** REGRESSION TEST COMMITTED TO `main`; local verification pending user feedback.
 
 **Acceptance:** The LONG_WORDS flag affects only encoded delta-row widths; with zero rows it contributes no bytes to the child extent, while region-index payload bytes remain included and an exactly adjacent sibling remains valid.
+
+
+## Font Stage 4516 — verify mixed-width LONG_WORDS delta-row extents (2026-12-29)
+
+- [x] Extend the existing `font_test.go`; do not add a test file.
+- [x] Add a valid ItemVariationData fixture with LONG_WORDS enabled, one int32 delta followed by two int16 deltas per row, and multiple rows.
+- [x] Reverse the logical offset-table order relative to physical storage and place an empty sibling exactly at the mixed-width row extent.
+- [x] Assert decoded signed delta values, logical subtable order, encoded store extent, and exact adjacent physical ranges.
+- [x] Add a negative control placing the next sibling header one byte inside the final mixed-width row; require the decoder, encoded-length preflight, and physical range probe to reject the overlap.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused Stage 4515 zero-row LONG_WORDS and Stage 4516 mixed-width LONG_WORDS regressions.
+- [ ] Run ItemVariationStore overlap/alias/adjacency tests and both ItemVariationStore fuzz seed suites.
+- [ ] Run related VariationIndex/VariationRegion/GDEF/HVAR/VVAR/MVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** REGRESSION COVERAGE COMMITTED TO `main`; local formatting and runtime validation are pending. The production decoder, encoded-length preflight, and range probe already use the same LONG_WORDS width rule; this stage adds an explicit mixed-width, multi-row agreement regression. Stage 4515's local validation also remains pending and is included in the next focused command.
+
+**Commits:** `0252a0453f54d7b0f036b235b748c3205d216784` (test); `18c6acfcc1b6b3a3c435ab18bdc76243a361ee4e` (signed fixture encoding).
