@@ -914,14 +914,27 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Reuse the existing `font_gdef_test.go`; no new test file.
 - [x] Add `TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset` with a valid empty ItemVariationStore placed at offset `0x10000`, beyond the legacy 16-bit range.
 - [x] Add a one-byte-truncated table-end control to verify the VariationRegionList header cannot extend past the containing GDEF table.
-- [ ] Run `gofmt -w font_gdef_test.go`.
-- [ ] Run the focused Stage 4528 test and the Stage 4527 five-sibling alias / GDEF top-level offset tests.
-- [ ] Run related GDEF 1.2/1.3, ItemVariationStore extent/budget, and VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [x] Run `gofmt -w font_gdef_test.go`; user root `debug.log` exit 0.
+- [x] Run the focused Stage 4528 test and the Stage 4527 five-sibling alias / GDEF top-level offset tests; all subtests passed.
+- [x] Run `go test ./... -timeout=300s`; all packages with tests passed, exit 0. Ignore CI results.
 - [x] Keep tests in existing font test files, work directly on `main`, and provide the next local test command after each code commit.
 
 - [x] Inspect the user's root `debug.log`: the valid `0x10000` offset control passed, but the truncated-table subtest panicked while constructing the fixture because the fixture allocated only 11 bytes and then wrote a 2-byte field at relative offset 10.
 - [x] Fix the fixture to build the complete 12-byte ItemVariationStore first and only then truncate the containing GDEF byte slice to the requested table length. No production parser change.
 
-**Status:** TEST FIX COMMITTED TO `main`; rerun formatting and all Stage 4528 runtime validation. The original log failure is a test-fixture construction panic, not evidence of a parser failure.
+**Status:** ACCEPTED. The latest user-provided root `debug.log` confirms formatting, both Stage 4528 focused subtests (full 32-bit offset acceptance and truncated table-end rejection), all five Stage 4527 sibling-alias cases, top-level GDEF offset validation, and the complete `go test ./... -timeout=300s` suite passed (exit 0). The earlier failure was isolated to fixture construction and is resolved.
 
 **Acceptance:** A valid GDEF 1.3 ItemVariationStore at offset `0x10000` is parsed without uint16 truncation; a store whose required VariationRegionList header extends one byte beyond the GDEF table is rejected.
+
+
+## Font Stage 4529 — reject GDEF 1.3 ItemVariationStore offsets at and beyond the table end (2026-12-29)
+
+- [ ] Reuse `font_gdef_test.go`; do not add a test file or alter production parsing unless a regression is exposed.
+- [ ] Add a boundary test for a valid minimal 12-byte ItemVariationStore at the GDEF table's final valid child start, plus malformed uint32 offsets equal to the table length, one byte before the table end, and the maximum uint32 value.
+- [ ] Ensure the malformed offsets are rejected cleanly without panic or uint32-to-int wraparound; retain the valid exact-boundary control.
+- [ ] Run `gofmt -w font_gdef_test.go`, focused Stage 4529 and existing Stage 4528/4527 GDEF offset tests, related GDEF / ItemVariationStore extent and budget / VariationIndex regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep work on `main`, update this plan with user-log evidence, and provide the next local test command after each code commit.
+
+**Status:** IN PROGRESS; regression coverage committed, awaiting user-local formatting and test evidence.
+
+**Acceptance:** A GDEF 1.3 ItemVariationStore beginning exactly at the first byte after the GDEF header is accepted when its full contents fit; offsets at the table end, one byte before the end, or `0xffffffff` are rejected without panic.
