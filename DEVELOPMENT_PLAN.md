@@ -435,9 +435,11 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Extend the existing `font_gdef_test.go`; do not add a test file.
 - [x] Add a maximum-domain regression for both GlyphClassDef and MarkAttachClassDef using glyphCount 65535 and the final valid glyph IDs 0xFFFD–0xFFFE.
 - [x] Verify the final range values, preceding default-class gap, and independent GlyphClassDef/MarkAttachClassDef class namespaces.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused maximum-domain regression.
+- [x] Inspect root `debug.log` pulled onto commit `3a90e19f5a36d3f248d5664fb08e5fd8495e49c4`: formatting passed, but the focused and related runs exposed a fixture panic before parser execution. The 28-byte fixture was too short for the second 10-byte ClassDef at offset 22.
+- [x] Correct the fixture allocation to 32 bytes, exactly covering the GDEF header and both adjacent 10-byte ClassDef records; retain the maximum-domain assertions.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused maximum-domain regression against this fix.
 - [ ] Run related GDEF/ClassDef/Coverage tests and `go test ./... -json -timeout=300s`. Ignore CI results.
 
-**Status:** REGRESSION TEST COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+**Status:** FIXTURE BOUNDS DEFECT IDENTIFIED AND CORRECTED ON MAIN; local formatting and runtime validation of the correction pending.
 
 **Acceptance:** GDEF format-2 range expansion handles the maximum uint16 glyph-count domain without endpoint overflow, while preserving the default gap and the separate attachment-class namespace.

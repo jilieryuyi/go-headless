@@ -5694,7 +5694,7 @@ func TestOpenTypeGDEFClassDefinitionFormat2AcceptsEmptyRanges(t *testing.T) {
 }
 
 func TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange(t *testing.T) {
-	data := make([]byte, 28)
+	data := make([]byte, 32)
 	binary.BigEndian.PutUint32(data, 0x00010000)
 	binary.BigEndian.PutUint16(data[4:], 12)  // GlyphClassDef.
 	binary.BigEndian.PutUint16(data[10:], 22) // MarkAttachClassDef.
