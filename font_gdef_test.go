@@ -7136,4 +7136,3 @@ func TestOpenTypeGDEFOpaqueAndTypedTopLevelChildrenCannotAlias(t *testing.T) {
 		})
 	}
 }
-
