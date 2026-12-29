@@ -66029,3 +66029,68 @@ func TestItemVariationStoreBudgetOverflowDoesNotHidePhysicalOverlap(t *testing.T
 		}
 	})
 }
+
+
+// TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList verifies
+// that a child beginning before the VariationRegionList cannot extend into it.
+func TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList(t *testing.T) {
+	const (
+		headerEnd  = 12
+		childOffset = headerEnd
+		regionOffset = 20
+	)
+	makeStore := func(itemCount uint16) []byte {
+		data := make([]byte, regionOffset+4)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], regionOffset)
+		binary.BigEndian.PutUint16(data[6:8], 1)
+		binary.BigEndian.PutUint32(data[8:12], childOffset)
+		binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0) // axisCount
+		binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 1) // regionCount
+		binary.BigEndian.PutUint16(data[childOffset:childOffset+2], itemCount)
+		binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0) // wordDeltaCount
+		binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 1) // regionIndexCount
+		binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0) // region index 0
+		return data
+	}
+
+	t.Run("child ending exactly at region list is accepted", func(t *testing.T) {
+		data := makeStore(0)
+		if _, err := parseOpenTypeItemVariationStore(data); err != nil {
+			t.Fatalf("decode adjacent child and region list: %v", err)
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("adjacent encoded extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+		ranges, err := itemVariationStoreItemDataRanges(data)
+		if err != nil {
+			t.Fatalf("probe adjacent child range: %v", err)
+		}
+		want := []variationStorageRange{{start: childOffset, end: regionOffset, kind: variationRangeStore}}
+		if !reflect.DeepEqual(ranges, want) {
+			t.Fatalf("adjacent child ranges = %+v, want %+v", ranges, want)
+		}
+	})
+
+	t.Run("one delta byte intruding into region list is rejected", func(t *testing.T) {
+		data := makeStore(1)
+		for name, check := range map[string]func() error{
+			"decoder": func() error {
+				_, err := parseOpenTypeItemVariationStore(data)
+				return err
+			},
+			"encoded-length preflight": func() error {
+				_, err := itemVariationStoreEncodedLength(data)
+				return err
+			},
+			"physical range probe": func() error {
+				_, err := itemVariationStoreItemDataRanges(data)
+				return err
+			},
+		} {
+			if err := check(); err == nil || !strings.Contains(err.Error(), "overlap") {
+				t.Errorf("%s error = %v, want physical overlap rejection", name, err)
+			}
+		}
+	})
+}
