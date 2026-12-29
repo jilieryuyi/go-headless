@@ -65239,7 +65239,6 @@ func TestItemVariationStoreZeroRowSubtablesKeepIndexExtentsAndLogicalOrder(t *te
 	}
 }
 
-
 // TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild verifies
 // that a zero-row child still owns its region-index payload when the next
 // child's fixed header is placed inside those index bytes.
