@@ -5323,6 +5323,42 @@ func TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder(t 
 
 // TestOpenTypeGDEFRejectsUndefinedVersion verifies that only the standardized
 // GDEF 1.0, 1.2, and 1.3 headers are accepted.
+// TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges
+// checks the minimum four-byte range rule for unparsed top-level child tables.
+func TestOpenTypeGDEFOpaqueChildOffsetsHonorVersionedHeaderAndTableEdges(t *testing.T) {
+	for _, version := range []struct {
+		name      string
+		value     uint32
+		headerEnd int
+	}{
+		{name: "GDEF 1.0", value: 0x00010000, headerEnd: 12},
+		{name: "GDEF 1.2", value: 0x00010002, headerEnd: 14},
+		{name: "GDEF 1.3", value: 0x00010003, headerEnd: 18},
+	} {
+		t.Run(version.name, func(t *testing.T) {
+			// AttachList and LigCaretList are opaque to this parser, but their
+			// offsets must still identify at least four bytes within the table.
+			data := make([]byte, 32)
+			binary.BigEndian.PutUint32(data, version.value)
+			binary.BigEndian.PutUint16(data[4:], uint16(version.headerEnd))
+			binary.BigEndian.PutUint16(data[6:], uint16(len(data)-4))
+			if _, err := parseOpenTypeGDEF(data, 8); err != nil {
+				t.Fatalf("accept opaque children at header end and final four-byte range: %v", err)
+			}
+
+			for _, offset := range []int{version.headerEnd - 1, len(data) - 3} {
+				bad := make([]byte, len(data))
+				binary.BigEndian.PutUint32(bad, version.value)
+				binary.BigEndian.PutUint16(bad[4:], uint16(offset))
+				if _, err := parseOpenTypeGDEF(bad, 8); err == nil ||
+					!strings.Contains(err.Error(), "GDEF child table offset out of bounds") {
+					t.Errorf("opaque child offset %d error = %v, want out-of-bounds rejection", offset, err)
+				}
+			}
+		})
+	}
+}
+
 func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
 	for _, version := range []struct {
 		minor   uint16
