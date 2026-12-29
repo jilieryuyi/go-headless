@@ -206,7 +206,15 @@ func validateItemVariationStoreRegionIndices(data []byte) error {
 	if headerEnd > uint64(len(data)) || regionStart < headerEnd || regionStart > uint64(len(data))-4 {
 		return fmt.Errorf("goheadless: invalid ItemVariationStore extent")
 	}
+	axisCount := uint64(binary.BigEndian.Uint16(data[int(regionStart) : int(regionStart)+2]))
 	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionStart)+2 : int(regionStart)+4]))
+	// Region-index validation is also a structural preflight: it must not
+	// accept valid-looking ItemVariationData references when the referenced
+	// VariationRegion axis records are physically truncated.
+	regionEnd := regionStart + 4 + axisCount*regionCount*6
+	if regionEnd > uint64(len(data)) {
+		return fmt.Errorf("goheadless: truncated VariationRegionList")
+	}
 	for i := uint64(0); i < dataCount; i++ {
 		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
 		if offset < headerEnd || offset > uint64(len(data))-6 {
