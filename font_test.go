@@ -23802,9 +23802,9 @@ func TestItemVariationStoreRejectsTruncatedDeltaRowsAtTableBoundary(t *testing.T
 		regionIndexCount = 2
 	)
 	modes := []struct {
-		name      string
-		wordRaw   uint16
-		rowBytes  int
+		name     string
+		wordRaw  uint16
+		rowBytes int
 	}{
 		{name: "short_words", wordRaw: 1, rowBytes: 3},
 		{name: "long_words", wordRaw: 0x8001, rowBytes: 6},
