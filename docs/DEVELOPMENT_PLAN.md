@@ -35077,3 +35077,14 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Test commits:** `be1125a4434f37ec627c7c674a3f63e37d9ec8a2`, `415c7a1e0f468c16fbb2e7592a35fff91693db5d`, `4da47667a5fe0aff6febe81d27465c3df2cc5b5a`, and `d9c0a3c0c42bd2bf343beefeb251cd1bc9741f34`. The anchor-coordinate fixture correction is the next pending test commit.
 
+
+
+### Stage 4489 follow-up — selected CursivePos baseline fixture expectations (2026-12-29)
+
+- [x] Read the latest root `debug.log`: both new Stage 4489 GDEF IgnoreMarks direct/ExtensionPos LTR/RTL cases and the missing-GDEF atomic rejection test pass after the Entry Anchor X fixture was corrected to 30.
+- [x] Isolate the remaining pre-existing `TestSelectedGPOSCursivePositioning` failures: its fixture encodes Exit Anchor X=10 and Entry Anchor X=30 with the left glyph advance=5, so the selected right endpoint X offset is `5 + 10 - 30 = -15`; the prior expected value 12 did not match the fixture coordinates in either direction.
+- [x] Correct only the four LTR/RTL direct/ExtensionPos assertions in that existing test; no production behavior changed and no new test file was added.
+- [ ] Run gofmt and the focused selected CursivePos tests locally.
+- [ ] Run the related GDEF/LookupFlag/ExtensionPos/CursivePos regressions and the full `go test ./... -json -timeout=300s` suite. Ignore all CI results.
+
+**Status:** EXPECTATION FIX COMMITTED TO `main`; the user's latest root `debug.log` confirms the Stage 4489 focused tests pass, while the older selected-CursivePos test still failed solely because its expected X offset contradicted the encoded anchors. Full runtime validation remains pending.
