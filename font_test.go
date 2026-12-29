@@ -65238,3 +65238,49 @@ func TestItemVariationStoreZeroRowSubtablesKeepIndexExtentsAndLogicalOrder(t *te
 		t.Fatalf("physical ranges = %+v, want %+v", ranges, want)
 	}
 }
+
+
+// TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild verifies
+// that a zero-row child still owns its region-index payload when the next
+// child's fixed header is placed inside those index bytes.
+func TestItemVariationStoreZeroRowIndexPayloadCannotOverlapNextChild(t *testing.T) {
+	// Header [0,16), region list [16,26), first child [26,34),
+	// and a forged second child header [32,38) intruding into the
+	// first child's two-byte region-index array.
+	data := make([]byte, 38)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], 16)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], 26)
+	binary.BigEndian.PutUint32(data[12:16], 32)
+
+	binary.BigEndian.PutUint16(data[16:18], 1) // One axis.
+	binary.BigEndian.PutUint16(data[18:20], 1) // One region.
+	// The region support coordinates are all zero and therefore valid.
+
+	binary.BigEndian.PutUint16(data[26:28], 0) // First child: zero rows.
+	binary.BigEndian.PutUint16(data[28:30], 0) // Zero word deltas.
+	binary.BigEndian.PutUint16(data[30:32], 1) // One region index.
+	binary.BigEndian.PutUint16(data[32:34], 0) // Region zero; also child 2 itemCount.
+	binary.BigEndian.PutUint16(data[34:36], 0) // Child 2 word delta count.
+	binary.BigEndian.PutUint16(data[36:38], 0) // Child 2 region index count.
+
+	t.Run("decoder", func(t *testing.T) {
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "overlaps ItemVariationData") {
+			t.Fatalf("decoder error = %v, want overlapping ItemVariationData rejection", err)
+		}
+	})
+	t.Run("encoded length preflight", func(t *testing.T) {
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "overlaps ItemVariationData") {
+			t.Fatalf("preflight error = %v, want overlapping ItemVariationData rejection", err)
+		}
+	})
+	t.Run("physical range probe", func(t *testing.T) {
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil ||
+			!strings.Contains(err.Error(), "overlapping ItemVariationData") {
+			t.Fatalf("range probe error = %v, want overlapping ItemVariationData rejection", err)
+		}
+	})
+}
