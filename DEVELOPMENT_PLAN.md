@@ -347,13 +347,23 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Extend the existing malformed MarkGlyphSetsDef test in `font_gdef_test.go`; do not add a test file.
 - [x] Add malformed format-2 cases for truncated records, reversed ranges, glyph IDs outside glyphCount, incorrect startCoverageIndex, overlapping ranges, and out-of-order ranges.
-- [ ] Run gofmt and the focused malformed MarkGlyphSetsDef regression locally.
-- [ ] Run related GDEF/Coverage/MarkFilteringSet tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Read the latest root `debug.log`: the six new malformed format-2 subtests passed in the related GDEF/Coverage/MarkFilteringSet/LookupFlag run; the complete `go test ./... -timeout=300s` run also passed. The log was pulled onto Stage 4493 commit `674c6ccae8857c82741ebc509c30bb7ed123d471`; ignore CI results.
 
-**Status:** REGRESSION TESTS COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+**Status:** COMPLETED from user-provided root `debug.log` on the Stage 4493 code base.
 
 **Acceptance:** GDEF MarkGlyphSetsDef rejects malformed Coverage format-2 range records consistently, without accepting invalid glyph bounds, index sequences, overlaps, or ordering.
 
+
+## Font Stage 4494 — enforce GDEF ClassDef sibling-region boundaries (2026-12-29)
+
+- [x] Inspect the shared GDEF child-offset bounding logic and confirm GlyphClassDef and MarkAttachClassDef are parsed from bounded sibling slices.
+- [x] Add regression coverage in the existing `font_gdef_test.go` for truncated ClassDef format 1 and format 2 records that would otherwise borrow bytes from the following GDEF sibling.
+- [ ] Run gofmt and the focused GDEF ClassDef region-boundary test locally.
+- [ ] Run related GDEF/ClassDef parser tests and `go test ./... -json -timeout=300s`. Ignore CI results.
+
+**Status:** REGRESSION TESTS COMMITTED TO MAIN; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** Both GDEF GlyphClassDef and MarkAttachClassDef must reject ClassDef format 1/2 structures truncated by the next top-level child offset; bytes owned by a sibling table cannot complete a ClassDef record.
 
 ## Contributor workflow requirements
 

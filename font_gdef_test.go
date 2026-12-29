@@ -5470,6 +5470,49 @@ func TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions(t *testing.T) {
 
 // TestOpenTypeGDEFMarkGlyphSetsCoverageRegions verifies MarkGlyphSets coverage
 // offsets are bounded independently, regardless of their encoded order.
+
+
+// TestOpenTypeGDEFClassDefinitionRegions verifies that GDEF ClassDef parsers
+// cannot consume bytes belonging to the next top-level child table.
+func TestOpenTypeGDEFClassDefinitionRegions(t *testing.T) {
+	for _, classDef := range []struct {
+		name    string
+		field   int
+		sibling int
+	}{
+		{name: "GlyphClassDef", field: 4, sibling: 6},
+		{name: "MarkAttachClassDef", field: 10, sibling: 8},
+	} {
+		for _, format := range []uint16{1, 2} {
+			formatName := "format_1"
+			siblingOffset := 18
+			if format == 2 {
+				formatName = "format_2"
+				siblingOffset = 20
+			}
+			t.Run(classDef.name+"/"+formatName+"_cannot_borrow_from_sibling", func(t *testing.T) {
+				data := make([]byte, 24)
+				binary.BigEndian.PutUint32(data, 0x00010000)
+				binary.BigEndian.PutUint16(data[classDef.field:], 12)
+				binary.BigEndian.PutUint16(data[classDef.sibling:], uint16(siblingOffset))
+				binary.BigEndian.PutUint16(data[12:], format)
+				if format == 1 {
+					binary.BigEndian.PutUint16(data[14:], 0) // startGlyph
+					binary.BigEndian.PutUint16(data[16:], 1) // truncated class value
+				} else {
+					binary.BigEndian.PutUint16(data[14:], 1) // one range record
+					binary.BigEndian.PutUint16(data[16:], 0) // startGlyph
+					binary.BigEndian.PutUint16(data[18:], 0) // endGlyph; class value is in sibling
+				}
+
+				if _, err := parseOpenTypeGDEF(data, 8); err == nil {
+					t.Fatalf("%s %s borrowed bytes from sibling at offset %d", classDef.name, formatName, siblingOffset)
+				}
+			})
+		}
+	}
+}
+
 func TestOpenTypeGDEFMarkGlyphSetsCoverageRegions(t *testing.T) {
 	t.Run("reverse-ordered coverage offsets decode independently", func(t *testing.T) {
 		data := make([]byte, 24)
