@@ -35000,3 +35000,22 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Acceptance:** LTR and RTL CursivePos offsets match the active variable-font outline points for both participating glyphs; RTL verifies both independent axis passes.
  
 **Test commits:** 8d6f386b1be2f5d069173dee444e4afbe3887f7b; 5d80d8465b6b8d7c7833be642182f74bfc0f51f4 (remove an unnecessary fixture-point inequality assumption).
+
+## Font Stage 4486 — reject invalid variable-composite anchors atomically in CursivePos (2026-12-29)
+
+- [x] Record Stage 4485 as complete from the user's root `debug.log`: formatting, focused LTR/RTL regression, related GPOS tests, and full `go test ./... -timeout=300s` passed.
+- [x] Extend the existing `font_test.go`; do not create another test file.
+- [x] Add an LTR chain where the first CursivePos pair succeeds and the later pair references an out-of-range Anchor format-2 point on a nested composite glyph.
+- [x] Add the mirrored RTL execution-order case, ensuring one pair is applied before the invalid point is encountered.
+- [x] Assert both failures preserve all shaped-cluster offsets and the caller-owned matched-pair journal.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused `TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically` regression.
+- [ ] Run the variable-composite CursivePos, GPOS Anchor format-2, and existing CursivePos rollback tests.
+- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** ATOMIC-ROLLBACK REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending. The new LTR and RTL cases deliberately place the malformed point in the second pair processed by each direction, so they verify rollback after an earlier successful pair rather than only early rejection.
+
+**Acceptance:** Invalid variable-composite Anchor format-2 point indices return an error without publishing earlier pair offsets or match-journal mutations in either CursivePos direction.
+
+**Test commit:** `5786fbaf4f6e5c972b627569b0ef0a289e3f1085`.
+
