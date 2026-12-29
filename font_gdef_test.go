@@ -5840,9 +5840,6 @@ func TestOpenTypeGDEFClassDefinitionFormat1Bounds(t *testing.T) {
 // TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling verifies that a
 // GDEF 1.3 ItemVariationStore's final delta row is bounded by the next
 // top-level GDEF child, even when the sibling bytes would complete that row.
-// TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling verifies that a
-// GDEF 1.3 ItemVariationStore's final delta row is bounded by the next
-// top-level GDEF child, even when the sibling bytes would complete that row.
 func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling(t *testing.T) {
 	buildGDEF := func(storeLength, glyphClassOffset int) []byte {
 		storeData := make([]byte, storeLength)
@@ -5894,6 +5891,12 @@ func TestOpenTypeGDEFItemVariationStoreCannotBorrowFromSibling(t *testing.T) {
 		}
 		if parsed.variationStore == nil {
 			t.Fatal("complete GDEF ItemVariationStore was not retained")
+		}
+		if len(parsed.variationStore.Data) != 1 ||
+			len(parsed.variationStore.Data[0].Deltas) != 1 ||
+			len(parsed.variationStore.Data[0].Deltas[0]) != 1 ||
+			parsed.variationStore.Data[0].Deltas[0][0] != 256 {
+			t.Fatalf("complete ItemVariationStore delta = %#v, want one row containing +256", parsed.variationStore.Data)
 		}
 		if len(parsed.glyphClasses) != 8 {
 			t.Fatalf("sibling GlyphClassDef length = %d, want 8", len(parsed.glyphClasses))
