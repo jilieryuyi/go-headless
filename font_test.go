@@ -65357,3 +65357,56 @@ func TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices(t *testing.
 		}
 	})
 }
+
+
+func TestItemVariationStoreZeroRowLongWordsKeepsAdjacentSubtableExtent(t *testing.T) {
+	// LONG_WORDS changes the width of encoded delta rows, but a zero-row
+	// child has no row payload. Its region-index array still determines the
+	// end of the child, and the next child may begin exactly at that end.
+	data := make([]byte, 40)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], 16)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], 34) // Logical entry 0: later child.
+	binary.BigEndian.PutUint32(data[12:16], 26) // Logical entry 1: earlier child.
+
+	binary.BigEndian.PutUint16(data[16:18], 1) // One axis.
+	binary.BigEndian.PutUint16(data[18:20], 1) // One region.
+	// The sole region's support coordinates are all zero and valid.
+
+	binary.BigEndian.PutUint16(data[26:28], 0)     // Zero delta rows.
+	binary.BigEndian.PutUint16(data[28:30], 0x8000) // LONG_WORDS, zero word deltas.
+	binary.BigEndian.PutUint16(data[30:32], 1)     // One region index.
+	binary.BigEndian.PutUint16(data[32:34], 0)     // Region index zero.
+
+	binary.BigEndian.PutUint16(data[34:36], 0) // Adjacent zero-row child.
+	binary.BigEndian.PutUint16(data[36:38], 0)
+	binary.BigEndian.PutUint16(data[38:40], 0)
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("parseOpenTypeItemVariationStore() error = %v", err)
+	}
+	if len(store.Data) != 2 || len(store.Data[0].RegionIndices) != 0 || len(store.Data[0].Deltas) != 0 {
+		t.Fatalf("logical first child = %#v, want empty later child", store.Data)
+	}
+	if len(store.Data[1].RegionIndices) != 1 || store.Data[1].RegionIndices[0] != 0 || len(store.Data[1].Deltas) != 0 {
+		t.Fatalf("logical second child = %#v, want zero-row child with region index 0", store.Data[1])
+	}
+
+	encodedLength, err := itemVariationStoreEncodedLength(data)
+	if err != nil {
+		t.Fatalf("itemVariationStoreEncodedLength() error = %v", err)
+	}
+	if encodedLength != len(data) {
+		t.Fatalf("encoded length = %d, want %d", encodedLength, len(data))
+	}
+
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("itemVariationStoreItemDataRanges() error = %v", err)
+	}
+	if len(ranges) != 2 || ranges[0].start != 26 || ranges[0].end != 34 || ranges[1].start != 34 || ranges[1].end != 40 {
+		t.Fatalf("physical ranges = %#v, want adjacent [26,34) and [34,40)", ranges)
+	}
+}
