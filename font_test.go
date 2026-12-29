@@ -62214,13 +62214,13 @@ func TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState(t *tes
 // GDEF mark becomes the source of a later pair and its accumulated pen overflows.
 func TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow(t *testing.T) {
 	shaped := ShapedText{Clusters: []ShapedCluster{
-		{GlyphID: 1, HasGlyph: true, Advance: 1, XOffset: 2, YOffset: 3},
+		{GlyphID: 1, HasGlyph: true, Advance: math.MaxFloat64 * 0.75, XOffset: 2, YOffset: 3},
 		{GlyphID: 2, HasGlyph: true, Advance: math.MaxFloat64 * 0.5, XOffset: 4, YOffset: 6},
 		{GlyphID: 3, HasGlyph: true, Advance: 1, XOffset: 7, YOffset: 9},
 	}}
 	originalClusters := append([]ShapedCluster(nil), shaped.Clusters...)
 	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
-		1: {Exit: &gposMarkBaseAnchor{X: math.MaxFloat64 * 0.75, Y: 2}},
+		1: {Exit: &gposMarkBaseAnchor{X: 0, Y: 2}},
 		2: {
 			Entry: &gposMarkBaseAnchor{X: 0, Y: 1},
 			Exit:  &gposMarkBaseAnchor{X: 0, Y: 2},
