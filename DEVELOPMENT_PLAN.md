@@ -26,19 +26,20 @@
 ---
 
 
-## Font Stage 4567 — bound GDEF MarkAttachClassDef to MarkAttachmentType width (2026-12-30)
+## Font Stage 4567 — preserve the uint16 MarkAttachClassDef value domain (2026-12-30)
 
-- [x] Confirm GDEF MarkAttachmentType is encoded in the high byte of LookupFlag and therefore carries an 8-bit class selector.
-- [x] Add Format 1 and Format 2 integration cases in existing `font_gdef_test.go`: class 255 is accepted; class 256 is rejected.
-- [x] Tighten the GDEF MarkAttachClassDef parser's exclusive class bound to 256; class zero remains the default/unassigned value.
-- [ ] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused Stage 4567 test.
-- [ ] Run MarkAttachmentType filtering, GDEF parser, ClassDef, and LookupFlag regressions.
+- [x] Review the user-local root `debug.log` (blob SHA `cb3723e4a843683cc4bbb5910ac64ea4f11a7a4d`): the Stage 4567 focused test and related MarkAttachmentType regressions passed, but the full suite failed in four pre-existing GDEF ClassDef tests.
+- [x] Identify the incorrect assumption: the 8-bit MarkAttachmentType selector does not narrow the uint16 class-value domain stored in GDEF MarkAttachClassDef.
+- [x] Restore the parser's unbounded class-value handling; preserve full uint16 values rather than rejecting values above 255.
+- [x] Replace the incorrect rejection test with Format 1 and Format 2 acceptance checks for class IDs 255, 256, and 65,535.
+- [ ] Run `gofmt -w font_gdef_test.go font_gpos.go` and the focused corrected Stage 4567 test.
+- [ ] Run the four previously failing GDEF ClassDef regressions plus MarkAttachmentType filtering and LookupFlag regressions.
 - [ ] Run `go test ./... -json -timeout=300s`; ignore CI results.
 - [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
 
-**Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED TO MAIN; awaiting user-local validation. The previous parser treated MarkAttachClassDef as unbounded, allowing class values that cannot be represented by the 8-bit MarkAttachmentType LookupFlag field. The parser now enforces the representable class domain. No new test file was added.
+**Status:** CORRECTIVE IMPLEMENTATION AND REGRESSION TEST COMMITTED TO MAIN; awaiting user-local validation. The original Stage 4567 hypothesis was invalid: LookupFlag exposes only an 8-bit selector, but MarkAttachClassDef class values remain uint16. The parser's artificial 256 limit is removed. The prior full-suite failure is recorded and is not treated as passed.
 
-**Acceptance:** MarkAttachClassDef Format 1 and Format 2 accept class ID 255 and reject class ID 256; GDEF class zero remains the implicit unassigned class.
+**Acceptance:** GDEF MarkAttachClassDef Format 1 and Format 2 retain the complete uint16 class-value domain, including 255, 256, and 65,535. Runtime MarkAttachmentType remains an 8-bit selector and does not redefine the parsed GDEF value domain.
 
 ---
 
