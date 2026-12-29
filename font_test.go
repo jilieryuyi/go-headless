@@ -18922,6 +18922,164 @@ func TestSelectedGPOSCursivePositioningUsesGDEFIgnoreMarks(t *testing.T) {
 	}
 }
 
+// TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType verifies that
+// selected CursivePos lookups apply MarkAttachmentType from the parsed GDEF
+// MarkAttachClassDef. Marks with a different attachment class are skipped;
+// marks with the selected class remain in the lookup stream and block the pair.
+func TestSelectedGPOSCursivePositioningUsesGDEFMarkAttachmentType(t *testing.T) {
+	for _, rtl := range []bool{false, true} {
+		for _, extension := range []bool{false, true} {
+			for _, tc := range []struct {
+				name          string
+				markClass     uint16
+				wantIgnored   bool
+				wantRightX    float64
+			}{
+				{name: "different attachment class is skipped", markClass: 2, wantIgnored: true, wantRightX: -11},
+				{name: "matching attachment class remains visible", markClass: 1, wantIgnored: false, wantRightX: 0},
+			} {
+				name := "direct/" + tc.name
+				lookupType, subtableStart := uint16(3), 56
+				if extension {
+					name = "ExtensionPos/" + tc.name
+					lookupType, subtableStart = 9, 64
+				}
+				if rtl {
+					name += "/RTL"
+				}
+				t.Run(name, func(t *testing.T) {
+					gpos := make([]byte, subtableStart+34)
+					binary.BigEndian.PutUint16(gpos[0:], 1)
+					binary.BigEndian.PutUint16(gpos[4:], 10)
+					binary.BigEndian.PutUint16(gpos[6:], 30)
+					binary.BigEndian.PutUint16(gpos[8:], 44)
+					binary.BigEndian.PutUint16(gpos[10:], 1)
+					copy(gpos[12:16], "DFLT")
+					binary.BigEndian.PutUint16(gpos[16:], 8)
+					binary.BigEndian.PutUint16(gpos[18:], 4)
+					binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+					binary.BigEndian.PutUint16(gpos[26:], 1)
+					binary.BigEndian.PutUint16(gpos[28:], 0)
+					binary.BigEndian.PutUint16(gpos[30:], 1)
+					copy(gpos[32:36], "curs")
+					binary.BigEndian.PutUint16(gpos[36:], 8)
+					binary.BigEndian.PutUint16(gpos[40:], 1)
+					binary.BigEndian.PutUint16(gpos[42:], 0)
+					binary.BigEndian.PutUint16(gpos[44:], 1)
+					binary.BigEndian.PutUint16(gpos[46:], 4)
+					binary.BigEndian.PutUint16(gpos[48:], lookupType)
+					lookupFlag := uint16(0x0100) // MarkAttachmentType = 1.
+					if rtl {
+						lookupFlag |= 0x0001 // RIGHT_TO_LEFT.
+					}
+					binary.BigEndian.PutUint16(gpos[50:], lookupFlag)
+					binary.BigEndian.PutUint16(gpos[52:], 1)
+					binary.BigEndian.PutUint16(gpos[54:], 8)
+					if extension {
+						binary.BigEndian.PutUint16(gpos[56:], 1)
+						binary.BigEndian.PutUint16(gpos[58:], 3)
+						binary.BigEndian.PutUint32(gpos[60:], 8)
+					}
+
+					sub := gpos[subtableStart:]
+					binary.BigEndian.PutUint16(sub[0:], 1)
+					binary.BigEndian.PutUint16(sub[2:], 14)
+					binary.BigEndian.PutUint16(sub[4:], 2)
+					binary.BigEndian.PutUint16(sub[8:], 22)
+					binary.BigEndian.PutUint16(sub[10:], 28)
+					binary.BigEndian.PutUint16(sub[14:], 1)
+					binary.BigEndian.PutUint16(sub[16:], 2)
+					binary.BigEndian.PutUint16(sub[18:], 1)
+					binary.BigEndian.PutUint16(sub[20:], 3)
+					binary.BigEndian.PutUint16(sub[22:], 1)
+					binary.BigEndian.PutUint16(sub[24:], 10)
+					binary.BigEndian.PutUint16(sub[26:], 20)
+					binary.BigEndian.PutUint16(sub[28:], 1)
+					binary.BigEndian.PutUint16(sub[30:], 30)
+					binary.BigEndian.PutUint16(sub[32:], 4)
+
+					// GDEF 1.0: GlyphClassDef at 12 and MarkAttachClassDef
+					// at 24. Glyphs 1 and 3 are bases; glyph 2 is a mark.
+					gdef := make([]byte, 32)
+					binary.BigEndian.PutUint16(gdef[0:], 1)
+					binary.BigEndian.PutUint16(gdef[2:], 0)
+					binary.BigEndian.PutUint16(gdef[4:], 12)
+					binary.BigEndian.PutUint16(gdef[10:], 24)
+					binary.BigEndian.PutUint16(gdef[12:], 1)
+					binary.BigEndian.PutUint16(gdef[14:], 1)
+					binary.BigEndian.PutUint16(gdef[16:], 3)
+					binary.BigEndian.PutUint16(gdef[18:], 1)
+					binary.BigEndian.PutUint16(gdef[20:], 3)
+					binary.BigEndian.PutUint16(gdef[22:], 1)
+					binary.BigEndian.PutUint16(gdef[24:], 1)
+					binary.BigEndian.PutUint16(gdef[26:], 2)
+					binary.BigEndian.PutUint16(gdef[28:], 1)
+					binary.BigEndian.PutUint16(gdef[30:], tc.markClass)
+
+					fontData := make([]byte, len(gpos)+len(gdef)+20+10+6)
+					copy(fontData, gpos)
+					gdefOffset := uint32(len(gpos))
+					copy(fontData[int(gdefOffset):], gdef)
+					headOffset := gdefOffset + uint32(len(gdef))
+					hheaOffset := headOffset + 20
+					maxpOffset := hheaOffset + 10
+					binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+					binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+					font := &FontContainer{data: fontData, tables: map[string]FontTable{
+						"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+						"GDEF": {Offset: gdefOffset, Length: uint32(len(gdef))},
+						"head": {Offset: headOffset, Length: 20},
+						"hhea": {Offset: hheaOffset, Length: 10},
+						"maxp": {Offset: maxpOffset, Length: 6},
+					}}
+					lookups, err := font.parseSelectedGPOSPairLookups(nil)
+					if err != nil {
+						t.Fatalf("select MarkAttachmentType-filtered CursivePos: %v", err)
+					}
+					if len(lookups) != 1 || lookups[0].cursive == nil || lookups[0].glyphDefinition == nil {
+						t.Fatalf("selected lookups = %+v, want CursivePos with GDEF", lookups)
+					}
+					gdefInfo := lookups[0].glyphDefinition
+					if !gdefInfo.hasGlyphClassDef || !gdefInfo.hasMarkAttachClassDef ||
+						int(2) >= len(gdefInfo.markAttachClasses) || gdefInfo.markAttachClasses[2] != tc.markClass {
+						t.Fatalf("parsed GDEF classes = %+v, want mark attachment class %d", gdefInfo, tc.markClass)
+					}
+					if got := gposLookupIgnoresGlyph(lookups[0], 2); got != tc.wantIgnored {
+						t.Fatalf("MarkAttachmentType filtering = %v, want %v", got, tc.wantIgnored)
+					}
+
+					shaped := ShapedText{Clusters: []ShapedCluster{
+						{Text: "left", GlyphID: 1, HasGlyph: true, Advance: 5},
+						{Text: "mark", GlyphID: 2, HasGlyph: true, Advance: 4, XOffset: 7, YOffset: 8},
+						{Text: "right", GlyphID: 3, HasGlyph: true, Advance: 7},
+					}}
+					beforeMark := shaped.Clusters[1]
+					if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+						t.Fatalf("apply selected MarkAttachmentType-filtered CursivePos: %v", err)
+					}
+					if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeMark) {
+						t.Fatalf("mark cluster changed: got %+v, want unchanged %+v", got, beforeMark)
+					}
+					if got := shaped.Clusters[2].XOffset; got != tc.wantRightX {
+						t.Fatalf("right endpoint XOffset = %v, want %v", got, tc.wantRightX)
+					}
+					if tc.wantIgnored {
+						if rtl {
+							if shaped.Clusters[0].YOffset != -16 || shaped.Clusters[2].YOffset != 0 {
+								t.Fatalf("RTL cross-stream placement = left %v, right %v; want -16 and 0", shaped.Clusters[0].YOffset, shaped.Clusters[2].YOffset)
+							}
+						} else if shaped.Clusters[2].YOffset != 16 {
+							t.Fatalf("LTR right endpoint YOffset = %v, want 16", shaped.Clusters[2].YOffset)
+						}
+					} else if shaped.Clusters[0].YOffset != 0 || shaped.Clusters[2].YOffset != 0 {
+						t.Fatalf("matching attachment mark should block CursivePos: clusters = %+v", shaped.Clusters)
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestSelectedGPOSCursivePositioningRejectsMissingGDEFForIgnoreMarks(t *testing.T) {
 	gpos := make([]byte, 56+34)
 	binary.BigEndian.PutUint16(gpos[0:], 1)
