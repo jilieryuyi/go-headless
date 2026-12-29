@@ -66094,7 +66094,6 @@ func TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList(t *testi
 	})
 }
 
-
 // TestItemVariationStoreHighAxisDecodedBudgetBoundary verifies that a
 // high-axis region list and empty child headers share the decoded-value budget.
 func TestItemVariationStoreHighAxisDecodedBudgetBoundary(t *testing.T) {
@@ -66173,7 +66172,7 @@ func TestItemVariationStoreHighAxisDecodedBudgetBoundary(t *testing.T) {
 			t.Fatalf("physical range count = %d, want %d", len(ranges), exactChildren+1)
 		}
 		for i, r := range ranges {
-			wantStart := uint64(8+(exactChildren+1)*4+4+axisCount*regionCount*6+i*6)
+			wantStart := uint64(8 + (exactChildren+1)*4 + 4 + axisCount*regionCount*6 + i*6)
 			if r.start != wantStart || r.end != wantStart+6 {
 				t.Fatalf("range %d = [%d,%d), want [%d,%d)", i, r.start, r.end, wantStart, wantStart+6)
 			}
