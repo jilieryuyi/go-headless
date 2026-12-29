@@ -614,3 +614,18 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** ALIAS-REJECTION REGRESSION AND ALL LOGGED LOCAL VALIDATION PASSED; JSON-MODE FULL SUITE PENDING.
 
 **Acceptance:** No ItemVariationData offset-table entries may alias the same physical child; decoder, extent preflight, and range probe must agree on rejection.
+
+
+## Font Stage 4510 — exercise all three-subtable offset-table permutations (2026-12-29)
+
+- [x] Extend the existing `font_test.go`; no new test file.
+- [x] Add all six permutations of three ItemVariationData offset-table entries over three physically ordered children.
+- [x] Give each physical child a distinct signed delta sentinel (+11, +22, +33), then assert physical range ordering remains sorted while decoded `store.Data` preserves each logical offset-table permutation.
+- [x] Keep the fixture compact and bounded: one axis, one region, three ten-byte child records.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreThreeSubtablesPreserveEveryOffsetPermutation`, Stage 4507 ordering, and Stage 4509 alias-rejection tests.
+- [ ] Run ItemVariationStore fuzz seeds, related variation/GDEF tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** THREE-SUBTABLE PERMUTATION REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback.
+
+**Acceptance:** Every offset-table permutation decodes the correct logical delta values while physical range results remain sorted by byte offset.
