@@ -677,3 +677,16 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 **Status:** REGRESSION TEST COMMITTED TO `main`; local verification pending user feedback.
 
 **Acceptance:** A zero-row ItemVariationData record still requires its full declared region-index array; all three validation paths reject truncated index storage consistently.
+
+
+## Font Stage 4514 — enforce zero-row ItemVariationData word-count invariants (2026-12-29)
+
+- [ ] Extend the existing `font_test.go`; do not add a test file.
+- [ ] Construct a zero-row ItemVariationData record whose fixed header declares a nonzero wordDeltaCount but zero region indices.
+- [ ] Assert the allocating decoder, encoded-length preflight, and physical range probe all reject the malformed fixed-header relationship.
+- [ ] Keep the store header and empty VariationRegionList structurally valid so the word-count invariant is the only defect.
+- [ ] Run formatting, focused Stage 4513/4514 regressions, the existing zero-row overlap/order regressions, overlap/alias/adjacency group, both ItemVariationStore fuzz seed suites, related variation/GDEF tests, and non-JSON full suite. Ignore CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO `main`; local verification pending user feedback.
+
+**Acceptance:** Zero delta rows do not exempt ItemVariationData from the invariant `wordDeltaCount <= regionIndexCount`; all three validation paths reject the malformed header.
