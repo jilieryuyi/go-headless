@@ -1061,15 +1061,30 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 - [x] Reuse `TestGDEFMarkGlyphSetsDefRejectsMalformedCoverageOffsets` in `font_gdef_test.go`; no new test file.
 - [x] Add a MarkGlyphSetsDef with the maximum encoded set count (`0xffff`) but only the four-byte fixed header, requiring the complete 32-bit-per-set offset directory.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused malformed MarkGlyphSetsDef test.
-- [ ] Run the MarkGlyphSets count/offset/format and GDEF child-boundary regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
-- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused malformed MarkGlyphSetsDef test.
+- [x] Run the MarkGlyphSets count/offset/format and GDEF child-boundary regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [x] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This isolates the maximum representable set count with a truncated offset directory; the existing parser's checked directory-length guard should reject it before allocating or reading any set offsets.
+**Status:** ACCEPTED. User root `debug.log` SHA `8b782a8934e503d19df40aa2c5c21be9f70d26fc` confirms formatting, the focused malformed MarkGlyphSetsDef test (including the 0xffff truncated-directory case), all selected MarkGlyphSets count/offset/format and GDEF child-boundary regressions, and `go test ./... -timeout=300s` passed. The full main package completed in 27.285s. Ignore CI results.
 
 **Acceptance:** A MarkGlyphSetsDef declaring 65,535 sets but containing no offset directory is rejected as truncated; zero-set and complete directories remain valid.
 
 ---
+## Font Stage 4562 — accept the maximum legal GDEF MarkGlyphSets set count (2026-12-30)
+
+- [x] Add `TestGDEFMarkGlyphSetsDefAcceptsMaximumSetCount` to the existing `font_gdef_test.go`; no new test file.
+- [x] Build a complete MarkGlyphSetsDef with 65,535 unique 32-bit offsets, each targeting a valid empty Coverage format 1 table.
+- [x] Assert all 65,535 sets are decoded in their original encoded order and remain empty.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused maximum-count test.
+- [ ] Run the malformed/max-count/reverse-order MarkGlyphSets regressions, then `go test ./... -json -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, review user root `debug*.log`, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This complements Stage 4561's truncated maximum-count rejection with a fully populated maximum-count success case; no production change is planned unless the test exposes a defect.
+
+**Acceptance:** A complete MarkGlyphSetsDef with the maximum 16-bit set count parses successfully, produces exactly 65,535 sets, preserves set-index ordering, and does not confuse the final Coverage range with the offset directory.
+
+---
+
 
 
 Font Stage 4559 — reject versioned GDEF child offsets into extended headers (2026-12-30)
