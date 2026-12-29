@@ -5962,6 +5962,52 @@ func TestOpenTypeGDEFClassDefinitionFormat2ExpandsMaximumGlyphRange(t *testing.T
 	}
 }
 
+// TestGDEFClassDefinitionFormat2MaximumGlyphCountBoundary verifies that the
+// final representable glyph ID is still outside the glyph domain when
+// maxp.numGlyphs is 65,535, for both GDEF ClassDef namespaces.
+func TestGDEFClassDefinitionFormat2MaximumGlyphCountBoundary(t *testing.T) {
+	build := func(field int, start, end, classID uint16) []byte {
+		data := make([]byte, 22)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[field:], 12)
+		binary.BigEndian.PutUint16(data[12:], 2) // ClassDef format 2.
+		binary.BigEndian.PutUint16(data[14:], 1)  // One range record.
+		binary.BigEndian.PutUint16(data[16:], start)
+		binary.BigEndian.PutUint16(data[18:], end)
+		binary.BigEndian.PutUint16(data[20:], classID)
+		return data
+	}
+
+	for _, classDef := range []struct {
+		name  string
+		field int
+	}{
+		{name: "GlyphClassDef", field: 4},
+		{name: "MarkAttachClassDef", field: 10},
+	} {
+		t.Run(classDef.name+"/reject_first_out_of_domain_glyph", func(t *testing.T) {
+			if _, err := parseOpenTypeGDEF(build(classDef.field, 0xfffe, 0xffff, 7), 0xffff); err == nil {
+				t.Fatal("ClassDef format 2 accepted glyph ID 65,535 with glyphCount 65,535")
+			}
+		})
+
+		t.Run(classDef.name+"/accept_last_in_domain_glyph", func(t *testing.T) {
+			parsed, err := parseOpenTypeGDEF(build(classDef.field, 0xfffe, 0xfffe, 7), 0xffff)
+			if err != nil {
+				t.Fatalf("parse ClassDef format 2 ending at glyph ID 65,534: %v", err)
+			}
+			classes := parsed.glyphClasses
+			if classDef.field == 10 {
+				classes = parsed.markAttachClasses
+			}
+			if len(classes) != 0xffff || classes[0xfffe] != 7 || classes[0xfffd] != 0 {
+				t.Fatalf("ClassDef classes length=%d [65533]=%d [65534]=%d; want 65535, 0, 7",
+					len(classes), classes[0xfffd], classes[0xfffe])
+			}
+		})
+	}
+}
+
 // TestOpenTypeGDEFClassDefinitionFormat1ExpandsMaximumGlyphRange verifies
 // ClassDef format 1 can address the final valid glyph IDs without uint16
 // endpoint arithmetic wrapping at the maximum glyph count.
