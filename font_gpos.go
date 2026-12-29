@@ -2967,7 +2967,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if err != nil {
 		return err
 	}
-	deviceContext := &gposDeviceContext{Font: s.Font, PPEM: s.DevicePPEM}
+	deviceContext := &gposDeviceContext{Font: s.Font, PPEM: s.DevicePPEM, VariationCoordinates: s.VariationCoordinates}
 	for _, lookup := range lookups {
 		if lookup.glyphDefinition != nil && lookup.glyphDefinition.variationStore != nil { deviceContext.Store = lookup.glyphDefinition.variationStore; break }
 	}
@@ -5733,10 +5733,37 @@ type gposDeviceContext struct {
 	PPEM uint16
 	Store *itemVariationStore
 	Coordinates    []float64
+	// VariationCoordinates are user-space fvar coordinates used to resolve
+	// Anchor format 2 points against the varied glyph outline.
+	VariationCoordinates map[string]float64
 	variationCache *gposVariationDeviceCache
 	// cursiveMatchState tracks pairs already consumed by contextual
 	// PosLookupRecords that share this child Lookup execution context.
 	cursiveMatchState map[uint64]bool
+}
+
+// gposGlyphOutlinePoint resolves a point from either the static or varied
+// glyph outline. Anchor format 2 point indices address the current instance's
+// outline, so gvar deltas must be applied before the point is selected.
+func gposGlyphOutlinePoint(font *FontContainer, glyph, pointIndex uint16, coordinates map[string]float64) (GlyphPoint, error) {
+	if font == nil {
+		return GlyphPoint{}, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
+	}
+	if len(coordinates) == 0 {
+		return font.GlyphOutlinePoint(glyph, pointIndex)
+	}
+	outline, err := font.GlyphOutlineAtVariation(glyph, coordinates)
+	if err != nil {
+		return GlyphPoint{}, err
+	}
+	index := int(pointIndex)
+	for _, contour := range outline.Contours {
+		if index < len(contour) {
+			return contour[index], nil
+		}
+		index -= len(contour)
+	}
+	return GlyphPoint{}, fmt.Errorf("goheadless: glyph %d outline point index %d out of range", glyph, pointIndex)
 }
 
 // effectiveGPOSAnchorPosition applies Anchor format 3 Device and VariationIndex
@@ -5759,7 +5786,7 @@ func effectiveGPOSAnchorPositionForGlyph(anchor *gposMarkBaseAnchor, context *gp
 	if context == nil || context.Font == nil {
 		return 0, 0, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
 	}
-	point, err := context.Font.GlyphOutlinePoint(glyph, anchor.PointIndex)
+	point, err := gposGlyphOutlinePoint(context.Font, glyph, anchor.PointIndex, context.VariationCoordinates)
 	if err != nil { return 0, 0, err }
 	return effectiveGPOSAnchorCoordinates(anchor, float64(point.X), float64(point.Y), context, scale)
 }
@@ -5775,6 +5802,10 @@ func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 	// Copy the slice as well as the context struct so later caller mutations
 	// cannot silently change an in-flight Lookup's VariationIndex results.
 	lookupContext.Coordinates = append([]float64(nil), context.Coordinates...)
+	lookupContext.VariationCoordinates = make(map[string]float64, len(context.VariationCoordinates))
+	for tag, value := range context.VariationCoordinates {
+		lookupContext.VariationCoordinates[tag] = value
+	}
 	// Allocate a private, initially unbound cache for this Lookup. The
 	// cache binds to the copied coordinates only after a VariationIndex
 	// evaluation succeeds, so failed positioning transactions leave it empty.
@@ -5838,7 +5869,7 @@ func effectiveGPOSAnchorXPositionForGlyph(anchor *gposMarkBaseAnchor, context *g
 		if context == nil || context.Font == nil {
 			return 0, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
 		}
-		point, err := context.Font.GlyphOutlinePoint(glyph, anchor.PointIndex)
+		point, err := gposGlyphOutlinePoint(context.Font, glyph, anchor.PointIndex, context.VariationCoordinates)
 		if err != nil {
 			return 0, err
 		}
@@ -5856,7 +5887,7 @@ func effectiveGPOSAnchorYPositionForGlyph(anchor *gposMarkBaseAnchor, context *g
 		if context == nil || context.Font == nil {
 			return 0, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
 		}
-		point, err := context.Font.GlyphOutlinePoint(glyph, anchor.PointIndex)
+		point, err := gposGlyphOutlinePoint(context.Font, glyph, anchor.PointIndex, context.VariationCoordinates)
 		if err != nil {
 			return 0, err
 		}
