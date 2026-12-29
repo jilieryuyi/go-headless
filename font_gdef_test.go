@@ -5400,6 +5400,55 @@ func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
 // TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength verifies
 // each supported GDEF version rejects a table truncated inside its versioned
 // header while accepting a table ending exactly at the header boundary.
+// TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader verifies
+// that every child-offset slot introduced by GDEF 1.2 and 1.3 is subject to
+// the complete versioned-header boundary, including the 32-bit variation-store
+// offset.
+func TestOpenTypeGDEFVersionedChildOffsetsCannotPointIntoExtendedHeader(t *testing.T) {
+	for _, version := range []struct {
+		name        string
+		value       uint32
+		fields      []int
+		offsetValue uint16
+	}{
+		{
+			name:        "GDEF 1.2",
+			value:       0x00010002,
+			fields:      []int{4, 6, 8, 10, 12},
+			offsetValue: 12,
+		},
+		{
+			name:        "GDEF 1.3",
+			value:       0x00010003,
+			fields:      []int{4, 6, 8, 10, 12},
+			offsetValue: 16,
+		},
+	} {
+		t.Run(version.name, func(t *testing.T) {
+			for _, field := range version.fields {
+				t.Run(fmt.Sprintf("offset field %d", field), func(t *testing.T) {
+					data := make([]byte, 24)
+					binary.BigEndian.PutUint32(data, version.value)
+					binary.BigEndian.PutUint16(data[field:], version.offsetValue)
+					if _, err := parseOpenTypeGDEF(data, 8); err == nil {
+						t.Fatalf("accepted child offset %d inside %s header", version.offsetValue, version.name)
+					}
+				})
+			}
+			if version.value == 0x00010003 {
+				t.Run("32-bit ItemVariationStore offset", func(t *testing.T) {
+					data := make([]byte, 24)
+					binary.BigEndian.PutUint32(data, version.value)
+					binary.BigEndian.PutUint32(data[14:18], 16)
+					if _, err := parseOpenTypeGDEF(data, 8); err == nil {
+						t.Fatal("accepted ItemVariationStore offset inside GDEF 1.3 header")
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestOpenTypeGDEFVersionedHeadersRequireTheirCompleteDeclaredLength(t *testing.T) {
 	for _, version := range []struct {
 		name         string
