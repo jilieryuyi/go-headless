@@ -65322,3 +65322,38 @@ func TestItemVariationStoreZeroRowTruncatedRegionIndicesRejected(t *testing.T) {
 		}
 	})
 }
+
+func TestItemVariationStoreZeroRowWordCountCannotExceedRegionIndices(t *testing.T) {
+	// A zero-row child still has to obey the fixed-header relationship
+	// between wordDeltaCount and regionIndexCount.
+	data := make([]byte, 32)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], 12)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], 26)
+
+	binary.BigEndian.PutUint16(data[12:14], 1) // One axis.
+	binary.BigEndian.PutUint16(data[14:16], 0) // No regions.
+	binary.BigEndian.PutUint16(data[26:28], 0) // Zero delta rows.
+	binary.BigEndian.PutUint16(data[28:30], 1) // One word delta, impossible.
+	binary.BigEndian.PutUint16(data[30:32], 0) // No region indices.
+
+	t.Run("decoder", func(t *testing.T) {
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil ||
+			!strings.Contains(err.Error(), "word delta count exceeds region count") {
+			t.Fatalf("decoder error = %v, want invalid word delta count rejection", err)
+		}
+	})
+	t.Run("encoded length preflight", func(t *testing.T) {
+		if _, err := itemVariationStoreEncodedLength(data); err == nil ||
+			!strings.Contains(err.Error(), "invalid ItemVariationData word count") {
+			t.Fatalf("preflight error = %v, want invalid word delta count rejection", err)
+		}
+	})
+	t.Run("physical range probe", func(t *testing.T) {
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil ||
+			!strings.Contains(err.Error(), "invalid ItemVariationData word count") {
+			t.Fatalf("range probe error = %v, want invalid word delta count rejection", err)
+		}
+	})
+}
