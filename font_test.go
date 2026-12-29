@@ -23457,8 +23457,12 @@ func TestItemVariationStoreAcceptsRegionRecordsEndingAtTableBoundary(t *testing.
 	if store == nil || store.AxisCount != 1 || len(store.Regions) != 1 || len(store.Data) != 0 {
 		t.Fatalf("decoded boundary store = %#v; want one axis, one region, and no data subtables", store)
 	}
-	if len(store.Regions[0]) != 1 {
-		t.Fatalf("decoded region coordinates = %+v; want one axis triple", store.Regions[0])
+	if len(store.Regions[0].Axes) != 1 {
+		t.Fatalf("decoded region axes = %+v; want one axis triple", store.Regions[0].Axes)
+	}
+	axis := store.Regions[0].Axes[0]
+	if axis.Start != 0 || axis.Peak != 0.5 || axis.End != 1 {
+		t.Fatalf("decoded axis triple = %+v; want {Start:0 Peak:0.5 End:1}", axis)
 	}
 	if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
 		t.Fatalf("encoded extent = %d, error = %v; want %d and nil", extent, err, len(data))
