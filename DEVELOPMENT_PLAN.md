@@ -1025,14 +1025,29 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4543 — bound GDEF ClassDef format 2 range records by the next sibling (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add a GDEF GlyphClassDef format 2 fixture with one range record followed by MarkAttachClassDef; overlap the sibling start with the final class-value byte.
+- [x] Verify the truncated range record is rejected and exact adjacency parses both class definitions with intact decoded values.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4543 test.
+- [ ] Run related GDEF ClassDef format 1/2, MarkAttachClassDef, and top-level sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This extends GDEF ClassDef sibling-boundary coverage from format 1's inline class array to format 2's six-byte range records. Production code remains unchanged unless the test demonstrates a parser defect.
+
+**Acceptance:** A GDEF GlyphClassDef format 2 range record must be wholly contained before MarkAttachClassDef; exact adjacency remains valid and preserves both parsed class arrays.
+
+---
+
 ## Font Stage 4542 — bound multi-record MarkGlyphSets format 2 Coverage by next set (2026-12-29)
 
-- [ ] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
-- [ ] Add two MarkGlyphSets Coverage entries where the first uses Coverage format 2 with two ordered, non-overlapping range records and the second Coverage begins inside the final record.
-- [ ] Verify the truncated final range record is rejected and exact adjacency decodes both covered glyph IDs and the following empty set.
-- [ ] Run gofmt, the focused Stage 4542 test, related MarkGlyphSets format 1/2 header and record/array boundary regressions, then the full local Go suite. Ignore CI results.
+- [x] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
+- [x] Add two MarkGlyphSets Coverage entries where the first uses Coverage format 2 with two ordered, non-overlapping range records and the second Coverage begins inside the final record.
+- [x] Verify the truncated final range record is rejected and exact adjacency decodes both covered glyph IDs and the following empty set.
+- [x] Run gofmt, the focused Stage 4542 test, related MarkGlyphSets format 1/2 header and record/array boundary regressions, then the full local Go suite. Ignore CI results.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. This extends format 2 sibling-boundary coverage from a single range record to a multi-record Coverage table. Production code remains unchanged unless the test demonstrates a parser defect.
+**Status:** ACCEPTED. The latest user root `debug.log` confirms gofmt, the focused multi-record Format 2 boundary test, related MarkGlyphSets/GDEF regressions, and `go test ./... -timeout=300s` all passed (exit 0). Production code is unchanged.
 
 **Acceptance:** Every format 2 range record must be wholly contained before the next MarkGlyphSet Coverage; exact adjacency remains valid and preserves all covered glyph IDs.
 
