@@ -47807,8 +47807,7 @@ func TestItemVariationStoreThreeSubtablesPreserveEveryOffsetPermutation(t *testi
 				binary.BigEndian.PutUint16(data[start+2:start+4], 1)
 				binary.BigEndian.PutUint16(data[start+4:start+6], 1)
 				binary.BigEndian.PutUint16(data[start+6:start+8], 0)
-				data[start+8] = byte(int8(delta))
-				data[start+9] = 0 // Keep each child ten bytes with one compact delta row.
+				binary.BigEndian.PutUint16(data[start+8:start+10], uint16(int16(delta)))
 			}
 			store, err := parseOpenTypeItemVariationStore(data)
 			if err != nil {
