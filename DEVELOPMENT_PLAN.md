@@ -1024,8 +1024,6 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
----
-
 ## Font Stage 4539 — bound MarkGlyphSets format 2 Coverage header by next set (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; do not add a test file or change production parsing without a demonstrated defect.
