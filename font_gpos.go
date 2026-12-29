@@ -6319,16 +6319,24 @@ func evaluateOpenTypeDeviceAdjustment(device *gposDeviceTable, ppem uint16, stor
 	return gposDeviceAdjustment{Delta: float64(device.Deltas[index])}, nil
 }
 
-func validateOpenTypeGDEFOpaqueOffsetDirectory(data []byte, childName string) error {
+func validateOpenTypeGDEFOpaqueOffsetDirectoryLength(data []byte, childName string) (int, error) {
 	if len(data) < 4 {
-		return fmt.Errorf("goheadless: truncated GDEF %s header", childName)
+		return 0, fmt.Errorf("goheadless: truncated GDEF %s header", childName)
 	}
 	count := int(binary.BigEndian.Uint16(data[2:4]))
 	directoryEnd := 4 + count*2
 	if directoryEnd > len(data) {
-		return fmt.Errorf("goheadless: truncated GDEF %s offset array", childName)
+		return 0, fmt.Errorf("goheadless: truncated GDEF %s offset array", childName)
 	}
+	return directoryEnd, nil
+}
 
+func validateOpenTypeGDEFOpaqueOffsetDirectory(data []byte, childName string) error {
+	directoryEnd, err := validateOpenTypeGDEFOpaqueOffsetDirectoryLength(data, childName)
+	if err != nil {
+		return err
+	}
+	count := int(binary.BigEndian.Uint16(data[2:4]))
 	coverageOffset := int(binary.BigEndian.Uint16(data[0:2]))
 	if coverageOffset < directoryEnd || coverageOffset > len(data)-4 {
 		return fmt.Errorf("goheadless: invalid GDEF %s Coverage offset", childName)
