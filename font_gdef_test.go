@@ -6410,3 +6410,47 @@ func TestOpenTypeGDEFClassDefinitionAcceptsExactSiblingAdjacency(t *testing.T) {
 		}
 	})
 }
+
+func TestOpenTypeGDEFMarkGlyphSetsChildCannotBorrowFromFollowingItemVariationStore(t *testing.T) {
+	build := func(storeOffset int) []byte {
+		data := make([]byte, 44)
+		binary.BigEndian.PutUint32(data[0:], 0x00010003)
+		binary.BigEndian.PutUint16(data[12:], 18)       // MarkGlyphSetsDef.
+		binary.BigEndian.PutUint32(data[14:], uint32(storeOffset)) // ItemVariationStore.
+
+		sets := data[18:]
+		binary.BigEndian.PutUint16(sets[0:], 1) // MarkGlyphSetsDef format.
+		binary.BigEndian.PutUint16(sets[2:], 1) // One mark glyph set.
+		binary.BigEndian.PutUint32(sets[4:], 8) // Coverage offset.
+		binary.BigEndian.PutUint16(sets[8:], 1) // Coverage format 1.
+		binary.BigEndian.PutUint16(sets[10:], 1)
+		binary.BigEndian.PutUint16(sets[12:], 2)
+
+		store := data[storeOffset:]
+		binary.BigEndian.PutUint16(store[0:], 1) // ItemVariationStore format.
+		binary.BigEndian.PutUint32(store[2:], 8) // VariationRegionList offset.
+		binary.BigEndian.PutUint16(store[6:], 0) // No ItemVariationData subtables.
+		binary.BigEndian.PutUint16(store[8:], 0) // Zero variation axes.
+		binary.BigEndian.PutUint16(store[10:], 0) // Zero variation regions.
+		return data
+	}
+
+	t.Run("reject_mark_glyph_sets_coverage_borrowing_from_item_variation_store", func(t *testing.T) {
+		if _, err := parseOpenTypeGDEF(build(31), 8); err == nil {
+			t.Fatal("MarkGlyphSetsDef Coverage borrowed its final glyph byte from ItemVariationStore")
+		}
+	})
+
+	t.Run("accept_exact_mark_glyph_sets_item_variation_store_adjacency", func(t *testing.T) {
+		parsed, err := parseOpenTypeGDEF(build(32), 8)
+		if err != nil {
+			t.Fatalf("parse exactly adjacent MarkGlyphSetsDef and ItemVariationStore: %v", err)
+		}
+		if len(parsed.markGlyphSets) != 1 || len(parsed.markGlyphSets[0]) != 1 || parsed.markGlyphSets[0][0] != 2 {
+			t.Fatalf("mark glyph sets = %v, want [[2]]", parsed.markGlyphSets)
+		}
+		if parsed.variationStore == nil || len(parsed.variationStore.Regions) != 0 || len(parsed.variationStore.Data) != 0 {
+			t.Fatalf("ItemVariationStore = %#v, want a valid empty store", parsed.variationStore)
+		}
+	})
+}
