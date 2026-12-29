@@ -47743,11 +47743,13 @@ func TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubta
 func TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets(t *testing.T) {
 	data := []byte{
 		0, 1, 0, 0, 0, 16, 0, 2,
-		0, 0, 0, 26, // First offset points to the later physical subtable.
-		0, 0, 0, 20, // Second offset points to the earlier physical subtable.
-		0, 0, 0, 0, // Empty VariationRegionList.
-		0, 0, 0, 0, 0, 0, // Physical subtable at offset 20.
-		0, 0, 0, 0, 0, 0, // Physical subtable at offset 26.
+		0, 0, 0, 36, // Offset-table entry 0 points to the later physical subtable.
+		0, 0, 0, 26, // Offset-table entry 1 points to the earlier physical subtable.
+		0, 1, 0, 1, 0xc0, 0, 0, 0, 0x40, 0, // One region with one axis.
+		// Physical subtable at offset 26: delta +222.
+		0, 1, 0, 1, 0, 1, 0, 0, 0, 0xde,
+		// Physical subtable at offset 36: delta +111.
+		0, 1, 0, 1, 0, 1, 0, 0, 0, 0x6f,
 	}
 	store, err := parseOpenTypeItemVariationStore(data)
 	if err != nil {
@@ -47760,8 +47762,15 @@ func TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets
 	if len(store.Data) != 2 || len(ranges) != 2 {
 		t.Fatalf("decoded subtables=%d, probed ranges=%d; want 2 each", len(store.Data), len(ranges))
 	}
-	if ranges[0].start != 20 || ranges[1].start != 26 {
+	if ranges[0].start != 26 || ranges[1].start != 36 {
 		t.Fatalf("physical ranges are not sorted: %+v", ranges)
+	}
+	// Decoded Data remains indexed by the offset table, not physical order.
+	if got := store.Data[0].Deltas[0][0]; got != 111 {
+		t.Fatalf("offset-table entry 0 delta = %d, want +111 from later physical subtable", got)
+	}
+	if got := store.Data[1].Deltas[0][0]; got != 222 {
+		t.Fatalf("offset-table entry 1 delta = %d, want +222 from earlier physical subtable", got)
 	}
 }
 
