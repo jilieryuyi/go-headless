@@ -1025,17 +1025,33 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 
 ---
 
+## Font Stage 4554 — enforce versioned header and table-edge bounds for opaque GDEF children (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
+- [x] Add GDEF 1.0, 1.2, and 1.3 cases proving opaque AttachList offsets accept the first byte after each versioned header and the final complete four-byte table range.
+- [x] Verify offsets one byte inside the header and one byte too close to table end are rejected.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4554 test.
+- [ ] Run Stage 4551–4554 top-level offset/alias regressions and the GDEF MarkGlyphSets/ItemVariationStore boundary regressions.
+- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
+- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commits: `eb45fc0d38b6f62f9580c913fdf8b5eb570b974a` (test) and `fbb9ac902a42e8054b8756f795a6ff1b22eb8493`, `74fedb3323724e58700dedb1ac6f7e698253e401` (test-comment corrections). The test exercises existing version-aware offset bounds; production code is unchanged.
+
+**Acceptance:** Across GDEF 1.0/1.2/1.3, opaque child offsets at `headerEnd` and `len(data)-4` are accepted, while offsets before the header end or with fewer than four remaining bytes are rejected.
+
+---
+
 ## Font Stage 4553 — cover remaining GDEF top-level child offset aliases (2026-12-29)
 
 - [x] Reuse `font_gdef_test.go`; no new test file or production parser change.
 - [x] Add five remaining pairwise alias cases: GlyphClassDef/LigCaretList, AttachList/LigCaretList, AttachList/MarkAttachClassDef, AttachList/MarkGlyphSetsDef, and LigCaretList/MarkAttachClassDef.
 - [x] Require the parser to reject every shared offset before child parsing.
-- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4553 test.
-- [ ] Run Stages 4551–4553 alias tests and the GDEF top-level offset regressions.
-- [ ] Run `go test ./... -timeout=300s`; ignore CI results.
-- [ ] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
+- [x] Run `gofmt -w font_gdef_test.go` and the focused Stage 4553 test; latest user root `debug.log` confirms all five cases PASS.
+- [x] Run Stages 4551–4553 alias tests and the GDEF top-level offset regressions; latest user root `debug.log` confirms PASS.
+- [x] Run `go test ./... -timeout=300s`; latest user root `debug.log` confirms all packages PASS (exit 0). Ignore CI results.
+- [x] Keep changes on `main`, use the latest user root logs for test feedback, and provide the next local test command after every code commit.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-local validation. Test commit: `018ebd32b8c8db38a0cecdfdd60cc9995d84c856`. Existing production duplicate-offset validation is reused; this stage fills remaining pairwise alias combinations without adding a test file.
+**Status:** ACCEPTED. Test commit: `018ebd32b8c8db38a0cecdfdd60cc9995d84c856`. Latest user root `debug.log` (SHA `44bf39816781e2b96492c8c2fcb872c137d876c1`) confirms the focused five-case test, Stage 4551–4553 alias regressions, GDEF offset/MarkGlyphSets boundary regressions, and the full Go suite all passed. No production parser change was needed.
 
 **Acceptance:** All remaining distinct GDEF top-level child pairs listed above must be rejected when their encoded offsets alias.
 
