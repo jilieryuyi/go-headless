@@ -7574,8 +7574,40 @@ func TestOpenTypeGDEFOpaqueChildOffsetsStayInsideTheirSiblingRegions(t *testing.
 	}
 }
 
-// TestGDEFParsedMarkGlyphSetContainsMaximumGlyphID verifies that a parsed
-// format 2 Coverage retains the full uint16 glyph-ID domain at runtime.
+// TestGDEFParsedMarkGlyphSetRespectsMaximumGlyphCountBoundary verifies
+// that parsed Coverage cannot admit glyph ID 65,535 when glyphCount is 65,535.
+func TestGDEFParsedMarkGlyphSetRespectsMaximumGlyphCountBoundary(t *testing.T) {
+	// MarkGlyphSetsDef: one set, with a format 2 Coverage whose range ends at
+	// the maximum uint16 glyph ID. That ID is outside [0, glyphCount).
+	data := make([]byte, 18)
+	binary.BigEndian.PutUint16(data[0:], 1) // MarkGlyphSetsDef format.
+	binary.BigEndian.PutUint16(data[2:], 1) // One MarkGlyphSet.
+	binary.BigEndian.PutUint32(data[4:], 8) // Coverage offset.
+	binary.BigEndian.PutUint16(data[8:], 2) // Coverage format 2.
+	binary.BigEndian.PutUint16(data[10:], 1)
+	binary.BigEndian.PutUint16(data[12:], ^uint16(0)-1)
+	binary.BigEndian.PutUint16(data[14:], ^uint16(0))
+	binary.BigEndian.PutUint16(data[16:], 0) // startCoverageIndex.
+
+	if _, err := parseOpenTypeGDEFMarkGlyphSets(data, int(^uint16(0))); err == nil {
+		t.Fatal("parsed MarkGlyphSetsDef containing glyph ID 65,535 with glyphCount 65,535")
+	}
+
+	// The same range ending at glyph ID 65,534 is valid for glyphCount 65,535.
+	binary.BigEndian.PutUint16(data[14:], ^uint16(0)-1)
+	sets, err := parseOpenTypeGDEFMarkGlyphSets(data, int(^uint16(0)))
+	if err != nil {
+		t.Fatalf("parse MarkGlyphSetsDef ending at maximum valid glyph ID: %v", err)
+	}
+	gdef := &gposGlyphDefinition{markGlyphSets: sets}
+	if !gdefMarkGlyphSetContains(gdef, 0, ^uint16(0)-1) {
+		t.Fatal("parsed MarkGlyphSet does not contain maximum valid glyph ID 65,534")
+	}
+	if gdefMarkGlyphSetContains(gdef, 0, ^uint16(0)) {
+		t.Fatal("parsed MarkGlyphSet unexpectedly contains out-of-range glyph ID 65,535")
+	}
+}
+
 func TestGDEFParsedMarkGlyphSetContainsMaximumGlyphID(t *testing.T) {
 	// MarkGlyphSetsDef: one set, with a format 2 Coverage containing glyphs
 	// 65,534 and 65,535. glyphCount is 65,536, so both IDs are valid.
