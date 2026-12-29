@@ -92,21 +92,36 @@
 
 ## Font Stage 4582 — accept VariationRegionList records ending exactly at the store boundary (2026-12-30)
 
-- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Reuse the existing `font_test.go`; no new test file and no production code change.
 - [x] Add a valid ItemVariationStore with one axis and one region whose six-byte F2DOT14 axis triple occupies the final six bytes of the enclosing table.
 - [x] Assert the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe accept the exact record boundary; verify the decoded axis triple is `0, 0.5, 1`.
-- [x] First local validation attempt exposed a test-only compile error: `variationRegion` is a struct, and its axis slice is `Regions[0].Axes`. The initial run's `debug.log` blob SHA is `faa20e55f644fc050fcb9bdf7e7aa3afab75c351`; full, focused, and regression commands exited 1 before the target test could run.
-- [x] Correct the assertion to inspect `Regions[0].Axes` and verify the normalized axis triple; fix committed to `main` as `863705616945dabc99d7e4d815a1d876f61733cb`.
-- [x] Run `gofmt -w font_test.go`; latest user root `debug.log` blob SHA `57d807b101f53388c0c4e110564e06bab5ed44d0` records exit 0.
+- [x] Correct the initial test assertion to inspect `Regions[0].Axes`; the fix was committed to `main`.
+- [x] Run `gofmt -w font_test.go`; latest root `debug.log` (blob SHA `57d807b101f53388c0c4e110564e06bab5ed44d0`) records exit 0.
 - [x] Run focused `TestItemVariationStoreAcceptsRegionRecordsEndingAtTableBoundary`; exit 0.
-- [x] Run related ItemVariationStore boundary/offset/extent/overlap and GDEF uint32-offset regressions; exit 0.
-- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. Full JSONL stream contains no failing test or build-fail event.
+- [x] Run related exact-empty-boundary, all-truncated-record, out-of-range uint32, malformed extent, overlap, and GDEF uint32-offset regressions; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
 - [x] Ignore CI results; acceptance is based only on the user-provided local log.
 
-**Status:** ACCEPTED. The corrected test compiled and passed in both the focused run and full local suite. The five independent decoder/preflight/range paths accept a complete final six-byte axis record exactly at the table boundary. No production code changed.
+**Status:** ACCEPTED. The latest user root `debug.log` confirms formatting, the focused exact-record-boundary test, related ItemVariationStore/GDEF regressions, and the complete local suite all passed. The test-only compile issue was corrected before the logged successful run; production code was unchanged.
 
-**Acceptance:** A complete VariationRegion axis triple ending exactly at the enclosing ItemVariationStore boundary is accepted consistently by all decoder and preflight helpers.
+**Acceptance:** A VariationRegionList containing one complete axis triple whose final byte is exactly the last byte of the enclosing ItemVariationStore is accepted by every decoder/preflight reader; truncated records remain rejected.
 
+---
+
+## Font Stage 4583 — exhaustively reject truncated VariationRegion axis-record prefixes (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not create a new test file or modify production parsing without a demonstrated defect.
+- [x] Extend `TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary` to cover every incomplete payload length from zero through five bytes of the required six-byte F2DOT14 axis triple.
+- [x] Apply all five existing decoder/preflight/range readers to every truncated prefix, retaining explicit subtest names for payload length and reader.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreRejectsTruncatedRegionRecordAtTableBoundary`.
+- [ ] Run Stage 4582 exact-boundary acceptance, Stage 4581 empty-list boundary, Stage 4580 uint32 overflow, and related ItemVariationStore extent/overlap regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+
+**Status:** TEST EXPANSION COMMITTED TO `main`; local validation is pending. The change strengthens an existing module test without adding files or changing production behavior.
+
+**Acceptance:** All five readers reject every incomplete VariationRegion axis-record prefix (0–5 of 6 bytes), while the exact six-byte boundary remains accepted by Stage 4582.
 ---
 
 ## Font Stage 4583 — reject a VariationRegion axis triple truncated at the table boundary (2026-12-30)
