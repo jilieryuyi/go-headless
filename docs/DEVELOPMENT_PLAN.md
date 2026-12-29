@@ -3,11 +3,27 @@
 - [x] Extend the existing `font_test.go` variable composite-gvar regression; do not add a test file.
 - [x] Retarget the fixture's embedded gvar tuple peaks to normalized coordinate zero while retaining the fvar default and leaving the caller's coordinate map empty.
 - [x] Assert the default varied outline differs from the static outline and that a GPOS format-2 anchor resolves the varied default-instance point.
-- [ ] Run gofmt on `font_gpos.go` and `font_test.go`.
-- [ ] Run the focused variable-outline anchor regression and related MarkToBase/MarkToLigature/MarkToMark/CursivePos tests.
-- [ ] Run the full local Go suite. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`, the focused variable-outline anchor regression, related MarkToBase/MarkToLigature/MarkToMark/CursivePos tests, and `go test ./... -timeout=300s`; the user's root `debug.log` reports all commands exited 0.
+- [x] Confirm the full log contains no compile errors, failed tests, or panic. Ignore all CI results.
 
-**Status:** Regression corrected and committed to `main`; local formatting and runtime validation pending. The previous test incorrectly changed the fvar default to the gvar peak, which normalizes to zero by definition and therefore did not activate a nonzero-peak tuple. The corrected fixture instead places the tuple peak at the default normalized coordinate. No new test file was added.
+**Status:** COMPLETED. The corrected fixture places embedded gvar tuple peaks at normalized default coordinate zero while retaining the fvar default. The full local Go suite and related positioning tests passed according to the 2026-12-29 root `debug.log`. No new test file was added.
+
+**Commits:** `f20ba0cca8e728aedf838ca73b0134a8f155a391` (fixture correction); `0adbefeb0bdea1c758d92ddc25b50fc406a9bae0` (plan update).
+
+---
+
+## Font Stage 4479 — reject invalid GPOS Anchor format-2 outline point indices (2026-12-29)
+
+- [x] Reuse the existing variable composite-gvar anchor regression in `font_test.go`; do not add a test file.
+- [x] Add negative coverage proving the combined, X-only, and Y-only Anchor format-2 resolvers all reject an out-of-range outline point index.
+- [ ] Run gofmt on `font_gpos.go` and `font_test.go`.
+- [ ] Run the focused `TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline` regression.
+- [ ] Run the static composite outline/GPOS point-anchor test and related MarkToBase/MarkToLigature/MarkToMark/CursivePos/VariationIndex tests.
+- [ ] Run `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Status:** REGRESSION ADDED AND COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. The production resolver already returns the outline lookup error; this stage locks that behavior across all three entry points. The existing `font_test.go` is retained to avoid test-file growth.
+
+**Commit:** `0b28c2036308d4110863f0d2f5727cf2f42581ce`.
 
 **Acceptance:** A variable font whose default normalized coordinate activates `gvar` deltas resolves Anchor format-2 points from that default varied outline even when `VariationCoordinates` is nil.
 
