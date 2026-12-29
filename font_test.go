@@ -23399,6 +23399,62 @@ func TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions(t *testing.T) {
 	})
 }
 
+// TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets verifies
+// every ItemVariationStore extent/preflight reader rejects a 32-bit
+// VariationRegionList offset that cannot be represented within the table.
+func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
+	data := make([]byte, 12)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], ^uint32(0))
+	// The header declares no ItemVariationData subtables. The maximum uint32
+	// region-list offset is therefore unambiguously outside this 12-byte store.
+
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "region-index preflight",
+			fn: validateItemVariationStoreRegionIndices,
+		},
+		{
+			name: "region-list range probe",
+			fn: func(b []byte) error {
+				_, _, err := itemVariationStoreRegionListRange(b)
+				return err
+			},
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+	for _, tc := range checks {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := tc.fn(data); err == nil {
+				t.Fatal("accepted out-of-range uint32 VariationRegionList offset")
+			}
+		})
+	}
+}
+
 func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 	valid := make([]byte, 36)
 	binary.BigEndian.PutUint16(valid[0:], 1)
