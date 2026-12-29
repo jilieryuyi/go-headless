@@ -5979,20 +5979,21 @@ func TestGDEFClassDefinitionFormat2MaximumGlyphCountBoundary(t *testing.T) {
 	}
 
 	for _, classDef := range []struct {
-		name  string
-		field int
+		name       string
+		field      int
+		validClass uint16
 	}{
-		{name: "GlyphClassDef", field: 4},
-		{name: "MarkAttachClassDef", field: 10},
+		{name: "GlyphClassDef", field: 4, validClass: 4},
+		{name: "MarkAttachClassDef", field: 10, validClass: 7},
 	} {
 		t.Run(classDef.name+"/reject_first_out_of_domain_glyph", func(t *testing.T) {
-			if _, err := parseOpenTypeGDEF(build(classDef.field, 0xfffe, 0xffff, 7), 0xffff); err == nil {
+			if _, err := parseOpenTypeGDEF(build(classDef.field, 0xfffe, 0xffff, classDef.validClass), 0xffff); err == nil {
 				t.Fatal("ClassDef format 2 accepted glyph ID 65,535 with glyphCount 65,535")
 			}
 		})
 
 		t.Run(classDef.name+"/accept_last_in_domain_glyph", func(t *testing.T) {
-			parsed, err := parseOpenTypeGDEF(build(classDef.field, 0xfffe, 0xfffe, 7), 0xffff)
+			parsed, err := parseOpenTypeGDEF(build(classDef.field, 0xfffe, 0xfffe, classDef.validClass), 0xffff)
 			if err != nil {
 				t.Fatalf("parse ClassDef format 2 ending at glyph ID 65,534: %v", err)
 			}
@@ -6000,9 +6001,9 @@ func TestGDEFClassDefinitionFormat2MaximumGlyphCountBoundary(t *testing.T) {
 			if classDef.field == 10 {
 				classes = parsed.markAttachClasses
 			}
-			if len(classes) != 0xffff || classes[0xfffe] != 7 || classes[0xfffd] != 0 {
-				t.Fatalf("ClassDef classes length=%d [65533]=%d [65534]=%d; want 65535, 0, 7",
-					len(classes), classes[0xfffd], classes[0xfffe])
+			if len(classes) != 0xffff || classes[0xfffe] != classDef.validClass || classes[0xfffd] != 0 {
+				t.Fatalf("ClassDef classes length=%d [65533]=%d [65534]=%d; want 65535, 0, %d",
+					len(classes), classes[0xfffd], classes[0xfffe], classDef.validClass)
 			}
 		})
 	}
