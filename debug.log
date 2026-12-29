@@ -6,21 +6,261 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d991bae40..04818a251  main       -> origin/main
-Updating d991bae40..04818a251
+   a426f82f0..5976bcfaa  main       -> origin/main
+Updating a426f82f0..5976bcfaa
 Fast-forward
- DEVELOPMENT_PLAN.md |  2 +-
- font_gdef_test.go   | 26 +++++++++++++-------------
- 2 files changed, 14 insertions(+), 14 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go =====
+ DEVELOPMENT_PLAN.md | 21 +++++++++++++++----
+ font_gdef_test.go   | 59 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 76 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	24.777s
+--- FAIL: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling (0.00s)
+    --- FAIL: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/accept_exact_region_index_adjacency (0.00s)
+        font_gdef_test.go:6264: parse adjacent complete ItemVariationData and GlyphClassDef: goheadless: invalid GDEF ItemVariationStore: goheadless: truncated ItemVariationData delta rows
+2026/12/29 22:14:52 http: panic serving 127.0.0.1:50215: close of closed channel
+goroutine 37547 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e098e0f0}, 0xe77e107a140)
+	D:/github/go-headless/page_test.go:22771 +0x319
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e098e0f0?}, 0xe77e0c3db68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e11400c0?}, {0x7ff7e5dc7360?, 0xe77e098e0f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e18fa360, {0x7ff7e5dc97a8, 0xe77e0b68510})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 37555
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:52 http: panic serving 127.0.0.1:50216: close of closed channel
+goroutine 37549 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e11dc000}, 0xe77e0fde8c0)
+	D:/github/go-headless/page_test.go:22771 +0x319
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e11dc000?}, 0xe77e0c3db68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e192ec00?}, {0x7ff7e5dc7360?, 0xe77e11dc000?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e18fa3f0, {0x7ff7e5dc97a8, 0xe77e0b68510})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 37555
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50424: close of closed channel
+goroutine 41480 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e0e820f0}, 0xe77e0d128c0)
+	D:/github/go-headless/page_test.go:29982 +0x2c5
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0e820f0?}, 0xe77e0d91b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1e09cc0?}, {0x7ff7e5dc7360?, 0xe77e0e820f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e1004d80, {0x7ff7e5dc97a8, 0xe77e0fa6270})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41426
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50425: close of closed channel
+goroutine 41293 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e0c4a0f0}, 0xe77e0fce500)
+	D:/github/go-headless/page_test.go:29982 +0x2c5
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0c4a0f0?}, 0xe77e0c65b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1ea09c0?}, {0x7ff7e5dc7360?, 0xe77e0c4a0f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e1212510, {0x7ff7e5dc97a8, 0xe77e0fa6270})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41426
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50437: close of closed channel
+goroutine 41698 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7e5dc7360, 0xe77e10d6000}, 0xe77e1400640)
+	D:/github/go-headless/page_test.go:30495 +0x2d4
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e10d6000?}, 0xe77e1377b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1140b40?}, {0x7ff7e5dc7360?, 0xe77e10d6000?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e12561b0, {0x7ff7e5dc97a8, 0xe77e1098090})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41682
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50438: close of closed channel
+goroutine 41673 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7e5dc7360, 0xe77e13c40f0}, 0xe77e100cc80)
+	D:/github/go-headless/page_test.go:30495 +0x2d4
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e13c40f0?}, 0xe77e1377b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1140c80?}, {0x7ff7e5dc7360?, 0xe77e13c40f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e14ec120, {0x7ff7e5dc97a8, 0xe77e1098090})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41682
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50441: close of closed channel
+goroutine 41779 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime.func1({0x7ff7e5dc7360, 0xe77e13c45a0}, 0xe77e100d2c0)
+	D:/github/go-headless/page_test.go:30647 +0x374
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e13c45a0?}, 0xe77e0f77b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1ea0440?}, {0x7ff7e5dc7360?, 0xe77e13c45a0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e1004fc0, {0x7ff7e5dc97a8, 0xe77e14d2150})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41726
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50442: close of closed channel
+goroutine 41768 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime.func1({0x7ff7e5dc7360, 0xe77e0cf61e0}, 0xe77e0bd4500)
+	D:/github/go-headless/page_test.go:30647 +0x374
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0cf61e0?}, 0xe77e0f67b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e0b0ee00?}, {0x7ff7e5dc7360?, 0xe77e0cf61e0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e10a1dd0, {0x7ff7e5dc97a8, 0xe77e14d2150})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 41726
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50458: close of closed channel
+goroutine 41969 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e0fe6000}, 0xe77e100c280)
+	D:/github/go-headless/page_test.go:31272 +0x279
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0fe6000?}, 0xe77e0d4bb68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1140000?}, {0x7ff7e5dc7360?, 0xe77e0fe6000?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e13a2900, {0x7ff7e5dc97a8, 0xe77e1685950})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42006
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50459: close of closed channel
+goroutine 42068 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e0b420f0}, 0xe77e0bd4780)
+	D:/github/go-headless/page_test.go:31272 +0x279
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0b420f0?}, 0xe77e0d4bb68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1140c40?}, {0x7ff7e5dc7360?, 0xe77e0b420f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e1004ea0, {0x7ff7e5dc97a8, 0xe77e1685950})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42006
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50462: close of closed channel
+goroutine 42064 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e0f2e0f0}, 0xe77e0f2a140)
+	D:/github/go-headless/page_test.go:31411 +0x2e5
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0f2e0f0?}, 0xe77e1091b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e0b0e2c0?}, {0x7ff7e5dc7360?, 0xe77e0f2e0f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e12943f0, {0x7ff7e5dc97a8, 0xe77e127f1d0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42075
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50463: close of closed channel
+goroutine 42028 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime.func1({0x7ff7e5dc7360, 0xe77e15a03c0}, 0xe77e136a140)
+	D:/github/go-headless/page_test.go:31411 +0x2e5
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e15a03c0?}, 0xe77e1091b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1e84800?}, {0x7ff7e5dc7360?, 0xe77e15a03c0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e17081b0, {0x7ff7e5dc97a8, 0xe77e127f1d0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42075
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50491: close of closed channel
+goroutine 42638 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch.func1({0x7ff7e5dc7360, 0xe77e0c4a1e0}, 0xe77e1693400)
+	D:/github/go-headless/page_test.go:32383 +0x26f
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0c4a1e0?}, 0xe77e0fc3b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1481800?}, {0x7ff7e5dc7360?, 0xe77e0c4a1e0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e14ed8c0, {0x7ff7e5dc97a8, 0xe77e10ce180})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42577
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50499: close of closed channel
+goroutine 42882 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7e5dc7360, 0xe77e16b42d0}, 0xe77e0f2bcc0)
+	D:/github/go-headless/page_test.go:32738 +0x345
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e16b42d0?}, 0xe77e0fa5b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e1cfbc40?}, {0x7ff7e5dc7360?, 0xe77e16b42d0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e1256b40, {0x7ff7e5dc97a8, 0xe77e0f797a0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42804
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+2026/12/29 22:14:53 http: panic serving 127.0.0.1:50500: close of closed channel
+goroutine 42885 [running]:
+net/http.(*conn).serve.func1()
+	C:/Program Files/Go/src/net/http/server.go:1907 +0xbd
+panic({0x7ff7e59f0240?, 0x7ff7e5dba090?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime.func1({0x7ff7e5dc7360, 0xe77e0c4a0f0}, 0xe77e0bd4140)
+	D:/github/go-headless/page_test.go:32738 +0x345
+net/http.HandlerFunc.ServeHTTP(0x7ff7e47974f9?, {0x7ff7e5dc7360?, 0xe77e0c4a0f0?}, 0xe77e1001b68?)
+	C:/Program Files/Go/src/net/http/server.go:2286 +0x29
+net/http.serverHandler.ServeHTTP({0xe77e17ccac0?}, {0x7ff7e5dc7360?, 0xe77e0c4a0f0?}, 0x1?)
+	C:/Program Files/Go/src/net/http/server.go:3311 +0x8e
+net/http.(*conn).serve(0xe77e1256bd0, {0x7ff7e5dc97a8, 0xe77e0f797a0})
+	C:/Program Files/Go/src/net/http/server.go:2073 +0x650
+created by net/http.(*Server).Serve in goroutine 42804
+	C:/Program Files/Go/src/net/http/server.go:3464 +0x485
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	29.132s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -31,10 +271,49 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gdef_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling|TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling|TestOpenTypeGDEF13ItemVariationStoreOffsetEndBoundaries|TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset|TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions)$' -count=1 -v -timeout=300s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling$' -count=1 -v -timeout=300s =====
+=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling
+=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_final_region_index_byte
+=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/accept_exact_region_index_adjacency
+    font_gdef_test.go:6264: parse adjacent complete ItemVariationData and GlyphClassDef: goheadless: invalid GDEF ItemVariationStore: goheadless: truncated ItemVariationData delta rows
+--- FAIL: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_final_region_index_byte (0.00s)
+    --- FAIL: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/accept_exact_region_index_adjacency (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.719s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js	0.670s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/file	0.571s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.639s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.639s [no tests to run]
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+testing: warning: no tests to run
+PASS
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.639s [no tests to run]
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -run '^(TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling|TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling|TestOpenTypeGDEFItemVariationStoreCannotBorrowFromFollowingSibling|TestOpenTypeGDEF13ItemVariationStoreOffsetEndBoundaries|TestOpenTypeGDEF13ItemVariationStoreUsesFull32BitOffset|TestOpenTypeGDEFGDEF13ItemVariationStoreOffsetCannotAliasSibling|TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions|TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables|TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable|TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList)$' -count=1 -v -timeout=300s =====
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_cannot_point_into_header
 === RUN   TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions/GDEF_1.0_child_offsets_require_four_bytes_in_table
@@ -89,27 +368,49 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 --- PASS: TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling (0.00s)
     --- PASS: TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_delta_row (0.00s)
     --- PASS: TestOpenTypeGDEFItemVariationDataCannotBorrowFromFollowingSibling/accept_exact_item_data_adjacency (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	1.192s
+=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling
+=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_final_region_index_byte
+=== RUN   TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/accept_exact_region_index_adjacency
+    font_gdef_test.go:6264: parse adjacent complete ItemVariationData and GlyphClassDef: goheadless: invalid GDEF ItemVariationStore: goheadless: truncated ItemVariationData delta rows
+--- FAIL: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling (0.00s)
+    --- PASS: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/reject_sibling_intruding_into_final_region_index_byte (0.00s)
+    --- FAIL: TestOpenTypeGDEFItemVariationDataIndicesCannotBorrowFromFollowingSibling/accept_exact_region_index_adjacency (0.00s)
+=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables
+=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/duplicate_subtable_offsets
+=== RUN   TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/subtable_starts_inside_region_list
+--- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables (0.00s)
+    --- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/duplicate_subtable_offsets (0.00s)
+    --- PASS: TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables/subtable_starts_inside_region_list (0.00s)
+=== RUN   TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable
+--- PASS: TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable (0.00s)
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/child_ending_exactly_at_region_list_is_accepted
+=== RUN   TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/one_delta_byte_intruding_into_region_list_is_rejected
+--- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList (0.00s)
+    --- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/child_ending_exactly_at_region_list_is_accepted (0.00s)
+    --- PASS: TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList/one_delta_byte_intruding_into_region_list_is_rejected (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.471s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.682s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js	0.344s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.590s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/file	0.295s [no tests to run]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.626s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.295s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.644s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/parser	0.295s [no tests to run]
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.663s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	0.324s [no tests to run]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
