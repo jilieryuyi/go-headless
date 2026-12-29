@@ -1,16 +1,34 @@
+## Font Stage 4475 — resolve only the anchor axis consumed by each CursivePos pass (2026-12-29)
+
+- [x] Add axis-specific anchor resolvers that validate only the selected coordinate and its matching Device/VariationIndex adjustment.
+- [x] Route the RTL reverse cross-stream pass through Y-only resolution and the RTL horizontal-origin pass through X-only resolution.
+- [x] Add both unused-axis-overflow regressions to the existing `font_test.go`; do not create a new test file.
+- [ ] Run gofmt, the focused axis-resolver regression, related CursivePos/GPOS anchor and VariationIndex tests, and the full local Go suite. Ignore all CI results.
+
+**Task status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+
+**Implementation commits:** `caba996d8168b2aaa053cf203482e82f1d57a1ff`, `8a9f6a5da431e9cd9b042b48f58ae2fa42ec9fda`.
+**Test commit:** `f11f05a61eca83e064d86d8feab92d7d64853080`.
+
+**Rationale:** Stage 4474 removed redundant RTL horizontal pen arithmetic from the reverse pass, but both passes still called a resolver that scaled and validated both anchor coordinates and evaluated both Device adjustments. A non-finite unused X coordinate could therefore abort the Y-only reverse pass; conversely, an unused Y coordinate could abort the X-only horizontal pass. Axis-specific resolution keeps overflow and VariationIndex evaluation scoped to the coordinate actually consumed by that pass.
+
+**Acceptance:** Y-only resolution succeeds when only X scaling overflows, X-only resolution succeeds when only Y scaling overflows, and the corresponding selected-axis resolver still reports its own overflow. Existing LTR two-axis behavior remains unchanged.
+
+---
+
 ## Font Stage 4474 — keep RTL reverse pass limited to cross-stream alignment (2026-12-29)
 
 - [x] Identify that the RTL reverse pass computed and validated an unused horizontal `newXOffset` before the dedicated horizontal-origin pass.
 - [x] Defer RTL horizontal pen/source-offset validation and X alignment arithmetic to the existing RTL left-to-right horizontal pass; retain LTR behavior and overflow validation.
-- [ ] Run gofmt, focused RTL horizontal-alignment rollback coverage (including Stage 4471), related RTL CursivePos rollback/chain tests, and the full local Go suite. Ignore all CI results.
+- [x] Run gofmt (user reported success), related RTL CursivePos rollback/chain tests, and `go test ./... -timeout=300s`; user-provided `debug.log` reports all passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IMPLEMENTATION COMMITTED TO `main`; local formatting and runtime validation pending. No test pass is claimed.
+**Task status:** COMPLETED (related RTL CursivePos coverage and the full local Go suite passed per user-provided root `debug.log` on 2026-12-29).
 
-**Implementation commit:** `ee9ef3b4fe61ac25b54df80b54516b5a98183ed2`.
+**Implementation commits:** `115fe8f9b4e8583037406f4b0695f49c68b2fbcd`, `ee9ef3b4fe61ac25b54df80b54516b5a98183ed2`.
 
 **Rationale:** The reverse pass exists to resolve RTL cross-stream Y alignment. Computing and validating the horizontal source pen, skipped advances, and `leftPenX + exitX - entryX` there is redundant because the dedicated second pass performs those checks and recomputes X offsets from the intended source origins. These redundant checks can overflow and reject a layout before the actual horizontal pass, masking the intended transactional boundary and incorrectly rejecting valid RTL cross-stream positioning.
 
-**Acceptance:** RTL reverse traversal performs only Y alignment; horizontal alignment overflow is detected by the dedicated horizontal pass after earlier reverse-pass work has been staged, and the wrapper still rolls back clusters and caller journals on failure.
+**Acceptance:** RTL reverse traversal performs only Y alignment; horizontal alignment overflow is detected by the dedicated horizontal pass after earlier reverse-pass work has been staged, and the wrapper still rolls back clusters and caller journals.
 
 ---
 
