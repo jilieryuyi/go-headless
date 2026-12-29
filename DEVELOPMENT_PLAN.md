@@ -981,4 +981,18 @@ go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondShared
 - [x] Run `go test ./... -timeout=300s`; all packages passed before the final offset-only precision correction. Ignore CI results.
 - [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
 
-**Status:** IN PROGRESS; focused, regression, and full-suite user-local tests all passed. Final fixture review found the intrusion offset 57 overlapped the final delta byte rather than the final region-index byte; corrected it to absolute offset 55 (the index array ends at 56), while preserving exact adjacency at offset 58. The focused test must be rerun against this precision correction before acceptance.
+**Status:** ACCEPTED. The latest user root `debug.log` confirms `gofmt -w font_gdef_test.go`, the corrected Stage 4532 intrusion at absolute offset 55, the exact-adjacency control at offset 58, and `go test ./... -timeout=300s` all passed (exit 0). The earlier offset 57 fixture targeted a delta byte; the final correction now targets the last encoded region-index byte. Ignore CI results.
+
+
+## Font Stage 4533 — bound GDEF MarkGlyphSetsDef Coverage tables at set boundaries (2026-12-29)
+
+- [x] Reuse `font_gdef_test.go`; do not add another test file or change production parsing without a demonstrated defect.
+- [x] Add a two-set GDEF 1.2 MarkGlyphSetsDef fixture whose second Coverage begins inside the final glyph ID of the first Coverage.
+- [x] Add an exact-adjacency control and assert both decoded mark glyph sets retain their expected glyph IDs.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4533 test.
+- [ ] Run related GDEF MarkGlyphSets format/offset/duplicate-offset and sibling-boundary regressions, then `go test ./... -timeout=300s`. Ignore CI results.
+- [ ] Keep changes on `main`, update this plan from user-provided root logs, and provide the next local test command after every code commit.
+
+**Status:** IN PROGRESS; test fixture committed for user-local validation. The coverage offsets are relative to MarkGlyphSetsDef; first Coverage occupies local bytes [12, 18), so offset 17 overlaps its final glyph byte and offset 18 is exact adjacency.
+
+**Acceptance:** GDEF rejects a MarkGlyphSetsDef Coverage table whose final required glyph byte is borrowed from the next set, while accepting exact adjacency and retaining both decoded sets.
