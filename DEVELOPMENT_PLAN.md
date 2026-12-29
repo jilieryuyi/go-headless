@@ -1,5 +1,22 @@
 # Mandatory development and test-feedback rule
 
+## Font Stage 4571 — enforce the maximum GDEF ClassDef glyph-count boundary (2026-12-30)
+
+- [x] Reuse the existing `font_gdef_test.go`; do not add a new test file.
+- [x] Add Format 2 boundary coverage for both GlyphClassDef and MarkAttachClassDef with `glyphCount=65,535`.
+- [x] Verify glyph ID 65,535 is rejected as the first out-of-domain glyph, while glyph ID 65,534 is accepted and retains its class value.
+- [ ] Run `gofmt -w font_gdef_test.go` and the focused Stage 4571 test locally.
+- [ ] Run related GDEF ClassDef Format 1/2 maximum-range, malformed-range, and uint16 class-value regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log` and record its blob SHA and actual exit statuses.
+
+**Status:** TEST COMMITTED TO `main`; user-local validation pending. The new test distinguishes the maximum uint16 glyph ID from the maximum valid glyph ID when the glyph count itself is 65,535. No production parser change was made because this stage adds a missing regression boundary around the shared ClassDef parser.
+
+**Acceptance:** Both GDEF ClassDef Format 2 namespaces reject a range ending at glyph ID 65,535 for glyphCount 65,535, accept glyph ID 65,534, and preserve the expected class value without changing the preceding default-class gap.
+
+---
+
+
 - After every commit that changes Go implementation or test code, the assistant's completion reply MUST include the exact next test command for the user to run. Put the command directly in the conversation in a copy/paste-ready fenced code block; never make the user ask for it.
 - Prefer a focused command covering the newly changed behavior first. Include the full-suite command when the change warrants broader validation. State clearly whether the command is a focused regression check or the full suite.
 - If the assistant cannot run tests locally, say so explicitly and label the command as awaiting the user's local execution. Never imply that a command passed when it was not run.
