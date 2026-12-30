@@ -34078,6 +34078,31 @@ func TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAvar2ZeroSegmentMapsUsesImplicitAxisIndexMap(t *testing.T) {
+	data := makeAvar2Table(8192, false)
+	// Remove the SegmentMaps record. The implicit axis-index map remains
+	// null, while the ItemVariationStore follows the fixed eight-byte header.
+	const segmentMapBytes = 14
+	tailOffset := 8 + segmentMapBytes
+	varStoreOffset := binary.BigEndian.Uint32(data[tailOffset+4 : tailOffset+8])
+	if int(varStoreOffset) < tailOffset+8 || int(varStoreOffset) > len(data) {
+		t.Fatal("fixture variation-store offset is outside the avar table")
+	}
+	data = append(append([]byte(nil), data[:8]...), data[tailOffset:]...)
+	binary.BigEndian.PutUint16(data[6:8], 0)
+	binary.BigEndian.PutUint32(data[8:12], 0)
+	binary.BigEndian.PutUint32(data[12:16], varStoreOffset-segmentMapBytes)
+
+	font := buildAvarNormalizationTestFont(data)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize zero-segment-map avar 2.0 with implicit axis map: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("zero-segment-map implicit-map coordinate = %v, want 0.375", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMapsAndNullOffsets(t *testing.T) {
 	data := makeAvar2Table(8192, true)
 	// Remove the single three-point SegmentMaps record. With a zero map
