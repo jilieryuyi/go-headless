@@ -5582,25 +5582,44 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4743 — preserve serialized GVAR tuple payload input (2026-12-31)
 
-- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not create a test file.
-- [x] Add table-driven input snapshots for shared explicit point streams, private explicit point streams, implicit all-points streams, and malformed shared point streams.
-- [x] Assert `decodeTupleVariations` leaves the caller-owned `serializedData` unchanged on successful and failing paths.
-- [x] Run `gofmt -w font_test.go`; the user-provided runner log records exit 0.
-- [x] Run the focused tuple-decoding test and GVAR regression group; both exposed invalid newly added test fixtures, not decoder mutation: the shared fixture's tuple payload was truncated, and the private fixture's packed X-delta run exceeded its declared count.
-- [x] Run `go vet ./...`; exit 0.
-- [x] Inspect all root `debug*.log` files: only `debug.log` exists. Blob SHA `a02a166c5be76c0b0e643c321a8607c215223da2`, size 24,874,283 bytes; the file was read completely.
-- [x] Verify runner checkout provenance: `git pull` fast-forwarded `7361fadc6..1af1b757a`; the pull summary shows both `font_test.go` and `DEVELOPMENT_PLAN.md` updates, so checkout contains Stage 4743 test commit `7dc5d29e86661fecb5b528d829f6eccb3cdcaba7`.
-- [x] Record test output: JSONL timestamps span 2026-12-31 02:00:49.343 +08:00 through 02:01:19.091 +08:00. The focused test command exited 1; the GVAR regression command exited 1; `go vet ./...` exited 0; full `go test -p 1 ./... -json -timeout=300s` exited 1. JSONL contains 18,425 run events, 18,424 pass events, five fail events, and seven skips. The five fail events are the two malformed-fixture subtests and their parent test across focused and regression invocations; the full-suite failure repeats those same two cases. No panic, fatal, timeout, or build-failure diagnostic was found. Ignore CI results.
-- [x] Correct both fixtures using already-established valid GVAR encodings: shared points now include a valid two-point list and a complete tuple payload; private points now use a valid point list and X/Y packed-delta streams.
-- [ ] Re-run formatting, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local suite against corrected-fixture commit `d7a01022878c1413eeb3998168329974d5e45a68`; inspect the next root `debug*.log` and verify checkout provenance before marking complete.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
+- [x] Add input snapshots for shared explicit point streams, private explicit point streams, implicit all-points streams, and malformed shared point streams.
+- [x] Correct the two initially malformed fixtures in commit `d7a01022878c1413eeb3998168329974d5e45a68`.
+- [x] Verify `gofmt -w font_test.go`, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local suite; every command exited 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `578ed5dfec4f755285c2e409e5502bfdfff211bb`, size 24,872,442 bytes; complete content read.
+- [x] Verify runner checkout: `git pull` fast-forwarded `946a9678f..f594a92b1`, and the pull summary includes the corrected `font_test.go` fixture commit `d7a01022878c1413eeb3998168329974d5e45a68`.
+- [x] Verify focused tuple test and GVAR regression command each exited 0. All four new input-preservation cases explicitly passed.
+- [x] Verify full-suite JSONL: timestamps 2026-12-31 02:04:19.242 +08:00 through 02:04:58.294 +08:00; 18,425 run events, 18,429 pass events, zero fail events, seven skips, zero build-fail events. No panic, fatal, timeout, or build-error diagnostics. `go vet ./...` exited 0. Ignore CI results.
 
-**Status:** IN_PROGRESS. The initial test batch correctly revealed malformed test data in the new regression cases. The fixtures have been corrected; no production-code change was indicated. Validation of the corrected fixtures is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. `decodeTupleVariations` preserves caller-owned serialized tuple bytes across shared/private/implicit point domains and malformed input. The initial failure was limited to invalid test fixtures; corrected fixtures pass the focused, regression, vet, and full local suite.
 
-**Initial test commit:** `7dc5d29e86661fecb5b528d829f6eccb3cdcaba7`.
+**Initial code/test commit:** `7dc5d29e86661fecb5b528d829f6eccb3cdcaba7`.
 
 **Fixture correction commit:** `d7a01022878c1413eeb3998168329974d5e45a68`.
 
-**Acceptance:** `decodeTupleVariations` does not modify caller-owned serialized tuple bytes for shared/private/implicit point domains or malformed input. Decoded tuple values and error behavior remain unchanged.
+**Tested code baseline:** `f594a92b1ba27ece79af786035e7c2acafe7822b`.
+
+**Validation log:** root `debug.log`, Blob SHA `578ed5dfec4f755285c2e409e5502bfdfff211bb`.
+
+---
+
+## Font Stage 4744 — preserve GVAR tuple header metadata during decoding (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
+- [x] Add a nested table-driven regression that snapshots tuple headers and their `peak`, `start`, and `end` axis vectors.
+- [x] Cover both successful decoding and a trailing-serialized-data error path.
+- [x] Compare the complete tuple-header structures and nested axis vectors after decoding.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
+- [ ] Run the focused packed point/delta and GVAR tuple/application/structural regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, Blob SHA, runner checkout ancestry, command exit codes, and JSONL events. Ignore CI results.
+
+**Status:** IN_PROGRESS. Test-only regression committed directly to `main`; local validation pending. The production decoder currently reads tuple header metadata and assigns its axis slices into decoded results without writing to the input headers. This stage locks down the read-only input contract for both success and error paths.
+
+**Code/test commit:** `b6fa087d347de2d6316d91abbb65ec37c089215b`.
+
+**Acceptance:** `decodeTupleVariations` leaves the caller-owned tuple-header slice and its nested `peak`, `start`, and `end` vectors unchanged on successful decoding and on a trailing-data error.
 
 **Next local test commands:**
 
@@ -5612,4 +5631,4 @@ go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
 
-**Initial validation log:** root `debug.log`, Blob SHA `a02a166c5be76c0b0e643c321a8607c215223da2`; tested checkout `1af1b757a176b26ed2e2317eeda699dfe7fdd199`.
+**Previous validation log:** root `debug.log`, Blob SHA `578ed5dfec4f755285c2e409e5502bfdfff211bb`; tested checkout `f594a92b1ba27ece79af786035e7c2acafe7822b`.
