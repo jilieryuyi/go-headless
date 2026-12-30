@@ -257,6 +257,16 @@ func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
 	if headerEnd > uint64(len(data)) || regionStart < headerEnd || regionStart > uint64(len(data))-4 {
 		return 0, 0, fmt.Errorf("goheadless: invalid ItemVariationStore extent")
 	}
+	// Even though this probe only returns the VariationRegionList range,
+	// validate that every declared child begins after the complete fixed
+	// header and offset array. Otherwise an aliased offset can make this
+	// reader accept a malformed store that the full decoder rejects.
+	for i := uint64(0); i < dataCount; i++ {
+		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
+		if offset < headerEnd {
+			return 0, 0, fmt.Errorf("goheadless: invalid ItemVariationData extent")
+		}
+	}
 	axisCount := uint64(binary.BigEndian.Uint16(data[int(regionStart) : int(regionStart)+2]))
 	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionStart)+2 : int(regionStart)+4]))
 	// This is an overlap-only probe. Do not apply semantic axis/region
