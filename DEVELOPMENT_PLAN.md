@@ -5397,6 +5397,27 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add a tuple with zero points and an empty serialized payload.
 - [x] Assert one all-points tuple and non-nil empty X/Y delta slices.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` (Blob SHA `0be5730f2519650577372db9372ea1364d291c42`) records exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0 and explicit RUN/PASS for `empty_point_domain_decodes_empty_X_and_Y_streams`.
+- [x] Run focused packed delta and tuple payload/application/structural GVAR regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,414 run events, 18,418 pass events, seven skips, zero fail events. All recorded commands exit 0; no panic/fatal/timeout diagnostics.
+- [x] Inspect every root `debug*.log`: only `debug.log` exists. Verify checkout provenance: runner pulled `1ca336b1b..87113f3e3`, so tested checkout includes code commit `03ce41c68ab2572015900fa5214f779409336f9c` and plan commit `87113f3e380d9ba593d175426b8637e19223d2e4`. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Empty point domains decode as an all-points tuple with non-nil empty X/Y delta slices.
+
+**Code/test commit:** `03ce41c68ab2572015900fa5214f779409336f9c`.
+
+**Validation log:** root `debug.log`, Blob SHA `0be5730f2519650577372db9372ea1364d291c42`.
+
+---
+
+## Font Stage 4736 — preserve shared GVAR all-points sentinel across empty tuples (2026-12-31)
+
+- [x] Inspect shared point-number decoding and tuple payload slicing for the zero-point domain.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file or production change.
+- [x] Add a zero-point glyph with a shared all-points sentinel and two zero-length tuple payloads.
+- [x] Assert both tuples retain the all-points domain and each has non-nil empty X/Y deltas, proving the shared sentinel is consumed once and does not shift tuple boundaries.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
 - [ ] Run focused packed delta and tuple payload/application/structural GVAR regressions.
@@ -5406,12 +5427,12 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 **Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
 
-**Code/test commit:** `03ce41c68ab2572015900fa5214f779409336f9c`.
+**Code/test commit:** `3068adfe9b0efb36741c956030064ba361aef27e`.
 
 **Next focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding -count=1 -v -timeout=180s
 ```
 
 ---
