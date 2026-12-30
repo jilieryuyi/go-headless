@@ -46136,11 +46136,11 @@ func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
 		tuple decodedGvarTupleVariation
 	}{
 		{
-			name: "peak and coordinate axis count mismatch",
+			name:  "peak and coordinate axis count mismatch",
 			tuple: decodedGvarTupleVariation{peak: []float64{0.5, 0.25}},
 		},
 		{
-			name: "non-finite peak coordinate",
+			name:  "non-finite peak coordinate",
 			tuple: decodedGvarTupleVariation{peak: []float64{math.NaN()}},
 		},
 		{
@@ -47773,7 +47773,7 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 		{
 			name: "axis count mismatch",
 			tuple: decodedGvarTupleVariation{
-				peak: []float64{0.5, 0.25},
+				peak:    []float64{0.5, 0.25},
 				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
 			},
 			coordinates: []float64{0},
@@ -47781,7 +47781,7 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 		{
 			name: "non-finite peak coordinate",
 			tuple: decodedGvarTupleVariation{
-				peak: []float64{math.NaN()},
+				peak:    []float64{math.NaN()},
 				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
 			},
 		},
@@ -47797,7 +47797,7 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 			tuple: decodedGvarTupleVariation{
 				peak: []float64{0.5}, start: []float64{0.75}, end: []float64{1},
 				intermediateRegion: true,
-				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
+				xDeltas:            []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
 			},
 		},
 		{
