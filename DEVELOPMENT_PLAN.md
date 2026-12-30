@@ -5515,5 +5515,30 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 **Validation log:** root `debug.log`, Blob SHA `4d25533d7e8f169e2d7336fa04feab9323a9adbc`.
 
+
+## Font Stage 4741 — zero-count GVAR delta decoding leaves input untouched (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedDeltas`: the zero-count fast path returns an empty result and consumes zero bytes without examining the input.
+- [x] Extend existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
+- [x] Add a zero-count case with non-empty input and assert empty output plus zero consumed bytes.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
+- [ ] Run focused packed point/delta and GVAR tuple/application/structural regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
+- [ ] Ignore CI results.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
+
+**Code/test commit:** `6239ede586b5e53f71cc176f773c6626f2c0075f`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
+```
+
+---
+
 ---
 
