@@ -23929,6 +23929,114 @@ func TestItemVariationStoreAcceptsCompleteDeltaRowsAtTableBoundary(t *testing.T)
 	}
 }
 
+// TestItemVariationStoreMixedDeltaWidthPartitionsKeepExactExtents exercises
+// every wide/narrow column split for ordinary and LONG_WORDS delta rows. It
+// checks both exact extents and every truncated row-payload prefix so the
+// parser and both extent readers agree on mixed-width row boundaries.
+func TestItemVariationStoreMixedDeltaWidthPartitionsKeepExactExtents(t *testing.T) {
+	values := [][]int32{
+		{-7, 8, -9},
+		{10, -11, 12},
+	}
+	for _, longWords := range []bool{false, true} {
+		for wideCount := 0; wideCount <= 3; wideCount++ {
+			name := fmt.Sprintf("long_words_%t/wide_columns_%d", longWords, wideCount)
+			t.Run(name, func(t *testing.T) {
+				const (
+					regionOffset = 12
+					dataOffset   = 16
+					itemCount    = 2
+					regionCount  = 3
+					rowCount     = itemCount
+				)
+				wordRaw := uint16(wideCount)
+				if longWords {
+					wordRaw |= 0x8000
+				}
+				var rowBytes int
+				if longWords {
+					rowBytes = wideCount*4 + (regionCount-wideCount)*2
+				} else {
+					rowBytes = wideCount*2 + (regionCount-wideCount)
+				}
+				rowPayloadBytes := rowCount * rowBytes
+				rowStart := dataOffset + 6 + regionCount*2
+				data := make([]byte, rowStart+rowPayloadBytes)
+				binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+				binary.BigEndian.PutUint32(data[2:6], regionOffset)
+				binary.BigEndian.PutUint16(data[6:8], 1)
+				binary.BigEndian.PutUint32(data[8:12], dataOffset)
+				binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+				binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], regionCount)
+				binary.BigEndian.PutUint16(data[dataOffset:dataOffset+2], itemCount)
+				binary.BigEndian.PutUint16(data[dataOffset+2:dataOffset+4], wordRaw)
+				binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], regionCount)
+				for column := 0; column < regionCount; column++ {
+					binary.BigEndian.PutUint16(data[dataOffset+6+column*2:dataOffset+8+column*2], uint16(column))
+				}
+
+				pos := rowStart
+				for _, row := range values {
+					for column, value := range row {
+						switch {
+						case longWords && column < wideCount:
+							binary.BigEndian.PutUint32(data[pos:pos+4], uint32(value))
+							pos += 4
+						case longWords:
+							binary.BigEndian.PutUint16(data[pos:pos+2], uint16(int16(value)))
+							pos += 2
+						case column < wideCount:
+							binary.BigEndian.PutUint16(data[pos:pos+2], uint16(int16(value)))
+							pos += 2
+						default:
+							data[pos] = byte(int8(value))
+							pos++
+						}
+					}
+				}
+				if pos != len(data) {
+					t.Fatalf("fixture cursor = %d, want %d", pos, len(data))
+				}
+
+				store, err := parseOpenTypeItemVariationStore(data)
+				if err != nil {
+					t.Fatalf("parse exact mixed-width rows: %v", err)
+				}
+				if len(store.Data) != 1 || !reflect.DeepEqual(store.Data[0].Deltas, values) {
+					t.Fatalf("decoded mixed-width rows = %+v, want %v", store.Data, values)
+				}
+				extent, err := itemVariationStoreEncodedLength(data)
+				if err != nil || extent != len(data) {
+					t.Fatalf("encoded length = %d, error = %v; want %d", extent, err, len(data))
+				}
+				ranges, err := itemVariationStoreItemDataRanges(data)
+				if err != nil {
+					t.Fatalf("probe exact mixed-width range: %v", err)
+				}
+				wantRanges := []variationStorageRange{{start: dataOffset, end: uint64(len(data)), kind: variationRangeStore}}
+				if !reflect.DeepEqual(ranges, wantRanges) {
+					t.Fatalf("physical ranges = %+v, want %+v", ranges, wantRanges)
+				}
+
+				for prefix := 0; prefix < rowPayloadBytes; prefix++ {
+					truncated := data[:rowStart+prefix]
+					t.Run(fmt.Sprintf("row_payload_prefix_%d_of_%d", prefix, rowPayloadBytes), func(t *testing.T) {
+						if _, err := parseOpenTypeItemVariationStore(truncated); err == nil {
+							t.Fatal("decoder accepted truncated mixed-width row payload")
+						}
+						if _, err := itemVariationStoreEncodedLength(truncated); err == nil {
+							t.Fatal("encoded-length preflight accepted truncated mixed-width row payload")
+						}
+						if _, err := itemVariationStoreItemDataRanges(truncated); err == nil {
+							t.Fatal("physical range probe accepted truncated mixed-width row payload")
+						}
+					})
+				}
+			})
+		}
+	}
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
