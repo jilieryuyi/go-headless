@@ -2601,3 +2601,21 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] After every code commit, provide the exact next local test command in the response.
 
 **Status:** COMPLETED. This stage extends the ItemVariationData count boundary independently of the already-covered maximum region-index count. The fixture stays within the store-wide decoded-value budget (`2 * 65,535` top-level child-header values), uses an empty zero-axis/zero-region list, and gives every child a non-overlapping six-byte extent. No production parser behavior is changed.
+
+
+---
+
+## Font Stage 4626 — cover maximum zero-width ItemVariationData item count (2026-12-30)
+
+- [x] Reuse `font_test.go`; do not add a test file.
+- [x] Add a valid single-child store with 65,535 rows and zero region-index columns, so the encoded delta matrix is empty while the decoder must still allocate and preserve every row slot.
+- [x] Verify first, middle, and final decoded row slots, zero row widths, empty region-index list, encoded extent, region-index validation, RegionList range, and physical child range.
+- [x] Commit directly to `main`; no development branch.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local debug log and exact exit codes before marking validation complete.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This covers a distinct allocation boundary from Stage 4625: the maximum per-child item count with zero-width rows. The fixture is only 22 bytes, but the decoded row-header allocation contains 65,535 entries; its charged decoded-value cost remains within the 1 Mi-value store budget. No production parser behavior is changed.
