@@ -68775,7 +68775,6 @@ func TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices(t *testing.T)
 	}
 }
 
-
 // TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices verifies
 // that the maximum uint16 region-index count is retained when ItemVariationData
 // has no delta rows, and that every lightweight reader agrees on its extent.
