@@ -44890,6 +44890,49 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 			t.Fatal("descending glyph variation offsets were accepted")
 		}
 	})
+
+	t.Run("glyph offset directory bounds preserve source", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+		for _, tc := range []struct {
+			name        string
+			longOffsets bool
+			mutate      func([]byte)
+		}{
+			{
+				name: "short offset directory rejects maximum scaled offset",
+				mutate: func(data []byte) {
+					binary.BigEndian.PutUint16(data[gvarHeaderSize+4:], 0xffff)
+				},
+			},
+			{
+				name: "long offset directory rejects out-of-range final offset",
+				longOffsets: true,
+				mutate: func(data []byte) {
+					binary.BigEndian.PutUint32(data[gvarHeaderSize+8:], 0xffffffff)
+				},
+			},
+			{
+				name: "long offset directory rejects descending entries",
+				longOffsets: true,
+				mutate: func(data []byte) {
+					binary.BigEndian.PutUint32(data[gvarHeaderSize+4:], 8)
+					binary.BigEndian.PutUint32(data[gvarHeaderSize+8:], 4)
+				},
+			},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, 2, nil, tc.longOffsets, [][]byte{glyphData, glyphData})
+				tc.mutate(data)
+				original := append([]byte(nil), data...)
+				if _, err := parseGvarTable(data, 1, 2); err == nil {
+					t.Fatal("malformed glyph offset directory was accepted")
+				}
+				if !bytes.Equal(data, original) {
+					t.Fatal("rejected glyph offset directory mutated source table bytes")
+				}
+			})
+		}
+	})
 	t.Run("shared tuple coordinates enforce normalized range boundaries", func(t *testing.T) {
 		for _, testCase := range []struct {
 			name       string
