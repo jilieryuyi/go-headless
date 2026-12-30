@@ -5765,14 +5765,39 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add a private-point-number fixture using the existing valid packed point/delta encoding.
 - [x] Assert decoded private point indices own storage independent of the serialized tuple payload in both mutation directions.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0, including the new private-point ownership case.
+- [x] Run the GVAR packed point/delta, tuple payload/application, and structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `87e3593ab940b35d5db418e0be5b5103425648c5`, 24,887,277 bytes; fetched content matches the directory listing.
+- [x] Verify runner checkout: `git pull` fast-forwarded `cc1ef5b79..21dc2ea69`, covering test commits `f821cfebf0808fcd7111c3270b7ffc05342e99df` and `ad863f74982db00f2fb3dbd843252211eed721e3`, plus plan commit `21dc2ea690efdfe926564162b89637611bbbdc13`.
+- [x] Verify checkout, pull, gofmt, focused tuple test, GVAR regression group, vet, and full suite all exited 0. JSONL timestamps: 2026-12-31 02:33:36.680 +08:00 through 02:34:10.184 +08:00.
+- [x] Verify full-suite JSONL: 18,434 run events, 18,438 pass events, seven skips, zero fail/build-fail events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Decoded private point indices own storage independent of the serialized tuple payload in both mutation directions.
+
+**Test commits:** `f821cfebf0808fcd7111c3270b7ffc05342e99df`, `ad863f74982db00f2fb3dbd843252211eed721e3` (fixture encoding correction).
+
+**Tested checkout baseline:** `21dc2ea690efdfe926564162b89637611bbbdc13`.
+
+**Validation log:** root `debug.log`, Blob SHA `87e3593ab940b35d5db418e0be5b5103425648c5`.
+
+---
+
+## Font Stage 4751 — keep private GVAR point-index storage tuple-local (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
+- [x] Add two tuples with identical but separately serialized private point-number streams.
+- [x] Assert both tuples decode the expected point index and that mutating either tuple's decoded point slice does not affect the other tuple.
 - [ ] Run gofmt, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local test suite.
 - [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
 
 **Status:** IN PROGRESS. Regression test committed directly to `main`; validation is pending.
 
-**Test commits:** `f821cfebf0808fcd7111c3270b7ffc05342e99df`, `ad863f74982db00f2fb3dbd843252211eed721e3` (fixture encoding correction).
+**Test commit:** `6c0c9781176f118b55ed6836e6285d59f92242ca`.
 
-**Acceptance:** Mutating decoded private point indices must not alter the original serialized bytes, and mutating the serialized point-number stream must not alter decoded indices.
+**Acceptance:** Private point-number slices belonging to separate tuples must not share mutable backing storage.
 
 **Next local test commands:**
 
