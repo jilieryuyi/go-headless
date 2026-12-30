@@ -47685,12 +47685,52 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 			}
 		})
 	}
-	inactiveMalformed := []decodedGvarTupleVariation{{
-		peak: []float64{0.5}, points: []uint16{5},
-		xDeltas: []int16{1}, yDeltas: []int16{1},
-	}}
-	if _, err := applyGvarCompositeTupleVariations(1, inactiveMalformed, []float64{0}); err == nil {
-		t.Fatal("inactive composite tuple with an out-of-domain sparse point was accepted")
+	inactiveMalformed := []struct {
+		name  string
+		tuple decodedGvarTupleVariation
+	}{
+		{
+			name: "out-of-domain sparse point",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, points: []uint16{5},
+				xDeltas: []int16{1}, yDeltas: []int16{1},
+			},
+		},
+		{
+			name: "duplicate sparse points",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, points: []uint16{0, 0},
+				xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
+			},
+		},
+		{
+			name: "sparse point and delta count mismatch",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, points: []uint16{0},
+				xDeltas: []int16{1, 2}, yDeltas: []int16{1},
+			},
+		},
+		{
+			name: "all-points tuple contains sparse indices",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, allPoints: true, points: []uint16{0},
+				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
+			},
+		},
+		{
+			name: "all-points delta count mismatch",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, allPoints: true,
+				xDeltas: []int16{1, 2, 3, 4}, yDeltas: []int16{1, 2, 3, 4, 5},
+			},
+		},
+	}
+	for _, tt := range inactiveMalformed {
+		t.Run("inactive tuple "+tt.name, func(t *testing.T) {
+			if _, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tt.tuple}, []float64{0}); err == nil {
+				t.Fatal("inactive composite tuple with an invalid point domain was accepted")
+			}
+		})
 	}
 }
 
