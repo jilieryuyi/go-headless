@@ -70690,3 +70690,57 @@ func TestItemVariationStoreRegionListRangeRejectsOverlappingItemVariationDataChi
 		t.Fatalf("accepted overlapping ItemVariationData child headers; returned region range [%d,%d)", start, end)
 	}
 }
+
+
+func TestItemVariationStoreRegionListRangeRejectsNestedItemVariationDataOverlap(t *testing.T) {
+	const regionOffset = 64
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 3)
+	binary.BigEndian.PutUint32(data[8:12], 20)
+	binary.BigEndian.PutUint32(data[12:16], 28)
+	binary.BigEndian.PutUint32(data[16:20], 36)
+
+	// The first child spans [20,48): its twenty one-byte deltas begin at
+	// offset 28. The second and third child headers are both nested in that
+	// payload, but do not overlap each other. An adjacent-only comparison
+	// would compare [36,42) with [28,34) and miss the first child's extent.
+	binary.BigEndian.PutUint16(data[20:22], 20) // itemCount
+	binary.BigEndian.PutUint16(data[22:24], 0)  // wordCount
+	binary.BigEndian.PutUint16(data[24:26], 1)  // regionIndices
+	binary.BigEndian.PutUint16(data[26:28], 0)  // region index
+	for _, offset := range []int{28, 36} {
+		binary.BigEndian.PutUint16(data[offset:offset+2], 0)
+		binary.BigEndian.PutUint16(data[offset+2:offset+4], 0)
+		binary.BigEndian.PutUint16(data[offset+4:offset+6], 0)
+	}
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 0)
+
+	if start, end, err := itemVariationStoreRegionListRange(data); err == nil {
+		t.Fatalf("accepted nested ItemVariationData overlap; returned region range [%d,%d)", start, end)
+	}
+}
+
+func TestItemVariationStoreRegionListRangeAcceptsAdjacentItemVariationDataChildren(t *testing.T) {
+	const (
+		firstOffset  = 16
+		secondOffset = firstOffset + 6
+		regionOffset = secondOffset + 6
+	)
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], firstOffset)
+	binary.BigEndian.PutUint32(data[12:16], secondOffset)
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 0)
+
+	if start, end, err := itemVariationStoreRegionListRange(data); err != nil {
+		t.Fatalf("rejected exactly adjacent ItemVariationData children: %v", err)
+	} else if start != regionOffset || end != regionOffset+4 {
+		t.Fatalf("region range = [%d,%d), want [%d,%d)", start, end, regionOffset, regionOffset+4)
+	}
+}

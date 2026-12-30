@@ -364,9 +364,16 @@ func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
 		}
 		return childRanges[i].start < childRanges[j].start
 	})
-	for i := 1; i < len(childRanges); i++ {
-		if childRanges[i].start < childRanges[i-1].end {
+	// Compare each range against the furthest end reached so far. Comparing
+	// only with the immediately preceding range misses a later interval that
+	// is nested inside an earlier, longer child.
+	maxEnd := uint64(0)
+	for i := range childRanges {
+		if i > 0 && childRanges[i].start < maxEnd {
 			return 0, 0, fmt.Errorf("goheadless: overlapping ItemVariationData subtables")
+		}
+		if childRanges[i].end > maxEnd {
+			maxEnd = childRanges[i].end
 		}
 	}
 	return regionStart, regionEnd, nil
