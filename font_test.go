@@ -70841,7 +70841,6 @@ func TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary
 	}
 }
 
-
 func TestValidateVariationStorageRangesUsesSortedRunningMaximum(t *testing.T) {
 	tests := []struct {
 		name    string
