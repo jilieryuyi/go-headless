@@ -6861,12 +6861,14 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4804 — verify GVAR tuple payload padding boundaries (2026-12-31)
 
-- [ ] Extend existing GVAR tuple decoding tests in `font_test.go`; do not add a test file.
+- [x] Extend existing GVAR tuple decoding tests in `font_test.go`; do not add a test file.
 - [ ] Verify short-offset glyph records accept only the permitted single zero padding byte after all tuple payloads.
 - [ ] Verify long-offset glyph records reject trailing padding, and both offset modes reject nonzero or multi-byte trailing data.
 - [ ] Verify exact tuple `dataSize` boundaries remain enforced when private/shared point-number streams and X/Y delta streams are decoded.
 - [ ] Run gofmt, focused GVAR tuple decoding tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
 - [ ] Inspect every root `debug*.log`, confirm runner checkout includes the test commit, and validate all command exits and JSONL output. Ignore CI results.
 
-**Status:** IN PROGRESS. Test the existing distinction between short-offset record alignment padding and long-offset records, including malformed trailing-byte variants. Keep the work in the existing `font_test.go`; production changes only if a regression exposes incorrect behavior.
+**Status:** IN PROGRESS. Added focused cases to the existing `font_test.go` for short-offset single-zero padding, long-offset rejection, nonzero/multiple trailing bytes, and tuple `dataSize` underflow/overrun. Production code unchanged pending local validation.
+
+**Test commit:** `a4d5a07985979d9a60232591cf5bf9da06406cc3`.
 
