@@ -2115,3 +2115,20 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 **Acceptance:** Both map readers reject every truncated prefix for both header formats and all four packed-entry widths, accept complete maps, and agree on the encoded extent without consuming trailing bytes.
 
+
+
+## Font Stage 4600 — align DeltaSetIndexMap count preflight and decoder limits (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Inspect the declared `maxFvarAxes` limit and the distinct OpenType DeltaSetIndexMap count constraints before changing production code.
+- [ ] Add boundary coverage for the maximum accepted count and the first rejected count for both format 0 and format 1.
+- [ ] Verify `deltaSetIndexMapEncodedLength` and `parseOpenTypeDeltaSetIndexMap` agree on acceptance, rejection, and encoded extent for each boundary.
+- [ ] Include a format-1 count whose high 16 bits are nonzero to ensure it cannot be silently narrowed or accepted inconsistently.
+- [ ] Only change production code if the tests demonstrate a real contract mismatch; preserve allocation-free preflight behavior.
+- [ ] Run `gofmt -w font_test.go font_variations.go` only if those files change.
+- [ ] Run the focused count-boundary test, then `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, and update this stage.
+- [ ] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** PLANNED. Stage 4599's user-local focused test, related DeltaSetIndexMap/HVAR/VVAR/Avar regressions, and complete local suite all passed. Stage 4600 investigates whether the allocation-free count preflight and allocating decoder enforce identical count boundaries; no mismatch is assumed before a targeted regression proves one.
