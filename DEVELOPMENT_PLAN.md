@@ -6062,18 +6062,46 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover inactive tuples whose point-index and X/Y delta lengths disagree.
 - [x] Cover inactive all-points tuples that also carry sparse indices.
 - [x] Cover inactive all-points tuples with mismatched X/Y delta domain lengths.
+- [x] Run `gofmt -w font_test.go`; runner exit 0.
+- [x] Run the focused invalid composite tuple domain test; all five new inactive-tuple subtests explicitly report PASS.
+- [x] Run the composite GVAR application and invalid-domain regression tests together; runner exit 0.
+- [x] Run the six-test GVAR regression group; runner exit 0.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `759dcd6b6f990407b5c8ab81e00dc89d5c6b4c51`; complete content fetched and parsed (24,907,420 bytes).
+- [x] Verify runner checkout: `git pull` fast-forwarded `66737eca0..2475809b0`, covering Stage 4760 test commit `d3a01e6391a80c1f1e01d8d68413eba17a0310b0` and plan commit `2475809b0728e6939352da0745833aa7a513364c`.
+- [x] Verify full-suite JSONL: 18,448 run events, 18,452 pass events, seven skips, zero fail/build-fail events. All required commands and checkout/pull completed with exit 0. No panic, fatal, timeout diagnostic, or build error. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Inactive composite tuples cannot bypass sparse/all-points point-domain validation merely because their variation scalar is zero.
+
+**Test commit:** `d3a01e6391a80c1f1e01d8d68413eba17a0310b0`.
+**Validation checkout baseline:** `2475809b0728e6939352da0745833aa7a513364c`.
+**Validation log:** root `debug.log`, Blob SHA `759dcd6b6f990407b5c8ab81e00dc89d5c6b4c51`.
+
+**Acceptance:** A composite GVAR tuple with scalar zero is structurally validated before being skipped. Invalid sparse point domains, duplicate or unordered indices, mismatched sparse delta lengths, sparse indices on all-points tuples, and all-points delta-domain mismatches return errors.
+
+---
+
+## Font Stage 4761 — validate inactive composite GVAR tuple axis metadata (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains` in `font_test.go`; do not add a test file.
+- [x] Cover inactive tuples with peak/coordinate axis-count mismatch.
+- [x] Cover inactive tuples with a non-finite peak coordinate.
+- [x] Cover inactive intermediate tuples with start/end axis-count mismatch.
+- [x] Cover inactive intermediate tuples with invalid region bounds.
+- [x] Cover inactive ordinary tuples that incorrectly carry intermediate coordinates.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run the focused invalid composite tuple domain test and verify all five new subtests explicitly pass.
+- [ ] Run the focused invalid composite tuple domain test and verify all five inactive metadata subtests explicitly pass.
 - [ ] Run the composite GVAR application and invalid-domain regression tests together.
 - [ ] Run the six-test GVAR regression group.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root `debug*.log` and verify the runner fast-forwarded through the Stage 4760 test and plan commits.
+- [ ] Inspect every root `debug*.log` and verify the runner fast-forwarded through the Stage 4761 test and plan commits.
 - [ ] Verify all required local test commands exit 0 and the full-suite JSONL has no fail/build-fail events.
 
-**Status:** IN PROGRESS. Five inactive-tuple validation cases have been committed directly to `main`; local validation is pending.
+**Status:** IN PROGRESS. Five inactive-tuple axis metadata validation cases have been committed directly to `main`; local validation is pending.
 
-**Test commit:** `d3a01e6391a80c1f1e01d8d68413eba17a0310b0`.
+**Test commit:** `471d859ec7e541033f3ad7cc53ba92ad25234d66`.
 
-**Acceptance:** A composite GVAR tuple with scalar zero must still be structurally validated before being skipped. Invalid sparse point domains, duplicate or unordered indices, mismatched sparse delta lengths, sparse indices on all-points tuples, and all-points delta-domain mismatches must all return errors rather than silently bypass validation.
+**Acceptance:** A composite GVAR tuple with scalar zero must still have valid axis metadata. Peak and coordinate axis counts must match; peak values and region bounds must be finite and in range; intermediate regions must have complete, valid bounds; and ordinary tuples must not carry intermediate-region coordinates.
 
