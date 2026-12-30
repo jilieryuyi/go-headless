@@ -47489,6 +47489,32 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 		t.Fatalf("composite varied point domain = %#v, want %#v", got, want)
 	}
 
+	t.Run("shared decoded point indices remain read-only during composite application", func(t *testing.T) {
+		sharedPoints := []uint16{0, 2, 4, 5}
+		tuples := []decodedGvarTupleVariation{
+			{
+				peak: []float64{0.5}, points: sharedPoints,
+				xDeltas: []int16{1, 2, 3, 4}, yDeltas: []int16{4, 3, 2, 1},
+			},
+			{
+				peak: []float64{0.5}, points: sharedPoints,
+				xDeltas: []int16{5, 6, 7, 8}, yDeltas: []int16{8, 7, 6, 5},
+			},
+		}
+		wantPoints := []uint16{0, 2, 4, 5}
+		if _, err := applyGvarCompositeTupleVariations(2, tuples, []float64{0.25}); err != nil {
+			t.Fatalf("apply composite tuples with shared point indices: %v", err)
+		}
+		if !reflect.DeepEqual(sharedPoints, wantPoints) {
+			t.Fatalf("shared composite point indices were mutated: got %v, want %v", sharedPoints, wantPoints)
+		}
+		for i := range tuples {
+			if !reflect.DeepEqual(tuples[i].points, wantPoints) {
+				t.Fatalf("composite tuple %d shared point indices were mutated: %v", i, tuples[i].points)
+			}
+		}
+	})
+ 
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
 		for i := range maximum {
