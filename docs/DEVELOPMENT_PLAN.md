@@ -35163,9 +35163,34 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageR
 
 **Status:** COMPLETED.
 
-## Font Stage 4677 — translation invariance (2026-12-30)
+## Font Stage 4677 — storage range translation invariance (2026-12-30)
 
 - [x] Add existing-file tests for translated valid and invalid storage ranges at five uint64 offsets, HVAR/VVAR, with input immutability.
-- [ ] Validate focused and full local suites using next root debug*.log; ignore CI.
+- [x] Run gofmt, the focused translation-invariance test, related variation-storage regressions, and the full local JSONL suite.
+- [x] Inspect root `debug.log` blob `b0d183a231dd724e4b20d25cad32c1c7351c9f41`: focused test and all three subtests passed; full suite exited 0.
+- [x] Full JSONL: 18,287 top-level tests run, 18,291 pass events, 7 skipped, 0 failed, 0 build failures, 0 panics. Ignore CI.
+- [x] Provide the next local test command after code commits.
 
-**Status:** IN PROGRESS. Commit `957a1265404b48e5a45a35d33cfcea32a3fc150a`.
+**Status:** COMPLETED. The latest root `debug.log` confirms translation invariance for HVAR and VVAR across zero, small, 32-bit, 63-bit, and near-maximum uint64 bases, including exact aliases, adjacent ranges, nested overlaps, cross-kind aliases, and input immutability. The full local suite passed.
+
+**Code commit:** `957a1265404b48e5a45a35d33cfcea32a3fc150a`.
+
+## Font Stage 4678 — HVAR/VVAR physical map-order invariance (2026-12-30)
+
+- [x] Extend the existing `font_test.go`; do not add a new test file.
+- [x] Build valid HVAR (3 maps) and VVAR (4 maps) tables whose map subtables physically precede the ItemVariationStore.
+- [x] Enumerate every physical map ordering (3! HVAR and 4! VVAR) while keeping logical header slots fixed.
+- [x] Use distinct DeltaSetIndexMap entries to verify that physical ordering does not change logical slot selection.
+- [ ] Run `gofmt -w font_test.go` and the focused physical-order test.
+- [ ] Run related HVAR/VVAR, DeltaSetIndexMap, ItemVariationStore, and full local JSONL suites; inspect the next root `debug*.log`. Ignore CI.
+- [x] Keep the next local test command in the response after each code commit.
+
+**Status:** IMPLEMENTATION COMMITTED TO `main`; local validation pending. The fixture uses four distinct delta-set indices and exhaustively permutes map storage order. No production code or new test file was added.
+
+**Test commits:** `ac3344cb2f1526944331aaaf20d84a123987ede5` and `2314ca6a9124cf570292ee85e9fc72bc8feadb54`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^TestParseHVARVVARMapPhysicalOrderInvariance$' -count=1 -v -timeout=180s
+```
