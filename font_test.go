@@ -67277,6 +67277,80 @@ func TestItemVariationStoreReadersRejectChildrenOverlappingEmptyRegionList(t *te
 	}
 }
 
+
+func TestItemVariationStoreReadersAcceptReversePhysicalChildOrder(t *testing.T) {
+	// The offset table keeps logical order [child at 28, child at 20],
+	// while physical storage is the reverse. The first logical child is an
+	// empty six-byte record; the second has one region index and is eight
+	// bytes long. The VariationRegionList is exactly adjacent to child 1.
+	data := make([]byte, 34)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], 16)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], 28)
+	binary.BigEndian.PutUint32(data[12:16], 20)
+	binary.BigEndian.PutUint16(data[16:18], 0) // Zero axes.
+	binary.BigEndian.PutUint16(data[18:20], 1) // One region.
+	binary.BigEndian.PutUint16(data[20:22], 0) // Zero delta rows.
+	binary.BigEndian.PutUint16(data[22:24], 0) // Zero wide deltas.
+	binary.BigEndian.PutUint16(data[24:26], 1) // One region index.
+	binary.BigEndian.PutUint16(data[26:28], 0) // Region zero.
+	// Logical child zero at [28,34) is an empty ItemVariationData.
+	// Its all-zero fixed header is already provided by make.
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func() error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"region-list range probe": func() error {
+			_, _, err := itemVariationStoreRegionListRange(data)
+			return err
+		},
+		"ItemVariationData range probe": func() error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("rejected valid reverse-physical-order children: %v", err)
+			}
+		})
+	}
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode reverse-physical-order children: %v", err)
+	}
+	if len(store.Data) != 2 {
+		t.Fatalf("decoded child count = %d, want 2", len(store.Data))
+	}
+	if len(store.Data[0].RegionIndices) != 0 {
+		t.Fatalf("logical child zero region indices = %v, want empty", store.Data[0].RegionIndices)
+	}
+	if got, want := store.Data[1].RegionIndices, []uint16{0}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("logical child one region indices = %v, want %v", got, want)
+	}
+
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe reverse-physical-order child ranges: %v", err)
+	}
+	if len(ranges) != 2 || ranges[0].start != 20 || ranges[0].end != 28 ||
+		ranges[1].start != 28 || ranges[1].end != 34 {
+		t.Fatalf("physical child ranges = %+v, want [{20 28} {28 34}]", ranges)
+	}
+}
+
 func TestItemVariationStoreReadersRejectChildIndicesOverlappingRegionList(t *testing.T) {
 	build := func(regionStart uint32) []byte {
 		data := make([]byte, int(regionStart)+4)
