@@ -47686,8 +47686,9 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 		})
 	}
 	inactiveMalformed := []struct {
-		name  string
-		tuple decodedGvarTupleVariation
+		name        string
+		tuple       decodedGvarTupleVariation
+		coordinates []float64
 	}{
 		{
 			name: "out-of-domain sparse point",
@@ -47724,11 +47725,52 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 				xDeltas: []int16{1, 2, 3, 4}, yDeltas: []int16{1, 2, 3, 4, 5},
 			},
 		},
+		{
+			name: "axis count mismatch",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5, 0.25},
+				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
+			},
+			coordinates: []float64{0},
+		},
+		{
+			name: "non-finite peak coordinate",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{math.NaN()},
+				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
+			},
+		},
+		{
+			name: "intermediate region axis count mismatch",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, intermediateRegion: true,
+				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
+			},
+		},
+		{
+			name: "invalid intermediate region bounds",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, start: []float64{0.75}, end: []float64{1},
+				intermediateRegion: true,
+				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
+			},
+		},
+		{
+			name: "ordinary tuple carries intermediate coordinates",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, start: []float64{0}, end: []float64{1},
+				xDeltas: []int16{1, 2, 3, 4, 5}, yDeltas: []int16{1, 2, 3, 4, 5},
+			},
+		},
 	}
 	for _, tt := range inactiveMalformed {
 		t.Run("inactive tuple "+tt.name, func(t *testing.T) {
-			if _, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tt.tuple}, []float64{0}); err == nil {
-				t.Fatal("inactive composite tuple with an invalid point domain was accepted")
+			coordinates := tt.coordinates
+			if coordinates == nil {
+				coordinates = []float64{0}
+			}
+			if _, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tt.tuple}, coordinates); err == nil {
+				t.Fatal("inactive composite tuple with invalid tuple metadata or point domain was accepted")
 			}
 		})
 	}
