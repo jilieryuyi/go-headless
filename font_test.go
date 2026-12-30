@@ -23142,6 +23142,17 @@ func TestItemVariationStoreEncodedLengthRejectsTruncatedExtents(t *testing.T) {
 			binary.BigEndian.PutUint16(data[26:28], 2)
 			return data
 		}(), want: "truncated ItemVariationData indices"},
+		{name: "truncated compact byte delta row", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint16(data[24:26], 0)
+			return data[:len(data)-1]
+		}(), want: "truncated ItemVariationData rows"},
+		{name: "truncated LONG_WORDS delta row", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint16(data[24:26], 0x8001)
+			data = append(data, 0, 0)
+			return data[:len(data)-1]
+		}(), want: "truncated ItemVariationData rows"},
 		{name: "truncated rows", data: append([]byte(nil), valid[:31]...), want: "truncated ItemVariationData rows"},
 		{name: "support start outside normalized range", data: func() []byte {
 			data := append([]byte(nil), valid...)
@@ -23165,6 +23176,9 @@ func TestItemVariationStoreEncodedLengthRejectsTruncatedExtents(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := itemVariationStoreEncodedLength(tc.data); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("extent error = %v, want message containing %q", err, tc.want)
+			}
+			if _, err := parseOpenTypeItemVariationStore(tc.data); err == nil {
+				t.Fatalf("full decoder accepted malformed ItemVariationStore; want rejection for %q", tc.name)
 			}
 		})
 	}
