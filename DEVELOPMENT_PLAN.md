@@ -5975,18 +5975,43 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4757 — preserve shared GVAR axis metadata during composite application (2026-12-31)
 
-- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; do not add a test file.
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; no new test file.
 - [x] Reuse shared `peak`, `start`, and `end` axis-metadata slices across multiple intermediate composite tuples.
 - [x] Verify composite tuple application does not mutate shared axis metadata or any tuple's references.
-- [ ] Run gofmt, focused composite tuple application, the GVAR regression group, `go vet ./...`, and the full local test suite.
+- [x] Run `gofmt -w font_test.go`; runner exit 0.
+- [x] Run focused composite tuple application; runner exit 0 and the shared-axis-metadata subtest explicitly passes.
+- [x] Run the six-test GVAR regression group; runner exit 0.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `832945a12b4114949fb94095c5edf057573ed89b`, 24,892,175 bytes; complete content fetched.
+- [x] Verify runner checkout: `git pull` fast-forwarded `19d2b41a3..8d360a3a8`, covering the corrected test commit and plan update.
+- [x] Verify all seven logged operations (checkout, pull, vet, gofmt, focused composite test, GVAR regression group, full suite) exited 0. JSONL timestamps: 2026-12-31 03:06:25.147 +08:00 through 03:07:00.265 +08:00.
+- [x] Verify full-suite JSONL: 18,441 run events, 18,445 pass events (including package pass events), seven skips, zero fail/build-fail events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Shared decoded `peak`, `start`, and `end` metadata remains unchanged while multiple intermediate composite tuples are evaluated.
+
+**Test commits:** `c7c110795c21a61de70b814ca93fb99a86d3f99e` (subtest placement) and `ada779bc6cb59f3a2329cc5d1e3bece49a2199fc` (correct fixture field to `intermediateRegion`).
+
+**Tested checkout baseline:** `8d360a3a8898f29b35481f43f68eca70012162fc`.
+
+**Validation log:** root `debug.log`, Blob SHA `832945a12b4114949fb94095c5edf057573ed89b`.
+
+**Acceptance:** Composite GVAR tuple application treats shared decoded axis metadata as immutable input when multiple tuples alias the same backing arrays.
+
+---
+
+## Font Stage 4758 — keep expanded composite GVAR delta buffers tuple-local (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; do not add a test file.
+- [x] Expand the same sparse decoded composite tuple twice and verify both calls return the expected component-plus-phantom delta domain.
+- [x] Mutate one expanded result and verify the other result remains unchanged.
+- [x] Verify neither expanded result aliases or mutates the tuple's shared decoded point-index or X/Y delta slices.
+- [ ] Run gofmt, focused composite delta/application tests, the GVAR regression group, `go vet ./...`, and the full local test suite.
 - [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
 
-**Status:** IN PROGRESS. Regression test is committed directly to `main`; local validation is pending.
+**Status:** IN PROGRESS. Regression test committed directly to `main`; local validation is pending.
 
-**Test commits:** `c7c110795c21a61de70b814ca93fb99a86d3f99e` (subtest placement) and `ada779bc6cb59f3a2329cc5d1e3bece49a2199fc` (correct the fixture field to the actual `intermediateRegion` struct member).
+**Test commit:** pending commit result.
 
-**Latest validation attempt:** root `debug.log`, Blob SHA `38a782b470c1fbcc0befbd4cbd8d08d0d7900e7b`, 7,801,537 bytes. Runner pulled `e82d850b4..d8d65d3e4`, covering the original test and plan commits. `gofmt` exited 0, but `go vet ./...`, focused composite test, GVAR regression group, and full test suite exposed a compile error: the fixture used nonexistent field `intermediate` instead of `intermediateRegion`. This has been corrected in the follow-up test commit; the correction has not yet been locally validated. Do not treat the failed run as a pass.
-
-**Acceptance:** Composite GVAR tuple application must treat shared decoded `peak`, `start`, and `end` axis metadata as immutable input when multiple tuples alias the same backing arrays.
-
+**Acceptance:** Each call to `expandGvarCompositeTupleDeltas` returns a fresh component-plus-phantom delta buffer, independent of the decoded tuple's source slices and every other expansion result.
 
