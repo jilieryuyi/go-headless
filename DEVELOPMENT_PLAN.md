@@ -2240,3 +2240,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
 **Status:** COMPLETED. The format-1 avar 2.0 axis-index map is exercised end to end by the full local test suite, including selection of VariationIndex (0,0) and application of the ItemVariationStore delta to produce 0.375. The standalone focused and related commands, and an explicit gofmt command, are not claimed as run. Validation log Blob SHA: `6848d0f6faf9f1d59d0b1c3cdd202bc17345b958`. CI results remain ignored.
+
+## Font Stage 4609 — prevent format-1 avar axis maps from borrowing ItemVariationStore bytes (2026-12-30)
+
+- [x] Reuse `font_test.go`; do not add a new test file.
+- [x] Add `TestNormalizeVariationCoordinatesAvar2Format1AxisIndexMapCannotOverlapStore`: declare two format-1 map entries while placing only one physical entry before the immediately adjacent ItemVariationStore.
+- [x] Assert normalization rejects the map with the explicit axis-index-map/store overlap error, rather than accepting a byte from the store as the missing map entry.
+- [x] Commit the regression directly to `main`: `f89cd26d53f2e010af3a8cc188bb3ead62e04bd8`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2Format1AxisIndexMapCannotOverlapStore$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** IN PROGRESS. The regression covers the format-1-specific case where a wide entry count could make the decoder read beyond the map's physical extent and into an adjacent ItemVariationStore. CI results remain ignored.
