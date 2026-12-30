@@ -2516,12 +2516,55 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a valid ItemVariationStore fixture with two axes, one region, one ItemVariationData child, zero delta rows, and one valid region index.
 - [x] Assert decoded axes/regions/data, retained region index, empty delta rows, exact encoded length (40 bytes), region-list range [24,40), and child range [16,24) across all five readers.
 - [x] Commit the regression directly to `main`: `3ce8871dd7f054f1117e3881afa690cb3d255b68`.
+- [x] Run `gofmt -w font_test.go`; user log records exit code 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices
+
+---
+
+## Font Stage 4624 — cover maximum zero-row ItemVariationData region-index metadata (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a maximum-boundary fixture with 65,535 region-index entries, 65,534 regions, one axis, zero delta rows, and the highest valid region index repeated across the index array.
+- [x] Verify the decoder retains the complete region-index array and no delta rows.
+- [x] Verify all five ItemVariationStore readers agree on the valid layout and exact physical extents; ensure four unrelated trailing bytes are excluded from the encoded length.
+- [x] Commit the regression directly to `main`: `4dbd27d4bc1eb541b2a3b47c8b785de559885a15`.
+- [x] Run `gofmt -w font_test.go`; user log records exit code 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices
+ -count=1 -v -timeout=180s`; all five reader subtests passed.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit code 0 and both Stage 4623/4624 regressions passed.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit code 0 with no fail/build-fail events; ignore CI results.
+- [x] Record the final local validation log and verify it pulled the corrected commits.
+
+**Status:** COMPLETED. User-provided root `debug.log` (Blob SHA `6cf32d93aa514d49289ea8d938d4508e9100c055`, 24,789,447 bytes) confirms checkout, pull (already up to date at the current code), gofmt, focused Stage 4623, focused Stage 4624, related ItemVariationStore/avar suite, and full JSONL suite all exited 0. The focused Stage 4623 and Stage 4624 tests each passed all five reader paths: decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe. The related suite also ran and passed both regressions. Full JSONL summary: 18,163 run events, 18,167 pass events, 7 skips, zero fail/build-fail events. No production parser code changed in these fixture corrections. CI results remain ignored.
+
+---
+
+## Font Stage 4624 — cover maximum zero-row ItemVariationData region-index metadata (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a maximum-boundary fixture with 65,535 region-index entries, 65,534 regions, one axis, zero delta rows, and the highest valid region index repeated across the index array.
+- [x] Verify the decoder retains the complete region-index array and no delta rows.
+- [x] Verify all five ItemVariationStore readers agree on the valid layout and exact physical extents; ensure four unrelated trailing bytes are excluded from the encoded length.
+- [x] Commit the regression directly to `main`: `4dbd27d4bc1eb541b2a3b47c8b785de559885a15`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices$' -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local log and exact exit codes before marking validation complete.
 
-**Status:** IN_PROGRESS. The test commit is present on `main`, but the tester batch for task `685fdb2d-85cf-4cc2-bbef-845462106c70` could not be fetched after five attempts. The available root `debug.log` predates the Stage 4623 code commit; no Stage 4623 formatting or test result is known. Do not infer success from the stale log. CI results remain ignored.
+**Status:** IN_PROGRESS. The user-provided root `debug.log` (Blob SHA `9c3f4fd7b54dba98ca35ea6dd1ee2959cb901cde`, 7,800,881 bytes) records a successful pull to plan commit `e51c30d27`, then `gofmt -w font_test.go` exited 0. The focused Stage 4624 command, related ItemVariationStore/avar command, and full suite all failed at build time because the new assertion compared `uint64` (`ranges[0].end`) with `int` (`regionStart`). The type mismatch is corrected in code commit `5a9fd203d2cbff4c43af0feffa6dbc09cac4bf64`. The subsequent user log (Blob SHA `3673aafcfc51ab62fdf89a848e13ef5fd55a2ada`, 24,793,301 bytes) confirms formatting exited 0, but Stage 4624 failed because the fixture used 65,534 regions, exceeding the repository's explicit `maxVariationRegions` safety bound; the decoder and encoded-length/range readers correctly rejected that input. The regression has been corrected in code commit `904ed4a10c443d541a0ca381cf77ed06b854dfad` to retain the maximum 65,535 region-index count while using `maxVariationRegions - 1` valid regions and repeating the highest valid region index. This keeps the boundary test within the parser's intentional allocation limit rather than weakening production safeguards. The same log also exposed the Stage 4623 fixture defect: its offset array pointed to child byte 16, but the byte literal placed the child payload immediately at byte 12. Readers therefore interpreted the tail of the payload/region header as the child and correctly rejected an overlap. Four explicit padding bytes have now been inserted so the encoded child actually begins at byte 16, matching the stored offset and expected `[16,24)` range; this is corrected in code commit `24712dbd4b4ecd8863e541d671584432e7177c95`. This is a test-fixture correction, not a production parser change. Both Stage 4623 and Stage 4624 require fresh focused and related validation. The focused Stage 4624, related suite, and full suite all exited 1; full JSONL reported 11 fail events and no build-fail or panic events. The Stage 4624 region-count correction and Stage 4623 offset/padding correction are not yet validated. No production parser code was changed. CI results remain ignored.
+ -count=1 -v -timeout=180s`; all five reader subtests passed.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit code 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit code 0 with no fail/build-fail events; ignore CI results.
+- [x] Record the user's local log and exact exit codes before marking validation complete.
+
+**Status:** COMPLETED. User-provided root `debug.log` (Blob SHA `6cf32d93aa514d49289ea8d938d4508e9100c055`, 24,789,447 bytes) confirms checkout, pull (already up to date at the current code), gofmt, focused Stage 4624, related ItemVariationStore/avar suite, and full JSONL suite all exited 0. The focused regression passed all five reader paths and retained 65,535 region-index entries while staying within the parser's region-count safety bound. The related suite also ran and passed Stage 4623. Full JSONL summary: 18,163 run events, 18,167 pass events, 7 skips, zero fail/build-fail events. CI results remain ignored.
+ -count=1 -v -timeout=180s`; all five reader subtests passed.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit code 0 and both Stage 4623/4624 regressions passed.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit code 0 with no fail/build-fail events; ignore CI results.
+- [x] Record the final local validation log and verify it pulled the corrected commits.
+
+**Status:** COMPLETED. User-provided root `debug.log` (Blob SHA `6cf32d93aa514d49289ea8d938d4508e9100c055`, 24,789,447 bytes) confirms checkout, pull (already up to date at the current code), gofmt, focused Stage 4623, focused Stage 4624, related ItemVariationStore/avar suite, and full JSONL suite all exited 0. The focused Stage 4623 and Stage 4624 tests each passed all five reader paths: decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe. The related suite also ran and passed both regressions. Full JSONL summary: 18,163 run events, 18,167 pass events, 7 skips, zero fail/build-fail events. No production parser code changed in these fixture corrections. CI results remain ignored.
 
 ---
 
