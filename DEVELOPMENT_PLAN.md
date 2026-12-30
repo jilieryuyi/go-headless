@@ -5319,16 +5319,38 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; keep tests in the existing module test file.
 - [x] Add byte-, word-, and zero-run cases where the later run exceeds the remaining declared count.
 - [x] Assert the declared-count error and atomic failure contract (nil deltas, zero consumed bytes) for each later-run overflow.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`; exit 0. All three newly added later-run overflow subtests emitted RUN/PASS.
+- [x] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,408 run events, 18,412 pass events, seven skips, zero fail/build-fail events.
+- [x] Inspect all root-level `debug*.log`: only `debug.log` exists; no panic, fatal error, timeout, fail, or build-fail events.
+- [x] Verify tested checkout: log begins with a pull from `31241645c` to `878f98ce0`, which includes code/test commit `13ea1039d22ca5809b1b531bb81adbc0bef1f239). Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Byte, word, and zero runs that exceed the remaining declared count all fail atomically after an earlier run has decoded successfully.
+
+**Code/test commit:** `13ea1039d22ca5809b1b531bb81adbc0bef1f239`.
+
+**Validation log:** root `debug.log`, Blob SHA `ca8334ab99603c6c88a2d5542c39d521d787f5e2`.
+
+---
+
+## Font Stage 4733 — preserve following stream bytes after a GVAR delta run completes (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedDeltas` consumption semantics: it must stop exactly when the requested delta count is decoded, leaving subsequent bytes available to the caller for the next stream.
+- [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
+- [x] Add byte-, word-, and zero-run cases with a sentinel byte following the completed run.
+- [x] Assert decoded values, exact consumed-byte counts, and that the following stream byte remains untouched.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
 - [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
 - [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect all root `debug*.log` files and tested checkout ancestry.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only hardening; no production change or new test file.
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
 
-**Code/test commit:** `13ea1039d22ca5809b1b531bb81adbc0bef1f239`.
+**Code/test commit:** `aca55e6c539816587bb58ec920769ead21e30bfb`.
 
 **Next focused local test command:**
 
