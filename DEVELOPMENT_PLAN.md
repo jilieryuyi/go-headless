@@ -5040,10 +5040,10 @@ go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -ti
 - [x] Inspect the simple-outline tuple-count guard and confirm it rejects only counts greater than `maxGvarTupleCount`.
 - [x] Extend the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file.
 - [x] Add an exact-boundary acceptance case with `maxGvarTupleCount` tuples whose zero scalar avoids unrelated point expansion, and retain the existing over-limit rejection case.
-- [ ] Run `gofmt -w font_test.go`.
+- [x] Run `gofmt -w font_test.go`: exit 0, confirmed in latest root `debug.log` (Blob SHA `14f3f36e7f0928e27dc1e2dbab732b97dab89039`).
 - [ ] Run focused `TestOpenTypeGvarTupleApplicationToOutline`.
 - [ ] Run related GVAR scalar evaluation, structural parsing, and composite tuple application regressions.
-- [ ] Run `go vet ./...`.
+- [x] Run `go vet ./...`: exit 0, confirmed in the same root `debug.log`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect all root-level `debug*.log` files and verify the tested checkout contains the code commit.
 - [ ] Ignore CI results.
 - [ ] Record the next user-provided root log's blob SHA, actual command outcomes, test events, failures, and checkout provenance.
@@ -5056,4 +5056,28 @@ go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -ti
 
 ```sh
 go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s
+```
+
+## Font Stage 4721 — enforce composite GVAR tuple-count boundary symmetry (2026-12-31)
+
+- [x] Inspect `applyGvarCompositeTupleVariations`; confirm the composite path has the same strict greater-than tuple-count guard as the simple-outline path.
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; no new test file.
+- [x] Add acceptance coverage at exactly `maxGvarTupleCount`, using zero scalar to isolate count validation.
+- [x] Add rejection coverage at `maxGvarTupleCount+1`, proving the count guard runs before scalar evaluation.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused composite GVAR tuple application test.
+- [ ] Run related simple-outline tuple application, scalar evaluation, and structural parsing regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, test events, failures, and tested checkout ancestry.
+- [ ] Ignore CI results.
+- [ ] Record validation log SHA, command outcomes, test events, failures, and checkout provenance.
+
+**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL VALIDATION PENDING. Stage 4718–4720 test validation remains unknown because the latest root `debug.log` contains no Go test events.
+
+**Code/test commit:** `42342a19ad0c7f41142f35971140e28f09aa4dae`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms$' -count=1 -v -timeout=180s
 ```
