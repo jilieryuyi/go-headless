@@ -4999,13 +4999,13 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover out-of-range intermediate start/end values and non-finite region coordinates (NaN and ±Inf).
 - [x] Ensure invalid metadata is rejected even when the tuple axis would otherwise be inactive.
 - [x] Run `gofmt -w font_test.go`: exit 0, confirmed in root `debug.log` (Blob SHA `98f65f24bc6b2576162aea309f7c5a0f71b35e46`, 577 bytes).
-- [ ] Run focused GVAR tuple scalar evaluation tests.
-- [ ] Run related GVAR structural parsing and tuple application regressions.
+- [x] Run focused/related GVAR tuple scalar, structural parsing, and tuple application regressions: exit 0; `TestOpenTypeGvarTupleScalarEvaluation` and all nine new boundary subtests have explicit RUN/PASS events in the combined regression run.
 - [x] Run `go vet ./...`: exit 0, confirmed in the same root `debug.log`.
-- [ ] Run the full local test suite and inspect all root-level `debug*.log` files for explicit test events, failures, and checkout provenance.
-- [ ] Ignore CI results.
+- [x] Run the full local test suite and inspect all root-level `debug*.log` files: `debug.log` contains 18,387 run events, 18,391 pass events, seven skips, and zero failures; the full-suite command exited 0.
+- [x] Verify tested checkout provenance: runner pulled `e3679addb4c00a08ec325ecfd0818a317f39c4ef`; GitHub ancestry comparison confirms it descends from code commit `fae40481e97d1309f36d3f1bd536369a3c2d20ac` (15 commits ahead).
+- [x] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; FORMATTING AND VET PASSED; GO TEST VALIDATION STILL UNKNOWN. The available log contains no `go test` command or Go test JSON events, so no test pass is claimed.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The normalized scalar-region boundary cases, including inactive-axis and non-finite metadata rejection, passed.
 
 **Code commit:** `fae40481e97d1309f36d3f1bd536369a3c2d20ac`.
 
@@ -5020,14 +5020,15 @@ go test ./... -run '^TestOpenTypeGvarTupleScalarEvaluation$' -count=1 -v -timeou
 - [x] Inspect simple and composite GVAR tuple application paths; identify the missing simple-outline tuple-count guard.
 - [x] Reject more than `maxGvarTupleCount` tuples before scalar evaluation or outline allocation in `applyGvarTupleVariationsToOutline`.
 - [x] Add an over-limit regression subtest to the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run focused simple-outline GVAR tuple application tests.
-- [ ] Run related GVAR scalar, structural parsing, and composite tuple application regressions.
-- [x] Run `go vet ./...`: exit 0, confirmed in root `debug.log` (Blob SHA `733ea9462bd153b415f92262304508c843a78816`, 584 bytes).
-- [ ] Run the full local test suite and inspect all root-level `debug*.log` files for explicit test events, failures, and checkout provenance.
-- [ ] Ignore CI results.
+- [ ] Run `gofmt -w font_gvar.go font_test.go` as a combined command; the current log only confirms `gofmt -w font_test.go`.
+- [x] Run focused/related simple-outline GVAR tuple application regressions: exit 0; `TestOpenTypeGvarTupleApplicationToOutline` and its exact-limit/over-limit cases have explicit RUN/PASS events.
+- [x] Run related GVAR scalar, structural parsing, and composite tuple application regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run the full local test suite and inspect all root-level `debug*.log` files: `debug.log` contains 18,387 run events, 18,391 pass events, seven skips, and zero failures; the full-suite command exited 0.
+- [x] Verify tested checkout provenance: runner pulled `e3679addb4c00a08ec325ecfd0818a317f39c4ef`; GitHub ancestry comparison confirms it descends from code commit `fd51c40995ad51a816203715685ec2f892c79cd9` (10 commits ahead).
+- [x] Ignore CI results.
 
-**Status:** CODE AND REGRESSION TEST COMMITTED TO `main`; `go vet ./...` PASSED; GO TEST VALIDATION STILL UNKNOWN. The available root `debug.log` confirms `git pull` advanced from `f7ccf1063` to `fd51c4099`, and records `go vet ./...` exit 0 plus `gofmt -w font_test.go` exit 0. It contains no `go test` command or Go test JSON events. The combined formatting command for both changed Go files is not confirmed. Stage 4718 test validation remains separately unknown; its missing test events are not treated as a pass.
+**Status:** CODE AND REGRESSION TEST LOCALLY VALIDATED ON `main`; all relevant Go tests and vet passed. The combined gofmt command for both changed files remains unverified; the recorded command formatted `font_test.go`.
 
 **Next focused local test command:**
 
@@ -5041,14 +5042,15 @@ go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -ti
 - [x] Extend the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file.
 - [x] Add an exact-boundary acceptance case with `maxGvarTupleCount` tuples whose zero scalar avoids unrelated point expansion, and retain the existing over-limit rejection case.
 - [x] Run `gofmt -w font_test.go`: exit 0, confirmed in latest root `debug.log` (Blob SHA `14f3f36e7f0928e27dc1e2dbab732b97dab89039`).
-- [ ] Run focused `TestOpenTypeGvarTupleApplicationToOutline`.
-- [ ] Run related GVAR scalar evaluation, structural parsing, and composite tuple application regressions.
-- [x] Run `go vet ./...`: exit 0, confirmed in the same root `debug.log`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect all root-level `debug*.log` files and verify the tested checkout contains the code commit.
-- [ ] Ignore CI results.
-- [ ] Record the next user-provided root log's blob SHA, actual command outcomes, test events, failures, and checkout provenance.
+- [x] Run focused `TestOpenTypeGvarTupleApplicationToOutline` as part of the combined GVAR regression command: exit 0; exact-limit and over-limit cases have explicit RUN/PASS events.
+- [x] Run related GVAR scalar evaluation, structural parsing, and composite tuple application regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; inspect all root-level `debug*.log` files: `debug.log` Blob SHA `5a973d75753f9bc08b3279bdc92de5b934a0becf`, 24,897,969 bytes; 18,387 run events, 18,391 pass events, seven skips, zero failures; full-suite command exit 0.
+- [x] Verify tested checkout provenance: `git pull` advanced to `e3679addb4c00a08ec325ecfd0818a317f39c4ef`; GitHub ancestry comparison confirms it contains code commit `290c9f7a46d76d9c1a7a9f19e0ad84bea7d2502b` (five commits ahead).
+- [x] Ignore CI results.
+- [x] Record validation log SHA, actual command outcomes, test events, failures, and checkout provenance.
 
-**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; FORMATTING AND `go vet ./...` PASSED; GO TEST VALIDATION PENDING. The latest root `debug.log` (Blob SHA `14f3f36e7f0928e27dc1e2dbab732b97dab89039`, 559 bytes) confirms `git pull` advanced to plan commit `2cbd3ff4c` and records `gofmt -w font_test.go` plus `go vet ./...`, both exit 0; it contains no `go test` command or test events. Stage 4718 and Stage 4719 test validation also remain unknown.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Exact maximum simple-outline tuple count is accepted and the over-limit case is rejected before scalar evaluation.
 
 **Code/test commit:** `290c9f7a46d76d9c1a7a9f19e0ad84bea7d2502b`.
 
@@ -5064,15 +5066,16 @@ go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -ti
 - [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; no new test file.
 - [x] Add acceptance coverage at exactly `maxGvarTupleCount`, using zero scalar to isolate count validation.
 - [x] Add rejection coverage at `maxGvarTupleCount+1`, proving the count guard runs before scalar evaluation.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused composite GVAR tuple application test.
-- [ ] Run related simple-outline tuple application, scalar evaluation, and structural parsing regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, test events, failures, and tested checkout ancestry.
-- [ ] Ignore CI results.
-- [ ] Record validation log SHA, command outcomes, test events, failures, and checkout provenance.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused composite GVAR tuple application test: exit 0; parent test and both tuple-count boundary subtests have explicit RUN/PASS events.
+- [x] Run related simple-outline tuple application, scalar evaluation, and structural parsing regressions: exit 0; all four parent tests and their selected boundary cases passed.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`: full-suite command exit 0; 18,387 run events, 18,391 pass events, seven skips, zero failures.
+- [x] Verify tested checkout ancestry: checkout `e3679addb4c00a08ec325ecfd0818a317f39c4ef` is two commits ahead of code commit `42342a19ad0c7f41142f35971140e28f09aa4dae`.
+- [x] Ignore CI results.
+- [x] Record validation log SHA, command outcomes, test events, failures, and checkout provenance.
 
-**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL VALIDATION PENDING. Stage 4718–4720 test validation remains unknown because the latest root `debug.log` contains no Go test events.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The exact maximum composite tuple count is accepted, and the over-limit case is rejected before scalar evaluation.
 
 **Code/test commit:** `42342a19ad0c7f41142f35971140e28f09aa4dae`.
 
@@ -5080,4 +5083,27 @@ go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -ti
 
 ```sh
 go test ./... -run '^TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms$' -count=1 -v -timeout=180s
+```
+
+## Font Stage 4722 — enforce packed GVAR delta allocation-count boundaries (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedDeltas`: it rejects negative counts and counts above `maxGvarDecodedValues` before allocating the result slice.
+- [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file.
+- [x] Add exact-maximum acceptance coverage using zero-run encoding and verify the full decoded result and consumed input length.
+- [x] Add one-over-maximum rejection coverage with empty input to prove the count guard runs before stream parsing/allocation.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
+- [ ] Run related GVAR tuple payload decoding, tuple application, and structural parsing regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
+- [ ] Ignore CI results.
+
+**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL VALIDATION PENDING.
+
+**Code/test commit:** `5c37fbd18292de96465cd770a00b32efaf58cdec`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
 ```
