@@ -69030,7 +69030,7 @@ func TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount(t *testing.T) 
 	if err != nil {
 		t.Fatalf("probe maximum zero-width ItemVariationData range: %v", err)
 	}
-	if len(ranges) != 1 || ranges[0].start != childOffset || ranges[0].end != len(data) {
+	if len(ranges) != 1 || ranges[0].start != childOffset || ranges[0].end != uint64(len(data)) {
 		t.Fatalf("ItemVariationData ranges = %#v; want one range [%d,%d)",
 			ranges, childOffset, len(data))
 	}
