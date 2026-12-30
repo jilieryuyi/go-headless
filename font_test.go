@@ -48561,6 +48561,48 @@ func TestCompositeGlyphVariationDeltaDomainWithoutGvar(t *testing.T) {
 	}
 }
 
+func TestHVARVVARRejectTruncatedItemVariationStoreOffsetDirectories(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		data       []byte
+		storeStart int
+		parse      func([]byte) error
+	}{
+		{
+			name:       "HVAR",
+			data:       makeHVARTableWithMaps(make([]byte, 8), [3][]byte{nil, nil, nil}),
+			storeStart: 20,
+			parse: func(data []byte) error {
+				_, err := parseHVARTable(data, 1)
+				return err
+			},
+		},
+		{
+			name:       "VVAR",
+			data:       makeVVARTable(make([]byte, 8), [4][]byte{nil, nil, nil, nil}),
+			storeStart: 24,
+			parse: func(data []byte) error {
+				_, err := parseVVARTable(data, 1)
+				return err
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Keep the complete eight-byte ItemVariationStore header, but
+			// declare one ItemVariationData offset without storing its entry.
+			binary.BigEndian.PutUint16(tc.data[tc.storeStart+6:tc.storeStart+8], 1)
+			original := append([]byte(nil), tc.data...)
+			if err := tc.parse(tc.data); err == nil ||
+				!strings.Contains(err.Error(), "ItemVariationStore header extent") {
+				t.Fatalf("truncated ItemVariationData offset directory error = %v, want bounded header-extent rejection", err)
+			}
+			if !bytes.Equal(tc.data, original) {
+				t.Fatal("failed HVAR/VVAR parsing mutated source table bytes")
+			}
+		})
+	}
+}
+
 func TestParseHVARAllowsMetricMapsToShareStorage(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	mapping := []byte{0, 0, 0, 1, 0, 0}
