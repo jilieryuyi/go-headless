@@ -74488,6 +74488,38 @@ func TestOpenTypeGvarSharedPointDomainAcrossTuples(t *testing.T) {
 				}
 			},
 		},
+		{
+			name: "private tuple override does not replace shared point domain",
+			// Reuse shared point zero, override it privately for the middle
+			// tuple, then reuse the original shared point zero for the final tuple.
+			serialized: []byte{1, 0, 0, 0, 31, 0, 32, 1, 0, 1, 0, 41, 0, 42, 0, 51, 0, 52},
+			tupleHeaders: []gvarTupleVariationHeader{
+				{dataSize: 4},
+				{dataSize: 7, privatePointNumbers: true},
+				{dataSize: 4},
+			},
+			pointCount: 3,
+			check: func(t *testing.T, got []decodedGvarTupleVariation) {
+				if len(got) != 3 {
+					t.Fatalf("decoded %d tuples, want 3", len(got))
+				}
+				want := []struct {
+					x int16
+					y int16
+				}{
+					{x: 31, y: 32},
+					{x: 41, y: 42},
+					{x: 51, y: 52},
+				}
+				for i, expected := range want {
+					if got[i].allPoints || !reflect.DeepEqual(got[i].points, []uint16{0}) ||
+						!reflect.DeepEqual(got[i].xDeltas, []int16{expected.x}) ||
+						!reflect.DeepEqual(got[i].yDeltas, []int16{expected.y}) {
+						t.Fatalf("tuple %d shared/private point-domain result = %#v, want point [0], X=[%d], Y=[%d]", i, got[i], expected.x, expected.y)
+					}
+				}
+			},
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
