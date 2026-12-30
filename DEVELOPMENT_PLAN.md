@@ -6242,4 +6242,6 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS. Code review confirms the composite point domain is component pseudo-points followed by four phantom points, and accumulation uses `math.Round`; the missing targeted assertions are the complete sparse index mapping and signed half-unit rounding behavior.
 
+**Implementation commits:** `655cb3ce8a8faefdb5ed0551a17d08aee14bbdd7` (initial edge case), `516ec8b8c04ba0aa0090d6f25ac8e3716d6fe34a` (make the point list genuinely sparse by leaving component pseudo-point 1 unencoded). Tests have not yet been run against this final commit; validation remains pending.
+
 **Acceptance:** Sparse deltas map to the exact component-plus-phantom indices, and positive/negative half-unit weighted deltas are rounded away from zero consistently for both component pseudo-points and phantom points.
