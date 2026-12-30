@@ -67472,7 +67472,6 @@ func TestItemVariationStoreReadersRejectOverlappingChildRanges(t *testing.T) {
 	})
 }
 
-
 // TestItemVariationStoreReadersPreserveFourChildOffsetPermutations checks
 // that all readers preserve logical offset-table order independently of the
 // physical order of four differently sized ItemVariationData children.
@@ -67540,7 +67539,7 @@ func TestItemVariationStoreReadersPreserveFourChildOffsetPermutations(t *testing
 			cursor := childStart
 			for _, logicalChild := range permutation {
 				physicalOffsets[logicalChild] = uint32(cursor)
-				binary.BigEndian.PutUint16(data[cursor:cursor+2], 0) // Zero delta rows.
+				binary.BigEndian.PutUint16(data[cursor:cursor+2], 0)   // Zero delta rows.
 				binary.BigEndian.PutUint16(data[cursor+2:cursor+4], 0) // Zero wide deltas.
 				binary.BigEndian.PutUint16(data[cursor+4:cursor+6], uint16(logicalChild))
 				for index := 0; index < logicalChild; index++ {
