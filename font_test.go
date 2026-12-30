@@ -44995,6 +44995,30 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum byte point run rejects a truncated payload atomically", func(t *testing.T) {
+		data := []byte{0x80, 128, 0x7f}
+		data = append(data, make([]byte, 127)...)
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 128)
+		if err == nil || !strings.Contains(err.Error(), "truncated gvar packed point run values") {
+			t.Fatalf("truncated maximum byte-run error = %v, want truncated-run-values error", err)
+		}
+		if points != nil || consumed != 0 || allPoints {
+			t.Fatalf("truncated byte-run returned points=%v consumed=%d all=%v; want nil, 0, false", points, consumed, allPoints)
+		}
+	})
+
+	t.Run("maximum word point run rejects a truncated payload atomically", func(t *testing.T) {
+		data := []byte{0x80, 128, 0xff}
+		data = append(data, make([]byte, 255)...)
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 128)
+		if err == nil || !strings.Contains(err.Error(), "truncated gvar packed point run values") {
+			t.Fatalf("truncated maximum word-run error = %v, want truncated-run-values error", err)
+		}
+		if points != nil || consumed != 0 || allPoints {
+			t.Fatalf("truncated word-run returned points=%v consumed=%d all=%v; want nil, 0, false", points, consumed, allPoints)
+		}
+	})
+
 	t.Run("decoded allocation budget exact boundary", func(t *testing.T) {
 		data := []byte{2, 0x01, 1, 1} // Two byte deltas, with cumulative point indices 1 and 2.
 		points, consumed, allPoints, err := decodeGvarPackedPointNumbersWithBudget(data, 3, 2)
