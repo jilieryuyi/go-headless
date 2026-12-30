@@ -3420,14 +3420,34 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4665 — validate high-cardinality variation-storage range sets (2026-12-30)
 
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Validate 65,536 pairwise-disjoint ranges in ascending and descending input order.
+- [x] Validate rejection of a 65,537-range input where a spanning interval overlaps the full set, guarding the running-maximum overlap scan at scale.
+- [x] Verify the validator preserves caller input order and contents for accepted and rejected large inputs.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` blob SHA `519e5636988038445c4cf78f7b485a2a9ee3f310`, exit 0.
+- [x] Run the related variation-storage suite; exit 0. The high-cardinality test passed in 0.01 seconds.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,276 run, 18,280 pass, 7 skip, zero fail/build-fail/panic. The high-cardinality test passed in 0.01 seconds.
+- [x] Record that the standalone focused command in the log selected the differential oracle only; the scale test was explicitly observed passing in both related and full-suite runs.
+- [x] Review root `debug.log`; blob SHA `519e5636988038445c4cf78f7b485a2a9ee3f310`; all six command blocks exited 0, and pull baseline included `22e086a`.
+- [x] Ignore CI results and provide the next local test command after every code commit.
+
+**Status:** COMPLETED. The 65,536-range ascending and descending inputs were accepted, the 65,537-range spanning overlap was rejected, and caller input remained unchanged. Both related and full local test runs passed. CI results are ignored.
+
+**Acceptance:** The validator accepts 65,536 disjoint ranges regardless of input order, rejects a spanning overlap among 65,537 ranges, and never mutates either caller slice.
+
+---
+
+## Font Stage 4666 — exercise variation-storage extents at uint64 boundaries (2026-12-30)
+
 - [ ] Reuse the existing `font_test.go`; do not add a new test file.
-- [ ] Validate 65,536 pairwise-disjoint ranges in ascending and descending input order.
-- [ ] Validate rejection of a 65,537-range input where a spanning interval overlaps the full set, guarding the running-maximum overlap scan at scale.
-- [ ] Verify the validator preserves caller input order and contents for accepted and rejected large inputs.
+- [ ] Accept adjacent non-overlapping ranges whose final exclusive end is `math.MaxUint64`.
+- [ ] Reject true overlaps ending at `math.MaxUint64`, while continuing to allow exact DeltaSetIndexMap aliases.
+- [ ] Reject non-identical nested map ranges at the upper uint64 boundary.
+- [ ] Verify caller-slice contents remain unchanged for every accepted and rejected boundary case.
 - [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. The exhaustive differential oracle covers short lists deeply; this stage complements it with large deterministic inputs that exercise sorting, the running-maximum scan, and caller-slice preservation at realistic high cardinality.
+**Status:** IN_PROGRESS. High-cardinality coverage now exercises sort and scan behavior; this stage probes arithmetic-free interval comparisons at the largest representable exclusive endpoint and ensures alias exceptions do not mask partial overlaps.
 
-**Acceptance:** The validator accepts 65,536 disjoint ranges regardless of input order, rejects a spanning overlap among 65,537 ranges, and never mutates either caller slice.
+**Acceptance:** Adjacent intervals ending at the maximum uint64 value are accepted, overlapping intervals are rejected except for exact map aliases, and caller slices are not mutated.

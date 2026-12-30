@@ -71042,3 +71042,59 @@ func TestValidateVariationStorageRangesScalesAndPreservesOrder(t *testing.T) {
 		}
 	}
 }
+
+
+func TestValidateVariationStorageRangesAtUint64Boundaries(t *testing.T) {
+	maxUint64 := ^uint64(0)
+	tests := []struct {
+		name    string
+		ranges  []variationStorageRange
+		wantErr bool
+	}{
+		{
+			name: "adjacent ranges ending at maximum uint64",
+			ranges: []variationStorageRange{
+				{start: 0, end: maxUint64 - 4, kind: variationRangeHeader},
+				{start: maxUint64 - 4, end: maxUint64 - 2, kind: variationRangeStore},
+				{start: maxUint64 - 2, end: maxUint64, kind: variationRangeMap},
+			},
+		},
+		{
+			name: "overlap at maximum uint64 boundary",
+			ranges: []variationStorageRange{
+				{start: maxUint64 - 4, end: maxUint64, kind: variationRangeStore},
+				{start: maxUint64 - 2, end: maxUint64, kind: variationRangeMap},
+			},
+			wantErr: true,
+		},
+		{
+			name: "exact map aliases at maximum uint64 boundary",
+			ranges: []variationStorageRange{
+				{start: maxUint64 - 8, end: maxUint64, kind: variationRangeMap},
+				{start: maxUint64 - 8, end: maxUint64, kind: variationRangeMap},
+			},
+		},
+		{
+			name: "non-identical map overlap at maximum uint64 boundary",
+			ranges: []variationStorageRange{
+				{start: maxUint64 - 8, end: maxUint64, kind: variationRangeMap},
+				{start: maxUint64 - 4, end: maxUint64, kind: variationRangeMap},
+			},
+			wantErr: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			original := append([]variationStorageRange(nil), tc.ranges...)
+			err := validateVariationStorageRanges("HVAR", tc.ranges)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("validation error = %v, wantErr %v", err, tc.wantErr)
+			}
+			for i := range tc.ranges {
+				if tc.ranges[i] != original[i] {
+					t.Fatalf("validator mutated caller range at index %d: got %+v want %+v", i, tc.ranges[i], original[i])
+				}
+			}
+		})
+	}
+}
