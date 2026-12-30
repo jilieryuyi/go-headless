@@ -5162,8 +5162,28 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [x] Inspect the packed point-run decoder: the seven-bit run length field encodes 1–128 entries, and the high bit selects byte or word deltas.
 - [x] Reuse the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file.
 - [x] Add maximum 128-entry byte-run and word-run cases; verify all cumulative point IDs, exact consumed length, and non-sentinel results.
-- [x] Inspect the latest validation log: both runs still failed because packed point count 128 uses the two-byte extended-count form (`0x80, 0x80`); the one-byte value `0x80` is the extended-count marker, not count 128.
 - [x] Correct both fixtures to use the extended point-count prefix `0x80, 0x80`, followed by the respective run control and 128 deltas.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` records exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`; parent test and both maximum-run cases passed.
+- [x] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions; all selected tests passed.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,393 run events, 18,397 pass events, seven skips, zero fail events.
+- [x] Verify test checkout provenance: runner pulled `fa57bcce56dca18b94cca5b1a032e194bde93ad3`, which is one commit ahead of code/test commit `5b147d1ed96e5a5a9c330a4edb89b908d571b42f`. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The two maximum 128-entry byte/word runs decoded all point indices and consumed their complete payloads. The previous fixture-format errors are resolved.
+
+**Code/test commits:** `8f482e415aae18db14540951e2b75e77d19fa39f`, `b909bfb7af7b909db5b8fcad50ecc9185d70b56f`, `5b147d1ed96e5a5a9c330a4edb89b908d571b42f`.
+
+**Validation log:** root `debug.log`, Blob SHA `6de9d92902e7e4305c0b59cd1c7e59eca93d2563`.
+
+---
+
+## Font Stage 4726 — reject truncated maximum GVAR point-run payloads atomically (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedPointNumbersWithBudget`: it validates the complete run payload before decoding values and returns nil/zero/sentinel-false on truncation.
+- [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
+- [x] Add a 128-entry byte-run fixture missing one payload byte; assert the specific truncation error and no partial points/consumption.
+- [x] Add a 128-entry word-run fixture missing one payload byte; assert the specific truncation error and no partial points/consumption.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
 - [ ] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions.
@@ -5171,15 +5191,9 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** SECOND FIXTURE CORRECTION COMMITTED TO `main`; LOCAL VALIDATION PENDING. The latest root log (Blob SHA `eea4683d3a3ece453f0b867f51c01e39c2c88d0b`) pulled `3a3fdf57d0b3770dc2de730c44366f3279e9bda5`, which contains the first fixture correction. The focused tests still failed because 128 requires extended count bytes `0x80, 0x80`; the byte-run was read as a truncated stream and the word-run as a 255-point declaration. Do not mark this stage complete until a fresh run includes the latest correction and passes.
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. No production change is expected because the decoder already preflights the full run payload; the new cases lock down the malformed maximum-length boundary and atomic failure contract.
 
-**Original test commit:** `8f482e415aae18db14540951e2b75e77d19fa39f`.
-
-**First fixture correction commit:** `b909bfb7af7b909db5b8fcad50ecc9185d70b56f`.
-
-**Second fixture correction commit:** `5b147d1ed96e5a5a9c330a4edb89b908d571b42f`.
-
-**Validation log:** root `debug.log`, Blob SHA `eea4683d3a3ece453f0b867f51c01e39c2c88d0b` (focused and full suite exit 1).
+**Code/test commit:** `4e7d1ddf48f75c8ae9814f44b3470e66fc8624e0`.
 
 **Next focused local test command:**
 
