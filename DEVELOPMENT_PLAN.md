@@ -4994,10 +4994,10 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4718 — enforce intermediate GVAR scalar region validation boundaries (2026-12-31)
 
 - [x] Inspect `evaluateGvarTupleScalar`: runtime validation checks intermediate-region axis bounds before scalar interpolation, including inactive axes.
-- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
-- [ ] Cover exact normalized start/end boundaries (-1 and 1) in scalar evaluation.
-- [ ] Cover out-of-range intermediate start/end values and non-finite region coordinates (NaN and ±Inf).
-- [ ] Ensure invalid metadata is rejected even when the tuple axis would otherwise be inactive.
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Cover exact normalized start/end boundaries (-1 and 1) in scalar evaluation.
+- [x] Cover out-of-range intermediate start/end values and non-finite region coordinates (NaN and ±Inf).
+- [x] Ensure invalid metadata is rejected even when the tuple axis would otherwise be inactive.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR tuple scalar evaluation tests.
 - [ ] Run related GVAR structural parsing and tuple application regressions.
@@ -5005,7 +5005,9 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run the full local test suite and inspect all root-level `debug*.log` files for explicit test events, failures, and checkout provenance.
 - [ ] Ignore CI results.
 
-**Status:** TEST CASES PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION.
+
+**Code commit:** `fae40481e97d1309f36d3f1bd536369a3c2d20ac`.
 
 **Next focused local test command:**
 
