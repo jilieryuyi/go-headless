@@ -47162,24 +47162,33 @@ func TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudge
 
 	t.Run("reject decoded value budget before materialization", func(t *testing.T) {
 		const itemCount = 65535
-		const regionIndexCount = 65535
-		const subtableOffset = 22
+		const regionIndexCount = 257
+		const regionCount = regionIndexCount
+		const regionListOffset = 12
+		const regionListHeaderSize = 4
+		const regionRecordSize = 6
+		const regionListLength = regionListHeaderSize + regionCount*regionRecordSize
+		const subtableOffset = regionListOffset + regionListLength
 		indicesBytes := regionIndexCount * 2
-		rowBytes := itemCount
+		rowBytes := itemCount * regionIndexCount
 		data := make([]byte, subtableOffset+6+indicesBytes+rowBytes)
 		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
-		binary.BigEndian.PutUint32(data[2:6], 12)
+		binary.BigEndian.PutUint32(data[2:6], regionListOffset)
 		binary.BigEndian.PutUint16(data[6:8], 1)
 		binary.BigEndian.PutUint32(data[8:12], subtableOffset)
-		binary.BigEndian.PutUint16(data[12:14], 1)
-		binary.BigEndian.PutUint16(data[14:16], 1)
-		binary.BigEndian.PutUint16(data[16:18], 0)
-		binary.BigEndian.PutUint16(data[18:20], 16384)
-		binary.BigEndian.PutUint16(data[20:22], 16384)
+		binary.BigEndian.PutUint16(data[regionListOffset:regionListOffset+2], 1)
+		binary.BigEndian.PutUint16(data[regionListOffset+2:regionListOffset+4], regionCount)
+		for i := 0; i < regionCount; i++ {
+			region := regionListOffset + regionListHeaderSize + i*regionRecordSize
+			binary.BigEndian.PutUint16(data[region:region+2], 0)
+			binary.BigEndian.PutUint16(data[region+2:region+4], 16384)
+			binary.BigEndian.PutUint16(data[region+4:region+6], 16384)
+		}
 		binary.BigEndian.PutUint16(data[subtableOffset:subtableOffset+2], itemCount)
 		binary.BigEndian.PutUint16(data[subtableOffset+2:subtableOffset+4], 0)
 		binary.BigEndian.PutUint16(data[subtableOffset+4:subtableOffset+6], regionIndexCount)
-		// The zero-filled region indices all reference the sole valid region.
+		// The zero-filled region indices all reference valid regions, and every
+		// item has a complete byte-delta row before the decoded-value budget is checked.
 		if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
 			t.Fatalf("extent error = %v, want decoded-value budget rejection", err)
 		}
