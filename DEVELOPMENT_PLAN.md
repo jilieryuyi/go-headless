@@ -6955,37 +6955,33 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4810 — audit GVAR serialized tuple range and padding invariants (2026-12-31)
 
 - [x] Audit tuple data-size accumulation, per-tuple slicing, total serialized payload bounds, and short-offset-only trailing padding.
-- [x] Verify each tuple payload is bounds-checked using subtraction before slicing, and aggregate declared sizes are compared against the remaining serialized extent before retaining the payload view.
-- [x] Verify the parser permits exactly the declared aggregate payload extent, rejects a one-byte truncation, and accepts only one zero alignment byte for short-offset records; long-offset records cannot hide trailing bytes.
-- [x] Add source-preservation regression coverage for exact aggregate extent and one-byte truncation to the existing `font_test.go`.
-- [x] Confirm malformed decode paths return nil instead of partial tuple results and do not mutate serialized input.
-- [ ] Run focused extent/padding tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite.
-- [ ] Inspect every root `debug*.log` and verify the runner checkout includes the latest test commit. Ignore CI results.
+- [x] Verify each tuple payload is bounds-checked before slicing and aggregate declared sizes are compared against the remaining serialized extent.
+- [x] Verify exact aggregate extent, one-byte truncation, and short/long-offset padding behavior.
+- [x] Add source-table immutability regression coverage to existing `font_test.go`.
+- [x] Confirm failed decoding returns no partial tuple results and does not mutate serialized input.
+- [ ] Re-run focused extent/padding tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite against the corrected shared-point fixture.
+- [ ] Inspect all root `debug*.log` and verify checkout includes the latest test commit. Ignore CI results.
 
-**Status:** IN PROGRESS — source audit and regression test committed; local execution pending. `glyphVariationData` accumulates each uint16 tuple size in uint64, compares the aggregate against the bytes remaining after `dataOffset`, and retains only the bounded serialized-data view. `decodeTupleVariations` checks each tuple using `dataPos > len` and `dataSize > len-dataPos` before slicing, and validates the only permitted trailing padding (one zero byte for short offsets). Existing exact-extent, one-byte-truncation, short/long-offset, and malformed-payload tests were supplemented with a source-table immutability regression. No production-code defect was demonstrated; no production code or new test file was added.
+**Status:** IN PROGRESS — parser audit and extent regression are complete; extent and structural tests passed in the latest runner, but the broader GVAR group was blocked by a malformed shared-point test fixture. Corrected fixture committed as `dccd10ac83841160e6763f934721bf37dafc198e`; validation is pending.
 
-**Latest runner feedback:** Root `debug.log` (Blob SHA `364f60a1741c33eff9cf355a613ff9ac4463c4f1`, 451 bytes) fast-forwarded from `a3951b8f9` to `701094565`, then ran only `go vet ./...` with exit code 0. The runner checkout does not include the subsequent debug-log-only commit `9002a9affa4cc163fb54571bcca63ca821a8345a`; more importantly, the log contains no Go test execution. This is not test evidence for Stage 4810.
+**Latest runner feedback (2026-12-31):** Root `debug.log` (Blob SHA `892b2102acd084d50ef06dfae00cbfbfd905cf0f`, 25,190,326 bytes) checked out `581610b83382ada0239667375f2baa253202f79b`, so it includes the previous Stage 4810 regression commit. `go vet ./...` passed. The focused extent-preservation test and structural parsing test passed. The focused tuple payload test and GVAR regression group failed only at `TestOpenTypeGvarTuplePayloadDecoding/shared_point-number_allocation_is_reused_across_tuple_entries`: the fixture used `0x80` zero-run controls (one zero each) for a two-point domain, so the Y stream was truncated. The full `go test -p 1 ./... -json -timeout=300s` exited 1 with the same root-package failure; JSONL recorded 18,611 passing tests, 2 failing test events (subtest and parent), and 2 skips, with no panic/fatal event. The runner then formatted `font_test.go`; its subsequent focused commands still used the failing fixture. The failing fixture is corrected in commit `dccd10ac83841160e6763f934721bf37dafc198e` by encoding two-value zero runs as `0x81`.
 
-**Test commit:** `ed57d23d1bec825fcac40ed143d60eeaf9d12502`.
+## Font Stage 4811 — audit GVAR glyph offset directory monotonicity and range boundaries (2026-12-31)
 
-**Next local test commands (run independently, one command per line):**
+- [x] Audit short-offset scaling, long-offset decoding, monotonicity, and final-offset containment before glyph data slicing.
+- [x] Confirm the parser validates the directory extent and glyph-data base before decoding entries, then rejects descending offsets and any decoded offset beyond the remaining glyph-data region.
+- [x] Extend existing structural tests for short-offset maximum scaled out-of-range values, long-offset out-of-range final values, and descending long-offset entries.
+- [x] Assert malformed offset-directory parsing leaves source table bytes unchanged.
+- [ ] Run focused structural tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite.
+- [ ] Inspect all root `debug*.log` and verify checkout includes the latest test commit. Ignore CI results.
 
-```sh
-gofmt -w font_test.go
-go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadExtentPreservesSource$' -count=1 -v -timeout=300s
-go test -p 1 ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=300s
-go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=300s
-go test -p 1 ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleScalarEvaluation|TestOpenTypeGvarTuplePayloadPaddingBoundaries|TestOpenTypeGvarTuplePayloadPointStreamBoundaries|TestOpenTypeGvarSharedPointDomainAcrossTuples|TestOpenTypeGvarTuplePayloadExtentPreservesSource)$' -count=1 -v -timeout=300s
-go vet ./...
-go test -p 1 ./... -json -timeout=300s
-```
+**Status:** IN PROGRESS — source audit and regression cases committed; local execution pending. No production defect was demonstrated, so production code remains unchanged.
 
-## Font Stage 4811 — audit GVAR glyph offset directory monotonicity and range boundaries (PLANNED)
+**Test commits:** `dccd10ac83841160e6763f934721bf37dafc198e` (correct shared-point zero-run fixture); `7f32c53017e3a374652c1a9668987c9b1b2d7d5e` (glyph offset directory boundary/source-preservation tests).
 
-- [ ] Audit short/long glyph variation offset decoding, alignment scaling, monotonicity, and final offset containment.
-- [ ] Add boundary and malformed-directory regression cases to existing `font_test.go`.
-- [ ] Verify invalid offsets are rejected before any glyph payload slicing and source table bytes remain unchanged.
-- [ ] Modify production code only for a demonstrated parsing defect; do not add test files.
-- [ ] Run focused offset-directory tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+## Font Stage 4812 — audit GVAR shared tuple directory and glyph-data separation (PLANNED)
 
-**Status:** PLANNED. Next parser hardening audit after tuple payload extent validation.
+- [ ] Audit shared tuple offset/count arithmetic, empty shared tuple offsets, and the separation between shared tuple storage and glyph variation data.
+- [ ] Add exact-boundary and overlap regression cases to existing `font_test.go`, including source-table immutability on rejection.
+- [ ] Modify production code only for a demonstrated defect; do not add test files.
+- [ ] Run focused structural tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
