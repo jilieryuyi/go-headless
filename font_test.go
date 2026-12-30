@@ -67561,6 +67561,9 @@ func TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList(t *testi
 		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
 			t.Fatalf("adjacent encoded extent = %d, error = %v; want %d and nil", extent, err, len(data))
 		}
+		if err := validateItemVariationStoreRegionIndices(data); err != nil {
+			t.Fatalf("validate region indices for adjacent child: %v", err)
+		}
 		ranges, err := itemVariationStoreItemDataRanges(data)
 		if err != nil {
 			t.Fatalf("probe adjacent child range: %v", err)
@@ -67581,6 +67584,9 @@ func TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList(t *testi
 			"encoded-length preflight": func() error {
 				_, err := itemVariationStoreEncodedLength(data)
 				return err
+			},
+			"region-index preflight": func() error {
+				return validateItemVariationStoreRegionIndices(data)
 			},
 			"physical range probe": func() error {
 				_, err := itemVariationStoreItemDataRanges(data)
