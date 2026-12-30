@@ -74708,3 +74708,60 @@ func TestOpenTypeGvarSharedPointDomainAcrossTuples(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenTypeGvarTuplePayloadExtentPreservesSource(t *testing.T) {
+	t.Run("exact aggregate extent parses without changing table bytes", func(t *testing.T) {
+		glyphData := make([]byte, 14)
+		binary.BigEndian.PutUint16(glyphData[0:], 2)
+		binary.BigEndian.PutUint16(glyphData[2:], 12)
+		binary.BigEndian.PutUint16(glyphData[4:], 1)
+		binary.BigEndian.PutUint16(glyphData[6:], 0)
+		binary.BigEndian.PutUint16(glyphData[8:], 1)
+		binary.BigEndian.PutUint16(glyphData[10:], 0)
+		glyphData[12] = 0xaa
+		glyphData[13] = 0xbb
+		tableData := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, true, [][]byte{glyphData})
+		original := append([]byte(nil), tableData...)
+
+		table, err := parseGvarTable(tableData, 1, 1)
+		if err != nil {
+			t.Fatalf("parse exact-extent gvar table: %v", err)
+		}
+		glyph, err := table.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse exact-extent glyph data: %v", err)
+		}
+		if len(glyph.tuples) != 2 || !bytes.Equal(glyph.serializedData, []byte{0xaa, 0xbb}) {
+			t.Fatalf("parsed glyph tuple payload = %+v / %x; want two tuples and aabb", glyph.tuples, glyph.serializedData)
+		}
+		if !bytes.Equal(tableData, original) {
+			t.Fatal("successful tuple extent parsing mutated source table bytes")
+		}
+	})
+
+	t.Run("one-byte truncated aggregate extent rejects without changing table bytes", func(t *testing.T) {
+		glyphData := make([]byte, 13)
+		binary.BigEndian.PutUint16(glyphData[0:], 2)
+		binary.BigEndian.PutUint16(glyphData[2:], 12)
+		binary.BigEndian.PutUint16(glyphData[4:], 1)
+		binary.BigEndian.PutUint16(glyphData[6:], 0)
+		binary.BigEndian.PutUint16(glyphData[8:], 1)
+		binary.BigEndian.PutUint16(glyphData[10:], 0)
+		glyphData[12] = 0xaa
+		tableData := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, true, [][]byte{glyphData})
+		original := append([]byte(nil), tableData...)
+
+		table, err := parseGvarTable(tableData, 1, 1)
+		if err != nil {
+			t.Fatalf("parse gvar directory before glyph extent check: %v", err)
+		}
+		if _, err := table.glyphVariationData(0); err == nil ||
+			!strings.Contains(err.Error(), "truncated gvar serialized tuple data") {
+			t.Fatalf("truncated aggregate extent error = %v; want truncated serialized tuple data", err)
+		}
+		if !bytes.Equal(tableData, original) {
+			t.Fatal("failed tuple extent parsing mutated source table bytes")
+		}
+	})
+}
+
