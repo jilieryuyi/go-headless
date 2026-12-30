@@ -71793,9 +71793,11 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		binary.BigEndian.PutUint16(font.data[int(header.Offset)+34:int(header.Offset)+36], uint16(glyphCount))
 
 		metrics := make([]byte, glyphCount*4)
-		last := (glyphCount - 1) * 4
-		binary.BigEndian.PutUint16(metrics[last:last+2], advance)
-		binary.BigEndian.PutUint16(metrics[last+2:last+4], uint16(bearing))
+		for glyphIndex := 0; glyphIndex < glyphCount; glyphIndex++ {
+			offset := glyphIndex * 4
+			binary.BigEndian.PutUint16(metrics[offset:offset+2], advance)
+			binary.BigEndian.PutUint16(metrics[offset+2:offset+4], uint16(bearing))
+		}
 		offset := uint32(len(font.data))
 		font.data = append(font.data, metrics...)
 		font.tables[metricTag] = FontTable{Offset: offset, Length: uint32(len(metrics))}
