@@ -23242,6 +23242,16 @@ func TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes(t *testing.T)
 	if got >= len(withTrailingData) {
 		t.Fatalf("ItemVariationStore extent = %d includes %d trailing table bytes", got, len(withTrailingData)-want)
 	}
+	decoded, err := parseOpenTypeItemVariationStore(withTrailingData)
+	if err != nil {
+		t.Fatalf("decode ItemVariationStore with trailing table bytes: %v", err)
+	}
+	if decoded == nil || len(decoded.Data) != 1 || len(decoded.Data[0].Deltas) != 1 || len(decoded.Data[0].Deltas[0]) != 1 {
+		t.Fatalf("decoded trailing-data ItemVariationStore = %#v, want one item with one delta", decoded)
+	}
+	if got != want {
+		t.Fatalf("preflight extent = %d, decoder accepted enclosing table length %d; want encoded store length %d", got, len(withTrailingData), want)
+	}
 }
 
 func TestOpenTypeItemVariationStoreParsing(t *testing.T) {
