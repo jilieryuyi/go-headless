@@ -6370,3 +6370,5 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Inspect all root `debug*.log` files and verify tested commit ancestry, each command exit code, and JSONL results. Ignore CI results.
 
 **Status:** IN PROGRESS — targeted boundary-test hardening based on the current scalar evaluator's explicit zero-width-side branches. No production behavior change is planned unless a test demonstrates a concrete defect.
+**Test commit:** `86d34706087501833a6f0fbf91b79c4cbcd41800` (four existing-table cases for degenerate lower/upper intermediate-region bounds).
+
