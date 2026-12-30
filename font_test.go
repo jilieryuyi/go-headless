@@ -71642,7 +71642,7 @@ func TestParseHVARVVARMapPhysicalOrderInvariance(t *testing.T) {
 			for slot := range maps {
 				// Format 0, one 16-bit entry; the low four bits select
 				// the inner delta row, making each slot observably distinct.
-				maps[slot] = []byte{0, 0, 0, 1, 0, byte(slot)}
+				maps[slot] = []byte{0, 3, 0, 1, 0, byte(slot)}
 				want[slot] = deltaSetIndex{outer: 0, inner: uint16(slot)}
 			}
 
