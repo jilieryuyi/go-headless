@@ -69412,7 +69412,6 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordRegionIndexCount(t *testi
 	}
 }
 
-
 // TestItemVariationStoreReadersAcceptMaximumLongWordItemCount verifies that the maximum uint16 row count is preserved when
 // every row contains one LONG_WORDS signed int32 delta.
 func TestItemVariationStoreReadersAcceptMaximumLongWordItemCount(t *testing.T) {
