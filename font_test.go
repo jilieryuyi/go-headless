@@ -46544,6 +46544,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate asymmetric axis interpolation", peak: []float64{0.5, -0.25}, start: []float64{0.25, -0.75}, end: []float64{1, -0.125}, coordinates: []float64{0.375, -0.1875}, intermediate: true, want: 0.25},
 		{name: "intermediate peak", peak: []float64{0.5}, start: []float64{0.25}, end: []float64{1}, coordinates: []float64{0.5}, intermediate: true, want: 1},
 		{name: "intermediate start boundary", peak: []float64{0.5}, start: []float64{0.25}, end: []float64{1}, coordinates: []float64{0.25}, intermediate: true, want: 0},
+		{name: "negative intermediate start boundary", peak: []float64{-0.5}, start: []float64{-1}, end: []float64{-0.25}, coordinates: []float64{-1}, intermediate: true, want: 0},
 		{name: "intermediate end boundary", peak: []float64{0.5}, start: []float64{0.25}, end: []float64{1}, coordinates: []float64{1}, intermediate: true, want: 0},
 		{name: "negative intermediate end boundary", peak: []float64{-0.5}, start: []float64{-1}, end: []float64{-0.25}, coordinates: []float64{-0.25}, intermediate: true, want: 0},
 		{name: "intermediate outside region", peak: []float64{0.5}, start: []float64{0.25}, end: []float64{1}, coordinates: []float64{0.1}, intermediate: true, want: 0},
