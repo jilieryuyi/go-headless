@@ -2331,11 +2331,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Cover a format-1 map whose uint32 count header is physically truncated when the optional variation-store offset is null.
 - [x] Assert each malformed map is rejected without reading bytes beyond the avar table.
 - [x] Commit regression tests directly to `main`: `44775c4fb47c3e364ef882a42ea9e161ee24989a`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses. Ignore CI results.
-- [x] Keep all changes on `main`; after every code commit, provide the next local test command.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s` passed (exit 0); all ten malformed-table subtests passed.
+- [x] Related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0); JSON contained no fail, build-fail, or panic actions.
+- [x] Reviewed root `debug.log` (Blob SHA `2351633651029fa3c470e9ce6864d87b070b14b0`, 24,578,239 bytes); checkout, pull, gofmt, full, focused, and related test commands all have explicit exit 0 markers.
+- [x] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This stage adds malformed map-header cases to the existing avar 2.0 table-driven test. Local validation is pending; CI results remain ignored.
+**Status:** COMPLETED. Malformed avar 2.0 DeltaSetIndexMap header cases and the related boundary regressions pass focused, related, and full local validation. Validation log Blob SHA: `2351633651029fa3c470e9ce6864d87b070b14b0`. CI results remain ignored.
