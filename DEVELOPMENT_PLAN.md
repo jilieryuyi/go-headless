@@ -5023,11 +5023,11 @@ go test ./... -run '^TestOpenTypeGvarTupleScalarEvaluation$' -count=1 -v -timeou
 - [ ] Run `gofmt -w font_gvar.go font_test.go`.
 - [ ] Run focused simple-outline GVAR tuple application tests.
 - [ ] Run related GVAR scalar, structural parsing, and composite tuple application regressions.
-- [ ] Run `go vet ./...`.
+- [x] Run `go vet ./...`: exit 0, confirmed in root `debug.log` (Blob SHA `733ea9462bd153b415f92262304508c843a78816`, 584 bytes).
 - [ ] Run the full local test suite and inspect all root-level `debug*.log` files for explicit test events, failures, and checkout provenance.
 - [ ] Ignore CI results.
 
-**Status:** CODE AND REGRESSION TEST COMMITTED TO `main`; AWAITING LOCAL VALIDATION. Stage 4718 test validation remains separately unknown; its missing test events are not treated as a pass.
+**Status:** CODE AND REGRESSION TEST COMMITTED TO `main`; `go vet ./...` PASSED; GO TEST VALIDATION STILL UNKNOWN. The available root `debug.log` confirms `git pull` advanced from `f7ccf1063` to `fd51c4099`, and records `go vet ./...` exit 0 plus `gofmt -w font_test.go` exit 0. It contains no `go test` command or Go test JSON events. The combined formatting command for both changed Go files is not confirmed. Stage 4718 test validation remains separately unknown; its missing test events are not treated as a pass.
 
 **Next focused local test command:**
 
