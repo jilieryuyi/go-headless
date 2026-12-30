@@ -4354,7 +4354,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Build a valid one-glyph long-offset table, then truncate one through four bytes from the final Offset32 entry.
 - [x] Require each truncated fixture to fail specifically with `truncated gvar glyph variation offsets`.
 - [x] Run `gofmt -w font_test.go`: exit 0.
-- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s`: exit 0; parent and all four truncation subtests passed.
+- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`: exit 0; parent and all four truncation subtests passed.
 - [x] Run related GVAR offset regressions: exit 0; all four truncation subtests passed again.
 - [x] Run `go vet ./...`: exit 0.
 - [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,340 run events, 18,344 pass events, zero fail events, seven skip events.
@@ -4373,7 +4373,7 @@ go test -p 1 ./... -json -timeout=300s
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
@@ -4410,7 +4410,7 @@ go test -p 1 ./... -json -timeout=300s
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
