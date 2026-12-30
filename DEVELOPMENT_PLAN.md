@@ -4564,22 +4564,67 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
 - [x] Construct a zero-shared-tuple table with a three-byte padding gap between the offset array and glyph-data base.
 - [x] Set the otherwise-unused shared-tuple offset inside that gap and assert parsing plus the empty glyph record succeeds.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR structural parsing tests: exit 0; the parent test and new padding-interior subtest passed.
+- [x] Run related GVAR offset and shared-tuple regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run the full local test suite: exit 0; 18,350 run events, 18,354 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Confirm the JSONL stream explicitly records `TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_point_inside_padding_before_glyph_data` as run/pass.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `a92c12614502971001502384a450b7b35c5089fb`, 24,844,919 bytes.
+- [x] Verify test provenance: `git pull` advanced the checkout from `09910f5f7` to `7b6d31fdc`; GitHub compare confirms code commit `9048da054286452376342776e0bcaa99828a62c0` is an ancestor of the tested checkout. All formatting, focused, related, vet, and full-suite commands exited 0 after the pull. Full JSONL events span `2026-12-30T23:08:03.8354239+08:00`–`23:08:37.7079187+08:00`.
+- [x] Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The parser accepts a zero-shared-tuple offset located strictly inside the padding interval between the offset-array end and glyph-data base. No production parser change was needed.
+
+**Code commit:** `9048da054286452376342776e0bcaa99828a62c0`.
+
+**Tested checkout baseline:** `7b6d31fdc798b8aac769630aec13f4150890848b`.
+
+**Validation log:** root `debug.log`, Blob SHA `a92c12614502971001502384a450b7b35c5089fb`, 24,844,919 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing
+ -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4709 — reject empty GVAR shared-tuple offset immediately before offset-array end (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Set `sharedTuplesOffset` to one byte before `offsetsEnd` while `sharedTupleCount` is zero.
+- [x] Require the parser to reject the value with the exact `invalid empty gvar shared tuple offset` error.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR structural parsing tests.
 - [ ] Run related GVAR offset and shared-tuple regressions.
 - [ ] Run `go vet ./...`.
 - [ ] Run the full local test suite.
-- [ ] Inspect all root-level `debug*.log` files and verify this code commit is in the tested checkout.
+- [ ] Inspect all root-level `debug*.log` files and verify this code commit is included in the tested checkout.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This exercises an interior point of the permitted empty shared-tuple offset interval, complementing Stages 4706 and 4707. No parser behavior was changed.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This tests the immediately-outside lower boundary complementary to Stages 4707 and 4708. No production parser behavior was changed.
 
-**Code commit:** `9048da054286452376342776e0bcaa99828a62c0`.
+**Code commit:** `bf132e7693a32638fcaf48d17c8dfd0d0f47eb6b`.
 
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarStructuralParsing
+ -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
