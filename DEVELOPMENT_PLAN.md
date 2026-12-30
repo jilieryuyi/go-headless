@@ -2039,10 +2039,10 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4596 — validate all child permutations when VariationRegionList follows the child data (2026-12-30)
 
-- [ ] Reuse `font_test.go`; do not add another test file.
-- [ ] Add a one-axis/four-region ItemVariationStore whose four differently sized ItemVariationData children are physically stored before the VariationRegionList.
-- [ ] Exercise all 24 physical child permutations while preserving the logical offset-table order.
-- [ ] Require all five readers to accept each valid arrangement; verify the decoded axis/region structure, logical region-index identities, and sorted adjacent child ranges ending exactly at the region list.
+- [x] Reuse `font_test.go`; do not add another test file.
+- [x] Add a one-axis/four-region ItemVariationStore whose four differently sized ItemVariationData children are physically stored before the VariationRegionList.
+- [x] Exercise all 24 physical child permutations while preserving the logical offset-table order.
+- [x] Require all five readers to accept each valid arrangement; verify the decoded axis/region structure, logical region-index identities, and sorted adjacent child ranges ending exactly at the region list.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused Stage 4596 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreservePermutationsBeforeRegionList$' -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
@@ -2050,6 +2050,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
 - [x] Keep changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** PLANNED. Stage 4595 validation is complete. No production change is planned unless a new test demonstrates a defect. CI results remain ignored.
+**Status:** TEST COMMITTED; validation pending. Test commit: `4f518746e4c2878b38441566d4bf43d061fa29de`. No production change is planned unless a new test demonstrates a defect. CI results remain ignored.
 
 **Acceptance:** For all 24 physical arrangements with the VariationRegionList after the ItemVariationData children, every reader accepts the store, decoded child order follows the offset table, and physical ranges are exact, adjacent, and terminate at the region-list start.
