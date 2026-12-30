@@ -2477,4 +2477,4 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [x] After the code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Coverage audit found the empty-store acceptance case was not explicitly tested across all five readers. Regression committed directly to `main`; awaiting user-local validation.
+**Status:** IN PROGRESS. Coverage audit found the empty-store acceptance case was not explicitly tested across all five readers. Initial user-local validation exposed a test compilation error: the region-index preflight has signature `func([]byte) error` but was inserted directly into a `map[string]func() error`. Corrected by wrapping it in a zero-argument closure that supplies the fixture data. Fix committed directly to `main`: `efc93350c2e92c515cc57d49a80006bae6bc787b`. Awaiting rerun of formatting, focused, related, and full local tests.
