@@ -43871,6 +43871,20 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("long glyph-data offsets reject high uint32 terminal values", func(t *testing.T) {
+		for _, offset := range []uint32{0x7fffffff, 0x80000000, 0xfffffffe, 0xffffffff} {
+			t.Run(fmt.Sprintf("0x%08x", offset), func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, 1, nil, true, [][]byte{nil})
+				binary.BigEndian.PutUint32(data[gvarHeaderSize+4:], offset)
+
+				if _, err := parseGvarTable(data, 1, 1); err == nil ||
+					!strings.Contains(err.Error(), "gvar glyph variation offset 1 is out of range") {
+					t.Fatalf("parse long-offset table with terminal offset %#08x error = %v, want out-of-range rejection", offset, err)
+				}
+			})
+		}
+	})
+
 	t.Run("shared tuple allocation budget exact boundary", func(t *testing.T) {
 		const sharedTupleCount = maxGvarDecodedValues / maxFvarAxes
 		sharedTuples := make([][]int16, sharedTupleCount)
