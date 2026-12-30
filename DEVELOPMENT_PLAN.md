@@ -3915,9 +3915,20 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
 - [x] Build a compact valid glyph variation record with the maximum representable 12-bit tuple count (`maxGvarTupleCount`).
-- [x] Exercise allocation and parsing of every tuple header while reusing one shared peak tuple, avoiding an unnecessarily large fixture.
+- [x] Exercise allocation and parsing of every tuple header while reusing one shared peak tuple.
 - [x] Verify the first, middle, and final tuple preserve the shared peak reference and the complete tuple count.
-- [ ] Run the focused GVAR structural parser regression and inspect every root-level `debug*.log` file on `main`.
+- [x] Focused and full-suite test logs include the new maximum-tuple-count case and report success with zero failure events.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED.
+
+**Validation evidence:** root `debug.log`, 24,775,671 bytes, 103,363 valid JSONL events, 18,312 test run events, zero fail events, exit 0. Log commit `2c5d0716d51f6fdfc277d5b2ea35940bc2e9d931` has parent `d2ad773a3d4ffb1590b82f12fc1acbb60804aa98`, so it validates Stage 4691 code commit `6bb04f2feb1cb5ac6cb0fd08b198d4b5546da692`.
+
+## Font Stage 4692 — maximum-axis GVAR tuple-header allocation (2026-12-30)
+
+- [x] Extend the existing GVAR structural parsing test in `font_test.go`; do not create a new test file.
+- [x] Combine the maximum supported fvar axis count (`maxFvarAxes`) with the maximum representable GVAR tuple count (`maxGvarTupleCount`).
+- [x] Verify the complete tuple-header array and shared peak coordinate copies at the first, middle, and final tuple.
+- [ ] Run focused GVAR structural parser regression and inspect every root-level `debug*.log` file on `main`.
 - [ ] Run the complete local test suite after the focused test passes.
 
 **Status:** IMPLEMENTED; AWAITING LOCAL VALIDATION. No production behavior changed. CI results are intentionally ignored.
