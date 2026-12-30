@@ -45241,6 +45241,33 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("completed byte word and zero runs leave following stream bytes unconsumed", func(t *testing.T) {
+		tests := []struct {
+			name     string
+			data     []byte
+			want     []int16
+			wantUsed int
+		}{
+			{name: "byte run", data: []byte{0x00, 0x2a, 0x7f}, want: []int16{42}, wantUsed: 2},
+			{name: "word run", data: []byte{0x40, 0x12, 0x34, 0xaa}, want: []int16{0x1234}, wantUsed: 3},
+			{name: "zero run", data: []byte{0x80, 0xaa}, want: []int16{0}, wantUsed: 1},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				got, consumed, err := decodeGvarPackedDeltas(tc.data, 1)
+				if err != nil {
+					t.Fatalf("decode deltas: %v", err)
+				}
+				if !reflect.DeepEqual(got, tc.want) || consumed != tc.wantUsed {
+					t.Fatalf("decoded deltas=%v consumed=%d; want %v and %d", got, consumed, tc.want, tc.wantUsed)
+				}
+				if consumed >= len(tc.data) || tc.data[consumed] != tc.data[len(tc.data)-1] {
+					t.Fatalf("following stream byte was consumed or lost: data=%v consumed=%d", tc.data, consumed)
+				}
+			})
+		}
+	})
+
 }
 
 func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
