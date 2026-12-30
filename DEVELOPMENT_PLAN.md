@@ -2384,19 +2384,30 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4617 — extend ItemVariationStore reader parity to delta-row encodings (2026-12-30)
 
-- Audit the shared structural invariants for compact and LONG_WORDS ItemVariationData rows in both `itemVariationStoreEncodedLength` and `parseOpenTypeItemVariationStore`.
-- Reuse the existing ItemVariationStore tests in `font_test.go`; do not add a new test file.
-- Add parity cases for truncated region-index arrays, truncated short-word delta rows, truncated LONG_WORDS delta rows, and trailing bytes / exact encoded extents where the two readers may differ.
-- Ensure fixtures are structurally valid up to the specific malformed boundary being tested, so an earlier unrelated validation error cannot mask the intended assertion.
-- Keep parser allocation and decoded-value budgets bounded; do not weaken acceptance checks merely to make the helper and decoder agree.
-- Commit directly to `main`; after the code commit, provide the exact focused, related, and full local test commands in the response.
-- Ignore all CI results.
+- [x] Audit compact and LONG_WORDS ItemVariationData row invariants in both `itemVariationStoreEncodedLength` and `parseOpenTypeItemVariationStore`.
+- [x] Reuse the existing ItemVariationStore tests in `font_test.go`; no new test file.
+- [x] Extend `TestItemVariationStoreEncodedLengthRejectsTruncatedExtents` so every malformed fixture is also rejected by the full decoder.
+- [x] Add structurally valid truncated compact byte-delta and LONG_WORDS delta-row fixtures.
+- [x] Commit directly to `main`: `176d6f9e715a4fe8bfef66ff3a3d745f69a97f94` and fixture correction `f33a58dc5c6e0a98763bdeb720586176af5d5fc7`.
+- [x] User root `debug.log` blob SHA `9c89d32ea8991f43ba8a01157596400c52928553` records `gofmt -w font_test.go` exit 0.
+- [x] The related ItemVariationStore/avar regression command exited 0 and explicitly ran/passed `TestItemVariationStoreEncodedLengthRejectsTruncatedExtents`, including both new delta-row subtests.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0; the JSONL stream contains run/pass events for the new test and zero fail/build-fail events.
+- [x] The standalone focused Stage 4617 command was not separately recorded; validation is claimed only through the related command and complete suite.
+- [x] Ignore CI results; acceptance is based only on the user-provided local log.
 
-**Status:** IN PROGRESS. This stage continues the reader-parity audit after Stage 4616 established matching rejection behavior for missing region references, decoded-value-budget overflow, and overlapping structures. No implementation change is presumed until the remaining row-layout cases are inspected.
+**Status:** COMPLETED. Both preflight and full decoder reject the same malformed compact and LONG_WORDS delta-row fixtures. Formatting, related regression coverage, and the complete local Go suite passed. Validation log Blob SHA: `9c89d32ea8991f43ba8a01157596400c52928553`. CI results remain ignored.
 
-#### Stage 4617 implementation update
+## Font Stage 4618 — verify decoder/preflight behavior with trailing enclosing-table bytes (2026-12-30)
 
-- Extended the existing `TestItemVariationStoreEncodedLengthRejectsTruncatedExtents` table in `font_test.go` so each malformed fixture is also passed to `parseOpenTypeItemVariationStore`; the full decoder must reject it as well.
-- Added explicit truncated compact byte-delta and LONG_WORDS delta-row fixtures. The compact fixture removes the complete required byte; the LONG_WORDS fixture retains only three of four required bytes. Both fixtures are structurally valid up to the intended row boundary.
-- Commits directly to `main`: `176d6f9e715a4fe8bfef66ff3a3d745f69a97f94` (reader parity assertions and cases), `f33a58dc5c6e0a98763bdeb720586176af5d5fc7` (tighten compact-row truncation fixture after checking the encoded layout).
-- Stage 4617 remains **IN PROGRESS** pending user-local gofmt, focused, related, and full test validation. CI results are ignored.
+- [ ] Reuse `TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes` in `font_test.go`; do not add a test file.
+- [ ] Assert the full decoder accepts a valid ItemVariationStore slice embedded before unrelated trailing table bytes.
+- [ ] Verify decoded ItemVariationData remains intact and the preflight helper returns the exact encoded store extent rather than the enclosing slice length.
+- [ ] Commit directly to `main`; keep all changes on `main` and preserve the existing test-file organization.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. Test-only extension committed directly to `main`: `b00f0950838550f1df6c7eb976f34a9e826b5320`. Awaiting user-local formatting, focused, related, and full-suite validation.
