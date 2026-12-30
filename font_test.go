@@ -46545,6 +46545,51 @@ func TestOpenTypeGvarPhantomMetricsRejectInvalidResults(t *testing.T) {
 	if _, _, err := applyGvarVerticalPhantomMetrics(1, 0, outline, outline, [4]GlyphPoint{{}, {}, {}, {Y: 2}}); err == nil {
 		t.Fatal("expected negative vertical advance to be rejected")
 	}
+
+	for _, tc := range []struct {
+		name   string
+		apply  func(GlyphOutline, GlyphOutline) error
+	}{
+		{
+			name: "horizontal metrics reject empty base with non-empty varied outline",
+			apply: func(base, varied GlyphOutline) error {
+				_, _, err := applyGvarHorizontalPhantomMetrics(100, 0, base, varied, [4]GlyphPoint{})
+				return err
+			},
+		},
+		{
+			name: "horizontal metrics reject non-empty base with empty varied outline",
+			apply: func(base, varied GlyphOutline) error {
+				_, _, err := applyGvarHorizontalPhantomMetrics(100, 0, base, varied, [4]GlyphPoint{})
+				return err
+			},
+		},
+		{
+			name: "vertical metrics reject empty base with non-empty varied outline",
+			apply: func(base, varied GlyphOutline) error {
+				_, _, err := applyGvarVerticalPhantomMetrics(100, 0, base, varied, [4]GlyphPoint{})
+				return err
+			},
+		},
+		{
+			name: "vertical metrics reject non-empty base with empty varied outline",
+			apply: func(base, varied GlyphOutline) error {
+				_, _, err := applyGvarVerticalPhantomMetrics(100, 0, base, varied, [4]GlyphPoint{})
+				return err
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			nonEmpty := GlyphOutline{Contours: [][]GlyphPoint{{{X: 1, Y: 1}}}}
+			base, varied := GlyphOutline{}, nonEmpty
+			if strings.Contains(tc.name, "non-empty base") {
+				base, varied = nonEmpty, GlyphOutline{}
+			}
+			if err := tc.apply(base, varied); err == nil || !strings.Contains(err.Error(), "emptiness changed") {
+				t.Fatalf("outline emptiness mismatch error = %v; want emptiness-changed error", err)
+			}
+		})
+	}
 }
 
 func makeGvarAllPointsMetricTuple(xDeltas, yDeltas []int8) []byte {
