@@ -2500,10 +2500,27 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a valid ItemVariationStore fixture with two axes, zero regions, one empty ItemVariationData child, zero rows, and zero region indices.
 - [x] Assert decoded logical structure, exact encoded length (22 bytes), region-list range [12,16), physical child range [16,22), and acceptance by all five readers.
 - [x] Commit the regression directly to `main`: `4ee5d29aa2d7c483037f3c666ce4a227af0735cb`.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Related `ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar` suite exited 0 and explicitly ran/passed all five checks of `TestItemVariationStoreReadersAcceptEmptyDataChildWithNoRegions`.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0; JSONL contained 18,151 run events and 18,155 pass events, with zero fail/build-fail events.
+- [x] Confirm the local log pulled the implementation commit: `git pull` advanced to `50e1aae9e`, which includes code commit `4ee5d29aa2d7c483037f3c666ce4a227af0735cb`.
+- [x] Record the focused-command mismatch accurately: the independent focused command targeted Stage 4620, not Stage 4622; Stage 4622 was validated by the related and full-suite runs.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. User local root `debug.log` Blob SHA `41a8083c140e07204035e42af2ca7777f9a87809` (24,775,692 bytes) confirms checkout, pull, gofmt, related suite, and full suite each exited 0. The related suite explicitly passed the five Stage 4622 reader checks. The full JSONL suite had no fail or build-fail events. CI results remain ignored.
+
+
+## Font Stage 4623 — preserve region-index metadata for zero-row ItemVariationData (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid ItemVariationStore fixture with two axes, one region, one ItemVariationData child, zero delta rows, and one valid region index.
+- [x] Assert decoded axes/regions/data, retained region index, empty delta rows, exact encoded length (40 bytes), region-list range [24,40), and child range [16,24) across all five readers.
+- [x] Commit the regression directly to `main`: `3ce8871dd7f054f1117e3881afa690cb3d255b68`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyDataChildWithNoRegions$' -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices
+ -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. This tests the adjacent empty-child boundary beyond Stage 4621's no-child case. No production parsing behavior changed. Await user-local validation. CI results remain ignored.
+**Status:** IN_PROGRESS. This extends the empty-row boundary from Stage 4622 by retaining valid region-index metadata while storing no delta rows. No production parsing behavior changed. Await user-local validation. CI results remain ignored.
