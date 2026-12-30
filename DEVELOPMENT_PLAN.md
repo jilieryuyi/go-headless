@@ -5247,23 +5247,25 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file.
 - [x] Add a maximum 64-entry byte-run control with declared count 63; assert the declared-count error, nil deltas, and zero consumed bytes without requiring payload bytes.
 - [x] Add the equivalent maximum 64-entry word-run control and atomic failure assertions.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
-- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
-- [ ] Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`; exit 0. Both new maximum byte/word overflow subtests explicitly emitted RUN/PASS.
+- [x] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,401 run events, 18,405 pass events, seven skips, zero fail/build-fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; no panic, fatal error, race, timeout, fail, or build-fail diagnostics.
+- [x] Verify tested checkout provenance: runner pulled `7a0c4222bfeedb9849fb11d867f7881279ec6103`; ancestry comparison confirms it contains code/test commit `0f7f0a5f1b03bf27f96b22957becbc66cb9725fa` (one plan-only commit ahead). Ignore CI results.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The maximum 64-entry byte and word runs, plus the maximum zero run, are all rejected when the declared count is 63. The two new Stage 4729 byte/word overflow subtests explicitly passed; full local suite passed.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Both maximum 64-entry byte/word runs are rejected when the declared count is 63, with nil deltas and zero consumed bytes.
 
 **Code/test commit:** `0f7f0a5f1b03bf27f96b22957becbc66cb9725fa`.
+
+**Validation log:** root `debug.log`, Blob SHA `d4e7e0f4a3653e0f10d22aac3a23edb8382f7a44`.
 
 **Next focused local test command:**
 
 ```sh
 go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
 ```
-
 
 ---
 
