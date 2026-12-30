@@ -45098,6 +45098,34 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 			t.Fatalf("failed allocation-limited decode returned points=%v consumed=%d all=%v", points, consumed, allPoints)
 		}
 	})
+	t.Run("invalid point-number budgets are rejected before reading", func(t *testing.T) {
+		tests := []struct {
+			name             string
+			maxPointCount    int
+			maxDecodedCount  int
+		}{
+			{name: "negative glyph point limit", maxPointCount: -1, maxDecodedCount: 0},
+			{name: "glyph point limit above decoder ceiling", maxPointCount: maxGvarDecodedValues + 1, maxDecodedCount: 0},
+			{name: "negative decoded allocation limit", maxPointCount: 0, maxDecodedCount: -1},
+			{name: "decoded allocation limit above decoder ceiling", maxPointCount: 0, maxDecodedCount: maxGvarDecodedValues + 1},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				// A valid all-points sentinel proves limits are checked before input parsing.
+				points, consumed, allPoints, err := decodeGvarPackedPointNumbersWithBudget(
+					[]byte{0}, tc.maxPointCount, tc.maxDecodedCount,
+				)
+				if err == nil || !strings.Contains(err.Error(), "invalid gvar point-number limit") {
+					t.Fatalf("invalid budget error = %v, want point-number limit error", err)
+				}
+				if points != nil || consumed != 0 || allPoints {
+					t.Fatalf("invalid budget returned points=%v consumed=%d all=%v; want nil, 0, false",
+						points, consumed, allPoints)
+				}
+			})
+		}
+	})
+
 }
 
 func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
