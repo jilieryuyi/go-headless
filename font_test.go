@@ -46520,6 +46520,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		coordinates  []float64
 		intermediate bool
 		want         float64
+		exact        bool
 		wantErr      bool
 	}{
 		{name: "ordinary multi-axis product", peak: []float64{0.5, -0.5, 0}, coordinates: []float64{0.25, -0.25, 1}, want: 0.25},
@@ -46604,6 +46605,8 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate underflowed scalar still validates later zero-peak coordinate", peak: []float64{1, 1, 0}, start: []float64{0, 0, -1}, end: []float64{1, 1, 1}, coordinates: []float64{1e-200, 1e-200, 1.0001}, intermediate: true, wantErr: true},
 		{name: "intermediate underflowed scalar still validates later zero-peak start below normalized minimum", peak: []float64{1, 1, 0}, start: []float64{0, 0, -1.0001}, end: []float64{1, 1, 0}, coordinates: []float64{1e-200, 1e-200, 0}, intermediate: true, wantErr: true},
 		{name: "intermediate underflowed scalar still validates later zero-peak end above normalized maximum", peak: []float64{1, 1, 0}, start: []float64{0, 0, 0}, end: []float64{1, 1, 1.0001}, coordinates: []float64{1e-200, 1e-200, 0}, intermediate: true, wantErr: true},
+		{name: "ordinary tuple preserves smallest positive subnormal scalar", peak: []float64{1}, coordinates: []float64{math.SmallestNonzeroFloat64}, want: math.SmallestNonzeroFloat64, exact: true},
+		{name: "intermediate tuple preserves smallest positive subnormal scalar", peak: []float64{1}, start: []float64{0}, end: []float64{1}, coordinates: []float64{math.SmallestNonzeroFloat64}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -46611,7 +46614,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("evaluate scalar error = %v, wantErr %v", err, tc.wantErr)
 			}
-			if err == nil && math.Abs(got-tc.want) > 1e-12 {
+			if err == nil && ((tc.exact && got != tc.want) || (!tc.exact && math.Abs(got-tc.want) > 1e-12)) {
 				t.Fatalf("scalar = %v, want %v", got, tc.want)
 			}
 		})
