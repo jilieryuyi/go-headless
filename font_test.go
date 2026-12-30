@@ -34351,6 +34351,44 @@ func TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix(t *testing.T) {
 	}
 }
 
+// TestDeltaSetIndexMapCountLimitsMatchAvarDecoder checks that the
+// allocation-free avar map preflight and decoder enforce the same axis limit,
+// including the full-width format 1 count field.
+func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
+	for _, format := range []byte{0, 1} {
+		for _, count := range []uint32{maxFvarAxes, maxFvarAxes + 1, 1 << 16} {
+			if format == 0 && count > 1<<16-1 {
+				continue
+			}
+			t.Run(fmt.Sprintf("format_%d/count_%d", format, count), func(t *testing.T) {
+				data := []byte{format, 0}
+				if format == 0 {
+					data = append(data, byte(count>>8), byte(count))
+				} else {
+					data = append(data, byte(count>>24), byte(count>>16), byte(count>>8), byte(count))
+				}
+				if count <= maxFvarAxes {
+					data = append(data, make([]byte, int(count))...)
+				}
+				gotLength, preflightErr := deltaSetIndexMapEncodedLengthWithLimit(data, maxFvarAxes)
+				_, decodedLength, decodeErr := parseOpenTypeDeltaSetIndexMap(data)
+				if count <= maxFvarAxes {
+					if preflightErr != nil || decodeErr != nil {
+						t.Fatalf("accepted boundary count %d: preflight=%v decoder=%v", count, preflightErr, decodeErr)
+					}
+					if gotLength != len(data) || decodedLength != len(data) {
+						t.Fatalf("encoded lengths = preflight %d, decoder %d; want %d", gotLength, decodedLength, len(data))
+					}
+					return
+				}
+				if preflightErr == nil || decodeErr == nil {
+					t.Fatalf("accepted excessive count %d: preflight length=%d err=%v, decoder length=%d err=%v", count, gotLength, preflightErr, decodedLength, decodeErr)
+				}
+			})
+		}
+	}
+}
+
 func TestParseOpenTypeDeltaSetIndexMapFormats(t *testing.T) {
 	cases := []struct {
 		name string
