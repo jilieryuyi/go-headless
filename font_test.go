@@ -45251,6 +45251,14 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 	if !reflect.DeepEqual(base.Contours[0], []GlyphPoint{{X: 0, Y: 0, OnCurve: true}, {X: 10, Y: 10}, {X: 20, Y: 0, OnCurve: true}}) {
 		t.Fatalf("base outline was mutated: %#v", base)
 	}
+
+	t.Run("tuple count limit is enforced before scalar evaluation", func(t *testing.T) {
+		excessive := make([]decodedGvarTupleVariation, maxGvarTupleCount+1)
+		_, _, err := applyGvarTupleVariationsToOutline(GlyphOutline{}, excessive, nil)
+		if err == nil || !strings.Contains(err.Error(), "tuple count exceeds limit") {
+			t.Fatalf("over-limit tuple application error = %v, want tuple-count limit error", err)
+		}
+	})
 }
 
 func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {

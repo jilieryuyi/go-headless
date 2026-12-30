@@ -5014,3 +5014,23 @@ go test -p 1 ./... -json -timeout=300s
 ```sh
 go test ./... -run '^TestOpenTypeGvarTupleScalarEvaluation$' -count=1 -v -timeout=180s
 ```
+
+## Font Stage 4719 — enforce tuple-count limits in simple-outline GVAR application (2026-12-31)
+
+- [x] Inspect simple and composite GVAR tuple application paths; identify the missing simple-outline tuple-count guard.
+- [x] Reject more than `maxGvarTupleCount` tuples before scalar evaluation or outline allocation in `applyGvarTupleVariationsToOutline`.
+- [x] Add an over-limit regression subtest to the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run focused simple-outline GVAR tuple application tests.
+- [ ] Run related GVAR scalar, structural parsing, and composite tuple application regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local test suite and inspect all root-level `debug*.log` files for explicit test events, failures, and checkout provenance.
+- [ ] Ignore CI results.
+
+**Status:** CODE AND REGRESSION TEST COMMITTED TO `main`; AWAITING LOCAL VALIDATION. Stage 4718 test validation remains separately unknown; its missing test events are not treated as a pass.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s
+```

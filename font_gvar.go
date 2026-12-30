@@ -900,6 +900,9 @@ func glyphPointCoordinates(points []GlyphPoint, xAxis bool) []int {
 // separately by expandGvarTupleDeltas and are not folded into contour points.
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
+	if len(tuples) > maxGvarTupleCount {
+		return GlyphOutline{}, phantom, errors.New("goheadless: gvar tuple count exceeds limit")
+	}
 	var flat []GlyphPoint
 	ends := make([]int, 0, len(outline.Contours))
 	for _, contour := range outline.Contours {
