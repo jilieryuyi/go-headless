@@ -45100,9 +45100,9 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 	})
 	t.Run("invalid point-number budgets are rejected before reading", func(t *testing.T) {
 		tests := []struct {
-			name             string
-			maxPointCount    int
-			maxDecodedCount  int
+			name            string
+			maxPointCount   int
+			maxDecodedCount int
 		}{
 			{name: "negative glyph point limit", maxPointCount: -1, maxDecodedCount: 0},
 			{name: "glyph point limit above decoder ceiling", maxPointCount: maxGvarDecodedValues + 1, maxDecodedCount: 0},
