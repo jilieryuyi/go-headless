@@ -2343,12 +2343,16 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4615 — validate avar 2.0 variation-store offsets at the table boundary (2026-12-30)
 
-- [ ] Extend the existing malformed avar 2.0 table-driven regression in `font_test.go`; do not add a test file.
-- [ ] Cover a non-null VariationStore offset equal to the avar table length and one that leaves fewer than the eight required fixed-header bytes.
-- [ ] Cover the exact eight-byte boundary separately: the offset passes the outer bounds check, but an invalid/truncated ItemVariationStore extent must still be rejected safely.
-- [ ] Null the axis-index-map offset in these cases so each assertion isolates VariationStore boundary handling.
-- [ ] Commit directly to `main`; keep related malformed avar cases in the existing test function.
-- [ ] Run `gofmt -w font_test.go`, focused malformed-avar test, related avar/variation suite, and full local suite; review the next user-provided root `debug*.log`.
-- [ ] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
+- [x] Extend the existing malformed avar 2.0 table-driven regression in `font_test.go`; no new test file.
+- [x] Cover a non-null VariationStore offset equal to the avar table length and one that leaves fewer than the eight required fixed-header bytes.
+- [x] Cover the exact eight-byte boundary separately: the offset passes the outer bounds check, but the ItemVariationStore extent parser must reject the invalid payload safely.
+- [x] Null the axis-index-map offset in these cases so each assertion isolates VariationStore boundary handling.
+- [x] Commit regression tests directly to `main`: `b90561699f0bca28a69d3b03695e1a8fd6c62b18`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses. Ignore CI results.
+- [x] Keep all changes on `main`; after every code commit, provide the next local test command.
 
-**Status:** PLANNED. This stage complements the completed axis-index-map EOF cases by covering the sibling avar 2.0 ItemVariationStore offset and its minimum fixed-header boundary.
+**Status:** IN PROGRESS. This stage adds VariationStore EOF, truncated-header, and exact minimum-header boundary cases to the existing malformed avar 2.0 regression. Local validation is pending; CI results remain ignored.
