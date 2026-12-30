@@ -45104,6 +45104,28 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		})
 	}
 
+	t.Run("maximum byte delta run rejects a truncated payload atomically", func(t *testing.T) {
+		data := append([]byte{0x3f}, make([]byte, 63)...)
+		deltas, consumed, err := decodeGvarPackedDeltas(data, 64)
+		if err == nil || !strings.Contains(err.Error(), "truncated gvar packed byte deltas") {
+			t.Fatalf("truncated maximum byte-run error = %v, want byte-delta truncation error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("truncated byte-run decode returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
+	t.Run("maximum word delta run rejects a truncated payload atomically", func(t *testing.T) {
+		data := append([]byte{0x7f}, make([]byte, 127)...)
+		deltas, consumed, err := decodeGvarPackedDeltas(data, 64)
+		if err == nil || !strings.Contains(err.Error(), "truncated gvar packed word deltas") {
+			t.Fatalf("truncated maximum word-run error = %v, want word-delta truncation error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("truncated word-run decode returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
 	t.Run("maximum decoded delta count is accepted", func(t *testing.T) {
 		const count = maxGvarDecodedValues
 		data := make([]byte, count/64)
