@@ -67906,3 +67906,91 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 		t.Fatalf("tested %d permutations, want 24", permutationCount)
 	}
 }
+
+// TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows checks
+// every incomplete suffix of ordinary and LONG_WORDS delta-row encodings.
+// The following VariationRegionList must never be allowed to complete a row.
+func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows(t *testing.T) {
+	type rowLayout struct {
+		name      string
+		longWords bool
+		wordCount int
+		indexCount int
+	}
+	layouts := []rowLayout{
+		{name: "ordinary_word_and_byte", wordCount: 1, indexCount: 2},
+		{name: "long_words_int32_and_int16", longWords: true, wordCount: 1, indexCount: 2},
+		{name: "ordinary_all_byte", indexCount: 2},
+		{name: "long_words_all_int16", longWords: true, indexCount: 2},
+	}
+	checks := map[string]func([]byte) error{
+		"decoder": func(data []byte) error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func(data []byte) error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": validateItemVariationStoreRegionIndices,
+		"region-list range probe": func(data []byte) error {
+			_, _, err := itemVariationStoreRegionListRange(data)
+			return err
+		},
+		"ItemVariationData range probe": func(data []byte) error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+	const headerEnd = 12
+	const childOffset = headerEnd
+	const childHeaderBytes = 6
+	const regionListBytes = 10 // one axis and one region
+	for _, layout := range layouts {
+		rowBytes := layout.wordCount * 2
+		if layout.longWords {
+			rowBytes = layout.wordCount*4 + (layout.indexCount-layout.wordCount)*2
+		} else {
+			rowBytes += layout.indexCount - layout.wordCount
+		}
+		for missing := 1; missing <= rowBytes; missing++ {
+			t.Run(fmt.Sprintf("%s/missing_%d_of_%d", layout.name, missing, rowBytes), func(t *testing.T) {
+				completePrefix := childHeaderBytes + layout.indexCount*2 + rowBytes
+				availableChildBytes := completePrefix + rowBytes - missing
+				regionStart := childOffset + availableChildBytes
+				data := make([]byte, regionStart+regionListBytes)
+				binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+				binary.BigEndian.PutUint32(data[2:6], uint32(regionStart))
+				binary.BigEndian.PutUint16(data[6:8], 1)
+				binary.BigEndian.PutUint32(data[8:12], childOffset)
+
+				binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 2)
+				wordRaw := uint16(layout.wordCount)
+				if layout.longWords {
+					wordRaw |= 0x8000
+				}
+				binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], wordRaw)
+				binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], uint16(layout.indexCount))
+				indexStart := childOffset + childHeaderBytes
+				for i := 0; i < layout.indexCount; i++ {
+					binary.BigEndian.PutUint16(data[indexStart+i*2:indexStart+i*2+2], 0)
+				}
+				// The first row is complete; the final row is missing a
+				// suffix. Zero-filled bytes in the region list must not
+				// make the truncated delta row appear complete.
+				binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 1)
+				binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 1)
+				binary.BigEndian.PutUint16(data[regionStart+4:regionStart+6], 0xc000)
+				binary.BigEndian.PutUint16(data[regionStart+6:regionStart+8], 0)
+				binary.BigEndian.PutUint16(data[regionStart+8:regionStart+10], 0x4000)
+
+				for reader, check := range checks {
+					if err := check(data); err == nil {
+						t.Errorf("%s accepted %s with %d of %d final-row bytes missing", reader, layout.name, missing, rowBytes)
+					}
+				}
+			})
+		}
+	}
+}
+
