@@ -43755,6 +43755,42 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum axes and tuple count", func(t *testing.T) {
+		const tupleCount = maxGvarTupleCount
+		const dataOffset = 4 + tupleCount*4
+		glyphData := make([]byte, dataOffset)
+		binary.BigEndian.PutUint16(glyphData[0:], uint16(tupleCount))
+		binary.BigEndian.PutUint16(glyphData[2:], uint16(dataOffset))
+
+		sharedPeak := make([]int16, maxFvarAxes)
+		for axis := range sharedPeak {
+			sharedPeak[axis] = 16384
+		}
+		data := makeGvarStructuralTestTable(maxFvarAxes, 1, [][]int16{sharedPeak}, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, maxFvarAxes, 1)
+		if err != nil {
+			t.Fatalf("parse maximum axes and tuple count: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse maximum-axis tuple headers: %v", err)
+		}
+		if len(glyph.tuples) != tupleCount {
+			t.Fatalf("parsed tuple count = %d, want %d", len(glyph.tuples), tupleCount)
+		}
+		for _, index := range []int{0, tupleCount / 2, tupleCount - 1} {
+			peak := glyph.tuples[index].peak
+			if glyph.tuples[index].embeddedPeak || len(peak) != maxFvarAxes {
+				t.Fatalf("tuple %d peak length = %d, embedded = %v; want %d shared axes", index, len(peak), glyph.tuples[index].embeddedPeak, maxFvarAxes)
+			}
+			for axis, coordinate := range peak {
+				if coordinate != 1 {
+					t.Fatalf("tuple %d peak axis %d = %v, want 1", index, axis, coordinate)
+				}
+			}
+		}
+	})
+
 	t.Run("shared tuple coordinate boundaries", func(t *testing.T) {
 		for _, tc := range []struct {
 			name       string
