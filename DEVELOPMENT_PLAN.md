@@ -6736,11 +6736,27 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add ordinary and intermediate two-axis cases where a half-smallest-subnormal product must round to even zero.
 - [x] Add ordinary and intermediate two-axis midpoint cases where 1.5 smallest-subnormal units must round to the even second unit.
 - [x] Require exact equality for all four cases to distinguish the IEEE-754 ties-to-even result from accidental tolerance-based acceptance.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. Both ordinary and intermediate GVAR scalar products match IEEE-754 round-to-nearest, ties-to-even at the tested half-subnormal and 1.5-subnormal boundaries.
+
+**Test commit:** 9b9b3875fceadb0b1b3ae553b5bb67362a2c8493 (four exact boundary cases in the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The root tree contains exactly one matching log, `debug.log`, Blob SHA `caed825df93d189eb246274992475f3bba09fadd`, listed size 25,051,882 bytes (retrieved text length 25,051,846 characters). The complete log parses into 104,019 JSON records and 948 non-JSON runner/wrapper lines. The runner fast-forwarded `main` from `ed25a9f11` to `d9fd0986f`; GitHub comparison confirms that checkout contains test commit `9b9b3875fceadb0b1b3ae553b5bb67362a2c8493` (one subsequent plan commit, no divergence). All five recorded command groups—checkout, pull, `go vet ./...`, gofmt, focused scalar test, eight-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s`—have explicit exit code 0. All four newly added tie-boundary subtests explicitly passed in the focused output. Full-suite JSONL spans 2026-12-31 06:22:13.483–06:22:46.884 +08:00 and contains 18,536 run, 18,540 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found. CI results ignored.
+
+## Font Stage 4797 — test adjacent representable values around GVAR subnormal ties (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add ordinary and intermediate two-axis cases immediately below and above the half-smallest-subnormal threshold.
+- [x] Add ordinary and intermediate two-axis cases immediately below and above the 1.5-smallest-subnormal midpoint.
+- [x] Require exact equality to verify which adjacent float64 input rounds down or up.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Four exact rounding-boundary cases are added to the existing scalar table. No production code or new test file was added.
+**Status:** IN PROGRESS. Eight adjacent-representable-value cases have been added to the existing scalar table. No production code or new test file was added.
 
-**Test commit:** 9b9b3875fceadb0b1b3ae553b5bb67362a2c8493.
+**Test commit:** 858f2d6a70bb812db9d2a60a30d11bc4487b58b2.
 
