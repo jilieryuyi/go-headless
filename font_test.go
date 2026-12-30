@@ -34078,6 +34078,30 @@ func TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMapsAndNullOffsets(t *testing.T) {
+	data := makeAvar2Table(8192, true)
+	// Remove the single three-point SegmentMaps record. With a zero map
+	// count, avar 2.0 places both Offset32 fields directly after byte 8.
+	const segmentMapBytes = 14
+	tailOffset := 8 + segmentMapBytes
+	if len(data) < tailOffset+8 {
+		t.Fatal("fixture does not contain the avar 2.0 offset fields")
+	}
+	data = append(append([]byte(nil), data[:8]...), data[tailOffset:]...)
+	binary.BigEndian.PutUint16(data[6:8], 0)
+	binary.BigEndian.PutUint32(data[8:12], 0)
+	binary.BigEndian.PutUint32(data[12:16], 0)
+
+	font := buildAvarNormalizationTestFont(data)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 without segment maps or optional subtables: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.25) > 1e-9 {
+		t.Fatalf("zero-segment-map/null-offset coordinate = %v, want unchanged 0.25", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2AllowsNullVariationStore(t *testing.T) {
 	data := makeAvar2Table(8192, false)
 	// avar 2.0 permits a null varStoreOffset; the per-axis segment maps
