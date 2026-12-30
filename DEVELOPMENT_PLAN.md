@@ -185,13 +185,13 @@
 - [x] For each encoding, test every incomplete total row-payload prefix from zero bytes through one byte short of the complete payload.
 - [x] Require the decoder, encoded-length preflight, and ItemVariationData range probe to reject every truncated payload; intentionally exclude region-index-only preflight because it validates references rather than row extents.
 - [x] Add complete short-word and long-word controls whose final delta byte ends exactly at the ItemVariationStore boundary; require all three extent-consuming readers to accept them and require encoded length to equal the table length.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestItemVariationStoreRejectsTruncatedDeltaRowsAtTableBoundary` and `TestItemVariationStoreAcceptsCompleteDeltaRowsAtTableBoundary`.
-- [ ] Run related ItemVariationStore header, region-index, region-record, truncated-row, exact-boundary, extent, overlap, and GDEF VariationStore regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [x] User root `debug.log` blob SHA `bc4d4eea367a584474aa303ef082fad913b7d0bb`: `gofmt -w font_test.go` exit 0.
+- [x] Focused Stage 4587 tests passed; all short/long truncation-prefix subtests and complete-boundary controls have explicit PASS records.
+- [x] Related ItemVariationStore header, region-index, region-record, truncated-row, exact-boundary, extent, overlap, and GDEF VariationStore regressions exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0; no fail/build-fail events.
+- [x] Ignore CI results; acceptance is based only on the user-provided local log.
 
-**Status:** TESTS COMMITTED TO `main`; local formatting and validation pending. Test commit: `de4ca28473c9522119f4da9c2b91b177d945fc0d`.
+**Status:** ACCEPTED. User-local formatting, focused Stage 4587 tests, related ItemVariationStore/GDEF regressions, and the complete Go suite all passed (exit 0). Test commit: `de4ca28473c9522119f4da9c2b91b177d945fc0d`.
 
 **Acceptance:** Every incomplete short-word and long-word delta-row payload is rejected by the decoder and both extent readers; complete payloads ending exactly at the enclosing store boundary are accepted without over-reading.
 
@@ -1892,3 +1892,22 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** ACCEPTED. The latest user-provided root `debug.log` confirms the focused Stage 4533 test and all related MarkGlyphSets/top-level-offset regressions passed. The overall run was blocked only by the separate Stage 4534 fixture assertion; the Stage 4533 cases themselves passed.
 
 **Acceptance:** GDEF rejects a MarkGlyphSetsDef Coverage table whose final required glyph byte is borrowed from the next set, while accepting exact adjacency and retaining both decoded sets.
+
+
+## Font Stage 4588 — cover every mixed-width ItemVariationData column partition (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a new test file or modify production code without a demonstrated defect.
+- [x] Exercise ordinary and LONG_WORDS encodings with three region-index columns and every wide-column count from zero through three.
+- [x] Use two rows with signed values and verify the decoded matrix for each width partition.
+- [x] Require decoder, encoded-length preflight, and physical range probe to agree on exact child extents ending at the ItemVariationStore boundary.
+- [x] For every width partition, truncate the payload at every incomplete byte prefix and require all three extent-consuming readers to reject it.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreMixedDeltaWidthPartitionsKeepExactExtents`.
+- [ ] Run related mixed-width decoding, LONG_WORDS adjacency/overlap, truncated delta-row, exact-boundary, extent, and decoded-budget regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** TEST COMMITTED TO `main`; formatting and user-local validation pending. Test commit: `53bd4e02f464a24949d7e589832c0d643e386be3`.
+
+**Acceptance:** For every ordinary/LONG_WORDS wide-column partition (0–3 of 3), the decoder must preserve all signed delta values, all extent readers must accept the complete exact-boundary payload, and every incomplete payload prefix must be rejected consistently.
