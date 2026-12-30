@@ -5280,9 +5280,9 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Run `go vet ./...`; exit 0.
 - [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,405 run events, 18,409 pass events, seven skips, zero fail/build-fail events.
 - [x] Inspect all root-level `debug*.log`: only `debug.log` exists. No panic, fatal error, timeout, fail, or build-fail events.
-- [x] Verify test checkout provenance: the log-update commit `31241645cf9d31eac1af867c2bc9a745740c2181` has parent `f69c0974f5840c934a136f0b373d7cdefec293c0`, which includes this stage's code/test commit `a08cdde107d9022a309796abb11a4c080879e2c4). Ignore CI results.
+- [x] Verify test checkout provenance: log-update commit `31241645cf9d31eac1af867c2bc9a745740c2181` has parent `f69c0974f5840c934a136f0b373d7cdefec293c0`, which contains code/test commit `a08cdde107d9022a309796abb11a4c080879e2c4). Ignore CI results.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. A maximum 64-entry zero run is rejected when the declared count is 63, returning nil deltas and zero consumed bytes.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The maximum 64-entry zero run is rejected when the declared count is 63, returning nil deltas and zero consumed bytes.
 
 **Code/test commit:** `a08cdde107d9022a309796abb11a4c080879e2c4`.
 
@@ -5303,9 +5303,9 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Run `go vet ./...`; exit 0.
 - [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,405 run events, 18,409 pass events, seven skips, zero fail/build-fail events.
 - [x] Inspect all root-level `debug*.log`: only `debug.log` exists; no failure or abnormal termination events.
-- [x] Verify test checkout provenance: the log-update commit `31241645cf9d31eac1af867c2bc9a745740c2181` has parent `f69c0974f5840c934a136f0b373d7cdefec293c0`, containing this stage's code/test commit `addb7a38acb9a6a171d36bfc527470438557742e). Ignore CI results.
+- [x] Verify test checkout provenance: log-update commit `31241645cf9d31eac1af867c2bc9a745740c2181` has parent `f69c0974f5840c934a136f0b373d7cdefec293c0`, containing code/test commit `addb7a38acb9a6a171d36bfc527470438557742e`. Ignore CI results.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The three partial-decode truncation cases all fail atomically with the expected errors, nil deltas, and zero consumed bytes.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All three partial-decode truncation cases fail atomically with their expected errors, nil deltas, and zero consumed bytes.
 
 **Code/test commit:** `addb7a38acb9a6a171d36bfc527470438557742e`.
 
@@ -5338,27 +5338,3 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 ---
 
-## Font Stage 4731 — preserve atomic failure after partially decoded GVAR delta runs (2026-12-31)
-
-- [x] Inspect `decodeGvarPackedDeltas`: failures in a later run return nil deltas and zero consumed bytes even when earlier runs have already populated the internal result slice.
-- [x] Reuse the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; do not add a test file.
-- [x] Add a truncated byte-run case after a successfully decoded zero run.
-- [x] Add a truncated word-run case after a successfully decoded zero run.
-- [x] Add a missing subsequent run-control case after a successfully decoded byte run.
-- [x] Assert the specific error category and the atomic failure contract (nil deltas, zero consumed bytes) for all three cases.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding` (includes pending Stage 4730 and new Stage 4731 cases).
-- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
-- [ ] Ignore CI results.
-
-**Status:** TESTS PREPARED; LOCAL VALIDATION PENDING. This is test-only hardening of the decoder's all-or-nothing failure contract; no production change or new test file.
-
-**Code/test commit:** `addb7a38acb9a6a171d36bfc527470438557742e`.
-
-**Next focused local test command:**
-
-```sh
-go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding -count=1 -v -timeout=180s
-```
