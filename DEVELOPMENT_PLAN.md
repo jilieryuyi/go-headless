@@ -2005,7 +2005,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add two valid ItemVariationData children whose offset-table order is the reverse of their physical storage order, with different child lengths so decoded logical ordering is observable.
 - [x] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to accept the valid store.
 - [x] Verify decoded children retain offset-table order while physical range results remain sorted and exactly adjacent.
-- [ ] Run `gofmt -w font_test.go`, the focused Stage 4594 test, ItemVariationStore regressions, and the full suite.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptReversePhysicalChildOrder
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** TEST COMMITTED; validation pending. Test commit: `f409eea39e14270257f772e9c1de6a7daa5b4d46`. No production change is planned unless the new test demonstrates a defect. CI results remain ignored.
+
+**Acceptance:** All five readers accept physically reversed but logically valid child offsets; the decoder preserves offset-table order, and the allocation-free range probe reports the two exact, adjacent physical ranges in ascending address order.
+ -count=1 -v -timeout=180s`.
+- [ ] Run `go test -p 1 ./... -run 'ItemVariationStore' -count=1 -v -timeout=180s`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
