@@ -71081,8 +71081,8 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 	}
 
 	type relationCoverage struct {
-		exactMapAlias, sameExtentWrongKind int
-		sameStart, sameEnd                 int
+		exactMapAlias, sameExtentWrongKind  int
+		sameStart, sameEnd                  int
 		nested, partial, adjacent, disjoint int
 	}
 	var coverage relationCoverage
@@ -71125,9 +71125,15 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 						coverage.sameExtentWrongKind++
 					}
 				}
-				if a.start == b.start && a.end != b.end { coverage.sameStart++ }
-				if a.end == b.end && a.start != b.start { coverage.sameEnd++ }
-				if a.start >= a.end || b.start >= b.end { continue }
+				if a.start == b.start && a.end != b.end {
+					coverage.sameStart++
+				}
+				if a.end == b.end && a.start != b.start {
+					coverage.sameEnd++
+				}
+				if a.start >= a.end || b.start >= b.end {
+					continue
+				}
 				if a.start < b.end && b.start < a.end {
 					if (a.start < b.start && a.end > b.end) || (b.start < a.start && b.end > a.end) {
 						coverage.nested++
@@ -71136,7 +71142,9 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 					}
 				} else if a.end == b.start || b.end == a.start {
 					coverage.adjacent++
-				} else { coverage.disjoint++ }
+				} else {
+					coverage.disjoint++
+				}
 			}
 		}
 
