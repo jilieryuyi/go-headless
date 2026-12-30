@@ -1960,6 +1960,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** PLANNED. Production readers already contain explicit `offset < headerEnd` guards; this stage adds a cross-reader regression contract to prevent future drift.
+**Status:** TEST COMMITTED TO `main`; local validation pending. Test commit: `369a61f6337715f7603a0752b1c0b6927c4d1fca`. Production readers already contain explicit `offset < headerEnd` guards; this stage adds a cross-reader regression contract to prevent future drift.
 
 **Acceptance:** Every reader rejects child offsets that alias the fixed header or any byte of the top-level offset array, while accepting a child that starts exactly at the first legal post-array location and is physically disjoint from the VariationRegionList.
