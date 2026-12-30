@@ -4701,7 +4701,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Run `go vet ./...`: exit 0.
 - [x] Run the full local test suite: exit 0; 18,353 run events, 18,357 pass events, seven skip events, zero fail events, zero build-fail events.
 - [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `9a249e63dcec35f83a31f7fb3c45d5121dfb377c`, 24,846,708 bytes.
-- [x] Verify test provenance: `git pull` advanced checkout from `cc7cac6cb` to `1d1d3f19d`, which contains code commit `f5b3a6df99bbf43538931197aa64db45d774ccf9). All recorded formatting, focused, related, vet, and full-suite commands exited 0. JSONL events span `2026-12-30T23:19:33.9662833+08:00`–`2026-12-30T23:20:06.9353474+08:00`.
+- [x] Verify test provenance: `git pull` advanced checkout from `cc7cac6cb` to `1d1d3f19d`, which contains code commit `f5b3a6df99bbf43538931197aa64db45d774ccf9`. All recorded formatting, focused, related, vet, and full-suite commands exited 0. JSONL events span `2026-12-30T23:19:33.9662833+08:00`–`2026-12-30T23:20:06.9353474+08:00`.
 - [x] Ignore CI results.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The parser accepts the zero shared-tuple offset sentinel when no shared tuples exist. No production parser behavior was changed.
