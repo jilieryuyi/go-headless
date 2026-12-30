@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 )
 
 const (
@@ -577,7 +578,11 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 	if !intermediate && (len(start) != 0 || len(end) != 0) {
 		return 0, errors.New("goheadless: ordinary gvar tuple has intermediate coordinates")
 	}
-	scalar := 1.0
+
+	// Keep the product exact until the final float64 conversion. Repeated
+	// float64 multiplication can round an intermediate subnormal product
+	// before later axes move it across a rounding midpoint.
+	scalarProduct := new(big.Rat).SetInt64(1)
 	for axis := 0; axis < axisCount; axis++ {
 		p := peak[axis]
 		coord := coordinates[axis]
@@ -597,10 +602,12 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 		if p == 0 {
 			continue
 		}
+
+		factor := 1.0
 		if intermediate {
 			lo, hi := start[axis], end[axis]
 			if coord < lo || coord > hi {
-				scalar = 0
+				scalarProduct.SetInt64(0)
 				continue
 			}
 			switch {
@@ -608,11 +615,11 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 				// At the peak, this axis contributes a factor of one.
 			case coord < p:
 				if p != lo {
-					scalar *= (coord - lo) / (p - lo)
+					factor = (coord - lo) / (p - lo)
 				}
 			default:
 				if hi != p {
-					scalar *= (hi - coord) / (hi - p)
+					factor = (hi - coord) / (hi - p)
 				}
 			}
 		} else {
@@ -620,12 +627,22 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 				continue
 			}
 			if coord == 0 || coord < math.Min(0, p) || coord > math.Max(0, p) {
-				scalar = 0
+				scalarProduct.SetInt64(0)
 				continue
 			}
-			scalar *= coord / p
+			factor = coord / p
+		}
+		if factor == 0 {
+			scalarProduct.SetInt64(0)
+		} else if factor != 1 {
+			factorRat := new(big.Rat)
+			if factorRat.SetFloat64(factor) == nil {
+				return 0, errors.New("goheadless: invalid computed gvar tuple factor")
+			}
+			scalarProduct.Mul(scalarProduct, factorRat)
 		}
 	}
+	scalar, _ := scalarProduct.Float64()
 	if scalar < 0 || scalar > 1 || math.IsNaN(scalar) || math.IsInf(scalar, 0) {
 		return 0, errors.New("goheadless: invalid computed gvar tuple scalar")
 	}
