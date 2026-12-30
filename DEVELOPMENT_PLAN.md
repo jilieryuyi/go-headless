@@ -4948,3 +4948,40 @@ go test -p 1 ./... -json -timeout=300s
 
 ---
 
+
+## Font Stage 4717 — lock down normalized GVAR intermediate-region coordinate boundaries (2026-12-30)
+
+- [x] Inspect `readGvarTupleCoordinates` and intermediate-region parsing: peak, start, and end vectors must all stay within normalized F2Dot14 range [-1, 1].
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Cover valid normalized endpoints for an intermediate-region start and end.
+- [x] Cover peak values immediately outside both normalized endpoints.
+- [x] Cover intermediate start/end values immediately outside the normalized range and signed int16 extremes.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused GVAR structural parsing tests.
+- [ ] Run related GVAR tuple decoding/application and intermediate-region regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local test suite.
+- [ ] Inspect every root-level `debug*.log`; verify checkout contains this code commit and every new subtest has explicit run/pass evidence.
+- [ ] Ignore CI results.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. Production parsing already applies the normalized-range check to every coordinate vector; this stage adds explicit boundary regression coverage.
+
+**Code commit:** pending.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline)$' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```

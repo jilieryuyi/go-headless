@@ -44721,6 +44721,41 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+
+	t.Run("intermediate region coordinate boundaries", func(t *testing.T) {
+		tests := []struct {
+			name        string
+			coordinates []int16
+			wantErr     bool
+		}{
+			{name: "minimum normalized start", coordinates: []int16{-8192, -16384, 0}},
+			{name: "maximum normalized end", coordinates: []int16{8192, 0, 16384}},
+			{name: "peak below normalized minimum", coordinates: []int16{-16385, -16384, 0}, wantErr: true},
+			{name: "peak above normalized maximum", coordinates: []int16{16385, 0, 16384}, wantErr: true},
+			{name: "start below normalized minimum", coordinates: []int16{8192, -16385, 16384}, wantErr: true},
+			{name: "start at minimum int16", coordinates: []int16{-8192, -32768, 0}, wantErr: true},
+			{name: "end above normalized maximum", coordinates: []int16{-8192, -16384, 16385}, wantErr: true},
+			{name: "end at maximum int16", coordinates: []int16{8192, 0, 32767}, wantErr: true},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				glyph := makeGvarStructuralTestGlyphData(
+					gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, tc.coordinates...,
+				)
+				data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyph})
+				parsed, err := parseGvarTable(data, 1, 1)
+				if err != nil {
+					t.Fatalf("parse gvar directory: %v", err)
+				}
+				_, err = parsed.glyphVariationData(0)
+				if (err != nil) != tc.wantErr {
+					t.Fatalf("parse intermediate coordinate vector %v error = %v, wantErr %v",
+						tc.coordinates, err, tc.wantErr)
+				}
+			})
+		}
+	})
+
 	t.Run("intermediate region is reversed", func(t *testing.T) {
 		glyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, 8192, 16384, 0)
 		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyph})
