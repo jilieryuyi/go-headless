@@ -2117,7 +2117,7 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add format 0 and format 1 boundary cases for 64, 65, and 65,536 entries; verify the avar preflight and decoder agree and reject nonzero high 16 bits rather than narrowing the format 1 count.
 - [x] Preserve and explicitly test the generic HVAR/VVAR 65,536-entry format 1 map limit while enforcing avar's 64-axis limit.
 - [ ] Run `gofmt -w font_test.go font_variations.go`.
-- [ ] Run focused Stage 4600 test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapCountLimitsMatchAvarDecoder`.
+- [ ] Run focused Stage 4600 test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapCountLimitsMatchAvarDecoder$' -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
 - [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
