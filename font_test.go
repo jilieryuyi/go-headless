@@ -44721,7 +44721,6 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
-
 	t.Run("intermediate region coordinate boundaries", func(t *testing.T) {
 		tests := []struct {
 			name        string
