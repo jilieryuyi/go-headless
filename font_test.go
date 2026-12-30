@@ -67410,3 +67410,65 @@ func TestItemVariationStoreReadersRejectChildIndicesOverlappingRegionList(t *tes
 		}
 	})
 }
+
+// TestItemVariationStoreReadersRejectOverlappingChildRanges keeps the
+// allocation-free readers and full decoder consistent when child offsets
+// alias or when one child's payload overlaps a later child's header.
+func TestItemVariationStoreReadersRejectOverlappingChildRanges(t *testing.T) {
+	checks := map[string]func([]byte) error{
+		"decoder": func(data []byte) error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func(data []byte) error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"physical range probe": func(data []byte) error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+	makeStore := func(offsets []uint32, size int) []byte {
+		headerEnd := 8 + len(offsets)*4
+		regionOffset := headerEnd
+		data := make([]byte, size)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], uint32(regionOffset))
+		binary.BigEndian.PutUint16(data[6:8], uint16(len(offsets)))
+		for i, offset := range offsets {
+			binary.BigEndian.PutUint32(data[8+i*4:12+i*4], offset)
+		}
+		// A zero-axis, one-region list occupies exactly four bytes.
+		binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 1)
+		return data
+	}
+
+	t.Run("identical child offsets are rejected", func(t *testing.T) {
+		data := makeStore([]uint32{20, 20}, 26)
+		for name, check := range checks {
+			t.Run(name, func(t *testing.T) {
+				if err := check(data); err == nil {
+					t.Fatal("accepted two ItemVariationData entries aliasing the same physical range")
+				}
+			})
+		}
+	})
+
+	t.Run("earlier child payload overlapping later child header is rejected", func(t *testing.T) {
+		// Child zero occupies [20,28): a six-byte header and one region
+		// index. Child one starts at 24 and occupies [24,30), so the
+		// overlap crosses the first child's region-index payload.
+		data := makeStore([]uint32{20, 24}, 30)
+		binary.BigEndian.PutUint16(data[24:26], 1) // Child zero region-index count; child one item count.
+		binary.BigEndian.PutUint16(data[26:28], 0) // Region index zero; child one word count.
+		binary.BigEndian.PutUint16(data[28:30], 0) // Child one region-index count.
+		for name, check := range checks {
+			t.Run(name, func(t *testing.T) {
+				if err := check(data); err == nil {
+					t.Fatal("accepted overlapping ItemVariationData payload and sibling header")
+				}
+			})
+		}
+	})
+}
