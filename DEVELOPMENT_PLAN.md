@@ -2459,4 +2459,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Regression committed directly to `main`: `471f3cb0db4486caf490503aa58d31dba14a353b`. Awaiting user-local formatting, focused, related, and full-suite validation.
+**Status:** COMPLETED. The user-provided root `debug.log` (Blob SHA `a329cdb07d8dc98368d5025b1e60214921a98b5e`, 24,752,518 bytes) confirms the related ItemVariationStore/avar suite and full `go test -p 1 ./... -json -timeout=300s` both exited 0. The related suite ran and passed the focused Stage 4619 test and all five subtests (decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe). The full JSONL stream contains no fail, build-fail, or panic events. `git checkout .` and `git pull` exited 0. No standalone `gofmt -w font_test.go` command appears in this log, so formatting is not independently claimed. CI results remain ignored.
+
+
+## Font Stage 4620 — audit empty and zero-dimension ItemVariationStore boundary parity (2026-12-30)
+
+- [ ] Inspect existing zero-row, empty-region-list, zero-data-child, and zero-axis coverage before adding assertions; avoid duplicate fixtures.
+- [ ] Compare the full decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe for valid empty structures and malformed zero-dimension declarations.
+- [ ] Add only missing regression cases to the existing `font_test.go`; do not add a test file.
+- [ ] Preserve intentional differences between semantic validation and overlap-only probes; do not weaken existing validation or add allocations to preflight paths.
+- [ ] If a concrete reader-parity defect is found, fix it in `font_variations.go` and add a focused regression; otherwise keep the stage test-only and document the audited contract.
+- [ ] Commit directly to `main`; after every code commit, provide the exact next local test command.
+- [ ] Run `gofmt -w font_test.go font_variations.go` when source files change.
+- [ ] Run focused ItemVariationStore zero/empty boundary tests, related variation tests, and full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+
+**Status:** IN PROGRESS. Stage 4619 is validated; Stage 4620 begins with a coverage audit before changing code.
