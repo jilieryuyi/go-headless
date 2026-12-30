@@ -6667,11 +6667,13 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4792 — validate later zero-peak intermediate region bounds after scalar underflow (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
-- [ ] Add a case where two valid tiny intermediate factors underflow the scalar, but a later zero-peak axis with a start below -1 is still rejected.
-- [ ] Add a case where two valid tiny intermediate factors underflow the scalar, but a later zero-peak axis with an end above 1 is still rejected.
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a case where two valid tiny intermediate factors underflow the scalar, but a later zero-peak axis with a start below -1 is still rejected.
+- [x] Add a case where two valid tiny intermediate factors underflow the scalar, but a later zero-peak axis with an end above 1 is still rejected.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. The next boundary is intermediate-region validation on a zero-peak axis after prior scalar underflow; tests stay grouped in the existing GVAR scalar table.
+**Status:** IN PROGRESS. Both boundary cases are committed to the existing GVAR scalar table; no production code or new test file was added.
+
+**Test commit:** 244fb4afc5939b0e26c580cb00c4403ee8337ba9.
