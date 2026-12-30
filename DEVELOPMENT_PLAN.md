@@ -6837,8 +6837,10 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Run every permutation in both ordinary and intermediate tuple modes, requiring exact expected results.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
-- [ ] Inspect every root `debug*.log`; verify the runner pulls this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+- [x] Inspect every root `debug*.log`; the initial log was checked and the fixture failure was diagnosed. Re-run all validation after the corrective commit and verify its checkout before completion.
 
-**Status:** IN PROGRESS. Added 12 order-permutation regressions to the existing scalar test. No production code or new test file was added.
+**Status:** IN PROGRESS. Added 12 order-permutation regressions to the existing scalar test. Initial feedback exposed an incorrect half-subnormal fixture: the first factor was one smallest-subnormal unit, making the three-factor product one quarter of a subnormal unit rather than just above the half-unit tie. Corrected it to two smallest-subnormal units in commit `5cc1bf337994b5bb3b1318aa92040590d0570837`. This is a test-fixture correction, not a production defect. No production code or new test file was added.
+
+**Validation feedback (2026-12-31):** Root `debug.log` Blob SHA `73efb0056da82f2ba1051a63f7e0e4e5262b9529`, 25,128,863 bytes. Runner pulled plan/test commit `73594220c`; `gofmt -w font_test.go` and `go vet ./...` exited 0. Focused scalar test, GVAR regression group, and full suite exited 1 due to the six ordinary/intermediate half-subnormal axis-order subcases using the incorrect fixture. The JSONL full-suite section contained 104,189 valid JSON records and one non-JSON line; 18,577 run, 18,572 pass, 7 skip, 9 fail events (six failing subtests plus parent/package failure events). Execution window 2026-12-31 06:51:52–06:52:24 +08:00. Corrected fixture commit is not yet covered by this log. Ignore CI.
 
 **Test commit:** d5cc8d2c81042c6d790143f6c491006878fc44f0.
