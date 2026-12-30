@@ -44903,6 +44903,17 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		})
 	}
 
+	t.Run("duplicate word-run point indices fail atomically", func(t *testing.T) {
+		data := []byte{2, 0x81, 0, 0, 0, 0} // Two word deltas of zero produce the same cumulative point index.
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 2)
+		if err == nil || !strings.Contains(err.Error(), "duplicate gvar packed point number") {
+			t.Fatalf("duplicate word-run point error = %v, want duplicate-point error", err)
+		}
+		if points != nil || consumed != 0 || allPoints {
+			t.Fatalf("duplicate word-run failure returned points=%v consumed=%d all=%v; want nil, 0, false", points, consumed, allPoints)
+		}
+	})
+
 	t.Run("maximum representable packed point count is accepted", func(t *testing.T) {
 		const count = (1 << 15) - 1
 		data := []byte{0xff, 0xff} // Extended packed count: 32,767 points.
