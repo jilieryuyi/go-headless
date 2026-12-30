@@ -70993,7 +70993,6 @@ func TestValidateVariationStorageRangesUsesSortedRunningMaximum(t *testing.T) {
 	}
 }
 
-
 func TestValidateVariationStorageRangesScalesAndPreservesOrder(t *testing.T) {
 	const count = 1 << 16
 	ranges := make([]variationStorageRange, count)
@@ -71011,7 +71010,7 @@ func TestValidateVariationStorageRangesScalesAndPreservesOrder(t *testing.T) {
 		reversed[left], reversed[right] = reversed[right], reversed[left]
 	}
 	for name, input := range map[string][]variationStorageRange{
-		"ascending": ranges,
+		"ascending":  ranges,
 		"descending": reversed,
 	} {
 		original := append([]variationStorageRange(nil), input...)
