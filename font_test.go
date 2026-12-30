@@ -43797,7 +43797,7 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		for tupleIndex := range sharedTuples {
 			sharedTuples[tupleIndex] = make([]int16, maxFvarAxes)
 			for axis := range sharedTuples[tupleIndex] {
-				sharedTuples[tupleIndex][axis] = int16((tupleIndex + axis) % 3 - 1) * 16384
+				sharedTuples[tupleIndex][axis] = int16((tupleIndex+axis)%3-1) * 16384
 			}
 		}
 
@@ -43815,7 +43815,7 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 				t.Fatalf("shared tuple %d axis count = %d, want %d", tupleIndex, len(tuple), maxFvarAxes)
 			}
 			for axis, coordinate := range tuple {
-				want := float64(int16((tupleIndex+axis)%3-1))
+				want := float64(int16((tupleIndex+axis)%3 - 1))
 				if coordinate != want {
 					t.Fatalf("shared tuple %d axis %d = %v, want %v", tupleIndex, axis, coordinate, want)
 				}
