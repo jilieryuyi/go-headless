@@ -3595,17 +3595,39 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add an eight-range fixture with one exact duplicate map alias, a deeply nested invalid overlap, and a disjoint tail; enumerate all 20,160 unique multiset orderings.
 - [x] Compare every ordering against the independent pairwise oracle and assert the validator does not mutate caller-owned slices.
 - [x] Update the aggregate exhaustive-order count from 10,080 to 70,560.
-- [ ] Run `gofmt -w font_test.go` and the exact focused collision-heavy oracle test.
-- [ ] Run related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR regressions and the full local `go test ./... -json -timeout=300s` suite. Ignore CI results.
-- [ ] Review the next root `debug*.log`; mark COMPLETED only after local validation succeeds.
+- [x] Run `gofmt -w font_test.go`; the user's root `debug.log` records exit 0.
+- [x] Run the exact focused `TestValidateVariationStorageRangesCollisionHeavyRandomOracle`; it explicitly passed (0.09s).
+- [x] Run related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR regressions; command exited 0 and the collision-heavy oracle explicitly passed again (0.11s).
+- [x] Run the full local `go test ./... -json -timeout=300s` suite; command exited 0. JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic. Ignore CI results.
+- [x] Verify the log's `git pull` baseline `ff81aa5ca` contains `c069f5f` in its ancestry, so the tested checkout includes both eight-range fixtures.
+- [x] Record the root `debug.log` blob SHA `b9078b1aaca719c1266d8b697c6ca6276342784f` and actual command exit statuses.
 - [x] After this code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The two eight-range fixtures and aggregate count assertion are committed to `main` in `c069f5fd8ca58f559838dc82e375fe4ae2368769`. Runtime validation is pending. The same existing `font_test.go` oracle is reused; no production code or new test file was added.
+**Status:** COMPLETED. The user's root `debug.log` (blob SHA `b9078b1aaca719c1266d8b697c6ca6276342784f`) validates the exact Stage 4675 code commit `c069f5fd8ca58f559838dc82e375fe4ae2368769`: the pull baseline `ff81aa5ca` descends from `c069f5f`; formatting, focused oracle, related regressions, and full local suite all exited 0. Full JSONL reports 18,283 run, 18,287 pass, 7 skip, 0 fail/build failure/panic. No production code or new test file was added.
 
 **Acceptance:** All 70,560 unique orderings across the eight exhaustive fixtures match the independent O(n²) oracle and preserve caller input.
+
+---
+
+## Font Stage 4676 — exhaustive nine-range storage permutation coverage (2026-12-30)
+
+- [x] Extend the existing collision-heavy oracle in `font_test.go`; do not add a test file or change production code.
+- [x] Add a nine-range all-disjoint fixture covering all 362,880 unique permutations.
+- [x] Add a nine-range fixture with two exact duplicate map-alias pairs, a three-range nested overlap, and a disjoint tail; cover all 90,720 unique multiset permutations.
+- [x] Compare each ordering with the independent O(n²) oracle and assert caller input remains unchanged.
+- [x] Update the aggregate expected total to 524,160 unique orderings.
+- [ ] Run gofmt and the exact focused collision-heavy oracle test.
+- [ ] Run related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR regressions and the full local JSONL suite. Ignore CI results.
+- [ ] Review the next root `debug*.log` and mark COMPLETED only after it validates commit `e3f5d6274ba39bda5fb9e99ee356b12af7229843`.
+- [x] Provide the exact next local test command after the code commit.
+
+**Status:** IN PROGRESS. The nine-range fixtures and aggregate count assertion are committed to `main` in `e3f5d6274ba39bda5fb9e99ee356b12af7229843`. Runtime validation is pending. The existing `font_test.go` is reused; no new test file or production change was added.
+
+**Acceptance:** All 524,160 unique orderings across the ten exhaustive fixtures match the independent O(n²) oracle and preserve caller input.
 
 **Next local test command:**
 
 ```sh
-gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageRangesCollisionHeavyRandomOracle$' -count=1 -v -timeout=180s
+gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageRangesCollisionHeavyRandomOracle
+ -count=1 -v -timeout=180s
 ```
