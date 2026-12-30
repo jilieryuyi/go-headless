@@ -71081,9 +71081,9 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 	}
 
 	type relationCoverage struct {
-		exactMapAlias, sameExtentWrongKind  int
-		sameStart, sameEnd                  int
-		nested, partial, adjacent, disjoint int
+		exactMapAlias, sameExtentWrongKind                           int
+		sameStart, sameEnd                                           int
+		nested, partial, adjacent, disjoint                          int
 		validCases, invalidCases, zeroLengthRanges, unsupportedKinds int
 	}
 	var coverage relationCoverage
