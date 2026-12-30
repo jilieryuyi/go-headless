@@ -71228,7 +71228,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		t.Fatalf("collision-heavy generator did not meet outcome coverage minimums: %+v", coverage)
 	}
 
-	// Exhaust every ordering of representative six-range fixtures. The
+	// Exhaust every unique ordering of representative six- through nine-range fixtures. The
 	// randomized permutations above provide breadth; exhaustive permutations
 	// make the order-independence guarantee deterministic for key edge cases.
 	exhaustiveFixtures := []struct {
@@ -71326,6 +71326,36 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 			},
 		},
 		{
+			name:             "nine disjoint ranges",
+			wantPermutations: 362880,
+			ranges: []variationStorageRange{
+				{start: 0, end: 2, kind: variationRangeHeader},
+				{start: 4, end: 6, kind: variationRangeStore},
+				{start: 8, end: 10, kind: variationRangeMap},
+				{start: 12, end: 14, kind: variationRangeHeader},
+				{start: 16, end: 18, kind: variationRangeStore},
+				{start: 20, end: 22, kind: variationRangeMap},
+				{start: 24, end: 26, kind: variationRangeHeader},
+				{start: 28, end: 30, kind: variationRangeStore},
+				{start: 32, end: 34, kind: variationRangeMap},
+			},
+		},
+		{
+			name:             "nine ranges with two duplicate map alias pairs and nested overlap",
+			wantPermutations: 90720,
+			ranges: []variationStorageRange{
+				{start: 0, end: 2, kind: variationRangeMap},
+				{start: 0, end: 2, kind: variationRangeMap},
+				{start: 4, end: 6, kind: variationRangeMap},
+				{start: 4, end: 6, kind: variationRangeMap},
+				{start: 10, end: 40, kind: variationRangeHeader},
+				{start: 12, end: 38, kind: variationRangeStore},
+				{start: 14, end: 36, kind: variationRangeMap},
+				{start: 44, end: 46, kind: variationRangeHeader},
+				{start: 48, end: 50, kind: variationRangeStore},
+			},
+		},
+		{
 			name:             "duplicate map aliases with adjacent ranges",
 			wantPermutations: 2520,
 			ranges: []variationStorageRange{
@@ -71381,8 +71411,8 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 				fixture.name, fixturePermutationCount, fixture.wantPermutations)
 		}
 	}
-	if permutationCount != 3*720+360+5040+2520+40320+20160 {
-		t.Fatalf("exhaustive unique permutation count = %d, want %d", permutationCount, 3*720+360+5040+2520+40320+20160)
+	if permutationCount != 3*720+360+5040+2520+40320+20160+362880+90720 {
+		t.Fatalf("exhaustive unique permutation count = %d, want %d", permutationCount, 3*720+360+5040+2520+40320+20160+362880+90720)
 	}
 }
 
