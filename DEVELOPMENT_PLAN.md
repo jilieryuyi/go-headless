@@ -4083,16 +4083,40 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4697 — maximum short GVAR glyph-data offset (2026-12-30)
 
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Exercise the maximum representable short GVAR glyph-data offset (`0xFFFF * 2 = 131,070` bytes).
+- [x] Verify the decoded terminal glyph offset exactly reaches the end of the table without wrapping or truncation.
+- [x] Run gofmt and focused GVAR structural parser tests; inspect every root-level `debug*.log`.
+- [x] Run the complete local Go test suite after focused validation passes.
+- [x] Confirm the local validation checkout contains code commit `1a15f5931cc4b806d1210e9a9ebbcc7380f08d28`.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`.
+
+**Code commit:** `1a15f5931cc4b806d1210e9a9ebbcc7380f08d28`.
+
+**Validation evidence:** root-level `debug.log`, blob SHA `fe75b3784ae7490380c19b67f57cd04ba76ebd28`, 24,790,011 bytes. The test checkout was updated by `git pull` to `6a1613a376b14a3117211308e012449a70754f61`, which contains the Stage 4697 code commit. Current `main` at validation time was one commit ahead and differed from that checkout only in `debug.log`.
+
+**Local command results:**
+- `gofmt -w font_test.go`: exit 0.
+- `go vet ./...`: exit 0.
+- `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`: exit 0; `maximum_short_glyph-data_offset` passed.
+- `go test -p 1 ./... -json -timeout=300s`: exit 0; 103,415 JSONL events, 18,325 run events, 18,329 pass events, 0 fail, 7 skip; 11 package results with no failures.
+- CI results intentionally ignored.
+
+---
+
+## Font Stage 4698 — long GVAR glyph-data offset beyond short-offset ceiling (2026-12-30)
+
 - [ ] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
-- [ ] Exercise the maximum representable short GVAR glyph-data offset (`0xFFFF * 2 = 131,070` bytes).
-- [ ] Verify the decoded terminal glyph offset exactly reaches the end of the table without wrapping or truncation.
+- [ ] Exercise a long-offset glyph-data record of 131,072 bytes, exceeding the short-offset maximum of 131,070 bytes.
+- [ ] Verify the 32-bit terminal glyph offset remains exact and reaches the end of the table without truncation.
 - [ ] Run gofmt and focused GVAR structural parser tests; inspect every root-level `debug*.log`.
 - [ ] Run the complete local Go test suite after focused validation passes.
-- [ ] Confirm the local validation checkout contains the Stage 4697 code commit.
+- [ ] Confirm the local validation checkout contains the Stage 4698 code commit.
 
 **Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This stage adds parser boundary coverage only; no production behavior is intended to change. CI results are intentionally ignored.
 
-**Code commit:** `1a15f5931cc4b806d1210e9a9ebbcc7380f08d28`.
+**Code commit:** `902573ed7507cb6a03928e4b6e73ddbb2cebd473`.
 
 **Focused local test command:**
 
