@@ -2183,6 +2183,7 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Confirm the avar 2.0 header permits `axisSegmentMapCount == 0`; in this form, the two Offset32 fields immediately follow the fixed eight-byte header.
 - [x] Reuse `font_test.go`; no new test file.
 - [x] Add a regression that removes the v1 segment-map records, sets the count to zero, relocates both offsets, and verifies the avar 2.0 ItemVariationStore delta is still applied.
+- [x] Correct the regression fixture to capture both original Offset32 values before removing the segment-map bytes; code commit `d937b9c5ea4e5083e2da115a03d8ab1a6343fcd6`.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused Stage 4604 test: `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps$' -count=1 -v -timeout=180s`.
 - [ ] Run related avar/fvar regressions: `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
