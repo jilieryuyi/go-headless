@@ -5660,30 +5660,51 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4746 — preserve GVAR axis-vector slice shape (2026-12-31)
 
-- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add explicit coverage that `cloneGvarAxisValues(nil)` remains nil.
 - [x] Add explicit coverage that cloning a non-nil empty vector returns a non-nil empty vector.
 - [x] Verify populated vectors are copied by value and do not share mutable backing storage.
 - [x] Clarify the `decodedGvarTupleVariation` ownership contract in its existing type comment.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
-- [ ] Run the packed point/delta and GVAR tuple/application/structural regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, Blob SHA, runner checkout ancestry, command exit codes, and JSONL events. Ignore CI results.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0.
+- [x] Run the packed point/delta and GVAR tuple/application/structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `861d25a4ab1a89e62188f32ef4394c0b07ad985c`, 24,882,835 bytes; fetched content SHA matches the directory listing.
+- [x] Verify runner checkout: `git pull` fast-forwarded `490b2b094..fd2f8b45c`, covering test commit `44caf2e93d2ed8a1399050376c6065ece7463911` and documentation commit `5d6288075ead67980c6dcb1155b9321dfff8251a`.
+- [x] Verify all seven runner commands (checkout, pull, gofmt, focused tuple test, GVAR regression group, vet, full suite) exited 0. JSONL timestamps: 2026-12-31 02:16:44.530 +08:00 through 02:17:18.357 +08:00.
+- [x] Verify full-suite JSONL: 18,430 run events, 18,434 pass events, seven skips, zero fail/build-fail events; 11 package streams. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Test and documentation changes are committed directly to `main`; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. `cloneGvarAxisValues` preserves nil versus non-nil empty slice shape and gives populated vectors independent storage.
 
 **Test commit:** `44caf2e93d2ed8a1399050376c6065ece7463911`.
 
 **Documentation commit:** `5d6288075ead67980c6dcb1155b9321dfff8251a`.
 
-**Acceptance:** The clone helper preserves nil versus non-nil empty slice shape while producing independent backing storage for populated vectors. The decoded tuple type documents that axis metadata is independent of its source header.
+**Tested checkout baseline:** `fd2f8b45c65313ee483539d19fda0be2e2577b03`.
+
+**Validation log:** root `debug.log`, Blob SHA `861d25a4ab1a89e62188f32ef4394c0b07ad985c`.
+
+---
+
+## Font Stage 4747 — detach glyph tuple peaks from shared GVAR tuple storage (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Add a bidirectional ownership regression: mutating parsed shared tuple coordinates must not change a glyph tuple header peak, and mutating the glyph header peak must not change parsed shared tuple storage.
+- [ ] Run gofmt, the focused structural parsing test, the GVAR regression group, `go vet ./...`, and the full local test suite.
+- [ ] Inspect every root `debug*.log`, verify Blob SHA and complete contents, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+
+**Status:** IN PROGRESS. The regression test is committed directly to `main`; validation is pending.
+
+**Test commit:** pending.
+
+**Acceptance:** A glyph tuple header's copied peak vector remains independent from the parsed shared tuple vector in both mutation directions. The parser's established ownership boundary is explicit and regression-protected.
 
 **Next local test commands:**
 
 ```sh
-gofmt -w font_gvar.go font_test.go
-go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
+gofmt -w font_test.go
+go test -p 1 ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
 go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarStructuralParsing)$' -count=1 -v -timeout=300s
 go vet ./...
 go test -p 1 ./... -json -timeout=300s
