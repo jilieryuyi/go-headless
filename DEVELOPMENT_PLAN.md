@@ -3865,15 +3865,46 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
 - [x] Cover the exact cumulative decoded-value budget across eight all-points tuples at the maximum 65,536-point domain (X and Y deltas together).
 - [x] Verify the largest representable 32,767-entry shared sparse point list is counted toward the cumulative budget; seventeen tuples exercise pre-allocation rejection, and no partial decoded result is returned.
-- [ ] Run gofmt and focused GVAR tuple/packed-point/outline regressions, then the full local JSONL suite. Ignore CI.
-- [ ] Inspect a fresh root `debug*.log` whose checkout includes this Stage 4689 commit before marking it validated.
+- [x] Run the focused GVAR tuple/packed-point/outline regressions; fresh root log records all targeted tests passing.
+- [x] Run the full local JSONL suite; all six packages passed with no failure, panic, or build-error records.
+- [x] Inspect root `debug.log` blob SHA `646a23ded607fa0d5f7f0936b11da27fecc2e20d`; its 2026-12-30 21:19–21:20 run occurred after Stage 4689 code commit `c6b1cf06536454c4902d46867757a8b1344b9c5c`.
 
-**Status:** FIXTURE CORRECTION COMMITTED TO `main`; local validation pending. Stage 4688 was validated from root `debug.log` blob SHA `0542172b040668fecd13760cb03f698f7ee0d6f8`: the focused GVAR command and full `go test -p 1 ./... -json -timeout=300s` both exited 0. The prior fixture used the extended point-count bytes `0x80, 0x00`, which are the all-points sentinel rather than a 32,768 count; decoding therefore began the delta stream at the wrong byte. The fixture now uses the maximum legal 15-bit count (`0xff, 0xff`), valid sequential point IDs, and exactly 32,767 zero deltas per axis. Production code remains unchanged.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The corrected 15-bit shared-point fixture passed, including the cumulative decoded-value budget rejection with no partially decoded result. The fresh log includes both the focused GVAR tests and full `go test -p 1 ./... -json -timeout=300s` run.
+
+**Code commit:** `c6b1cf06536454c4902d46867757a8b1344b9c5c`.
+
+**Validation log:** root `debug.log`, blob SHA `646a23ded607fa0d5f7f0936b11da27fecc2e20d`.
 
 **Next local test command:**
 
 ```sh
-gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain)$' -count=1 -v -timeout=180s
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain) -count=1 -v -timeout=180s
+```
+
+**Full local suite after focused tests:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4690 — cumulative GVAR private-point allocation budget (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Exercise repeated maximum-size 32,767-entry private sparse-point lists across tuples at the 65,536-point glyph domain.
+- [x] Include each tuple's X/Y delta arrays in the same cumulative decoded-value budget calculation; the next tuple must be rejected with a decoded-value-budget error and no partial result.
+- [ ] Run gofmt and focused GVAR tuple/packed-point/outline regressions, then the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout includes this Stage 4690 test commit before marking it validated.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. This stage adds private-point coverage complementary to Stage 4689's shared-point case. It intentionally changes no production code and adds no test file.
+
+**Code commit:** `f1ee3c9307cb9eaace5f353198552e8bb9394ac8`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain) -count=1 -v -timeout=180s
 ```
 
 **Full local suite after focused tests:**
