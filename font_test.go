@@ -70866,6 +70866,13 @@ func TestValidateVariationStorageRangesUsesSortedRunningMaximum(t *testing.T) {
 			},
 		},
 		{
+			name: "reject unknown storage range kind",
+			ranges: []variationStorageRange{
+				{start: 24, end: 30, kind: variationStorageRangeKind(255)},
+			},
+			wantErr: true,
+		},
+		{
 			name: "reject empty storage range",
 			ranges: []variationStorageRange{
 				{start: 24, end: 24, kind: variationRangeMap},

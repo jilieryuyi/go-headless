@@ -3282,6 +3282,26 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Reject zero-length and reversed ranges rather than silently treating malformed intervals as non-overlapping.
 - [x] Add table-driven regressions to the existing `TestValidateVariationStorageRangesUsesSortedRunningMaximum` test.
 - [x] Commit implementation, tests, and plan update directly to `main`; no development branch.
+- [x] Run `gofmt -w font_variations.go font_test.go`.
+- [x] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`.
+- [x] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. Root `debug.log` blob SHA `faba865120a680b8a9dfadcac2c64fec3e2d5f33` contains the focused regression, related variation-storage tests, and full suite. All six logged command blocks exited 0; JSONL records 18,277 pass events, 7 skips, and zero fail/build-fail/panic events. Both new malformed-extent cases passed. CI results are ignored.
+
+**Acceptance:** Every range passed to the variation-storage validator satisfies `start < end`; zero-length and reversed intervals fail with a table-specific validation error, while existing exact-map-alias and non-overlap behavior remains unchanged.
+
+
+---
+
+## Font Stage 4657 — reject unknown variation-storage range kinds (2026-12-30)
+
+- [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
+- [x] Validate the range-kind enum at the shared overlap-validation boundary.
+- [x] Reject unknown enum values rather than allowing an unclassified standalone interval to pass validation.
+- [x] Add a table-driven regression to the existing `TestValidateVariationStorageRangesUsesSortedRunningMaximum`.
 - [ ] Run `gofmt -w font_variations.go font_test.go`.
 - [ ] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`.
@@ -3289,6 +3309,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The overlap scan previously treated empty and reversed intervals as ordinary non-overlapping ranges. Although current table parsers should construct well-formed physical extents, rejecting malformed ranges at this shared validation boundary makes its contract explicit and prevents future callers from bypassing structural checks with invalid intervals.
+**Status:** IN PROGRESS. The range kind controls the only permitted overlap exception: identical map-to-map aliases. An unknown enum value must not silently be treated as a normal non-map range, particularly when it is disjoint and therefore never reaches the overlap branch.
 
-**Acceptance:** Every range passed to the variation-storage validator satisfies `start < end`; zero-length and reversed intervals fail with a table-specific validation error, while existing exact-map-alias and non-overlap behavior remains unchanged.
+**Acceptance:** Only header, ItemVariationStore, and DeltaSetIndexMap range kinds are accepted. Unknown values fail with a table-specific error; all valid range kinds retain their existing overlap semantics.

@@ -490,6 +490,13 @@ func validateVariationStorageRanges(tableTag string, ranges []variationStorageRa
 			return fmt.Errorf("goheadless: invalid %s storage range", tableTag)
 		}
 	}
+	for _, current := range ranges {
+		switch current.kind {
+		case variationRangeHeader, variationRangeStore, variationRangeMap:
+		default:
+			return fmt.Errorf("goheadless: invalid %s storage range kind", tableTag)
+		}
+	}
 	// Work on a private copy so callers retain their declared range order.
 	// Sorting reduces the overlap check from quadratic pairwise comparisons
 	// to O(n log n) sorting plus a single linear scan.
