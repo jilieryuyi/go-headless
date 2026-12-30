@@ -6209,14 +6209,37 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4766 — cover GVAR phantom-metric outline-presence mismatches (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarPhantomMetricsRejectInvalidResults` in `font_test.go`; do not add a test file.
-- [ ] Cover horizontal and vertical phantom-metric calculation when exactly one of the base and varied outlines is empty.
-- [ ] Verify both empty-to-nonempty and nonempty-to-empty transitions are rejected without changing existing valid empty-outline metric behavior.
-- [ ] Run gofmt, focused phantom-metric tests, the GVAR regression group, go vet, and the full test suite.
-- [ ] Inspect every root `debug*.log`; require the runner checkout to include the test commit and verify every command exit code and full-suite JSONL result. Ignore CI results.
+- [x] Extend the existing `TestOpenTypeGvarPhantomMetricsRejectInvalidResults` in `font_test.go`; no test file added.
+- [x] Cover horizontal and vertical phantom-metric calculation when exactly one of the base and varied outlines is empty.
+- [x] Verify both empty-to-nonempty and nonempty-to-empty transitions are rejected without changing existing valid empty-outline metric behavior.
+- [x] Run `gofmt -w font_test.go`; runner exit 0.
+- [x] Run focused phantom-metric tests; all four new direction-specific subtests and existing phantom-metric tests passed.
+- [x] Run the GVAR regression group; runner exit 0.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect all root-level `debug*.log`; only `debug.log` exists. Blob SHA `8b26e02b6adacc494e423fbf1e18d53aaa3373b7`, 24,935,495 bytes (retrieved content 24,935,459 characters).
+- [x] Verify runner checkout: `git pull` fast-forwarded `96f382bde..5bba106b4`, checkout `5bba106b4ab4282e41b863e3a27af825fec4be31`, containing test commit `8ffc1e6c67484ee0cbfeead33ab27a67825dbc31`.
+- [x] Verify all five recorded commands (gofmt, focused tests, GVAR regression group, vet, full suite) exit 0. Full-suite JSONL: 18,475 RUN events, 18,479 PASS events, 7 SKIP events, 0 FAIL events; no build failures, panic, fatal, or timeout diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Regression cases are committed to `main`; validation is pending.
+**Status:** COMPLETED AND VALIDATED ON `main`.
 
-**Test commits:** `f442873c4ee37287b930a2d61610d2d917903328` (initial cases), `8ffc1e6c67484ee0cbfeead33ab27a67825dbc31` (explicit direction field for fixture selection).
+**Test commits:** `f442873c4ee37287b930a2d61610d2d917903328` (initial cases), `8ffc1e6c67484ee0cbfeead33ab27a67825dbc31` (final test cases).
+
+**Validation checkout:** `5bba106b4ab4282e41b863e3a27af825fec4be31`.
+**Validation log:** root `debug.log`, Blob SHA `8b26e02b6adacc494e423fbf1e18d53aaa3373b7`.
+**Validation window:** 2026-12-31 03:59–04:01 +08:00 (the focused and regression commands are recorded immediately before the full-suite JSONL stream, which begins at 04:00:28 and ends at 04:01:02).
 
 **Acceptance:** Both metric paths reject either direction of outline-emptiness mismatch, while existing tests for two empty outlines and two non-empty outlines continue to pass.
+
+## Font Stage 4767 — validate inactive composite GVAR tuple point domains (2026-12-31)
+
+- [ ] Extend the existing composite GVAR tuple-application test in `font_test.go`; do not add a test file.
+- [ ] Verify that a tuple with scalar zero still rejects an out-of-range sparse component pseudo-point.
+- [ ] Verify duplicate or descending sparse component pseudo-point indices and sparse point/delta length mismatches are rejected even when the tuple is inactive.
+- [ ] Preserve successful inactive composite tuples and existing active composite tuple behavior.
+- [ ] Run gofmt, focused composite GVAR tests, the GVAR regression group, go vet, and the full test suite.
+- [ ] Inspect every root `debug*.log`; require the runner checkout to include the test commit and verify each command exit code and full-suite JSONL result. Ignore CI results.
+
+**Status:** IN PROGRESS. This stage is a targeted validation of the existing inactive-tuple guard in `applyGvarCompositeTupleVariations`; no production-code change is assumed until tests expose a defect.
+
+**Acceptance:** Composite tuples with zero support scalar are still structurally validated against the component-plus-phantom point domain and cannot bypass sparse-index ordering, range, or count checks.
