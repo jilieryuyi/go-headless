@@ -3666,3 +3666,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^TestParseHVARVVARTablesPreserveImplicitMetricMaps$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4680 — maximum valid glyph ID for implicit HVAR/VVAR advance maps (2026-12-30)
+
+- [x] Extend the existing `font_test.go`; do not add a test file or change production code without a demonstrated defect.
+- [x] Build HVAR and VVAR ItemVariationStores with the maximum supported 65,535 delta rows.
+- [x] Expand the existing metric fixtures to the maximum valid 65,535-glyph domain (glyph IDs 0 through 65,534).
+- [x] Exercise the actual variation-aware horizontal and vertical metric APIs at glyph ID 65,534 with omitted DeltaSetIndexMaps; assert the final implicit delta row is applied.
+- [ ] Run gofmt, the Stage 4679 and Stage 4680 focused tests, related HVAR/VVAR and ItemVariationStore regressions, and the full local JSONL suite; inspect the next root `debug*.log`. Ignore CI.
+- [ ] Record the exact local log blob SHA and command exit statuses; do not mark either stage verified without user-local evidence.
+- [x] Keep all tests in `font_test.go` and provide the exact next local test command after this code commit.
+
+**Status:** IN_PROGRESS. Test commit `52a5fcd97202722f164996f6220e896adb18f41d` adds API-level maximum-glyph coverage for the implicit advance maps. Production code is unchanged. The Stage 4679 parser-level test and this new Stage 4680 API-level test both still require local validation; the existing root `debug.log` predates the Stage 4679 test commit and is not evidence for either new test.
+
+**Acceptance:** HVAR and VVAR both accept a valid 65,535-glyph fixture and apply the implicit `(outer=0, inner=65534)` variation row to glyph 65,534 without truncation, incorrect fallback, or panic. The focused, related, and full local tests must pass.
