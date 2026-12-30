@@ -6594,10 +6594,25 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add a later-axis case where a zero-peak intermediate axis has a positive start bound, which must be rejected even after an earlier axis makes the scalar zero.
 - [x] Add a later-axis case where a zero-peak intermediate axis has a negative end bound, which must be rejected even after an earlier axis makes the scalar zero.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. A zero-peak intermediate axis must have a support interval containing zero, and its malformed positive-start / negative-end bounds are rejected even when an earlier axis has already reduced the accumulated scalar to zero.
+
+**Test commit:** 3faa11f08afa79ec863bc148ca8380edd325f1cc (two cases added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The root tree contains exactly one matching feedback file, `debug.log` (Blob SHA `4dde48affb2b88cb5a5a81cf9004b9e06ee8e6e1`, listed size 25,017,125 bytes; fetched text length 25,017,089 characters); no additional root-level `debug*.log` files are present. The complete file was retrieved and parsed: 103,939 valid JSON records and 868 non-JSON runner/wrapper lines. The runner pulled `main` from `c436392da` to `1073e582b`, which contains Stage 4787 test commit `3faa11f08afa79ec863bc148ca8380edd325f1cc`. The log records successful checkout/pull, gofmt, focused scalar test, eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`; all seven commands have explicit exit code 0. Full-suite JSONL spans 2026-12-31 05:47:40.7351734–05:48:14.7704972 +08:00 and contains 18,516 run, 18,520 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found. CI results ignored.
+
+## Font Stage 4788 — validate later GVAR axes after floating-point scalar underflow (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a case where two valid, tiny intermediate-axis factors underflow their product to zero, but a later axis has an invalid start above its peak and must still be rejected.
+- [x] Add a corresponding case for a later-axis end below its peak after the accumulated scalar underflows to zero.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Adds explicit regression coverage for the zero-peak intermediate-axis invariant: its support interval must contain zero, and malformed bounds must still be rejected when a preceding axis has already made the tuple scalar zero.
+**Status:** IN PROGRESS. Distinguishes arithmetic underflow from an exact out-of-support zero: later axes must still be structurally validated even when multiplication of valid support factors underflows the accumulated scalar to zero.
 
-**Test commit:** 3faa11f08afa79ec863bc148ca8380edd325f1cc (two cases added to the existing scalar test table; no production code or new test file).
+**Test commit:** b4437f98bc0131e11b4a1f42f48755b816dd5d87 (two cases added to the existing scalar test table; no production code or new test file).
