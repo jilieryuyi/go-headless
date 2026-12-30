@@ -6244,6 +6244,8 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** A valid earlier tuple followed by a malformed later tuple must fail with the later tuple's precise payload error and expose no partial decoded result. The valid first tuple must decode independently, ensuring the test exercises failure atomicity rather than a malformed fixture.
 
+**Initial validation and fixture correction (2026-12-31):** The first runner log was root `debug.log`, Blob SHA `74adcd987d0d83b93e1b8fcf5ca2df2639736860` (24,890,091 bytes), with runner checkout `71520b78f16b99adad2004a1bd67bf47377b998a` containing test commit `c2600fd06d984feeaa420de4c60e00e9e2add7ca`. `gofmt -w font_test.go` and `go vet ./...` exited 0, but the full suite exited 1. The new late-failure case reported `packed delta run exceeds declared count`, not the intended `unused serialized bytes`: its `{0x81, 0x81, 0xaa}` controls encode two-value zero runs, exceeding the one-point domain. Correct the fixture to `{0x80, 0x80, 0xaa}`, which encodes one zero X delta and one zero Y delta followed by one unused byte. This is a test-fixture correction, not evidence of a production decoder defect. Re-run all Stage 4768 validation commands against the corrected test commit before completion.
+
 
 ## Font Stage 4767 — verify composite GVAR sparse phantom-point accumulation and rounding (2026-12-31)
 
