@@ -2005,13 +2005,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add two valid ItemVariationData children whose offset-table order is the reverse of their physical storage order, with different child lengths so decoded logical ordering is observable.
 - [x] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to accept the valid store.
 - [x] Verify decoded children retain offset-table order while physical range results remain sorted and exactly adjacent.
+- [x] Run `gofmt -w font_test.go` (exit 0).
+- [x] Focused `TestItemVariationStoreReadersAcceptReversePhysicalChildOrder` passed (exit 0).
+- [x] ItemVariationStore regressions passed (exit 0).
+- [x] Full local suite `go test -p 1 ./... -json -timeout=300s` passed (exit 0).
+- [x] Review root `debug.log` (blob SHA `95f26f4ac48bb4f455a0541bc829f3db0106c6e0`); all recorded commands exited 0.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** ACCEPTED. User-local formatting, the focused test, all ItemVariationStore regressions, and the full local Go suite passed (exit 0). Validation log blob SHA: `95f26f4ac48bb4f455a0541bc829f3db0106c6e0`. Test commit: `f409eea39e14270257f772e9c1de6a7daa5b4d46`. No production change was necessary. CI results remain ignored.
+
+**Acceptance:** All five readers accept physically reversed but logically valid child offsets; the decoder preserves offset-table order, and the allocation-free range probe reports the two exact, adjacent physical ranges in ascending address order.
+
+---
+
+## Font Stage 4595 — preserve logical order across every four-child ItemVariationData permutation (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a new test file.
+- [x] Add one table-driven permutation test covering all 24 physical arrangements of four differently sized ItemVariationData children.
+- [x] Require decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to accept every valid arrangement.
+- [x] Verify the decoder always returns logical offset-table order and the physical range probe always returns sorted, exactly adjacent ranges.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run the focused test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptReversePhysicalChildOrder$' -count=1 -v -timeout=180s`.
-- [ ] Run ItemVariationStore regressions: `go test -p 1 ./... -run 'ItemVariationStore' -count=1 -v -timeout=180s`.
+- [ ] Run focused Stage 4595 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreserveFourChildOffsetPermutations$' -count=1 -v -timeout=180s`.
+- [ ] Run related permutation, overlap, alias, and ItemVariationStore regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
 - [ ] Run the full local suite: `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST COMMITTED; validation pending. Test commit: `f409eea39e14270257f772e9c1de6a7daa5b4d46`. No production change is planned unless the new test demonstrates a defect. CI results remain ignored.
+**Status:** TEST COMMITTED; validation pending. Test commit: `d692aaf3bd4960ed101ab8e58c86452e0f757fc6`. The test adds no production changes. CI results remain ignored.
 
-**Acceptance:** All five readers accept physically reversed but logically valid child offsets; the decoder preserves offset-table order, and the allocation-free range probe reports the two exact, adjacent physical ranges in ascending address order.
+**Acceptance:** For all 24 physical permutations, each reader accepts the valid store, the decoder preserves the four logical child identities and their distinct region-index counts, and the allocation-free range probe returns the four exact adjacent physical ranges in ascending address order.
