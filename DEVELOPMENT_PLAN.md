@@ -4585,7 +4585,7 @@ go test -p 1 ./... -json -timeout=300s
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarStructuralParsing
+go test ./... -run TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
@@ -4622,8 +4622,7 @@ go test -p 1 ./... -json -timeout=300s
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarStructuralParsing
- -count=1 -v -timeout=180s
+go test ./... -run TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
@@ -4674,7 +4673,7 @@ go test -p 1 ./... -json -timeout=300s
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarStructuralParsing
+go test ./... -run TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
