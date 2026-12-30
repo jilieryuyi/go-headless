@@ -69618,8 +69618,10 @@ func TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow(t *testin
 	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], 2)
 	binary.BigEndian.PutUint16(data[childStart+6:childStart+8], 0)
 	binary.BigEndian.PutUint16(data[childStart+8:childStart+10], 1)
-	binary.BigEndian.PutUint32(data[deltaStart:deltaStart+4], uint32(-123456789))
-	binary.BigEndian.PutUint16(data[deltaStart+4:deltaStart+6], uint16(-2345))
+	longDelta := int32(-123456789)
+	wordDelta := int16(-2345)
+	binary.BigEndian.PutUint32(data[deltaStart:deltaStart+4], uint32(longDelta))
+	binary.BigEndian.PutUint16(data[deltaStart+4:deltaStart+6], uint16(wordDelta))
 
 	truncated := data[:len(data)-1]
 	checks := []struct {
