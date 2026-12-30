@@ -45315,18 +45315,18 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 				name: "shared explicit points",
 				glyph: &gvarGlyphVariationData{
 					sharedPointNumbers: true,
-					serializedData:     []byte{1, 0, 0, 5, 0x80},
-					tuples:             []gvarTupleVariationHeader{{dataSize: 3}},
+					serializedData:     []byte{2, 1, 0, 2, 1, 1, 2, 0x81},
+					tuples:             []gvarTupleVariationHeader{{dataSize: 4}},
 				},
-				pointCount: 1,
+				pointCount: 8,
 			},
 			{
 				name: "private explicit points",
 				glyph: &gvarGlyphVariationData{
-					serializedData: []byte{1, 0, 0, 5, 0x80},
-					tuples:         []gvarTupleVariationHeader{{dataSize: 5, privatePointNumbers: true}},
+					serializedData: []byte{1, 0, 2, 0, 5, 0, 0xfd},
+					tuples:         []gvarTupleVariationHeader{{dataSize: 7, privatePointNumbers: true}},
 				},
-				pointCount: 1,
+				pointCount: 6,
 			},
 			{
 				name: "implicit all points",
