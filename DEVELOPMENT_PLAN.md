@@ -5360,3 +5360,28 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 ---
 
+## Font Stage 4734 — preserve GVAR stream when zero deltas are requested (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedDeltas`: a zero requested count must return an empty result without consuming any serialized bytes.
+- [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
+- [x] Add a non-empty input stream case with a zero requested count.
+- [x] Assert a non-nil empty delta slice, zero bytes consumed, and unchanged input bytes.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
+- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
+- [ ] Ignore CI results.
+
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
+
+**Code/test commit:** `24b44b460b457af15ca5ac61981bc13f6c7918f6`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
+```
+
+---
+
