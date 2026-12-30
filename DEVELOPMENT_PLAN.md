@@ -1977,6 +1977,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST ADDED; implementation validation pending. The fixture uses a zero-dimension VariationRegionList at [12,16) and a valid empty ItemVariationData header at [14,20), so the two physical structures overlap by two bytes without requiring any malformed child dimensions.
+**Status:** TEST COMMITTED; implementation validation pending. Test commit: `3f298ac189afba140674c19d216825331980d162`. The fixture uses a zero-dimension VariationRegionList at [12,16) and a valid empty ItemVariationData header at [14,20), so the two physical structures overlap by two bytes without requiring any malformed child dimensions. The user must run the focused test to identify which readers, if any, accept the overlap before production code is changed.
 
 **Acceptance:** The decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject ItemVariationData children that overlap the VariationRegionList, while existing exact-adjacency cases remain accepted.
