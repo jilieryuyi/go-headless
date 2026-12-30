@@ -5720,7 +5720,7 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS. Regression test committed directly to `main`; validation is pending.
 
-**Test commit:** pending.
+**Test commit:** `e775510d49fd3eea0aa510f893bfa71656865da4`.
 
 **Acceptance:** The decoded shared point-index slice owns its storage and cannot alias the serialized glyph variation data bytes.
 
