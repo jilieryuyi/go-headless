@@ -71752,3 +71752,55 @@ func TestParseHVARVVARTablesPreserveImplicitMetricMaps(t *testing.T) {
 		}
 	})
 }
+
+
+func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
+	const glyphCount = int(^uint16(0))
+	const glyph = uint16(glyphCount - 1)
+
+	deltas := make([]int16, glyphCount)
+	deltas[glyphCount-1] = 123
+	store := makeHVARItemVariationStore(deltas...)
+
+	setMetricDomain := func(font *FontContainer, metricTag, headerTag string, advance uint16, bearing int16) {
+		maxp := font.tables["maxp"]
+		binary.BigEndian.PutUint16(font.data[int(maxp.Offset)+4:int(maxp.Offset)+6], uint16(glyphCount))
+
+		header := font.tables[headerTag]
+		binary.BigEndian.PutUint16(font.data[int(header.Offset)+34:int(header.Offset)+36], uint16(glyphCount))
+
+		metrics := make([]byte, glyphCount*4)
+		last := (glyphCount - 1) * 4
+		binary.BigEndian.PutUint16(metrics[last:last+2], advance)
+		binary.BigEndian.PutUint16(metrics[last+2:last+4], uint16(bearing))
+		offset := uint32(len(font.data))
+		font.data = append(font.data, metrics...)
+		font.tables[metricTag] = FontTable{Offset: offset, Length: uint32(len(metrics))}
+	}
+
+	t.Run("HVAR", func(t *testing.T) {
+		font := buildHVARMetricsTestFont(makeHVARTable(store, nil))
+		setMetricDomain(font, "hmtx", "hhea", 500, 10)
+
+		advance, bearing, err := font.GlyphHorizontalMetricsWithVariations(glyph, map[string]float64{"wght": 200})
+		if err != nil {
+			t.Fatalf("variation-aware metrics for maximum valid glyph ID %d: %v", glyph, err)
+		}
+		if advance != 623 || bearing != 10 {
+			t.Fatalf("maximum-glyph HVAR metrics = (%v, %d), want (623, 10)", advance, bearing)
+		}
+	})
+
+	t.Run("VVAR", func(t *testing.T) {
+		font := buildVVARMetricsTestFont(makeVVARTable(store, [4][]byte{nil, nil, nil, nil}))
+		setMetricDomain(font, "vmtx", "vhea", 900, 30)
+
+		advance, bearing, err := font.GlyphVerticalMetricsWithVariations(glyph, map[string]float64{"wght": 200})
+		if err != nil {
+			t.Fatalf("variation-aware metrics for maximum valid glyph ID %d: %v", glyph, err)
+		}
+		if advance != 1023 || bearing != 30 {
+			t.Fatalf("maximum-glyph VVAR metrics = (%v, %v), want (1023, 30)", advance, bearing)
+		}
+	})
+}
