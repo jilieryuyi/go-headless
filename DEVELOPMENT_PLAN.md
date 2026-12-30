@@ -2801,6 +2801,26 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Record the user's local root `debug*.log` and exact exit codes before marking validation complete.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This stage extends maximum-row coverage to the wider LONG_WORDS int32 encoding; the new fixture is committed, but local formatting and runtime validation are pending.
+**Status:** COMPLETED. Root `debug.log` SHA `34783b77eddf88e33596835c6ddadef5c1ffacdc` records successful gofmt, focused Stage 4631 test (explicit run/pass), related ItemVariationStore/variation suite, and full local suite. All six recorded command exits are 0; full JSONL summary is 18,175 run, 18,179 pass, 7 skips, and zero fail/build-fail/panic events. CI results are ignored.
 
 **Acceptance:** All 65,535 rows decode with one signed int32 delta each, and decoder/preflight helpers agree on the exact encoded extent and child range.
+
+---
+
+## Font Stage 4632 — cover maximum LONG_WORDS mixed-width ItemVariationData row count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid ItemVariationData child with 65,535 rows and two region-index columns, using one LONG_WORDS int32 delta followed by one int16 delta per row.
+- [x] Verify signed int32/int16 extrema and representative first, early, middle, and final row values to exercise the per-row width transition.
+- [x] Verify decoded dimensions, region indices, encoded extent, region-index preflight, VariationRegionList range, and exact physical child range.
+- [x] Commit the regression directly to `main`: `f3215d9613019aa025f462224fb1cb646aec66b5`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local root `debug*.log` and exact exit codes before marking validation complete.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. The maximum-row mixed-width LONG_WORDS fixture is committed, but formatting and local runtime validation are pending.
+
+**Acceptance:** All 65,535 rows decode with a two-column row containing an int32 prefix and int16 suffix; all decoder and preflight helpers agree on the exact encoded extent and subtable range.
