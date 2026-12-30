@@ -56,6 +56,9 @@ func deltaSetIndexMapEncodedLengthWithLimit(data []byte, maxEntries uint64) (int
 func validateVariationMapStoreHeaderOverlap(tag string, data []byte, tableHeaderSize int, storeOffset uint64, mapOffsets []uint64) error {
 	storeDataCount := uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6 : int(storeOffset)+8]))
 	storeHeaderEnd := storeOffset + 8 + storeDataCount*4
+	if storeHeaderEnd > uint64(len(data)) {
+		return fmt.Errorf("goheadless: invalid %s ItemVariationStore header extent", tag)
+	}
 	for i, offset := range mapOffsets {
 		if offset == 0 {
 			continue
