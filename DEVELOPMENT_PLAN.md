@@ -5111,9 +5111,9 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 ## Navigation Stage 4723 — make concurrent navigation test signals retry-safe (2026-12-31)
 
-- [x] Inspect the latest root `debug.log`: the full local test run emitted repeated `net/http` handler panic diagnostics, `close of closed channel`, from `TestFailedAncestorCandidatePreservesCommittedDescendantRuntime` at `page_test.go`.
+- [x] Parse root `debug.log` JSONL output events and identify eight navigation tests with explicit `close of closed channel` HTTP-handler panics; distinguish these from nearby passing tests.
 - [x] Confirm the handler closes `ancestorStarted` and `descendantStarted` unconditionally, although navigation retries can issue multiple requests to either endpoint.
-- [x] Protect retryable HTTP-handler notifications with per-channel `sync.Once` across every affected ancestor/descendant navigation regression; preserve channel synchronization semantics.
+- [x] Protect retryable HTTP-handler notifications with per-channel `sync.Once` across 53 close sites in 15 related ancestor/descendant navigation regressions; this includes all eight tests explicitly associated with panic output events and adjacent retry-sensitive handlers.
 - [x] Keep the change in the existing `page_test.go`; do not add a test file.
 - [x] Restore `page_test.go` import ordering to gofmt's lexical order; local `gofmt` execution remains pending.
 - [ ] Run the focused navigation regression repeatedly to exercise retry behavior.
@@ -5123,12 +5123,15 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 **Status:** EXPANDED CODE FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. The prior root `debug.log` (Blob SHA `5a973d75753f9bc08b3279bdc92de5b934a0becf`) contains `close of closed channel` diagnostics across multiple navigation regression handlers. This change guards every bare handler-side channel close in the affected tests with its own `sync.Once`. The old log predates this fix and is diagnostic evidence only, not validation. Its full test stream reports 18,387 run events, 18,391 pass events, seven skips, zero fail events, and runner exit 0.
 
-**Code commits:** `5f6358195fbff11002932b44f32819ba31f24ee9`, `99268a92152f04338094aa56dcd44494f17ccbd6`, and `2b2b23d533c71b5298835beb60d5ce4aea3cfed4` (expanded retry-safe handler signals across 53 close sites in 15 tests).
+**Code commits:** `5f6358195fbff11002932b44f32819ba31f24ee9`, `99268a92152f04338094aa56dcd44494f17ccbd6`, `2b2b23d533c71b5298835beb60d5ce4aea3cfed4` (53 retry-safe handler close sites in 15 tests), and `9e5e191909e6e949121baedacd27e66daa349d4b` (standard/external import grouping).
 
 **Next focused local test command:**
 
 ```sh
-go test ./... -run '^TestFailedAncestorCandidatePreservesCommittedDescendantRuntime$' -count=10 -v -timeout=180s
+go test ./... -run '^(TestFailedAncestorCandidatePreservesCommittedDescendantRuntime|TestAncestorScriptFailurePreservesCommittedDescendantRuntime|TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime|TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime|TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime|TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime|TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime|TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime|TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime|TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime|TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime|TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch|TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch|TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch|TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime)
+
+**Pending adjacent task:** Font Stage 4722 (packed GVAR delta allocation-count boundary) remains locally unvalidated. Its next focused command is `go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s`.
+ -count=3 -v -timeout=300s
 ```
 
 **Pending adjacent task:** Font Stage 4722 (packed GVAR delta allocation-count boundary) remains locally unvalidated. Its next focused command is `go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s`.
