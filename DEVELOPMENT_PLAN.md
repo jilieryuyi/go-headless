@@ -5091,16 +5091,18 @@ go test ./... -run '^TestOpenTypeGvarCompositeTupleApplicationAccumulatesCompone
 - [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file.
 - [x] Add exact-maximum acceptance coverage using zero-run encoding and verify the full decoded result and consumed input length.
 - [x] Add one-over-maximum rejection coverage with empty input to prove the count guard runs before stream parsing/allocation.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
-- [ ] Run related GVAR tuple payload decoding, tuple application, and structural parsing regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
-- [ ] Ignore CI results.
+- [x] Run `gofmt -w font_test.go`: exit 0, recorded in the latest root `debug.log`.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`: exit 0; the parent test and maximum/over-limit boundary subtests passed.
+- [x] Run related GVAR tuple payload decoding, tuple application, and structural parsing regressions: all four parent tests have explicit RUN/PASS events in the full-suite JSON stream.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`: `debug.log` Blob SHA `bdb8f418ce27de246c1216861043629c212e328e`, 24,798,767 bytes; 18,389 run events, 18,393 pass events, seven skips, zero fail events; full-suite command exit 0.
+- [x] Verify tested checkout provenance: runner pulled `79eb002badc68d431c1a42693af1e4d38d842334`; GitHub ancestry comparison confirms it contains code commit `5c37fbd18292de96465cd770a00b32efaf58cdec` (14 commits ahead). Ignore CI results.
 
-**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The exact maximum decoded delta count is accepted, and a count above the allocation limit is rejected before input parsing or allocation.
 
 **Code/test commit:** `5c37fbd18292de96465cd770a00b32efaf58cdec`.
+
+**Validation log:** root `debug.log`, Blob SHA `bdb8f418ce27de246c1216861043629c212e328e`.
 
 **Next focused local test command:**
 
@@ -5118,12 +5120,12 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Restore `page_test.go` import ordering to gofmt's lexical order; local `gofmt` execution remains pending.
 - [x] Inspect the latest root `debug.log`: `gofmt` exited 0, but the focused navigation package did not compile because `TestAncestorScriptFailurePreservesCommittedDescendantRuntime` referenced `descendantStartedOnce` without declaring it; no target tests ran.
 - [x] Add the missing per-test `var descendantStartedOnce sync.Once` beside `descendantStarted`; retain the idempotent handler notification.
-- [ ] Re-run the focused navigation regression repeatedly after the compile fix to exercise retry behavior.
-- [ ] Run related ancestor/descendant navigation preservation tests and the full local Go suite.
-- [ ] Inspect all root-level `debug.log` and `debug*.log` files and verify no handler panic, test failure, build failure, or timeout remains.
-- [ ] Verify the test log checkout includes the code commit; ignore CI results.
+- [x] Re-run the 16 focused navigation regressions three times after the compile fix; all 48 executions passed.
+- [x] Run the full local Go suite: exit 0; 18,389 run events, 18,393 pass events, seven skips, zero fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; no handler panic, test failure, build failure, or timeout diagnostics remain.
+- [x] Verify tested checkout provenance: runner pulled `79eb002badc68d431c1a42693af1e4d38d842334`; GitHub ancestry comparison confirms it contains navigation fix `53eddda6f1d9b0a0720732f6b0d9f4a174a243ab` (one commit ahead). Ignore CI results.
 
-**Status:** COMPILE FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. The latest log exposed an undefined `descendantStartedOnce` in `TestAncestorScriptFailurePreservesCommittedDescendantRuntime`; the missing declaration is now present. The previous focused run failed at package compilation and provides no runtime validation. The prior root `debug.log` (Blob SHA `5a973d75753f9bc08b3279bdc92de5b934a0becf`) contains `close of closed channel` diagnostics across multiple navigation regression handlers. This change guards every bare handler-side channel close in the affected tests with its own `sync.Once`. The old log predates this fix and is diagnostic evidence only, not validation. Its full test stream reports 18,387 run events, 18,391 pass events, seven skips, zero fail events, and runner exit 0.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Retry-safe handler notifications passed the repeated focused regression run and the complete local test suite. The latest log exposed an undefined `descendantStartedOnce` in `TestAncestorScriptFailurePreservesCommittedDescendantRuntime`; the missing declaration is now present. The previous focused run failed at package compilation and provided no runtime validation; the replacement run now confirms all selected regressions pass. The prior root `debug.log` (Blob SHA `5a973d75753f9bc08b3279bdc92de5b934a0becf`) contains `close of closed channel` diagnostics across multiple navigation regression handlers. This change guards every bare handler-side channel close in the affected tests with its own `sync.Once`. The new validation log is root `debug.log`, Blob SHA `bdb8f418ce27de246c1216861043629c212e328e`; it reports 18,389 run events, 18,393 pass events, seven skips, zero fail events, and runner exit 0.
 
 **Code commits:** `5f6358195fbff11002932b44f32819ba31f24ee9`, `99268a92152f04338094aa56dcd44494f17ccbd6`, `2b2b23d533c71b5298835beb60d5ce4aea3cfed4` (53 retry-safe handler close sites in 15 tests), `9e5e191909e6e949121baedacd27e66daa349d4b` (standard/external import grouping), and `53eddda6f1d9b0a0720732f6b0d9f4a174a243ab` (declare the missing descendant retry guard).
 
@@ -5131,6 +5133,30 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 ```sh
 go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|TestFailedAncestorCandidatePreservesCommittedDescendantRuntime|TestAncestorScriptFailurePreservesCommittedDescendantRuntime|TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime|TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime|TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime|TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime|TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime|TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime|TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime|TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime|TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime|TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch|TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch|TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch|TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime)$' -count=3 -v -timeout=300s
+```
+
+
+## Font Stage 4724 — cover maximum GVAR packed point-number count boundaries (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedPointNumbersWithBudget`: the extended packed count is 15-bit, and allocation is rejected before slice creation when it exceeds either the glyph point domain or remaining decoded-value budget.
+- [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
+- [x] Add acceptance coverage for the maximum representable 15-bit count (32,767), verifying every sequential decoded point and the consumed byte count.
+- [x] Add rejection coverage proving the maximum encoded count is rejected when the remaining allocation budget is one value too small, before allocating or consuming the packed run.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
+- [ ] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
+- [ ] Ignore CI results.
+
+**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL VALIDATION PENDING.
+
+**Code/test commit:** `5501f0c59f30cc5cb13d17fe450aa9752ae8e918`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding$' -count=1 -v -timeout=180s
 ```
 
 **Pending adjacent task:** Font Stage 4722 (packed GVAR delta allocation-count boundary) remains locally unvalidated. Its next focused command is `go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s`.
