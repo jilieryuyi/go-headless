@@ -6132,3 +6132,25 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** Simple-outline GVAR application rejects malformed tuple axis metadata even when the tuple is inactive at the requested coordinates. All-points deltas are otherwise structurally valid, ensuring each case specifically exercises scalar metadata validation.
 
+---
+
+## Font Stage 4763 — validate inactive simple-outline GVAR tuple point domains (2026-12-31)
+
+- [x] Reuse the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file or change production code without a demonstrated defect.
+- [x] Add inactive simple-outline tuple cases for an out-of-range sparse point, duplicate sparse indices, sparse point/delta count mismatch, sparse indices on an all-points tuple, and all-points delta-count mismatch.
+- [x] Use a zero tuple scalar with otherwise valid outline and normalized coordinate inputs so each case specifically exercises point-domain validation before the tuple is skipped.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarTupleApplicationToOutline` and verify all five new inactive-domain subtests explicitly pass.
+- [ ] Run focused simple/composite inactive GVAR point-domain and axis-metadata regressions together.
+- [ ] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect every root-level `debug*.log`, including `debug.log`, and verify the test runner checkout contains this commit.
+- [ ] Verify the full-suite JSONL has no fail/build-fail events and all package streams finish successfully. Ignore CI results.
+
+**Status:** IN PROGRESS. Five simple-outline inactive point-domain regressions are committed; local validation is pending. The implementation already routes zero-scalar tuples through `validateGvarTuplePointDomain`; no production change is justified unless test execution demonstrates a defect.
+
+**Test commit:** `8adc51c0045dd7c78d118fb0aa9a563a64164f7c`.
+
+**Acceptance:** Simple-outline GVAR application must reject malformed sparse/all-points point domains even when the tuple scalar is zero. The five cases must fail specifically during point-domain validation, without being masked by scalar evaluation or unrelated malformed outline inputs.
+
