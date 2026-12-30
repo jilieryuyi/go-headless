@@ -70853,8 +70853,8 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 		{start: 12, end: 20, kind: variationRangeMap},
 		{start: 20, end: 28, kind: variationRangeStore},
 		{start: 10, end: 14, kind: variationRangeMap},
-		{start: 24, end: 24, kind: variationRangeMap}, // empty extent
-		{start: 30, end: 20, kind: variationRangeStore}, // reversed extent
+		{start: 24, end: 24, kind: variationRangeMap},              // empty extent
+		{start: 30, end: 20, kind: variationRangeStore},            // reversed extent
 		{start: 32, end: 40, kind: variationStorageRangeKind(255)}, // unknown kind
 	}
 
