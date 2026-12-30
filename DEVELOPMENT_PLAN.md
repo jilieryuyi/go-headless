@@ -4478,9 +4478,52 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4705 — accept exact adjacency between GVAR shared tuples and glyph data (2026-12-30)
 
-- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
 - [x] Build a short-offset GVAR table with one shared tuple and one glyph record, placing the glyph-data base exactly at the end of the shared tuple array.
 - [x] Assert the shared tuple decodes correctly and the glyph tuple can reference it across the exact adjacency boundary.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`: exit 0.
+- [x] Run related `go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s`: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,347 run events, 18,351 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Confirm the JSONL stream explicitly records `TestOpenTypeGvarStructuralParsing/shared_tuple_extent_may_end_exactly_at_glyph-data_boundary` as run/pass.
+- [x] Inspect all root-level `debug*.log`: only `debug.log` exists; Blob SHA `8d03fa364b912f140140d5511dd3a8c9d0ca6e43`, 24,840,835 bytes.
+- [x] Verify test provenance: `git pull` advanced the checkout from `80f54fc88` to `3b6c54edd`, which contains Stage 4705 code commit `e14757569f0f3da6b830c935d3e9b413ab2ef388`. `gofmt`, focused tests, related regressions, vet, and full tests all ran after the pull. Full JSONL events span `2026-12-30T22:54:42.9356383+08:00` to `2026-12-30T22:55:16.7830993+08:00`.
+- [x] Ignore CI results; acceptance is based only on the user's local log.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The shared tuple array may end exactly where glyph variation data begins, with no gap or overlap, and the glyph can resolve its shared peak tuple.
+
+**Code commit:** `e14757569f0f3da6b830c935d3e9b413ab2ef388`.
+
+**Tested checkout baseline:** `3b6c54eddf1402314451139a55b8601375a31b00`.
+
+**Validation log:** root `debug.log`, Blob SHA `8d03fa364b912f140140d5511dd3a8c9d0ca6e43`, 24,840,835 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4706 — accept empty GVAR shared-tuple offset at glyph-data base (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Construct a table with zero shared tuples and set the otherwise-unused shared tuple offset exactly equal to the glyph-data base.
+- [x] Assert parsing accepts the inclusive boundary, creates no shared tuples, and still returns a valid empty glyph record.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR structural parsing tests.
 - [ ] Run related GVAR offset and shared-tuple regressions.
@@ -4489,9 +4532,9 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Inspect all root-level `debug*.log` files and verify this code commit is in the tested checkout.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This complements the existing overlap rejection coverage by explicitly checking that two valid extents may be adjacent without a gap or overlap. No parser behavior was changed.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This covers the zero-shared-tuple branch where a nonzero unused shared-tuple offset is permitted up to and including the glyph-data base. No parser behavior was changed.
 
-**Code commit:** `e14757569f0f3da6b830c935d3e9b413ab2ef388`.
+**Code commit:** `057538ba01197880fc09b61e26e6eff4aef2892d`.
 
 **Focused local test command:**
 
