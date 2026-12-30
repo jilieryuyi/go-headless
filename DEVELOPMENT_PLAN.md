@@ -3984,3 +3984,32 @@ go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=18
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
+
+---
+
+## Font Stage 4694 — GVAR shared-tuple allocation budget boundary (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Cover the exact shared-tuple decoded-value budget: `maxGvarDecodedValues / maxFvarAxes` tuples at the maximum supported axis count.
+- [x] Verify the first, middle, and final shared tuples retain every normalized axis coordinate.
+- [x] Cover one tuple above the allocation budget and require the parser's explicit shared-tuple allocation-budget error before attempting to read the unavailable tuple payload.
+- [ ] Run the focused GVAR structural parser regression and inspect every root-level `debug*.log` file.
+- [ ] Run the complete local Go test suite after the focused regression passes.
+- [ ] Confirm the validation log's checkout contains code commit `0c211802662d81957dcec0e5cae46faa3e46d903`.
+
+**Status:** IMPLEMENTED; AWAITING LOCAL VALIDATION. This stage adds parser boundary tests only; no production behavior was changed. CI results are intentionally ignored.
+
+**Code commit:** `0c211802662d81957dcec0e5cae46faa3e46d903`.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
