@@ -2909,12 +2909,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a one-row, one-region LONG_WORDS fixture with a single int32 delta whose final byte ends exactly at the VariationRegionList start.
 - [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the fixture.
 - [x] Verify the decoded signed int32 delta (`-123456789`) and exact child range; retain existing overlap and truncated LONG_WORDS regressions.
-- [x] Commit directly to `main`: `3596612f7db53c4ecf0cd6d378c3d1ca8fca7d55`; update this plan on `main` in follow-up.
-- [x] First validation exposed a test-fixture compile error: converting the negative constant directly to `uint32` is illegal in Go. Changed it to a typed `int32` variable before encoding; fix commit `53519e3c3abf8363910d991b7e0d91787c583d1f`.
-- [ ] Run gofmt, the focused Stage 4637 test, related variation suite, and full local Go suite; ignore CI results.
-- [ ] Record the user's root debug log SHA, exact command exits, and test evidence.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] Commit the regression directly to `main`: `3596612f7db53c4ecf0cd6d378c3d1ca8fca7d55`; correct the signed fixture encoding in `53519e3c3abf8363910d991b7e0d91787c583d1f`.
+- [x] User's root `debug.log` confirms the Stage 4637 regression ran and passed in the related ItemVariationStore/variation suite.
+- [x] The subsequent full local JSONL suite exited 0: no fail, build-fail, or panic events; CI results are ignored.
+- [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Stage 4636 established nonempty ordinary int8 adjacency. This stage checks the wider LONG_WORDS int32 encoding at the same exact boundary so the preflight's width-dependent row extent is covered by a positive case.
+**Status:** COMPLETED. All four readers accept a complete LONG_WORDS int32 delta payload ending exactly at the RegionList boundary. Existing one-byte-overlap and truncated-row regressions remain in the related suite. The user's latest root `debug.log` records the related and full local suites exiting 0.
 
-**Acceptance:** All four ItemVariationStore readers accept a complete LONG_WORDS int32 delta payload ending exactly at the RegionList boundary; existing one-byte-overlap and truncated-row cases remain rejected.
+**Acceptance:** All four ItemVariationStore readers accept a complete LONG_WORDS int32 delta payload ending exactly at the RegionList boundary, while existing one-byte-overlap and truncated-row cases remain rejected.
+
+---
+
+## Font Stage 4638 — accept a mixed-width LONG_WORDS delta row ending exactly at VariationRegionList (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a one-row ItemVariationData fixture with LONG_WORDS enabled, one int32 delta followed by one int16 delta, and the final byte exactly adjacent to the VariationRegionList.
+- [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
+- [x] Verify both signed decoded values (`-123456789`, `-2345`) and the exact physical child range.
+- [x] Commit the regression directly to `main`: `f0992a8ca7c17e448fa973435e48f1a79b6d99eb`.
+- [x] User's root `debug.log` confirms the standalone focused regression and all four child checks explicitly passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0; no failing, build-failing, or panic events were recorded. CI results are ignored.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The mixed-width LONG_WORDS boundary case is independently and suite-validated. All four ItemVariationStore readers agree that the int32-plus-int16 row ends exactly at the RegionList boundary without overlap or truncation.
+
+**Acceptance:** Every ItemVariationStore reader accepts the complete mixed-width LONG_WORDS row ending exactly at the RegionList boundary, while existing truncation and overlap cases remain rejected.
