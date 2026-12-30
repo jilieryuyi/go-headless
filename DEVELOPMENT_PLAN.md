@@ -4129,3 +4129,73 @@ go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=18
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
+
+## Font Stage 4698 — long GVAR glyph-data offset beyond short-offset ceiling (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Exercise a long-offset glyph-data record of 131,072 bytes, exceeding the short-offset maximum of 131,070 bytes.
+- [x] Verify the 32-bit terminal glyph offset remains exact and reaches the end of the table without truncation.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`: exit 0; the new `long_glyph-data_offset_crosses_short-offset_ceiling` subtest explicitly passed.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,326 run events, 18,330 pass events, zero fail events, seven skip events.
+- [x] Inspect all root `debug*.log` files; only `debug.log` exists. Blob SHA `6c8fc4b5b03ac610b7fac23cb5b9c4336d49c8e9`, 24,793,300 bytes.
+- [x] Verify test provenance: local checkout pulled to `714d68619d4f1393789ee4a7df53ed1c45feb63e`, containing code commit `902573ed7507cb6a03928e4b6e73ddbb2cebd473). Current `main` at review time was `d0145b1f15022a921af67a1d23a49979b516fdd8`; comparison shows the only difference from the tested baseline is the updated `debug.log`.
+- [x] Ignore CI results; acceptance is based only on the user's local log.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The long-offset boundary above the short-offset ceiling passed, along with formatting, vet, and the complete local Go suite. No production parser change was needed.
+
+**Code commit:** `902573ed7507cb6a03928e4b6e73ddbb2cebd473`.
+
+**Tested checkout baseline:** `714d68619d4f1393789ee4a7df53ed1c45feb63e`.
+
+**Validation log:** root `debug.log`, blob SHA `6c8fc4b5b03ac610b7fac23cb5b9c4336d49c8e9`, 24,793,300 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4699 — reject high uint32 GVAR terminal glyph offsets (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Add long-offset malformed fixtures for terminal glyph-data offsets `0x7fffffff`, `0x80000000`, `0xfffffffe`, and `0xffffffff`.
+- [x] Require every high uint32 terminal offset to be rejected as out of range, covering the signed-boundary transition and maximum uint32 without wraparound.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`.
+- [ ] Run related GVAR offset monotonicity, odd-sized long-record, short-offset maximum, and long-offset ceiling regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect every root-level `debug*.log`, record blob SHA and actual exit statuses, and verify the test checkout contains this stage's code commit.
+- [ ] Ignore CI results.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This is parser boundary coverage only; no production change is intended.
+
+**Code commit:** `439945e979029dee6f2b79bc25349afd8c705323`.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
