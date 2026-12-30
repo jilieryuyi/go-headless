@@ -47887,6 +47887,30 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 			t.Fatalf("over-limit composite tuple application error = %v, want tuple-count limit error", err)
 		}
 	})
+
+	t.Run("sparse component and phantom indices preserve signed half-unit rounding", func(t *testing.T) {
+		tuple := decodedGvarTupleVariation{
+			peak:    []float64{0.5},
+			points:  []uint16{0, 1, 2, 3, 4},
+			xDeltas: []int16{1, -1, 3, -3, 5},
+			yDeltas: []int16{-1, 1, -3, 3, -5},
+		}
+		got, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tuple}, []float64{0.25})
+		if err != nil {
+			t.Fatalf("apply sparse component and phantom deltas: %v", err)
+		}
+		want := []GlyphPoint{
+			{X: 1, Y: -1},  // Component pseudo-point.
+			{X: -1, Y: 1},  // pp1.
+			{X: 2, Y: -2},  // pp2.
+			{X: -2, Y: 2},  // pp3.
+			{X: 3, Y: -3},  // pp4.
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("sparse composite component and phantom deltas = %#v, want %#v", got, want)
+		}
+	})
+
 }
 
 func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
