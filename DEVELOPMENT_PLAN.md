@@ -2184,14 +2184,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Reuse `font_test.go`; no new test file.
 - [x] Add `TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets`: set both `axisIndexMapOffset` and `varStoreOffset` to zero and verify ordinary segment-map normalization remains active with no cross-axis delta.
 - [x] Commit regression directly to `main`: `08c36525edb9eeb431b0d83d97a6486181f7409a`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused Stage 4605 test: `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets$' -count=1 -v -timeout=180s`.
-- [ ] Run related avar/fvar regressions: `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record Blob SHA and actual exit statuses, then update this stage.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] Stage 4605 regression passed in the related `Avar|VariationCoordinates|VariationAxes|Fvar` suite; the focused related suite exited 0.
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0): 18,116 pass events, 7 skip events, zero fail events; no build errors or panics.
+- [x] Reviewed root `debug.log` (Blob SHA `1ee37e5573e7db09a12101bad5c62a0a73b0fc13`); formatting, related regression suite, and full suite exited 0. The full suite includes `TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets`.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** TEST COMMITTED; local formatting and runtime validation are pending. This closes the combined-null-offset case independently of the existing tests for a null variation store and an implicit axis-index map. CI results remain ignored.
+**Status:** COMPLETED. Both optional avar 2.0 offsets may be null while existing axis segment-map normalization remains active; the cross-axis delta stage contributes no change. Test commit: `08c36525edb9eeb431b0d83d97a6486181f7409a`. Validation log Blob SHA: `1ee37e5573e7db09a12101bad5c62a0a73b0fc13`. CI results remain ignored.
+
+---
+
+## Font Stage 4606 — combine zero avar 2.0 segment maps with null optional offsets (2026-12-30)
+
+- [ ] Reuse `font_test.go`; do not add a test file.
+- [ ] Add a regression derived from `TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps`: remove the segment-map records, set `axisSegmentMapCount` to zero, then set both optional Offset32 fields to zero.
+- [ ] Verify coordinate normalization succeeds and preserves the unmodified normalized coordinate (no segment map and no ItemVariationStore delta).
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused Stage 4606 test.
+- [ ] Run related `Avar|VariationCoordinates|VariationAxes|Fvar` regressions.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** IN PROGRESS. This combines two independently supported avar 2.0 layouts to guard the fixed-header/offset-cursor boundary when no segment maps or optional subtables are present. CI results remain ignored.
 
 ---
 
