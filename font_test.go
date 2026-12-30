@@ -44441,6 +44441,62 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 			t.Fatalf("budget failure returned %d partially decoded tuples", len(got))
 		}
 	})
+
+	t.Run("private point storage counts toward cumulative decoded-value budget", func(t *testing.T) {
+		const pointCount = 1 << 16
+		const sparsePointCount = (1 << 15) - 1
+		const tupleCount = maxGvarDecodedValues/(sparsePointCount*3) + 1
+		zeroDeltas := make([]byte, sparsePointCount/64+1)
+		for i := 0; i < sparsePointCount/64; i++ {
+			zeroDeltas[i] = 0xbf // 64 zero deltas per run.
+		}
+		zeroDeltas[len(zeroDeltas)-1] = byte(0x80 | (sparsePointCount%64 - 1))
+
+		// Each tuple carries its own maximum-size 15-bit sparse point list.
+		privatePoints := []byte{0xff, 0xff}
+		for decoded := 0; decoded < sparsePointCount; {
+			runCount := sparsePointCount - decoded
+			if runCount > 128 {
+				runCount = 128
+			}
+			privatePoints = append(privatePoints, byte(runCount-1))
+			for i := 0; i < runCount; i++ {
+				if decoded == 0 && i == 0 {
+					privatePoints = append(privatePoints, 0)
+				} else {
+					privatePoints = append(privatePoints, 1)
+				}
+			}
+			decoded += runCount
+		}
+
+		dataSize := len(privatePoints) + len(zeroDeltas)*2
+		if dataSize > int(^uint16(0)) {
+			t.Fatalf("private tuple payload size %d exceeds uint16", dataSize)
+		}
+		payload := make([]byte, 0, dataSize*tupleCount)
+		tuples := make([]gvarTupleVariationHeader, tupleCount)
+		for i := range tuples {
+			tuples[i] = gvarTupleVariationHeader{
+				dataSize:            uint16(dataSize),
+					peak:                []float64{1},
+					privatePointNumbers: true,
+			}
+			payload = append(payload, privatePoints...)
+			payload = append(payload, zeroDeltas...)
+			payload = append(payload, zeroDeltas...)
+		}
+
+		glyph := &gvarGlyphVariationData{serializedData: payload, tuples: tuples}
+		got, err := glyph.decodeTupleVariations(pointCount)
+		if err == nil || !strings.Contains(err.Error(), "decoded-value budget") {
+			t.Fatalf("private-point cumulative budget error = %v, want decoded-value budget error", err)
+		}
+		if got != nil {
+			t.Fatalf("budget failure returned %d partially decoded tuples", len(got))
+		}
+	})
+
 	t.Run("single zero alignment byte", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: []byte{0, 9, 0x80, 0},
