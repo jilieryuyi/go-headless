@@ -68880,7 +68880,6 @@ func TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices(t *testing.T
 	}
 }
 
-
 // TestItemVariationStoreReadersAcceptMaximumDataCount verifies the largest
 // uint16 ItemVariationData offset-table count while keeping every child empty.
 // The decoder and all structural readers must preserve logical order and agree
