@@ -6391,11 +6391,14 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4774 — cover GVAR intermediate-region upper endpoints (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go` with exact upper-endpoint cases for positive and negative peaks.
-- [ ] Verify both endpoints evaluate to a zero scalar, complementing the existing lower-endpoint and outside-region cases.
-- [ ] Keep tests in the existing font test file; no production change unless a concrete defect is exposed.
-- [ ] Run gofmt, focused scalar tests, GVAR regression tests, `go vet ./...`, and the full suite.
-- [ ] Inspect every root `debug*.log`; verify runner checkout ancestry, all command exit codes, and full-suite JSONL results. Ignore CI results.
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go` with exact upper-endpoint cases for positive and negative peaks.
+- [x] Verify both endpoints evaluate to a zero scalar, complementing the existing lower-endpoint and outside-region cases.
+- [x] Keep tests in the existing font test file; no production change unless a concrete defect is exposed.
+- [x] Run gofmt, focused scalar tests, GVAR regression tests, `go vet ./...`, and the full suite.
+- [x] Inspect every root `debug*.log`; verify runner checkout ancestry, all command exit codes, and full-suite JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — endpoint symmetry coverage for positive and negative intermediate regions.
+**Status:** COMPLETED AND VALIDATED ON `main`. Exact upper endpoints evaluate to a zero scalar for both positive and negative intermediate peaks, complementing the existing lower-endpoint, peak, degenerate-boundary, and outside-region cases. No production change was required.
+
 **Test commit:** `0ca50f9bbb62bf6d0030e59533e5722173694325` (two endpoint cases added to the existing scalar test table).
+
+**Validation feedback (2026-12-31):** The only root-level `debug*.log` is `debug.log`, Blob SHA `1b5eb1986924d72096a207d7bbd2ec12d4be09c2`, 24,982,698 bytes. The runner pulled `main` from `dbd81c7aa` to `f3c77ae08`, including the Stage 4774 test commit. The log records gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`; all eight recorded operations exited 0. Full-suite JSONL spans 2026-12-31 04:58:59–04:59:34 +08:00 and contains 18,494 run events, 18,498 pass events, 7 skips, and zero fail events. No panic/fatal/build-failure events were found. The optional TC39 test was skipped because the external Test262 checkout is absent. Current `main` HEAD at validation review is `188f9ba52d074b9d43a4b1fbd2db866e10a6b0c5`, which contains the test commit. CI results ignored.
