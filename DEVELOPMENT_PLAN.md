@@ -6279,13 +6279,16 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Track whether the parsed GVAR table uses short or long glyph-data offsets.
 - [x] Permit a single zero alignment byte only for short-offset glyph records; reject the same redundant byte for long-offset records.
 - [x] Preserve direct decoder tests for legitimate short-record alignment by making their padding mode explicit.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [x] Run `gofmt -w font_gvar.go font_test.go` (initial run exited 0).
 - [ ] Run focused `TestOpenTypeGvarStructuralParsing` and `TestOpenTypeGvarTuplePayloadDecoding`.
 - [ ] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Inspect every root `debug*.log`; require runner checkout to contain the final implementation and test commits, and verify command exit codes and full-suite JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. The parser previously accepted a trailing zero byte unconditionally. OpenType's short-offset writer pads glyph records to a two-byte boundary, while long-offset records are not padded this way. The implementation now carries the offset format into each parsed glyph record and applies the alignment exception only to short-offset records.
+**Status:** IN PROGRESS — compilation fix committed; validation must be rerun. The parser previously accepted a trailing zero byte unconditionally. OpenType's short-offset writer pads glyph records to a two-byte boundary, while long-offset records are not padded this way. The implementation now carries the offset format into each parsed glyph record and applies the alignment exception only to short-offset records. The first test run exposed a constant-to-byte overflow in the new tuple-flag fixture (`font_test.go:44710`); this was corrected in `e6e50d0f844b0521d04168e2d28aa0e40e41b2bc` by explicitly masking the low byte. No GVAR test reached execution in that run.
 
 **Acceptance:** Short-offset records with their required zero alignment byte continue to decode. Long-offset records without padding decode, while a long-offset record with an otherwise-unused trailing zero byte is rejected. Existing direct decoder tests explicitly opt into short-record padding.
+
+
+**Failed validation log:** root `debug.log`, Blob SHA `2dcefa04d0ec939e3c9cd329fae3a9ea9a10f27c` (7,800,499 bytes), runner checkout `ac7650c2fedf56d09741f8f513e5b48613c8be29`. `gofmt` exited 0; `go vet`, focused GVAR tests, GVAR regression group, and full suite exited 1 at compile time with `constant 32768 overflows byte`. The failure is fixed in the test fixture commit above; all validation checkboxes remain open pending fresh logs for the corrected checkout.
