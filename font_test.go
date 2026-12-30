@@ -70253,3 +70253,75 @@ func TestItemVariationStoreReadersAcceptMultiRowLongWordsMixedDeltaPayloadEnding
 		})
 	}
 }
+
+func TestItemVariationStoreReadersAcceptMultiRowLongWordsAllInt16DeltaPayloadEndingExactlyAtRegionList(t *testing.T) {
+	const (
+		childOffset  = 12
+		regionOffset = 30 // 6-byte child header + 4-byte indices + two 4-byte LONG_WORDS rows.
+	)
+	wantDeltas := [][]int32{{-2345, 1234}, {-32768, 32767}}
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childOffset)
+
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], uint16(len(wantDeltas)))
+	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0x8000) // LONG_WORDS with zero int32-prefix columns.
+	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 2)
+	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
+	binary.BigEndian.PutUint16(data[childOffset+8:childOffset+10], 1)
+	offset := childOffset + 10
+	for _, row := range wantDeltas {
+		for _, delta := range row {
+			binary.BigEndian.PutUint16(data[offset:offset+2], uint16(int16(delta)))
+			offset += 2
+		}
+	}
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0) // axisCount
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 2)
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil {
+				return err
+			}
+			if len(store.Data) != 1 || !reflect.DeepEqual(store.Data[0].Deltas, wantDeltas) {
+				return fmt.Errorf("decoded delta rows = %+v, want %v", store.Data, wantDeltas)
+			}
+			return nil
+		},
+		"encoded-length preflight": func() error {
+			extent, err := itemVariationStoreEncodedLength(data)
+			if err != nil {
+				return err
+			}
+			if extent != len(data) {
+				return fmt.Errorf("encoded extent = %d, want %d", extent, len(data))
+			}
+			return nil
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"ItemVariationData range probe": func() error {
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil {
+				return err
+			}
+			want := []variationStorageRange{{start: childOffset, end: regionOffset, kind: variationRangeStore}}
+			if !reflect.DeepEqual(ranges, want) {
+				return fmt.Errorf("child ranges = %+v, want %+v", ranges, want)
+			}
+			return nil
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("rejected complete multi-row LONG_WORDS all-int16 payload adjacent to VariationRegionList: %v", err)
+			}
+		})
+	}
+}
