@@ -6789,3 +6789,18 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS. Four ordinary/intermediate three-axis midpoint-boundary cases are added to the existing scalar table. No production code or new test file was added.
 
 **Test commit:** 32b42f917ff3f68b27f30b50bfc34798e813ee4c.
+
+## Font Stage 4800 — verify exact three-axis GVAR subnormal ties (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add ordinary and intermediate three-axis products that land exactly on the half-smallest-subnormal tie, with all three factors participating.
+- [x] Add adjacent representable third-axis factors immediately below and above the half-subnormal tie.
+- [x] Add ordinary and intermediate three-axis products that land exactly on the 1.5-smallest-subnormal tie, requiring ties-to-even rounding to the second subnormal unit.
+- [x] Add adjacent representable third-axis factors immediately below and above the 1.5-subnormal tie.
+- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [ ] Run `go vet ./...` and the complete local test suite.
+- [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS. Twelve exact ordinary/intermediate three-axis boundary cases are added to the existing scalar test table. Unlike the preceding adjacent-value cases, all three factors contribute nontrivially to the product. No production code or new test file was added.
+
+**Test commit:** 7461aec1506bab72c8a6be12a9f29cccaa6e7241.
