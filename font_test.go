@@ -34771,7 +34771,7 @@ func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 	// only avar's axis-index map is constrained by maxFvarAxes. Use four-byte
 	// entries so the final glyph exercises both full-width packed indices.
 	generic := []byte{1, 0x3f, 0, 1, 0, 0}
-	generic = append(generic, make([]byte, (1<<16)*4)... )
+	generic = append(generic, make([]byte, (1<<16)*4)...)
 	lastEntry := len(generic) - 4
 	copy(generic[lastEntry:], []byte{0x12, 0x34, 0x56, 0x78})
 	encodedLength, err := deltaSetIndexMapEncodedLength(generic)
@@ -71776,7 +71776,6 @@ func TestParseHVARVVARTablesPreserveImplicitMetricMaps(t *testing.T) {
 		}
 	})
 }
-
 
 func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 	const glyphCount = int(^uint16(0))
