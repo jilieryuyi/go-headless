@@ -45405,6 +45405,47 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 			})
 		}
 	})
+	t.Run("decoded tuple axis vectors own their storage", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			tuples: []gvarTupleVariationHeader{{
+				peak:               []float64{0.5, -0.25},
+				start:              []float64{-1, -0.5},
+				end:                []float64{1, 0.75},
+				intermediateRegion: true,
+			}},
+		}
+		got, err := glyph.decodeTupleVariations(0)
+		if err != nil {
+			t.Fatalf("decode tuple metadata: %v", err)
+		}
+		if len(got) != 1 {
+			t.Fatalf("decoded %d tuples; want 1", len(got))
+		}
+		if !reflect.DeepEqual(got[0].peak, []float64{0.5, -0.25}) ||
+			!reflect.DeepEqual(got[0].start, []float64{-1, -0.5}) ||
+			!reflect.DeepEqual(got[0].end, []float64{1, 0.75}) {
+			t.Fatalf("decoded axis vectors = peak %v start %v end %v", got[0].peak, got[0].start, got[0].end)
+		}
+
+		got[0].peak[0] = 0.125
+		got[0].start[0] = -0.125
+		got[0].end[0] = 0.125
+		if !reflect.DeepEqual(glyph.tuples[0].peak, []float64{0.5, -0.25}) ||
+			!reflect.DeepEqual(glyph.tuples[0].start, []float64{-1, -0.5}) ||
+			!reflect.DeepEqual(glyph.tuples[0].end, []float64{1, 0.75}) {
+			t.Fatalf("mutating decoded axis vectors changed source headers: %+v", glyph.tuples[0])
+		}
+
+		glyph.tuples[0].peak[1] = 0.375
+		glyph.tuples[0].start[1] = -0.375
+		glyph.tuples[0].end[1] = 0.375
+		if !reflect.DeepEqual(got[0].peak, []float64{0.125, -0.25}) ||
+			!reflect.DeepEqual(got[0].start, []float64{-0.125, -0.5}) ||
+			!reflect.DeepEqual(got[0].end, []float64{0.125, 0.75}) {
+			t.Fatalf("mutating source headers changed decoded axis vectors: peak %v start %v end %v", got[0].peak, got[0].start, got[0].end)
+		}
+	})
+
 	t.Run("empty point domain decodes empty X and Y streams", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: nil,
