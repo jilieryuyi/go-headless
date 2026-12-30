@@ -3096,7 +3096,7 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
  -count=1 -v -timeout=180s`; exit 0, parent and all four reader subtests passed.
 - [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0.
 - [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,245 pass events, 7 skip events, zero fail, zero build-fail, zero panic.
-- [x] Record root `debug.log` blob SHA `<debug-sha>`; ignore CI results.
+- [x] Record root `debug.log` blob SHA `48473338528829fc4a945d80113db01585b3db63`; ignore CI results.
 - [x] After every code commit, provide the exact next local test command in the response.
 
 **Status:** COMPLETED. The standalone focused regression explicitly passed the parent and all four readers; the related ItemVariationStore/Avar/Fvar suite and full local suite exited 0. The full JSONL stream contains no fail/build-fail/panic events. CI results are ignored. The ordinary mixed-width second row cannot borrow its absent final int8 byte from the following VariationRegionList.
