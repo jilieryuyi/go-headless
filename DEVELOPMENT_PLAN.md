@@ -2164,14 +2164,14 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4603 — verify zero-axis fvar ignores malformed avar data (2026-12-30)
 
-- [x] Reuse the existing zero-axis fvar regression in \`font_test.go\`; no new test file.
-- [x] Extend its SFNT fixture with an intentionally truncated \`avar\` table while retaining malformed fvar instance metadata.
-- [x] Verify \`NormalizeVariationCoordinates(nil)\` succeeds and returns an empty result, proving variation-specific avar data is ignored for a zero-axis font.
-- [ ] Run \`gofmt -w font_test.go\`.
-- [ ] Run focused Stage 4603 test: \`go test -p 1 ./... -run '^TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable$' -count=1 -v -timeout=180s\`.
-- [ ] Run related fvar/variation regressions: \`go test -p 1 ./... -run 'Fvar|VariationAxes|VariationCoordinates|Avar' -count=1 -v -timeout=180s\`.
-- [ ] Run full local suite: \`go test -p 1 ./... -json -timeout=300s\`.
-- [ ] Review the next user-provided root \`debug*.log\`, record Blob SHA and actual exit statuses, then update this stage.
-- [x] Keep all changes on \`main\`; after each code commit, provide the next local test command. Ignore CI results.
+- [x] Reuse the existing zero-axis fvar regression in `font_test.go`; no new test file.
+- [x] Extend its SFNT fixture with an intentionally truncated `avar` table while retaining malformed fvar instance metadata.
+- [x] Verify `NormalizeVariationCoordinates(nil)` succeeds and returns an empty result, proving variation-specific avar data is ignored for a zero-axis font.
+- [x] User-local `gofmt -w font_test.go font_variations.go` passed (exit 0).
+- [x] Focused Stage 4603 test `TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable` passed (exit 0).
+- [x] Related `Fvar|VariationAxes|VariationCoordinates|Avar` regressions passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0).
+- [x] Reviewed root `debug.log` (Blob SHA `3bc659bb7ee9504ff03b34880cd13cf3d1ff3b9d`); all three test commands and formatting exited 0. Full suite ended with exit 0 and no test/build failures or panics.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** TEST COMMITTED; local formatting and runtime validation are pending. This closes a specific coverage gap in Stage 4602: it verifies not only that malformed instance records are ignored, but also that a malformed variation-specific table is ignored when \`axisCount\` is zero.
+**Status:** COMPLETED. The zero-axis fvar regression now also carries a one-byte truncated `avar` table; normalization succeeds with an empty result, confirming variation-specific table data is ignored when `axisCount == 0`. Test commit: `846b9b9813800527efb1a29b0a3977c8a7a67051`; plan/test tracking commit: `de6b273867b69c1ad1deaf8568eebb7ea6087c04`. Validation log Blob SHA: `3bc659bb7ee9504ff03b34880cd13cf3d1ff3b9d`. CI results remain ignored.
