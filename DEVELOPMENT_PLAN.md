@@ -2794,11 +2794,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Verify signed int32 extrema and representative first, early, middle, and final row values.
 - [x] Verify decoded dimensions, encoded length, region-index preflight, VariationRegionList range, and exact physical child range.
 - [x] Commit the test directly to `main`: `7c34248559f7178187a6f84629b96001c34f91dc`; correct the VariationRegionList placement in follow-up commit `b9a4e777e9dad02c2fc1d763ccb877f100b86b98`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordItemCount$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Record the user's local root `debug*.log` and exact exit codes before marking validation complete.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordItemCount$' -count=1 -v -timeout=180s`.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Record root `debug.log` SHA `34783b77eddf88e33596835c6ddadef5c1ffacdc`; all six local commands exited 0, including focused, related, and full suites.
 - [x] After every code commit, provide the exact next local test command in the response.
 
 **Status:** COMPLETED. Root `debug.log` SHA `34783b77eddf88e33596835c6ddadef5c1ffacdc` records successful gofmt, focused Stage 4631 test (explicit run/pass), related ItemVariationStore/variation suite, and full local suite. All six recorded command exits are 0; full JSONL summary is 18,175 run, 18,179 pass, 7 skips, and zero fail/build-fail/panic events. CI results are ignored.
