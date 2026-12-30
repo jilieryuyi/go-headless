@@ -68710,6 +68710,7 @@ func TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices(t *testing.T)
 	data := []byte{
 		0, 1, 0, 0, 0, 24, 0, 1, // Format 1, region list at 24, one data child.
 		0, 0, 0, 16, // Child at 16.
+		0, 0, 0, 0, // Padding between the offset array and child.
 		0, 0, 0, 1, 0, 1, 0, 0, // Zero rows, one wide-delta slot, one region index (0).
 		0, 2, 0, 1, // Two axes and one region.
 		0, 0, 0x40, 0, 0x40, 0, // Axis 0: start 0, peak 1, end 1.
