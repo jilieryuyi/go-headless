@@ -43961,6 +43961,27 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("empty shared tuple offset may equal glyph-data base", func(t *testing.T) {
+		data := makeGvarStructuralTestTable(1, 1, nil, false, nil)
+		glyphDataOffset := binary.BigEndian.Uint32(data[16:20])
+		binary.BigEndian.PutUint32(data[8:12], glyphDataOffset)
+
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse table with empty shared tuple offset at glyph-data base: %v", err)
+		}
+		if len(parsed.sharedTuples) != 0 {
+			t.Fatalf("parsed shared tuples = %v; want no shared tuples", parsed.sharedTuples)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse empty glyph record after empty shared tuple extent: %v", err)
+		}
+		if len(glyph.tuples) != 0 || len(glyph.serializedData) != 0 {
+			t.Fatalf("empty glyph record = %+v; want no tuples or serialized data", glyph)
+		}
+	})
+
 	t.Run("long glyph-data offsets reject descending entries", func(t *testing.T) {
 		glyphRecords := [][]byte{
 			{0x11, 0x22},
