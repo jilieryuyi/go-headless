@@ -71283,7 +71283,33 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 				{start: 12, end: 14, kind: variationRangeMap},
 				{start: 16, end: 18, kind: variationRangeHeader},
 			},
+		},,
+		{
+			name:             "deeply nested overlap with disjoint tail",
+			wantPermutations: 5040,
+			ranges: []variationStorageRange{
+				{start: 0, end: 20, kind: variationRangeHeader},
+				{start: 2, end: 18, kind: variationRangeStore},
+				{start: 4, end: 16, kind: variationRangeMap},
+				{start: 6, end: 14, kind: variationRangeHeader},
+				{start: 24, end: 26, kind: variationRangeStore},
+				{start: 28, end: 30, kind: variationRangeMap},
+				{start: 32, end: 34, kind: variationRangeHeader},
+			},
 		},
+		{
+			name:             "duplicate map aliases with adjacent ranges",
+			wantPermutations: 2520,
+			ranges: []variationStorageRange{
+				{start: 0, end: 2, kind: variationRangeMap},
+				{start: 0, end: 2, kind: variationRangeMap},
+				{start: 2, end: 4, kind: variationRangeStore},
+				{start: 4, end: 6, kind: variationRangeHeader},
+				{start: 8, end: 10, kind: variationRangeMap},
+				{start: 12, end: 14, kind: variationRangeStore},
+				{start: 16, end: 18, kind: variationRangeHeader},
+			},
+		}
 	}
 	permutationCount := 0
 	for _, fixture := range exhaustiveFixtures {
