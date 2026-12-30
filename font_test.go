@@ -68970,3 +68970,68 @@ func TestItemVariationStoreReadersAcceptMaximumDataCount(t *testing.T) {
 		})
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount verifies that
+// the uint16 ItemVariationData item count is preserved when each decoded row
+// has zero region columns and therefore consumes no encoded delta bytes.
+func TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount(t *testing.T) {
+	const itemCount = 1<<16 - 1
+	const headerEnd = 12
+	const regionStart = headerEnd
+	const childOffset = regionStart + 4
+	const childSize = 6
+	data := make([]byte, childOffset+childSize)
+
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionStart)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childOffset)
+	// Empty VariationRegionList: no axes and no regions.
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 0)
+	// ItemVariationData: maximum row count, no word deltas, no region indices.
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], itemCount)
+	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0)
+	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 0)
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode maximum zero-width item count: %v", err)
+	}
+	if len(store.Data) != 1 {
+		t.Fatalf("decoded ItemVariationData count = %d, want 1", len(store.Data))
+	}
+	rows := store.Data[0].Deltas
+	if len(rows) != itemCount {
+		t.Fatalf("decoded row count = %d, want %d", len(rows), itemCount)
+	}
+	for _, index := range []int{0, 1, itemCount / 2, itemCount - 2, itemCount - 1} {
+		if len(rows[index]) != 0 {
+			t.Fatalf("row %d width = %d, want zero", index, len(rows[index]))
+		}
+	}
+	if len(store.Data[0].RegionIndices) != 0 {
+		t.Fatalf("decoded region index count = %d, want zero", len(store.Data[0].RegionIndices))
+	}
+
+	if length, err := itemVariationStoreEncodedLength(data); err != nil || length != len(data) {
+		t.Fatalf("encoded length = %d, error = %v; want %d and nil", length, err, len(data))
+	}
+	if err := validateItemVariationStoreRegionIndices(data); err != nil {
+		t.Fatalf("validate zero-width maximum item count: %v", err)
+	}
+	if start, end, err := itemVariationStoreRegionListRange(data); err != nil ||
+		start != regionStart || end != childOffset {
+		t.Fatalf("region-list range = [%d,%d), error = %v; want [%d,%d)",
+			start, end, err, regionStart, childOffset)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe maximum zero-width ItemVariationData range: %v", err)
+	}
+	if len(ranges) != 1 || ranges[0].start != childOffset || ranges[0].end != len(data) {
+		t.Fatalf("ItemVariationData ranges = %#v; want one range [%d,%d)",
+			ranges, childOffset, len(data))
+	}
+}
