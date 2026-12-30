@@ -24740,6 +24740,7 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 	var ancestorStartedOnce sync.Once
 	releaseAncestor := make(chan struct{})
 	descendantStarted := make(chan struct{})
+	var descendantStartedOnce sync.Once
 	releaseDescendant := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
