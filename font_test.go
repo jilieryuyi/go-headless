@@ -43791,6 +43791,88 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum-axis embedded peak and intermediate region", func(t *testing.T) {
+		const coordinateBytes = maxFvarAxes * 2
+		const dataOffset = 8 + coordinateBytes*3
+		glyphData := make([]byte, dataOffset)
+		binary.BigEndian.PutUint16(glyphData[0:], 1)
+		binary.BigEndian.PutUint16(glyphData[2:], dataOffset)
+		binary.BigEndian.PutUint16(glyphData[4:], 0)
+		binary.BigEndian.PutUint16(glyphData[6:], gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion)
+		for axis := 0; axis < maxFvarAxes; axis++ {
+			binary.BigEndian.PutUint16(glyphData[8+axis*2:], 8192)
+			binary.BigEndian.PutUint16(glyphData[8+coordinateBytes+axis*2:], 0)
+			binary.BigEndian.PutUint16(glyphData[8+coordinateBytes*2+axis*2:], 16384)
+		}
+
+		data := makeGvarStructuralTestTable(maxFvarAxes, 1, nil, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, maxFvarAxes, 1)
+		if err != nil {
+			t.Fatalf("parse maximum-axis embedded intermediate tuple: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse maximum-axis embedded tuple header: %v", err)
+		}
+		if len(glyph.tuples) != 1 {
+			t.Fatalf("parsed tuple count = %d, want 1", len(glyph.tuples))
+		}
+		tuple := glyph.tuples[0]
+		if !tuple.embeddedPeak || !tuple.intermediateRegion ||
+			len(tuple.peak) != maxFvarAxes || len(tuple.start) != maxFvarAxes || len(tuple.end) != maxFvarAxes {
+			t.Fatalf("maximum-axis tuple vectors = peak:%d start:%d end:%d embedded:%v intermediate:%v",
+				len(tuple.peak), len(tuple.start), len(tuple.end), tuple.embeddedPeak, tuple.intermediateRegion)
+		}
+		for axis := 0; axis < maxFvarAxes; axis++ {
+			if tuple.peak[axis] != 0.5 || tuple.start[axis] != 0 || tuple.end[axis] != 1 {
+				t.Fatalf("axis %d coordinates = start:%v peak:%v end:%v; want 0, 0.5, 1",
+					axis, tuple.start[axis], tuple.peak[axis], tuple.end[axis])
+			}
+		}
+	})
+
+	t.Run("maximum-axis coordinate vectors reject truncation", func(t *testing.T) {
+		const coordinateBytes = maxFvarAxes * 2
+		for _, tc := range []struct {
+			name   string
+			offset int
+		}{
+			{name: "embedded peak", offset: 8 + coordinateBytes - 2},
+			{name: "intermediate start", offset: 8 + coordinateBytes*2 - 2},
+			{name: "intermediate end", offset: 8 + coordinateBytes*3 - 2},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				glyphData := make([]byte, tc.offset)
+				binary.BigEndian.PutUint16(glyphData[0:], 1)
+				binary.BigEndian.PutUint16(glyphData[2:], uint16(tc.offset))
+				binary.BigEndian.PutUint16(glyphData[4:], 0)
+				binary.BigEndian.PutUint16(glyphData[6:], gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion)
+				for axis := 0; axis < maxFvarAxes; axis++ {
+					if 8+axis*2+2 <= len(glyphData) {
+						binary.BigEndian.PutUint16(glyphData[8+axis*2:], 8192)
+					}
+					startOffset := 8 + coordinateBytes + axis*2
+					if startOffset+2 <= len(glyphData) {
+						binary.BigEndian.PutUint16(glyphData[startOffset:], 0)
+					}
+					endOffset := 8 + coordinateBytes*2 + axis*2
+					if endOffset+2 <= len(glyphData) {
+						binary.BigEndian.PutUint16(glyphData[endOffset:], 16384)
+					}
+				}
+
+				data := makeGvarStructuralTestTable(maxFvarAxes, 1, nil, false, [][]byte{glyphData})
+				parsed, err := parseGvarTable(data, maxFvarAxes, 1)
+				if err != nil {
+					t.Fatalf("parse table containing truncated %s vector: %v", tc.name, err)
+				}
+				if _, err := parsed.glyphVariationData(0); err == nil {
+					t.Fatalf("truncated %s vector unexpectedly parsed", tc.name)
+				}
+			})
+		}
+	})
+
 	t.Run("shared tuple coordinate boundaries", func(t *testing.T) {
 		for _, tc := range []struct {
 			name       string
