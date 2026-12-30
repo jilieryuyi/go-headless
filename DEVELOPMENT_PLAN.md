@@ -4998,14 +4998,14 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover exact normalized start/end boundaries (-1 and 1) in scalar evaluation.
 - [x] Cover out-of-range intermediate start/end values and non-finite region coordinates (NaN and ±Inf).
 - [x] Ensure invalid metadata is rejected even when the tuple axis would otherwise be inactive.
-- [ ] Run `gofmt -w font_test.go`.
+- [x] Run `gofmt -w font_test.go`: exit 0, confirmed in root `debug.log` (Blob SHA `98f65f24bc6b2576162aea309f7c5a0f71b35e46`, 577 bytes).
 - [ ] Run focused GVAR tuple scalar evaluation tests.
 - [ ] Run related GVAR structural parsing and tuple application regressions.
-- [ ] Run `go vet ./...`.
+- [x] Run `go vet ./...`: exit 0, confirmed in the same root `debug.log`.
 - [ ] Run the full local test suite and inspect all root-level `debug*.log` files for explicit test events, failures, and checkout provenance.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; FORMATTING AND VET PASSED; GO TEST VALIDATION STILL UNKNOWN. The available log contains no `go test` command or Go test JSON events, so no test pass is claimed.
 
 **Code commit:** `fae40481e97d1309f36d3f1bd536369a3c2d20ac`.
 
