@@ -5184,6 +5184,27 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
 - [x] Add a 128-entry byte-run fixture missing one payload byte; assert the specific truncation error and no partial points/consumption.
 - [x] Add a 128-entry word-run fixture missing one payload byte; assert the specific truncation error and no partial points/consumption.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` records exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`; both new truncation cases explicitly emitted RUN/PASS.
+- [x] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions; all selected tests passed.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,395 run events, 18,399 pass events, seven skips, zero fail events.
+- [x] Verify tested checkout provenance: runner pulled `d2c3b0162abf47c924a04a5d128641d6d7da5034`, one commit ahead of code/test commit `4e7d1ddf48f75c8ae9814f44b3470e66fc8624e0`. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Both truncated maximum byte/word payload cases fail atomically with the expected decoder error. No production change was needed.
+
+**Code/test commit:** `4e7d1ddf48f75c8ae9814f44b3470e66fc8624e0`.
+
+**Validation log:** root `debug.log`, Blob SHA `95b16656a6b18418a6ee494507b8939d6071ffa2`.
+
+---
+
+## Font Stage 4727 — reject maximum GVAR point runs exceeding declared count (2026-12-31)
+
+- [x] Inspect the decoder's run-count guard: a run's encoded length is checked against the remaining declared point count before payload decoding.
+- [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file.
+- [x] Add byte-run and word-run cases declaring 127 points but encoding the maximum 128-entry run.
+- [x] Assert the specific declared-count error and atomic failure contract (nil points, zero consumed bytes, false all-points sentinel).
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
 - [ ] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions.
@@ -5191,9 +5212,9 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. No production change is expected because the decoder already preflights the full run payload; the new cases lock down the malformed maximum-length boundary and atomic failure contract.
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. This is test-only boundary coverage for the existing early run-count guard.
 
-**Code/test commit:** `4e7d1ddf48f75c8ae9814f44b3470e66fc8624e0`.
+**Code/test commit:** `415579e285024aa4367eef23344358dffae5edd7`.
 
 **Next focused local test command:**
 
