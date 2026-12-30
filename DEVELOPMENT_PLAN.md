@@ -5609,26 +5609,53 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add a nested table-driven regression that snapshots tuple headers and their `peak`, `start`, and `end` axis vectors.
 - [x] Cover both successful decoding and a trailing-serialized-data error path.
 - [x] Compare the complete tuple-header structures and nested axis vectors after decoding.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
-- [ ] Run the focused packed point/delta and GVAR tuple/application/structural regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, Blob SHA, runner checkout ancestry, command exit codes, and JSONL events. Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0, including both new header immutability subtests.
+- [x] Run the focused packed point/delta and GVAR tuple/application/structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `d6e4d4289fc2deca7e74fab97c70806a8bac4b27`, size 24,878,084 bytes; complete content read.
+- [x] Verify runner checkout: `git pull` fast-forwarded `ae9b81e1c..0ca0bbc35`; the pulled plan commit includes code/test commit `b6fa087d347de2d6316d91abbb65ec37c089215b`.
+- [x] Verify all seven runner commands (checkout, pull, vet, gofmt, focused tuple test, GVAR regression group, full suite) exited 0. JSONL timestamps: 2026-12-31 02:08:06.291 +08:00 through 02:08:39.576 +08:00.
+- [x] Verify full-suite JSONL: 18,428 run events, 18,432 pass events, seven skips, zero fail/build-fail events; 11 package streams. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
 
-**Status:** IN_PROGRESS. Test-only regression committed directly to `main`; local validation pending. The production decoder currently reads tuple header metadata and assigns its axis slices into decoded results without writing to the input headers. This stage locks down the read-only input contract for both success and error paths.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Tuple headers and their nested axis vectors remain unchanged after successful decoding and after the tested trailing-data error path.
 
 **Code/test commit:** `b6fa087d347de2d6316d91abbb65ec37c089215b`.
 
-**Acceptance:** `decodeTupleVariations` leaves the caller-owned tuple-header slice and its nested `peak`, `start`, and `end` vectors unchanged on successful decoding and on a trailing-data error.
+**Tested checkout baseline:** `0ca0bbc35f203692e1a3df3f4dc25fff2a28a3b6`.
+
+**Validation log:** root `debug.log`, Blob SHA `d6e4d4289fc2deca7e74fab97c70806a8bac4b27`.
+
+---
+
+## Font Stage 4745 — detach decoded GVAR tuple axis metadata from source headers (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not create a new test file.
+- [x] Add a regression that mutates decoded `peak`, `start`, and `end` vectors and verifies the source tuple headers remain unchanged.
+- [x] Mutate the source header vectors after decoding and verify the decoded metadata remains unchanged.
+- [x] Implement `cloneGvarAxisValues`, preserving nil versus non-nil empty slices.
+- [x] Copy tuple axis vectors when constructing each `decodedGvarTupleVariation`; keep the source header read-only.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
+- [ ] Run the packed point/delta and GVAR tuple/application/structural regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, Blob SHA, runner checkout ancestry, command exit codes, and JSONL events. Ignore CI results.
+
+**Status:** IN PROGRESS. Test and implementation are committed directly to `main`; local validation is pending.
+
+**Test commit:** `c71e29dfa2fcf8afae064a91d069f707e60e024e`.
+
+**Implementation commit:** `24e5318dc906b30b2dcc80f14f24a33a27cf3b69`.
+
+**Acceptance:** Decoded tuple metadata owns independent axis-vector storage. Mutating the decoded result must not mutate source headers, and mutating source headers after decoding must not alter the decoded result. Nil and non-nil empty slice shape is preserved by the clone helper.
 
 **Next local test commands:**
 
 ```sh
-gofmt -w font_test.go
+gofmt -w font_gvar.go font_test.go
 go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
 go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarStructuralParsing)$' -count=1 -v -timeout=300s
 go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
-
-**Previous validation log:** root `debug.log`, Blob SHA `578ed5dfec4f755285c2e409e5502bfdfff211bb`; tested checkout `f594a92b1ba27ece79af786035e7c2acafe7822b`.
