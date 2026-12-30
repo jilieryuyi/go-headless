@@ -499,6 +499,9 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 		if instanceSize < minimumInstanceRecordSize {
 			return nil, fmt.Errorf("goheadless: invalid fvar instance record size %d", instanceSize)
 		}
+		if instanceSize == minimumInstanceRecordSize+1 {
+			return nil, fmt.Errorf("goheadless: truncated fvar instance PostScript name ID")
+		}
 		if instanceCount > (len(table)-axesEnd)/instanceSize {
 			return nil, fmt.Errorf("goheadless: truncated fvar instance records")
 		}
