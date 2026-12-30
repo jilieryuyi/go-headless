@@ -44707,7 +44707,7 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 	t.Run("glyph record alignment depends on offset format", func(t *testing.T) {
 		// One embedded-peak tuple with a three-byte serialized payload. The
 		// short-offset table builder adds the required word-alignment byte.
-		glyphRecord := []byte{0, 1, 0, 10, 0, 3, gvarTupleEmbeddedPeak >> 8, byte(gvarTupleEmbeddedPeak), 0x40, 0, 0, 9, 0x80}
+		glyphRecord := []byte{0, 1, 0, 10, 0, 3, byte(gvarTupleEmbeddedPeak >> 8), byte(gvarTupleEmbeddedPeak & 0xff), 0x40, 0, 0, 9, 0x80}
 		for _, tc := range []struct {
 			name        string
 			longOffsets bool
