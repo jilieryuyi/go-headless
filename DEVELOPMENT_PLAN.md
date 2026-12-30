@@ -5107,3 +5107,28 @@ go test ./... -run '^TestOpenTypeGvarCompositeTupleApplicationAccumulatesCompone
 ```sh
 go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4723 — make concurrent navigation test signals retry-safe (2026-12-31)
+
+- [x] Inspect the latest root `debug.log`: the full local test run emitted repeated `net/http` handler panic diagnostics, `close of closed channel`, from `TestFailedAncestorCandidatePreservesCommittedDescendantRuntime` at `page_test.go`.
+- [x] Confirm the handler closes `ancestorStarted` and `descendantStarted` unconditionally, although navigation retries can issue multiple requests to either endpoint.
+- [x] Protect both one-time start notifications with `sync.Once`; preserve the channels and the test's synchronization semantics.
+- [x] Keep the change in the existing `page_test.go`; do not add a test file.
+- [ ] Run `gofmt -w page_test.go`.
+- [ ] Run the focused navigation regression repeatedly to exercise retry behavior.
+- [ ] Run related ancestor/descendant navigation preservation tests and the full local Go suite.
+- [ ] Inspect all root-level `debug.log` and `debug*.log` files and verify no handler panic, test failure, build failure, or timeout remains.
+- [ ] Verify the test log checkout includes the code commit; ignore CI results.
+
+**Status:** CODE FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. The inspected root `debug.log` (Blob SHA `5a973d75753f9bc08b3279bdc92de5b934a0becf`) contains the repeated handler panic diagnostics but predates current HEAD `c04254ee203abb895b900904a33d5ac039967c17`; it is diagnostic evidence only, not validation of this fix. The full test stream in that log reports 18,387 run events, 18,391 pass events, seven skips, zero fail events, and runner exit 0, but the handler panics must still be eliminated.
+
+**Code commit:** `5f6358195fbff11002932b44f32819ba31f24ee9`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestFailedAncestorCandidatePreservesCommittedDescendantRuntime$' -count=10 -v -timeout=180s
+```
+
+**Pending adjacent task:** Font Stage 4722 (packed GVAR delta allocation-count boundary) remains locally unvalidated. Its next focused command is `go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s`.
