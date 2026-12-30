@@ -43823,6 +43823,43 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum shared tuple count stays within allocation budget", func(t *testing.T) {
+		const sharedTupleCount = int(^uint16(0))
+		const axisCount = maxGvarDecodedValues / sharedTupleCount
+		if sharedTupleCount*axisCount > maxGvarDecodedValues {
+			t.Fatalf("fixture decoded-value count = %d, exceeds budget %d", sharedTupleCount*axisCount, maxGvarDecodedValues)
+		}
+
+		sharedTuples := make([][]int16, sharedTupleCount)
+		for tupleIndex := range sharedTuples {
+			sharedTuples[tupleIndex] = make([]int16, axisCount)
+			for axis := range sharedTuples[tupleIndex] {
+				sharedTuples[tupleIndex][axis] = int16((tupleIndex+axis)%3-1) * 16384
+			}
+		}
+
+		data := makeGvarStructuralTestTable(axisCount, 1, sharedTuples, false, [][]byte{nil})
+		parsed, err := parseGvarTable(data, axisCount, 1)
+		if err != nil {
+			t.Fatalf("parse maximum uint16 shared tuple count: %v", err)
+		}
+		if len(parsed.sharedTuples) != sharedTupleCount {
+			t.Fatalf("shared tuple count = %d, want %d", len(parsed.sharedTuples), sharedTupleCount)
+		}
+		for _, tupleIndex := range []int{0, sharedTupleCount / 2, sharedTupleCount - 1} {
+			tuple := parsed.sharedTuples[tupleIndex]
+			if len(tuple) != axisCount {
+				t.Fatalf("shared tuple %d axis count = %d, want %d", tupleIndex, len(tuple), axisCount)
+			}
+			for axis, coordinate := range tuple {
+				want := float64(int16((tupleIndex+axis)%3 - 1))
+				if coordinate != want {
+					t.Fatalf("shared tuple %d axis %d = %v, want %v", tupleIndex, axis, coordinate, want)
+				}
+			}
+		}
+	})
+
 	t.Run("shared tuple allocation budget rejects one over boundary", func(t *testing.T) {
 		const sharedTupleCount = maxGvarDecodedValues/maxFvarAxes + 1
 		const offsetsEnd = gvarHeaderSize + 2*2
