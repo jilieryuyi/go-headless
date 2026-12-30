@@ -6966,6 +6966,10 @@ go test -p 1 ./... -json -timeout=300s
 
 **Latest runner feedback (2026-12-31):** Root `debug.log` (Blob SHA `892b2102acd084d50ef06dfae00cbfbfd905cf0f`, 25,190,326 bytes) checked out `581610b83382ada0239667375f2baa253202f79b`, so it includes the previous Stage 4810 regression commit. `go vet ./...` passed. The focused extent-preservation test and structural parsing test passed. The focused tuple payload test and GVAR regression group failed only at `TestOpenTypeGvarTuplePayloadDecoding/shared_point-number_allocation_is_reused_across_tuple_entries`: the fixture used `0x80` zero-run controls (one zero each) for a two-point domain, so the Y stream was truncated. The full `go test -p 1 ./... -json -timeout=300s` exited 1 with the same root-package failure; JSONL recorded 18,611 passing tests, 2 failing test events (subtest and parent), and 2 skips, with no panic/fatal event. The runner then formatted `font_test.go`; its subsequent focused commands still used the failing fixture. The failing fixture is corrected in commit `dccd10ac83841160e6763f934721bf37dafc198e` by encoding two-value zero runs as `0x81`.
 
+
+
+**Latest runner feedback (2026-12-31):** Root contains exactly one matching log, `debug.log` (Blob SHA `518944f3e1ad57fcae1d38cee69d532cb3ef930f`, 25,197,541 bytes; fetched content 25,197,505 characters / 105,673 lines). The runner fast-forwarded from `9e6a4be15` to `aa1c3a106`; this does not include the later test-only commits listed in the plan, and therefore cannot validate them. `go vet ./...` exited 0. The full `go test -p 1 ./... -json -timeout=300s` exited 1. JSONL contained 104,352 valid records, 18,619 run events, 18,620 pass events, 3 fail events (the GVAR subtest, its parent, and the root package), and 7 skips. The failure is at `font_test.go:46323`: the shared packed point-number stream decodes an out-of-range point. The focused shared-point test and tuple-payload test also exited 1; structural parsing passed. The later broad GVAR command ended with exit 1. No panic, fatal, or compilation diagnostics were found. The fixture bytes were misaligned: the point-number stream is `{2, 1, 0, 1}` (two points, run length two, deltas 0 and 1), followed by four two-value zero-delta runs `0x81`; the prior edit accidentally replaced the final point delta byte with `0x81`. Corrected to `{2, 1, 0, 1, 0x81, 0x81, 0x81, 0x81}` in commit `08dd68c5d04136fe3dc25d958d454916fb381f76`. This is a test-fixture correction, not a production decoder change.
+
 ## Font Stage 4811 — audit GVAR glyph offset directory monotonicity and range boundaries (2026-12-31)
 
 - [x] Audit short-offset scaling, long-offset decoding, monotonicity, and final-offset containment before glyph data slicing.
@@ -6979,9 +6983,9 @@ go test -p 1 ./... -json -timeout=300s
 
 **Test commits:** `dccd10ac83841160e6763f934721bf37dafc198e` (correct shared-point zero-run fixture); `7f32c53017e3a374652c1a9668987c9b1b2d7d5e` (glyph offset directory boundary/source-preservation tests).
 
-## Font Stage 4812 — audit GVAR shared tuple directory and glyph-data separation (PLANNED)
+## Font Stage 4812 — audit GVAR shared tuple directory and glyph-data separation (2026-12-31)
 
-- [ ] Audit shared tuple offset/count arithmetic, empty shared tuple offsets, and the separation between shared tuple storage and glyph variation data.
-- [ ] Add exact-boundary and overlap regression cases to existing `font_test.go`, including source-table immutability on rejection.
-- [ ] Modify production code only for a demonstrated defect; do not add test files.
+- [x] Audit shared tuple offset/count arithmetic, empty shared tuple offsets, and the separation between shared tuple storage and glyph variation data.
+- [x] Verify existing `font_test.go` coverage for exact adjacency, one-byte overlap, truncated shared tuple extent, offset-array boundaries, empty offsets at zero/offset-array end/glyph-data base/padding, and glyph peak ownership. Existing cases cover these invariants; avoid duplicating them.
+- [x] No production defect demonstrated; retain parser implementation and keep all tests in existing `font_test.go`.
 - [ ] Run focused structural tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
