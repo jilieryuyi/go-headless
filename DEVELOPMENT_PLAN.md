@@ -2831,24 +2831,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
 - [x] Add a minimal valid one-row, two-region ItemVariationStore fixture with one LONG_WORDS int32 delta and one trailing int16 delta.
-- [x] Verify that the complete fixture is accepted and a one-byte-truncated trailing int16 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
-- [x] Commit the regression directly to `main`: `ded532d585678c4d518b3a773aa2d9363de1d37a` (follow-up fixture constant-conversion correction: `aa7fe4b91c9a3c8684dad668487daaae71242d31`).
-- [x] Read the user's root `debug.log` (SHA `2acb1a86e6f6e88d52fe4f32d6f47d659409e132`, 24,810,296 bytes): formatting exited 0; focused and related suites exited 1; full suite exited 1 (CI ignored).
-- [x] Identify the precise regression: `validateItemVariationStoreRegionIndices` checked ItemVariationData indices but did not validate encoded delta-row extent; `/region_indices` accepted a final truncated int16.
-- [x] Fix the validator to calculate the normal/LONG_WORDS row width and reject truncated row payloads; fix commit `e5f8e2085a7c5fbbb088231b483dbbad4febccd9`.
-- [ ] Run `gofmt -w font_variations.go font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow
+- [x] Verify the complete fixture is accepted and a one-byte-truncated trailing int16 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
+- [x] Commit the regression directly to `main`: `ded532d585678c4d518b3a773aa2d9363de1d37a`; fixture correction: `aa7fe4b91c9a3c8684dad668487daaae71242d31`.
+- [x] Identify and fix the region-index preflight gap: `validateItemVariationStoreRegionIndices` now checks complete normal/LONG_WORDS delta-row extents. Fix commit: `e5f8e2085a7c5fbbb088231b483dbbad4febccd9`.
+- [x] User local `gofmt -w font_variations.go font_test.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow$' -count=1 -v -timeout=180s` exited 0; parent and all four subtests explicitly passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0; the regression explicitly passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,181 run / 18,185 pass / 7 skips / 0 fail / 0 build-fail / 0 panic.
+- [x] Record root `debug.log` SHA `4edade44095e758b8b003da22949874fdab77ff8` (24,808,069 bytes); gofmt, focused, related, and full local commands all exited 0. CI results are ignored.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The malformed-input regression is committed; formatting and user-local runtime validation are pending.
+**Status:** COMPLETED. The focused regression independently exercised all four readers. Each accepted the complete LONG_WORDS fixture and rejected its one-byte-truncated trailing int16; related and full local suites also passed.
 
-**Acceptance:** All ItemVariationStore readers accept the complete fixture and consistently reject the fixture truncated within the trailing int16 delta.
- -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Record the user's local root `debug*.log` and exact exit codes before marking validation complete.
-- [x] After every code commit, provide the exact next local test command in the response.
+**Acceptance:** All ItemVariationStore readers consistently reject a truncated LONG_WORDS mixed-width row.
 
-**Status:** IN PROGRESS. The malformed-input regression is committed; formatting and user-local runtime validation are pending.
+---
 
-**Acceptance:** All ItemVariationStore readers accept the complete fixture and consistently reject the fixture truncated within the trailing int16 delta.
+## Font Stage 4634 — reject truncated non-LONG_WORDS mixed-width delta rows (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a valid one-row, two-region ItemVariationStore fixture with one int16 delta followed by one int8 delta.
+- [ ] Verify the complete fixture is accepted and truncating the trailing int8 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
+- [ ] Commit the regression directly to `main`.
+- [ ] Run gofmt, the focused regression, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
+- [ ] Record the user's root `debug*.log`, exact command exits, and explicit subtest run/pass evidence before completion.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This stage extends the same cross-reader truncation invariant to the ordinary mixed-width encoding (int16 prefix plus int8 suffix), complementing Stage 4633's LONG_WORDS coverage.
+
+**Acceptance:** All four readers accept the complete ordinary mixed-width fixture and consistently reject a fixture truncated within its trailing int8 delta.
