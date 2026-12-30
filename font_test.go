@@ -34063,6 +34063,21 @@ func TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets(t *testing.T) {
+	data := makeAvar2Table(8192, true)
+	binary.BigEndian.PutUint32(data[22:26], 0)
+	binary.BigEndian.PutUint32(data[26:30], 0)
+
+	font := buildAvarNormalizationTestFont(data)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 with both optional offsets null: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.25) > 1e-9 {
+		t.Fatalf("both-null-offset avar 2.0 coordinate = %v, want unchanged 0.25", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2AllowsNullVariationStore(t *testing.T) {
 	data := makeAvar2Table(8192, false)
 	// avar 2.0 permits a null varStoreOffset; the per-axis segment maps
