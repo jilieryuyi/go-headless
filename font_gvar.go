@@ -429,7 +429,8 @@ func decodeGvarPackedDeltas(data []byte, count int) (deltas []int16, consumed in
 }
 
 // decodedGvarTupleVariation contains one tuple's decoded point domain and
-// coordinate deltas. allPoints means the tuple applies to every outline and
+// coordinate deltas. Its peak/start/end vectors own copies independent of the
+// source tuple header. allPoints means the tuple applies to every outline and
 // phantom point in the caller-provided point domain.
 type decodedGvarTupleVariation struct {
 	peak               []float64
