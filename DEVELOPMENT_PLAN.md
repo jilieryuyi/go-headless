@@ -2232,11 +2232,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add `TestNormalizeVariationCoordinatesAvar2AcceptsFormat1AxisIndexMap`: replace the fixture's format-0 axis-index map with a one-entry format-1 map whose uint32 count is one, and relocate the following ItemVariationStore to preserve a valid adjacent layout.
 - [x] Verify normalization consumes the format-1 map, selects VariationIndex (0,0), evaluates the live ItemVariationStore, and produces the expected coordinate 0.375.
 - [x] Commit the regression directly to `main`: `ac9726ac4798018cb09195b88550b4b809ffe286`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AcceptsFormat1AxisIndexMap$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage.
+- [ ] A standalone `gofmt -w font_test.go` command is not present in the submitted log; do not claim it was run.
+- [ ] The standalone focused Stage 4608 command and the related avar regression command were not separately recorded.
+- [x] User-local `go vet ./...` passed (exit 0).
+- [x] User-local full suite `go test ./... -timeout=300s` passed (exit 0); this full-suite run includes `TestNormalizeVariationCoordinatesAvar2AcceptsFormat1AxisIndexMap`.
+- [x] Reviewed root `debug.log` (Blob SHA `6848d0f6faf9f1d59d0b1c3cdd202bc17345b958`); `git checkout .`, `git pull`, vet, and full-suite test all exited 0.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This adds end-to-end coverage for the alternate uint32-count DeltaSetIndexMap encoding in avar 2.0, rather than testing only the format-0 map in coordinate normalization. CI results remain ignored.
+**Status:** COMPLETED. The format-1 avar 2.0 axis-index map is exercised end to end by the full local test suite, including selection of VariationIndex (0,0) and application of the ItemVariationStore delta to produce 0.375. The standalone focused and related commands, and an explicit gofmt command, are not claimed as run. Validation log Blob SHA: `6848d0f6faf9f1d59d0b1c3cdd202bc17345b958`. CI results remain ignored.
