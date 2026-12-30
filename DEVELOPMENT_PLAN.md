@@ -3353,13 +3353,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4661 — extend the variation-range oracle to five-entry lists (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Extend the exhaustive independent pairwise oracle to include every ordered five-range list drawn from the seven existing templates (16,807 combinations).
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Extend the exhaustive independent pairwise oracle to include every ordered five-range list drawn from the seven existing templates (16,807 combinations).
+- [x] Keep validation-result equivalence and caller-slice immutability checks for every generated list.
+- [x] Run focused, related variation-storage, and full local test commands; ignore CI results.
+- [x] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. Root `debug.log` blob SHA `6cc7663fb65cdcbf174e5c1d945d62bdc918638f` confirms formatting, the focused oracle test, related variation-storage tests, and the full local suite all exited 0. The JSONL stream records 18,275 test run events, 18,279 pass events (including package pass events), 7 skips, zero fail/build-fail/panic events. All 16,807 ordered five-entry lists matched the independent pairwise oracle, and caller-slice immutability was checked for every accepted and rejected list. CI results are ignored.
+
+**Acceptance:** All 16,807 ordered five-entry inputs agree with the independent pairwise oracle, and validation leaves each caller slice unchanged.
+
+
+---
+
+## Font Stage 4662 — extend the variation-range oracle to six-entry lists (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a new test file.
+- [ ] Extend the exhaustive independent pairwise oracle to include every ordered six-range list drawn from the seven existing templates (117,649 combinations).
 - [ ] Keep validation-result equivalence and caller-slice immutability checks for every generated list.
 - [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Stage 4660 established exhaustive oracle coverage for lengths zero through four. This stage adds length-five lists to increase the number of simultaneous intervals and test the running-maximum overlap rule against the independent pairwise oracle under denser combinations.
+**Status:** IN_PROGRESS. Stage 4661 established exhaustive oracle coverage through five-entry lists. This stage adds six-entry lists to exercise denser overlap arrangements while retaining the independent pairwise oracle and caller-input immutability checks.
 
-**Acceptance:** All 16,807 ordered five-entry inputs agree with the independent pairwise oracle, and validation leaves each caller slice unchanged.
+**Acceptance:** All 117,649 ordered six-entry inputs agree with the independent pairwise oracle, and validation leaves each caller slice unchanged.

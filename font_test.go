@@ -70891,7 +70891,7 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 		}
 	}
 
-	// Check every ordered list from length zero through four. This includes
+	// Check every ordered list from length zero through six. This includes
 	// empty and singleton inputs as well as every shorter permutation.
 	check(nil)
 	var enumerate func(indices []int, remaining int)
@@ -70905,7 +70905,7 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 			enumerate(next, remaining-1)
 		}
 	}
-	for length := 1; length <= 5; length++ {
+	for length := 1; length <= 6; length++ {
 		enumerate(nil, length)
 	}
 }
