@@ -43914,6 +43914,29 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("glyph-data offset at table end accepts empty glyph records", func(t *testing.T) {
+		for _, longOffsets := range []bool{false, true} {
+			t.Run(fmt.Sprintf("long_offsets_%t", longOffsets), func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, 1, nil, longOffsets, [][]byte{nil})
+				if got := binary.BigEndian.Uint32(data[16:20]); got != uint32(len(data)) {
+					t.Fatalf("glyph-data offset = %d, table length = %d; want exact table-end boundary", got, len(data))
+				}
+
+				parsed, err := parseGvarTable(data, 1, 1)
+				if err != nil {
+					t.Fatalf("parse table with glyph-data offset at table end: %v", err)
+				}
+				glyph, err := parsed.glyphVariationData(0)
+				if err != nil {
+					t.Fatalf("parse empty glyph record at table end: %v", err)
+				}
+				if len(glyph.tuples) != 0 || len(glyph.serializedData) != 0 {
+					t.Fatalf("empty terminal glyph record = %+v; want no tuples or serialized data", glyph)
+				}
+			})
+		}
+	})
+
 	t.Run("long glyph-data offsets reject descending entries", func(t *testing.T) {
 		glyphRecords := [][]byte{
 			{0x11, 0x22},
