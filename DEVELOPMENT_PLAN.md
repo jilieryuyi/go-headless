@@ -4959,14 +4959,14 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR structural parsing tests.
 - [ ] Run related GVAR tuple decoding/application and intermediate-region regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run the full local test suite.
-- [ ] Inspect every root-level `debug*.log`; verify checkout contains this code commit and every new subtest has explicit run/pass evidence.
-- [ ] Ignore CI results.
+- [x] Run `go vet ./...`: exit 0, confirmed in root `debug.log` (Blob SHA `a40dcdcea235b7e4350ac9284d4a632b17f20e3f`, 224 bytes).
+- [ ] Run the full local test suite: no test command or test events appear in the available log; result remains unknown.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; it contains checkout/pull and vet output only. Checkout is up to date with code commit `5571f0da91b055e972720eda91cb56c95c9b3614`, but no explicit run/pass evidence exists for the new subtests.
+- [x] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. Production parsing already applies the normalized-range check to every coordinate vector; this stage adds explicit boundary regression coverage.
+**Status:** IMPLEMENTATION AND `go vet` COMPLETE; GVAR TEST VALIDATION PENDING. Production parsing already applies the normalized-range check to every coordinate vector; this stage adds explicit boundary regression coverage.
 
-**Code commit:** pending.
+**Code commit:** `5571f0da91b055e972720eda91cb56c95c9b3614`.
 
 **Focused local test command:**
 
