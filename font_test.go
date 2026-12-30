@@ -46623,6 +46623,10 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "ordinary multi-axis product just above one-and-a-half subnormal units rounds to two units", peak: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -1073), math.Nextafter(0.75, 1)}, want: 2 * math.SmallestNonzeroFloat64, exact: true},
 		{name: "intermediate multi-axis product just below one-and-a-half subnormal units rounds to one unit", peak: []float64{1, 1}, start: []float64{0, 0}, end: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -1073), math.Nextafter(0.75, 0)}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
 		{name: "intermediate multi-axis product just above one-and-a-half subnormal units rounds to two units", peak: []float64{1, 1}, start: []float64{0, 0}, end: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -1073), math.Nextafter(0.75, 1)}, intermediate: true, want: 2 * math.SmallestNonzeroFloat64, exact: true},
+		{name: "ordinary three-axis product just below half-subnormal rounds to zero", peak: []float64{1, 1, 1}, coordinates: []float64{math.SmallestNonzeroFloat64, 0.5, math.Nextafter(1, 0)}, want: 0, exact: true},
+		{name: "ordinary three-axis product just above half-subnormal rounds to one unit", peak: []float64{1, 1, 1}, coordinates: []float64{math.SmallestNonzeroFloat64, 0.5, math.Nextafter(1, 2)}, want: math.SmallestNonzeroFloat64, exact: true},
+		{name: "intermediate three-axis product just below half-subnormal rounds to zero", peak: []float64{1, 1, 1}, start: []float64{0, 0, 0}, end: []float64{1, 1, 1}, coordinates: []float64{math.SmallestNonzeroFloat64, 0.5, math.Nextafter(1, 0)}, intermediate: true, want: 0, exact: true},
+		{name: "intermediate three-axis product just above half-subnormal rounds to one unit", peak: []float64{1, 1, 1}, start: []float64{0, 0, 0}, end: []float64{1, 1, 1}, coordinates: []float64{math.SmallestNonzeroFloat64, 0.5, math.Nextafter(1, 2)}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
