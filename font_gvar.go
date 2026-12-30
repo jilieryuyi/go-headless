@@ -728,7 +728,7 @@ func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariati
 	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
 		return errors.New("goheadless: sparse gvar tuple point and delta counts differ")
 	}
- 	for i, point := range tuple.points {
+	for i, point := range tuple.points {
 		if int(point) >= pointCount || (i > 0 && point < tuple.points[i-1]) {
 			return errors.New("goheadless: invalid sparse gvar tuple point index order or range")
 		}

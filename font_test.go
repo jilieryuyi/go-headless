@@ -45027,8 +45027,8 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 			t.Fatalf("repeated word-run points = %v consumed=%d all=%v; want [0 0], %d, false", points, consumed, allPoints, len(data))
 		}
 	})
-	
-	 t.Run("repeated point index across runs is retained", func(t *testing.T) {
+
+	t.Run("repeated point index across runs is retained", func(t *testing.T) {
 		data := []byte{2, 0x00, 1, 0x00, 0}
 		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 4)
 		if err != nil {
@@ -46441,9 +46441,9 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		{
 			name:   "repeated sparse point deltas accumulate before IUP",
 			points: []GlyphPoint{{X: 0, Y: 0}, {X: 10, Y: 10}},
-			ends: []int{2},
-			tuple: &decodedGvarTupleVariation{points: []uint16{0, 0}, xDeltas: []int16{3, 4}, yDeltas: []int16{2, 5}},
-			want: []GlyphPoint{{X: 7, Y: 7}, {X: 7, Y: 7}, {}, {}, {}, {}},
+			ends:   []int{2},
+			tuple:  &decodedGvarTupleVariation{points: []uint16{0, 0}, xDeltas: []int16{3, 4}, yDeltas: []int16{2, 5}},
+			want:   []GlyphPoint{{X: 7, Y: 7}, {X: 7, Y: 7}, {}, {}, {}, {}},
 		},
 		{
 			name:    "sparse point outside glyph domain",
@@ -47775,8 +47775,8 @@ func TestOpenTypeGvarTupleApplicationRejectsFinalCoordinateOverflow(t *testing.T
 func TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP(t *testing.T) {
 	t.Run("repeated component and phantom indices accumulate", func(t *testing.T) {
 		tuple := decodedGvarTupleVariation{
-			peak: []float64{1},
-			points: []uint16{0, 0, 5, 5},
+			peak:    []float64{1},
+			points:  []uint16{0, 0, 5, 5},
 			xDeltas: []int16{3, 4, 5, 6},
 			yDeltas: []int16{-3, 1, 7, 8},
 		}
@@ -48033,7 +48033,7 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 		tuple decodedGvarTupleVariation
 	}{
 		{name: "point outside component and phantom domain", count: 1, tuple: decodedGvarTupleVariation{points: []uint16{5}, xDeltas: []int16{1}, yDeltas: []int16{1}}},
-		
+
 		{name: "all points length mismatch", count: 1, tuple: decodedGvarTupleVariation{allPoints: true, xDeltas: []int16{1}, yDeltas: []int16{1}}},
 		{name: "component budget", count: maxGlyphOutlineComponents + 1},
 	}
