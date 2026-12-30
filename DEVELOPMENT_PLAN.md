@@ -2134,12 +2134,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Inspect the fvar instance layout: the optional PostScript name ID occupies two bytes after the mandatory subfamily name ID, flags, and axis coordinates.
 - [x] Add a regression for an instance record with exactly one trailing byte after its mandatory fields.
 - [x] Reject the partial two-byte PostScript name ID while preserving the valid minimum-size record and complete/extended PostScript-name record cases.
+- [x] User-local `gofmt -w font_test.go font_variations.go` passed (exit 0).
+- [x] Focused Stage 4601 test `TestFontVariationAxesRejectMalformedFvarTables` passed (exit 0), including the `partial_PostScript_name_ID` subtest.
+- [x] Related `Fvar|VariationAxes|VariationCoordinates|Avar` regressions passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0).
+- [x] Reviewed root `debug.log` (Blob SHA `2ceaeb570992c0d47bbf916c69b153dc38a5cc3c`); all three test commands and formatting exited 0.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** COMPLETED. The parser now rejects an instance record containing only one byte of the optional two-byte PostScript name ID, while preserving legal minimum-size records and complete/extended records. Validation log Blob SHA: `2ceaeb570992c0d47bbf916c69b153dc38a5cc3c`. Production commit: `322fcc01f031773e59757fee22332150d5ee60b4`; regression test commit: `735cb49f2c1716e1245c24d7bb5e7f4327fc7d1f`.
+
+---
+
+## Font Stage 4602 — treat zero-axis fvar fonts as non-variable (2026-12-30)
+
+- [x] Verify OpenType fvar requirements: when `axisCount == 0`, the font is not a functional variable font and variation-specific tables/data must be ignored (Microsoft OpenType specification: https://learn.microsoft.com/typography/opentype/spec/fvar).
+- [x] Reuse the existing `font_test.go`; remove zero-axis fvar from malformed-input expectations and add an explicit static-font regression.
+- [x] Make `VariationAxes` return an empty, non-nil axis slice immediately for a zero-axis fvar table, without interpreting instance metadata.
+- [x] Make coordinate normalization return an empty, non-nil map without parsing avar when no axes exist; continue rejecting explicit overrides for nonexistent axes.
 - [ ] Run `gofmt -w font_test.go font_variations.go`.
-- [ ] Run focused Stage 4601 test: `go test -p 1 ./... -run '^TestFontVariationAxesRejectMalformedFvarTables$' -count=1 -v -timeout=180s`.
+- [ ] Run focused Stage 4602 test: `go test -p 1 ./... -run '^TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable -count=1 -v -timeout=180s`.
 - [ ] Run related fvar/variation regressions: `go test -p 1 ./... -run 'Fvar|VariationAxes|VariationCoordinates|Avar' -count=1 -v -timeout=180s`.
 - [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record Blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. The parser previously accepted an instance record with one byte of a two-byte optional PostScript name ID, silently treating the incomplete field as an extension. The new validation rejects that partial field without affecting exact-minimum records or complete optional IDs.
+**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. OpenType defines a zero-axis fvar table as a non-variable font; variation-specific records and tables must be ignored. This stage implements that behavior without adding a test file.
 
