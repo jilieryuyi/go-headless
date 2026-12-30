@@ -46130,6 +46130,51 @@ func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
 	if _, _, err := applyGvarTupleVariationsToOutline(base, inactiveMalformed, []float64{0}); err == nil {
 		t.Fatal("inactive tuple with an out-of-domain sparse point was accepted")
 	}
+
+	metadataCases := []struct {
+		name  string
+		tuple decodedGvarTupleVariation
+	}{
+		{
+			name: "peak and coordinate axis count mismatch",
+			tuple: decodedGvarTupleVariation{peak: []float64{0.5, 0.25}},
+		},
+		{
+			name: "non-finite peak coordinate",
+			tuple: decodedGvarTupleVariation{peak: []float64{math.NaN()}},
+		},
+		{
+			name: "intermediate region axis count mismatch",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, start: []float64{0.25, 0.5}, end: []float64{1},
+				intermediateRegion: true,
+			},
+		},
+		{
+			name: "invalid intermediate region bounds",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, start: []float64{0.75}, end: []float64{1},
+				intermediateRegion: true,
+			},
+		},
+		{
+			name: "ordinary tuple carries intermediate coordinates",
+			tuple: decodedGvarTupleVariation{
+				peak: []float64{0.5}, start: []float64{0}, end: []float64{1},
+			},
+		},
+	}
+	for _, tc := range metadataCases {
+		t.Run("inactive tuple rejects "+tc.name, func(t *testing.T) {
+			tuple := tc.tuple
+			tuple.allPoints = true
+			tuple.xDeltas = []int16{1, 1, 1, 1, 1}
+			tuple.yDeltas = []int16{1, 1, 1, 1, 1}
+			if _, _, err := applyGvarTupleVariationsToOutline(base, []decodedGvarTupleVariation{tuple}, []float64{0}); err == nil {
+				t.Fatal("inactive simple-outline tuple with invalid axis metadata was accepted")
+			}
+		})
+	}
 }
 
 func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
