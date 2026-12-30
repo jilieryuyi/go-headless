@@ -5516,7 +5516,7 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 **Next focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding
+go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding' -count=1 -v -timeout=180s
 ```
 
 ---
