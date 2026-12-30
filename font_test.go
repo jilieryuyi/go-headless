@@ -46609,6 +46609,8 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate tuple preserves smallest positive subnormal scalar", peak: []float64{1}, start: []float64{0}, end: []float64{1}, coordinates: []float64{math.SmallestNonzeroFloat64}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
 		{name: "ordinary negative-axis tuple preserves smallest positive subnormal scalar", peak: []float64{-1}, coordinates: []float64{-math.SmallestNonzeroFloat64}, want: math.SmallestNonzeroFloat64, exact: true},
 		{name: "intermediate negative-axis tuple preserves smallest positive subnormal scalar", peak: []float64{-1}, start: []float64{-1}, end: []float64{0}, coordinates: []float64{-math.SmallestNonzeroFloat64}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
+		{name: "ordinary multi-axis product preserves smallest positive subnormal scalar", peak: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -500), math.Ldexp(1, -574)}, want: math.SmallestNonzeroFloat64, exact: true},
+		{name: "intermediate multi-axis product preserves smallest positive subnormal scalar", peak: []float64{1, 1}, start: []float64{0, 0}, end: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -500), math.Ldexp(1, -574)}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
