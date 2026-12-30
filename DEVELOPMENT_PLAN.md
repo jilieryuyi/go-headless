@@ -6407,11 +6407,25 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add the exact lower-bound coordinate for a negative peak and verify that its support scalar is zero.
-- [ ] Run gofmt on `font_test.go`.
-- [ ] Run the focused scalar test and the GVAR regression group.
-- [ ] Run `go vet ./...` and the complete local test suite.
-- [ ] Inspect every root `debug*.log`; verify the tested checkout contains the test commit, command exit codes, and complete JSONL results. Ignore CI results.
+- [x] Run gofmt on `font_test.go`.
+- [x] Run the focused scalar test and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the tested checkout contains the test commit, command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — negative-peak lower-endpoint symmetry coverage; awaiting local validation.
+**Status:** COMPLETED AND VALIDATED ON `main`. The negative intermediate-region lower endpoint evaluates to an exact zero support scalar; no production change or new test file was needed.
 
 **Test commit:** `ac8a4ee70bfc912f8fb303d7e4e1004161c06c87` (one exact lower-bound case added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The only root-level match for `debug*.log` is `debug.log`, Blob SHA `f0278644ab8c1cd3cac6eb7b690d204ec986f482`, 24,986,332 bytes (retrieved text 24,986,296 characters). The runner pulled `main` from `01e1c2c42` to `b00385423`; the tested checkout includes Stage 4775 test commit `ac8a4ee70bfc912f8fb303d7e4e1004161c06c87`. The log records checkout, pull, `go vet ./...`, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s`; all seven operations exited 0. Full-suite JSONL spans 2026-12-31 05:05:44–05:06:19 +08:00 and records 18,497 run, 18,501 pass, 7 skips, and zero fail events. No panic, fatal, or build-failure diagnostics were found. CI results ignored.
+
+## Font Stage 4776 — verify interpolation immediately inside a negative GVAR lower boundary (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add an interior coordinate immediately above a negative intermediate region's lower endpoint and assert the expected linear support scalar.
+- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [ ] Run `go vet ./...` and the complete local test suite.
+- [ ] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS — focused negative-region interpolation boundary coverage; awaiting local validation.
+
+**Test commit:** `a7d5d9b5a4ea94987181d956a23fbac7214f7e5f` (one interpolation case added to the existing scalar test table; no production code or new test file).
