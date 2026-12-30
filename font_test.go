@@ -71557,3 +71557,52 @@ func TestValidateVariationStorageRangesAtUint64Boundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestValidateVariationStorageRangesTranslationInvariance(t *testing.T) {
+	// Translating a valid coordinate domain must not change overlap decisions.
+	// Include both legal aliases and invalid nested/cross-kind overlaps.
+	fixtures := []struct {
+		name string
+		ranges []variationStorageRange
+		wantErr bool
+	}{
+		{"adjacent and aliases", []variationStorageRange{
+			{start: 0, end: 8, kind: variationRangeHeader},
+			{start: 8, end: 16, kind: variationRangeMap},
+			{start: 8, end: 16, kind: variationRangeMap},
+			{start: 16, end: 24, kind: variationRangeStore},
+		}, false},
+		{"nested overlap", []variationStorageRange{
+			{start: 0, end: 24, kind: variationRangeHeader},
+			{start: 4, end: 8, kind: variationRangeMap},
+			{start: 16, end: 20, kind: variationRangeStore},
+		}, true},
+		{"cross kind alias", []variationStorageRange{
+			{start: 8, end: 16, kind: variationRangeMap},
+			{start: 8, end: 16, kind: variationRangeStore},
+		}, true},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			for _, base := range []uint64{0, 1, 1 << 32, 1 << 63, ^uint64(0) - 24} {
+				input := make([]variationStorageRange, len(fixture.ranges))
+				for i, r := range fixture.ranges {
+					input[i] = variationStorageRange{start: r.start + base, end: r.end + base, kind: r.kind}
+				}
+				original := append([]variationStorageRange(nil), input...)
+				for _, tag := range []string{"HVAR", "VVAR"} {
+					err := validateVariationStorageRanges(tag, input)
+					if (err != nil) != fixture.wantErr {
+						t.Fatalf("%s base %d: error = %v, wantErr %v", tag, base, err, fixture.wantErr)
+					}
+					for i := range input {
+						if input[i] != original[i] {
+							t.Fatalf("%s base %d: input mutated at %d", tag, base, i)
+						}
+					}
+				}
+			}
+		})
+	}
+}
