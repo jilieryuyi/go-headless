@@ -70880,10 +70880,16 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 			for c := range templates {
 				for d := range templates {
 					ranges := []variationStorageRange{templates[a], templates[b], templates[c], templates[d]}
+					original := append([]variationStorageRange(nil), ranges...)
 					wantOK := wantValid(ranges)
 					err := validateVariationStorageRanges("HVAR", ranges)
 					if gotOK := err == nil; gotOK != wantOK {
 						t.Fatalf("ranges %+v: validation success = %v, want %v (error %v)", ranges, gotOK, wantOK, err)
+					}
+					for i := range ranges {
+						if ranges[i] != original[i] {
+							t.Fatalf("validator mutated input for combination [%d,%d,%d,%d] at index %d: got %+v want %+v", a, b, c, d, i, ranges[i], original[i])
+						}
 					}
 				}
 			}

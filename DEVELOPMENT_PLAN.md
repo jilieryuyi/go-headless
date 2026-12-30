@@ -3296,35 +3296,31 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ---
 
-## Font Stage 4657 — reject unknown variation-storage range kinds (2026-12-30)
+## Font Stage 4658 — differential-check variation-storage overlap validation (2026-12-30)
 
-- [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
-- [x] Validate the range-kind enum at the shared overlap-validation boundary.
-- [x] Reject unknown enum values rather than allowing an unclassified standalone interval to pass validation.
-- [x] Add a table-driven regression to the existing `TestValidateVariationStorageRangesUsesSortedRunningMaximum`.
-- [x] Commit implementation, tests, and plan update directly to `main`: `7e18fbd5b555a6dd1c77d7bc4ac80705b1ec6199`.
-- [x] Run `gofmt -w font_variations.go font_test.go`; exit 0.
-- [x] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`; exit 0, including the unknown-kind subtest.
+- [x] Reuse the existing `font_test.go`; do not add a new test file.
+- [x] Add a deliberately simple pairwise overlap oracle independent of the production sort-and-scan implementation.
+- [x] Exhaustively compare the production validator against the oracle across all 2,401 ordered four-range combinations, including nested intervals, exact adjacency, cross-kind overlaps, and identical map aliases.
+- [x] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle$' -count=1 -v -timeout=180s`; exit 0.
 - [x] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`; exit 0.
-- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,278 pass, 7 skip, zero fail, zero build-fail, zero panic.
-- [x] Review root `debug.log`; blob SHA `b2771f690f6a663434ab665ad953df83e00e8771`; all six logged command blocks exited 0.
-- [x] After every code commit, provide the exact next local test command in the response.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,279 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Review root `debug.log`; blob SHA `83cc900ab39856cdb0cea71bb94ed38498a7c41b`; all six logged command blocks exited 0.
+- [x] Ignore CI results and provide the next local test command after every code commit.
 
-**Status:** COMPLETED. The focused regression and its unknown-kind subtest passed; the related variation-storage suite and full local suite also passed. The full JSONL stream recorded 18,278 pass events, 7 skips, and no fail/build-fail/panic events. CI results are ignored.
+**Status:** COMPLETED. The focused differential test, related variation-storage suite, and full local suite passed. The exhaustive oracle comparison found no discrepancy across 2,401 ordered combinations. The full JSONL stream recorded 18,279 pass events, 7 skips, and no fail/build-fail/panic events. CI results are ignored.
 
-**Acceptance:** Only header, ItemVariationStore, and DeltaSetIndexMap range kinds are accepted. Unknown values fail with a table-specific error; valid range kinds retain their existing overlap semantics.
+**Acceptance:** For every enumerated four-range combination, the optimized validator returns success if and only if every overlapping pair is an exact map-to-map alias; exact adjacency remains non-overlapping.
 
 ---
 
-## Font Stage 4658 — differential-check variation-storage overlap validation (2026-12-30)
+## Font Stage 4659 — verify variation-storage validation never mutates caller ranges (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Add a deliberately simple pairwise overlap oracle independent of the production sort-and-scan implementation.
-- [ ] Exhaustively compare the production validator against the oracle across ordered four-range combinations, including nested intervals, exact adjacency, cross-kind overlaps, and identical map aliases.
+- [ ] Extend the exhaustive differential test to snapshot each ordered input and compare it after validation, for both accepted and rejected combinations.
 - [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Stage 4657 is verified complete. This stage adds differential coverage to guard the optimized running-maximum validator against false acceptance/rejection and input-order-dependent behavior.
+**Status:** IN PROGRESS. The production validator sorts a private copy by design; this stage extends the exhaustive oracle test to enforce caller-slice immutability across every enumerated ordering and both validation outcomes.
 
-**Acceptance:** For all enumerated four-range combinations, the optimized validator returns success if and only if every overlapping pair is an exact map-to-map alias; exact adjacency remains non-overlapping.
+**Acceptance:** Validation leaves every caller-provided range element and its order unchanged for all 2,401 enumerated combinations, regardless of whether validation succeeds or rejects an overlap.
