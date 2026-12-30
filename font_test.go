@@ -74504,18 +74504,19 @@ func TestOpenTypeGvarSharedPointDomainAcrossTuples(t *testing.T) {
 					t.Fatalf("decoded %d tuples, want 3", len(got))
 				}
 				want := []struct {
-					x int16
-					y int16
+					point uint16
+					x     int16
+					y     int16
 				}{
-					{x: 31, y: 32},
-					{x: 41, y: 42},
-					{x: 51, y: 52},
+					{point: 0, x: 31, y: 32},
+					{point: 1, x: 41, y: 42},
+					{point: 0, x: 51, y: 52},
 				}
 				for i, expected := range want {
-					if got[i].allPoints || !reflect.DeepEqual(got[i].points, []uint16{0}) ||
+					if got[i].allPoints || !reflect.DeepEqual(got[i].points, []uint16{expected.point}) ||
 						!reflect.DeepEqual(got[i].xDeltas, []int16{expected.x}) ||
 						!reflect.DeepEqual(got[i].yDeltas, []int16{expected.y}) {
-						t.Fatalf("tuple %d shared/private point-domain result = %#v, want point [0], X=[%d], Y=[%d]", i, got[i], expected.x, expected.y)
+						t.Fatalf("tuple %d shared/private point-domain result = %#v, want point [%d], X=[%d], Y=[%d]", i, got[i], expected.point, expected.x, expected.y)
 					}
 				}
 			},
