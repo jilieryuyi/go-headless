@@ -2411,3 +2411,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] After every code commit, provide the exact next local test command in the response.
 
 **Status:** IN PROGRESS. Test-only extension committed directly to `main`: `b00f0950838550f1df6c7eb976f34a9e826b5320`. Awaiting user-local formatting, focused, related, and full-suite validation.
+
+### Stage 4618 validation checkpoint (2026-12-30)
+
+- Reviewed the repository-root `debug.log` currently present on `main` (blob SHA `9c89d32ea8991f43ba8a01157596400c52928553`, 24,746,311 bytes). Its final test events are timestamped 2026-12-30 12:45:26 +08:00 and its last command exits 0, but this log predates the Stage 4618 test-only commit `b00f0950838550f1df6c7eb976f34a9e826b5320`; it therefore does **not** validate Stage 4618.
+- The committed regression now exercises both `itemVariationStoreEncodedLength` and `parseOpenTypeItemVariationStore` against the same buffer containing four trailing enclosing-table bytes, and verifies the decoded delta payload remains intact.
+- The available GitHub repository interface does not execute Go commands or expose the user's uncommitted/local `debug*.log` files. No local test result is inferred from the stale committed log.
+- **Status remains IN PROGRESS** until the user-provided local log confirms formatting, the focused regression, related ItemVariationStore/avar tests, and the full local suite. Do not change production parsing code unless the new regression exposes a real defect.
+- Next focused command: `go test -p 1 ./... -run '^TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes$' -count=1 -v -timeout=180s`.
