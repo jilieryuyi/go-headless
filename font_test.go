@@ -46611,6 +46611,10 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate negative-axis tuple preserves smallest positive subnormal scalar", peak: []float64{-1}, start: []float64{-1}, end: []float64{0}, coordinates: []float64{-math.SmallestNonzeroFloat64}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
 		{name: "ordinary multi-axis product preserves smallest positive subnormal scalar", peak: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -500), math.Ldexp(1, -574)}, want: math.SmallestNonzeroFloat64, exact: true},
 		{name: "intermediate multi-axis product preserves smallest positive subnormal scalar", peak: []float64{1, 1}, start: []float64{0, 0}, end: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -500), math.Ldexp(1, -574)}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
+		{name: "ordinary multi-axis half-subnormal tie rounds to even zero", peak: []float64{1, 1}, coordinates: []float64{math.SmallestNonzeroFloat64, 0.5}, want: 0, exact: true},
+		{name: "intermediate multi-axis half-subnormal tie rounds to even zero", peak: []float64{1, 1}, start: []float64{0, 0}, end: []float64{1, 1}, coordinates: []float64{math.SmallestNonzeroFloat64, 0.5}, intermediate: true, want: 0, exact: true},
+		{name: "ordinary multi-axis subnormal midpoint rounds to even second unit", peak: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -1073), 0.75}, want: 2 * math.SmallestNonzeroFloat64, exact: true},
+		{name: "intermediate multi-axis subnormal midpoint rounds to even second unit", peak: []float64{1, 1}, start: []float64{0, 0}, end: []float64{1, 1}, coordinates: []float64{math.Ldexp(1, -1073), 0.75}, intermediate: true, want: 2 * math.SmallestNonzeroFloat64, exact: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
