@@ -6925,7 +6925,9 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run gofmt, focused GVAR budget tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite.
 - [ ] Inspect every root `debug*.log` and verify the runner checkout contains the latest test commit. Ignore CI results.
 
-**Status:** IN PROGRESS — failure-atomicity regression cases committed; local validation pending. Added tests to `TestOpenTypeGvarTuplePayloadDecoding` for shared-point plus tuple-delta budget exhaustion and private-point rejection at a fully consumed budget. Both assert a nil decoded result and byte-for-byte preservation of serialized glyph data. No production-code change or new test file.
+**Status:** IN PROGRESS — failure-atomicity regression cases committed; local validation pending. Added tests to `TestOpenTypeGvarTuplePayloadDecoding` for shared-point plus tuple-delta budget exhaustion and private-point rejection at a fully consumed budget. Both assert a nil decoded result and byte-for-byte preservation of serialized glyph variation data. The shared-point fixture encodes 129 distinct points using two packed runs; the private-point fixture reaches the exact aggregate delta budget with eight all-points tuples before attempting a one-point private list. No production-code change or new test file.
+
+**Latest feedback:** Root `debug.log` (Blob SHA `2cf4ee95fb5ca8ad99c990843538edf2d628e0ae`, 529 bytes) fast-forwarded the runner from `ab5179bea` to `132f9ecf1`, then ran only `go vet ./...` with exit code 0. This checkout includes the Stage 4808 test commits, but the log contains no Go test execution. Stage 4807/4808 therefore remain unverified.
 
 **Test commits:** `6bfcfab72ad1d10c3e2f9674074f28bfdea6f49f`, `2f40c214b39256eb1893989a8b788701c7f2ff8e`.
 
@@ -6939,12 +6941,23 @@ go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
 
-## Font Stage 4809 — audit GVAR tuple metadata allocation accounting (PLANNED)
+## Font Stage 4809 — audit GVAR tuple metadata allocation accounting (2026-12-31)
 
-- [ ] Audit peak/start/end axis-slice cloning and tuple result-slice allocations against tuple-count and axis-count limits.
-- [ ] Add exact-boundary and over-boundary tests for metadata allocation budgets to existing font tests.
-- [ ] Ensure malformed tuple metadata is rejected before large allocations and no partially decoded results escape.
-- [ ] Keep production changes limited to demonstrated accounting defects; avoid adding test files.
-- [ ] Run focused tests, GVAR regressions, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Audit peak/start/end axis-slice cloning and tuple result-slice allocations against tuple-count and axis-count limits.
+- [x] Verify the parser's pre-allocation guard accounts for the tuple header plus up to three axis-coordinate slices per tuple.
+- [x] Verify existing structural regression coverage exercises the maximum representable tuple count and maximum supported axis count together.
+- [x] Confirm no allocation-accounting defect is demonstrated; leave production code unchanged.
+- [ ] Run the existing maximum-count structural tests, GVAR regression group, `go vet ./...`, and the complete local JSONL suite.
+- [ ] Inspect all root `debug*.log` files and verify the runner checkout contains the latest test commit. Ignore CI results.
 
-**Status:** PLANNED. Follow-on audit after decoded point/delta value budget coverage.
+**Status:** IN PROGRESS — source audit and existing boundary-test review complete; local execution evidence pending. `glyphVariationData` checks `tupleCount * (axisCount*3 + 1)` against `maxGvarDecodedValues` before allocating the tuple slice. Embedded/intermediate tuple coordinates allocate at most three axis slices; shared tuple peaks are cloned into each tuple header. Existing `TestOpenTypeGvarStructuralParsing` cases cover maximum tuple count and the combined maximum axis/tuple count. No production change or new test file is justified.
+
+## Font Stage 4810 — audit GVAR serialized tuple range and padding invariants (PLANNED)
+
+- [ ] Audit tuple data-size accumulation, per-tuple slicing, total serialized payload bounds, and short-offset-only trailing padding.
+- [ ] Add regression cases for cumulative tuple data sizes at exact boundaries and malformed ranges to existing `font_test.go`.
+- [ ] Verify failed parsing/decoding leaves source table bytes unchanged and returns no partial decoded tuples.
+- [ ] Change production code only for demonstrated defects; do not add a test file.
+- [ ] Run focused GVAR tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** PLANNED. Follow-on parser-boundary audit after metadata allocation accounting.
