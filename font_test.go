@@ -43890,14 +43890,15 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 			{0x11, 0x22},
 			{0x33, 0x44},
 			{0x55, 0x66},
+			{0x77, 0x88},
 		}
 		for _, tc := range []struct {
-			name       string
+			name        string
 			offsetIndex int
-			badOffset  uint32
+			badOffset   uint32
 		}{
-			{name: "first interior offset", offsetIndex: 1, badOffset: 1},
-			{name: "second interior offset", offsetIndex: 2, badOffset: 1},
+			{name: "middle interior offset", offsetIndex: 2, badOffset: 1},
+			{name: "last interior offset", offsetIndex: 3, badOffset: 3},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				data := makeGvarStructuralTestTable(1, len(glyphRecords), nil, true, glyphRecords)
