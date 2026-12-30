@@ -5540,3 +5540,31 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 **Validation log:** root `debug.log`, Blob SHA `532beb703389e0c6b05aa4fa8644dc93d1b5741d`.
 
+---
+
+## Font Stage 4742 — preserve input bytes during packed GVAR delta decoding (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` table-driven test in `font_test.go`; do not create a test file.
+- [x] Snapshot each test case's input before decoding and assert that success and failure paths leave the serialized input unchanged.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
+- [ ] Run related packed point/delta and GVAR tuple/application/structural regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local JSONL suite and inspect all root `debug*.log` files, including checkout ancestry and Blob SHA. Ignore CI results.
+
+**Status:** IN_PROGRESS. Test-only regression committed to `main`; local validation is pending. No production-code change and no new test file.
+
+**Code/test commit:** `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa`.
+
+**Acceptance:** The packed-delta decoder never mutates caller-owned serialized bytes on valid input, malformed/truncated input, or the zero-count fast path. Existing decoding results, consumed-byte counts, and errors remain unchanged.
+
+**Next local test commands:**
+
+```sh
+gofmt -w font_test.go
+go test -p 1 ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
+go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarStructuralParsing)$' -count=1 -v -timeout=300s
+go vet ./...
+go test -p 1 ./... -json -timeout=300s
+```
+
