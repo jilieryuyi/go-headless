@@ -44742,24 +44742,6 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 			t.Fatal("descending glyph variation offsets were accepted")
 		}
 	})
-}
-
-func buildGvarStructuralTestFont(gvar []byte, includeOutlines bool) *FontContainer {
-	font := buildHVARMetricsTestFont(nil)
-	appendTable := func(tag string, data []byte) {
-		offset := uint32(len(font.data))
-		font.data = append(font.data, data...)
-		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
-	}
-	if includeOutlines {
-		head := make([]byte, 54)
-		binary.BigEndian.PutUint16(head[18:20], 1000)
-		appendTable("head", head)
-		appendTable("loca", make([]byte, 6))
-		appendTable("glyf", nil)
-	}
-	appendTable("gvar", gvar)
-	return font
 	t.Run("shared tuple coordinates enforce normalized range boundaries", func(t *testing.T) {
 		for _, testCase := range []struct {
 			name       string
@@ -44793,6 +44775,24 @@ func buildGvarStructuralTestFont(gvar []byte, includeOutlines bool) *FontContain
 		}
 	})
 
+}
+
+func buildGvarStructuralTestFont(gvar []byte, includeOutlines bool) *FontContainer {
+	font := buildHVARMetricsTestFont(nil)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	if includeOutlines {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:20], 1000)
+		appendTable("head", head)
+		appendTable("loca", make([]byte, 6))
+		appendTable("glyf", nil)
+	}
+	appendTable("gvar", gvar)
+	return font
 }
 
 func TestFontContainerParsedGvarRequiresTrueTypeVariationTables(t *testing.T) {
