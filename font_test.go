@@ -46193,6 +46193,102 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("decoded-value budget exact boundary across tuple delta arrays", func(t *testing.T) {
+		const (
+			pointCount = 1 << 16
+			tupleCount = maxGvarDecodedValues / (pointCount * 2)
+		)
+		if tupleCount*pointCount*2 != maxGvarDecodedValues {
+			t.Fatalf("fixture delta value count = %d, want exact budget %d",
+				tupleCount*pointCount*2, maxGvarDecodedValues)
+		}
+
+		zeroDeltas := make([]byte, pointCount/64)
+		for i := range zeroDeltas {
+			zeroDeltas[i] = 0xbf // Each run expands to 64 zero deltas.
+		}
+		payload := make([]byte, 0, len(zeroDeltas)*2)
+		payload = append(payload, zeroDeltas...)
+		payload = append(payload, zeroDeltas...)
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData:     []byte{0}, // Shared all-points sentinel has no point-slice allocation.
+			tuples:             make([]gvarTupleVariationHeader, tupleCount),
+		}
+		for i := range glyph.tuples {
+			glyph.tuples[i].dataSize = uint16(len(payload))
+			glyph.serializedData = append(glyph.serializedData, payload...)
+		}
+
+		decoded, err := glyph.decodeTupleVariations(pointCount)
+		if err != nil {
+			t.Fatalf("decode tuple delta arrays at exact aggregate budget: %v", err)
+		}
+		if len(decoded) != tupleCount {
+			t.Fatalf("decoded tuple count = %d, want %d", len(decoded), tupleCount)
+		}
+		for i, tuple := range decoded {
+			if !tuple.allPoints || len(tuple.points) != 0 ||
+				len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
+				t.Fatalf("tuple %d decoded domain/deltas = all:%v points:%d X:%d Y:%d",
+					i, tuple.allPoints, len(tuple.points), len(tuple.xDeltas), len(tuple.yDeltas))
+			}
+		}
+	})
+
+	t.Run("decoded-value budget rejects one additional tuple delta pair", func(t *testing.T) {
+		const pointCount = 1 << 16
+		const tupleCount = maxGvarDecodedValues/(pointCount*2) + 1
+		zeroDeltas := make([]byte, pointCount/64)
+		for i := range zeroDeltas {
+			zeroDeltas[i] = 0xbf
+		}
+		payload := make([]byte, 0, len(zeroDeltas)*2)
+		payload = append(payload, zeroDeltas...)
+		payload = append(payload, zeroDeltas...)
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData:     []byte{0},
+			tuples:             make([]gvarTupleVariationHeader, tupleCount),
+		}
+		for i := range glyph.tuples {
+			glyph.tuples[i].dataSize = uint16(len(payload))
+			glyph.serializedData = append(glyph.serializedData, payload...)
+		}
+
+		decoded, err := glyph.decodeTupleVariations(pointCount)
+		if err == nil || !strings.Contains(err.Error(), "gvar decoded-value budget exceeded") {
+			t.Fatalf("one-over aggregate delta budget error = %v, want decoded-value budget rejection", err)
+		}
+		if decoded != nil {
+			t.Fatalf("over-budget decode returned %d partial tuples; want nil", len(decoded))
+		}
+	})
+
+	t.Run("shared point-number allocation is reused across tuple entries", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData:     []byte{2, 0, 1, 1, 0x80, 0x80, 0x80, 0x80},
+			tuples: []gvarTupleVariationHeader{
+				{dataSize: 2},
+				{dataSize: 2},
+			},
+		}
+		decoded, err := glyph.decodeTupleVariations(2)
+		if err != nil {
+			t.Fatalf("decode tuples sharing explicit point-number allocation: %v", err)
+		}
+		if len(decoded) != 2 ||
+			!reflect.DeepEqual(decoded[0].points, []uint16{0, 1}) ||
+			!reflect.DeepEqual(decoded[1].points, []uint16{0, 1}) {
+			t.Fatalf("shared point domains = %+v; want [0 1] for both tuples", decoded)
+		}
+		if &decoded[0].points[0] != &decoded[1].points[0] {
+			t.Fatal("tuple entries do not reuse the glyph-level shared point-number allocation")
+		}
+	})
+
 }
 
 func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
