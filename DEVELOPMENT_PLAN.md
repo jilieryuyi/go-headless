@@ -6686,10 +6686,27 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add an ordinary-tuple case proving that the smallest positive subnormal coordinate/peak ratio remains nonzero.
 - [x] Add an intermediate-tuple case proving that the smallest positive subnormal interpolated factor remains nonzero.
 - [x] Use exact equality for these two cases so the existing absolute tolerance cannot mask accidental flushing to zero.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. Both ordinary and intermediate tuple paths preserve the smallest positive subnormal scalar exactly; the regression uses exact equality rather than the table's normal tolerance.
+
+**Test commit:** 8fa771127abb761e35899ce5d9476bdae335c1f2.
+
+**Validation feedback (2026-12-31):** The root tree contains exactly one matching log, `debug.log`, Blob SHA `4ebb5927582d4966a0be769c0cf3d013c3350af9`, listed size 25,038,254 bytes and fetched text length 25,038,218 characters. The complete log contains 103,987 valid JSON records and 916 non-JSON runner/wrapper lines. The runner fast-forwarded `main` from `6b1862f74` to `79d5f3e59`; GitHub comparison confirms the tested checkout contains test commit `8fa771127abb761e35899ce5d9476bdae335c1f2` (one commit ahead, no divergence). All seven recorded commands—checkout, pull, gofmt, focused scalar test, eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`—have explicit exit code 0. Both new subnormal cases explicitly passed. Full-suite JSONL spans 2026-12-31 06:11:17.1825169–06:11:50.2751514 +08:00 and contains 18,528 run, 18,532 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found. CI results ignored.
+
+
+## Font Stage 4794 — preserve subnormal GVAR scalars on negative normalized axes (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add an ordinary-tuple case with a negative peak and negative smallest-subnormal coordinate, proving their ratio remains the smallest positive subnormal.
+- [x] Add an intermediate-tuple case covering the negative-peak upper interpolation branch with a negative smallest-subnormal coordinate.
+- [x] Require exact equality for both cases so zero-flushing cannot pass through the existing absolute tolerance.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. The two subnormal-preservation cases are added to the existing scalar table; no production code or new test file was added.
+**Status:** IN PROGRESS. Two negative-axis subnormal cases are added to the existing scalar table. This covers the ordinary negative ratio and intermediate negative-peak interpolation path without changing production code or adding a test file.
 
-**Test commit:** 8fa771127abb761e35899ce5d9476bdae335c1f2.
+**Test commit:** 89ecd22f9ad8653e5369c9497a5d236d5cc6bd68.
