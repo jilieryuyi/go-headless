@@ -69044,7 +69044,7 @@ func TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount(t *testing.T) 
 		itemCount       = 1<<16 - 1
 		headerEnd       = 12
 		regionStart     = headerEnd
-		childOffset     = regionStart + 10 // Four-byte list header plus one six-byte region.
+		childOffset     = regionStart + 4 // Four-byte list header; zero axes means no region payload.
 		childHeaderSize = 6
 		indexSize       = 2
 		deltaStart      = childOffset + childHeaderSize + indexSize
