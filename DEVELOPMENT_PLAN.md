@@ -6720,10 +6720,27 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add an ordinary two-axis case whose exact power-of-two factors multiply to `math.SmallestNonzeroFloat64`.
 - [x] Add the corresponding intermediate two-axis case using the same exact factors.
 - [x] Require exact equality so a flushed-to-zero or rounded-away product cannot pass under the normal absolute tolerance.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. Ordinary and intermediate two-axis products preserve the smallest positive subnormal exactly.
+
+**Test commit:** 6e6408cafc2c9c3ec2fca9ea4d27409b2ae4e6c3 (two exact multi-axis product cases added to the existing scalar table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The root tree contains exactly one matching log, `debug.log`, Blob SHA `47b254e6d2d96b7d4bfa115fc1092bd31dafcbab`, listed size 25,044,284 bytes (retrieved text length 25,044,248 characters). The complete log parses into 104,003 JSON records and 932 non-JSON runner/wrapper lines. The runner fast-forwarded `main` from `0bd3b9bff` to `46dc0975d`; GitHub comparison confirms that checkout contains test commit `6e6408cafc2c9c3ec2fca9ea4d27409b2ae4e6c3` (the plan commit is a descendant, no divergence). All five recorded commands—checkout, pull, gofmt, focused scalar test, eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`—have explicit exit code 0. Both new multi-axis subnormal cases explicitly passed in the focused test output. Full-suite JSONL spans 2026-12-31 06:18:43.220–06:19:16.740 +08:00 and contains 18,532 run, 18,536 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found; the apparent `FAIL` text belongs to a passing test named `FAIL`. CI results ignored.
+
+## Font Stage 4796 — verify round-to-even at GVAR subnormal boundaries (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add ordinary and intermediate two-axis cases where a half-smallest-subnormal product must round to even zero.
+- [x] Add ordinary and intermediate two-axis midpoint cases where 1.5 smallest-subnormal units must round to the even second unit.
+- [x] Require exact equality for all four cases to distinguish the IEEE-754 ties-to-even result from accidental tolerance-based acceptance.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Two exact multi-axis product cases are added to the existing scalar table. The factors are `2^-500` and `2^-574`, whose product is the smallest positive subnormal; no production code or new test file was added.
+**Status:** IN PROGRESS. Four exact rounding-boundary cases are added to the existing scalar table. No production code or new test file was added.
 
-**Test commit:** 6e6408cafc2c9c3ec2fca9ea4d27409b2ae4e6c3.
+**Test commit:** 9b9b3875fceadb0b1b3ae553b5bb67362a2c8493.
+
