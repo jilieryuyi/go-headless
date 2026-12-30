@@ -44905,14 +44905,14 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 				},
 			},
 			{
-				name: "long offset directory rejects out-of-range final offset",
+				name:        "long offset directory rejects out-of-range final offset",
 				longOffsets: true,
 				mutate: func(data []byte) {
 					binary.BigEndian.PutUint32(data[gvarHeaderSize+8:], 0xffffffff)
 				},
 			},
 			{
-				name: "long offset directory rejects descending entries",
+				name:        "long offset directory rejects descending entries",
 				longOffsets: true,
 				mutate: func(data []byte) {
 					binary.BigEndian.PutUint32(data[gvarHeaderSize+4:], 8)
