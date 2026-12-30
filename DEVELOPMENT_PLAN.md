@@ -5895,11 +5895,38 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Apply multiple sparse tuples that deliberately reference the same decoded point-index slice.
 - [x] Verify tuple application leaves the shared point-index slice unchanged.
 - [x] Verify every tuple still observes the original point-index values after application.
-- [ ] Run gofmt, focused tuple application, the GVAR regression group, `go vet ./...`, and the full local test suite.
-- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarTupleApplicationToOutline`; exit 0, including the shared-index read-only subtest.
+- [x] Run the five-test GVAR packed point/delta, tuple payload/application, and structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `85763d113141bcbc1ba8ffb92ea0b0ce3c69352e`, 24,884,531 bytes; complete content fetched and parsed.
+- [x] Verify runner checkout: `git pull` fast-forwarded `0a31a1b5c..fa505b77b`, covering test commit `ac9a61218bbc6ef8fcac5c1adb62228bf98ba0bf` and plan commit `fa505b77b975753b5d492bafe1f41519ec70fce4`.
+- [x] Verify all seven runner operations (checkout, pull, vet, gofmt, focused test, GVAR regression group, full suite) exited 0. JSONL timestamps: 2026-12-31 02:52:10.106 +08:00 through 02:52:43.787 +08:00.
+- [x] Verify full-suite JSONL: 18,438 run events, 18,442 pass events (including package pass events), seven skips, zero fail/build-fail events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Regression test is committed directly to `main`; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Sparse GVAR tuple application preserves shared decoded point-index storage.
 
 **Test commit:** `ac9a61218bbc6ef8fcac5c1adb62228bf98ba0bf`.
 
 **Acceptance:** GVAR tuple consumers must treat shared decoded point-number slices as immutable and must not alter their contents during outline application.
+
+**Tested checkout baseline:** `fa505b77b975753b5d492bafe1f41519ec70fce4`.
+
+**Validation log:** root `debug.log`, Blob SHA `85763d113141bcbc1ba8ffb92ea0b0ce3c69352e`.
+
+---
+
+## Font Stage 4755 — preserve shared sparse GVAR point indices during composite application (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; do not add a test file.
+- [x] Apply multiple sparse composite tuples that deliberately reference the same decoded point-index slice.
+- [x] Verify composite tuple application leaves the shared point-index slice unchanged.
+- [x] Verify every tuple still observes the original point-index values after application.
+- [ ] Run gofmt, focused composite tuple application, the GVAR regression group, `go vet ./...`, and the full local test suite.
+- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+
+**Status:** IN PROGRESS. Regression test is committed directly to `main`; local validation is pending.
+
+**Acceptance:** Composite GVAR tuple consumers must treat shared decoded point-number slices as immutable and must not alter their contents during component and phantom-point delta application.
+
