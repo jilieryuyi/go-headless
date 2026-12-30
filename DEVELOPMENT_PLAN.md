@@ -6912,31 +6912,39 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Verify a shared point-number list reused by multiple tuples is charged once, while each tuple's delta arrays and each private point list are charged independently.
 - [x] Keep production changes limited to any demonstrated accounting defect; preserve bounded allocation behavior. Source review found the current accounting consistent, so production code remains unchanged.
 - [ ] Run gofmt, focused budget tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL test suite.
-- [ ] Inspect all root `debug*.log` files and verify the runner checkout contains the latest commits. Ignore CI results.
+- [x] Inspect all root `debug*.log` files and verify what the available runner feedback actually covers. Ignore CI results.
 
-**Status:** IN PROGRESS — regression coverage committed; local validation pending. Added exact-budget and one-over-budget tuple-delta cases to the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`, using the shared all-points sentinel and maximum legal glyph point domain. Added an explicit shared-point-list reuse assertion across tuple entries. No new test file, dependency, or production-code change.
+**Status:** IN PROGRESS — regression coverage committed, but test execution is not yet evidenced. The only root log is `debug.log` (Blob SHA `403fbd01b3bf2a6992dd35d1facdb0775fb74ec5`, 525 bytes). It shows the runner fast-forwarded from `4c33c2e0a` to `dec9edabb`, then ran only `go vet ./...` with exit code 0. It contains no focused test, GVAR regression group, or full-suite output. The log predates the debug-only head commit `ab5179beadf3a53f886ced9abe373eac3b874bb1`, whose sole change is the log itself; it does not validate Stage 4807. Test code is in `font_test.go`, commit `605c9f5eb379b180bf53922d8f6986d444de6bc4`.
 
-**Test commit:** `605c9f5eb379b180bf53922d8f6986d444de6bc4`.
+## Font Stage 4808 — harden GVAR decoded-value budget failure atomicity (2026-12-31)
 
-**Latest available test feedback before these changes:** Root `debug.log` (Blob SHA `1f1bdb713995963156266d81aa418ba4abc725bb`, 459 bytes) contains only `go vet ./...` with exit code 0, after fast-forward to `8fc6d45c8e652673328ffee4c4360ddfc83317df`. It does not include Stage 4807 tests or a full test run and predates the test commit. The current runner feedback is therefore insufficient to mark this stage complete.
+- [x] Verify that budget rejection returns no partially decoded tuple slice and does not mutate serialized glyph data.
+- [x] Cover rejection after shared point numbers and earlier tuple delta arrays consume the aggregate budget.
+- [x] Cover rejection when a private point-number list is encountered after earlier tuple delta arrays exhaust the budget.
+- [x] Keep regression cases in the existing `font_test.go`; do not create a new test file.
+- [ ] Run gofmt, focused GVAR budget tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite.
+- [ ] Inspect every root `debug*.log` and verify the runner checkout contains the latest test commit. Ignore CI results.
+
+**Status:** IN PROGRESS — failure-atomicity regression cases committed; local validation pending. Added tests to `TestOpenTypeGvarTuplePayloadDecoding` for shared-point plus tuple-delta budget exhaustion and private-point rejection at a fully consumed budget. Both assert a nil decoded result and byte-for-byte preservation of serialized glyph data. No production-code change or new test file.
+
+**Test commits:** `6bfcfab72ad1d10c3e2f9674074f28bfdea6f49f`, `2f40c214b39256eb1893989a8b788701c7f2ff8e`.
 
 **Next local test commands (run independently, one command per line):**
 
 ```sh
 gofmt -w font_test.go
-go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding
- -count=1 -v -timeout=300s
-go test -p 1 ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleScalarEvaluation|TestOpenTypeGvarTuplePayloadPaddingBoundaries|TestOpenTypeGvarTuplePayloadPointStreamBoundaries|TestOpenTypeGvarSharedPointDomainAcrossTuples)
- -count=1 -v -timeout=300s
+go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=300s
+go test -p 1 ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleScalarEvaluation|TestOpenTypeGvarTuplePayloadPaddingBoundaries|TestOpenTypeGvarTuplePayloadPointStreamBoundaries|TestOpenTypeGvarSharedPointDomainAcrossTuples)$' -count=1 -v -timeout=300s
 go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
 
-## Font Stage 4808 — harden GVAR decoded-value budget failure atomicity (PLANNED)
+## Font Stage 4809 — audit GVAR tuple metadata allocation accounting (PLANNED)
 
-- [ ] Verify a budget rejection returns no partially decoded tuple slice and does not mutate serialized glyph data.
-- [ ] Cover rejection when the budget is exhausted by shared points plus earlier tuple delta arrays, and when a private point list consumes the remaining budget.
-- [ ] Keep the regression cases in `font_test.go` and avoid production changes unless a defect is demonstrated.
-- [ ] Run focused GVAR tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
+- [ ] Audit peak/start/end axis-slice cloning and tuple result-slice allocations against tuple-count and axis-count limits.
+- [ ] Add exact-boundary and over-boundary tests for metadata allocation budgets to existing font tests.
+- [ ] Ensure malformed tuple metadata is rejected before large allocations and no partially decoded results escape.
+- [ ] Keep production changes limited to demonstrated accounting defects; avoid adding test files.
+- [ ] Run focused tests, GVAR regressions, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** PLANNED. Follow-on hardening after Stage 4807 validation.
+**Status:** PLANNED. Follow-on audit after decoded point/delta value budget coverage.
