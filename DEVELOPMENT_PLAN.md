@@ -2108,7 +2108,10 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. Test commit: `9587826b8da21731212e13a3662ba47062dd3dfc`. CI results remain ignored.
+- [x] Reviewed root `debug.log` (blob SHA `9fc9edfdd9c7477540f578da9ce350173ba08cc1`). User-local `gofmt -w font_test.go` passed (exit 0), but all three Go test commands failed at package build because the new test declared `headerSize` without using it (`font_test.go:34293:3`). The focused Stage 4599 test was not run; the commands recorded in the log instead targeted prior ItemVariationStore tests and the full suite.
+- [x] Removed the unused `headerSize` local; no production code changed. Fix commit: `4483c49ccff2a8459108073125fba1f6ed4e072b`.
+
+**Status:** IMPLEMENTED; compile fix committed; awaiting fresh user-local validation. Test commit: `9587826b8da21731212e13a3662ba47062dd3dfc`. Fix commit: `4483c49ccff2a8459108073125fba1f6ed4e072b`. CI results remain ignored.
 
 **Acceptance:** Both map readers reject every truncated prefix for both header formats and all four packed-entry widths, accept complete maps, and agree on the encoded extent without consuming trailing bytes.
 
