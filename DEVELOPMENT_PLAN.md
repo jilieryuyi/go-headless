@@ -6376,12 +6376,15 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4773 — mirror degenerate GVAR region coverage for negative peaks (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go` with negative-peak cases where the lower bound equals the peak and where the upper bound equals the peak.
-- [ ] Verify the non-degenerate side interpolates linearly and the peak remains exactly one for both negative-region orientations.
-- [ ] Keep tests in `font_test.go`; do not add a test file or change production code unless a concrete defect is exposed.
-- [ ] Run gofmt, the focused scalar test, the GVAR regression group, go vet, and the full suite.
-- [ ] Inspect every root `debug*.log`, verify runner checkout ancestry and command exit codes, and parse full-suite JSONL results. Ignore CI results.
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go` with negative-peak cases where the lower bound equals the peak and where the upper bound equals the peak.
+- [x] Verify the non-degenerate side interpolates linearly and the peak remains exactly one for both negative-region orientations.
+- [x] Keep tests in `font_test.go`; no new test file and no production change were needed.
+- [x] Run gofmt, the focused scalar test, the GVAR regression group, go vet, and the full suite.
+- [x] Inspect every root `debug*.log`, verify runner checkout ancestry and command exit codes, and parse full-suite JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — symmetry coverage for negative peaks complements Stage 4772's positive-peak degenerate-boundary cases.
-**Test commit:** `d1612a3053242f82557ecec2b513c35739cc9d91` (four cases added to the existing scalar table).
+**Status:** COMPLETED AND VALIDATED ON `main`.
+**Test commit:** `d1612a3053242f82557ecec2b513c35739cc9d91`.
+
+**Validation feedback (2026-12-31):** The only root `debug*.log` is `debug.log`, Blob SHA `1b5eb1986924d72096a207d7bbd2ec12d4be09c2`, 24,982,698 bytes. Runner pull fast-forwarded from `dbd81c7aa` to `f3c77ae08`, including the test commit; current log-recording HEAD `01e1c2c42d2265f06ddee0b16cbb7b324fee51f1` descends from it. All eight recorded operations exited 0: checkout, pull, initial vet, gofmt, focused scalar test, GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`. JSONL contained 18,494 run, 18,498 pass, zero fail, and 7 skip events. CI results ignored.
+
 
