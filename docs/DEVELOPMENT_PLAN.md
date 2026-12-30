@@ -35388,3 +35388,25 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointN
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
+
+## Font Stage 4689 — cumulative GVAR decoded-value allocation budget (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Cover the exact cumulative decoded-value budget across eight all-points tuples at the maximum 65,536-point domain (X and Y deltas together).
+- [x] Verify a shared sparse point list also consumes the same cumulative budget and causes the final tuple to be rejected before its delta arrays are decoded; require a nil partial result.
+- [ ] Run gofmt and focused GVAR tuple/packed-point/outline regressions, then the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout includes this Stage 4689 commit before marking it validated.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. Stage 4688 was validated from root `debug.log` blob SHA `0542172b040668fecd13760cb03f698f7ee0d6f8`: the focused GVAR command and full `go test -p 1 ./... -json -timeout=300s` both exited 0. This stage adds allocation-budget regression coverage only; production code is unchanged.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain)$' -count=1 -v -timeout=180s
+```
+
+**Full local suite after focused tests:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```

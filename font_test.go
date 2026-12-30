@@ -44367,6 +44367,59 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("cumulative decoded-value budget exact boundary", func(t *testing.T) {
+		const pointCount = 1 << 16
+		const tupleCount = maxGvarDecodedValues / (pointCount * 2)
+		zeroDeltas := make([]byte, pointCount/64)
+		for i := range zeroDeltas {
+			zeroDeltas[i] = 0xbf // 64 zero deltas per run.
+		}
+		payload := make([]byte, 0, len(zeroDeltas)*2*tupleCount)
+		tuples := make([]gvarTupleVariationHeader, tupleCount)
+		for i := range tuples {
+			tuples[i] = gvarTupleVariationHeader{dataSize: uint16(len(zeroDeltas) * 2), peak: []float64{1}}
+			payload = append(payload, zeroDeltas...)
+			payload = append(payload, zeroDeltas...)
+		}
+		glyph := &gvarGlyphVariationData{serializedData: payload, tuples: tuples}
+		got, err := glyph.decodeTupleVariations(pointCount)
+		if err != nil {
+			t.Fatalf("decode exactly at cumulative allocation budget: %v", err)
+		}
+		if len(got) != tupleCount {
+			t.Fatalf("decoded %d tuples, want %d", len(got), tupleCount)
+		}
+		for i, tuple := range got {
+			if !tuple.allPoints || len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
+				t.Fatalf("tuple %d decoded delta lengths = (%d, %d), all-points=%v; want (%d, %d), true",
+					i, len(tuple.xDeltas), len(tuple.yDeltas), tuple.allPoints, pointCount, pointCount)
+			}
+		}
+	})
+
+	t.Run("shared point storage counts toward cumulative decoded-value budget", func(t *testing.T) {
+		const pointCount = 1 << 16
+		const tupleCount = maxGvarDecodedValues / (pointCount * 2)
+		zeroDeltas := make([]byte, pointCount/64)
+		for i := range zeroDeltas {
+			zeroDeltas[i] = 0xbf
+		}
+		payload := []byte{1, 0, 0} // One shared point (glyph point zero).
+		tuples := make([]gvarTupleVariationHeader, tupleCount)
+		for i := range tuples {
+			tuples[i] = gvarTupleVariationHeader{dataSize: uint16(len(zeroDeltas) * 2), peak: []float64{1}}
+			payload = append(payload, zeroDeltas...)
+			payload = append(payload, zeroDeltas...)
+		}
+		glyph := &gvarGlyphVariationData{sharedPointNumbers: true, serializedData: payload, tuples: tuples}
+		got, err := glyph.decodeTupleVariations(pointCount)
+		if err == nil || !strings.Contains(err.Error(), "decoded-value budget") {
+			t.Fatalf("shared-point cumulative budget error = %v, want decoded-value budget error", err)
+		}
+		if got != nil {
+			t.Fatalf("budget failure returned %d partially decoded tuples", len(got))
+		}
+	})
 	t.Run("single zero alignment byte", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: []byte{0, 9, 0x80, 0},
