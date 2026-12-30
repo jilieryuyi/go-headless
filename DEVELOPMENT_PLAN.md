@@ -6306,8 +6306,8 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Accumulate repeated X/Y deltas at the same simple-outline point before IUP interpolation.
 - [x] Accumulate repeated X/Y deltas at the same composite component pseudo-point or phantom point.
 - [x] Update existing GVAR decoder, simple-outline, inactive-tuple, and composite tests in `font_test.go`; do not add a test file.
-- [ ] Run gofmt, focused packed-point and tuple-expansion tests, GVAR regression tests, go vet, and the full suite.
-- [ ] Inspect all root `debug*.log` files and verify checkout ancestry, command exit codes, and JSONL results. Ignore CI results.
+- [x] Run gofmt, focused packed-point and tuple-expansion tests, GVAR regression tests, go vet, and the full suite.
+- [x] Inspect all root `debug*.log` files and verify checkout ancestry, command exit codes, and JSONL results. Ignore CI results.
 
 **Implementation commits:** `06a04d20e7f737517324f5bc34f57bc7f98a4f9a` (decoder and application behavior), `b5cc1fa3ad78b02f75d369dfb8e883d65e24eee7` (decoder/simple/composite regression coverage), `06c2afa08bd2c9d1e62f95525d728e2a21e1e3ea` (inactive simple/composite tuple coverage). The initial stage plan was committed as `19c5e8362ccf702c5537a5321ff37f3a240061d0`.
 
@@ -6315,20 +6315,20 @@ go test -p 1 ./... -json -timeout=300s
 
 **Correction commit:** `57802400d75f67f6b2cfd780437aa2e128a874c5` (complete the byte-run fixture).
 
-**Status:** IN PROGRESS — implementation and regression fixtures are committed; validation is pending. OpenType common variation formats explicitly allow repeated point indices in packed point-number data; each associated delta must be applied cumulatively. The decoder now preserves duplicate indices, sparse-domain validation accepts non-decreasing indices, and simple/composite expansion accumulates duplicate deltas.
+**Status:** COMPLETED AND VALIDATED — fresh root logs on the corrected descendant commit show the focused GVAR tests, `go vet ./...`, and full suite all exited 0. Repeated packed point indices are preserved and their deltas accumulate as required.
 
 
 ## Font Stage 4771 — verify GVAR IUP interpolation at full signed-delta range (2026-12-31)
 
 - [x] Add boundary coverage to the existing `TestOpenTypeGvarIUPContourInterpolation` in `font_test.go`; do not add a test file.
-- [ ] Exercise interpolation between `math.MinInt32` and `math.MaxInt32` reference deltas across the full signed-int coordinate range, including the exact negative half-unit midpoint.
-- [ ] Confirm interpolation preserves both touched endpoints and rounds the midpoint consistently without signed integer overflow or loss of precision.
-- [ ] Run gofmt, the focused IUP test, the GVAR regression group, go vet, and the full suite.
-- [ ] Inspect every root `debug*.log`; verify checkout ancestry, each command exit code, and full-suite JSONL results. Ignore CI results.
+- [x] Exercise interpolation between `math.MinInt32` and `math.MaxInt32` reference deltas across the full signed-int coordinate range, including positive and negative half-unit midpoints.
+- [x] Confirm interpolation preserves both touched endpoints and rounds the midpoint consistently without signed integer overflow or loss of precision.
+- [x] Run gofmt, the focused IUP test, the GVAR regression group, go vet, and the full suite.
+- [x] Inspect every root `debug*.log`; verify checkout ancestry, each command exit code, and full-suite JSONL results. Ignore CI results.
 
 **Test commit:** `c3ab7c894aaf03601aaab3fd7d1c380b2690aa10`.
 
-**Status:** IN PROGRESS — test-only boundary hardening. The two new cases interpolate `MinInt32`/`MaxInt32` deltas at the midpoint across the full machine-int coordinate range, in both endpoint orientations. No production behavior change is intended unless the regression exposes a concrete arithmetic defect. Stage 4770 remains IN PROGRESS pending validation of its corrected repeated-point fixture.
+**Status:** COMPLETED AND VALIDATED — corrected positive-half fixture uses `MinInt32+2`, yielding the intended exact `+0.5` midpoint. Fresh focused and full-suite logs pass on the corrected descendant commit. No production behavior change was needed.
 
 **Acceptance:** Full-range signed coordinate and delta interpolation produces the mathematically rounded result, leaves reference deltas unchanged, and completes without integer overflow.
 
@@ -6351,3 +6351,22 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Correct the positive-half fixture in the existing `font_test.go`; no new test file and no production code change.
 - [ ] Re-run focused GVAR/IUP tests, `go vet ./...`, and the full suite against the corrected commit. Stage 4770 and 4771 remain IN PROGRESS until fresh logs validate them.
 - CI results ignored.
+
+### Stage 4770/4771 test feedback — 2026-12-31 (third validation, passed)
+
+- Inspected every root `debug*.log`; exactly one file exists: `debug.log`, Blob SHA `a894290a3ecf4e907c32a783e9d5976e84c9f82d`, size 24,919,088 bytes.
+- Runner `git pull` fast-forwarded from `876c39f31` to `baff98d2429d4988222192c7e611b7b423ac5acd`; the tested commit is an ancestor of the current `main` log-recording commit `8e354efaf8629d5a02350a86b01627c961572fb4`.
+- Every recorded command exited 0: checkout, pull, `go vet ./...`, `gofmt -w font_test.go`, focused GVAR regression command, and full `go test -p 1 ./... -json -timeout=300s`.
+- Full-suite JSONL: 18,486 run, 18,490 pass, zero fail, 7 skip. The focused GVAR command also passed. `TestTC39` reports the expected skip because the external Test262 checkout is absent; it is not a test failure.
+- [x] Stage 4770 and Stage 4771 validated; no production code change was required for the two fixture issues. CI results ignored.
+
+
+## Font Stage 4772 — exercise degenerate GVAR intermediate-region boundaries (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` cases in `font_test.go` to cover intermediate regions whose lower bound equals the peak and whose upper bound equals the peak.
+- [ ] Verify the peak evaluates to one, interpolation on the non-degenerate side remains linear, and no division-by-zero/NaN scalar is produced.
+- [ ] Keep tests in the existing font test file; do not add a new test file.
+- [ ] Run gofmt, the focused scalar test, GVAR regression tests, go vet, and the full suite.
+- [ ] Inspect all root `debug*.log` files and verify tested commit ancestry, each command exit code, and JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS — targeted boundary-test hardening based on the current scalar evaluator's explicit zero-width-side branches. No production behavior change is planned unless a test demonstrates a concrete defect.
