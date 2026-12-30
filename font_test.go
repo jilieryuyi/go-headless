@@ -67598,7 +67598,6 @@ func TestItemVariationStoreReadersPreserveFourChildOffsetPermutations(t *testing
 	}
 }
 
-
 func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testing.T) {
 	const childCount = 4
 	const headerEnd = 8 + childCount*4
@@ -67662,7 +67661,7 @@ func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testin
 			cursor := childStart
 			for _, logicalChild := range permutation {
 				physicalOffsets[logicalChild] = uint32(cursor)
-				binary.BigEndian.PutUint16(data[cursor:cursor+2], 0) // Zero delta rows.
+				binary.BigEndian.PutUint16(data[cursor:cursor+2], 0)   // Zero delta rows.
 				binary.BigEndian.PutUint16(data[cursor+2:cursor+4], 0) // Zero wide deltas.
 				binary.BigEndian.PutUint16(data[cursor+4:cursor+6], uint16(logicalChild))
 				for index := 0; index < logicalChild; index++ {
