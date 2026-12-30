@@ -6233,19 +6233,25 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4768 — verify atomic GVAR tuple decoding across multi-tuple failures (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
-- [ ] Construct a two-tuple glyph record where tuple 1 decodes successfully and tuple 2 contains unused serialized payload bytes.
-- [ ] Prove the first tuple fixture is independently valid, then assert the complete decode reports the second-tuple error and returns no partially decoded tuple slice.
-- [ ] Preserve the existing successful multi-tuple shared/private point and decoded-input immutability cases.
-- [ ] Run gofmt, focused tuple-payload decoding, the GVAR regression group, go vet, and the full test suite.
-- [ ] Inspect every root `debug*.log`; require runner checkout to contain the final test commit and verify command exit codes and full-suite JSONL results. Ignore CI results.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Construct a two-tuple glyph record where tuple 1 decodes successfully and tuple 2 contains unused serialized payload bytes.
+- [x] Prove the first tuple fixture is independently valid, then assert the complete decode reports the second-tuple error and returns no partially decoded tuple slice.
+- [x] Preserve the existing successful multi-tuple shared/private point and decoded-input immutability cases.
+- [x] Run gofmt, focused tuple-payload decoding, the GVAR regression group, go vet, and the full test suite.
+- [x] Inspect every root `debug*.log`; require runner checkout to contain the final test commit and verify command exit codes and full-suite JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Code review found that the decoder intentionally accumulates tuples in a local result slice but must return `nil` on a later tuple failure. Existing tests cover malformed payload rejection and cumulative-budget atomicity, but do not directly lock down this multi-tuple late-failure boundary.
+**Status:** COMPLETED AND VALIDATED ON `main`. The independently valid first tuple decodes correctly; the malformed second tuple returns the expected unused-serialized-bytes error and the decoder exposes no partially decoded tuple slice. Focused, GVAR regression-group, vet, and full-suite validation all passed.
 
 **Acceptance:** A valid earlier tuple followed by a malformed later tuple must fail with the later tuple's precise payload error and expose no partial decoded result. The valid first tuple must decode independently, ensuring the test exercises failure atomicity rather than a malformed fixture.
 
 **Initial validation and fixture correction (2026-12-31):** The first runner log was root `debug.log`, Blob SHA `74adcd987d0d83b93e1b8fcf5ca2df2639736860` (24,890,091 bytes), with runner checkout `71520b78f16b99adad2004a1bd67bf47377b998a` containing test commit `c2600fd06d984feeaa420de4c60e00e9e2add7ca`. `gofmt -w font_test.go` and `go vet ./...` exited 0, but the full suite exited 1. The new late-failure case reported `packed delta run exceeds declared count`, not the intended `unused serialized bytes`: its `{0x81, 0x81, 0xaa}` controls encode two-value zero runs, exceeding the one-point domain. Correct the fixture to `{0x80, 0x80, 0xaa}`, which encodes one zero X delta and one zero Y delta followed by one unused byte. This is a test-fixture correction, not evidence of a production decoder defect. Re-run all Stage 4768 validation commands against the corrected test commit before completion.
 
+
+
+**Test commit:** `285755d055674e57f30a3a4d2867b67c73b78b11`.
+**Validated checkout:** `e4680706c518f982718450904ba8cfe10c80c76f` (runner fast-forwarded `3528a2977..e4680706c`; this checkout contains the corrected test and plan evidence).
+**Validation log:** root `debug.log`, Blob SHA `c5183f06e0e5c46c2f2d8fae168c389ce310b318` (24,945,058 bytes).
+**Validation time:** 2026-12-31 04:18:21–04:18:55 +08:00. `gofmt -w font_test.go`, focused `TestOpenTypeGvarTuplePayloadDecoding`, the five-test GVAR regression group, `go vet ./...`, and `go test -p 1 ./... -json -timeout=300s` all exited 0. Full-suite JSONL: 18,477 run events, 18,481 pass events, 7 skips, 0 fail events; all six package streams completed successfully. No panic/fatal/timeout diagnostics. Only root `debug.log` matched `debug*.log`; CI results ignored.
 
 ## Font Stage 4767 — verify composite GVAR sparse phantom-point accumulation and rounding (2026-12-31)
 
