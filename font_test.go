@@ -74341,15 +74341,14 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 	})
 }
 
-
 func TestOpenTypeGvarTuplePayloadPaddingBoundaries(t *testing.T) {
 	basePayload := []byte{0, 5, 0, 7} // one X delta (+5), then one Y delta (+7)
 	tests := []struct {
-		name                string
+		name                 string
 		allowTrailingPadding bool
-		trailing            []byte
-		dataSize            uint16
-		wantErr             bool
+		trailing             []byte
+		dataSize             uint16
+		wantErr              bool
 	}{
 		{name: "short offsets accept one zero alignment byte", allowTrailingPadding: true, trailing: []byte{0}, dataSize: 4},
 		{name: "long offsets reject one zero alignment byte", trailing: []byte{0}, dataSize: 4, wantErr: true},
@@ -74364,8 +74363,8 @@ func TestOpenTypeGvarTuplePayloadPaddingBoundaries(t *testing.T) {
 			serialized = append(serialized, tc.trailing...)
 			glyph := &gvarGlyphVariationData{
 				allowTrailingPadding: tc.allowTrailingPadding,
-				tuples: []gvarTupleVariationHeader{{dataSize: tc.dataSize}},
-				serializedData: serialized,
+				tuples:               []gvarTupleVariationHeader{{dataSize: tc.dataSize}},
+				serializedData:       serialized,
 			}
 			got, err := glyph.decodeTupleVariations(1)
 			if tc.wantErr {
