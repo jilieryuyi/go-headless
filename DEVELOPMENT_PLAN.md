@@ -6297,3 +6297,16 @@ go test -p 1 ./... -json -timeout=300s
 **Successful validation log (2026-12-31):** The only root-level match is `debug.log`, Blob SHA `bb8cecf4b3c7a5a447147aeadb43d575ad10a691`, 24,979,366 bytes (retrieved text 24,979,330 characters). The runner's `git pull` reported `Already up to date`; the log-upload commit's parent is `eb751ce0aec4b1b07826f50da523acbc3a771cf8`, which contains the corrected fixture commit `e6e50d0f844b0521d04168e2d28aa0e40e41b2bc` and this stage's implementation/test commits. All eight recorded operations exited 0: checkout, pull, `go vet ./...`, gofmt, focused structural/tuple tests, the GVAR regression group, a second `go vet ./...`, and the full suite. The full-suite JSONL spans 2026-12-31 04:31:19–04:31:54 +08:00 and records 18,481 run events, 18,485 pass events, 7 skips, and zero fail/build-fail events. No panic, fatal error, or timeout was found. The seven skips include packages without test files / optional TC39 fixtures and are not failures. CI results were ignored.
 
 **Validated code:** `font_gvar.go` blob `f7216e5abd7f82db4cf0f20d99a8b5c177edb539`; `font_test.go` blob `175d990363618a17ee19c8a0be56377994b94ccd`. Validation checkout is anchored by the runner's successful `Already up to date` pull and the subsequent log commit parent `eb751ce0aec4b1b07826f50da523acbc3a771cf8`.
+
+
+## Font Stage 4770 — accept and cumulatively apply repeated GVAR point indices (2026-12-31)
+
+- [ ] Align packed point-number decoding with OpenType: zero point-number deltas may repeat the previous point index; preserve repeated indices in decoded order.
+- [ ] Validate sparse tuple point domains as non-decreasing rather than strictly increasing.
+- [ ] Accumulate repeated X/Y deltas at the same simple-outline point before IUP interpolation.
+- [ ] Accumulate repeated X/Y deltas at the same composite component pseudo-point or phantom point.
+- [ ] Update existing GVAR decoder, simple-outline, inactive-tuple, and composite tests in `font_test.go`; do not add a test file.
+- [ ] Run gofmt, focused packed-point and tuple-expansion tests, GVAR regression tests, go vet, and the full suite.
+- [ ] Inspect all root `debug*.log` files and verify checkout ancestry, command exit codes, and JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS. OpenType common variation formats explicitly allow repeated point indices in packed point-number data; each associated delta must be applied cumulatively. Current code rejects a zero point-number delta and treats sparse point indices as strictly increasing, which incorrectly rejects valid data and prevents cumulative application.
