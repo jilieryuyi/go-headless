@@ -71232,12 +71232,12 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 	// randomized permutations above provide breadth; exhaustive permutations
 	// make the order-independence guarantee deterministic for key edge cases.
 	exhaustiveFixtures := []struct {
-		name              string
+		name             string
 		wantPermutations int
-		ranges            []variationStorageRange
+		ranges           []variationStorageRange
 	}{
 		{
-			name: "disjoint ranges",
+			name:             "disjoint ranges",
 			wantPermutations: 720,
 			ranges: []variationStorageRange{
 				{start: 0, end: 2, kind: variationRangeHeader},
@@ -71249,7 +71249,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 			},
 		},
 		{
-			name: "exact map aliases",
+			name:             "exact map aliases",
 			wantPermutations: 360,
 			ranges: []variationStorageRange{
 				{start: 0, end: 2, kind: variationRangeMap},
@@ -71261,7 +71261,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 			},
 		},
 		{
-			name: "partial overlap",
+			name:             "partial overlap",
 			wantPermutations: 720,
 			ranges: []variationStorageRange{
 				{start: 0, end: 5, kind: variationRangeHeader},
@@ -71273,7 +71273,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 			},
 		},
 		{
-			name: "same extent wrong kind",
+			name:             "same extent wrong kind",
 			wantPermutations: 720,
 			ranges: []variationStorageRange{
 				{start: 0, end: 2, kind: variationRangeMap},
