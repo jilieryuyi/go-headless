@@ -4817,24 +4817,28 @@ go test -p 1 ./... -json -timeout=300s
 
 ---
 
+
 ## Font Stage 4714 — reject GVAR shared-tuple extent truncated by one byte at table end (2026-12-30)
 
 - [x] Inspect `parseGvarTable`: non-empty shared tuple data must fit completely within the table before coordinates are decoded.
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
 - [x] Build a valid one-axis, one-shared-tuple table and move the shared tuple start to the final table byte, leaving only one of the required two coordinate bytes.
 - [x] Require rejection with `invalid gvar shared tuple extent`, exercising the exact one-byte table-end truncation boundary.
-- [ ] Run `gofmt -w font_test.go`.
-- [x] Run focused GVAR structural parsing tests: exit 0; target verbose subtests RUN/PASS.
-- [x] Run related GVAR offset and shared-tuple regressions: exit 0; target verbose subtests RUN/PASS.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR structural parsing tests: exit 0; target verbose subtest has explicit RUN/PASS.
+- [x] Run related GVAR offset and shared-tuple regressions: exit 0; target verbose subtest has explicit RUN/PASS.
 - [x] Run `go vet ./...`: exit 0.
-- [x] Run the full local test suite: exit 0; 18,363 run, 18,367 pass, seven skip, zero fail/build-fail.
-- [x] Inspect every root-level `debug*.log`; only `debug.log` exists and target subtests have explicit JSONL run/pass.
+- [x] Run the full local test suite: exit 0; 18,363 run events, 18,367 pass events, seven skip events, zero fail events and zero build-fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `5cd3ea206a8876ffc26675a9999d1670a49431d5`, 24,866,345 bytes. Target subtest has explicit JSONL run/pass.
 - [x] Ignore CI results.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The exact table-end truncation boundary is rejected; no production parser change was required.
 
-
 **Code commit:** `04cf7d8a19735f43b4e2ab71ba8591500414ecec`.
+
+**Tested checkout baseline:** `45671f8298651f9c38c8fd9a82048c58aaa47139`, containing the Stage 4714 implementation.
+
+**Validation log interval:** `2026-12-30T23:45:30.8938131+08:00`–`2026-12-30T23:46:04.2670418+08:00`.
 
 **Focused local test command:**
 
@@ -4859,20 +4863,23 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Inspect `parseGvarTable`: shared tuple coordinates are signed F2Dot14 values and must remain within the normalized interval [-1, 1].
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
-- [x] Cover both valid endpoints (-16384 and 16384), immediate out-of-range values (-16385 and 16385), and the signed 16-bit extremes (-32768 and 32767).
+- [x] Cover both valid endpoints (-16384 and 16384), immediate out-of-range values (-16385 and 16385), and signed 16-bit extremes (-32768 and 32767).
 - [x] Require invalid values to return the explicit shared-tuple axis range error; require valid endpoints to decode exactly to -1 and 1.
-- [ ] Run `gofmt -w font_test.go`.
-- [x] Run focused GVAR structural parsing tests: exit 0; target verbose subtests RUN/PASS.
-- [x] Run related GVAR offset and shared-tuple regressions: exit 0; target verbose subtests RUN/PASS.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR structural parsing tests: exit 0; all six new boundary subtests have explicit verbose RUN/PASS.
+- [x] Run related GVAR offset and shared-tuple regressions: exit 0; all six new boundary subtests have explicit verbose RUN/PASS.
 - [x] Run `go vet ./...`: exit 0.
-- [x] Run the full local test suite: exit 0; 18,363 run, 18,367 pass, seven skip, zero fail/build-fail.
-- [ ] Inspect every root-level `debug*.log`; verify tested checkout contains the code commit and target JSONL subtests have explicit run/pass.
+- [x] Run the full local test suite: exit 0; 18,363 run events, 18,367 pass events, seven skip events, zero fail events and zero build-fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `5cd3ea206a8876ffc26675a9999d1670a49431d5`, 24,866,345 bytes. All six target subtests have explicit JSONL run/pass.
 - [x] Ignore CI results.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The exact table-end truncation boundary is rejected; no production parser change was required.
-
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All six normalized-coordinate boundary cases pass.
 
 **Code commit:** `60b0354c1975c464a1bebb3339cef219026395b1` (final test placement correction).
+
+**Tested checkout baseline:** `45671f8298651f9c38c8fd9a82048c58aaa47139`, containing the Stage 4715 implementation.
+
+**Validation log interval:** `2026-12-30T23:45:30.8938131+08:00`–`2026-12-30T23:46:04.2670418+08:00`.
 
 **Focused local test command:**
 
@@ -4891,19 +4898,6 @@ go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
-
-- [x] Run `gofmt -w font_test.go`: exit 0.
-- [x] Run focused GVAR structural parsing tests: exit 0; verbose output contains the target subtest RUN/PASS.
-- [x] Run related GVAR offset and shared-tuple regressions: exit 0; verbose output contains the target subtest RUN/PASS.
-- [x] Run `go vet ./...`: exit 0.
-- [x] Run the full local test suite: exit 0; JSONL contains 18,363 run events, 18,367 pass events, seven skip events, zero fail events and zero build-fail events.
-- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `5cd3ea206a8876ffc26675a9999d1670a49431d5`, 24,866,345 bytes. Target subtests have explicit run/pass events.
-- [x] Ignore CI results.
-
-**Validation evidence:** tested checkout `45671f8298651f9c38c8fd9a82048c58aaa47139`, which contains the code commit and is the pulled main baseline recorded in the log. JSONL test interval: `2026-12-30T23:45:30.8938131+08:00`–`2026-12-30T23:46:04.2670418+08:00`. The later current `main` commit `8dc721f` only adds the test log; it does not change tested source.
-
----
-
 
 ## Font Stage 4716 — enforce the single-zero-byte GVAR glyph-record padding boundary (2026-12-30)
 
