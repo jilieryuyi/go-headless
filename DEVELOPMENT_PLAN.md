@@ -2083,7 +2083,7 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Scope truncation rejection to the three row-aware readers: full decoder, encoded-length preflight, and ItemVariationData range probe.
 - [x] Keep `validateItemVariationStoreRegionIndices` and `itemVariationStoreRegionListRange` outside this assertion: they deliberately validate region references / declared overlap boundaries without validating delta-row payload completeness. The first local run demonstrated this distinction; their acceptance is not a row-decoding defect.
 - [x] Reviewed root `debug.log` (blob SHA `4ca3442522c4c95994f564116f53bb03205f17d4`). `gofmt` exited 0; the focused command in the log targeted Stage 4596 rather than Stage 4598; related regression and full-suite commands exited 1 due the over-broad five-reader assertion. No build failure or panic was reported.
-- [x] Narrowed the test to the three readers that calculate/validate delta-row extents. Test correction commit: `5ab6b61c7928f5d7a3c15cd3f7e6777b62cc903d`.
+- [x] Narrowed the test to the three readers that calculate/validate delta-row extents. Test correction commits: `5ab6b61c7928f5d7a3c15cd3f7e6777b62cc903d`, `34eb481d151c895600a67172bcd26f0462c3e44f`, `cd99d24b993274beebf3b4baa7765e9d9240ad1f`, and `885fcc3017a438ee58ada891013ccb2065851128` (final correction retains the ItemVariationData range probe).
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused Stage 4598 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows$' -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
@@ -2091,6 +2091,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST CORRECTED; validation pending. Initial test commit: `b211c582b93453481b7d5bcf61759b524ec5226a`. Scope correction: `5ab6b61c7928f5d7a3c15cd3f7e6777b62cc903d`. CI results remain ignored.
+**Status:** TEST CORRECTED; validation pending. Initial test commit: `b211c582b93453481b7d5bcf61759b524ec5226a`. Scope correction commits: `5ab6b61c7928f5d7a3c15cd3f7e6777b62cc903d`, `34eb481d151c895600a67172bcd26f0462c3e44f`, `cd99d24b993274beebf3b4baa7765e9d9240ad1f`, `885fcc3017a438ee58ada891013ccb2065851128`. The final test checks the decoder, encoded-length preflight, and ItemVariationData range probe. CI results remain ignored.
 
 **Acceptance:** The three row-aware readers reject every incomplete final-row suffix for all four delta encodings, even when the following valid VariationRegionList occupies the missing bytes. The region-index preflight and region-list range probe retain their narrower contracts and are not required to parse delta rows.
