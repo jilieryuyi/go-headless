@@ -45268,6 +45268,24 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		}
 	})
 
+
+	t.Run("zero requested deltas preserve the entire following stream", func(t *testing.T) {
+		data := []byte{0x00, 0x2a, 0x7f}
+		got, consumed, err := decodeGvarPackedDeltas(data, 0)
+		if err != nil {
+			t.Fatalf("decode zero deltas: %v", err)
+		}
+		if got == nil || len(got) != 0 {
+			t.Fatalf("zero-count result = %#v; want non-nil empty slice", got)
+		}
+		if consumed != 0 {
+			t.Fatalf("zero-count decoder consumed %d bytes; want 0", consumed)
+		}
+		if !reflect.DeepEqual(data, []byte{0x00, 0x2a, 0x7f}) {
+			t.Fatalf("zero-count decoder modified following stream: %v", data)
+		}
+	})
+
 }
 
 func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
