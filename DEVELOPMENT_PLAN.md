@@ -2212,9 +2212,10 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4607 — zero segment maps with implicit axis-index map and active variation store (2026-12-30)
 
-- [ ] Reuse `font_test.go`; do not add a test file.
-- [ ] Add a regression using `makeAvar2Table(8192, false)`: remove the SegmentMaps record, preserve null `axisIndexMapOffset`, and relocate the non-null `varStoreOffset` to follow the fixed header.
-- [ ] Verify the implicit axis-index mapping still selects the default per-axis VariationIndex and applies the ItemVariationStore delta; expected coordinate is 0.375.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Add `TestNormalizeVariationCoordinatesAvar2ZeroSegmentMapsUsesImplicitAxisIndexMap` using `makeAvar2Table(8192, false)`: remove the SegmentMaps record, preserve null `axisIndexMapOffset`, and relocate the non-null `varStoreOffset` to follow the fixed header.
+- [x] Verify the implicit axis-index mapping selects the default per-axis VariationIndex and applies the ItemVariationStore delta; expected coordinate is 0.375.
+- [x] Commit regression directly to `main`: `634bf82b5f460cee3c1938e085b0c1facc0586fb`.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused Stage 4607 test.
 - [ ] Run related `Avar|VariationCoordinates|VariationAxes|Fvar` regressions.
