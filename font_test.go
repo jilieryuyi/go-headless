@@ -45384,6 +45384,30 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 			})
 		}
 	})
+	t.Run("decoded shared point indices own storage independent of serialized input", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData:     []byte{2, 1, 0, 2, 1, 1, 2, 0x81},
+			tuples:             []gvarTupleVariationHeader{{dataSize: 4}},
+		}
+		decoded, err := glyph.decodeTupleVariations(8)
+		if err != nil {
+			t.Fatalf("decode shared point-number stream: %v", err)
+		}
+		if len(decoded) != 1 || !reflect.DeepEqual(decoded[0].points, []uint16{0, 2}) {
+			t.Fatalf("decoded shared points = %+v; want [0 2]", decoded)
+		}
+		originalInput := append([]byte(nil), glyph.serializedData...)
+		decoded[0].points[1] = 5
+		if !reflect.DeepEqual(glyph.serializedData, originalInput) {
+			t.Fatalf("mutating decoded points changed serialized input: got %v, want %v", glyph.serializedData, originalInput)
+		}
+		glyph.serializedData[3] = 7
+		if decoded[0].points[1] != 5 {
+			t.Fatalf("mutating serialized point stream changed decoded points: %v", decoded[0].points)
+		}
+	})
+
 	t.Run("tuple headers and axis vectors remain unchanged", func(t *testing.T) {
 		cloneHeaders := func(headers []gvarTupleVariationHeader) []gvarTupleVariationHeader {
 			cloned := append([]gvarTupleVariationHeader(nil), headers...)
