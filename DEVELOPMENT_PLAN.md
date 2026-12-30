@@ -6652,11 +6652,13 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4791 — validate zero-peak GVAR axes after scalar underflow (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
-- [ ] Add an ordinary-tuple case where two valid tiny factors underflow the accumulated scalar, but a later zero-peak axis with an out-of-range normalized coordinate is still rejected.
-- [ ] Add the corresponding intermediate-tuple case.
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add an ordinary-tuple case where two valid tiny factors underflow the accumulated scalar, but a later zero-peak axis with an out-of-range normalized coordinate is still rejected.
+- [x] Add the corresponding intermediate-tuple case.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. This closes the remaining validation-order boundary where a later zero-peak axis must not bypass normalized-coordinate validation after prior factors have underflowed to zero. Tests remain grouped in the existing GVAR scalar table.
+**Status:** IN PROGRESS. Both cases are committed to `font_test.go`'s existing scalar table; no production code or new test file was added.
+
+**Test commit:** dd1d2f0d7f42c976f5606491f55bef725a540690.
