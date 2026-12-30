@@ -46643,6 +46643,24 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("composite varied point domain = %#v, want %#v", got, want)
 	}
+
+	t.Run("maximum tuple count is accepted", func(t *testing.T) {
+		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
+		for i := range maximum {
+			maximum[i].peak = []float64{1}
+		}
+		if _, err := applyGvarCompositeTupleVariations(0, maximum, []float64{0}); err != nil {
+			t.Fatalf("maximum in-range composite tuple count was rejected: %v", err)
+		}
+	})
+
+	t.Run("tuple count limit is enforced before scalar evaluation", func(t *testing.T) {
+		excessive := make([]decodedGvarTupleVariation, maxGvarTupleCount+1)
+		if _, err := applyGvarCompositeTupleVariations(0, excessive, nil); err == nil ||
+			!strings.Contains(err.Error(), "composite gvar tuple count exceeds limit") {
+			t.Fatalf("over-limit composite tuple application error = %v, want tuple-count limit error", err)
+		}
+	})
 }
 
 func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
