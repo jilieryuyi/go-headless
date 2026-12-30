@@ -26,6 +26,7 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
