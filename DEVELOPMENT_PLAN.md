@@ -3681,3 +3681,6 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^TestParseHVARVVARTablesPreser
 **Status:** IN_PROGRESS. Test commit `52a5fcd97202722f164996f6220e896adb18f41d` adds API-level maximum-glyph coverage for the implicit advance maps. Production code is unchanged. The Stage 4679 parser-level test and this new Stage 4680 API-level test both still require local validation; the existing root `debug.log` predates the Stage 4679 test commit and is not evidence for either new test.
 
 **Acceptance:** HVAR and VVAR both accept a valid 65,535-glyph fixture and apply the implicit `(outer=0, inner=65534)` variation row to glyph 65,534 without truncation, incorrect fallback, or panic. The focused, related, and full local tests must pass.
+
+
+**Validation recheck (2026-12-30):** The latest tester batch could not be submitted because the local tester endpoint was unreachable. The only root `debug.log` currently present has blob SHA `1f62fbfcdecfa98ebd22bc31d74c9d0123d2dd01`; its recorded checkout baseline is `fc0a5d2da` and it contains Stage 4678 validation, not execution records for the Stage 4679/4680 test commits. Therefore this log is stale for these stages. No local test exit status is available; keep both stages pending and do not infer pass/fail.
