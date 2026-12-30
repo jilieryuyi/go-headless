@@ -70853,9 +70853,22 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 		{start: 12, end: 20, kind: variationRangeMap},
 		{start: 20, end: 28, kind: variationRangeStore},
 		{start: 10, end: 14, kind: variationRangeMap},
+		{start: 24, end: 24, kind: variationRangeMap}, // empty extent
+		{start: 30, end: 20, kind: variationRangeStore}, // reversed extent
+		{start: 32, end: 40, kind: variationStorageRangeKind(255)}, // unknown kind
 	}
 
 	wantValid := func(ranges []variationStorageRange) bool {
+		for _, current := range ranges {
+			if current.start >= current.end {
+				return false
+			}
+			switch current.kind {
+			case variationRangeHeader, variationRangeStore, variationRangeMap:
+			default:
+				return false
+			}
+		}
 		for i := range ranges {
 			for j := i + 1; j < len(ranges); j++ {
 				a, b := ranges[i], ranges[j]
@@ -70891,8 +70904,9 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 		}
 	}
 
-	// Check every ordered list from length zero through six. This includes
-	// empty and singleton inputs as well as every shorter permutation.
+	// Check every ordered list from length zero through six. The templates
+	// include valid ranges plus empty, reversed, and unknown-kind entries,
+	// so malformed ranges are exercised in mixed overlapping inputs.
 	check(nil)
 	var enumerate func(indices []int, remaining int)
 	enumerate = func(indices []int, remaining int) {
