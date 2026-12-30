@@ -69303,3 +69303,103 @@ func TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount(t *testi
 			ranges, childStart, regionStart)
 	}
 }
+
+// TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount exercises
+// the maximum region-index width when every delta uses the int16 representation.
+func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testing.T) {
+	const (
+		regionIndexCount = 1<<16 - 1
+		regionCount      = maxVariationRegions - 1
+		axisCount        = 1
+		itemCount        = 1
+		wordDeltaCount   = regionIndexCount
+	)
+	const (
+		headerEnd   = 12
+		childStart  = headerEnd
+		childHeader = 6
+	)
+	indicesStart := childStart + childHeader
+	deltaStart := indicesStart + regionIndexCount*2
+	regionStart := deltaStart + wordDeltaCount*2
+	regionEnd := regionStart + 4 + axisCount*regionCount*6
+	data := make([]byte, regionEnd)
+
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], uint32(regionStart))
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], uint32(childStart))
+	binary.BigEndian.PutUint16(data[childStart:childStart+2], itemCount)
+	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], wordDeltaCount)
+	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], regionIndexCount)
+
+	for i := 0; i < regionIndexCount; i++ {
+		binary.BigEndian.PutUint16(data[indicesStart+i*2:indicesStart+i*2+2], uint16(i%regionCount))
+	}
+	putWord := func(index int, value int16) {
+		offset := deltaStart + index*2
+		binary.BigEndian.PutUint16(data[offset:offset+2], uint16(value))
+	}
+	putWord(0, -32768)
+	putWord(1, 32767)
+	putWord(regionIndexCount/2, -1)
+	putWord(regionIndexCount-1, 1234)
+
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], axisCount)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], regionCount)
+	// Zero-filled axis triples are valid neutral variation regions.
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode maximum all-word region-index count: %v", err)
+	}
+	if store.AxisCount != axisCount || len(store.Regions) != regionCount || len(store.Data) != 1 {
+		t.Fatalf("decoded dimensions = axes:%d regions:%d data:%d; want %d, %d, 1",
+			store.AxisCount, len(store.Regions), len(store.Data), axisCount, regionCount)
+	}
+	child := store.Data[0]
+	if len(child.RegionIndices) != regionIndexCount || len(child.Deltas) != itemCount {
+		t.Fatalf("decoded child dimensions = indices:%d rows:%d; want %d, %d",
+			len(child.RegionIndices), len(child.Deltas), regionIndexCount, itemCount)
+	}
+	for _, index := range []int{0, 1, regionIndexCount / 2, regionIndexCount - 1} {
+		if got, want := child.RegionIndices[index], uint16(index%regionCount); got != want {
+			t.Fatalf("region index %d = %d, want %d", index, got, want)
+		}
+	}
+	row := child.Deltas[0]
+	if len(row) != regionIndexCount {
+		t.Fatalf("decoded delta width = %d, want %d", len(row), regionIndexCount)
+	}
+	for index, want := range map[int]int32{
+		0: -32768,
+		1: 32767,
+		regionIndexCount / 2: -1,
+		regionIndexCount - 1: 1234,
+	} {
+		if got := row[index]; got != want {
+			t.Fatalf("decoded delta[%d] = %d, want %d", index, got, want)
+		}
+	}
+
+	if length, err := itemVariationStoreEncodedLength(data); err != nil || length != regionEnd {
+		t.Fatalf("encoded length = %d, error = %v; want %d", length, err, regionEnd)
+	}
+	if err := validateItemVariationStoreRegionIndices(data); err != nil {
+		t.Fatalf("validate maximum all-word region-index count: %v", err)
+	}
+	if start, end, err := itemVariationStoreRegionListRange(data); err != nil ||
+		start != uint64(regionStart) || end != uint64(regionEnd) {
+		t.Fatalf("region-list range = [%d,%d), error = %v; want [%d,%d)",
+			start, end, err, regionStart, regionEnd)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe maximum all-word ItemVariationData range: %v", err)
+	}
+	if len(ranges) != 1 || ranges[0].start != uint64(childStart) || ranges[0].end != uint64(regionStart) {
+		t.Fatalf("ItemVariationData ranges = %#v; want one range [%d,%d)",
+			ranges, childStart, regionStart)
+	}
+}
+
