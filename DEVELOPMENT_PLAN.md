@@ -5048,7 +5048,7 @@ go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -ti
 - [ ] Ignore CI results.
 - [ ] Record the next user-provided root log's blob SHA, actual command outcomes, test events, failures, and checkout provenance.
 
-**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL TEST VALIDATION PENDING. Stage 4718 and Stage 4719 Go test validation also remain unknown: the latest root `debug.log` (Blob SHA `f70ae26285cde09525c03b5efa35e0d52aa95643`) contains only `go vet ./...` and `gofmt -w font_test.go`, with no `go test` command or test events.
+**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; FORMATTING AND `go vet ./...` PASSED; GO TEST VALIDATION PENDING. The latest root `debug.log` (Blob SHA `14f3f36e7f0928e27dc1e2dbab732b97dab89039`, 559 bytes) confirms `git pull` advanced to plan commit `2cbd3ff4c` and records `gofmt -w font_test.go` plus `go vet ./...`, both exit 0; it contains no `go test` command or test events. Stage 4718 and Stage 4719 test validation also remain unknown.
 
 **Code/test commit:** `290c9f7a46d76d9c1a7a9f19e0ad84bea7d2502b`.
 
