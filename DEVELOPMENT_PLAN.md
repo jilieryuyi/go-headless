@@ -5517,6 +5517,10 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 ```sh
 go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding
+```
+
+---
+
  -count=1 -v -timeout=180s
 ```
 
