@@ -5109,7 +5109,7 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 ```
 
 
-## Font Stage 4723 — make concurrent navigation test signals retry-safe (2026-12-31)
+## Navigation Stage 4723 — make concurrent navigation test signals retry-safe (2026-12-31)
 
 - [x] Inspect the latest root `debug.log`: the full local test run emitted repeated `net/http` handler panic diagnostics, `close of closed channel`, from `TestFailedAncestorCandidatePreservesCommittedDescendantRuntime` at `page_test.go`.
 - [x] Confirm the handler closes `ancestorStarted` and `descendantStarted` unconditionally, although navigation retries can issue multiple requests to either endpoint.
