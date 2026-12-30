@@ -225,6 +225,9 @@ func validateItemVariationStoreRegionIndices(data []byte) error {
 		if offset < headerEnd || offset > uint64(len(data))-6 {
 			return fmt.Errorf("goheadless: invalid ItemVariationData extent")
 		}
+		if offset < regionEnd && offset+6 > regionStart {
+			return fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
 		indexCount := uint64(binary.BigEndian.Uint16(data[int(offset)+4 : int(offset)+6]))
 		indicesStart := offset + 6
 		if indexCount*2 > uint64(len(data))-indicesStart {
@@ -276,6 +279,15 @@ func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
 	regionEnd := regionStart + 4 + axisCount*regionCount*6
 	if regionEnd > uint64(len(data)) {
 		return 0, 0, fmt.Errorf("goheadless: truncated VariationRegionList")
+	}
+	for i := uint64(0); i < dataCount; i++ {
+		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
+		if offset < headerEnd || offset > uint64(len(data))-6 {
+			return 0, 0, fmt.Errorf("goheadless: invalid ItemVariationData extent")
+		}
+		if offset < regionEnd && offset+6 > regionStart {
+			return 0, 0, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
 	}
 	return regionStart, regionEnd, nil
 }
