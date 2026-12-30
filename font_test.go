@@ -43885,6 +43885,21 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("long glyph-data offset array rejects truncated terminal entry", func(t *testing.T) {
+		for _, truncatedBytes := range []int{1, 2, 3, 4} {
+			t.Run(fmt.Sprintf("missing_%d_bytes", truncatedBytes), func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, 1, nil, true, [][]byte{nil})
+				data = data[:len(data)-truncatedBytes]
+
+				if _, err := parseGvarTable(data, 1, 1); err == nil ||
+					!strings.Contains(err.Error(), "truncated gvar glyph variation offsets") {
+					t.Fatalf("parse long-offset table missing %d terminal offset bytes error = %v, want truncated-offset rejection",
+						truncatedBytes, err)
+				}
+			})
+		}
+	})
+
 	t.Run("long glyph-data offsets reject descending entries", func(t *testing.T) {
 		glyphRecords := [][]byte{
 			{0x11, 0x22},
