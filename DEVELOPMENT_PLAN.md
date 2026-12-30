@@ -6850,10 +6850,23 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Expand the existing axis-order regression in `font_test.go` from representative rotations to all six permutations of each three-axis factor set.
 - [x] Cover both half-subnormal-above-tie and 1.5-subnormal-above-tie products with exact expected float64 results.
 - [x] Run each permutation in ordinary and intermediate tuple modes.
-- [ ] Run gofmt, focused scalar tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
-- [ ] Inspect every root `debug*.log` and verify the latest test commit is included in the runner checkout. Ignore CI results.
+- [x] Run gofmt, focused scalar tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
+- [x] Inspect every root `debug*.log` and verify the latest test commit is included in the runner checkout. Ignore CI results.
 
-**Status:** IN PROGRESS. This extends Stage 4802's representative axis-position checks to all six permutations, including swapping the two non-tiny factors while holding the tiny factor in each position. Test-only change in the existing `font_test.go`; no production code or new test file.
+**Status:** COMPLETED AND VALIDATED ON `main`. All six permutations of both three-axis factor sets passed with exact expected results in ordinary and intermediate tuple modes.
 
 **Test commit:** `858f307b765498e54eabb7a99446aae0cf1a2bfb`.
+
+**Validation feedback (2026-12-31):** Root contains exactly one matching log, `debug.log`, Blob SHA `4425de9398f78cf4cc875f56efd1fc26c1a82c73`, listed size 25,155,170 bytes and fetched text length 25,155,134 characters. Runner fast-forwarded from `bdd276818` to `8990ce08b`, which includes the test commit. `gofmt -w font_test.go`, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s` all recorded explicit exit code 0. Full-suite stream: 104,231 valid JSON records, zero malformed JSON records, plus runner wrapper lines; 18,589 run events, 18,593 pass events (including package-level passes), 7 skips, zero fail events. The stream ends with runner `exit 0`. Full-suite window: 2026-12-31 07:01:24.9040907–07:01:57.8305422 +08:00. No failure, panic, fatal, or compile diagnostics found. CI results ignored.
+
+## Font Stage 4804 — verify GVAR tuple payload padding boundaries (2026-12-31)
+
+- [ ] Extend existing GVAR tuple decoding tests in `font_test.go`; do not add a test file.
+- [ ] Verify short-offset glyph records accept only the permitted single zero padding byte after all tuple payloads.
+- [ ] Verify long-offset glyph records reject trailing padding, and both offset modes reject nonzero or multi-byte trailing data.
+- [ ] Verify exact tuple `dataSize` boundaries remain enforced when private/shared point-number streams and X/Y delta streams are decoded.
+- [ ] Run gofmt, focused GVAR tuple decoding tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
+- [ ] Inspect every root `debug*.log`, confirm runner checkout includes the test commit, and validate all command exits and JSONL output. Ignore CI results.
+
+**Status:** IN PROGRESS. Test the existing distinction between short-offset record alignment padding and long-offset records, including malformed trailing-byte variants. Keep the work in the existing `font_test.go`; production changes only if a regression exposes incorrect behavior.
 
