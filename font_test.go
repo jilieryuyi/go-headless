@@ -43828,6 +43828,26 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum short glyph-data offset", func(t *testing.T) {
+		const maximumOffset = int(^uint16(0)) * 2
+		glyphData := make([]byte, maximumOffset)
+		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyphData})
+
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse maximum short-offset gvar table: %v", err)
+		}
+		if len(parsed.glyphDataOffsets) != 2 {
+			t.Fatalf("glyph offset count = %d, want 2", len(parsed.glyphDataOffsets))
+		}
+		if parsed.glyphDataOffsets[0] != 0 || parsed.glyphDataOffsets[1] != uint32(maximumOffset) {
+			t.Fatalf("glyph data offsets = %v, want [0 %d]", parsed.glyphDataOffsets, maximumOffset)
+		}
+		if parsed.glyphDataOffset+uint64(parsed.glyphDataOffsets[1]) != uint64(len(data)) {
+			t.Fatalf("terminal glyph data offset = %d, want table length %d", parsed.glyphDataOffset+uint64(parsed.glyphDataOffsets[1]), len(data))
+		}
+	})
+
 	t.Run("shared tuple allocation budget exact boundary", func(t *testing.T) {
 		const sharedTupleCount = maxGvarDecodedValues / maxFvarAxes
 		sharedTuples := make([][]int16, sharedTupleCount)
