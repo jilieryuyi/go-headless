@@ -71708,3 +71708,47 @@ func factorialForTest(n int) int {
 	}
 	return result
 }
+
+// TestParseHVARVVARTablesPreserveImplicitMetricMaps verifies that zero map
+// offsets remain absent and therefore retain the OpenType implicit
+// (outer=0, inner=glyph) mapping for every metric slot.
+func TestParseHVARVVARTablesPreserveImplicitMetricMaps(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200, 300)
+
+	t.Run("HVAR", func(t *testing.T) {
+		data := makeHVARTableWithMaps(store, [3][]byte{nil, nil, nil})
+		parsed, err := parseHVARTable(data, 1)
+		if err != nil {
+			t.Fatalf("parse HVAR with omitted metric maps: %v", err)
+		}
+		maps := []*deltaSetIndexMap{parsed.advanceMap, parsed.lsbMap, parsed.rsbMap}
+		for slot, mapping := range maps {
+			if mapping != nil {
+				t.Fatalf("HVAR map slot %d = %#v, want nil for zero offset", slot, mapping)
+			}
+			for _, glyph := range []uint16{0, 1, 2, 17, 65535} {
+				if got, want := mapping.index(glyph), (deltaSetIndex{outer: 0, inner: glyph}); got != want {
+					t.Fatalf("HVAR implicit map slot %d glyph %d = %#v, want %#v", slot, glyph, got, want)
+				}
+			}
+		}
+	})
+
+	t.Run("VVAR", func(t *testing.T) {
+		data := makeVVARTable(store, [4][]byte{nil, nil, nil, nil})
+		parsed, err := parseVVARTable(data, 1)
+		if err != nil {
+			t.Fatalf("parse VVAR with omitted metric maps: %v", err)
+		}
+		for slot, mapping := range parsed.maps {
+			if mapping != nil {
+				t.Fatalf("VVAR map slot %d = %#v, want nil for zero offset", slot, mapping)
+			}
+			for _, glyph := range []uint16{0, 1, 2, 17, 65535} {
+				if got, want := mapping.index(glyph), (deltaSetIndex{outer: 0, inner: glyph}); got != want {
+					t.Fatalf("VVAR implicit map slot %d glyph %d = %#v, want %#v", slot, glyph, got, want)
+				}
+			}
+		}
+	})
+}
