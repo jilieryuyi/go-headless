@@ -3111,14 +3111,14 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Add a two-row LONG_WORDS ItemVariationData fixture with one int32 prefix and one int16 suffix per row; omit the final row's last int16 byte so the VariationRegionList begins at that missing byte.
 - [ ] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the same malformed fixture.
 - [ ] Commit directly to `main`; do not create a development branch.
-- [ ] Run `gofmt -w font_test.go`.
+- [x] Run `gofmt -w font_test.go`; exit 0.
 - [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowingFromRegionList
  -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next root `debug*.log`, record its blob SHA and exact local exit statuses, then update this stage.
+- [x] Review root `debug.log` blob SHA `0c681f346dad789c70206db5d83703bda477f602`: gofmt exit 0; focused, related, and full-suite commands each exit 1 due to compile error at `font_test.go:70475` (constant -2345 overflows uint16). JSONL records one main-package build-fail; no Stage 4647 test execution occurred. Fix the fixture encoding before revalidation.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This extends Stage 4646's ordinary int16-plus-int8 sibling-borrowing rejection to the LONG_WORDS int32-plus-int16 row layout across multiple rows.
+**Status:** IN PROGRESS. Initial validation exposed a test-fixture compile error: a negative constant was converted directly to `uint16`; the test now converts through a runtime `int16` variable. Stage 4647 remains unvalidated until the next local test batch.
 
 **Acceptance:** All four readers reject a truncated final LONG_WORDS mixed-width delta row instead of borrowing the missing int16 byte from the sibling VariationRegionList.
