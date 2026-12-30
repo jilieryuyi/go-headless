@@ -35374,12 +35374,19 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending.
 
-**Code commit:** PENDING.
+**Code commit:** `4101fabaf1cb00b7f92670db934171862508f1d8`.
 
 **Next local test command:**
 
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain)
+```
+
+**Full local suite after focused tests:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
  -count=1 -v -timeout=180s
 ```
 
