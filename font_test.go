@@ -46097,40 +46097,6 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
-	t.Run("shared axis metadata remains read-only during composite application", func(t *testing.T) {
-		sharedPeak := []float64{0.5}
-		sharedStart := []float64{0.25}
-		sharedEnd := []float64{0.75}
-		tuples := []decodedGvarTupleVariation{
-			{
-				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediate: true, allPoints: true,
-				xDeltas: []int16{1, 0, 0, 0, 2, 3}, yDeltas: []int16{-1, 0, 0, 0, -2, -3},
-			},
-			{
-				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediate: true, allPoints: true,
-				xDeltas: []int16{4, 0, 0, 0, 5, 6}, yDeltas: []int16{-4, 0, 0, 0, -5, -6},
-			},
-		}
-		wantPeak := []float64{0.5}
-		wantStart := []float64{0.25}
-		wantEnd := []float64{0.75}
-		if _, err := applyGvarCompositeTupleVariations(2, tuples, []float64{0.5}); err != nil {
-			t.Fatalf("apply composite tuples with shared axis metadata: %v", err)
-		}
-		if !reflect.DeepEqual(sharedPeak, wantPeak) ||
-			!reflect.DeepEqual(sharedStart, wantStart) ||
-			!reflect.DeepEqual(sharedEnd, wantEnd) {
-			t.Fatalf("shared composite axis metadata mutated: peak=%v start=%v end=%v", sharedPeak, sharedStart, sharedEnd)
-		}
-		for i := range tuples {
-			if !reflect.DeepEqual(tuples[i].peak, wantPeak) ||
-				!reflect.DeepEqual(tuples[i].start, wantStart) ||
-				!reflect.DeepEqual(tuples[i].end, wantEnd) {
-				t.Fatalf("composite tuple %d shared axis metadata mutated: peak=%v start=%v end=%v",
-					i, tuples[i].peak, tuples[i].start, tuples[i].end)
-			}
-		}
-	})
 
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
@@ -47575,6 +47541,41 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 				!reflect.DeepEqual(tuples[i].yDeltas, wantY) {
 				t.Fatalf("composite tuple %d shared decoded storage mutated: points=%v x=%v y=%v",
 					i, tuples[i].points, tuples[i].xDeltas, tuples[i].yDeltas)
+			}
+		}
+	})
+
+	t.Run("shared axis metadata remains read-only during composite application", func(t *testing.T) {
+		sharedPeak := []float64{0.5}
+		sharedStart := []float64{0.25}
+		sharedEnd := []float64{0.75}
+		tuples := []decodedGvarTupleVariation{
+			{
+				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediate: true, allPoints: true,
+				xDeltas: []int16{1, 0, 0, 0, 2, 3}, yDeltas: []int16{-1, 0, 0, 0, -2, -3},
+			},
+			{
+				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediate: true, allPoints: true,
+				xDeltas: []int16{4, 0, 0, 0, 5, 6}, yDeltas: []int16{-4, 0, 0, 0, -5, -6},
+			},
+		}
+		wantPeak := []float64{0.5}
+		wantStart := []float64{0.25}
+		wantEnd := []float64{0.75}
+		if _, err := applyGvarCompositeTupleVariations(2, tuples, []float64{0.5}); err != nil {
+			t.Fatalf("apply composite tuples with shared axis metadata: %v", err)
+		}
+		if !reflect.DeepEqual(sharedPeak, wantPeak) ||
+			!reflect.DeepEqual(sharedStart, wantStart) ||
+			!reflect.DeepEqual(sharedEnd, wantEnd) {
+			t.Fatalf("shared composite axis metadata mutated: peak=%v start=%v end=%v", sharedPeak, sharedStart, sharedEnd)
+		}
+		for i := range tuples {
+			if !reflect.DeepEqual(tuples[i].peak, wantPeak) ||
+				!reflect.DeepEqual(tuples[i].start, wantStart) ||
+				!reflect.DeepEqual(tuples[i].end, wantEnd) {
+				t.Fatalf("composite tuple %d shared axis metadata mutated: peak=%v start=%v end=%v",
+					i, tuples[i].peak, tuples[i].start, tuples[i].end)
 			}
 		}
 	})
