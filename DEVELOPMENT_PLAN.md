@@ -2648,14 +2648,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a one-row ItemVariationData child with all 65,535 region-index entries, the maximum 32,767 LONG_WORDS int32 deltas, and the remaining 32,768 int16 deltas.
 - [x] Verify signed int32 and int16 extrema and representative boundary values on both sides of the width transition, plus ordered valid region references.
 - [x] Verify decoded dimensions, row width, encoded extent, RegionList range, and physical child range.
-- [x] Commit the original regression directly to `main`: `59fc2d83b11f4be5a917a245f1bbcf7a67b2225`.
-- [x] Inspect the user's 2026-12-30 root `debug.log`: formatting exited 0, but focused and related variation runs failed because the fixture encoded 65,535 in the 15-bit count field, setting the LONG_WORDS flag and producing an undersized row. The full suite also failed on the same test; no production defect was demonstrated.
-- [x] Correct the fixture to set LONG_WORDS explicitly, encode 32,767 int32 deltas followed by 32,768 int16 deltas, and compute the VariationRegionList offset from the actual encoded row width.
-- [x] Commit the corrected regression directly to `main`: `765667ea39a5b715ae762e4669e3f94fe9785cc9`; no production parser change and no new test file.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordRegionIndexCount
+- [x] Commit the corrected regression directly to `main`: `765667ea39a5b715ae762e4669e3f94fe9785cc9`.
+- [x] Run `gofmt -w font_test.go`; latest root `debug.log` SHA `eb62a3d49c3116bcfa202181424b780bb39abfd0` records exit 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordRegionIndexCount$' -count=1 -v -timeout=180s`; explicit run/pass events, exit 0.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0, 18,174 run events, 18,178 pass events, 7 skips, zero fail/build-fail/panic events.
+- [x] Record all six local command exits as 0; ignore CI results.
+- [x] After every code commit, provide the exact next local test command in the response.
 
----
+**Status:** COMPLETED. The corrected LONG_WORDS maximum-region-index fixture passed its focused test, the related variation suite, and the full local Go suite. No production parser change was needed.
+
+**Acceptance:** A valid ItemVariationData row with the maximum uint16 region-index count and LONG_WORDS split (32,767 int32 deltas followed by 32,768 int16 deltas) is decoded and preflighted consistently without false overlap detection.
+
 
 ## Font Stage 4629 — cover maximum nonempty ItemVariationData region-index count (2026-12-30)
 
@@ -2781,3 +2785,22 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] After every code commit, provide the exact next local test command in the response.
 
 **Status:** COMPLETED. The focused regression ran and passed independently; the related suite and full JSONL suite also exited 0. Full-suite JSONL summary: 18,172 run events, 18,176 pass events, 7 skips, zero fail/build-fail/panic events. The log's final command exit code is 0. No production parser behavior changed; CI results remain ignored.
+---
+
+## Font Stage 4631 — cover maximum LONG_WORDS ItemVariationData row count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid ItemVariationData child with the maximum 65,535 rows, one region-index column, and one LONG_WORDS int32 delta per row.
+- [x] Verify signed int32 extrema and representative first, early, middle, and final row values.
+- [x] Verify decoded dimensions, encoded length, region-index preflight, VariationRegionList range, and exact physical child range.
+- [x] Commit the test directly to `main`: `7c34248559f7178187a6f84629b96001c34f91dc`; correct the VariationRegionList placement in follow-up commit `b9a4e777e9dad02c2fc1d763ccb877f100b86b98`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordItemCount$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local root `debug*.log` and exact exit codes before marking validation complete.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This stage extends maximum-row coverage to the wider LONG_WORDS int32 encoding; the new fixture is committed, but local formatting and runtime validation are pending.
+
+**Acceptance:** All 65,535 rows decode with one signed int32 delta each, and decoder/preflight helpers agree on the exact encoded extent and child range.
