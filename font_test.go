@@ -41814,6 +41814,33 @@ func TestGlyphHorizontalMetricsWithHVARRejectsOutOfRangeDeltaSetIndex(t *testing
 	}
 }
 
+func TestParseHVARTableRejectsMissingDeltaSetReferencesAcrossMetricMaps(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	cases := []struct {
+		name    string
+		mapping []byte
+	}{
+		{name: "missing outer index", mapping: []byte{0, 0x17, 0, 1, 1, 0}},
+		{name: "missing inner index", mapping: []byte{0, 0x07, 0, 1, 2}},
+	}
+	for mapIndex, mapName := range []string{"advance width", "left side bearing", "right side bearing"} {
+		for _, tc := range cases {
+			t.Run(mapName+"/"+tc.name, func(t *testing.T) {
+				var maps [3][]byte
+				maps[mapIndex] = tc.mapping
+				data := makeHVARTableWithMaps(store, maps)
+				original := append([]byte(nil), data...)
+				if _, err := parseHVARTable(data, 1); err == nil {
+					t.Fatalf("accepted %s DeltaSetIndexMap reference to missing delta set", mapName)
+				}
+				if !bytes.Equal(data, original) {
+					t.Fatalf("failed HVAR map validation mutated source bytes for %s", mapName)
+				}
+			})
+		}
+	}
+}
+
 func TestGlyphHorizontalMetricsWithVariationsPreservesStaticMetricsWithoutHVAR(t *testing.T) {
 	font := buildHVARMetricsTestFont(nil)
 	staticAdvance, staticBearing, err := font.GlyphHorizontalMetrics(1)
