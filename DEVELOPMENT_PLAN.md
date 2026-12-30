@@ -6482,10 +6482,27 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add a three-axis ordinary tuple where one mixed-sign axis is exactly at its peak (factor 1), while the other two axes contribute distinct fractional factors (0.5 and 0.25).
 - [x] Assert that the full product remains `0.125`, covering the exact-peak fast path in a multi-axis multiplication rather than only in a single-axis case.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. The exact-peak axis contributes a factor of one while the remaining axes contribute `0.5` and `0.25`, yielding the expected product `0.125`.
+
+**Test commit:** `2b8c95d1181e8cc2d6ad289bc64ed2fe6294079c` (one case added to the existing scalar test table; no production code or new test file).
+
+
+**Validation feedback (2026-12-31):** The only root-level match for `debug*.log` is `debug.log`, Blob SHA `92b1a0049c54bcb02e298dd55adf6b693327f96c`, 24,993,267 bytes. The runner pulled `main` from `95450487d` to `c674ef853`, and the tested checkout includes Stage 4780 test commit `2b8c95d1181e8cc2d6ad289bc64ed2fe6294079c`. The log records checkout, pull, `go vet ./...`, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s`; all seven recorded operations exited 0. Full-suite JSONL spans 2026-12-31 05:21:58–05:22:32 +08:00 and contains 18,502 run, 18,506 pass, 7 skip, and zero fail events. No panic, fatal, or build-failure diagnostics were found. CI results ignored.
+
+
+## Font Stage 4781 — verify ordinary GVAR scalar validation after an inactive middle axis (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a three-axis case where the middle axis makes the scalar zero, while a later active axis still contributes to the final zero product.
+- [x] Add a companion case proving a non-finite coordinate on the later axis is still rejected after the middle axis has already made the scalar zero.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — exact-peak factor in an ordinary three-axis GVAR scalar product; awaiting local validation.
+**Status:** IN PROGRESS — validation and zero-scalar propagation after an inactive middle axis; awaiting local validation.
 
-**Test commit:** 2b8c95d1181e8cc2d6ad289bc64ed2fe6294079c (one case added to the existing scalar test table; no production code or new test file).
+**Test commit:** d8ccfcb19c94e22763918a401f421e6f304671e0 (two cases added to the existing scalar test table; no production code or new test file).
