@@ -70616,15 +70616,15 @@ func TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromR
 		})
 	}
 }
- 
+
 // TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFromRegionList
 // verifies that the overlap-only VariationRegionList probe still accounts for
 // the complete delta payload without decoding or allocating its rows.
 func TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFromRegionList(t *testing.T) {
 	for _, tc := range []struct {
-		name          string
-		wordRaw       uint16
-		rowBytes      int
+		name     string
+		wordRaw  uint16
+		rowBytes int
 	}{
 		{name: "ordinary mixed-width", wordRaw: 1, rowBytes: 3},
 		{name: "LONG_WORDS mixed-width", wordRaw: 0x8001, rowBytes: 6},
