@@ -35144,3 +35144,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageRangesCollisionHeavyRandomOracle$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4675 — eight-range variation-storage permutation oracle (2026-12-30)
+
+- [x] Add the eight-range disjoint fixture (40,320 permutations) and duplicate-map-alias/nested-overlap fixture (20,160 unique permutations) to the existing `font_test.go`.
+- [x] Validate all 70,560 exhaustive orderings against the independent pairwise oracle and input-immutability checks.
+- [x] User root `debug.log` SHA `b9078b1aaca719c1266d8b697c6ca6276342784f`: gofmt, focused test, related regressions, and full local JSONL suite all exited 0; 18,283 run, 18,287 pass, 7 skip, 0 fail/build failure/panic. The pulled baseline `ff81aa5ca` includes code commit `c069f5f`.
+
+**Status:** COMPLETED. No production code or new test file was added.
+
+## Font Stage 4676 — nine-range variation-storage permutation oracle (2026-12-30)
+
+- [x] Add nine disjoint ranges (362,880 unique permutations).
+- [x] Add a nine-range multiset with two duplicate map-alias pairs, a nested overlap, and a disjoint tail (90,720 unique permutations).
+- [x] Compare every unique ordering against the independent O(n²) oracle and verify input immutability; aggregate expected count is 524,160.
+- [ ] Run gofmt, focused oracle, related regressions, and full local JSONL suite; inspect the next root `debug*.log`.
+
+**Status:** IN PROGRESS. Test changes committed to `main` as `e3f5d6274ba39bda5fb9e99ee356b12af7229843`. Runtime validation is pending. No new test file or production code change.
