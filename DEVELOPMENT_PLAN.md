@@ -6402,3 +6402,16 @@ go test -p 1 ./... -json -timeout=300s
 **Test commit:** `0ca50f9bbb62bf6d0030e59533e5722173694325` (two endpoint cases added to the existing scalar test table).
 
 **Validation feedback (2026-12-31):** The only root-level `debug*.log` is `debug.log`, Blob SHA `1b5eb1986924d72096a207d7bbd2ec12d4be09c2`, 24,982,698 bytes. The runner pulled `main` from `dbd81c7aa` to `f3c77ae08`, including the Stage 4774 test commit. The log records gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`; all eight recorded operations exited 0. Full-suite JSONL spans 2026-12-31 04:58:59–04:59:34 +08:00 and contains 18,494 run events, 18,498 pass events, 7 skips, and zero fail events. No panic/fatal/build-failure events were found. The optional TC39 test was skipped because the external Test262 checkout is absent. Current `main` HEAD at validation review is `188f9ba52d074b9d43a4b1fbd2db866e10a6b0c5`, which contains the test commit. CI results ignored.
+
+## Font Stage 4775 — cover the negative GVAR intermediate-region lower endpoint (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add the exact lower-bound coordinate for a negative peak and verify that its support scalar is zero.
+- [ ] Run gofmt on `font_test.go`.
+- [ ] Run the focused scalar test and the GVAR regression group.
+- [ ] Run `go vet ./...` and the complete local test suite.
+- [ ] Inspect every root `debug*.log`; verify the tested checkout contains the test commit, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS — negative-peak lower-endpoint symmetry coverage; awaiting local validation.
+
+**Test commit:** `ac8a4ee70bfc912f8fb303d7e4e1004161c06c87` (one exact lower-bound case added to the existing scalar test table; no production code or new test file).
