@@ -2348,11 +2348,25 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Cover the exact eight-byte boundary separately: the offset passes the outer bounds check, but the ItemVariationStore extent parser must reject the invalid payload safely.
 - [x] Null the axis-index-map offset in these cases so each assertion isolates VariationStore boundary handling.
 - [x] Commit regression tests directly to `main`: `b90561699f0bca28a69d3b03695e1a8fd6c62b18`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses. Ignore CI results.
-- [x] Keep all changes on `main`; after every code commit, provide the next local test command.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s` passed (exit 0); all thirteen malformed-table subtests passed.
+- [x] Related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0); the JSON stream contains no failing test, build failure, or panic events.
+- [x] Reviewed root `debug.log` (Blob SHA `e111b29c5a1c0c7c2ee8cb3b3d24cb3e95357364`, 24,582,919 bytes); checkout, pull, gofmt, full, focused, and related test command blocks all have explicit exit 0 markers.
+- [x] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This stage adds VariationStore EOF, truncated-header, and exact minimum-header boundary cases to the existing malformed avar 2.0 regression. Local validation is pending; CI results remain ignored.
+**Status:** COMPLETED. The three VariationStore table-end cases pass focused, related, and full local validation. Validation log Blob SHA: `e111b29c5a1c0c7c2ee8cb3b3d24cb3e95357364`. CI results remain ignored.
+
+
+## Font Stage 4616 — audit ItemVariationStore extent preflight against the full decoder (2026-12-30)
+
+- [ ] Compare `itemVariationStoreEncodedLength` and `parseOpenTypeItemVariationStore` acceptance rules for ItemVariationData headers, region indices, short-word rows, long-word rows, and zero-length rows.
+- [ ] Add focused regression cases to the existing ItemVariationStore font tests in `font_test.go`; do not add a test file.
+- [ ] Ensure the lightweight extent pass never reports a valid extent for bytes the full decoder rejects, and never computes a truncated/overlapping sibling extent as valid.
+- [ ] Preserve bounded reads and decoded-value budgets; do not weaken parser validation or add allocations to the preflight path.
+- [ ] Commit implementation and tests directly to `main`.
+- [ ] After the code commit, provide the exact next local test command in the response.
+- [ ] Run gofmt, focused ItemVariationStore tests, related avar/variation tests, and the full local suite; review the user-provided root `debug*.log` and record its Blob SHA and actual exit statuses.
+- [ ] Ignore CI results and keep tests grouped in the existing font test module.
+
+**Status:** IN PROGRESS. This stage audits the duplicated lightweight extent scanner against the full ItemVariationStore decoder, focusing on semantic parity and safe physical extent calculation.
