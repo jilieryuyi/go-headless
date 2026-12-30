@@ -6301,12 +6301,14 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4770 — accept and cumulatively apply repeated GVAR point indices (2026-12-31)
 
-- [ ] Align packed point-number decoding with OpenType: zero point-number deltas may repeat the previous point index; preserve repeated indices in decoded order.
-- [ ] Validate sparse tuple point domains as non-decreasing rather than strictly increasing.
-- [ ] Accumulate repeated X/Y deltas at the same simple-outline point before IUP interpolation.
-- [ ] Accumulate repeated X/Y deltas at the same composite component pseudo-point or phantom point.
-- [ ] Update existing GVAR decoder, simple-outline, inactive-tuple, and composite tests in `font_test.go`; do not add a test file.
+- [x] Align packed point-number decoding with OpenType: zero point-number deltas may repeat the previous point index; preserve repeated indices in decoded order.
+- [x] Validate sparse tuple point domains as non-decreasing rather than strictly increasing.
+- [x] Accumulate repeated X/Y deltas at the same simple-outline point before IUP interpolation.
+- [x] Accumulate repeated X/Y deltas at the same composite component pseudo-point or phantom point.
+- [x] Update existing GVAR decoder, simple-outline, inactive-tuple, and composite tests in `font_test.go`; do not add a test file.
 - [ ] Run gofmt, focused packed-point and tuple-expansion tests, GVAR regression tests, go vet, and the full suite.
 - [ ] Inspect all root `debug*.log` files and verify checkout ancestry, command exit codes, and JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. OpenType common variation formats explicitly allow repeated point indices in packed point-number data; each associated delta must be applied cumulatively. Current code rejects a zero point-number delta and treats sparse point indices as strictly increasing, which incorrectly rejects valid data and prevents cumulative application.
+**Implementation commits:** `06a04d20e7f737517324f5bc34f57bc7f98a4f9a` (decoder and application behavior), `b5cc1fa3ad78b02f75d369dfb8e883d65e24eee7` (decoder/simple/composite regression coverage). The initial stage plan was committed as `19c5e8362ccf702c5537a5321ff37f3a240061d0`.
+
+**Status:** IN PROGRESS — implementation and regression fixtures are committed; validation is pending. OpenType common variation formats explicitly allow repeated point indices in packed point-number data; each associated delta must be applied cumulatively. The decoder now preserves duplicate indices, sparse-domain validation accepts non-decreasing indices, and simple/composite expansion accumulates duplicate deltas.
