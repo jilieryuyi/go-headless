@@ -69273,9 +69273,9 @@ func TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount(t *testi
 		t.Fatalf("decoded delta width = %d, want %d", len(row), regionIndexCount)
 	}
 	for index, want := range map[int]int32{
-		0: -32768,
-		wordDeltaCount - 1: 32767,
-		wordDeltaCount: -128,
+		0:                    -32768,
+		wordDeltaCount - 1:   32767,
+		wordDeltaCount:       -128,
 		regionIndexCount - 1: 127,
 	} {
 		if got := row[index]; got != want {
@@ -69303,4 +69303,3 @@ func TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount(t *testi
 			ranges, childStart, regionStart)
 	}
 }
-
