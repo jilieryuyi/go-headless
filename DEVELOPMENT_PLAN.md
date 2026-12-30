@@ -6090,18 +6090,21 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover inactive intermediate tuples with start/end axis-count mismatch.
 - [x] Cover inactive intermediate tuples with invalid region bounds.
 - [x] Cover inactive ordinary tuples that incorrectly carry intermediate coordinates.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run the focused invalid composite tuple domain test and verify all five inactive metadata subtests explicitly pass.
-- [ ] Run the composite GVAR application and invalid-domain regression tests together.
-- [ ] Run the six-test GVAR regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root `debug*.log` and verify the runner fast-forwarded through the Stage 4761 test and plan commits.
-- [ ] Verify all required local test commands exit 0 and the full-suite JSONL has no fail/build-fail events.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run the focused invalid composite tuple domain test and verify all five inactive metadata subtests explicitly pass.
+- [x] Run the composite GVAR application and invalid-domain regression tests together.
+- [x] Run the six-test GVAR regression group.
+- [x] Run `go vet ./...`.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`.
+- [x] Inspect every root `debug*.log` and verify the runner fast-forwarded through the Stage 4761 test and plan commits.
+- [x] Verify all required local test commands exit 0 and the full-suite JSONL has no fail/build-fail events.
 
-**Status:** IN PROGRESS. Five inactive-tuple axis metadata validation cases have been committed directly to `main`; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All five malformed inactive composite tuple axis-metadata cases passed; the composite application/domain regressions, six-test GVAR regression group, `go vet ./...`, and full suite all exited 0.
 
 **Test commit:** `471d859ec7e541033f3ad7cc53ba92ad25234d66`.
+**Validated checkout:** `6075a1ba7df98dfd411cee9e3e9a0eeacda5f5d6`.
+**Validation log:** root `debug.log`, Blob SHA `fab7e694b67d7a6f852e075dde0c423fb00aed5b` (24,919,191 bytes).
+**Validation time:** 2026-12-31 03:37:02–03:37:36 +08:00. Runner fast-forwarded `6a2e4c6df..6075a1ba7`; all required commands exited 0. Full-suite JSONL: 18,458 run events, 18,456 test pass events, 2 test skips, 0 fail/build-fail; no panic/fatal.
 
 **Acceptance:** A composite GVAR tuple with scalar zero must still have valid axis metadata. Peak and coordinate axis counts must match; peak values and region bounds must be finite and in range; intermediate regions must have complete, valid bounds; and ordinary tuples must not carry intermediate-region coordinates.
 
@@ -6111,18 +6114,21 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add inactive simple-outline tuple cases for peak/coordinate axis-count mismatch, non-finite peak metadata, intermediate-region axis-count mismatch, invalid intermediate bounds, and ordinary tuples carrying intermediate coordinates.
 - [x] Give each case a valid all-points delta domain so the regression isolates axis metadata validation rather than point-domain validation.
 - [x] Assert each malformed tuple is rejected even when its normalized coordinate would otherwise make the tuple scalar zero.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates` and verify all five new subtests explicitly pass.
-- [ ] Run focused simple/composite inactive GVAR validation regressions together.
-- [ ] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root-level `debug*.log`, including `debug.log`, and verify the test runner checkout contains this commit.
-- [ ] Verify the full-suite JSONL has no fail/build-fail events and all package streams finish successfully. Ignore CI results.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run focused `TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates` and verify all five new subtests explicitly pass.
+- [x] Run focused simple/composite inactive GVAR validation regressions together.
+- [x] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
+- [x] Run `go vet ./...`.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`.
+- [x] Inspect every root-level `debug*.log`, including `debug.log`, and verify the test runner checkout contains this commit.
+- [x] Verify the full-suite JSONL has no fail/build-fail events and all package streams finish successfully. Ignore CI results.
 
-**Status:** IN PROGRESS. Five simple-outline integration regressions are committed; local validation is pending. The existing scalar evaluator already validates axis metadata before returning a zero scalar, so no production change is justified unless local execution exposes a defect.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All five malformed inactive simple-outline tuple metadata cases passed. The existing scalar evaluator validates axis metadata before returning a zero scalar; no production change was necessary.
 
 **Test commit:** `1d92091af639df1a446e455d01d9014fb8d73d40`.
+**Validated checkout:** `6075a1ba7df98dfd411cee9e3e9a0eeacda5f5d6`.
+**Validation log:** root `debug.log`, Blob SHA `fab7e694b67d7a6f852e075dde0c423fb00aed5b` (24,919,191 bytes).
+**Validation time:** 2026-12-31 03:37:02–03:37:36 +08:00. Runner fast-forwarded `6a2e4c6df..6075a1ba7`; gofmt, focused simple/composite tests, GVAR regression group, `go vet ./...`, and full suite all exited 0. Full-suite JSONL: 18,458 run events, 18,456 test pass events, 2 test skips, 0 fail/build-fail; no panic/fatal.
 
 **Acceptance:** Simple-outline GVAR application rejects malformed tuple axis metadata even when the tuple is inactive at the requested coordinates. All-points deltas are otherwise structurally valid, ensuring each case specifically exercises scalar metadata validation.
 
