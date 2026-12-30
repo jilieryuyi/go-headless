@@ -5546,16 +5546,19 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 - [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` table-driven test in `font_test.go`; do not create a test file.
 - [x] Snapshot each test case's input before decoding and assert that success and failure paths leave the serialized input unchanged.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
-- [ ] Run related packed point/delta and GVAR tuple/application/structural regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run the full local JSONL suite and inspect all root `debug*.log` files, including checkout ancestry and Blob SHA. Ignore CI results.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
+- [x] Run related packed point/delta and GVAR tuple/application/structural regressions.
+- [x] Run `go vet ./...`.
+- [x] Run the full local JSONL suite and inspect all root `debug*.log` files, including checkout ancestry and Blob SHA. Ignore CI results.
 
-- [ ] Validation evidence review: current root `debug.log` (Blob SHA `532beb703389e0c6b05aa4fa8644dc93d1b5741d`) is stale for this stage. Its runner checkout is `5e7e79b5d..7ded37fcb`, which predates code/test commit `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa`; it therefore cannot validate this regression. The log covers 2026-12-31 01:49:49.998–01:50:23.823 +08:00 and records 18,420 run / 18,424 pass / 7 skip / 0 fail events for the older baseline only.
-- [ ] Await a fresh root `debug.log` or `debug*.log` whose checkout includes `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa`; do not infer success from the older log.
+- [x] Inspect all root `debug*.log` files; only `debug.log` exists. Verified its Blob SHA `83e3b158491cf521923789a6fbe5ca2b8d0027b8` and complete content (24,869,433 characters).
+- [x] Verify runner checkout: `git pull` fast-forwarded `5cc8befc2..69dff1efc`; pull summary includes the `font_test.go` change from code/test commit `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa` and plan commits. The tested checkout therefore contains the Stage 4742 regression.
+- [x] Verify `gofmt -w font_test.go`, focused `TestOpenTypeGvarPackedDeltaDecoding`, related packed point/delta and GVAR tuple/application/structural regressions, `go vet ./...`, and `go test -p 1 ./... -json -timeout=300s`; all five commands exited 0.
+- [x] Verify the full-suite JSONL: 18,420 run events, 18,424 pass events, seven skips, zero fail/build-fail events. `TestOpenTypeGvarPackedDeltaDecoding/zero_output_leaves_input_untouched` has an explicit PASS event. No panic, fatal, or timeout diagnostics.
+- [x] Validation timestamps: 2026-12-31 01:56:21.388–01:56:55.017 +08:00. Ignore CI results.
 
-**Status:** IN_PROGRESS. Test-only regression committed to `main`; local validation is pending. No production-code change and no new test file.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The packed-delta decoder preserves caller-owned serialized bytes on valid, malformed, and zero-count paths. No production-code change and no new test file.
 
 **Code/test commit:** `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa`.
 
@@ -5571,3 +5574,35 @@ go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
 
+
+
+**Validation-log commit/baseline:** tested checkout `69dff1efc`; root `debug.log`, Blob SHA `83e3b158491cf521923789a6fbe5ca2b8d0027b8`.
+
+---
+
+## Font Stage 4743 — preserve serialized GVAR tuple payload input (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not create a test file.
+- [x] Add table-driven input snapshots for shared explicit point streams, private explicit point streams, implicit all-points streams, and malformed shared point streams.
+- [x] Assert `decodeTupleVariations` leaves the caller-owned `serializedData` unchanged on successful and failing paths.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
+- [ ] Run focused packed point/delta and GVAR tuple/application/structural regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local JSONL suite and inspect every root `debug*.log`, including checkout provenance and Blob SHA. Ignore CI results.
+
+**Status:** IN_PROGRESS. Test-only regression committed directly to `main`; local validation pending. No production-code change and no new test file.
+
+**Code/test commit:** `7dc5d29e86661fecb5b528d829f6eccb3cdcaba7`.
+
+**Acceptance:** `decodeTupleVariations` does not modify caller-owned serialized tuple bytes for shared/private/implicit point domains or malformed input. Decoded tuple values and error behavior remain unchanged.
+
+**Next local test commands:**
+
+```sh
+gofmt -w font_test.go
+go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
+go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarStructuralParsing)$' -count=1 -v -timeout=300s
+go vet ./...
+go test -p 1 ./... -json -timeout=300s
+```
