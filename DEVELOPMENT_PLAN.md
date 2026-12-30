@@ -3126,17 +3126,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4648 — reject a multi-row LONG_WORDS mixed-width first row borrowing from VariationRegionList (2026-12-30)
 
-- [x] Reuse `font_test.go`; do not add a test file.
+- [x] Reuse `font_test.go`; no new test file.
 - [x] Add a two-row LONG_WORDS ItemVariationData fixture with one int32 prefix and one int16 suffix per row; truncate the first row's final int16 delta so the VariationRegionList starts at the missing byte.
 - [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the malformed fixture.
 - [x] Commit directly to `main`: `7c3fd9c2acfff06c09e1403ae1d15b1c99b8c873`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthFirstRowBorrowingFromRegionList$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and exact command statuses, and update this stage.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0; Stage 4648 parent and all four reader subtests explicitly passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,255 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Record root `debug.log` blob SHA `d6b532d4f49671da4d6130222228784d406c3fdf`; ignore CI results.
+- [x] Record accurately that the standalone focused command in this batch targeted Stage 4646, not Stage 4648; it is not counted as Stage 4648 focused coverage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This complements Stage 4647's truncated final row by placing the truncation in the first row of a multi-row LONG_WORDS payload. It checks that each of the four independent reader/preflight paths enforces the ItemVariationData boundary before it can consume the following VariationRegionList. Validation is pending user-run local tests.
+**Status:** COMPLETED. The first-row truncation fixture passed through the related suite, and all four reader/preflight paths explicitly rejected borrowing the missing int16 byte from the sibling VariationRegionList. The standalone focused Stage 4648 command was not run in this batch; the related-suite evidence and full-suite evidence are recorded separately. CI results are ignored.
 
 **Acceptance:** All four readers reject a truncated first LONG_WORDS mixed-width row rather than borrowing its missing int16 byte from the sibling VariationRegionList.
