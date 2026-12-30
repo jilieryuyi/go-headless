@@ -68863,7 +68863,7 @@ func TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices(t *testing.T
 			if err != nil {
 				return err
 			}
-			if len(ranges) != 1 || ranges[0].start != childStart || ranges[0].end != regionStart {
+			if len(ranges) != 1 || ranges[0].start != childStart || ranges[0].end != uint64(regionStart) {
 				return fmt.Errorf("ItemVariationData ranges = %v, want [{%d %d}]",
 					ranges, childStart, regionStart)
 			}
