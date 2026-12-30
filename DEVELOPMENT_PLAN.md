@@ -3107,18 +3107,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4647 — reject a multi-row LONG_WORDS mixed-width delta row borrowing from VariationRegionList (2026-12-30)
 
-- [ ] Reuse `font_test.go`; do not add a test file.
-- [ ] Add a two-row LONG_WORDS ItemVariationData fixture with one int32 prefix and one int16 suffix per row; omit the final row's last int16 byte so the VariationRegionList begins at that missing byte.
-- [ ] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the same malformed fixture.
-- [ ] Commit directly to `main`; do not create a development branch.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Add a two-row LONG_WORDS ItemVariationData fixture with one int32 prefix and one int16 suffix per row; omit the final row's last int16 byte so the VariationRegionList begins at that missing byte.
+- [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the same malformed fixture.
+- [x] Commit directly to `main`; no development branch.
 - [x] Run `gofmt -w font_test.go`; exit 0.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowingFromRegionList
- -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [x] Review root `debug.log` blob SHA `0c681f346dad789c70206db5d83703bda477f602`: gofmt exit 0; focused, related, and full-suite commands each exit 1 due to compile error at `font_test.go:70475` (constant -2345 overflows uint16). JSONL records one main-package build-fail; no Stage 4647 test execution occurred. Fix the fixture encoding before revalidation.
-- [x] After every code commit, provide the exact next local test command in the response.
+- [x] Review root `debug.log` blob SHA `245cf1aa5e3c1aab9587113c15320766d304cd7f`.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0; Stage 4647 parent and all four subtests explicitly passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,250 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Record accurately that the standalone focused command in this batch targeted Stage 4646, not Stage 4647; it is not counted as Stage 4647 focused coverage.
+- [x] After every code commit, provide the exact next local test command in the response; ignore CI results.
 
-**Status:** IN PROGRESS. Initial validation exposed a test-fixture compile error: a negative constant was converted directly to `uint16`; the test now converts through a runtime `int16` variable. Stage 4647 remains unvalidated until the next local test batch.
+**Status:** COMPLETED. The initial fixture compile error was corrected by converting the signed int16 value through a variable. The subsequent related suite and full local suite both passed, and all four Stage 4647 reader/preflight subtests explicitly rejected the truncated final LONG_WORDS row. The standalone focused Stage 4647 command was not present in this batch; this limitation is recorded rather than inferred. CI results are ignored.
 
 **Acceptance:** All four readers reject a truncated final LONG_WORDS mixed-width delta row instead of borrowing the missing int16 byte from the sibling VariationRegionList.
