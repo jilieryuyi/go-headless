@@ -71803,6 +71803,21 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		}
 	})
 
+	t.Run("HVAR exact implicit delta-row boundary", func(t *testing.T) {
+		const lastAvailableGlyph = glyphCount - 2
+		deltas := make([]int16, glyphCount-1)
+		deltas[lastAvailableGlyph] = 77
+		font := buildHVARMetricsTestFont(makeHVARTable(makeHVARItemVariationStore(deltas...), nil))
+		setMetricDomain(font, "hmtx", "hhea", 500, 10)
+		advance, bearing, err := font.GlyphHorizontalMetricsWithVariations(uint16(lastAvailableGlyph), map[string]float64{"wght": 200})
+		if err != nil || advance != 577 || bearing != 10 {
+			t.Fatalf("last available HVAR implicit row metrics = (%v, %d), %v; want (577, 10)", advance, bearing, err)
+		}
+		if _, _, err := font.GlyphHorizontalMetricsWithVariations(glyph, map[string]float64{"wght": 200}); err == nil || !strings.Contains(err.Error(), "HVAR advance width delta") {
+			t.Fatalf("first unavailable HVAR implicit row error = %v, want missing-row error", err)
+		}
+	})
+
 	t.Run("VVAR", func(t *testing.T) {
 		font := buildVVARMetricsTestFont(makeVVARTable(store, [4][]byte{nil, nil, nil, nil}))
 		setMetricDomain(font, "vmtx", "vhea", 900, 30)
@@ -71825,6 +71840,21 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		setMetricDomain(font, "vmtx", "vhea", 900, 30)
 		if _, _, err := font.GlyphVerticalMetricsWithVariations(glyph, map[string]float64{"wght": 200}); err == nil || !strings.Contains(err.Error(), "VVAR advance height delta") {
 			t.Fatalf("maximum-glyph VVAR missing implicit delta row error = %v, want missing-row error", err)
+		}
+	})
+
+	t.Run("VVAR exact implicit delta-row boundary", func(t *testing.T) {
+		const lastAvailableGlyph = glyphCount - 2
+		deltas := make([]int16, glyphCount-1)
+		deltas[lastAvailableGlyph] = 77
+		font := buildVVARMetricsTestFont(makeVVARTable(makeHVARItemVariationStore(deltas...), [4][]byte{nil, nil, nil, nil}))
+		setMetricDomain(font, "vmtx", "vhea", 900, 30)
+		advance, bearing, err := font.GlyphVerticalMetricsWithVariations(uint16(lastAvailableGlyph), map[string]float64{"wght": 200})
+		if err != nil || advance != 977 || bearing != 30 {
+			t.Fatalf("last available VVAR implicit row metrics = (%v, %v), %v; want (977, 30)", advance, bearing, err)
+		}
+		if _, _, err := font.GlyphVerticalMetricsWithVariations(glyph, map[string]float64{"wght": 200}); err == nil || !strings.Contains(err.Error(), "VVAR advance height delta") {
+			t.Fatalf("first unavailable VVAR implicit row error = %v, want missing-row error", err)
 		}
 	})
 }
