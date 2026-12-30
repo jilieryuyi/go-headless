@@ -35365,29 +35365,22 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4688 — GVAR packed-point allocation budget boundary (2026-12-30)
 
-- [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
-- [x] Verify a packed point stream succeeds when its decoded point count exactly equals the caller-supplied allocation budget.
-- [x] Verify the same stream is rejected when the allocation budget is one value too small, before any partial point slice or consumed-byte result is returned.
-- [x] Preserve the existing maximum uint16 point-index and malformed cumulative-index coverage.
-- [ ] Run gofmt, the focused GVAR packed-point/tuple/composite-outline regressions, and the full local JSONL suite. Ignore CI.
-- [ ] Inspect a fresh root `debug*.log` whose checkout includes the Stage 4688 code commit.
+- [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file.
+- [x] Cover exact allocation-budget success and one-under-budget rejection without partial decoded output.
+- [x] Preserve maximum uint16 point-index and malformed cumulative-index coverage.
+- [x] Inspect the fresh root `debug.log` from the Stage 4688 validation attempt.
+- [x] Correct the test fixture's point-domain bound: the stream decodes point indices 1 and 2, so its point domain must be 3 while the allocation budget remains 2.
+- [ ] Re-run the focused GVAR packed-point/tuple/composite-outline tests and full local suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` for the corrected Stage 4688 commit.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending.
+**Status:** FIXTURE CORRECTION COMMITTED TO `main`; validation pending. The initial focused run correctly exposed an out-of-domain test fixture (point index 2 with a domain size of 2); the decoder rejected it as designed. The under-budget rejection subtest passed. No production decoder change is indicated by this failure.
 
-**Code commit:** `4101fabaf1cb00b7f92670db934171862508f1d8`.
+**Initial test commit:** `4101fabaf1cb00b7f92670db934171862508f1d8`.
 
 **Next local test command:**
 
 ```sh
-gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain)
-```
-
-**Full local suite after focused tests:**
-
-```sh
-go test -p 1 ./... -json -timeout=300s
-```
- -count=1 -v -timeout=180s
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain)$' -count=1 -v -timeout=180s
 ```
 
 **Full local suite after focused tests:**
