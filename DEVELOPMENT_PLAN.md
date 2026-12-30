@@ -2091,19 +2091,3 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** TEST COMMITTED; validation pending. Test commit: `b211c582b93453481b7d5bcf61759b524ec5226a`. CI results remain ignored.
 
 **Acceptance:** Each of the five ItemVariationStore readers rejects every incomplete final-row suffix for all four delta encodings, including when the following valid VariationRegionList occupies the missing bytes; complete rows and existing adjacency cases remain unaffected.
-
-- [x] Reuse `font_test.go`; no additional test file.
-- [x] Add four heterogeneous ItemVariationData layouts covering ordinary word/byte deltas, LONG_WORDS int32/int16 deltas, all-byte rows, and LONG_WORDS all-int16 rows.
-- [x] Include multiple rows and signed boundary values; verify decoded RegionIndices and every decoded delta value exactly match the logical child definitions.
-- [x] Place the VariationRegionList after the child payloads and enumerate all 24 physical child permutations while preserving logical offset-table order.
-- [x] Require all five readers to accept each valid permutation and verify exact adjacent physical ranges.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused Stage 4597 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutations$' -count=1 -v -timeout=180s`.
-- [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
-- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
-- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
-
-**Status:** TEST COMMITTED; validation pending. Test commit: `69939338814a77789834a86519e2aef402d811a8`. CI results remain ignored.
-
-**Acceptance:** All five readers accept all 24 physical permutations, the decoder preserves the four logical children and their exact signed mixed-width delta rows, and the range probe returns the four exact adjacent physical ranges in ascending address order.
