@@ -46312,7 +46312,7 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 	t.Run("shared point-number allocation is reused across tuple entries", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			sharedPointNumbers: true,
-			serializedData:     []byte{2, 1, 0, 0x81, 0x81, 0x81, 0x81},
+			serializedData:     []byte{2, 1, 0, 1, 0x81, 0x81, 0x81, 0x81},
 			tuples: []gvarTupleVariationHeader{
 				{dataSize: 2},
 				{dataSize: 2},
