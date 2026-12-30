@@ -2517,15 +2517,25 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Assert decoded axes/regions/data, retained region index, empty delta rows, exact encoded length (40 bytes), region-list range [24,40), and child range [16,24) across all five readers.
 - [x] Commit the regression directly to `main`: `3ce8871dd7f054f1117e3881afa690cb3d255b68`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. This extends the empty-row boundary from Stage 4622 by retaining valid region-index metadata while storing no delta rows. No production parsing behavior changed. The tester batch for task `685fdb2d-85cf-4cc2-bbef-845462106c70` could not be fetched after five attempts. The only available root `debug.log` is stale (Blob SHA `41a8083c140e07204035e42af2ca7777f9a87809`) and its `git pull` stops at `50e1aae9e`, before Stage 4623 code commit `3ce8871dd7f054f1117e3881afa690cb3d255b68`; `debug1.log`, `debug2.log`, and `debug3.log` are absent. No Stage 4623 formatting or test result is known. Do not infer success from the stale log. CI results remain ignored.
- -count=1 -v -timeout=180s`.
+**Status:** IN_PROGRESS. The test commit is present on `main`, but the tester batch for task `685fdb2d-85cf-4cc2-bbef-845462106c70` could not be fetched after five attempts. The available root `debug.log` predates the Stage 4623 code commit; no Stage 4623 formatting or test result is known. Do not infer success from the stale log. CI results remain ignored.
+
+---
+
+## Font Stage 4624 — cover maximum zero-row ItemVariationData region-index metadata (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a maximum-boundary fixture with 65,535 region-index entries, 65,534 regions, one axis, zero delta rows, and the highest valid region index repeated across the index array.
+- [x] Verify the decoder retains the complete region-index array and no delta rows.
+- [x] Verify all five ItemVariationStore readers agree on the valid layout and exact physical extents; ensure four unrelated trailing bytes are excluded from the encoded length.
+- [x] Commit the regression directly to `main`: `4dbd27d4bc1eb541b2a3b47c8b785de559885a15`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [x] After every code commit, provide the exact next local test command in the response.
+- [ ] Record the user's local log and exact exit codes before marking validation complete.
 
-**Status:** IN_PROGRESS. This extends the empty-row boundary from Stage 4622 by retaining valid region-index metadata while storing no delta rows. No production parsing behavior changed. Await user-local validation. CI results remain ignored.
+**Status:** IN_PROGRESS. The new regression is committed, but no local Go command has been executed in this environment. Stage 4623 remains independently unvalidated. No production parser code was changed; the new test checks the maximum accepted zero-row index metadata boundary and decoder/preflight parity.
