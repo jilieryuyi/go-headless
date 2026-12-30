@@ -2649,14 +2649,36 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Split the delta row across the maximum-width int16 prefix and int8 suffix; verify signed extrema at both sides of the transition.
 - [x] Verify maximum region-index count, ordered/repeated valid region references, decoded row width, region dimensions, encoded extent, RegionList range, and physical child range.
 - [x] Commit code directly to `main`: `a3347ab328364b3e66d74c0f58d6ff5a2d4b0772`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Record the user's local debug log and exact exit codes before marking validation complete.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount
 
-**Status:** IN PROGRESS. Stage 4628 already covers the maximum row count with a two-column mixed-width row; the existing maximum region-index test only uses zero rows. This stage closes that adjacent gap by combining the maximum uint16 region-index count with a real delta row, exercising the int16/int8 transition and structural readers. No production parser behavior is changed.
+---
+
+## Font Stage 4628 — cover maximum mixed-width ItemVariationData item count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid single-child store with 65,535 rows and two region-index columns, with one signed int16 delta followed by one signed int8 delta per row.
+- [x] Verify the row-width transition and signed boundaries at first, second, middle, and final rows.
+- [x] Verify decoded dimensions, ordered region indices, row count, encoded extent, region-index validation, RegionList range, and physical child range.
+- [x] Commit directly to `main`: `cbce73a2fe77c38df89a07bbe47b71bd6f98777b`.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumMixedWidthItemCount
+ -count=1 -v -timeout=180s` exited 0; the regression explicitly ran and passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,172 run / 18,176 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] Root `debug.log` SHA `ee2e21dc26806c5959031dec9a35fb463e64200d` (24,797,316 bytes) records `git checkout .`, `git pull`, gofmt, focused, related, and full test commands, each with exit code 0.
+- [x] The user's pull advanced local main from `95fb8a7ec` to `520e6f66e`, containing the Stage 4628 test and plan.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The focused regression ran and passed independently; the related suite and full JSONL suite also exited 0. Full-suite JSONL summary: 18,172 run events, 18,176 pass events, 7 skips, zero fail/build-fail/panic events. The log's final command exit code is 0. No production parser behavior changed; CI results remain ignored.
+ -count=1 -v -timeout=180s` exited 0; the regression explicitly ran and passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,173 run / 18,177 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] Root `debug.log` SHA `19ec34958b9df5a2a1d233f8163a5fb9e7d11863` (24,800,547 bytes) records `git checkout .`, `git pull`, gofmt, focused, related, and full test commands, each with exit code 0.
+- [x] User pull advanced to the commit containing Stage 4629; the focused test appears as explicit `run` and `pass` events in both focused output and full JSONL.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The focused regression ran and passed independently; the related suite and full JSONL suite also exited 0. Full-suite JSONL summary: 18,173 run events, 18,177 pass events, 7 skips, zero fail/build-fail/panic events. The final command exit code is 0. No production parser behavior changed; CI results remain ignored.
 
 ---
 
