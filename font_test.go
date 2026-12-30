@@ -34037,6 +34037,35 @@ func TestNormalizeVariationCoordinatesAppliesAvar2CrossAxisDelta(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAvar2AcceptsFormat1AxisIndexMap(t *testing.T) {
+	data := makeAvar2Table(8192, true)
+	// Format 1 stores the entry count in uint32 rather than uint16. Replace
+	// the one-entry format-0 map and move the following store by two bytes.
+	const mapOffset = 30
+	const oldMapLength = 5
+	axisMap := []byte{1, 0, 0, 0, 0, 1, 0} // format 1, one-byte entries, one (0,0) index
+	oldStoreOffset := int(binary.BigEndian.Uint32(data[26:30]))
+	if oldStoreOffset != mapOffset+oldMapLength {
+		t.Fatalf("fixture store offset = %d, want %d", oldStoreOffset, mapOffset+oldMapLength)
+	}
+	store := append([]byte(nil), data[oldStoreOffset:]...)
+	updated := make([]byte, mapOffset+len(axisMap)+len(store))
+	copy(updated[:mapOffset], data[:mapOffset])
+	copy(updated[mapOffset:], axisMap)
+	copy(updated[mapOffset+len(axisMap):], store)
+	binary.BigEndian.PutUint32(updated[22:26], mapOffset)
+	binary.BigEndian.PutUint32(updated[26:30], uint32(mapOffset+len(axisMap)))
+
+	font := buildAvarNormalizationTestFont(updated)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 coordinate with format-1 axis index map: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("format-1 axis-index-map coordinate = %v, want 0.375", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps(t *testing.T) {
 	data := makeAvar2Table(8192, true)
 	// avar 2.0 permits axisSegmentMapCount == 0. In this layout the two
