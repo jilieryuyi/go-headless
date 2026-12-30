@@ -34043,14 +34043,15 @@ func TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps(t *testing.T) {
 	// Offset32 fields immediately follow the fixed eight-byte header.
 	const segmentMapBytes = 14 // one three-point SegmentMaps record
 	tailOffset := 8 + segmentMapBytes
-	if int(binary.BigEndian.Uint32(data[22:26])) < tailOffset ||
-		int(binary.BigEndian.Uint32(data[26:30])) < tailOffset {
+	axisIndexMapOffset := binary.BigEndian.Uint32(data[22:26])
+	varStoreOffset := binary.BigEndian.Uint32(data[26:30])
+	if int(axisIndexMapOffset) < tailOffset || int(varStoreOffset) < tailOffset {
 		t.Fatal("fixture offsets do not follow the segment map")
 	}
 	data = append(append([]byte(nil), data[:8]...), data[tailOffset:]...)
 	binary.BigEndian.PutUint16(data[6:8], 0)
-	binary.BigEndian.PutUint32(data[8:12], binary.BigEndian.Uint32(data[22:26])-segmentMapBytes)
-	binary.BigEndian.PutUint32(data[12:16], binary.BigEndian.Uint32(data[26:30])-segmentMapBytes)
+	binary.BigEndian.PutUint32(data[8:12], axisIndexMapOffset-segmentMapBytes)
+	binary.BigEndian.PutUint32(data[12:16], varStoreOffset-segmentMapBytes)
 
 	font := buildAvarNormalizationTestFont(data)
 	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
