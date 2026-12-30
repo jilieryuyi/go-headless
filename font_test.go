@@ -45860,9 +45860,9 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("zero alignment byte after shared all-points sentinel is accepted", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			sharedPointNumbers:    true,
+			sharedPointNumbers:   true,
 			allowTrailingPadding: true,
-			serializedData:        []byte{0, 0}, // Shared all-points sentinel followed by one zero alignment byte.
+			serializedData:       []byte{0, 0}, // Shared all-points sentinel followed by one zero alignment byte.
 			tuples: []gvarTupleVariationHeader{
 				{dataSize: 0, peak: []float64{1}},
 				{dataSize: 0, peak: []float64{0.5}},
@@ -45888,10 +45888,10 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("shared explicit point stream accepts trailing zero alignment", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			sharedPointNumbers:    true,
+			sharedPointNumbers:   true,
 			allowTrailingPadding: true,
-			serializedData:        []byte{1, 0, 0, 0x80, 0x80, 0}, // Point 0, zero X/Y deltas, then one alignment byte.
-			tuples:                []gvarTupleVariationHeader{{dataSize: 2, peak: []float64{1}}},
+			serializedData:       []byte{1, 0, 0, 0x80, 0x80, 0}, // Point 0, zero X/Y deltas, then one alignment byte.
+			tuples:               []gvarTupleVariationHeader{{dataSize: 2, peak: []float64{1}}},
 		}
 		got, err := glyph.decodeTupleVariations(2)
 		if err != nil {
@@ -46132,8 +46132,8 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 	t.Run("single zero alignment byte", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			allowTrailingPadding: true,
-			serializedData:      []byte{0, 9, 0x80, 0},
-			tuples:              []gvarTupleVariationHeader{{dataSize: 3}},
+			serializedData:       []byte{0, 9, 0x80, 0},
+			tuples:               []gvarTupleVariationHeader{{dataSize: 3}},
 		}
 		got, err := glyph.decodeTupleVariations(1)
 		if err != nil {

@@ -50,10 +50,10 @@ type gvarTupleVariationHeader struct {
 // point numbers and delta runs remain encoded in serializedData; a later
 // processing stage will decode and apply them to outline points.
 type gvarGlyphVariationData struct {
-	sharedPointNumbers    bool
+	sharedPointNumbers   bool
 	allowTrailingPadding bool
-	tuples                []gvarTupleVariationHeader
-	serializedData     []byte
+	tuples               []gvarTupleVariationHeader
+	serializedData       []byte
 }
 
 // parseGvarTable validates the gvar directory and shared tuples. The expected
@@ -199,9 +199,9 @@ func (g *gvarTable) glyphVariationData(glyph uint16) (*gvarGlyphVariationData, e
 	}
 
 	result := &gvarGlyphVariationData{
-		sharedPointNumbers:    packedCount&gvarSharedPointNumbers != 0,
+		sharedPointNumbers:   packedCount&gvarSharedPointNumbers != 0,
 		allowTrailingPadding: !g.longOffsets,
-		tuples:                make([]gvarTupleVariationHeader, tupleCount),
+		tuples:               make([]gvarTupleVariationHeader, tupleCount),
 	}
 	pos := 4
 	var serializedBytes uint64
