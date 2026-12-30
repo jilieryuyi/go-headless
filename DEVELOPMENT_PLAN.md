@@ -2850,15 +2850,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 ## Font Stage 4634 — reject truncated non-LONG_WORDS mixed-width delta rows (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
-- [x] Add a valid one-row, two-region ItemVariationStore fixture with one int16 delta followed by one int8 delta.
-- [x] Add ordinary mixed-width (int16 prefix + int8 suffix) truncation cases and all remaining-byte truncation positions in the existing `font_test.go`; the related suite explicitly ran and passed all 16 truncation subtests in root `debug.log` SHA `b5ba4a7525b29f0499fa3c2ba86ce4960715ce2d`.
-- [x] Commit the initial regression directly to `main`: `fa573454cd7bc0ef58b01765fa9b1c8cea98a6ab`.
-- [x] Extend the regression to exercise `validateItemVariationStoreRegionIndices` as the fourth reader: `0fc348eb3f365db1ca0ba47c258b5873f5006c53`.
-- [x] Fix region-index preflight accepting truncated delta rows completed by bytes in the following VariationRegionList; require the computed row end to remain before the region list: `6102fe333c1181683e7a936d7845bd84acdf6254`.
-- [ ] Run `gofmt -w font_variations.go font_test.go`, the focused regression, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
-- [ ] Record the user's root `debug*.log`, exact command exits, and explicit subtest run/pass evidence before completion.
+- [x] Add ordinary mixed-width (int16 prefix + int8 suffix) truncation cases and all remaining-byte truncation positions; retain companion ordinary all-byte and LONG_WORDS all-int16/mixed-width cases.
+- [x] Exercise all four readers: decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe.
+- [x] Commit regression directly to `main`: `fa573454cd7bc0ef58b01765fa9b1c8cea98a6ab`; add fourth-reader coverage: `0fc348eb3f365db1ca0ba47c258b5873f5006c53`.
+- [x] Fix region-index preflight accepting delta rows completed by bytes in the following VariationRegionList; require the computed row end to remain before the region list: `6102fe333c1181683e7a936d7845bd84acdf6254`.
+- [x] User local `gofmt -w font_variations.go font_test.go` exited 0.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0; the Stage 4634 parent test and all 16 truncation subtests explicitly ran and passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,186 run / 18,190 pass / 7 skip / 0 fail; no build-fail events.
+- [x] Root `debug.log` SHA `f5b377a712e6bd35defd3c5c97835a7fa2fee755` (24,814,274 bytes) records gofmt, related, and full commands exiting 0. Its standalone focused invocation targeted Stage 4633, not Stage 4634; Stage 4634 has explicit run/pass evidence in the related suite. CI results are ignored.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. All four readers reject all 16 truncation cases across ordinary and LONG_WORDS row layouts. The region-index preflight now also rejects a row whose missing suffix would otherwise be borrowed from the following VariationRegionList. The related suite and full local suite passed. The focused Stage 4634 test was not separately invoked in this batch; its explicit run/pass evidence is from the related suite.
+
+**Acceptance:** All four readers reject every truncated ordinary/LONG_WORDS delta-row suffix without borrowing bytes from the following VariationRegionList; complete fixtures remain accepted by existing positive coverage.
+
+---
+
+## Font Stage 4635 — cover exact ItemVariationData / VariationRegionList adjacency in region-index preflight (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Extend `TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList` to require `validateItemVariationStoreRegionIndices` to accept a child ending exactly at the VariationRegionList boundary.
+- [x] Extend the same test to require region-index preflight to reject a delta payload intruding into the following VariationRegionList.
+- [x] Commit directly to `main`: `e150c3a1c3546b74775a34c69e3783c81ed907e8`.
+- [ ] Run gofmt, the focused adjacency test, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
+- [ ] Record the root `debug*.log` SHA, command exits, and focused/related/full evidence.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The first local batch passed the decoder, encoded-length, and ItemVariationData range probes for all 16 suffix-truncation cases. Review exposed a gap in the region-index preflight: it bounded delta rows by the enclosing byte slice but did not reject rows that crossed into the following VariationRegionList. The regression now covers that fourth reader, and the preflight has been corrected; validation of this correction is pending the next local test batch.
+**Status:** IN PROGRESS. This stage closes the positive/negative boundary pair for the region-index preflight itself: exact adjacency must remain valid, while a row crossing into the region list must be rejected.
 
-**Acceptance:** All four readers reject every truncated ordinary/LONG_WORDS delta-row suffix without borrowing bytes from the following VariationRegionList; complete fixtures remain accepted by the existing positive coverage.
+**Acceptance:** `validateItemVariationStoreRegionIndices` agrees with the decoder, encoded-length reader, and physical range probe for both exact adjacency and one-byte overlap.
