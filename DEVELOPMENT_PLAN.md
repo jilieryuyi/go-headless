@@ -6011,7 +6011,7 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS. Regression test committed directly to `main`; local validation is pending.
 
-**Test commit:** pending commit result.
+**Test commit:** `d97c1d3bf16311678255956a80c0e9fb6bf15936`.
 
 **Acceptance:** Each call to `expandGvarCompositeTupleDeltas` returns a fresh component-plus-phantom delta buffer, independent of the decoded tuple's source slices and every other expansion result.
 
