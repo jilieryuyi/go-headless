@@ -66,17 +66,21 @@ func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
 
 	for name, got := range map[string]int32{
-		"audio": audioHits.Load(),
-		"video": videoHits.Load(),
+		"audio":      audioHits.Load(),
+		"video":      videoHits.Load(),
 		"text track": trackHits.Load(),
 	} {
 		if got != 1 {
@@ -93,7 +97,6 @@ func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
 		t.Errorf("text-track Accept = %q, want text/vtt preference", got)
 	}
 }
-
 
 // TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource verifies that an
 // external module entry point is fetched with a JavaScript Accept preference,
@@ -118,10 +121,14 @@ func TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
@@ -132,7 +139,6 @@ func TestNavigateFetchesTopLevelModuleScriptAsOpaqueResource(t *testing.T) {
 		t.Fatalf("module Accept = %q, want JavaScript preferences", got)
 	}
 }
-
 
 // TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError verifies
 // that a failed audio/video fetch is observable without failing document
@@ -573,7 +579,6 @@ func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.
 	}
 }
 
-
 // TestNavigateRetainsPassiveMediaTransportFailureAsResourceError verifies
 // that a media transport failure is non-fatal to document navigation but is
 // still reported without fabricating a response for the failed request.
@@ -748,11 +753,10 @@ func TestNavigateRetainsPassiveMediaTransportFailureAsResourceError(t *testing.T
 	}
 }
 
-
 type blockingStylesheetProcessor struct {
 	entered chan struct{}
 	release chan struct{}
-	once sync.Once
+	once    sync.Once
 }
 
 func (p *blockingStylesheetProcessor) ParseStylesheet(_ context.Context, source string, _ *url.URL) (*StylesheetModel, error) {
@@ -764,7 +768,7 @@ func (p *blockingStylesheetProcessor) ParseStylesheet(_ context.Context, source 
 }
 
 type cancelOnSecondStylesheetParse struct {
-	calls int
+	calls         int
 	onSecondParse func()
 }
 
@@ -782,7 +786,7 @@ func (p *cancelOnSecondStylesheetParse) ParseStylesheet(ctx context.Context, sou
 type lateNavigationDocumentFetcher struct {
 	started chan struct{}
 	release chan struct{}
-	body *closeTrackingResourceBody
+	body    *closeTrackingResourceBody
 }
 
 func (f *lateNavigationDocumentFetcher) Fetch(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
@@ -794,27 +798,25 @@ func (f *lateNavigationDocumentFetcher) Fetch(_ context.Context, request Resourc
 	}
 	f.body = &closeTrackingResourceBody{Reader: bytes.NewReader(payload)}
 	return &ResourceResponse{
-		Request: request,
-		FinalURL: cloneURL(request.URL),
+		Request:    request,
+		FinalURL:   cloneURL(request.URL),
 		StatusCode: http.StatusOK,
-		Header: make(http.Header),
-		Body: payload,
-		Response: &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: f.body},
+		Header:     make(http.Header),
+		Body:       payload,
+		Response:   &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: f.body},
 	}, nil
 }
 
 type observedErrContext struct {
 	context.Context
 	firstErr chan struct{}
-	once sync.Once
+	once     sync.Once
 }
 
 func (c *observedErrContext) Err() error {
 	c.once.Do(func() { close(c.firstErr) })
 	return c.Context.Err()
 }
-
-
 
 func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -836,10 +838,14 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/page/initial"); err != nil {
 		t.Fatalf("initial Page navigation: %v", err)
 	}
@@ -850,21 +856,25 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 		t.Fatalf("parent setup resource errors = %v, want a committed missing-image error before concurrent readers start", got)
 	}
 	iframe, err := page.Document().CreateElement("iframe")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Document().QuerySelector("body").AppendChild(iframe); err != nil {
 		t.Fatalf("append child iframe: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child Frame count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child Frame count = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child/initial"); err != nil {
 		t.Fatalf("initial child navigation: %v", err)
 	}
 
 	const (
-		readers = 4
+		readers        = 4
 		readsPerReader = 40
-		commits = 8
+		commits        = 8
 	)
 	exercise := func(name string, read func() []*ResourceResponse, readErrors func() []error, navigate func(int) error) {
 		t.Helper()
@@ -882,12 +892,18 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 				for iteration := 0; iteration < readsPerReader; iteration++ {
 					snapshot := read()
 					if len(snapshot) == 0 {
-						select { case errs <- fmt.Errorf("%s returned an empty resource snapshot", name): default: }
+						select {
+						case errs <- fmt.Errorf("%s returned an empty resource snapshot", name):
+						default:
+						}
 						return
 					}
 					for index, resource := range snapshot {
 						if resource == nil {
-							select { case errs <- fmt.Errorf("%s returned nil resource at index %d", name, index): default: }
+							select {
+							case errs <- fmt.Errorf("%s returned nil resource at index %d", name, index):
+							default:
+							}
 							return
 						}
 					}
@@ -895,14 +911,20 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 					snapshot[0] = nil
 					fresh := read()
 					if len(fresh) == 0 || fresh[0] == nil {
-						select { case errs <- fmt.Errorf("mutating %s snapshot corrupted the published collection", name): default: }
+						select {
+						case errs <- fmt.Errorf("mutating %s snapshot corrupted the published collection", name):
+						default:
+						}
 						return
 					}
 					// Exercise the error-snapshot accessor across the same commit boundary.
 					errorSnapshot := readErrors()
 					for index, resourceErr := range errorSnapshot {
 						if resourceErr == nil {
-							select { case errs <- fmt.Errorf("%s returned nil resource error at index %d", name, index): default: }
+							select {
+							case errs <- fmt.Errorf("%s returned nil resource error at index %d", name, index):
+							default:
+							}
 							return
 						}
 					}
@@ -914,7 +936,10 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 						errorSnapshot[0] = nil
 						freshErrors := readErrors()
 						if len(freshErrors) == 0 || freshErrors[0] == nil {
-							select { case errs <- fmt.Errorf("mutating %s error snapshot corrupted the published collection", name): default: }
+							select {
+							case errs <- fmt.Errorf("mutating %s error snapshot corrupted the published collection", name):
+							default:
+							}
 							return
 						}
 					}
@@ -925,13 +950,18 @@ func TestPageAndChildFrameResourceSnapshotReadersDuringNavigationCommits(t *test
 		close(start)
 		for commit := 0; commit < commits; commit++ {
 			if err := navigate(commit); err != nil {
-				select { case errs <- fmt.Errorf("%s navigation commit %d: %w", name, commit, err): default: }
+				select {
+				case errs <- fmt.Errorf("%s navigation commit %d: %w", name, commit, err):
+				default:
+				}
 				break
 			}
 		}
 		wg.Wait()
 		close(errs)
-		for err := range errs { t.Error(err) }
+		for err := range errs {
+			t.Error(err)
+		}
 		// Each completed stress navigation uses a missing-image fixture. Check
 		// the final committed state after writers stop, separately from the
 		// concurrent accessor-safety assertions above.
@@ -1060,10 +1090,14 @@ func TestPageAndFrameResourceSnapshotsAreDetachedAndPreserveEmptyCollections(t *
 
 func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, "<html><head><title>stable</title></head><body>committed snapshot</body></html>")
 	}))
@@ -1104,18 +1138,26 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	closeWG.Wait()
 	close(closeResults)
 	for closeErr := range closeResults {
-		if closeErr != nil { t.Errorf("concurrent Page.Close: %v", closeErr) }
+		if closeErr != nil {
+			t.Errorf("concurrent Page.Close: %v", closeErr)
+		}
 	}
-	if !page.isClosed() { t.Fatal("Page.Close did not publish closed state") }
+	if !page.isClosed() {
+		t.Fatal("Page.Close did not publish closed state")
+	}
 
 	releaseFetcher()
 	select {
 	case navigationErr := <-navigationDone:
-		if navigationErr == nil { t.Fatal("late document response committed after Page.Close") }
+		if navigationErr == nil {
+			t.Fatal("late document response committed after Page.Close")
+		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("navigation did not finish after its late response was released")
 	}
-	if fetcher.body == nil { t.Fatal("late fetcher did not return its tracked response body") }
+	if fetcher.body == nil {
+		t.Fatal("late fetcher did not return its tracked response body")
+	}
 	if fetcher.body.closeCalls != 1 {
 		t.Errorf("fetcher-owned late response Body Close calls = %d, want exactly 1", fetcher.body.closeCalls)
 	}
@@ -1225,32 +1267,50 @@ func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *tes
 	}))
 	defer server.Close()
 	parsedURL, err := url.Parse(server.URL)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	first, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	firstPage, err := first.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	secondPage, err := second.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	firstJar := first.CookieJar()
 	secondJar := second.CookieJar()
-	if firstJar == nil || secondJar == nil { t.Fatal("context cookie jar is nil") }
-	firstJar.SetCookies(parsedURL, []*http.Cookie{{Name:"session", Value:"first", Path:"/"}})
+	if firstJar == nil || secondJar == nil {
+		t.Fatal("context cookie jar is nil")
+	}
+	firstJar.SetCookies(parsedURL, []*http.Cookie{{Name: "session", Value: "first", Path: "/"}})
 	if got := firstJar.Cookies(parsedURL); len(got) != 1 || got[0].Value != "first" {
 		t.Fatalf("first context cookies = %#v, want session=first", got)
 	}
 	if got := secondJar.Cookies(parsedURL); len(got) != 0 {
 		t.Fatalf("second context inherited first context cookies: %#v", got)
 	}
-	if err := firstPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if err := secondPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := firstPage.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if err := secondPage.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	seenCookiesMu.Lock()
 	gotRequests := append([]string(nil), seenCookies...)
 	seenCookiesMu.Unlock()
@@ -1263,8 +1323,12 @@ func TestBrowserContextCookieJarsAreSharedWithinAndIsolatedAcrossContexts(t *tes
 	if got := secondPage.client.Jar.Cookies(parsedURL); len(got) != 0 {
 		t.Fatalf("second page client received another context's cookies: %#v", got)
 	}
-	if err := first.Close(); err != nil { t.Fatal(err) }
-	if first.CookieJar() != nil { t.Fatal("closed context still exposes its cookie jar") }
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if first.CookieJar() != nil {
+		t.Fatal("closed context still exposes its cookie jar")
+	}
 	if got := second.CookieJar().Cookies(parsedURL); len(got) != 0 {
 		t.Fatalf("closing first context changed second context cookies: %#v", got)
 	}
@@ -1277,100 +1341,181 @@ func TestBrowserContextPagesShareTheirContextCookieJar(t *testing.T) {
 	}))
 	defer server.Close()
 	parsedURL, err := url.Parse(server.URL)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	ctx, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	first, err := ctx.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := ctx.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if first.client.Jar != second.client.Jar {
 		t.Fatal("pages in one context do not share the context cookie jar")
 	}
-	first.client.Jar.SetCookies(parsedURL, []*http.Cookie{{Name:"shared", Value:"yes", Path:"/"}})
+	first.client.Jar.SetCookies(parsedURL, []*http.Cookie{{Name: "shared", Value: "yes", Path: "/"}})
 	if got := second.client.Jar.Cookies(parsedURL); len(got) != 1 || got[0].Value != "yes" {
 		t.Fatalf("second page did not observe shared context cookie: %#v", got)
 	}
 }
 
-
 func TestStorageOperationsPreserveInsertionOrder(t *testing.T) {
 	storage := NewStorage()
-	if storage.Length() != 0 { t.Fatal("new storage is not empty") }
-	if _, ok := storage.GetItem("missing"); ok { t.Fatal("missing key unexpectedly exists") }
+	if storage.Length() != 0 {
+		t.Fatal("new storage is not empty")
+	}
+	if _, ok := storage.GetItem("missing"); ok {
+		t.Fatal("missing key unexpectedly exists")
+	}
 	storage.SetItem("first", "1")
 	storage.SetItem("second", "2")
 	storage.SetItem("first", "updated")
-	if storage.Length() != 2 { t.Fatalf("storage length = %d, want 2", storage.Length()) }
-	if got, ok := storage.GetItem("first"); !ok || got != "updated" { t.Fatalf("first value = %q, %v", got, ok) }
-	if got, ok := storage.Key(0); !ok || got != "first" { t.Fatalf("key 0 = %q, %v", got, ok) }
-	if got, ok := storage.Key(1); !ok || got != "second" { t.Fatalf("key 1 = %q, %v", got, ok) }
-	if _, ok := storage.Key(-1); ok { t.Fatal("negative key index unexpectedly succeeded") }
+	if storage.Length() != 2 {
+		t.Fatalf("storage length = %d, want 2", storage.Length())
+	}
+	if got, ok := storage.GetItem("first"); !ok || got != "updated" {
+		t.Fatalf("first value = %q, %v", got, ok)
+	}
+	if got, ok := storage.Key(0); !ok || got != "first" {
+		t.Fatalf("key 0 = %q, %v", got, ok)
+	}
+	if got, ok := storage.Key(1); !ok || got != "second" {
+		t.Fatalf("key 1 = %q, %v", got, ok)
+	}
+	if _, ok := storage.Key(-1); ok {
+		t.Fatal("negative key index unexpectedly succeeded")
+	}
 	storage.RemoveItem("first")
-	if got, ok := storage.Key(0); !ok || got != "second" { t.Fatalf("key after removal = %q, %v", got, ok) }
+	if got, ok := storage.Key(0); !ok || got != "second" {
+		t.Fatalf("key after removal = %q, %v", got, ok)
+	}
 	storage.Clear()
-	if storage.Length() != 0 { t.Fatal("Clear did not empty storage") }
+	if storage.Length() != 0 {
+		t.Fatal("Clear did not empty storage")
+	}
 }
 
 func TestBrowserContextLocalStorageIsOriginScopedAndContextIsolated(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	first, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	a, err := first.LocalStorage("HTTPS://Example.COM:443/path?q=1")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	b, err := first.LocalStorage("https://example.com/another")
-	if err != nil { t.Fatal(err) }
-	if a != b { t.Fatal("equivalent origins did not share LocalStorage") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a != b {
+		t.Fatal("equivalent origins did not share LocalStorage")
+	}
 	httpDefault, err := first.LocalStorage("HTTP://EXAMPLE.COM:080/any")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	httpCanonical, err := first.LocalStorage("http://example.com")
-	if err != nil { t.Fatal(err) }
-	if httpDefault != httpCanonical { t.Fatal("default HTTP port was not canonicalized") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if httpDefault != httpCanonical {
+		t.Fatal("default HTTP port was not canonicalized")
+	}
 	a.SetItem("token", "first-context")
-	if got, ok := b.GetItem("token"); !ok || got != "first-context" { t.Fatalf("same-origin value = %q, %v", got, ok) }
+	if got, ok := b.GetItem("token"); !ok || got != "first-context" {
+		t.Fatalf("same-origin value = %q, %v", got, ok)
+	}
 	otherOrigin, err := first.LocalStorage("https://sub.example.com")
-	if err != nil { t.Fatal(err) }
-	if _, ok := otherOrigin.GetItem("token"); ok { t.Fatal("different origin inherited LocalStorage") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := otherOrigin.GetItem("token"); ok {
+		t.Fatal("different origin inherited LocalStorage")
+	}
 	otherContext, err := second.LocalStorage("https://example.com")
-	if err != nil { t.Fatal(err) }
-	if _, ok := otherContext.GetItem("token"); ok { t.Fatal("different context inherited LocalStorage") }
-	if _, err := first.LocalStorage("file:///tmp/page.html"); err == nil { t.Fatal("file URL accepted as storage origin") }
-	if _, err := first.LocalStorage("https://user:pass@example.com"); err == nil { t.Fatal("URL with user info accepted as storage origin") }
-	if err := first.Close(); err != nil { t.Fatal(err) }
-	if _, err := first.LocalStorage("https://example.com"); err == nil { t.Fatal("closed context returned LocalStorage") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := otherContext.GetItem("token"); ok {
+		t.Fatal("different context inherited LocalStorage")
+	}
+	if _, err := first.LocalStorage("file:///tmp/page.html"); err == nil {
+		t.Fatal("file URL accepted as storage origin")
+	}
+	if _, err := first.LocalStorage("https://user:pass@example.com"); err == nil {
+		t.Fatal("URL with user info accepted as storage origin")
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := first.LocalStorage("https://example.com"); err == nil {
+		t.Fatal("closed context returned LocalStorage")
+	}
 }
 
 func TestPageSessionStorageIsIndependentAndReleasedOnClose(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	ctx, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	first, err := ctx.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := ctx.NewPage()
-	if err != nil { t.Fatal(err) }
-	if first.SessionStorage() == nil || second.SessionStorage() == nil { t.Fatal("page SessionStorage is nil") }
-	if first.SessionStorage() == second.SessionStorage() { t.Fatal("different pages share SessionStorage") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.SessionStorage() == nil || second.SessionStorage() == nil {
+		t.Fatal("page SessionStorage is nil")
+	}
+	if first.SessionStorage() == second.SessionStorage() {
+		t.Fatal("different pages share SessionStorage")
+	}
 	first.SessionStorage().SetItem("tab", "one")
-	if _, ok := second.SessionStorage().GetItem("tab"); ok { t.Fatal("second page inherited first page SessionStorage") }
-	if err := first.Close(); err != nil { t.Fatal(err) }
-	if first.SessionStorage() != nil { t.Fatal("closed page still exposes SessionStorage") }
+	if _, ok := second.SessionStorage().GetItem("tab"); ok {
+		t.Fatal("second page inherited first page SessionStorage")
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if first.SessionStorage() != nil {
+		t.Fatal("closed page still exposes SessionStorage")
+	}
 }
 
 func TestSameOriginURL(t *testing.T) {
 	tests := []struct {
-		name string
-		left string
+		name  string
+		left  string
 		right string
-		want bool
+		want  bool
 	}{
 		{name: "same origin", left: "https://example.test/a", right: "https://example.test/b", want: true},
 		{name: "host case and default port", left: "HTTPS://EXAMPLE.TEST:443/a", right: "https://example.test/b", want: true},
@@ -1388,16 +1533,19 @@ func TestSameOriginURL(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			left, err := url.Parse(test.left)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			right, err := url.Parse(test.right)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if got := sameOriginURL(left, right); got != test.want {
 				t.Fatalf("sameOriginURL(%q, %q) = %v, want %v", test.left, test.right, got, test.want)
 			}
 		})
 	}
 }
-
 
 func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	parentServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1418,14 +1566,22 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	defer crossOriginServer.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer page.Close()
-	if err := page.Navigate(context.Background(), parentServer.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), parentServer.URL); err != nil {
+		t.Fatal(err)
+	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
 	child := children[0]
 	// The initial about:blank Document is initialized with the standard HTML/body skeleton.
 	value, err := page.Eval(context.Background(), `(() => {
@@ -1441,11 +1597,15 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 			initial.getElementById("missing") === null
 		]);
 	})()`)
-	if err != nil { t.Fatalf("read initial about:blank Document facade: %v", err) }
+	if err != nil {
+		t.Fatalf("read initial about:blank Document facade: %v", err)
+	}
 	if got := fmt.Sprint(value); got != `[true,"HTML","BODY","","about:blank","complete",1,true]` {
 		t.Fatalf("initial about:blank Document snapshots = %s, want [true,\"HTML\",\"BODY\",\"\",\"about:blank\",\"complete\",1,true]", got)
 	}
-	if err := child.Navigate(context.Background(), parentServer.URL+"/child"); err != nil { t.Fatal(err) }
+	if err := child.Navigate(context.Background(), parentServer.URL+"/child"); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err = page.Eval(context.Background(), `(() => {
 		const frame = document.getElementById("child");
@@ -1477,8 +1637,10 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 			body.textContent
 		]);
 	})()`)
-	if err != nil { t.Fatal(err) }
-	want := `[true,true,1,"P","child-content","child document","child-content","P","child document",true,"child title","`+parentServer.URL+`/child","complete","HTML","child titlechild document","BODY","child document"]`
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `[true,true,1,"P","child-content","child document","child-content","P","child document",true,"child title","` + parentServer.URL + `/child","complete","HTML","child titlechild document","BODY","child document"]`
 	if got := fmt.Sprint(value); got != want {
 		t.Fatalf("same-origin contentDocument facade = %s", got)
 	}
@@ -1505,13 +1667,17 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		t.Error("parent Runtime snapshot mutation changed the child documentElement")
 	}
 
-	if err := child.Navigate(context.Background(), parentServer.URL+"/child-next"); err != nil { t.Fatal(err) }
+	if err := child.Navigate(context.Background(), parentServer.URL+"/child-next"); err != nil {
+		t.Fatal(err)
+	}
 	value, err = page.Eval(context.Background(), `(() => {
 		const frame = document.getElementById("child");
 		const next = frame.contentDocument;
 		return JSON.stringify([next !== null, next !== globalThis.savedDocument, next.querySelector("#next").textContent]);
 	})()`)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := fmt.Sprint(value); got != `[true,true,"next document"]` {
 		t.Fatalf("contentDocument after child navigation = %s", got)
 	}
@@ -1526,16 +1692,18 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		`savedDocument.readyState`,
 		`savedDocument.documentElement`,
 		`savedDocument.body`,
-			`savedDocument.getElementById("child-content")`,
-			`savedDocument.querySelector("#child-content")`,
-			`savedDocument.querySelectorAll("p")`,
+		`savedDocument.getElementById("child-content")`,
+		`savedDocument.querySelector("#child-content")`,
+		`savedDocument.querySelectorAll("p")`,
 	} {
 		if _, err := page.Eval(context.Background(), expression); err == nil {
 			t.Errorf("stale contentDocument operation %q remained usable after child navigation", expression)
 		}
 	}
 
-	if err := child.Navigate(context.Background(), crossOriginServer.URL); err != nil { t.Fatal(err) }
+	if err := child.Navigate(context.Background(), crossOriginServer.URL); err != nil {
+		t.Fatal(err)
+	}
 	if got := child.URL(); got != crossOriginServer.URL {
 		t.Fatalf("cross-origin child URL = %q, want %q", got, crossOriginServer.URL)
 	}
@@ -1543,8 +1711,12 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		t.Fatal("cross-origin child WindowProxy still reports same-origin after navigation")
 	}
 	value, err = page.Eval(context.Background(), `document.getElementById("child").contentDocument === null`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "true" { t.Fatalf("cross-origin contentDocument = %s, want true for null", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "true" {
+		t.Fatalf("cross-origin contentDocument = %s, want true for null", got)
+	}
 	// Reading contentDocument reconciles the parent Frame tree. That sync must
 	// not overwrite the child's already-committed cross-origin origin.
 	if child.WindowProxy().SameOrigin(page.MainFrame().WindowProxy()) {
@@ -1560,19 +1732,25 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		t.Fatal("full Frame-tree sync restored the child's inherited origin after cross-origin navigation")
 	}
 
-	if _, err := page.Eval(context.Background(), `document.body.removeChild(document.getElementById("child"))`); err != nil { t.Fatal(err) }
+	if _, err := page.Eval(context.Background(), `document.body.removeChild(document.getElementById("child"))`); err != nil {
+		t.Fatal(err)
+	}
 	value, err = page.Eval(context.Background(), `savedFrame.contentDocument === null`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "true" { t.Fatalf("detached contentDocument = %s, want true for null", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "true" {
+		t.Fatalf("detached contentDocument = %s, want true for null", got)
+	}
 	for _, expression := range []string{
 		`savedDocument.title`,
 		`savedDocument.URL`,
 		`savedDocument.readyState`,
 		`savedDocument.documentElement`,
 		`savedDocument.body`,
-			`savedDocument.getElementById("child-content")`,
-			`savedDocument.querySelector("#child-content")`,
-			`savedDocument.querySelectorAll("p")`,
+		`savedDocument.getElementById("child-content")`,
+		`savedDocument.querySelector("#child-content")`,
+		`savedDocument.querySelectorAll("p")`,
 	} {
 		if _, err := page.Eval(context.Background(), expression); err == nil {
 			t.Errorf("detached contentDocument operation %q remained usable", expression)
@@ -1586,11 +1764,17 @@ func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	value, err := page.Eval(context.Background(), `(() => {
 		const frame = document.getElementById("child");
 		const first = frame.contentWindow;
@@ -1601,8 +1785,12 @@ func TestIframeContentWindowExposesRuntimeSafeProxy(t *testing.T) {
 			first.sameOrigin() === true
 		]);
 	})()`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != `[true,true,true,true]` { t.Fatalf("contentWindow checks = %s, want [true,true,true,true]", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != `[true,true,true,true]` {
+		t.Fatalf("contentWindow checks = %s, want [true,true,true,true]", got)
+	}
 }
 
 func TestIframeContentWindowTracksCrossOriginNavigationAndDetach(t *testing.T) {
@@ -1615,36 +1803,58 @@ func TestIframeContentWindowTracksCrossOriginNavigationAndDetach(t *testing.T) {
 	}))
 	defer childServer.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), parentServer.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), parentServer.URL); err != nil {
+		t.Fatal(err)
+	}
 	value, err := page.Eval(context.Background(), `(() => {
 		globalThis.savedChildWindow = document.getElementById("child").contentWindow;
 		return JSON.stringify([savedChildWindow.closed, savedChildWindow.sameOrigin()]);
 	})()`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != `[false,true]` { t.Fatalf("initial contentWindow state = %s, want [false,true]", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != `[false,true]` {
+		t.Fatalf("initial contentWindow state = %s, want [false,true]", got)
+	}
 
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
 	child := children[0]
-	if err := child.Navigate(context.Background(), childServer.URL+"/cross-origin"); err != nil { t.Fatalf("navigate child cross-origin: %v", err) }
+	if err := child.Navigate(context.Background(), childServer.URL+"/cross-origin"); err != nil {
+		t.Fatalf("navigate child cross-origin: %v", err)
+	}
 	value, err = page.Eval(context.Background(), `JSON.stringify([savedChildWindow.closed, savedChildWindow.sameOrigin(), savedChildWindow.url])`)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got, want := fmt.Sprint(value), fmt.Sprintf(`[false,false,%q]`, childServer.URL+"/cross-origin"); got != want {
 		t.Fatalf("contentWindow after cross-origin navigation = %s, want %s", got, want)
 	}
 
 	oldProxy := child.WindowProxy()
-	if oldProxy == nil { t.Fatal("child Frame lost its WindowProxy before parent navigation") }
+	if oldProxy == nil {
+		t.Fatal("child Frame lost its WindowProxy before parent navigation")
+	}
 	emptyParent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><body>replacement</body></html>`))
 	}))
 	defer emptyParent.Close()
-	if err := page.Navigate(context.Background(), emptyParent.URL); err != nil { t.Fatalf("replace parent document: %v", err) }
-	if !oldProxy.Closed() { t.Fatal("child WindowProxy remained open after parent navigation detached its Frame") }
+	if err := page.Navigate(context.Background(), emptyParent.URL); err != nil {
+		t.Fatalf("replace parent document: %v", err)
+	}
+	if !oldProxy.Closed() {
+		t.Fatal("child WindowProxy remained open after parent navigation detached its Frame")
+	}
 }
 
 func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
@@ -1653,18 +1863,26 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		globalThis.savedFrameElement = document.getElementById("child");
 		globalThis.savedFrameWindow = savedFrameElement.contentWindow;
 		return JSON.stringify([savedFrameWindow.closed, savedFrameWindow.url]);
 	})()`)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := fmt.Sprint(value); got != `[false,"about:blank"]` {
 		t.Fatalf("initial iframe proxy = %s, want [false,about:blank]", got)
 	}
@@ -1682,7 +1900,9 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		document.body.removeChild(savedFrameElement);
 		return JSON.stringify([savedFrameWindow.closed, document.getElementById("child") === null]);
 	})()`)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := fmt.Sprint(value); got != `[true,true]` {
 		t.Fatalf("removed iframe proxy state = %s, want [true,true]", got)
 	}
@@ -1792,7 +2012,6 @@ func TestIframeContentWindowTracksJavaScriptRemoveAndReinsert(t *testing.T) {
 		seenProxies = append(seenProxies, currentFrameProxy)
 	}
 }
-
 
 func TestRemovingAncestorIframeRetiresDescendantWindowProxyGenerations(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2230,26 +2449,38 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatal(err)
+	}
 	outerFrames := page.MainFrame().Children()
-	if len(outerFrames) != 1 { t.Fatalf("outer Frame count = %d, want one", len(outerFrames)) }
+	if len(outerFrames) != 1 {
+		t.Fatalf("outer Frame count = %d, want one", len(outerFrames))
+	}
 	outer := outerFrames[0]
 	outerElement := outer.Element()
 	outerWindowProxy := outer.WindowProxy()
 	if outerElement == nil || outerWindowProxy == nil {
 		t.Fatal("outer iframe has no owner Element or WindowProxy")
 	}
-	if err := outer.Navigate(context.Background(), server.URL+"/nested"); err != nil { t.Fatalf("navigate outer Frame: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/nested"); err != nil {
+		t.Fatalf("navigate outer Frame: %v", err)
+	}
 	outerDocument := outer.Document()
 	if outerDocument == nil {
 		t.Fatal("outer iframe has no committed Document after navigation")
 	}
 	innerFrames := outer.Children()
-	if len(innerFrames) != 1 { t.Fatalf("nested Frame count = %d, want one", len(innerFrames)) }
+	if len(innerFrames) != 1 {
+		t.Fatalf("nested Frame count = %d, want one", len(innerFrames))
+	}
 	inner := innerFrames[0]
 	innerElement := inner.Element()
 	innerWindowProxy := inner.WindowProxy()
@@ -2291,13 +2522,17 @@ func TestIframeMoveWithinDocumentPreservesDescendantFrameGeneration(t *testing.T
 		t.Fatalf("move outer iframe within the main Document: %v", err)
 	}
 	gotOuter := page.MainFrame().Children()
-	if len(gotOuter) != 1 || gotOuter[0] != outer { t.Fatalf("moving outer iframe replaced its Frame: retained=%t", len(gotOuter) == 1 && gotOuter[0] == outer) }
+	if len(gotOuter) != 1 || gotOuter[0] != outer {
+		t.Fatalf("moving outer iframe replaced its Frame: retained=%t", len(gotOuter) == 1 && gotOuter[0] == outer)
+	}
 	if outer.IsDetached() || outer.Parent() != page.MainFrame() || outer.Element() != outerElement ||
 		outer.WindowProxy() != outerWindowProxy || outer.Document() != outerDocument {
 		t.Fatal("moving outer iframe changed its Frame attachment, owner Element, WindowProxy, or Document identity")
 	}
 	gotInner := outer.Children()
-	if len(gotInner) != 1 || gotInner[0] != inner { t.Fatalf("moving outer iframe replaced descendant Frame: retained=%t", len(gotInner) == 1 && gotInner[0] == inner) }
+	if len(gotInner) != 1 || gotInner[0] != inner {
+		t.Fatalf("moving outer iframe replaced descendant Frame: retained=%t", len(gotInner) == 1 && gotInner[0] == inner)
+	}
 	if inner.IsDetached() || inner.Parent() != outer || inner.Element() != innerElement ||
 		inner.WindowProxy() != innerWindowProxy || inner.Document() != innerDocument {
 		t.Fatal("moving outer iframe detached or replaced its descendant Frame, owner Element, WindowProxy, or Document")
@@ -2341,11 +2576,17 @@ func TestIframeMovePreservesSiblingFrameGeneration(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	value, err := page.Eval(context.Background(), `(() => {
 		globalThis.movingElement = document.getElementById("moving");
 		globalThis.stayingElement = document.getElementById("staying");
@@ -2353,13 +2594,21 @@ func TestIframeMovePreservesSiblingFrameGeneration(t *testing.T) {
 		globalThis.stayingWindow = stayingElement.contentWindow;
 		return JSON.stringify([movingWindow.closed, stayingWindow.closed]);
 	})()`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != `[false,false]` { t.Fatalf("initial WindowProxy state = %s, want [false,false]", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != `[false,false]` {
+		t.Fatalf("initial WindowProxy state = %s, want [false,false]", got)
+	}
 	initial := page.MainFrame().Children()
-	if len(initial) != 2 { t.Fatalf("initial Frame tree has %d children, want two", len(initial)) }
+	if len(initial) != 2 {
+		t.Fatalf("initial Frame tree has %d children, want two", len(initial))
+	}
 	movingFrame, stayingFrame := initial[0], initial[1]
 	movingElement, stayingElement := movingFrame.Element(), stayingFrame.Element()
-	if movingElement == nil || stayingElement == nil { t.Fatal("initial iframe Frame has no owner Element") }
+	if movingElement == nil || stayingElement == nil {
+		t.Fatal("initial iframe Frame has no owner Element")
+	}
 	if _, err := page.Eval(context.Background(), `document.getElementById("right").appendChild(movingElement); true`); err != nil {
 		t.Fatalf("move first iframe to other container: %v", err)
 	}
@@ -2368,7 +2617,9 @@ func TestIframeMovePreservesSiblingFrameGeneration(t *testing.T) {
 		stayingElement.contentWindow === stayingWindow, stayingWindow.closed,
 		movingElement.parentElement.id, stayingElement.parentElement.id
 	])`)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := fmt.Sprint(value); got != `[true,false,true,false,"right","left"]` {
 		t.Fatalf("WindowProxy state after sibling-preserving move = %s, want [true,false,true,false,\"right\",\"left\"]", got)
 	}
@@ -2486,10 +2737,14 @@ func TestIframeSiblingRemovalPreservesUnchangedFrameGeneration(t *testing.T) {
 
 func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -2508,12 +2763,18 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	// stable proxy before shutdown.
 	main := page.MainFrame()
 	proxy := main.WindowProxy()
-	if proxy == nil { t.Fatal("active main Frame did not return a WindowProxy") }
-	if proxy.Closed() { t.Fatal("main Frame WindowProxy was already closed") }
+	if proxy == nil {
+		t.Fatal("active main Frame did not return a WindowProxy")
+	}
+	if proxy.Closed() {
+		t.Fatal("main Frame WindowProxy was already closed")
+	}
 	if got := proxy.URL(); got != server.URL+"/parent" && got != server.URL+"/parent/" {
 		t.Fatalf("active WindowProxy URL = %q, want %q (allowing a trailing slash)", got, server.URL+"/parent")
 	}
-	if !proxy.SameOrigin(proxy) { t.Fatal("active main Frame WindowProxy was not same-origin with itself") }
+	if !proxy.SameOrigin(proxy) {
+		t.Fatal("active main Frame WindowProxy was not same-origin with itself")
+	}
 	if doc, accessErr := proxy.DocumentFor(proxy); accessErr != nil || doc == nil {
 		t.Fatalf("active main Frame WindowProxy could not access its Document: doc=%v err=%v", doc, accessErr)
 	}
@@ -2574,11 +2835,15 @@ func TestPageClosePreventsMainFrameWindowProxyLookup(t *testing.T) {
 	}
 	childResourcesSnapshot = child.Resources()
 	childResourceErrorsSnapshot := child.ResourceErrors()
-	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
 	if main.IsDetached() {
 		t.Fatal("stable main Frame handle was reported detached after Page.Close")
 	}
-	if !proxy.Closed() { t.Fatal("saved main Frame WindowProxy remained open after Page.Close") }
+	if !proxy.Closed() {
+		t.Fatal("saved main Frame WindowProxy remained open after Page.Close")
+	}
 	if got := proxy.URL(); got != "" {
 		t.Fatalf("closed Page WindowProxy URL = %q, want empty", got)
 	}
@@ -2644,25 +2909,43 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
 	child := children[0]
-	if child.URL() != "about:blank" { t.Fatalf("initial child URL = %q, want about:blank", child.URL()) }
-	if !sameOriginFrame(page.MainFrame(), child) { t.Fatal("initial about:blank child did not inherit creator origin") }
+	if child.URL() != "about:blank" {
+		t.Fatalf("initial child URL = %q, want about:blank", child.URL())
+	}
+	if !sameOriginFrame(page.MainFrame(), child) {
+		t.Fatal("initial about:blank child did not inherit creator origin")
+	}
 	mainProxy := page.MainFrame().WindowProxy()
 	childProxy := child.WindowProxy()
-	if mainProxy == nil || childProxy == nil { t.Fatal("attached Frame did not produce a WindowProxy") }
+	if mainProxy == nil || childProxy == nil {
+		t.Fatal("attached Frame did not produce a WindowProxy")
+	}
 	initialMainDocument, initialMainGeneration, mainSnapshotErr := mainProxy.DocumentSnapshotFor(mainProxy)
 	if mainSnapshotErr != nil || initialMainDocument != page.Document() || initialMainGeneration == 0 {
 		t.Fatalf("initial main Document snapshot = (%p, %d), %v; want active Document and non-zero generation", initialMainDocument, initialMainGeneration, mainSnapshotErr)
 	}
-	if child.WindowProxy() != childProxy { t.Fatal("Frame.WindowProxy did not preserve proxy identity") }
-	if !mainProxy.SameOrigin(childProxy) { t.Fatal("initial about:blank WindowProxy did not expose inherited same-origin state") }
+	if child.WindowProxy() != childProxy {
+		t.Fatal("Frame.WindowProxy did not preserve proxy identity")
+	}
+	if !mainProxy.SameOrigin(childProxy) {
+		t.Fatal("initial about:blank WindowProxy did not expose inherited same-origin state")
+	}
 	childDocument, accessErr := childProxy.DocumentFor(mainProxy)
 	if accessErr != nil || childDocument != child.Document() {
 		t.Fatalf("same-origin child Document access = %p, %v; want %p", childDocument, accessErr, child.Document())
@@ -2678,7 +2961,9 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if accessErr != nil || parentDocument != page.Document() {
 		t.Fatalf("inherited-origin parent Document access = %p, %v; want %p", parentDocument, accessErr, page.Document())
 	}
-	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host { t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL) }
+	if child.origin == nil || child.origin.Host != mustParseURL(t, server.URL).Host {
+		t.Fatalf("inherited child origin = %v, want %s", child.origin, server.URL)
+	}
 
 	initialChildDocument := child.Document()
 	if err := child.Navigate(context.Background(), server.URL+"/same-origin-child"); err != nil {
@@ -2725,8 +3010,12 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if err := child.Navigate(context.Background(), childServer.URL+"/child"); err != nil {
 		t.Fatalf("navigate inherited child cross-origin: %v", err)
 	}
-	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("child retained inherited origin after cross-origin navigation commit") }
-	if mainProxy.SameOrigin(childProxy) { t.Fatal("WindowProxy retained same-origin state after child navigation") }
+	if sameOriginFrame(page.MainFrame(), child) {
+		t.Fatal("child retained inherited origin after cross-origin navigation commit")
+	}
+	if mainProxy.SameOrigin(childProxy) {
+		t.Fatal("WindowProxy retained same-origin state after child navigation")
+	}
 	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr == nil {
 		t.Fatal("cross-origin parent unexpectedly accessed child Document")
 	}
@@ -2736,18 +3025,30 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if _, accessErr := mainProxy.DocumentFor(childProxy); accessErr == nil {
 		t.Fatal("cross-origin child unexpectedly accessed parent Document")
 	}
-	if childProxy.Closed() { t.Fatal("navigated child WindowProxy unexpectedly reports closed") }
+	if childProxy.Closed() {
+		t.Fatal("navigated child WindowProxy unexpectedly reports closed")
+	}
 	if child.origin == nil || child.origin.Host != mustParseURL(t, childServer.URL).Host {
 		t.Fatalf("committed child origin = %v, want %s", child.origin, childServer.URL)
 	}
 	nested := child.Children()
-	if len(nested) != 1 { t.Fatalf("nested frame count = %d, want 1", len(nested)) }
-	if !sameOriginFrame(child, nested[0]) { t.Fatal("nested initial about:blank did not inherit the committed child origin") }
+	if len(nested) != 1 {
+		t.Fatalf("nested frame count = %d, want 1", len(nested))
+	}
+	if !sameOriginFrame(child, nested[0]) {
+		t.Fatal("nested initial about:blank did not inherit the committed child origin")
+	}
 
 	otherPage, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := otherPage.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if sameOriginFrame(page.MainFrame(), otherPage.MainFrame()) { t.Fatal("Frames from different Pages were considered same-origin peers") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := otherPage.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if sameOriginFrame(page.MainFrame(), otherPage.MainFrame()) {
+		t.Fatal("Frames from different Pages were considered same-origin peers")
+	}
 	if _, accessErr := mainProxy.DocumentFor(otherPage.MainFrame().WindowProxy()); accessErr == nil {
 		t.Fatal("WindowProxy exposed a Document across unrelated Pages")
 	}
@@ -2755,15 +3056,21 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
 		t.Fatalf("detach child iframe: %v", err)
 	}
-	if sameOriginFrame(page.MainFrame(), child) { t.Fatal("detached child Frame remained eligible for same-origin access") }
+	if sameOriginFrame(page.MainFrame(), child) {
+		t.Fatal("detached child Frame remained eligible for same-origin access")
+	}
 	if _, accessErr := childProxy.DocumentFor(mainProxy); accessErr == nil {
 		t.Fatal("detached child WindowProxy exposed its Document")
 	}
 	if _, queryErr := childProxy.QuerySelectorAllSnapshot(context.Background(), mainProxy, committedGeneration, "#child"); queryErr == nil {
 		t.Fatal("detached child WindowProxy exposed a Document snapshot")
 	}
-	if !childProxy.Closed() { t.Fatal("detached child WindowProxy did not report closed") }
-	if childProxy.URL() != "" { t.Fatalf("detached child WindowProxy URL = %q, want empty", childProxy.URL()) }
+	if !childProxy.Closed() {
+		t.Fatal("detached child WindowProxy did not report closed")
+	}
+	if childProxy.URL() != "" {
+		t.Fatalf("detached child WindowProxy URL = %q, want empty", childProxy.URL())
+	}
 	if err := childProxy.Navigate(context.Background(), childServer.URL); err == nil {
 		t.Fatal("detached child WindowProxy unexpectedly navigated")
 	}
@@ -2787,13 +3094,17 @@ func TestFrameInitialAboutBlankInheritsCreatorOrigin(t *testing.T) {
 	if closedDocument != nil || closedGeneration != 0 {
 		t.Fatalf("closed Page main Document snapshot = (%p, %d), want nil and zero", closedDocument, closedGeneration)
 	}
-	if err := otherPage.Close(); err != nil { t.Fatal(err) }
+	if err := otherPage.Close(); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func mustParseURL(t *testing.T, raw string) *url.URL {
 	t.Helper()
 	parsed, err := url.Parse(raw)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	return parsed
 }
 
@@ -2808,31 +3119,51 @@ func TestPageMainFrameNavigationDelegatesToPage(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	frame := page.MainFrame()
-	if frame == nil { t.Fatal("Page.MainFrame returned nil") }
-	if frame != page.MainFrame() { t.Fatal("Page.MainFrame did not return a stable handle") }
-	if !frame.IsMainFrame() { t.Fatal("Page.MainFrame handle is not marked as the main frame") }
-	if frame.Page() != page { t.Fatal("main frame does not reference its owning Page") }
-	if frame.URL() != "" || page.URL() != "" { t.Fatal("new main frame unexpectedly has a committed URL") }
+	if frame == nil {
+		t.Fatal("Page.MainFrame returned nil")
+	}
+	if frame != page.MainFrame() {
+		t.Fatal("Page.MainFrame did not return a stable handle")
+	}
+	if !frame.IsMainFrame() {
+		t.Fatal("Page.MainFrame handle is not marked as the main frame")
+	}
+	if frame.Page() != page {
+		t.Fatal("main frame does not reference its owning Page")
+	}
+	if frame.URL() != "" || page.URL() != "" {
+		t.Fatal("new main frame unexpectedly has a committed URL")
+	}
 
 	if err := frame.Navigate(context.Background(), server.URL+"/start"); err != nil {
 		t.Fatalf("main-frame navigation: %v", err)
 	}
 	wantURL := server.URL + "/final"
-	if frame.URL() != wantURL { t.Fatalf("main frame URL = %q, want %q", frame.URL(), wantURL) }
-	if page.URL() != wantURL { t.Fatalf("Page URL = %q, want %q", page.URL(), wantURL) }
+	if frame.URL() != wantURL {
+		t.Fatalf("main frame URL = %q, want %q", frame.URL(), wantURL)
+	}
+	if page.URL() != wantURL {
+		t.Fatalf("Page URL = %q, want %q", page.URL(), wantURL)
+	}
 	if got, err := page.Title(); err != nil {
 		t.Fatalf("read committed main-frame document: %v", err)
 	} else if got != "Main frame ready" {
 		t.Fatalf("committed main-frame title = %q, want Main frame ready", got)
 	}
 
-	if err := page.Close(); err != nil { t.Fatal(err) }
+	if err := page.Close(); err != nil {
+		t.Fatal(err)
+	}
 	if err := frame.Navigate(context.Background(), server.URL+"/final"); err == nil {
 		t.Fatal("main-frame navigation succeeded after the owning Page was closed")
 	}
@@ -2876,38 +3207,68 @@ func TestDocumentIframeElementWrapperIdentitySurvivesDetachAndReinsert(t *testin
 
 func TestPageFrameTreeOwnershipAndSnapshots(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	main := page.MainFrame()
-	if main == nil || !main.IsMainFrame() { t.Fatal("Page.MainFrame did not return a main frame") }
-	if main.Parent() != nil { t.Fatal("main frame unexpectedly has a parent") }
+	if main == nil || !main.IsMainFrame() {
+		t.Fatal("Page.MainFrame did not return a main frame")
+	}
+	if main.Parent() != nil {
+		t.Fatal("main frame unexpectedly has a parent")
+	}
 
 	child, err := page.newChildFrame(main)
-	if err != nil { t.Fatalf("create child frame: %v", err) }
+	if err != nil {
+		t.Fatalf("create child frame: %v", err)
+	}
 	grandchild, err := page.newChildFrame(child)
-	if err != nil { t.Fatalf("create grandchild frame: %v", err) }
-	if child.Page() != page || grandchild.Page() != page { t.Fatal("descendant frame has incorrect Page owner") }
-	if child.IsMainFrame() || grandchild.IsMainFrame() { t.Fatal("descendant frame reported itself as the main frame") }
-	if child.Parent() != main || grandchild.Parent() != child { t.Fatal("frame parent relationship is incorrect") }
-	if got := main.Children(); len(got) != 1 || got[0] != child { t.Fatalf("main frame children = %#v, want the child frame", got) }
-	if got := child.Children(); len(got) != 1 || got[0] != grandchild { t.Fatalf("child frame children = %#v, want the grandchild frame", got) }
+	if err != nil {
+		t.Fatalf("create grandchild frame: %v", err)
+	}
+	if child.Page() != page || grandchild.Page() != page {
+		t.Fatal("descendant frame has incorrect Page owner")
+	}
+	if child.IsMainFrame() || grandchild.IsMainFrame() {
+		t.Fatal("descendant frame reported itself as the main frame")
+	}
+	if child.Parent() != main || grandchild.Parent() != child {
+		t.Fatal("frame parent relationship is incorrect")
+	}
+	if got := main.Children(); len(got) != 1 || got[0] != child {
+		t.Fatalf("main frame children = %#v, want the child frame", got)
+	}
+	if got := child.Children(); len(got) != 1 || got[0] != grandchild {
+		t.Fatalf("child frame children = %#v, want the grandchild frame", got)
+	}
 
 	// Children returns a defensive snapshot; callers cannot mutate the tree.
 	snapshot := main.Children()
 	snapshot[0] = nil
-	if got := main.Children(); len(got) != 1 || got[0] != child { t.Fatal("mutating Children snapshot changed the frame tree") }
-	if got := child.URL(); got != "" { t.Fatalf("un-navigated child frame URL = %q, want empty", got) }
-	if child.Element() != nil { t.Fatal("synthetic child frame unexpectedly has an owning iframe element") }
+	if got := main.Children(); len(got) != 1 || got[0] != child {
+		t.Fatal("mutating Children snapshot changed the frame tree")
+	}
+	if got := child.URL(); got != "" {
+		t.Fatalf("un-navigated child frame URL = %q, want empty", got)
+	}
+	if child.Element() != nil {
+		t.Fatal("synthetic child frame unexpectedly has an owning iframe element")
+	}
 	if err := child.Navigate(context.Background(), "http://example.test/"); err == nil {
 		t.Fatal("child frame navigation unexpectedly succeeded before independent frame documents are supported")
 	}
 	if _, err := page.newChildFrame(&Frame{}); err == nil {
 		t.Fatal("accepted a parent frame that is not attached to this Page")
 	}
-	if err := page.Close(); err != nil { t.Fatal(err) }
+	if err := page.Close(); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := page.newChildFrame(main); err == nil {
 		t.Fatal("created a child frame after the owning Page was closed")
 	}
@@ -2925,10 +3286,14 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("navigate to iframe document: %v", err)
 	}
@@ -2940,7 +3305,9 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 	}
 	for i, wantID := range []string{"first", "second"} {
 		owner := children[i].Element()
-		if owner == nil { t.Fatalf("child frame %d has no iframe owner element", i) }
+		if owner == nil {
+			t.Fatalf("child frame %d has no iframe owner element", i)
+		}
 		if got, ok := owner.GetAttribute("id"); !ok || got != wantID {
 			t.Fatalf("child frame %d owner id = %q, %v; want %q", i, got, ok, wantID)
 		}
@@ -2959,7 +3326,9 @@ func TestPageFrameTreeTracksCommittedIframeElements(t *testing.T) {
 		t.Fatalf("navigate to replacement iframe document: %v", err)
 	}
 	children = main.Children()
-	if len(children) != 1 { t.Fatalf("replacement main frame child count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("replacement main frame child count = %d, want 1", len(children))
+	}
 	if got, ok := children[0].Element().GetAttribute("id"); !ok || got != "replacement" {
 		t.Fatalf("replacement iframe owner id = %q, %v; want replacement", got, ok)
 	}
@@ -2984,15 +3353,21 @@ func TestChildFrameScriptObserverCancellationKeepsPreviousDocument(t *testing.T)
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	previousDocument := child.Document()
 	previousURL := child.URL()
@@ -3029,7 +3404,7 @@ func TestChildFrameScriptObserverCancellationKeepsPreviousDocument(t *testing.T)
 		t.Fatalf("observer-canceled child navigation changed URL to %q, want %q", child.URL(), previousURL)
 	}
 }
- 
+
 func TestNestedChildFrameScriptObserverCancellationPreservesFrameTree(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -3052,27 +3427,37 @@ func TestNestedChildFrameScriptObserverCancellationPreservesFrameTree(t *testing
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
 	ancestors := page.MainFrame().Children()
-	if len(ancestors) != 1 { t.Fatalf("ancestor frame count = %d, want 1", len(ancestors)) }
+	if len(ancestors) != 1 {
+		t.Fatalf("ancestor frame count = %d, want 1", len(ancestors))
+	}
 	ancestor := ancestors[0]
 	if err := ancestor.Navigate(context.Background(), server.URL+"/ancestor"); err != nil {
 		t.Fatalf("navigate ancestor frame: %v", err)
 	}
 	targets := ancestor.Children()
-	if len(targets) != 1 { t.Fatalf("target frame count = %d, want 1", len(targets)) }
+	if len(targets) != 1 {
+		t.Fatalf("target frame count = %d, want 1", len(targets))
+	}
 	target := targets[0]
 	if err := target.Navigate(context.Background(), server.URL+"/target-initial"); err != nil {
 		t.Fatalf("navigate target frame initial document: %v", err)
 	}
 	descendants := target.Children()
-	if len(descendants) != 1 { t.Fatalf("descendant frame count = %d, want 1", len(descendants)) }
+	if len(descendants) != 1 {
+		t.Fatalf("descendant frame count = %d, want 1", len(descendants))
+	}
 	descendant := descendants[0]
 	if err := descendant.Navigate(context.Background(), server.URL+"/descendant-initial"); err != nil {
 		t.Fatalf("navigate descendant frame: %v", err)
@@ -3141,17 +3526,23 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("navigate: %v", err)
 	}
 
 	main := page.MainFrame()
 	children := main.Children()
-	if len(children) != 1 { t.Fatalf("initial child count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("initial child count = %d, want 1", len(children))
+	}
 	stable := children[0]
 	if err := stable.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate stable child frame: %v", err)
@@ -3163,20 +3554,34 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	stableOwnerDone := stableSession.owner.done
 	doc := page.Document()
 	body := doc.QuerySelector("body")
-	if body == nil { t.Fatal("document body not found") }
+	if body == nil {
+		t.Fatal("document body not found")
+	}
 
 	var changes atomic.Int32
 	page.OnChange(func(got *Document) {
-		if got == doc { changes.Add(1) }
+		if got == doc {
+			changes.Add(1)
+		}
 	})
 	inserted, err := doc.CreateElement("iframe")
-	if err != nil { t.Fatal(err) }
-	if err := inserted.SetAttribute("id", "inserted"); err != nil { t.Fatal(err) }
-	if err := body.AppendChild(inserted); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := inserted.SetAttribute("id", "inserted"); err != nil {
+		t.Fatal(err)
+	}
+	if err := body.AppendChild(inserted); err != nil {
+		t.Fatal(err)
+	}
 
 	children = main.Children()
-	if len(children) != 2 { t.Fatalf("after insertion child count = %d, want 2", len(children)) }
-	if children[0] != stable { t.Fatal("unmodified iframe lost its Frame identity after sibling insertion") }
+	if len(children) != 2 {
+		t.Fatalf("after insertion child count = %d, want 2", len(children))
+	}
+	if children[0] != stable {
+		t.Fatal("unmodified iframe lost its Frame identity after sibling insertion")
+	}
 	if stable.parserSession != stableSession {
 		t.Fatal("unmodified iframe lost its committed parser Runtime after sibling insertion")
 	}
@@ -3192,27 +3597,45 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 		t.Fatalf("inserted iframe id = %q, %v; want inserted", got, ok)
 	}
 
-	if err := body.RemoveChild(inserted); err != nil { t.Fatal(err) }
+	if err := body.RemoveChild(inserted); err != nil {
+		t.Fatal(err)
+	}
 	children = main.Children()
 	if len(children) != 1 || children[0] != stable {
 		t.Fatalf("after removal children = %d, stable identity retained = %v", len(children), len(children) == 1 && children[0] == stable)
 	}
 	outer, err := doc.CreateElement("iframe")
-	if err != nil { t.Fatal(err) }
-	if err := outer.SetAttribute("id", "outer"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outer.SetAttribute("id", "outer"); err != nil {
+		t.Fatal(err)
+	}
 	inner, err := doc.CreateElement("iframe")
-	if err != nil { t.Fatal(err) }
-	if err := inner.SetAttribute("id", "inner"); err != nil { t.Fatal(err) }
-	if err := outer.AppendChild(inner); err != nil { t.Fatal(err) }
-	if err := body.AppendChild(outer); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.SetAttribute("id", "inner"); err != nil {
+		t.Fatal(err)
+	}
+	if err := outer.AppendChild(inner); err != nil {
+		t.Fatal(err)
+	}
+	if err := body.AppendChild(outer); err != nil {
+		t.Fatal(err)
+	}
 	children = main.Children()
 	var outerFrame *Frame
 	for _, child := range children {
 		if owner := child.Element(); owner != nil {
-			if id, _ := owner.GetAttribute("id"); id == "outer" { outerFrame = child }
+			if id, _ := owner.GetAttribute("id"); id == "outer" {
+				outerFrame = child
+			}
 		}
 	}
-	if outerFrame == nil { t.Fatal("outer iframe frame was not created") }
+	if outerFrame == nil {
+		t.Fatal("outer iframe frame was not created")
+	}
 	nested := outerFrame.Children()
 	if len(nested) != 1 || nested[0].Element() == nil {
 		t.Fatalf("nested frame count = %d, want one owned nested iframe", len(nested))
@@ -3228,13 +3651,21 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	nestedOwnerDone := nestedSession.owner.done
 
 	wrapper, err := doc.CreateElement("div")
-	if err != nil { t.Fatal(err) }
-	if err := body.AppendChild(wrapper); err != nil { t.Fatal(err) }
-	if err := wrapper.AppendChild(outer); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := body.AppendChild(wrapper); err != nil {
+		t.Fatal(err)
+	}
+	if err := wrapper.AppendChild(outer); err != nil {
+		t.Fatal(err)
+	}
 	children = main.Children()
 	foundOuter := false
 	for _, child := range children {
-		if child == outerFrame { foundOuter = true }
+		if child == outerFrame {
+			foundOuter = true
+		}
 	}
 	if !foundOuter || len(outerFrame.Children()) != 1 || outerFrame.Children()[0] != innerFrame {
 		t.Fatal("reparenting a connected iframe subtree did not preserve frame identities")
@@ -3248,7 +3679,9 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	default:
 	}
 
-	if err := wrapper.RemoveChild(outer); err != nil { t.Fatal(err) }
+	if err := wrapper.RemoveChild(outer); err != nil {
+		t.Fatal(err)
+	}
 	if outerFrame.Parent() != nil || innerFrame.Parent() != nil {
 		t.Fatal("removed iframe subtree retained frame parent links")
 	}
@@ -3263,12 +3696,16 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 	if innerFrame.parserSession != nil || innerFrame.runtimeCancel != nil {
 		t.Fatal("detached nested Frame retained its committed parser Runtime")
 	}
-	if err := wrapper.AppendChild(outer); err != nil { t.Fatal(err) }
+	if err := wrapper.AppendChild(outer); err != nil {
+		t.Fatal(err)
+	}
 	children = main.Children()
 	reinsertedFrame := (*Frame)(nil)
 	for _, child := range children {
 		if owner := child.Element(); owner != nil {
-			if id, _ := owner.GetAttribute("id"); id == "outer" { reinsertedFrame = child }
+			if id, _ := owner.GetAttribute("id"); id == "outer" {
+				reinsertedFrame = child
+			}
 		}
 	}
 	if reinsertedFrame == nil || reinsertedFrame == outerFrame {
@@ -3283,7 +3720,9 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 		t.Fatalf("OnChange notifications = %d, want at least 5", changes.Load())
 	}
 
-	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("close page: %v", err)
+	}
 	if got := main.Children(); len(got) != 0 {
 		t.Fatalf("closed page retained %d child frames", len(got))
 	}
@@ -3293,42 +3732,104 @@ func TestPageFrameTreeTracksActiveDocumentMutations(t *testing.T) {
 }
 
 func TestBrowserContextsOwnAndCloseTheirPages(t *testing.T) {
- browser,err:=New(); if err!=nil {t.Fatal(err)}; defer browser.Close()
- first,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
- second,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
- firstPage,err:=first.NewPage(); if err!=nil {t.Fatal(err)}
- secondPage,err:=second.NewPage(); if err!=nil {t.Fatal(err)}
- defaultPage,err:=browser.NewPage(); if err!=nil {t.Fatal(err)}
- if first.PageCount()!=1 || second.PageCount()!=1 {t.Fatalf("context page counts = %d/%d, want 1/1",first.PageCount(),second.PageCount())}
- if err:=first.Close(); err!=nil {t.Fatal(err)}
- if !firstPage.isClosed() {t.Fatal("closing context did not close its page")}
- if secondPage.isClosed() || defaultPage.isClosed() {t.Fatal("closing one context affected pages in another context")}
- if _,err:=first.NewPage(); err==nil {t.Fatal("closed context accepted a new page")}
- if second.PageCount()!=1 {t.Fatalf("second context page count = %d, want 1",second.PageCount())}
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	first, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstPage, err := first.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondPage, err := second.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defaultPage, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.PageCount() != 1 || second.PageCount() != 1 {
+		t.Fatalf("context page counts = %d/%d, want 1/1", first.PageCount(), second.PageCount())
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if !firstPage.isClosed() {
+		t.Fatal("closing context did not close its page")
+	}
+	if secondPage.isClosed() || defaultPage.isClosed() {
+		t.Fatal("closing one context affected pages in another context")
+	}
+	if _, err := first.NewPage(); err == nil {
+		t.Fatal("closed context accepted a new page")
+	}
+	if second.PageCount() != 1 {
+		t.Fatalf("second context page count = %d, want 1", second.PageCount())
+	}
 }
 func TestBrowserContextCloseIsIdempotentAndBrowserCloseOwnsAllContexts(t *testing.T) {
- browser,err:=New(); if err!=nil {t.Fatal(err)}
- ctx,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
- page,err:=ctx.NewPage(); if err!=nil {t.Fatal(err)}
- if err:=ctx.Close(); err!=nil {t.Fatal(err)}
- if err:=ctx.Close(); err!=nil {t.Fatal(err)}
- if !page.isClosed() {t.Fatal("context close did not close page")}
- other,err:=browser.NewContext(); if err!=nil {t.Fatal(err)}
- otherPage,err:=other.NewPage(); if err!=nil {t.Fatal(err)}
- if err:=browser.Close(); err!=nil {t.Fatal(err)}
- if !otherPage.isClosed() {t.Fatal("browser close did not close context page")}
- other.mu.Lock()
- otherClosed := other.closed
- otherCloseDone := other.closeDone
- other.mu.Unlock()
- if !otherClosed || otherCloseDone == nil {t.Fatal("browser close did not publish the context close completion signal")}
- select {
- case <-otherCloseDone:
- default:
-  t.Fatal("browser close returned before completing the context close signal")
- }
- if err:=other.Close(); err!=nil {t.Fatal(err)}
- if _,err:=other.NewPage(); err==nil {t.Fatal("browser-closed context accepted a page")}
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := ctx.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if !page.isClosed() {
+		t.Fatal("context close did not close page")
+	}
+	other, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherPage, err := other.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if !otherPage.isClosed() {
+		t.Fatal("browser close did not close context page")
+	}
+	other.mu.Lock()
+	otherClosed := other.closed
+	otherCloseDone := other.closeDone
+	other.mu.Unlock()
+	if !otherClosed || otherCloseDone == nil {
+		t.Fatal("browser close did not publish the context close completion signal")
+	}
+	select {
+	case <-otherCloseDone:
+	default:
+		t.Fatal("browser close returned before completing the context close signal")
+	}
+	if err := other.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := other.NewPage(); err == nil {
+		t.Fatal("browser-closed context accepted a page")
+	}
 }
 
 func TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder(t *testing.T) {
@@ -3358,12 +3859,16 @@ func TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder(t *testin
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	// Release blocked stylesheet handlers before browser shutdown waits for fetch cleanup.
 	defer releaseStylesheets()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
 
 	var observedStylesheets []string
@@ -3391,7 +3896,9 @@ func TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder(t *testin
 	releaseStylesheets()
 	select {
 	case navErr := <-navigationDone:
-		if navErr != nil { t.Fatalf("Navigate: %v", navErr) }
+		if navErr != nil {
+			t.Fatalf("Navigate: %v", navErr)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("navigation did not finish after stylesheet responses were released")
 	}
@@ -3437,12 +3944,16 @@ func TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	// Release blocked import handlers before browser shutdown waits for fetch cleanup.
 	defer releaseImports()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
 
 	var observed []string
@@ -3479,13 +3990,13 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 	importsRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
 		bodies: map[string][]byte{
-			"/": []byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`),
-			"/root.css": []byte(`@import url("/first.css"); @import url("/second.css"); body { color: black; }`),
-			"/first.css": []byte("p { color: red; }"),
+			"/":           []byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`),
+			"/root.css":   []byte(`@import url("/first.css"); @import url("/second.css"); body { color: black; }`),
+			"/first.css":  []byte("p { color: red; }"),
 			"/second.css": []byte("p { background: white; }"),
 		},
 		fetchReleaseByPath: map[string]<-chan struct{}{
-			"/first.css": importsRelease,
+			"/first.css":  importsRelease,
 			"/second.css": importsRelease,
 		},
 	}
@@ -3503,10 +4014,14 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 	}()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = fetcher
 
 	var observed []string
@@ -3516,7 +4031,7 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 		}
 	})
 	navigationDone := make(chan error, 1)
-	go func() { navigationDone <- page.Navigate(context.Background(), server.URL + "/") }()
+	go func() { navigationDone <- page.Navigate(context.Background(), server.URL+"/") }()
 
 	deadline := time.After(2 * time.Second)
 	for {
@@ -3526,8 +4041,12 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 		fetcher.mu.Unlock()
 		first, second := false, false
 		for _, path := range started {
-			if path == "/first.css" { first = true }
-			if path == "/second.css" { second = true }
+			if path == "/first.css" {
+				first = true
+			}
+			if path == "/second.css" {
+				second = true
+			}
 		}
 		if first && second {
 			if active < 2 {
@@ -3549,7 +4068,9 @@ func TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder(t *testing.T)
 	close(importsRelease)
 	select {
 	case navErr := <-navigationDone:
-		if navErr != nil { t.Fatalf("Navigate: %v", navErr) }
+		if navErr != nil {
+			t.Fatalf("Navigate: %v", navErr)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("navigation did not finish after CSS imports were released")
 	}
@@ -3652,7 +4173,6 @@ func TestNavigateAcceptsNon2xxAndParsesBody(t *testing.T) {
 	}
 }
 
-
 func TestPageLifecycleAndRequestHooks(t *testing.T) {
 	const markup = "<!doctype html><html><head><title>Loaded</title></head><body><div id='target'>ready</div></body></html>"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3662,10 +4182,14 @@ func TestPageLifecycleAndRequestHooks(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	loadCalls := 0
 	requestCalls := 0
@@ -3681,7 +4205,9 @@ func TestPageLifecycleAndRequestHooks(t *testing.T) {
 	})
 	page.OnLoad(func(loaded *Page) {
 		loadCalls++
-		if loaded.Document() == nil { t.Error("second OnLoad callback ran before document installation") }
+		if loaded.Document() == nil {
+			t.Error("second OnLoad callback ran before document installation")
+		}
 	})
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		requestCalls++
@@ -3692,16 +4218,24 @@ func TestPageLifecycleAndRequestHooks(t *testing.T) {
 			t.Errorf("OnRequest status = %d, want 200", response.StatusCode)
 		}
 		body, err := io.ReadAll(response.Body)
-		if err != nil { t.Errorf("read hook response body: %v", err) }
-		if string(body) != markup { t.Errorf("hook body = %q, want original markup", body) }
+		if err != nil {
+			t.Errorf("read hook response body: %v", err)
+		}
+		if string(body) != markup {
+			t.Errorf("hook body = %q, want original markup", body)
+		}
 		_ = response.Body.Close()
 		capturedResponse = response
 	})
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		requestCalls++
 		body, err := io.ReadAll(response.Body)
-		if err != nil { t.Errorf("read second request hook body: %v", err) }
-		if string(body) != markup { t.Errorf("second hook body = %q, want original markup", body) }
+		if err != nil {
+			t.Errorf("read second request hook body: %v", err)
+		}
+		if string(body) != markup {
+			t.Errorf("second hook body = %q, want original markup", body)
+		}
 	})
 
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
@@ -3713,7 +4247,9 @@ func TestPageLifecycleAndRequestHooks(t *testing.T) {
 	// The hook may consume and close its reader. The retained response snapshot
 	// is reset after callback dispatch and remains independently readable.
 	body, err := io.ReadAll(capturedResponse.Body)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if string(body) != markup {
 		t.Fatalf("response body after hook = %q, want original markup", body)
 	}
@@ -3725,10 +4261,14 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var changes atomic.Int32
 	page.OnChange(func(document *Document) {
@@ -3737,10 +4277,16 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 			t.Error("OnChange received a document other than the current page document")
 		}
 	})
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	element := page.Document().GetElementByID("target")
-	if err := element.SetAttribute("data-state", "ready"); err != nil { t.Fatal(err) }
-	if err := element.SetTextContent("after"); err != nil { t.Fatal(err) }
+	if err := element.SetAttribute("data-state", "ready"); err != nil {
+		t.Fatal(err)
+	}
+	if err := element.SetTextContent("after"); err != nil {
+		t.Fatal(err)
+	}
 	// A DOM mutation can race a Runtime-owner callback. In that case Page
 	// notification delivery is deliberately deferred until the owner leaves
 	// its callback, so assert eventual delivery rather than assuming that both
@@ -3754,7 +4300,6 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 		t.Fatalf("OnChange calls = %d, want 2", got)
 	}
 }
-
 
 func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
 	markup := `<!doctype html><html><head><title>Scripted</title></head><body>
@@ -3773,10 +4318,14 @@ func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	changeCalls := 0
 	page.OnChange(func(document *Document) {
@@ -3797,9 +4346,15 @@ func TestPageExecutesInlineScriptsBeforeOnLoad(t *testing.T) {
 		}
 	})
 
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if loadCalls != 1 { t.Fatalf("OnLoad calls = %d, want 1", loadCalls) }
-	if changeCalls != 2 { t.Fatalf("OnChange calls = %d, want 2 script mutations", changeCalls) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if loadCalls != 1 {
+		t.Fatalf("OnLoad calls = %d, want 1", loadCalls)
+	}
+	if changeCalls != 2 {
+		t.Fatalf("OnChange calls = %d, want 2 script mutations", changeCalls)
+	}
 }
 
 func TestPageLoadsExternalScriptsThroughOnRequest(t *testing.T) {
@@ -3816,17 +4371,25 @@ func TestPageLoadsExternalScriptsThroughOnRequest(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var requestPaths []string
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		requestPaths = append(requestPaths, request.URL.Path)
 		body, err := io.ReadAll(response.Body)
-		if err != nil { t.Errorf("read request hook body: %v", err) }
-		if len(body) == 0 { t.Errorf("OnRequest received an empty body for %s", request.URL.Path) }
+		if err != nil {
+			t.Errorf("read request hook body: %v", err)
+		}
+		if len(body) == 0 {
+			t.Errorf("OnRequest received an empty body for %s", request.URL.Path)
+		}
 	})
 	loaded := false
 	page.OnLoad(func(loadedPage *Page) {
@@ -3835,8 +4398,12 @@ func TestPageLoadsExternalScriptsThroughOnRequest(t *testing.T) {
 			t.Errorf("OnLoad textContent = %q, want external", got)
 		}
 	})
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if !loaded { t.Fatal("OnLoad was not called") }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if !loaded {
+		t.Fatal("OnLoad was not called")
+	}
 	if len(requestPaths) != 2 || requestPaths[0] != "/" || requestPaths[1] != "/app.js" {
 		t.Fatalf("OnRequest paths = %v, want [/ /app.js]", requestPaths)
 	}
@@ -3860,20 +4427,28 @@ func TestPageScriptErrorPreservesPreviousDocument(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	loadCalls := 0
 	page.OnLoad(func(*Page) { loadCalls++ })
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL); err == nil || !strings.Contains(err.Error(), "load script") {
 		t.Fatalf("Navigate succeeded for failed external script: %v", err)
 	}
 	if got := page.Document().Title(); got != "previous" {
 		t.Fatalf("document title after script error = %q, want previous", got)
 	}
-	if loadCalls != 1 { t.Fatalf("OnLoad calls = %d, want 1", loadCalls) }
+	if loadCalls != 1 {
+		t.Fatalf("OnLoad calls = %d, want 1", loadCalls)
+	}
 }
 
 func TestPageModuleScriptsDoNotAbortNavigationOrExecute(t *testing.T) {
@@ -3882,10 +4457,14 @@ func TestPageModuleScriptsDoNotAbortNavigationOrExecute(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate with an unsupported inline module script: %v", err)
 	}
@@ -3898,17 +4477,20 @@ func TestPageModuleScriptsDoNotAbortNavigationOrExecute(t *testing.T) {
 	}
 }
 
-
 func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><body><script>while (true) {}</script></body></html>`))
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	initialDocument := page.Document()
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
@@ -3924,11 +4506,15 @@ func TestPageJavaScriptExecutionHonorsContextCancellation(t *testing.T) {
 		t.Fatalf("Navigate did not return after JavaScript context cancellation; elapsed=%s\n%s",
 			time.Since(started), pageTestGoroutineDump())
 	}
-	if err == nil { t.Fatal("Navigate succeeded after JavaScript context cancellation") }
+	if err == nil {
+		t.Fatal("Navigate succeeded after JavaScript context cancellation")
+	}
 	if elapsed := time.Since(started); elapsed > 2*time.Second {
 		t.Fatalf("JavaScript cancellation took %s, want under 2s", elapsed)
 	}
-	if page.Document() != initialDocument { t.Fatal("cancelled navigation replaced the initial empty document") }
+	if page.Document() != initialDocument {
+		t.Fatal("cancelled navigation replaced the initial empty document")
+	}
 }
 
 func TestPageJavaScriptCreatesElementsBeforeOnLoad(t *testing.T) {
@@ -3942,26 +4528,38 @@ func TestPageJavaScriptCreatesElementsBeforeOnLoad(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	changes := 0
 	page.OnChange(func(doc *Document) {
 		changes++
-		if doc != page.Document() { t.Error("DOM construction notification preceded document commit") }
+		if doc != page.Document() {
+			t.Error("DOM construction notification preceded document commit")
+		}
 	})
 	page.OnLoad(func(loaded *Page) {
 		item := loaded.Document().GetElementByID("created")
-		if item == nil { t.Error("OnLoad ran before JS-created element was attached"); return }
+		if item == nil {
+			t.Error("OnLoad ran before JS-created element was attached")
+			return
+		}
 		if got := item.TextContent(); got != "created by JavaScript" {
 			t.Errorf("created element text = %q, want created by JavaScript", got)
 		}
 	})
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if changes != 1 { t.Fatalf("OnChange calls = %d, want 1 connected-tree insertion", changes) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 1 {
+		t.Fatalf("OnChange calls = %d, want 1 connected-tree insertion", changes)
+	}
 }
-
 
 func TestPageOnRequestUsesResponseProducingRequestAfterRedirect(t *testing.T) {
 	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -3975,10 +4573,14 @@ func TestPageOnRequestUsesResponseProducingRequestAfterRedirect(t *testing.T) {
 	defer redirectServer.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	calls := 0
 	page.OnRequest(func(request *http.Request, response *http.Response) {
@@ -3990,7 +4592,9 @@ func TestPageOnRequestUsesResponseProducingRequestAfterRedirect(t *testing.T) {
 			t.Errorf("response.Request does not match callback request: request=%v response.Request=%v", request.URL, response.Request)
 		}
 		body, err := io.ReadAll(response.Body)
-		if err != nil { t.Errorf("read redirected response body: %v", err) }
+		if err != nil {
+			t.Errorf("read redirected response body: %v", err)
+		}
 		if !strings.Contains(string(body), "<title>redirected</title>") {
 			t.Errorf("redirected response body = %q", body)
 		}
@@ -4033,18 +4637,27 @@ func TestPageJavaScriptDOMCollectionLookups(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	got, ok := page.Document().QuerySelector("body").GetAttribute("data-results")
-	if !ok { t.Fatal("JavaScript collection lookup results were not written to the document") }
+	if !ok {
+		t.Fatal("JavaScript collection lookup results were not written to the document")
+	}
 	want := "3|first|outside|3|2|second|2|true|0"
-	if got != want { t.Fatalf("collection results = %q, want %q", got, want) }
+	if got != want {
+		t.Fatalf("collection results = %q, want %q", got, want)
+	}
 }
-
 
 func TestPageJavaScriptElementTreeNavigation(t *testing.T) {
 	markup := `<!doctype html><html><body>
@@ -4079,18 +4692,27 @@ func TestPageJavaScriptElementTreeNavigation(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	got, ok := page.Document().GetElementByID("parent").GetAttribute("data-results")
-	if !ok { t.Fatal("JavaScript element navigation results were not written to the document") }
+	if !ok {
+		t.Fatal("JavaScript element navigation results were not written to the document")
+	}
 	want := "parent|first|second|second|first|2|true|true|true|true|true|true|true|true|0"
-	if got != want { t.Fatalf("element navigation results = %q, want %q", got, want) }
+	if got != want {
+		t.Fatalf("element navigation results = %q, want %q", got, want)
+	}
 }
-
 
 func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
 	navigationCount := 0
@@ -4113,23 +4735,36 @@ func TestPageJavaScriptRuntimeLifecycle(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	firstOwner := page.jsOwner
-	if firstOwner == nil { t.Fatal("navigation did not retain a JavaScript runtime owner") }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if page.jsOwner == nil || page.jsOwner == firstOwner { t.Fatal("successful navigation did not replace the runtime owner") }
+	if firstOwner == nil {
+		t.Fatal("navigation did not retain a JavaScript runtime owner")
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if page.jsOwner == nil || page.jsOwner == firstOwner {
+		t.Fatal("successful navigation did not replace the runtime owner")
+	}
 	committedDocument, committedOwner := page.Document(), page.jsOwner
-	if err := page.Navigate(context.Background(), server.URL); err == nil || !strings.Contains(err.Error(), "load script") { t.Fatalf("Navigate succeeded for failed external script: %v", err) }
+	if err := page.Navigate(context.Background(), server.URL); err == nil || !strings.Contains(err.Error(), "load script") {
+		t.Fatalf("Navigate succeeded for failed external script: %v", err)
+	}
 	if page.Document() != committedDocument || page.jsOwner != committedOwner {
 		t.Fatal("failed navigation replaced part of the active document/runtime state")
 	}
 }
-
 
 func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4141,15 +4776,21 @@ func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	if _, err := page.Eval(context.Background(), "1 + 1"); err == nil || !strings.Contains(err.Error(), "no active JavaScript context") {
 		t.Fatalf("Eval before navigation error = %v, want no active JavaScript context", err)
 	}
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	page.jsMu.Lock()
 	owner, generation := page.jsOwner, page.jsGeneration
 	page.jsMu.Unlock()
@@ -4158,25 +4799,47 @@ func TestPageEvalUsesPersistentNavigationRuntime(t *testing.T) {
 	}
 
 	value, err := page.Eval(context.Background(), "fromPageScript + 2")
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval result = %v (%T), want 42", value, value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "42" {
+		t.Fatalf("Eval result = %v (%T), want 42", value, value)
+	}
 
 	value, err = page.Eval(context.Background(), "fromExternalScript")
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "39" { t.Fatalf("external script global = %v, want 39", value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "39" {
+		t.Fatalf("external script global = %v, want 39", value)
+	}
 
 	value, err = page.Eval(context.Background(), "globalThis.evalCounter = 7; evalCounter")
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "7" { t.Fatalf("Eval result = %v, want 7", value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "7" {
+		t.Fatalf("Eval result = %v, want 7", value)
+	}
 	value, err = page.Eval(context.Background(), "++evalCounter")
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "8" { t.Fatalf("persistent global result = %v, want 8", value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "8" {
+		t.Fatalf("persistent global result = %v, want 8", value)
+	}
 
 	value, err = page.Eval(context.Background(), "({answer: 42, values: [true, 'ok']})")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	object, ok := value.(map[string]interface{})
-	if !ok { t.Fatalf("object result type = %T, want map[string]interface{}", value) }
-	if object["answer"] == nil || object["values"] == nil { t.Fatalf("object result = %#v, missing exported properties", object) }
+	if !ok {
+		t.Fatalf("object result type = %T, want map[string]interface{}", value)
+	}
+	if object["answer"] == nil || object["values"] == nil {
+		t.Fatalf("object result = %#v, missing exported properties", object)
+	}
 
 	if value, err = page.Eval(context.Background(), "null"); err != nil || value != nil {
 		t.Fatalf("Eval(null) = %#v, %v; want nil, nil", value, err)
@@ -4192,26 +4855,40 @@ func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(doc *Document) {
 		changes++
-		if doc != page.Document() { t.Error("Eval OnChange received a non-active document") }
+		if doc != page.Document() {
+			t.Error("Eval OnChange received a non-active document")
+		}
 		if _, err := page.Eval(context.Background(), "2 + 2"); err != nil {
 			t.Errorf("reentrant Eval from OnChange callback: %v", err)
 		}
 	})
-	if _, err := page.Eval(context.Background(), "document.title"); err != nil { t.Fatal(err) }
-	if changes != 0 { t.Fatalf("read-only Eval triggered %d OnChange callbacks, want 0", changes) }
+	if _, err := page.Eval(context.Background(), "document.title"); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 0 {
+		t.Fatalf("read-only Eval triggered %d OnChange callbacks, want 0", changes)
+	}
 	if _, err := page.Eval(context.Background(), "document.getElementById('target').setAttribute('data-eval', 'yes')"); err != nil {
 		t.Fatal(err)
 	}
-	if changes != 1 { t.Fatalf("OnChange calls after one Eval mutation = %d, want 1", changes) }
+	if changes != 1 {
+		t.Fatalf("OnChange calls after one Eval mutation = %d, want 1", changes)
+	}
 	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-eval"); !ok || got != "yes" {
 		t.Fatalf("Eval DOM attribute = %q, %v; want yes, true", got, ok)
 	}
@@ -4219,10 +4896,13 @@ func TestPageEvalDOMMutationAndRecovery(t *testing.T) {
 		t.Fatalf("Eval runtime error = %v, want JavaScript exception", err)
 	}
 	value, err := page.Eval(context.Background(), "6 * 7")
-	if err != nil { t.Fatalf("Eval after runtime exception: %v", err) }
-	if got := fmt.Sprint(value); got != "42" { t.Fatalf("Eval after runtime exception = %v, want 42", value) }
+	if err != nil {
+		t.Fatalf("Eval after runtime exception: %v", err)
+	}
+	if got := fmt.Sprint(value); got != "42" {
+		t.Fatalf("Eval after runtime exception = %v, want 42", value)
+	}
 }
-
 
 func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4296,7 +4976,6 @@ func TestPageEvalContextCancellationAndRuntimeRecovery(t *testing.T) {
 	}
 }
 
-
 func TestPageEvalRealmResetsAfterSuccessfulNavigation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/first" {
@@ -4307,27 +4986,40 @@ func TestPageEvalRealmResetsAfterSuccessfulNavigation(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatal(err)
+	}
 	page.jsMu.Lock()
 	firstOwner := page.jsOwner
 	page.jsMu.Unlock()
-	if firstOwner == nil { t.Fatal("first navigation did not publish a Runtime owner") }
+	if firstOwner == nil {
+		t.Fatal("first navigation did not publish a Runtime owner")
+	}
 	value, err := page.Eval(context.Background(), "onlyOnFirstPage")
-	if err != nil || fmt.Sprint(value) != "first" { t.Fatalf("first realm value = %v, err = %v", value, err) }
-	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
+	if err != nil || fmt.Sprint(value) != "first" {
+		t.Fatalf("first realm value = %v, err = %v", value, err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil {
+		t.Fatal(err)
+	}
 	select {
 	case <-firstOwner.done:
 	case <-time.After(time.Second):
 		t.Fatal("superseded Runtime owner was not closed after navigation commit")
 	}
 	value, err = page.Eval(context.Background(), "typeof onlyOnFirstPage")
-	if err != nil || value != "undefined" { t.Fatalf("new realm typeof old global = %v, err = %v; want undefined", value, err) }
+	if err != nil || value != "undefined" {
+		t.Fatalf("new realm typeof old global = %v, err = %v; want undefined", value, err)
+	}
 }
-
 
 func TestPageEvalSerializesConcurrentCalls(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4335,11 +5027,17 @@ func TestPageEvalSerializesConcurrentCalls(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	const calls = 64
 	var group sync.WaitGroup
@@ -4355,14 +5053,17 @@ func TestPageEvalSerializesConcurrentCalls(t *testing.T) {
 	}
 	group.Wait()
 	close(errCh)
-	for err := range errCh { t.Errorf("concurrent Eval: %v", err) }
+	for err := range errCh {
+		t.Errorf("concurrent Eval: %v", err)
+	}
 	value, err := page.Eval(context.Background(), "concurrentCounter")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := fmt.Sprint(value); got != fmt.Sprint(calls) {
 		t.Fatalf("concurrent counter = %v, want %d", value, calls)
 	}
 }
-
 
 func TestPageEvalRecoverableScriptFailureCommitsNewRealm(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4375,11 +5076,17 @@ func TestPageEvalRecoverableScriptFailureCommitsNewRealm(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/good"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/good"); err != nil {
+		t.Fatal(err)
+	}
 	previousDocument := page.Document()
 	if err := page.Navigate(context.Background(), server.URL+"/bad"); err != nil {
 		t.Fatalf("navigation with a recoverable script exception: %v", err)
@@ -4388,7 +5095,9 @@ func TestPageEvalRecoverableScriptFailureCommitsNewRealm(t *testing.T) {
 		t.Fatal("successful navigation did not commit its candidate Document")
 	}
 	value, err := page.Eval(context.Background(), "typeof stablePageValue")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := fmt.Sprint(value); got != "undefined" {
 		t.Fatalf("old realm binding in candidate = %v, want undefined", value)
 	}
@@ -4405,30 +5114,45 @@ func TestPageEvalExportsStructuredValuesBeforeRuntimeReuse(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `globalThis.snapshotTarget = { nested: { value: 1 }, items: [1, 2] }; snapshotTarget`)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	snapshot, ok := value.(map[string]interface{})
-	if !ok { t.Fatalf("Eval result type = %T, want map[string]interface{}", value) }
+	if !ok {
+		t.Fatalf("Eval result type = %T, want map[string]interface{}", value)
+	}
 
 	if _, err := page.Eval(context.Background(), `snapshotTarget.nested.value = 9; snapshotTarget.items.push(3)`); err != nil {
 		t.Fatal(err)
 	}
 	nested, ok := snapshot["nested"].(map[string]interface{})
-	if !ok { t.Fatalf("nested result type = %T, want map[string]interface{}", snapshot["nested"]) }
+	if !ok {
+		t.Fatalf("nested result type = %T, want map[string]interface{}", snapshot["nested"])
+	}
 	if got := fmt.Sprint(nested["value"]); got != "1" {
 		t.Fatalf("exported nested value changed after runtime reuse: got %s, want 1", got)
 	}
 	items, ok := snapshot["items"].([]interface{})
-	if !ok { t.Fatalf("array result type = %T, want []interface{}", snapshot["items"]) }
-	if len(items) != 2 { t.Fatalf("exported array length = %d, want 2", len(items)) }
+	if !ok {
+		t.Fatalf("array result type = %T, want []interface{}", snapshot["items"])
+	}
+	if len(items) != 2 {
+		t.Fatalf("exported array length = %d, want 2", len(items))
+	}
 }
-
 
 func TestPageConcurrentNavigationOnlyLatestIntentCommits(t *testing.T) {
 	slowStarted := make(chan struct{})
@@ -4452,10 +5176,14 @@ func TestPageConcurrentNavigationOnlyLatestIntentCommits(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	loadCalls := 0
 	changeCalls := 0
@@ -4491,7 +5219,6 @@ func TestPageConcurrentNavigationOnlyLatestIntentCommits(t *testing.T) {
 	}
 }
 
-
 func TestPageSuppressesOnChangeFromReplacedDocument(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/first" {
@@ -4502,18 +5229,32 @@ func TestPageSuppressesOnChangeFromReplacedDocument(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
-	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatal(err)
+	}
 	oldDocument := page.Document()
-	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
-	if err := oldDocument.GetElementByID("target").SetAttribute("data-stale", "yes"); err != nil { t.Fatal(err) }
-	if changes != 0 { t.Fatalf("stale document OnChange calls = %d, want 0", changes) }
-	if page.Document() == oldDocument { t.Fatal("expected replacement document") }
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil {
+		t.Fatal(err)
+	}
+	if err := oldDocument.GetElementByID("target").SetAttribute("data-stale", "yes"); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 0 {
+		t.Fatalf("stale document OnChange calls = %d, want 0", changes)
+	}
+	if page.Document() == oldDocument {
+		t.Fatal("expected replacement document")
+	}
 }
 
 func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
@@ -4531,18 +5272,26 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 			}
 		}
 		w.Header().Set("X-Page-Path", r.URL.Path)
-		_, _ = w.Write([]byte("<html><head><title>"+r.URL.Path+"</title></head><body><p>content</p></body></html>"))
+		_, _ = w.Write([]byte("<html><head><title>" + r.URL.Path + "</title></head><body><p>content</p></body></html>"))
 	}))
 	defer server.Close()
 	defer release()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/0"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/0"); err != nil {
+		t.Fatal(err)
+	}
 	initialDocument := page.Document()
-	if initialDocument == nil { t.Fatal("initial navigation did not install a document") }
+	if initialDocument == nil {
+		t.Fatal("initial navigation did not install a document")
+	}
 
 	var group sync.WaitGroup
 	errCh := make(chan error, 2)
@@ -4623,7 +5372,9 @@ func TestPageAccessorsConcurrentWithNavigation(t *testing.T) {
 	}()
 	group.Wait()
 	close(errCh)
-	for err := range errCh { t.Fatal(err) }
+	for err := range errCh {
+		t.Fatal(err)
+	}
 	if page.Document() == nil || page.URL() == "" || page.StatusCode() != http.StatusOK {
 		t.Fatal("page accessors returned incomplete final committed state")
 	}
@@ -4639,10 +5390,14 @@ func TestPageOnChangeNavigationSuppressesStaleOnLoad(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var once sync.Once
 	page.OnChange(func(*Document) {
@@ -4655,10 +5410,15 @@ func TestPageOnChangeNavigationSuppressesStaleOnLoad(t *testing.T) {
 	var loadedTitles []string
 	page.OnLoad(func(loaded *Page) {
 		title, err := loaded.Title()
-		if err != nil { t.Errorf("OnLoad Title: %v", err); return }
+		if err != nil {
+			t.Errorf("OnLoad Title: %v", err)
+			return
+		}
 		loadedTitles = append(loadedTitles, title)
 	})
-	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatal(err)
+	}
 	if len(loadedTitles) != 1 || loadedTitles[0] != "replacement" {
 		t.Fatalf("OnLoad titles = %v, want only [replacement]", loadedTitles)
 	}
@@ -4674,10 +5434,14 @@ func TestPageOnLoadNavigationStopsStaleCallbackBatch(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	replacementStarted := false
 	page.OnLoad(func(*Page) {
@@ -4694,7 +5458,9 @@ func TestPageOnLoadNavigationStopsStaleCallbackBatch(t *testing.T) {
 	secondCallbackCalls := 0
 	page.OnLoad(func(*Page) { secondCallbackCalls++ })
 
-	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatal(err)
+	}
 	if secondCallbackCalls != 1 {
 		t.Fatalf("second OnLoad callback calls = %d, want only replacement document callback", secondCallbackCalls)
 	}
@@ -4702,7 +5468,6 @@ func TestPageOnLoadNavigationStopsStaleCallbackBatch(t *testing.T) {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
-
 
 func TestPageOnChangeNavigationStopsStaleCallbackBatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4714,10 +5479,14 @@ func TestPageOnChangeNavigationStopsStaleCallbackBatch(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var once sync.Once
 	page.OnChange(func(*Document) {
@@ -4730,7 +5499,9 @@ func TestPageOnChangeNavigationStopsStaleCallbackBatch(t *testing.T) {
 	secondCallbackCalls := 0
 	page.OnChange(func(*Document) { secondCallbackCalls++ })
 
-	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatal(err)
+	}
 	if secondCallbackCalls != 0 {
 		t.Fatalf("second OnChange callback calls = %d, want 0 for stale document batch", secondCallbackCalls)
 	}
@@ -4739,17 +5510,20 @@ func TestPageOnChangeNavigationStopsStaleCallbackBatch(t *testing.T) {
 	}
 }
 
-
 func TestPageOnRequestNavigationStopsStaleCallbackBatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`<html><head><title>`+strings.TrimPrefix(r.URL.Path, "/")+ `</title></head><body></body></html>`))
+		_, _ = w.Write([]byte(`<html><head><title>` + strings.TrimPrefix(r.URL.Path, "/") + `</title></head><body></body></html>`))
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var once sync.Once
 	page.OnRequest(func(req *http.Request, _ *http.Response) {
@@ -4777,30 +5551,37 @@ func TestPageOnRequestNavigationStopsStaleCallbackBatch(t *testing.T) {
 	}
 }
 
-
 func TestPageLifecycleEventOrder(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><head><title>lifecycle</title></head><body><div id="target"></div><script>document.getElementById("target").setAttribute("data-ready", "yes")</script></body></html>`))
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var events []string
 	page.OnRequest(func(*http.Request, *http.Response) { events = append(events, "request") })
 	page.OnChange(func(*Document) { events = append(events, "change") })
 	page.OnLoad(func(*Page) { events = append(events, "load") })
 
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	want := []string{"request", "change", "load"}
 	if len(events) != len(want) {
 		t.Fatalf("lifecycle events = %v, want %v", events, want)
 	}
 	for i := range want {
-		if events[i] != want[i] { t.Fatalf("lifecycle events = %v, want %v", events, want) }
+		if events[i] != want[i] {
+			t.Fatalf("lifecycle events = %v, want %v", events, want)
+		}
 	}
 }
 
@@ -4816,11 +5597,17 @@ func TestPageRecoverableScriptFailureCommitsLifecycleState(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/ok"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/ok"); err != nil {
+		t.Fatal(err)
+	}
 
 	changeCalls, loadCalls := 0, 0
 	page.OnChange(func(*Document) { changeCalls++ })
@@ -4926,10 +5713,14 @@ func TestPageNewNavigationCancelsSupersededRequest(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	slowResult := make(chan error, 1)
 	go func() { slowResult <- page.Navigate(context.Background(), server.URL+"/slow") }()
@@ -4950,45 +5741,86 @@ func TestPageNewNavigationCancelsSupersededRequest(t *testing.T) {
 	}
 }
 
-
 func TestPageCallerCancellationPreservesCommittedPage(t *testing.T) {
 	requestStarted := make(chan struct{})
 	requestCanceled := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/slow" { close(requestStarted); <-r.Context().Done(); close(requestCanceled); return }
+		if r.URL.Path == "/slow" {
+			close(requestStarted)
+			<-r.Context().Done()
+			close(requestCanceled)
+			return
+		}
 		_, _ = w.Write([]byte("<html><head><title>stable</title></head><body></body></html>"))
 	}))
 	defer server.Close()
-	browser, err := New(); if err != nil { t.Fatal(err) }; defer browser.Close()
-	page, err := browser.NewPage(); if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan error, 1)
 	go func() { result <- page.Navigate(ctx, server.URL+"/slow") }()
 	<-requestStarted
 	cancel()
-	select { case <-requestCanceled: case <-time.After(2*time.Second): t.Fatal("caller cancellation did not reach HTTP request") }
-	if err := <-result; !errors.Is(err, context.Canceled) { t.Fatalf("Navigate error = %v, want context.Canceled", err) }
-	if title, err := page.Title(); err != nil || title != "stable" { t.Fatalf("committed title = %q, err = %v; want stable", title, err) }
+	select {
+	case <-requestCanceled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("caller cancellation did not reach HTTP request")
+	}
+	if err := <-result; !errors.Is(err, context.Canceled) {
+		t.Fatalf("Navigate error = %v, want context.Canceled", err)
+	}
+	if title, err := page.Title(); err != nil || title != "stable" {
+		t.Fatalf("committed title = %q, err = %v; want stable", title, err)
+	}
 }
-
 
 func TestPageExternalScriptRequestNotificationUsesNavigation(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/": _, _ = w.Write([]byte(`<html><head><title>before</title><script src="/app.js"></script></head><body></body></html>`))
-		case "/app.js": w.Header().Set("Content-Type", "application/javascript"); _, _ = w.Write([]byte(`document.title = "external-script-loaded";`))
-		default: http.NotFound(w, r)
+		case "/":
+			_, _ = w.Write([]byte(`<html><head><title>before</title><script src="/app.js"></script></head><body></body></html>`))
+		case "/app.js":
+			w.Header().Set("Content-Type", "application/javascript")
+			_, _ = w.Write([]byte(`document.title = "external-script-loaded";`))
+		default:
+			http.NotFound(w, r)
 		}
 	}))
 	defer server.Close()
-	browser, err := New(); if err != nil { t.Fatal(err) }; defer browser.Close()
-	page, err := browser.NewPage(); if err != nil { t.Fatal(err) }
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
 	var scriptRequests int
-	page.OnRequest(func(req *http.Request, _ *http.Response) { if req.URL.Path == "/app.js" { scriptRequests++ } })
-	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatal(err) }
-	if title, err := page.Title(); err != nil || title != "external-script-loaded" { t.Fatalf("title = %q, err = %v", title, err) }
-	if scriptRequests != 1 { t.Fatalf("external script OnRequest calls = %d, want 1", scriptRequests) }
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		if req.URL.Path == "/app.js" {
+			scriptRequests++
+		}
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatal(err)
+	}
+	if title, err := page.Title(); err != nil || title != "external-script-loaded" {
+		t.Fatalf("title = %q, err = %v", title, err)
+	}
+	if scriptRequests != 1 {
+		t.Fatalf("external script OnRequest calls = %d, want 1", scriptRequests)
+	}
 }
 
 func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
@@ -5001,9 +5833,18 @@ func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
 		_, _ = w.Write([]byte(`<html><head><title>stable</title></head><body></body></html>`))
 	}))
 	defer server.Close()
-	browser, err := New(); if err != nil { t.Fatal(err) }; defer browser.Close()
-	page, err := browser.NewPage(); if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatal(err)
+	}
 	stableResources := page.Resources()
 	if len(stableResources) == 0 || stableResources[0] == nil {
 		t.Fatal("stable navigation did not publish a resource snapshot")
@@ -5016,21 +5857,37 @@ func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
 	changeCalls, loadCalls := 0, 0
 	page.OnChange(func(*Document) { changeCalls++ })
 	page.OnLoad(func(*Page) { loadCalls++ })
-	page.OnRequest(func(req *http.Request, _ *http.Response) { if req.URL.Path == "/cancel-script" { close(requestSeen) } })
+	page.OnRequest(func(req *http.Request, _ *http.Response) {
+		if req.URL.Path == "/cancel-script" {
+			close(requestSeen)
+		}
+	})
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan error, 1)
 	go func() { result <- page.Navigate(ctx, server.URL+"/cancel-script") }()
-	select { case <-requestSeen: case <-time.After(2*time.Second): cancel(); t.Fatal("navigation response was not observed") }
+	select {
+	case <-requestSeen:
+	case <-time.After(2 * time.Second):
+		cancel()
+		t.Fatal("navigation response was not observed")
+	}
 	// Allow the candidate's synchronous script to enter its non-terminating loop.
 	time.Sleep(50 * time.Millisecond)
 	cancel()
 	select {
 	case err := <-result:
-		if !errors.Is(err, context.Canceled) { t.Fatalf("Navigate error = %v, want context.Canceled", err) }
-	case <-time.After(2*time.Second): t.Fatal("context cancellation did not interrupt JavaScript execution")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("Navigate error = %v, want context.Canceled", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("context cancellation did not interrupt JavaScript execution")
 	}
-	if title, err := page.Title(); err != nil || title != "stable" { t.Fatalf("committed title = %q, err = %v; want stable", title, err) }
-	if changeCalls != 0 || loadCalls != 0 { t.Fatalf("candidate lifecycle events: OnChange=%d OnLoad=%d", changeCalls, loadCalls) }
+	if title, err := page.Title(); err != nil || title != "stable" {
+		t.Fatalf("committed title = %q, err = %v; want stable", title, err)
+	}
+	if changeCalls != 0 || loadCalls != 0 {
+		t.Fatalf("candidate lifecycle events: OnChange=%d OnLoad=%d", changeCalls, loadCalls)
+	}
 	resourcesAfterCancel := page.Resources()
 	if len(resourcesAfterCancel) != len(stableResources) || resourcesAfterCancel[0] != stableResource {
 		t.Fatalf("resources after script cancellation = %#v, want original committed resource %p", resourcesAfterCancel, stableResource)
@@ -5049,7 +5906,6 @@ func TestPageCallerCancellationInterruptsScriptExecution(t *testing.T) {
 		t.Errorf("committed resource byte snapshot changed after script cancellation: got %q, want %q", stableResource.Body, stableResourceBytes)
 	}
 }
-
 
 // TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle
 // covers both runtime interruption and the older navigation's deferred cleanup.
@@ -5072,11 +5928,17 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatal(err)
+	}
 	stableResources := page.Resources()
 	if len(stableResources) == 0 || stableResources[0] == nil {
 		t.Fatal("stable navigation did not publish a resource snapshot")
@@ -5088,13 +5950,16 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 	stableResourceBytes := append([]byte(nil), stableResource.Body...)
 
 	page.OnRequest(func(req *http.Request, _ *http.Response) {
-		if req.URL.Path == "/script" { close(scriptRequested) }
+		if req.URL.Path == "/script" {
+			close(scriptRequested)
+		}
 	})
 	oldResult := make(chan error, 1)
 	go func() { oldResult <- page.Navigate(context.Background(), server.URL+"/script") }()
 	select {
 	case <-scriptRequested:
-	case <-time.After(2 * time.Second): t.Fatal("script navigation request was not observed")
+	case <-time.After(2 * time.Second):
+		t.Fatal("script navigation request was not observed")
 	}
 	// The request callback precedes script execution; give the synchronous loop
 	// time to enter Goja before starting the superseding navigation.
@@ -5105,12 +5970,18 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 	go func() { secondResult <- page.Navigate(secondCtx, server.URL+"/second") }()
 	select {
 	case <-secondRequestStarted:
-	case <-time.After(2 * time.Second): cancelSecond(); t.Fatal("newer navigation did not reach its handler")
+	case <-time.After(2 * time.Second):
+		cancelSecond()
+		t.Fatal("newer navigation did not reach its handler")
 	}
 	select {
 	case err := <-oldResult:
-		if err == nil { t.Fatal("superseded script navigation succeeded") }
-	case <-time.After(2 * time.Second): cancelSecond(); t.Fatal("newer navigation did not interrupt the old JavaScript execution")
+		if err == nil {
+			t.Fatal("superseded script navigation succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		cancelSecond()
+		t.Fatal("newer navigation did not interrupt the old JavaScript execution")
 	}
 
 	// The old navigation has now returned and run its deferred cleanup. Its
@@ -5118,7 +5989,8 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 	cancelSecond()
 	select {
 	case <-secondRequestCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("older cleanup cleared the newer navigation cancellation handle")
+	case <-time.After(2 * time.Second):
+		t.Fatal("older cleanup cleared the newer navigation cancellation handle")
 	}
 	if err := <-secondResult; !errors.Is(err, context.Canceled) {
 		t.Fatalf("newer navigation error = %v, want context.Canceled", err)
@@ -5145,18 +6017,21 @@ func TestPageSupersedingNavigationInterruptsScriptAndPreservesNewCancelHandle(t 
 	}
 }
 
-
 // OnRequest runs before commit, so a callback-triggered replacement makes the old Navigate fail.(t *testing.T) {
 func TestPageOnRequestCallbackNavigationStopsStaleDispatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<html><head><title>"+strings.TrimPrefix(r.URL.Path, "/")+"</title></head><body></body></html>"))
+		_, _ = w.Write([]byte("<html><head><title>" + strings.TrimPrefix(r.URL.Path, "/") + "</title></head><body></body></html>"))
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	reentered := false
 	secondCallbackPaths := make([]string, 0, 2)
@@ -5175,7 +6050,9 @@ func TestPageOnRequestCallbackNavigationStopsStaleDispatch(t *testing.T) {
 	if err := <-oldResult; err == nil {
 		t.Fatal("replaced navigation unexpectedly succeeded")
 	}
-	if nestedErr != nil { t.Fatalf("callback replacement navigation failed: %v", nestedErr) }
+	if nestedErr != nil {
+		t.Fatalf("callback replacement navigation failed: %v", nestedErr)
+	}
 	if len(secondCallbackPaths) != 1 || secondCallbackPaths[0] != "/replacement" {
 		t.Fatalf("second OnRequest callback paths = %v, want only /replacement", secondCallbackPaths)
 	}
@@ -5195,10 +6072,14 @@ func TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	reentered := false
 	var nestedErr error
@@ -5213,8 +6094,12 @@ func TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil {
 		t.Fatalf("outer navigation failed: %v", err)
 	}
-	if nestedErr != nil { t.Fatalf("OnChange replacement navigation failed: %v", nestedErr) }
-	if loadCalls != 1 { t.Fatalf("OnLoad calls = %d, want only replacement document", loadCalls) }
+	if nestedErr != nil {
+		t.Fatalf("OnChange replacement navigation failed: %v", nestedErr)
+	}
+	if loadCalls != 1 {
+		t.Fatalf("OnLoad calls = %d, want only replacement document", loadCalls)
+	}
 	if title, err := page.Title(); err != nil || title != "replacement" {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
@@ -5223,14 +6108,18 @@ func TestPageOnChangeCallbackNavigationSuppressesStaleOnLoad(t *testing.T) {
 // OnLoad also runs after commit; a nested navigation leaves the outer Navigate successful.
 func TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<html><head><title>"+strings.TrimPrefix(r.URL.Path, "/")+"</title></head><body></body></html>"))
+		_, _ = w.Write([]byte("<html><head><title>" + strings.TrimPrefix(r.URL.Path, "/") + "</title></head><body></body></html>"))
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	reentered := false
 	firstCalls, secondCalls := 0, 0
@@ -5246,7 +6135,9 @@ func TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil {
 		t.Fatalf("outer navigation failed: %v", err)
 	}
-	if nestedErr != nil { t.Fatalf("OnLoad replacement navigation failed: %v", nestedErr) }
+	if nestedErr != nil {
+		t.Fatalf("OnLoad replacement navigation failed: %v", nestedErr)
+	}
 	if firstCalls != 2 || secondCalls != 1 {
 		t.Fatalf("OnLoad callback counts = first:%d second:%d, want first:2 second:1", firstCalls, secondCalls)
 	}
@@ -5254,7 +6145,6 @@ func TestPageOnLoadCallbackNavigationStopsStaleCallbackBatch(t *testing.T) {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
-
 
 // Stage 790: Eval is not transactional; DOM effects preceding a runtime error
 // remain committed and are still reported to OnChange.
@@ -5264,11 +6154,17 @@ func TestPageEvalMutationBeforeErrorPersistsAndNotifies(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -5292,30 +6188,41 @@ func TestPageEvalMutationBeforeCancellationPersistsAndNotifies(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	// Bound cleanup so a stuck Runtime cannot hide the primary failure.
 	defer func() {
 		closed := make(chan struct{})
 		go func() { _ = browser.Close(); close(closed) }()
 		select {
 		case <-closed:
-		case <-time.After(2 * time.Second): t.Error("browser cleanup did not finish after Eval cancellation test")
+		case <-time.After(2 * time.Second):
+			t.Error("browser cleanup did not finish after Eval cancellation test")
 		}
 	}()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	page.jsMu.Lock()
 	owner := page.jsOwner
 	generation := page.jsGeneration
 	page.jsMu.Unlock()
-	if owner == nil || generation == 0 { t.Fatal("navigation did not install a Runtime owner") }
+	if owner == nil || generation == 0 {
+		t.Fatal("navigation did not install a Runtime owner")
+	}
 	mutationReached := make(chan struct{})
 	if _, err := owner.doForGeneration(context.Background(), generation, func(runtime *headlessjs.Runtime) (any, error) {
 		var mutationReachedOnce sync.Once
 		return nil, runtime.Set("signalMutationReached", func() { mutationReachedOnce.Do(func() { close(mutationReached) }) })
-	}); err != nil { t.Fatalf("install mutation signal: %v", err) }
+	}); err != nil {
+		t.Fatalf("install mutation signal: %v", err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -5330,18 +6237,24 @@ func TestPageEvalMutationBeforeCancellationPersistsAndNotifies(t *testing.T) {
 	// DOM mutation. Cancel only after that point; no scheduler-dependent sleep.
 	select {
 	case <-mutationReached:
-	case <-time.After(2 * time.Second): t.Fatalf("Eval did not complete its DOM mutation before the deadline\n goroutines:\n%s", pageTestGoroutineDump())
+	case <-time.After(2 * time.Second):
+		t.Fatalf("Eval did not complete its DOM mutation before the deadline\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	cancel()
 	select {
 	case evalErr := <-result:
-		if !errors.Is(evalErr, context.Canceled) { t.Fatalf("Eval error = %v, want context.Canceled", evalErr) }
-	case <-time.After(2 * time.Second): t.Fatalf("context cancellation did not interrupt Eval\n goroutines:\n%s", pageTestGoroutineDump())
+		if !errors.Is(evalErr, context.Canceled) {
+			t.Fatalf("Eval error = %v, want context.Canceled", evalErr)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatalf("context cancellation did not interrupt Eval\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	if got, ok := page.Document().GetElementByID("target").GetAttribute("data-before-cancel"); !ok || got != "kept" {
 		t.Fatalf("DOM mutation after canceled Eval = %q, %v; want kept, true", got, ok)
 	}
-	if changes != 1 { t.Fatalf("OnChange calls after canceled Eval = %d, want 1", changes) }
+	if changes != 1 {
+		t.Fatalf("OnChange calls after canceled Eval = %d, want 1", changes)
+	}
 }
 
 // OnChange is post-execution notification: a callback may replace the page,
@@ -5356,16 +6269,24 @@ func TestPageEvalResultSurvivesReentrantOnChangeNavigation(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatal(err)
+	}
 
 	replaced := false
 	var replacementErr error
 	page.OnChange(func(*Document) {
-		if replaced { return }
+		if replaced {
+			return
+		}
 		replaced = true
 		replacementErr = page.Navigate(context.Background(), server.URL+"/replacement")
 	})
@@ -5376,12 +6297,13 @@ func TestPageEvalResultSurvivesReentrantOnChangeNavigation(t *testing.T) {
 	if fmt.Sprint(value) != "42" {
 		t.Fatalf("Eval result = %v, want 42", value)
 	}
-	if replacementErr != nil { t.Fatalf("reentrant replacement navigation: %v", replacementErr) }
+	if replacementErr != nil {
+		t.Fatalf("reentrant replacement navigation: %v", replacementErr)
+	}
 	if title, err := page.Title(); err != nil || title != "replacement" {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
-
 
 // Stage 791: once an Eval OnChange callback replaces the active document,
 // suppress every remaining callback and queued notification for the old one.
@@ -5396,24 +6318,34 @@ func TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatal(err)
+	}
 
 	oldDocument := page.Document()
 	firstObserverCalls, secondObserverCalls := 0, 0
 	var replacementErr error
 	page.OnChange(func(document *Document) {
-		if document != oldDocument { return }
+		if document != oldDocument {
+			return
+		}
 		firstObserverCalls++
 		if firstObserverCalls == 1 {
 			replacementErr = page.Navigate(context.Background(), server.URL+"/replacement")
 		}
 	})
 	page.OnChange(func(document *Document) {
-		if document == oldDocument { secondObserverCalls++ }
+		if document == oldDocument {
+			secondObserverCalls++
+		}
 	})
 
 	value, evalErr := page.Eval(context.Background(), `
@@ -5422,21 +6354,28 @@ func TestPageEvalSuppressesQueuedChangesAfterReentrantNavigation(t *testing.T) {
 		target.setAttribute("data-second", "done");
 		17;
 	`)
-	if evalErr != nil { t.Fatalf("Eval: %v", evalErr) }
-	if fmt.Sprint(value) != "17" { t.Fatalf("Eval result = %v, want 17", value) }
-	if replacementErr != nil { t.Fatalf("reentrant replacement navigation: %v", replacementErr) }
+	if evalErr != nil {
+		t.Fatalf("Eval: %v", evalErr)
+	}
+	if fmt.Sprint(value) != "17" {
+		t.Fatalf("Eval result = %v, want 17", value)
+	}
+	if replacementErr != nil {
+		t.Fatalf("reentrant replacement navigation: %v", replacementErr)
+	}
 	if firstObserverCalls != 1 {
 		t.Fatalf("first observer calls for old document = %d, want 1", firstObserverCalls)
 	}
 	if secondObserverCalls != 0 {
 		t.Fatalf("second observer calls for old document = %d, want 0 after replacement", secondObserverCalls)
 	}
-	if page.Document() == oldDocument { t.Fatal("replacement document was not committed") }
+	if page.Document() == oldDocument {
+		t.Fatal("replacement document was not committed")
+	}
 	if title, err := page.Title(); err != nil || title != "replacement" {
 		t.Fatalf("final title = %q, err = %v; want replacement", title, err)
 	}
 }
-
 
 // Stage 792: a context canceled before Eval starts must not execute JavaScript.
 func TestPageEvalPreCanceledContextDoesNotExecuteScript(t *testing.T) {
@@ -5445,11 +6384,17 @@ func TestPageEvalPreCanceledContextDoesNotExecuteScript(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -5467,7 +6412,9 @@ func TestPageEvalPreCanceledContextDoesNotExecuteScript(t *testing.T) {
 	}
 
 	value, err := page.Eval(context.Background(), `document.title`)
-	if err != nil { t.Fatalf("Eval after pre-canceled call: %v", err) }
+	if err != nil {
+		t.Fatalf("Eval after pre-canceled call: %v", err)
+	}
 	if got := fmt.Sprint(value); got != "stable" {
 		t.Fatalf("Eval after pre-canceled call = %q, want stable", got)
 	}
@@ -5481,7 +6428,9 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer func() {
 		closed := make(chan struct{})
 		go func() {
@@ -5495,8 +6444,12 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 		}
 	}()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	page.jsMu.Lock()
 	owner := page.jsOwner
@@ -5549,7 +6502,7 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 
 	type evalResult struct {
 		value any
-		err error
+		err   error
 	}
 	recovery := make(chan evalResult, 1)
 	go func() {
@@ -5566,8 +6519,12 @@ func TestPageEvalRuntimeRecoversAfterContextCancellation(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatalf("Runtime did not recover for the next Eval; goroutines:\n%s", pageTestGoroutineDump())
 	}
-	if recovered.err != nil { t.Fatalf("Eval after Runtime interruption: %v", recovered.err) }
-	if got := fmt.Sprint(recovered.value); got != "23" { t.Fatalf("recovery Eval result = %q, want 23", got) }
+	if recovered.err != nil {
+		t.Fatalf("Eval after Runtime interruption: %v", recovered.err)
+	}
+	if got := fmt.Sprint(recovered.value); got != "23" {
+		t.Fatalf("recovery Eval result = %q, want 23", got)
+	}
 	if title, err := page.Title(); err != nil || title != "recovered" {
 		t.Fatalf("recovered title = %q, err = %v; want recovered", title, err)
 	}
@@ -5585,11 +6542,17 @@ func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	callbackCalls := 0
 	nestedStarted := false
@@ -5597,7 +6560,9 @@ func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
 	var nestedErr error
 	page.OnChange(func(*Document) {
 		callbackCalls++
-		if nestedStarted { return }
+		if nestedStarted {
+			return
+		}
 		nestedStarted = true
 		nestedValue, nestedErr = page.Eval(context.Background(), `
 			document.getElementById("target").setAttribute("data-nested", "yes");
@@ -5609,11 +6574,15 @@ func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
 		document.getElementById("target").setAttribute("data-outer", "yes");
 		31;
 	`)
-	if outerErr != nil { t.Fatalf("outer Eval: %v", outerErr) }
+	if outerErr != nil {
+		t.Fatalf("outer Eval: %v", outerErr)
+	}
 	if fmt.Sprint(outerValue) != "31" {
 		t.Fatalf("outer Eval result = %v, want 31", outerValue)
 	}
-	if nestedErr != nil { t.Fatalf("nested Eval from OnChange: %v", nestedErr) }
+	if nestedErr != nil {
+		t.Fatalf("nested Eval from OnChange: %v", nestedErr)
+	}
 	if fmt.Sprint(nestedValue) != "41" {
 		t.Fatalf("nested Eval result = %v, want 41", nestedValue)
 	}
@@ -5640,8 +6609,6 @@ func TestPageEvalCanReenterFromOnChangeCallback(t *testing.T) {
 	}
 }
 
-
-
 // pageTestGoroutineDump captures all goroutine stacks to make bounded concurrency
 // regressions diagnosable from a single focused test failure.
 func pageTestGoroutineDump() string {
@@ -5666,9 +6633,9 @@ func pageTestGoroutineDump() string {
 // relying solely on a sleep to start the two operations.
 type evalStartSignalContext struct {
 	context.Context
-	done chan struct{}
+	done    chan struct{}
 	started chan struct{}
-	once sync.Once
+	once    sync.Once
 }
 
 func (c *evalStartSignalContext) Done() <-chan struct{} {
@@ -5733,19 +6700,25 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	defer server.Close()
 	setPhase("browser creation")
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	// Release the handler before Browser.Close waits for the in-flight navigation.
 	defer releaseResponse()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	setPhase("initial navigation")
-	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+		t.Fatal(err)
+	}
 	oldDocument := page.Document()
 
 	evalCtx := &evalStartSignalContext{
 		Context: context.Background(),
-		done: make(chan struct{}),
+		done:    make(chan struct{}),
 		started: make(chan struct{}),
 	}
 	evalResult := make(chan error, 1)
@@ -5807,7 +6780,9 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	setPhase("waiting for replacement navigation commit")
 	select {
 	case navigateErr := <-navigateResult:
-		if navigateErr != nil { t.Fatalf("replacement Navigate: %v", navigateErr) }
+		if navigateErr != nil {
+			t.Fatalf("replacement Navigate: %v", navigateErr)
+		}
 	case <-time.After(5 * time.Second):
 		t.Fatalf("replacement navigation did not commit after Eval released the Runtime\n goroutines:\n%s", pageTestGoroutineDump())
 	}
@@ -5835,7 +6810,9 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		document.getElementById("replacement").setAttribute("data-current-runtime", "yes");
 		document.title;
 	`)
-	if evalErr != nil { t.Fatalf("Eval after concurrent navigation: %v", evalErr) }
+	if evalErr != nil {
+		t.Fatalf("Eval after concurrent navigation: %v", evalErr)
+	}
 	if got := fmt.Sprint(value); got != "evaluated replacement" {
 		t.Fatalf("post-navigation Eval result = %q, want evaluated replacement", got)
 	}
@@ -5846,7 +6823,6 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		t.Fatalf("post-navigation mutation = %q, %v; want yes, true", got, ok)
 	}
 }
-
 
 // Stage 795: a newer navigation intent supersedes an older candidate even
 // when the newer candidate subsequently fails during script execution.
@@ -5876,10 +6852,14 @@ func TestPageRecoverableScriptFailureStillSupersedesOlderNavigation(t *testing.T
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer func() { release(); _ = browser.Close() }()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("Navigate(stable): %v", err)
 	}
@@ -6066,8 +7046,6 @@ func TestPageNavigationCancellationDuringBodyReadPreservesCommittedLifecycle(t *
 	}
 }
 
-
-
 func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`<html><body></body></html>`))
@@ -6136,7 +7114,6 @@ func TestPageCloseInterruptsInFlightEval(t *testing.T) {
 		t.Fatal("Eval succeeded after Page.Close")
 	}
 }
-
 
 // TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner verifies a
 // caller canceled while waiting for the serialized owner handoff is never
@@ -6226,7 +7203,6 @@ func TestPageRuntimeOwnerQueuedRequestCancellationDoesNotPoisonOwner(t *testing.
 	}
 }
 
-
 // TestPageRuntimeOwnerRejectsRequestsDuringClose verifies shutdown rejects
 // newly submitted work while an active callback is still being cleaned up.
 func TestPageRuntimeOwnerRejectsRequestsDuringClose(t *testing.T) {
@@ -6294,7 +7270,6 @@ func TestPageRuntimeOwnerRejectsRequestsDuringClose(t *testing.T) {
 		t.Fatal("owner close did not return after active request finished")
 	}
 }
-
 
 // TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain verifies bounded
 // completion publication and that shutdown discards every accepted pending
@@ -6407,7 +7382,6 @@ func TestPageRuntimeOwnerCompletionQueueFullAndShutdownDrain(t *testing.T) {
 		t.Fatalf("applied pending completions = %d, want 0", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerShutdownDiscardCallbackCanReenterOwner verifies shutdown
 // invokes host discard callbacks outside completionMu, allowing safe re-entry.
@@ -6619,7 +7593,6 @@ func TestPageRuntimeOwnerConcurrentPublishAndCloseDiscardsEveryAcceptedCompletio
 	}
 }
 
-
 // TestPageRuntimeOwnerCloseDuringCompletionCallbackFinishesInFlightApply
 // defines the shutdown boundary for a completion already dequeued by the owner:
 // its apply callback finishes once, is not reclassified as pending/discarded,
@@ -6702,7 +7675,6 @@ func TestPageRuntimeOwnerParentCancellationWaitsForSuccessfulInFlightCompletion(
 	}
 	owner.close()
 }
-
 
 // TestPageRuntimeOwnerCloseDuringPanickingCompletionDiscardsOnce verifies an
 // in-flight apply panic during shutdown is reported through its discard
@@ -6838,7 +7810,6 @@ func TestPageRuntimeOwnerParentCancellationDuringPanickingCompletionDiscardsOnce
 		t.Fatalf("post-cancellation wake checkpoint count = %d, want 0", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerParentCancellationDiscardsInFlightAndQueuedCompletions
 // verifies cancellation gives the in-flight panicking completion and every
@@ -7410,7 +8381,6 @@ func TestPageRuntimeOwnerCompletionDeduplicatesAndRejectsExpiredIDs(t *testing.T
 	}
 }
 
-
 // TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion
 // verifies concurrent producers allocate a unique ID for each accepted
 // completion and that sequence exhaustion rejects publication without wrap.
@@ -7524,7 +8494,6 @@ func TestPageRuntimeOwnerConcurrentCompletionIDAllocationAndSequenceExhaustion(t
 		t.Fatal("active request did not finish after release")
 	}
 }
-
 
 // TestPageRuntimeOwnerFullQueueDoesNotConsumeCompletionID verifies that
 // failed auto-ID publications leave the sequence unchanged and the next
@@ -7851,7 +8820,6 @@ func TestPageRuntimeOwnerContainsInitializationAndShutdownCallbackPanics(t *test
 	}
 }
 
-
 // TestPageRuntimeOwnerParentCancellationDrainsPendingCompletions verifies
 // parent-context cancellation follows the same queue-drain path as explicit
 // owner shutdown, even when an active host callback must finish first.
@@ -8043,7 +9011,6 @@ func TestPageRuntimeOwnerWakeNotificationsCoalesceWhileBusy(t *testing.T) {
 	}
 }
 
-
 func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.T) {
 	const completionCount = 64
 	var applied atomic.Int32
@@ -8097,7 +9064,7 @@ func TestPageRuntimeOwnerServicesReadyCompletionWakeAndRequestEvents(t *testing.
 	requestAttempting := make(chan struct{})
 	requestResult := make(chan error, 1)
 	go func() {
-			close(requestAttempting)
+		close(requestAttempting)
 		_, err := owner.doForGeneration(context.Background(), 29, func(*headlessjs.Runtime) (any, error) {
 			close(requestStarted)
 			return nil, nil
@@ -8194,7 +9161,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 		close(secondClose)
 	}()
 	for name, done := range map[string]<-chan struct{}{
-		"first close": firstClose,
+		"first close":  firstClose,
 		"second close": secondClose,
 	} {
 		select {
@@ -8206,7 +9173,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCleanupHandler(t *testing.T) {
 
 	releaseCleanupHandler()
 	for name, done := range map[string]<-chan struct{}{
-		"first close": firstClose,
+		"first close":  firstClose,
 		"second close": secondClose,
 	} {
 		select {
@@ -8337,7 +9304,7 @@ func TestPageConcurrentCloseWaitsForCleanup(t *testing.T) {
 	setPhase("released jsMu; waiting for both Close calls")
 	unlockState()
 	for name, result := range map[string]<-chan error{
-		"first Close": firstClose,
+		"first Close":  firstClose,
 		"second Close": secondClose,
 	} {
 		select {
@@ -8447,7 +9414,6 @@ func TestPageCloseCancelsInFlightNavigationAndPreservesCommittedSnapshot(t *test
 		t.Fatal("Navigate succeeded after Page.Close")
 	}
 }
-
 
 func TestPageSessionHistoryBackForwardCommitAndRollback(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -9123,7 +10089,6 @@ func TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation(t *testing.
 	}
 }
 
-
 // Stage 798: cancellation after following a redirect but before the final
 // response body completes must not publish redirect or candidate metadata.
 func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing.T) {
@@ -9253,7 +10218,6 @@ func TestPageRedirectFinalResponseCancellationPreservesCommittedState(t *testing
 	}
 }
 
-
 // Stage 799: a redirect loop must fail within the HTTP client's redirect
 // policy and leave the last committed Page state untouched.
 func TestPageRedirectLoopFailurePreservesCommittedState(t *testing.T) {
@@ -9329,7 +10293,6 @@ func TestPageRedirectLoopFailurePreservesCommittedState(t *testing.T) {
 		t.Fatalf("committed Runtime after redirect-loop failure = %v, err = %v", value, err)
 	}
 }
-
 
 // Stage 800: a newer navigation supersedes an older candidate paused between
 // redirect hops inside a caller-provided CheckRedirect callback.
@@ -9443,7 +10406,6 @@ func TestPageNewNavigationSupersedesPausedRedirectCallback(t *testing.T) {
 	}
 }
 
-
 // Stage 801: caller cancellation while a redirect policy callback is paused
 // must preserve the last committed page and suppress candidate callbacks.
 func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *testing.T) {
@@ -9555,6 +10517,7 @@ func TestPageCallerCancellationDuringRedirectCallbackPreservesCommittedState(t *
 		t.Fatalf("committed Runtime after redirect cancellation = %v, err = %v", value, err)
 	}
 }
+
 // Stage 801: a caller-supplied redirect policy rejection must not replace
 // the committed page or dispatch callbacks for the rejected candidate.
 func TestPageRedirectPolicyRejectionPreservesCommittedState(t *testing.T) {
@@ -9717,8 +10680,6 @@ func TestPageRedirectTargetFailuresPreserveCommittedState(t *testing.T) {
 	}
 }
 
-
-
 // pageTestRoundTripperFunc allows deterministic response-body failures without
 // relying on transport timing or a partially closed network connection.
 type pageTestRoundTripperFunc func(*http.Request) (*http.Response, error)
@@ -9777,9 +10738,9 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 					header.Set("X-Candidate", "must-not-commit")
 				}
 				return &http.Response{
-					StatusCode: http.StatusOK,
-					Status:     "200 OK",
-					Header:     header,
+					StatusCode:    http.StatusOK,
+					Status:        "200 OK",
+					Header:        header,
 					Body:          body,
 					ContentLength: -1,
 					Request:       request,
@@ -9858,14 +10819,13 @@ func TestPageResponseBodyFailuresPreserveCommittedState(t *testing.T) {
 	}
 }
 
-
 func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
 	responses := map[string]struct {
 		status int
 		title  string
 		marker string
 	}{
-		"/not-found":  {status: http.StatusNotFound, title: "not found document", marker: "missing"},
+		"/not-found":   {status: http.StatusNotFound, title: "not found document", marker: "missing"},
 		"/unavailable": {status: http.StatusServiceUnavailable, title: "unavailable document", marker: "temporarily unavailable"},
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -9882,10 +10842,14 @@ func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var events []string
 	page.OnRequest(func(request *http.Request, response *http.Response) {
@@ -9898,7 +10862,9 @@ func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
 			t.Errorf("OnRequest status = %d, want %d", response.StatusCode, expected.status)
 		}
 		body, readErr := io.ReadAll(response.Body)
-		if readErr != nil { t.Errorf("read OnRequest body: %v", readErr) }
+		if readErr != nil {
+			t.Errorf("read OnRequest body: %v", readErr)
+		}
 		if !strings.Contains(string(body), expected.title) {
 			t.Errorf("OnRequest body %q does not contain title %q", body, expected.title)
 		}
@@ -9906,9 +10872,13 @@ func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
 	})
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		expected, ok := responses[request.URL.Path]
-		if !ok { return }
+		if !ok {
+			return
+		}
 		body, readErr := io.ReadAll(response.Body)
-		if readErr != nil { t.Errorf("read independent OnRequest body: %v", readErr) }
+		if readErr != nil {
+			t.Errorf("read independent OnRequest body: %v", readErr)
+		}
 		if !strings.Contains(string(body), expected.marker) {
 			t.Errorf("independent OnRequest body %q does not contain marker %q", body, expected.marker)
 		}
@@ -9919,7 +10889,9 @@ func TestPageNavigatesHTTPErrorStatusDocuments(t *testing.T) {
 			t.Errorf("OnLoad Title: %v", titleErr)
 			return
 		}
-		if title == "" { t.Error("OnLoad observed an empty committed title") }
+		if title == "" {
+			t.Error("OnLoad observed an empty committed title")
+		}
 		events = append(events, "load:"+title)
 	})
 
@@ -9948,57 +10920,97 @@ func TestPageOnRequestResponseMetadataSnapshotsAreIsolated(t *testing.T) {
 	var originalResponse *http.Response
 	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		response := &http.Response{
-			StatusCode: http.StatusOK,
-			Status: "200 OK",
-			Header: http.Header{"X-Response": []string{"original"}},
-			Trailer: http.Header{"X-End": []string{"original-trailer"}},
+			StatusCode:       http.StatusOK,
+			Status:           "200 OK",
+			Header:           http.Header{"X-Response": []string{"original"}},
+			Trailer:          http.Header{"X-End": []string{"original-trailer"}},
 			TransferEncoding: []string{"chunked"},
-			Body: io.NopCloser(strings.NewReader(`<html><head><title>snapshot isolation</title></head><body>payload</body></html>`)),
-			ContentLength: -1,
-			Request: request,
+			Body:             io.NopCloser(strings.NewReader(`<html><head><title>snapshot isolation</title></head><body>payload</body></html>`)),
+			ContentLength:    -1,
+			Request:          request,
 		}
 		originalResponse = response
 		return response, nil
 	})
 	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var secondObserverCalled bool
 	page.OnRequest(func(request *http.Request, response *http.Response) {
-		if request.URL.Path != "/snapshot" { t.Errorf("first observer request path = %q", request.URL.Path) }
+		if request.URL.Path != "/snapshot" {
+			t.Errorf("first observer request path = %q", request.URL.Path)
+		}
 		request.URL.Path = "/mutated"
 		response.Header.Set("X-Response", "mutated")
 		response.Trailer["X-End"][0] = "mutated-trailer"
 		response.Trailer["X-New"] = []string{"observer-only"}
 		response.TransferEncoding[0] = "identity"
 		body, readErr := io.ReadAll(response.Body)
-		if readErr != nil { t.Errorf("first observer read body: %v", readErr) }
-		if !strings.Contains(string(body), "payload") { t.Errorf("first observer body = %q", body) }
+		if readErr != nil {
+			t.Errorf("first observer read body: %v", readErr)
+		}
+		if !strings.Contains(string(body), "payload") {
+			t.Errorf("first observer body = %q", body)
+		}
 		_ = response.Body.Close()
 	})
 	page.OnRequest(func(request *http.Request, response *http.Response) {
 		secondObserverCalled = true
-		if request.URL.Path != "/snapshot" { t.Errorf("second observer request path = %q, want /snapshot", request.URL.Path) }
-		if got := response.Header.Get("X-Response"); got != "original" { t.Errorf("second observer header = %q, want original", got) }
-		if got := response.Trailer.Get("X-End"); got != "original-trailer" { t.Errorf("second observer trailer = %q, want original-trailer", got) }
-		if _, ok := response.Trailer["X-New"]; ok { t.Error("second observer saw trailer key added by first observer") }
-		if len(response.TransferEncoding) != 1 || response.TransferEncoding[0] != "chunked" { t.Errorf("second observer transfer encoding = %v, want [chunked]", response.TransferEncoding) }
+		if request.URL.Path != "/snapshot" {
+			t.Errorf("second observer request path = %q, want /snapshot", request.URL.Path)
+		}
+		if got := response.Header.Get("X-Response"); got != "original" {
+			t.Errorf("second observer header = %q, want original", got)
+		}
+		if got := response.Trailer.Get("X-End"); got != "original-trailer" {
+			t.Errorf("second observer trailer = %q, want original-trailer", got)
+		}
+		if _, ok := response.Trailer["X-New"]; ok {
+			t.Error("second observer saw trailer key added by first observer")
+		}
+		if len(response.TransferEncoding) != 1 || response.TransferEncoding[0] != "chunked" {
+			t.Errorf("second observer transfer encoding = %v, want [chunked]", response.TransferEncoding)
+		}
 		body, readErr := io.ReadAll(response.Body)
-		if readErr != nil { t.Errorf("second observer read body: %v", readErr) }
-		if !strings.Contains(string(body), "payload") { t.Errorf("second observer body = %q", body) }
+		if readErr != nil {
+			t.Errorf("second observer read body: %v", readErr)
+		}
+		if !strings.Contains(string(body), "payload") {
+			t.Errorf("second observer body = %q", body)
+		}
 	})
 
-	if err := page.Navigate(context.Background(), "http://snapshot.test/snapshot"); err != nil { t.Fatalf("Navigate: %v", err) }
-	if !secondObserverCalled { t.Fatal("second OnRequest observer was not called") }
-	if originalResponse == nil { t.Fatal("transport response was not captured") }
-	if got := originalResponse.Trailer.Get("X-End"); got != "original-trailer" { t.Errorf("transport trailer = %q, want original-trailer", got) }
-	if _, ok := originalResponse.Trailer["X-New"]; ok { t.Error("first observer mutated transport response trailer") }
-	if len(originalResponse.TransferEncoding) != 1 || originalResponse.TransferEncoding[0] != "chunked" { t.Errorf("transport transfer encoding = %v, want [chunked]", originalResponse.TransferEncoding) }
-	if got := originalResponse.Header.Get("X-Response"); got != "original" { t.Errorf("transport response header = %q, want original", got) }
-	if got, titleErr := page.Title(); titleErr != nil || got != "snapshot isolation" { t.Errorf("committed title = %q, err = %v", got, titleErr) }
+	if err := page.Navigate(context.Background(), "http://snapshot.test/snapshot"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if !secondObserverCalled {
+		t.Fatal("second OnRequest observer was not called")
+	}
+	if originalResponse == nil {
+		t.Fatal("transport response was not captured")
+	}
+	if got := originalResponse.Trailer.Get("X-End"); got != "original-trailer" {
+		t.Errorf("transport trailer = %q, want original-trailer", got)
+	}
+	if _, ok := originalResponse.Trailer["X-New"]; ok {
+		t.Error("first observer mutated transport response trailer")
+	}
+	if len(originalResponse.TransferEncoding) != 1 || originalResponse.TransferEncoding[0] != "chunked" {
+		t.Errorf("transport transfer encoding = %v, want [chunked]", originalResponse.TransferEncoding)
+	}
+	if got := originalResponse.Header.Get("X-Response"); got != "original" {
+		t.Errorf("transport response header = %q, want original", got)
+	}
+	if got, titleErr := page.Title(); titleErr != nil || got != "snapshot isolation" {
+		t.Errorf("committed title = %q, err = %v", got, titleErr)
+	}
 }
 
 // Stage 806: each OnRequest observer receives an isolated TLS connection-state snapshot.
@@ -10006,29 +11018,33 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 	var originalResponse *http.Response
 	transport := pageTestRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		state := &tls.ConnectionState{
-			ServerName: "original.example",
-			PeerCertificates: []*x509.Certificate{&x509.Certificate{SerialNumber: big.NewInt(1)}},
-			VerifiedChains: [][]*x509.Certificate{{&x509.Certificate{SerialNumber: big.NewInt(1)}}},
-			TLSUnique: []byte("original-unique"),
+			ServerName:                  "original.example",
+			PeerCertificates:            []*x509.Certificate{&x509.Certificate{SerialNumber: big.NewInt(1)}},
+			VerifiedChains:              [][]*x509.Certificate{{&x509.Certificate{SerialNumber: big.NewInt(1)}}},
+			TLSUnique:                   []byte("original-unique"),
 			SignedCertificateTimestamps: [][]byte{[]byte("original-sct")},
 		}
 		response := &http.Response{
-			StatusCode: http.StatusOK,
-			Status: "200 OK",
-			Header: make(http.Header),
-			TLS: state,
-			Body: io.NopCloser(strings.NewReader(`<html><head><title>TLS snapshot</title></head><body>ok</body></html>`)),
+			StatusCode:    http.StatusOK,
+			Status:        "200 OK",
+			Header:        make(http.Header),
+			TLS:           state,
+			Body:          io.NopCloser(strings.NewReader(`<html><head><title>TLS snapshot</title></head><body>ok</body></html>`)),
 			ContentLength: -1,
-			Request: request,
+			Request:       request,
 		}
 		originalResponse = response
 		return response, nil
 	})
 	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var firstTLS *tls.ConnectionState
 	page.OnRequest(func(_ *http.Request, response *http.Response) {
@@ -10040,22 +11056,50 @@ func TestPageOnRequestTLSSnapshotsAreIsolated(t *testing.T) {
 		response.TLS.SignedCertificateTimestamps[0][0] = 'X'
 	})
 	page.OnRequest(func(_ *http.Request, response *http.Response) {
-		if response.TLS == nil { t.Fatal("second observer TLS snapshot is nil") }
-		if response.TLS == firstTLS { t.Error("observers share the same TLS state pointer") }
-		if response.TLS.ServerName != "original.example" { t.Errorf("second observer ServerName = %q", response.TLS.ServerName) }
-		if got := response.TLS.PeerCertificates[0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("second observer peer certificate serial = %v", got) }
-		if got := response.TLS.VerifiedChains[0][0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("second observer verified certificate serial = %v", got) }
-		if got := string(response.TLS.TLSUnique); got != "original-unique" { t.Errorf("second observer TLSUnique = %q", got) }
-		if got := string(response.TLS.SignedCertificateTimestamps[0]); got != "original-sct" { t.Errorf("second observer SCT = %q", got) }
+		if response.TLS == nil {
+			t.Fatal("second observer TLS snapshot is nil")
+		}
+		if response.TLS == firstTLS {
+			t.Error("observers share the same TLS state pointer")
+		}
+		if response.TLS.ServerName != "original.example" {
+			t.Errorf("second observer ServerName = %q", response.TLS.ServerName)
+		}
+		if got := response.TLS.PeerCertificates[0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 {
+			t.Errorf("second observer peer certificate serial = %v", got)
+		}
+		if got := response.TLS.VerifiedChains[0][0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 {
+			t.Errorf("second observer verified certificate serial = %v", got)
+		}
+		if got := string(response.TLS.TLSUnique); got != "original-unique" {
+			t.Errorf("second observer TLSUnique = %q", got)
+		}
+		if got := string(response.TLS.SignedCertificateTimestamps[0]); got != "original-sct" {
+			t.Errorf("second observer SCT = %q", got)
+		}
 	})
 
-	if err := page.Navigate(context.Background(), "https://snapshot.test/tls"); err != nil { t.Fatalf("Navigate: %v", err) }
-	if originalResponse == nil || originalResponse.TLS == nil { t.Fatal("transport TLS state was not captured") }
-	if originalResponse.TLS.ServerName != "original.example" { t.Errorf("transport ServerName = %q", originalResponse.TLS.ServerName) }
-	if got := originalResponse.TLS.PeerCertificates[0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("transport peer certificate serial = %v", got) }
-	if got := originalResponse.TLS.VerifiedChains[0][0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 { t.Errorf("transport verified certificate serial = %v", got) }
-	if got := string(originalResponse.TLS.TLSUnique); got != "original-unique" { t.Errorf("transport TLSUnique = %q", got) }
-	if got := string(originalResponse.TLS.SignedCertificateTimestamps[0]); got != "original-sct" { t.Errorf("transport SCT = %q", got) }
+	if err := page.Navigate(context.Background(), "https://snapshot.test/tls"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if originalResponse == nil || originalResponse.TLS == nil {
+		t.Fatal("transport TLS state was not captured")
+	}
+	if originalResponse.TLS.ServerName != "original.example" {
+		t.Errorf("transport ServerName = %q", originalResponse.TLS.ServerName)
+	}
+	if got := originalResponse.TLS.PeerCertificates[0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 {
+		t.Errorf("transport peer certificate serial = %v", got)
+	}
+	if got := originalResponse.TLS.VerifiedChains[0][0].SerialNumber; got.Cmp(big.NewInt(1)) != 0 {
+		t.Errorf("transport verified certificate serial = %v", got)
+	}
+	if got := string(originalResponse.TLS.TLSUnique); got != "original-unique" {
+		t.Errorf("transport TLSUnique = %q", got)
+	}
+	if got := string(originalResponse.TLS.SignedCertificateTimestamps[0]); got != "original-sct" {
+		t.Errorf("transport SCT = %q", got)
+	}
 }
 
 // Stage 807: mutable request metadata is isolated between OnRequest observers.
@@ -10084,21 +11128,25 @@ func TestPageOnRequestRequestMetadataSnapshotsAreIsolated(t *testing.T) {
 		request.PostForm = url.Values{"body": []string{"original-post-form"}}
 		originalRequest = request
 		return &http.Response{
-			StatusCode: http.StatusOK,
-			Status: "200 OK",
-			Header: make(http.Header),
-			Body: io.NopCloser(strings.NewReader(`<html><head><title>request metadata</title></head><body>ok</body></html>`)),
+			StatusCode:    http.StatusOK,
+			Status:        "200 OK",
+			Header:        make(http.Header),
+			Body:          io.NopCloser(strings.NewReader(`<html><head><title>request metadata</title></head><body>ok</body></html>`)),
 			ContentLength: -1,
-			Request: request,
+			Request:       request,
 		}, nil
 	})
 	setStage("create browser")
 	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	setStage("create page")
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	setStage("register request observers")
 	var firstRequest *http.Request
@@ -10110,20 +11158,40 @@ func TestPageOnRequestRequestMetadataSnapshotsAreIsolated(t *testing.T) {
 		request.PostForm["body"][0] = "mutated-post-form"
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request == firstRequest { t.Error("observers share the same request pointer") }
-		if len(request.TransferEncoding) != 1 || request.TransferEncoding[0] != "chunked" { t.Errorf("second observer TransferEncoding = %v", request.TransferEncoding) }
-		if got := request.Form.Get("query"); got != "original-form" { t.Errorf("second observer Form query = %q", got) }
-		if _, ok := request.Form["new"]; ok { t.Error("second observer saw Form key added by first observer") }
-		if got := request.PostForm.Get("body"); got != "original-post-form" { t.Errorf("second observer PostForm body = %q", got) }
+		if request == firstRequest {
+			t.Error("observers share the same request pointer")
+		}
+		if len(request.TransferEncoding) != 1 || request.TransferEncoding[0] != "chunked" {
+			t.Errorf("second observer TransferEncoding = %v", request.TransferEncoding)
+		}
+		if got := request.Form.Get("query"); got != "original-form" {
+			t.Errorf("second observer Form query = %q", got)
+		}
+		if _, ok := request.Form["new"]; ok {
+			t.Error("second observer saw Form key added by first observer")
+		}
+		if got := request.PostForm.Get("body"); got != "original-post-form" {
+			t.Errorf("second observer PostForm body = %q", got)
+		}
 	})
 
 	setStage("Navigate and dispatch OnRequest observers")
-	if err := page.Navigate(context.Background(), "http://request-snapshot.test/metadata"); err != nil { t.Fatalf("Navigate: %v", err) }
+	if err := page.Navigate(context.Background(), "http://request-snapshot.test/metadata"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
 	setStage("validate original transport request metadata")
-	if originalRequest == nil { t.Fatal("transport request was not captured") }
-	if len(originalRequest.TransferEncoding) != 1 || originalRequest.TransferEncoding[0] != "chunked" { t.Errorf("transport TransferEncoding = %v", originalRequest.TransferEncoding) }
-	if got := originalRequest.Form.Get("query"); got != "original-form" { t.Errorf("transport Form query = %q", got) }
-	if got := originalRequest.PostForm.Get("body"); got != "original-post-form" { t.Errorf("transport PostForm body = %q", got) }
+	if originalRequest == nil {
+		t.Fatal("transport request was not captured")
+	}
+	if len(originalRequest.TransferEncoding) != 1 || originalRequest.TransferEncoding[0] != "chunked" {
+		t.Errorf("transport TransferEncoding = %v", originalRequest.TransferEncoding)
+	}
+	if got := originalRequest.Form.Get("query"); got != "original-form" {
+		t.Errorf("transport Form query = %q", got)
+	}
+	if got := originalRequest.PostForm.Get("body"); got != "original-post-form" {
+		t.Errorf("transport PostForm body = %q", got)
+	}
 }
 
 // Stage 808: OnRequest callbacks registered during dispatch join only later batches.
@@ -10133,10 +11201,14 @@ func TestPageOnRequestRegistrationDuringDispatchAppliesToNextResponse(t *testing
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var events []string
 	var registerOnce sync.Once
@@ -10152,27 +11224,45 @@ func TestPageOnRequestRegistrationDuringDispatchAppliesToNextResponse(t *testing
 		events = append(events, "second:"+request.URL.Path)
 	})
 
-	if err := page.Navigate(context.Background(), server.URL+"/one"); err != nil { t.Fatalf("first Navigate: %v", err) }
+	if err := page.Navigate(context.Background(), server.URL+"/one"); err != nil {
+		t.Fatalf("first Navigate: %v", err)
+	}
 	wantFirst := []string{"first:/one", "second:/one"}
-	if fmt.Sprint(events) != fmt.Sprint(wantFirst) { t.Fatalf("first dispatch events = %v, want %v", events, wantFirst) }
+	if fmt.Sprint(events) != fmt.Sprint(wantFirst) {
+		t.Fatalf("first dispatch events = %v, want %v", events, wantFirst)
+	}
 
 	events = nil
-	if err := page.Navigate(context.Background(), server.URL+"/two"); err != nil { t.Fatalf("second Navigate: %v", err) }
+	if err := page.Navigate(context.Background(), server.URL+"/two"); err != nil {
+		t.Fatalf("second Navigate: %v", err)
+	}
 	wantSecond := []string{"first:/two", "second:/two", "late:/two"}
-	if fmt.Sprint(events) != fmt.Sprint(wantSecond) { t.Fatalf("second dispatch events = %v, want %v", events, wantSecond) }
+	if fmt.Sprint(events) != fmt.Sprint(wantSecond) {
+		t.Fatalf("second dispatch events = %v, want %v", events, wantSecond)
+	}
 }
 
 // Stage 809: multipart form metadata is isolated while file backing storage remains readable.
 func TestPageOnRequestMultipartFormSnapshotsAreIsolated(t *testing.T) {
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
-	if err := writer.WriteField("field", "original-value"); err != nil { t.Fatal(err) }
+	if err := writer.WriteField("field", "original-value"); err != nil {
+		t.Fatal(err)
+	}
 	fileWriter, err := writer.CreateFormFile("upload", "original.txt")
-	if err != nil { t.Fatal(err) }
-	if _, err := fileWriter.Write([]byte("original file bytes")); err != nil { t.Fatal(err) }
-	if err := writer.Close(); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fileWriter.Write([]byte("original file bytes")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
 	form, err := multipart.NewReader(bytes.NewReader(body.Bytes()), writer.Boundary()).ReadForm(1 << 20)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer form.RemoveAll()
 
 	var originalRequest *http.Request
@@ -10182,10 +11272,14 @@ func TestPageOnRequestMultipartFormSnapshotsAreIsolated(t *testing.T) {
 		return &http.Response{StatusCode: http.StatusOK, Status: "200 OK", Header: make(http.Header), Body: io.NopCloser(strings.NewReader(`<html><head><title>multipart snapshot</title></head><body>ok</body></html>`)), ContentLength: -1, Request: request}, nil
 	})
 	browser, err := New(WithHTTPClient(&http.Client{Transport: transport}))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var firstForm *multipart.Form
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
@@ -10200,28 +11294,60 @@ func TestPageOnRequestMultipartFormSnapshotsAreIsolated(t *testing.T) {
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		got := request.MultipartForm
-		if got == firstForm { t.Error("observers share MultipartForm pointer") }
-		if value := got.Value["field"][0]; value != "original-value" { t.Errorf("Value[field] = %q", value) }
-		if _, ok := got.Value["new"]; ok { t.Error("second observer saw added multipart value") }
+		if got == firstForm {
+			t.Error("observers share MultipartForm pointer")
+		}
+		if value := got.Value["field"][0]; value != "original-value" {
+			t.Errorf("Value[field] = %q", value)
+		}
+		if _, ok := got.Value["new"]; ok {
+			t.Error("second observer saw added multipart value")
+		}
 		file := got.File["upload"][0]
-		if file == nil { t.Fatal("second observer file header is nil") }
-		if file.Filename != "original.txt" { t.Errorf("Filename = %q", file.Filename) }
-		if file.Size != int64(len("original file bytes")) { t.Errorf("Size = %d", file.Size) }
-		if got := file.Header.Get("Content-Type"); got != "application/octet-stream" { t.Errorf("Content-Type = %q", got) }
+		if file == nil {
+			t.Fatal("second observer file header is nil")
+		}
+		if file.Filename != "original.txt" {
+			t.Errorf("Filename = %q", file.Filename)
+		}
+		if file.Size != int64(len("original file bytes")) {
+			t.Errorf("Size = %d", file.Size)
+		}
+		if got := file.Header.Get("Content-Type"); got != "application/octet-stream" {
+			t.Errorf("Content-Type = %q", got)
+		}
 		opened, err := file.Open()
-		if err != nil { t.Fatalf("FileHeader.Open: %v", err) }
+		if err != nil {
+			t.Fatalf("FileHeader.Open: %v", err)
+		}
 		data, readErr := io.ReadAll(opened)
 		closeErr := opened.Close()
-		if readErr != nil { t.Errorf("read uploaded file: %v", readErr) }
-		if closeErr != nil { t.Errorf("close uploaded file: %v", closeErr) }
-		if string(data) != "original file bytes" { t.Errorf("uploaded file bytes = %q", data) }
+		if readErr != nil {
+			t.Errorf("read uploaded file: %v", readErr)
+		}
+		if closeErr != nil {
+			t.Errorf("close uploaded file: %v", closeErr)
+		}
+		if string(data) != "original file bytes" {
+			t.Errorf("uploaded file bytes = %q", data)
+		}
 	})
 
-	if err := page.Navigate(context.Background(), "http://multipart-snapshot.test/upload"); err != nil { t.Fatalf("Navigate: %v", err) }
-	if originalRequest == nil || originalRequest.MultipartForm == nil { t.Fatal("transport multipart form was not retained") }
-	if got := originalRequest.MultipartForm.Value["field"][0]; got != "original-value" { t.Errorf("transport Value[field] = %q", got) }
-	if got := originalRequest.MultipartForm.File["upload"][0].Filename; got != "original.txt" { t.Errorf("transport Filename = %q", got) }
-	if got := originalRequest.MultipartForm.File["upload"][0].Header.Get("Content-Type"); got != "application/octet-stream" { t.Errorf("transport Content-Type = %q", got) }
+	if err := page.Navigate(context.Background(), "http://multipart-snapshot.test/upload"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if originalRequest == nil || originalRequest.MultipartForm == nil {
+		t.Fatal("transport multipart form was not retained")
+	}
+	if got := originalRequest.MultipartForm.Value["field"][0]; got != "original-value" {
+		t.Errorf("transport Value[field] = %q", got)
+	}
+	if got := originalRequest.MultipartForm.File["upload"][0].Filename; got != "original.txt" {
+		t.Errorf("transport Filename = %q", got)
+	}
+	if got := originalRequest.MultipartForm.File["upload"][0].Header.Get("Content-Type"); got != "application/octet-stream" {
+		t.Errorf("transport Content-Type = %q", got)
+	}
 }
 
 // Stage 810: a reentrant newer navigation stops the superseded request dispatch.
@@ -10231,10 +11357,14 @@ func TestPageOnRequestReentrantNavigationSupersedesDispatch(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var events []string
 	didReenter := false
@@ -10251,14 +11381,22 @@ func TestPageOnRequestReentrantNavigationSupersedesDispatch(t *testing.T) {
 	})
 
 	outerErr := page.Navigate(context.Background(), server.URL+"/old")
-	if nestedErr != nil { t.Fatalf("nested Navigate: %v", nestedErr) }
+	if nestedErr != nil {
+		t.Fatalf("nested Navigate: %v", nestedErr)
+	}
 	if outerErr == nil || !strings.Contains(outerErr.Error(), "navigation superseded by a newer navigation") {
 		t.Fatalf("outer Navigate error = %v, want superseded navigation error", outerErr)
 	}
 	wantEvents := []string{"first:/old", "first:/new", "second:/new"}
-	if fmt.Sprint(events) != fmt.Sprint(wantEvents) { t.Fatalf("callback events = %v, want %v", events, wantEvents) }
-	if got, err := page.Title(); err != nil || got != "new" { t.Fatalf("Title() = %q, err = %v; want new", got, err) }
-	if got := page.URL(); got != server.URL+"/new" { t.Errorf("URL() = %q, want %q", got, server.URL+"/new") }
+	if fmt.Sprint(events) != fmt.Sprint(wantEvents) {
+		t.Fatalf("callback events = %v, want %v", events, wantEvents)
+	}
+	if got, err := page.Title(); err != nil || got != "new" {
+		t.Fatalf("Title() = %q, err = %v; want new", got, err)
+	}
+	if got := page.URL(); got != server.URL+"/new" {
+		t.Errorf("URL() = %q, want %q", got, server.URL+"/new")
+	}
 }
 
 // Stage 811: OnRequest panics are reported and isolated only when opted in.
@@ -10268,10 +11406,14 @@ func TestPageOnRequestPanicReportingContinuesDispatch(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var observers []string
 	var reported []string
@@ -10292,14 +11434,24 @@ func TestPageOnRequestPanicReportingContinuesDispatch(t *testing.T) {
 		}
 	})
 
-	if err := page.Navigate(context.Background(), server.URL+"/panic"); err != nil { t.Fatalf("Navigate: %v", err) }
-	wantObservers := []string{"panic-one", "panic-two", "after-panics"}
-	if fmt.Sprint(observers) != fmt.Sprint(wantObservers) { t.Fatalf("observers = %v, want %v", observers, wantObservers) }
-	if len(reported) != 2 { t.Fatalf("reported panic count = %d, want 2: %v", len(reported), reported) }
-	for _, message := range reported {
-		if !strings.Contains(message, "/panic:goheadless: OnRequest callback panicked:") { t.Errorf("reported error lacks request context: %q", message) }
+	if err := page.Navigate(context.Background(), server.URL+"/panic"); err != nil {
+		t.Fatalf("Navigate: %v", err)
 	}
-	if lateHandlerCalls != 0 { t.Errorf("late error handler calls = %d, want 0 for current dispatch", lateHandlerCalls) }
+	wantObservers := []string{"panic-one", "panic-two", "after-panics"}
+	if fmt.Sprint(observers) != fmt.Sprint(wantObservers) {
+		t.Fatalf("observers = %v, want %v", observers, wantObservers)
+	}
+	if len(reported) != 2 {
+		t.Fatalf("reported panic count = %d, want 2: %v", len(reported), reported)
+	}
+	for _, message := range reported {
+		if !strings.Contains(message, "/panic:goheadless: OnRequest callback panicked:") {
+			t.Errorf("reported error lacks request context: %q", message)
+		}
+	}
+	if lateHandlerCalls != 0 {
+		t.Errorf("late error handler calls = %d, want 0 for current dispatch", lateHandlerCalls)
+	}
 
 	// The handler registered from the first error callback joins the next
 	// request's error-handler snapshot, and handles both observer panics.
@@ -10317,10 +11469,14 @@ func TestPageOnRequestPanicPropagatesWithoutErrorHandler(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.OnRequest(func(*http.Request, *http.Response) { panic("unhandled observer panic") })
 
 	var recovered any
@@ -10328,7 +11484,9 @@ func TestPageOnRequestPanicPropagatesWithoutErrorHandler(t *testing.T) {
 		defer func() { recovered = recover() }()
 		_ = page.Navigate(context.Background(), server.URL+"/panic")
 	}()
-	if recovered != "unhandled observer panic" { t.Fatalf("recovered panic = %v, want original panic value", recovered) }
+	if recovered != "unhandled observer panic" {
+		t.Fatalf("recovered panic = %v, want original panic value", recovered)
+	}
 }
 
 func TestPageOnRequestErrorHandlerPanicPropagates(t *testing.T) {
@@ -10337,10 +11495,14 @@ func TestPageOnRequestErrorHandlerPanicPropagates(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.OnRequest(func(*http.Request, *http.Response) { panic("observer panic") })
 	page.OnRequestError(func(*http.Request, error) { panic("error handler panic") })
 
@@ -10349,7 +11511,9 @@ func TestPageOnRequestErrorHandlerPanicPropagates(t *testing.T) {
 		defer func() { recovered = recover() }()
 		_ = page.Navigate(context.Background(), server.URL+"/panic")
 	}()
-	if recovered != "error handler panic" { t.Fatalf("recovered panic = %v, want error handler panic", recovered) }
+	if recovered != "error handler panic" {
+		t.Fatalf("recovered panic = %v, want error handler panic", recovered)
+	}
 }
 
 // Stage 812: an error handler that navigates stops the stale error-handler batch.
@@ -10359,32 +11523,48 @@ func TestPageOnRequestErrorHandlerReentrantNavigationStopsStaleDispatch(t *testi
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var events []string
 	var nestedErr error
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		events = append(events, "observer-one:"+request.URL.Path)
-		if request.URL.Path == "/old" { panic("old response observer panic") }
+		if request.URL.Path == "/old" {
+			panic("old response observer panic")
+		}
 	})
-	page.OnRequest(func(request *http.Request, _ *http.Response) { events = append(events, "observer-two:"+request.URL.Path) })
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		events = append(events, "observer-two:"+request.URL.Path)
+	})
 	page.OnRequestError(func(request *http.Request, _ error) {
 		events = append(events, "error-one:"+request.URL.Path)
-		if request.URL.Path == "/old" { nestedErr = page.Navigate(context.Background(), server.URL+"/new") }
+		if request.URL.Path == "/old" {
+			nestedErr = page.Navigate(context.Background(), server.URL+"/new")
+		}
 	})
 	page.OnRequestError(func(request *http.Request, _ error) { events = append(events, "error-two:"+request.URL.Path) })
 
 	outerErr := page.Navigate(context.Background(), server.URL+"/old")
-	if nestedErr != nil { t.Fatalf("nested Navigate: %v", nestedErr) }
+	if nestedErr != nil {
+		t.Fatalf("nested Navigate: %v", nestedErr)
+	}
 	if outerErr == nil || !strings.Contains(outerErr.Error(), "navigation superseded by a newer navigation") {
 		t.Fatalf("outer Navigate error = %v, want superseded navigation error", outerErr)
 	}
 	wantEvents := []string{"observer-one:/old", "error-one:/old", "observer-one:/new", "observer-two:/new"}
-	if fmt.Sprint(events) != fmt.Sprint(wantEvents) { t.Fatalf("events = %v, want %v", events, wantEvents) }
-	if got, err := page.Title(); err != nil || got != "new" { t.Fatalf("Title() = %q, err = %v; want new", got, err) }
+	if fmt.Sprint(events) != fmt.Sprint(wantEvents) {
+		t.Fatalf("events = %v, want %v", events, wantEvents)
+	}
+	if got, err := page.Title(); err != nil || got != "new" {
+		t.Fatalf("Title() = %q, err = %v; want new", got, err)
+	}
 }
 
 // Stage 813: each OnRequestError handler receives its own request snapshot.
@@ -10394,10 +11574,14 @@ func TestPageOnRequestErrorHandlerRequestSnapshotsAreIsolated(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		request.Form = url.Values{"form": {"original"}}
@@ -10416,16 +11600,32 @@ func TestPageOnRequestErrorHandlerRequestSnapshotsAreIsolated(t *testing.T) {
 		request.MultipartForm.Value["multi"][0] = "mutated"
 	})
 	page.OnRequestError(func(request *http.Request, _ error) {
-		if request == firstHandlerRequest { t.Error("error handlers share the same request pointer") }
-		if got := request.URL.Path; got != "/error-snapshots" { t.Errorf("URL.Path = %q", got) }
-		if got := request.Header.Get("X-Error-Handler"); got != "" { t.Errorf("X-Error-Handler = %q", got) }
-		if len(request.TransferEncoding) != 0 { t.Errorf("TransferEncoding = %v", request.TransferEncoding) }
-		if got := request.Form.Get("form"); got != "original" { t.Errorf("Form[form] = %q", got) }
-		if got := request.PostForm.Get("post"); got != "original" { t.Errorf("PostForm[post] = %q", got) }
-		if got := request.MultipartForm.Value["multi"][0]; got != "original" { t.Errorf("MultipartForm.Value[multi] = %q", got) }
+		if request == firstHandlerRequest {
+			t.Error("error handlers share the same request pointer")
+		}
+		if got := request.URL.Path; got != "/error-snapshots" {
+			t.Errorf("URL.Path = %q", got)
+		}
+		if got := request.Header.Get("X-Error-Handler"); got != "" {
+			t.Errorf("X-Error-Handler = %q", got)
+		}
+		if len(request.TransferEncoding) != 0 {
+			t.Errorf("TransferEncoding = %v", request.TransferEncoding)
+		}
+		if got := request.Form.Get("form"); got != "original" {
+			t.Errorf("Form[form] = %q", got)
+		}
+		if got := request.PostForm.Get("post"); got != "original" {
+			t.Errorf("PostForm[post] = %q", got)
+		}
+		if got := request.MultipartForm.Value["multi"][0]; got != "original" {
+			t.Errorf("MultipartForm.Value[multi] = %q", got)
+		}
 	})
 
-	if err := page.Navigate(context.Background(), server.URL+"/error-snapshots"); err != nil { t.Fatalf("Navigate: %v", err) }
+	if err := page.Navigate(context.Background(), server.URL+"/error-snapshots"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
 }
 
 // Stage 814: redirected external scripts keep request/response snapshots aligned.
@@ -10445,14 +11645,20 @@ func TestPageExternalScriptRedirectOnRequestSnapshotsAreIndependent(t *testing.T
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var callbackPaths []string
 	page.OnRequest(func(request *http.Request, response *http.Response) {
-		if request.URL.Path == "/" { return }
+		if request.URL.Path == "/" {
+			return
+		}
 		if response.Request == nil || response.Request.URL == nil {
 			t.Errorf("script response.Request is nil")
 			return
@@ -10465,17 +11671,25 @@ func TestPageExternalScriptRedirectOnRequestSnapshotsAreIndependent(t *testing.T
 		if _, err := response.Body.Read(oneByte); err != nil && err != io.EOF {
 			t.Errorf("first observer read: %v", err)
 		}
-		if err := response.Body.Close(); err != nil { t.Errorf("first observer close: %v", err) }
+		if err := response.Body.Close(); err != nil {
+			t.Errorf("first observer close: %v", err)
+		}
 	})
 	page.OnRequest(func(request *http.Request, response *http.Response) {
-		if request.URL.Path == "/" { return }
+		if request.URL.Path == "/" {
+			return
+		}
 		body, err := io.ReadAll(response.Body)
-		if err != nil { t.Errorf("second observer read: %v", err) }
+		if err != nil {
+			t.Errorf("second observer read: %v", err)
+		}
 		if !strings.Contains(string(body), "redirected") {
 			t.Errorf("second observer body = %q, want redirected script source", body)
 		}
 	})
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatalf("Navigate: %v", err) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
 	if len(callbackPaths) != 1 || callbackPaths[0] != "/actual.js|/actual.js" {
 		t.Fatalf("script callback paths = %v, want [/actual.js|/actual.js]", callbackPaths)
 	}
@@ -10492,8 +11706,12 @@ type pageCloseTrackingRoundTripper struct {
 
 func (rt *pageCloseTrackingRoundTripper) RoundTrip(request *http.Request) (*http.Response, error) {
 	response, err := rt.base.RoundTrip(request)
-	if err != nil { return nil, err }
-	if response.Body == nil { return response, nil }
+	if err != nil {
+		return nil, err
+	}
+	if response.Body == nil {
+		return response, nil
+	}
 	original := response.Body
 	response.Body = &pageCloseTrackingBody{
 		ReadCloser: original,
@@ -10532,12 +11750,18 @@ func TestPageExternalScriptResponseBodyClosesWhenOnRequestPanics(t *testing.T) {
 	tracker := &pageCloseTrackingRoundTripper{base: http.DefaultTransport, closes: make(map[string]int)}
 	client := &http.Client{Transport: tracker}
 	browser, err := New(WithHTTPClient(client))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL.Path == "/app.js" { panic("script observer panic") }
+		if request.URL.Path == "/app.js" {
+			panic("script observer panic")
+		}
 	})
 
 	var recovered any
@@ -10550,8 +11774,12 @@ func TestPageExternalScriptResponseBodyClosesWhenOnRequestPanics(t *testing.T) {
 	}
 	tracker.mu.Lock()
 	defer tracker.mu.Unlock()
-	if tracker.closes["/"] != 1 { t.Errorf("document response close count = %d, want 1", tracker.closes["/"]) }
-	if tracker.closes["/app.js"] != 1 { t.Errorf("script response close count = %d, want 1", tracker.closes["/app.js"]) }
+	if tracker.closes["/"] != 1 {
+		t.Errorf("document response close count = %d, want 1", tracker.closes["/"])
+	}
+	if tracker.closes["/app.js"] != 1 {
+		t.Errorf("script response close count = %d, want 1", tracker.closes["/app.js"])
+	}
 }
 
 // Stage 815: external script HTTP errors are observable but do not commit candidates.
@@ -10576,27 +11804,37 @@ func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	loadCalls := 0
 	page.OnLoad(func(*Page) { loadCalls++ })
 	var scriptStatus int
 	var scriptBody string
 	page.OnRequest(func(request *http.Request, response *http.Response) {
-		if request.URL.Path != "/missing.js" { return }
+		if request.URL.Path != "/missing.js" {
+			return
+		}
 		scriptStatus = response.StatusCode
 		body, readErr := io.ReadAll(response.Body)
-		if readErr != nil { t.Errorf("read failed script response: %v", readErr) }
+		if readErr != nil {
+			t.Errorf("read failed script response: %v", readErr)
+		}
 		scriptBody = string(body)
 	})
 
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
-	if loadCalls != 1 { t.Fatalf("initial OnLoad calls = %d, want 1", loadCalls) }
+	if loadCalls != 1 {
+		t.Fatalf("initial OnLoad calls = %d, want 1", loadCalls)
+	}
 	committedResources := page.Resources()
 	if len(committedResources) == 0 || committedResources[0] == nil {
 		t.Fatal("initial navigation did not publish a resource snapshot")
@@ -10611,15 +11849,21 @@ func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "load script") || !strings.Contains(err.Error(), "unexpected HTTP status 404") {
 		t.Fatalf("failed script Navigate error = %v, want contextual 404 script-load error", err)
 	}
-	if scriptStatus != http.StatusNotFound { t.Fatalf("OnRequest script status = %d, want 404", scriptStatus) }
-	if !strings.Contains(scriptBody, "must-not-run") { t.Fatalf("OnRequest script body = %q, want error response body", scriptBody) }
+	if scriptStatus != http.StatusNotFound {
+		t.Fatalf("OnRequest script status = %d, want 404", scriptStatus)
+	}
+	if !strings.Contains(scriptBody, "must-not-run") {
+		t.Fatalf("OnRequest script body = %q, want error response body", scriptBody)
+	}
 	if got := page.Document().Title(); got != "previous" {
 		t.Fatalf("document title after script HTTP error = %q, want previous", got)
 	}
 	if got := page.Document().GetElementByID("target").TextContent(); got != "stable" {
 		t.Fatalf("previous document target = %q, want stable", got)
 	}
-	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
+	if loadCalls != 1 {
+		t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls)
+	}
 	resourcesAfterFailure := page.Resources()
 	if len(resourcesAfterFailure) != len(committedResources) || resourcesAfterFailure[0] != committedResource {
 		t.Fatalf("resources after failed navigation = %#v, want original committed resource %p", resourcesAfterFailure, committedResource)
@@ -10638,6 +11882,7 @@ func TestPageExternalScriptHTTPErrorPreservesPreviousDocument(t *testing.T) {
 		t.Errorf("committed resource byte snapshot changed after failed navigation: got %q, want %q", committedResource.Body, committedResourceBytes)
 	}
 }
+
 // Stage 816: failed candidate scripts do not leak buffered DOM change notifications.
 func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *testing.T) {
 	navigationCount := 0
@@ -10663,26 +11908,48 @@ func TestPageScriptFailureDoesNotNotifyCandidateChangesOrRunLaterScripts(t *test
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	changeCalls := 0
 	loadCalls := 0
 	page.OnChange(func(*Document) { changeCalls++ })
 	page.OnLoad(func(*Page) { loadCalls++ })
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatalf("initial Navigate: %v", err) }
-	if changeCalls != 0 { t.Fatalf("initial OnChange calls = %d, want 0", changeCalls) }
-	if loadCalls != 1 { t.Fatalf("initial OnLoad calls = %d, want 1", loadCalls) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("initial Navigate: %v", err)
+	}
+	if changeCalls != 0 {
+		t.Fatalf("initial OnChange calls = %d, want 0", changeCalls)
+	}
+	if loadCalls != 1 {
+		t.Fatalf("initial OnLoad calls = %d, want 1", loadCalls)
+	}
 
 	err = page.Navigate(context.Background(), server.URL)
-	if err == nil || !strings.Contains(err.Error(), "load script") { t.Fatalf("Navigate error = %v, want external script load failure", err) }
-	if got := page.Document().Title(); got != "previous" { t.Fatalf("active document title = %q, want previous", got) }
-	if got := page.Document().GetElementByID("target").TextContent(); got != "stable" { t.Fatalf("active document target = %q, want stable", got) }
-	if changeCalls != 0 { t.Fatalf("OnChange calls after failed candidate = %d, want 0", changeCalls) }
-	if loadCalls != 1 { t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls) }
-	if lateScriptRequests != 0 { t.Fatalf("later external script requests = %d, want 0", lateScriptRequests) }
+	if err == nil || !strings.Contains(err.Error(), "load script") {
+		t.Fatalf("Navigate error = %v, want external script load failure", err)
+	}
+	if got := page.Document().Title(); got != "previous" {
+		t.Fatalf("active document title = %q, want previous", got)
+	}
+	if got := page.Document().GetElementByID("target").TextContent(); got != "stable" {
+		t.Fatalf("active document target = %q, want stable", got)
+	}
+	if changeCalls != 0 {
+		t.Fatalf("OnChange calls after failed candidate = %d, want 0", changeCalls)
+	}
+	if loadCalls != 1 {
+		t.Fatalf("OnLoad calls after failed candidate = %d, want 1", loadCalls)
+	}
+	if lateScriptRequests != 0 {
+		t.Fatalf("later external script requests = %d, want 0", lateScriptRequests)
+	}
 }
 
 // Stage 817: detached JavaScript element references remain reusable after removal.
@@ -10692,14 +11959,22 @@ func TestPageEvalDOMRemoveAndReinsertRetainedNode(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if changes != 0 { t.Fatalf("initial OnChange calls = %d, want 0", changes) }
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 0 {
+		t.Fatalf("initial OnChange calls = %d, want 0", changes)
+	}
 
 	value, err := page.Eval(context.Background(), `
 		globalThis.retainedNode = document.getElementById("target");
@@ -10715,12 +11990,18 @@ func TestPageEvalDOMRemoveAndReinsertRetainedNode(t *testing.T) {
 			document.querySelector("#target") === retainedNode;
 		absentAfterRemoval && presentAfterReinsert;
 	`)
-	if err != nil { t.Fatalf("Eval remove/reinsert: %v", err) }
-	if value != true { t.Fatalf("remove/reinsert result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval remove/reinsert: %v", err)
+	}
+	if value != true {
+		t.Fatalf("remove/reinsert result = %#v, want true", value)
+	}
 	if got := page.Document().GetElementByID("target").TextContent(); got != "reinserted" {
 		t.Fatalf("reinserted node text = %q, want reinserted", got)
 	}
-	if changes != 3 { t.Fatalf("OnChange calls = %d, want 3 mutations (remove, append, text)", changes) }
+	if changes != 3 {
+		t.Fatalf("OnChange calls = %d, want 3 mutations (remove, append, text)", changes)
+	}
 }
 
 // Stage 817: mutations preceding a JavaScript exception remain observable.
@@ -10730,17 +12011,26 @@ func TestPageEvalPartialDOMMutationsNotifyAfterScriptException(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(doc *Document) {
 		changes++
 		target := doc.GetElementByID("target")
-		if target == nil { t.Error("OnChange target is missing"); return }
+		if target == nil {
+			t.Error("OnChange target is missing")
+			return
+		}
 		if got, ok := target.GetAttribute("data-first"); !ok || got != "applied" {
 			t.Errorf("OnChange observed data-first = %q, %v; want applied, true", got, ok)
 		}
@@ -10758,7 +12048,9 @@ func TestPageEvalPartialDOMMutationsNotifyAfterScriptException(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "stop after mutations") {
 		t.Fatalf("Eval error = %v, want script exception", err)
 	}
-	if changes != 2 { t.Fatalf("OnChange calls = %d, want 2 committed mutations", changes) }
+	if changes != 2 {
+		t.Fatalf("OnChange calls = %d, want 2 committed mutations", changes)
+	}
 	target := page.Document().GetElementByID("target")
 	if got, ok := target.GetAttribute("data-first"); !ok || got != "applied" {
 		t.Fatalf("final data-first = %q, %v; want applied, true", got, ok)
@@ -10775,16 +12067,28 @@ func TestPageEvalElementRemoveNotifiesOnce(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
-	if _, err := page.Eval(context.Background(), `document.getElementById("child").remove()`); err != nil { t.Fatal(err) }
-	if changes != 1 { t.Fatalf("OnChange calls for one remove = %d, want 1", changes) }
-	if page.Document().GetElementByID("child") != nil { t.Fatal("removed child remains in document") }
+	if _, err := page.Eval(context.Background(), `document.getElementById("child").remove()`); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 1 {
+		t.Fatalf("OnChange calls for one remove = %d, want 1", changes)
+	}
+	if page.Document().GetElementByID("child") != nil {
+		t.Fatal("removed child remains in document")
+	}
 }
 
 // Stage 818: moving children between parents must leave a coherent tree and notify once per move.
@@ -10794,17 +12098,27 @@ func TestPageAppendAndPrependMoveChildrenOnce(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	var changes atomic.Int32
 	page.OnChange(func(*Document) { changes.Add(1) })
 	doc := page.Document()
 	left, right := doc.GetElementByID("left"), doc.GetElementByID("right")
-	if err := right.AppendChild(doc.GetElementByID("a")); err != nil { t.Fatal(err) }
-	if err := right.PrependChild(doc.GetElementByID("b")); err != nil { t.Fatal(err) }
+	if err := right.AppendChild(doc.GetElementByID("a")); err != nil {
+		t.Fatal(err)
+	}
+	if err := right.PrependChild(doc.GetElementByID("b")); err != nil {
+		t.Fatal(err)
+	}
 	// Page.OnChange delivery is deferred while the parser Runtime owner is
 	// active, so observe the documented eventual notifications without racing
 	// the callback goroutine or assuming synchronous delivery.
@@ -10812,12 +12126,18 @@ func TestPageAppendAndPrependMoveChildrenOnce(t *testing.T) {
 	for changes.Load() != 2 && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 	}
-	if got := changes.Load(); got != 2 { t.Fatalf("OnChange calls for two moves = %d, want 2", got) }
+	if got := changes.Load(); got != 2 {
+		t.Fatalf("OnChange calls for two moves = %d, want 2", got)
+	}
 	if doc.GetElementByID("a").node.Parent != right.node || doc.GetElementByID("b").node.Parent != right.node {
 		t.Fatal("moved nodes do not belong to right parent")
 	}
-	if got := right.TextContent(); got != "BCA" { t.Fatalf("right text = %q, want BCA", got) }
-	if got := left.TextContent(); got != "" { t.Fatalf("left text = %q, want empty", got) }
+	if got := right.TextContent(); got != "BCA" {
+		t.Fatalf("right text = %q, want BCA", got)
+	}
+	if got := left.TextContent(); got != "" {
+		t.Fatalf("left text = %q, want empty", got)
+	}
 }
 
 // Stage 818: replacement and innerHTML must detach old references and expose new nodes.
@@ -10827,30 +12147,56 @@ func TestPageReplaceChildAndInnerHTMLReferences(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
 	doc := page.Document()
 	host, old := doc.GetElementByID("host"), doc.GetElementByID("old")
 	replacement, err := doc.CreateElement("section")
-	if err != nil { t.Fatal(err) }
-	if err := replacement.SetAttribute("id", "replacement"); err != nil { t.Fatal(err) }
-	if err := replacement.SetTextContent("new"); err != nil { t.Fatal(err) }
-	if err := host.ReplaceChild(replacement, old); err != nil { t.Fatal(err) }
-	if old.node.Parent != nil { t.Fatal("replaced node is still attached") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := replacement.SetAttribute("id", "replacement"); err != nil {
+		t.Fatal(err)
+	}
+	if err := replacement.SetTextContent("new"); err != nil {
+		t.Fatal(err)
+	}
+	if err := host.ReplaceChild(replacement, old); err != nil {
+		t.Fatal(err)
+	}
+	if old.node.Parent != nil {
+		t.Fatal("replaced node is still attached")
+	}
 	if doc.GetElementByID("old") != nil || doc.GetElementByID("replacement") == nil || doc.GetElementByID("replacement").node != replacement.node {
 		t.Fatal("replaceChild query results are inconsistent")
 	}
-	if err := host.SetInnerHTML(`<article id="fresh">fresh</article>`); err != nil { t.Fatal(err) }
-	if changes != 2 { t.Fatalf("OnChange calls for replace and innerHTML = %d, want 2", changes) }
-	if replacement.node.Parent != nil { t.Fatal("innerHTML replacement left old child attached") }
-	if doc.GetElementByID("replacement") != nil { t.Fatal("replaced node remains queryable") }
+	if err := host.SetInnerHTML(`<article id="fresh">fresh</article>`); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 2 {
+		t.Fatalf("OnChange calls for replace and innerHTML = %d, want 2", changes)
+	}
+	if replacement.node.Parent != nil {
+		t.Fatal("innerHTML replacement left old child attached")
+	}
+	if doc.GetElementByID("replacement") != nil {
+		t.Fatal("replaced node remains queryable")
+	}
 	fresh := doc.GetElementByID("fresh")
-	if fresh == nil || fresh.TextContent() != "fresh" { t.Fatal("new innerHTML node is missing or has wrong text") }
+	if fresh == nil || fresh.TextContent() != "fresh" {
+		t.Fatal("new innerHTML node is missing or has wrong text")
+	}
 	if replacement.TextContent() != "new" || old.TextContent() != "old" {
 		t.Fatal("detached element references did not retain their own content")
 	}
@@ -10859,57 +12205,105 @@ func TestPageReplaceChildAndInnerHTMLReferences(t *testing.T) {
 // Stage 818: invalid cyclic and cross-document insertions must not mutate either tree.
 func TestElementInvalidInsertionIsAtomic(t *testing.T) {
 	first, err := parseDocument(strings.NewReader(`<html><body><div id="parent"><span id="child"></span></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := parseDocument(strings.NewReader(`<html><body><div id="foreign"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	parent := first.GetElementByID("parent")
 	child := first.GetElementByID("child")
 	foreign := second.GetElementByID("foreign")
 	changes := 0
 	first.onChange = func() { changes++ }
-	if err := child.AppendChild(parent); err == nil { t.Fatal("cyclic insertion unexpectedly succeeded") }
-	if err := parent.AppendChild(foreign); err == nil { t.Fatal("cross-document insertion unexpectedly succeeded") }
-	if changes != 0 { t.Fatalf("OnChange calls after invalid insertions = %d, want 0", changes) }
-	if got := parent.QuerySelector("#child"); got == nil || got.node != child.node { t.Fatal("cycle rejection changed first document tree") }
-	if got := second.GetElementByID("foreign"); got == nil || got.node != foreign.node { t.Fatal("cross-document rejection changed second document tree") }
+	if err := child.AppendChild(parent); err == nil {
+		t.Fatal("cyclic insertion unexpectedly succeeded")
+	}
+	if err := parent.AppendChild(foreign); err == nil {
+		t.Fatal("cross-document insertion unexpectedly succeeded")
+	}
+	if changes != 0 {
+		t.Fatalf("OnChange calls after invalid insertions = %d, want 0", changes)
+	}
+	if got := parent.QuerySelector("#child"); got == nil || got.node != child.node {
+		t.Fatal("cycle rejection changed first document tree")
+	}
+	if got := second.GetElementByID("foreign"); got == nil || got.node != foreign.node {
+		t.Fatal("cross-document rejection changed second document tree")
+	}
 }
 
 // Stage 819: unchanged text and fragment content must not emit DOM changes.
 func TestElementSameTextAndInnerHTMLAreNoOps(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="text">same</div><div id="html"><b>same</b></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	changes := 0
 	doc.onChange = func() { changes++ }
 	textElement, htmlElement := doc.GetElementByID("text"), doc.GetElementByID("html")
-	if err := textElement.SetTextContent("same"); err != nil { t.Fatal(err) }
-	if err := htmlElement.SetInnerHTML(`<b>same</b>`); err != nil { t.Fatal(err) }
-	if changes != 0 { t.Fatalf("no-op text/innerHTML changes = %d, want 0", changes) }
-	if err := textElement.SetTextContent("changed"); err != nil { t.Fatal(err) }
-	if err := htmlElement.SetInnerHTML(`<i>changed</i>`); err != nil { t.Fatal(err) }
-	if changes != 2 { t.Fatalf("real text/innerHTML changes = %d, want 2", changes) }
+	if err := textElement.SetTextContent("same"); err != nil {
+		t.Fatal(err)
+	}
+	if err := htmlElement.SetInnerHTML(`<b>same</b>`); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 0 {
+		t.Fatalf("no-op text/innerHTML changes = %d, want 0", changes)
+	}
+	if err := textElement.SetTextContent("changed"); err != nil {
+		t.Fatal(err)
+	}
+	if err := htmlElement.SetInnerHTML(`<i>changed</i>`); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 2 {
+		t.Fatalf("real text/innerHTML changes = %d, want 2", changes)
+	}
 }
 
 // Stage 819: DOMTokenList no-ops must preserve original class formatting and avoid notifications.
 func TestDOMTokenListNoOpsPreserveClassFormatting(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="  alpha   beta "></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	element := doc.GetElementByID("target")
 	list := element.ClassList()
 	original, _ := element.GetAttribute("class")
 	changes := 0
 	doc.onChange = func() { changes++ }
 
-	if err := list.Add("alpha"); err != nil { t.Fatal(err) }
-	if err := list.Remove("missing"); err != nil { t.Fatal(err) }
-	if _, err := list.Toggle("alpha", true); err != nil { t.Fatal(err) }
-	if _, err := list.Toggle("missing", false); err != nil { t.Fatal(err) }
-	if _, err := list.Replace("missing", "gamma"); err != nil { t.Fatal(err) }
+	if err := list.Add("alpha"); err != nil {
+		t.Fatal(err)
+	}
+	if err := list.Remove("missing"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := list.Toggle("alpha", true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := list.Toggle("missing", false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := list.Replace("missing", "gamma"); err != nil {
+		t.Fatal(err)
+	}
 	got, _ := element.GetAttribute("class")
-	if got != original { t.Fatalf("class after no-op token operations = %q, want original %q", got, original) }
-	if changes != 0 { t.Fatalf("no-op token operations emitted %d changes, want 0", changes) }
+	if got != original {
+		t.Fatalf("class after no-op token operations = %q, want original %q", got, original)
+	}
+	if changes != 0 {
+		t.Fatalf("no-op token operations emitted %d changes, want 0", changes)
+	}
 
-	if err := list.Add("gamma"); err != nil { t.Fatal(err) }
-	if changes != 1 { t.Fatalf("one real token addition emitted %d changes, want 1", changes) }
+	if err := list.Add("gamma"); err != nil {
+		t.Fatal(err)
+	}
+	if changes != 1 {
+		t.Fatalf("one real token addition emitted %d changes, want 1", changes)
+	}
 	if got, _ := element.GetAttribute("class"); got != "alpha beta gamma" {
 		t.Fatalf("class after real addition = %q, want normalized token serialization", got)
 	}
@@ -10918,18 +12312,28 @@ func TestDOMTokenListNoOpsPreserveClassFormatting(t *testing.T) {
 // Stage 819: invalid token batches must not partially mutate class or notify.
 func TestDOMTokenListInvalidBatchIsAtomic(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><div id="target" class="alpha beta"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	element := doc.GetElementByID("target")
 	list := element.ClassList()
 	original, _ := element.GetAttribute("class")
 	changes := 0
 	doc.onChange = func() { changes++ }
 
-	if err := list.Add("gamma", "bad token"); err == nil { t.Fatal("invalid Add batch unexpectedly succeeded") }
-	if err := list.Remove("alpha", ""); err == nil { t.Fatal("invalid Remove batch unexpectedly succeeded") }
+	if err := list.Add("gamma", "bad token"); err == nil {
+		t.Fatal("invalid Add batch unexpectedly succeeded")
+	}
+	if err := list.Remove("alpha", ""); err == nil {
+		t.Fatal("invalid Remove batch unexpectedly succeeded")
+	}
 	got, _ := element.GetAttribute("class")
-	if got != original { t.Fatalf("class after invalid batch = %q, want %q", got, original) }
-	if changes != 0 { t.Fatalf("invalid token batches emitted %d changes, want 0", changes) }
+	if got != original {
+		t.Fatalf("class after invalid batch = %q, want %q", got, original)
+	}
+	if changes != 0 {
+		t.Fatalf("invalid token batches emitted %d changes, want 0", changes)
+	}
 }
 
 // Stage 820: classList is a stable live view of the class attribute.
@@ -10939,11 +12343,17 @@ func TestPageEvalClassListAndClassNameStaySynchronized(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `
 		const el = document.getElementById("target");
@@ -10965,8 +12375,12 @@ func TestPageEvalClassListAndClassNameStaySynchronized(t *testing.T) {
 		stable && reflected && added && removed && toggled && undefinedForce &&
 			list.length === 3 && list.item(0) === "beta";
 	`)
-	if err != nil { t.Fatalf("Eval classList synchronization: %v", err) }
-	if value != true { t.Fatalf("classList synchronization result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval classList synchronization: %v", err)
+	}
+	if value != true {
+		t.Fatalf("classList synchronization result = %#v, want true", value)
+	}
 	if page.Document().GetElementByID("target") == nil || len(page.Document().GetElementsByClassName("beta delta epsilon")) != 1 {
 		t.Fatal("Go selectors did not observe JavaScript classList mutations")
 	}
@@ -10979,11 +12393,17 @@ func TestPageEvalAttributeMutationUpdatesSelectors(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `
 		const el = document.getElementById("before");
@@ -10995,8 +12415,12 @@ func TestPageEvalAttributeMutationUpdatesSelectors(t *testing.T) {
 			el.getAttribute("Id") === "after" &&
 			el.getAttribute("class") === "fresh";
 	`)
-	if err != nil { t.Fatalf("Eval attribute reflection: %v", err) }
-	if value != true { t.Fatalf("attribute reflection result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval attribute reflection: %v", err)
+	}
+	if value != true {
+		t.Fatalf("attribute reflection result = %#v, want true", value)
+	}
 	if page.Document().GetElementByID("after") == nil || len(page.Document().GetElementsByClassName("fresh")) != 1 {
 		t.Fatal("Go selectors did not observe JavaScript attribute mutations")
 	}
@@ -11009,14 +12433,22 @@ func TestPageEvalInvalidSetAttributeReturnsError(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	_, err = page.Eval(context.Background(), `document.getElementById("target").setAttribute("bad name", "value")`)
-	if err == nil { t.Fatal("invalid setAttribute unexpectedly succeeded") }
+	if err == nil {
+		t.Fatal("invalid setAttribute unexpectedly succeeded")
+	}
 	if page.Document().GetElementByID("target").HasAttribute("bad name") {
 		t.Fatal("invalid attribute was added despite JavaScript error")
 	}
@@ -11029,11 +12461,17 @@ func TestPageEvalClassListRequiredArguments(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -11049,9 +12487,15 @@ func TestPageEvalClassListRequiredArguments(t *testing.T) {
 			expectTypeError(() => list.item()) &&
 			list.value === "alpha";
 	})()`)
-	if err != nil { t.Fatalf("Eval missing classList arguments: %v", err) }
-	if value != true { t.Fatalf("missing-argument result = %#v, want true", value) }
-	if changes != 0 { t.Fatalf("missing required arguments emitted %d changes, want 0", changes) }
+	if err != nil {
+		t.Fatalf("Eval missing classList arguments: %v", err)
+	}
+	if value != true {
+		t.Fatalf("missing-argument result = %#v, want true", value)
+	}
+	if changes != 0 {
+		t.Fatalf("missing required arguments emitted %d changes, want 0", changes)
+	}
 
 	value, err = page.Eval(context.Background(), `(() => {
 		const list = document.getElementById("target").classList;
@@ -11059,13 +12503,23 @@ func TestPageEvalClassListRequiredArguments(t *testing.T) {
 		list.remove();
 		return list.value === "alpha";
 	})()`)
-	if err != nil { t.Fatalf("zero-argument add/remove: %v", err) }
-	if value != true { t.Fatalf("zero-argument add/remove result = %#v, want true", value) }
-	if changes != 0 { t.Fatalf("zero-argument add/remove emitted %d changes, want 0", changes) }
+	if err != nil {
+		t.Fatalf("zero-argument add/remove: %v", err)
+	}
+	if value != true {
+		t.Fatalf("zero-argument add/remove result = %#v, want true", value)
+	}
+	if changes != 0 {
+		t.Fatalf("zero-argument add/remove emitted %d changes, want 0", changes)
+	}
 
 	value, err = page.Eval(context.Background(), `document.getElementById("target").classList.toggle("alpha", undefined)`)
-	if err != nil { t.Fatalf("toggle with undefined force: %v", err) }
-	if value != false { t.Fatalf("toggle with undefined force = %#v, want false", value) }
+	if err != nil {
+		t.Fatalf("toggle with undefined force: %v", err)
+	}
+	if value != false {
+		t.Fatalf("toggle with undefined force = %#v, want false", value)
+	}
 	if got, _ := page.Document().GetElementByID("target").GetAttribute("class"); got != "" {
 		t.Fatalf("class after toggle with undefined force = %q, want empty", got)
 	}
@@ -11078,11 +12532,17 @@ func TestPageEvalElementMethodsRequireArguments(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -11105,17 +12565,27 @@ func TestPageEvalElementMethodsRequireArguments(t *testing.T) {
 			el.childElementCount === 0 &&
 			!el.hasAttribute("probe");
 	})()`)
-	if err != nil { t.Fatalf("Eval missing Element arguments: %v", err) }
-	if value != true { t.Fatalf("missing-argument result = %#v, want true", value) }
-	if changes != 0 { t.Fatalf("missing required Element arguments emitted %d changes, want 0", changes) }
+	if err != nil {
+		t.Fatalf("Eval missing Element arguments: %v", err)
+	}
+	if value != true {
+		t.Fatalf("missing-argument result = %#v, want true", value)
+	}
+	if changes != 0 {
+		t.Fatalf("missing required Element arguments emitted %d changes, want 0", changes)
+	}
 
 	value, err = page.Eval(context.Background(), `(() => {
 		const el = document.getElementById("target");
 		el.remove();
 		return document.getElementById("target") === null;
 	})()`)
-	if err != nil { t.Fatalf("zero-argument Element.remove(): %v", err) }
-	if value != true { t.Fatalf("Element.remove() result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("zero-argument Element.remove(): %v", err)
+	}
+	if value != true {
+		t.Fatalf("Element.remove() result = %#v, want true", value)
+	}
 }
 
 // Stage 823: Document methods reject omitted required arguments.
@@ -11125,11 +12595,17 @@ func TestPageEvalDocumentMethodsRequireArguments(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -11147,17 +12623,29 @@ func TestPageEvalDocumentMethodsRequireArguments(t *testing.T) {
 			document.body.childElementCount === 1 &&
 			document.getElementById("target") !== null;
 	})()`)
-	if err != nil { t.Fatalf("Eval missing Document arguments: %v", err) }
-	if value != true { t.Fatalf("missing-argument result = %#v, want true", value) }
-	if changes != 0 { t.Fatalf("missing required Document arguments emitted %d changes, want 0", changes) }
+	if err != nil {
+		t.Fatalf("Eval missing Document arguments: %v", err)
+	}
+	if value != true {
+		t.Fatalf("missing-argument result = %#v, want true", value)
+	}
+	if changes != 0 {
+		t.Fatalf("missing required Document arguments emitted %d changes, want 0", changes)
+	}
 
 	value, err = page.Eval(context.Background(), `(() => {
 		const created = document.createElement("section");
 		return created.tagName === "SECTION" && document.getElementById("target") !== null;
 	})()`)
-	if err != nil { t.Fatalf("valid Document.createElement: %v", err) }
-	if value != true { t.Fatalf("valid createElement result = %#v, want true", value) }
-	if changes != 0 { t.Fatalf("detached createElement emitted %d changes, want 0", changes) }
+	if err != nil {
+		t.Fatalf("valid Document.createElement: %v", err)
+	}
+	if value != true {
+		t.Fatalf("valid createElement result = %#v, want true", value)
+	}
+	if changes != 0 {
+		t.Fatalf("detached createElement emitted %d changes, want 0", changes)
+	}
 }
 
 // Stage 823a: Document string arguments use ECMAScript DOMString conversion.
@@ -11167,11 +12655,17 @@ func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const asString = { toString() { return "target"; } };
@@ -11196,9 +12690,15 @@ func TestPageEvalDocumentMethodsUseDOMStringConversion(t *testing.T) {
 			expectTypeError(() => document.createElement({ toString() { return Symbol("tag"); } })) &&
 			expectRangeError(() => document.createElement({ toString() { throw new RangeError("coercion failed"); } }));
 	})()`)
-	if err != nil { t.Fatalf("Eval Document DOMString conversion: %v", err) }
-	if value != true { t.Fatalf("Document DOMString conversion result = %#v, want true", value) }
-	if got := page.Document().Title(); got != "converted title" { t.Fatalf("Document.title = %q, want converted title", got) }
+	if err != nil {
+		t.Fatalf("Eval Document DOMString conversion: %v", err)
+	}
+	if value != true {
+		t.Fatalf("Document DOMString conversion result = %#v, want true", value)
+	}
+	if got := page.Document().Title(); got != "converted title" {
+		t.Fatalf("Document.title = %q, want converted title", got)
+	}
 }
 
 // Stage 823b: Element string-taking methods share the Document DOMString conversion contract.
@@ -11208,11 +12708,17 @@ func TestPageEvalElementMethodsUseDOMStringConversion(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const root = document.getElementById("root");
@@ -11233,8 +12739,12 @@ func TestPageEvalElementMethodsUseDOMStringConversion(t *testing.T) {
 			expectTypeError(() => target.setAttribute("data-bad", Symbol("value"))) &&
 			expectTypeError(() => root.querySelector(Symbol("#target")));
 	})()`)
-	if err != nil { t.Fatalf("Eval Element DOMString conversion: %v", err) }
-	if value != true { t.Fatalf("Element DOMString conversion result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval Element DOMString conversion: %v", err)
+	}
+	if value != true {
+		t.Fatalf("Element DOMString conversion result = %#v, want true", value)
+	}
 }
 
 // Stage 823c: Storage methods use the same Web IDL DOMString conversion as DOM methods.
@@ -11244,11 +12754,17 @@ func TestPageEvalStorageMethodsUseDOMStringConversion(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const key = { toString() { return "converted-key"; } };
@@ -11265,8 +12781,12 @@ func TestPageEvalStorageMethodsUseDOMStringConversion(t *testing.T) {
 		localStorage.removeItem({ toString() { return "converted-key"; } });
 		return converted && symbolsRejected && localStorage.getItem("converted-key") === null;
 	})()`)
-	if err != nil { t.Fatalf("Eval Storage DOMString conversion: %v", err) }
-	if value != true { t.Fatalf("Storage DOMString conversion result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval Storage DOMString conversion: %v", err)
+	}
+	if value != true {
+		t.Fatalf("Storage DOMString conversion result = %#v, want true", value)
+	}
 }
 
 // Stage 823d: EventTarget listener names use Web IDL DOMString conversion.
@@ -11276,11 +12796,17 @@ func TestPageEvalEventTargetUsesDOMStringConversion(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const target = document.getElementById("target");
@@ -11301,8 +12827,12 @@ func TestPageEvalEventTargetUsesDOMStringConversion(t *testing.T) {
 		const removeObjectSymbolRejected = expectTypeError(() => target.removeEventListener({ toString() { return Symbol("custom"); } }, listener));
 		return [calls, addSymbolRejected, removeSymbolRejected, addObjectSymbolRejected, removeObjectSymbolRejected].join("|");
 	})()`)
-	if err != nil { t.Fatalf("Eval EventTarget DOMString conversion: %v", err) }
-	if value != "1|true|true|true|true" { t.Fatalf("EventTarget DOMString conversion diagnostic = %#v, want 1|true|true|true|true", value) }
+	if err != nil {
+		t.Fatalf("Eval EventTarget DOMString conversion: %v", err)
+	}
+	if value != "1|true|true|true|true" {
+		t.Fatalf("EventTarget DOMString conversion diagnostic = %#v, want 1|true|true|true|true", value)
+	}
 }
 
 // Stage 823e: Element accessors and DOMTokenList methods apply Web IDL DOMString conversion.
@@ -11312,11 +12842,17 @@ func TestPageEvalElementAccessorsAndClassListUseDOMStringConversion(t *testing.T
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const el = document.getElementById("target");
@@ -11343,7 +12879,9 @@ func TestPageEvalElementAccessorsAndClassListUseDOMStringConversion(t *testing.T
 		return [idConverted, classNameConverted, classNameRemainsLive, textContentConverted, classListConverted,
 			idRejected, textRejected, addRejected, toggleRejected, replaceRejected, valueRejected].join("|");
 	})()`)
-	if err != nil { t.Fatalf("Eval Element accessor/ClassList DOMString conversion: %v", err) }
+	if err != nil {
+		t.Fatalf("Eval Element accessor/ClassList DOMString conversion: %v", err)
+	}
 	if value != "true|true|true|true|true|true|true|true|true|true|true" {
 		t.Fatalf("Element accessor/ClassList DOMString conversion diagnostic = %#v, want true|true|true|true|true|true|true|true|true|true|true", value)
 	}
@@ -11356,11 +12894,17 @@ func TestPageEvalEventConstructorUsesDOMStringConversion(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const converted = new Event({ toString() { return "converted-event"; } }).type === "converted-event";
@@ -11372,8 +12916,12 @@ func TestPageEvalEventConstructorUsesDOMStringConversion(t *testing.T) {
 		catch (error) { symbolRejected = error instanceof TypeError; }
 		return converted && received === 1 && symbolRejected;
 	})()`)
-	if err != nil { t.Fatalf("Eval Event DOMString conversion: %v", err) }
-	if value != true { t.Fatalf("Event DOMString conversion result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval Event DOMString conversion: %v", err)
+	}
+	if value != true {
+		t.Fatalf("Event DOMString conversion result = %#v, want true", value)
+	}
 }
 
 // Stage 823g: named Storage properties use the same DOMString conversion as Storage methods.
@@ -11383,11 +12931,17 @@ func TestPageEvalStorageNamedPropertiesUseDOMStringConversion(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		localStorage.namedValue = { toString() { return "converted"; } };
@@ -11397,8 +12951,12 @@ func TestPageEvalStorageNamedPropertiesUseDOMStringConversion(t *testing.T) {
 		catch (error) { symbolRejected = error instanceof TypeError; }
 		return converted && symbolRejected && localStorage.getItem("symbolValue") === null;
 	})()`)
-	if err != nil { t.Fatalf("Eval Storage named-property DOMString conversion: %v", err) }
-	if value != true { t.Fatalf("Storage named-property DOMString conversion result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval Storage named-property DOMString conversion: %v", err)
+	}
+	if value != true {
+		t.Fatalf("Storage named-property DOMString conversion result = %#v, want true", value)
+	}
 }
 
 // Stage 824: child mutation methods reject values that are not bridge Elements.
@@ -11408,11 +12966,17 @@ func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -11443,9 +13007,15 @@ func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 			root.childElementCount === 1 &&
 			root.firstElementChild.id === "existing";
 	})()`)
-	if err != nil { t.Fatalf("Eval invalid child values: %v", err) }
-	if value != true { t.Fatalf("invalid child argument result = %#v, want true", value) }
-	if changes != 0 { t.Fatalf("invalid child arguments emitted %d changes, want 0", changes) }
+	if err != nil {
+		t.Fatalf("Eval invalid child values: %v", err)
+	}
+	if value != true {
+		t.Fatalf("invalid child argument result = %#v, want true", value)
+	}
+	if changes != 0 {
+		t.Fatalf("invalid child arguments emitted %d changes, want 0", changes)
+	}
 
 	value, err = page.Eval(context.Background(), `(() => {
 		const root = document.getElementById("root");
@@ -11457,9 +13027,15 @@ func TestPageEvalElementChildMethodsValidateArguments(t *testing.T) {
 		return appendPreservedIdentity && removed === child &&
 			root.childElementCount === 1 && document.getElementById("new-child") === null;
 	})()`)
-	if err != nil { t.Fatalf("valid appendChild/removeChild: %v", err) }
-	if value != true { t.Fatalf("valid child operation result = %#v, want true", value) }
-	if changes != 2 { t.Fatalf("valid append/remove emitted %d changes, want 2", changes) }
+	if err != nil {
+		t.Fatalf("valid appendChild/removeChild: %v", err)
+	}
+	if value != true {
+		t.Fatalf("valid child operation result = %#v, want true", value)
+	}
+	if changes != 2 {
+		t.Fatalf("valid append/remove emitted %d changes, want 2", changes)
+	}
 }
 
 // Stage 825: expose validated prependChild and replaceChild operations to JavaScript.
@@ -11469,11 +13045,17 @@ func TestPageEvalElementPrependAndReplaceChild(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -11521,9 +13103,15 @@ func TestPageEvalElementPrependAndReplaceChild(t *testing.T) {
 			root.children[0] === first && root.children[1] === replacement &&
 			rejectedDetachedOldChild && root.children[1] === replacement;
 	})()`)
-	if err != nil { t.Fatalf("Eval prependChild/replaceChild: %v", err) }
-	if value != true { t.Fatalf("prepend/replace result = %#v, want true", value) }
-	if changes != 2 { t.Fatalf("successful prepend/replace emitted %d changes, want 2", changes) }
+	if err != nil {
+		t.Fatalf("Eval prependChild/replaceChild: %v", err)
+	}
+	if value != true {
+		t.Fatalf("prepend/replace result = %#v, want true", value)
+	}
+	if changes != 2 {
+		t.Fatalf("successful prepend/replace emitted %d changes, want 2", changes)
+	}
 }
 
 // Stage 826: expose Element.matches and Element.closest to page JavaScript.
@@ -11533,11 +13121,17 @@ func TestPageEvalElementMatchesAndClosest(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const target = document.getElementById("target");
@@ -11554,8 +13148,12 @@ func TestPageEvalElementMatchesAndClosest(t *testing.T) {
 			target.closest("section") === ancestor &&
 			target.closest(".missing") === null;
 	})()`)
-	if err != nil { t.Fatalf("Eval matches/closest: %v", err) }
-	if value != true { t.Fatalf("matches/closest result = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval matches/closest: %v", err)
+	}
+	if value != true {
+		t.Fatalf("matches/closest result = %#v, want true", value)
+	}
 }
 
 // Stage 827: expose Element.textContent and Element.innerHTML as live accessors.
@@ -11565,11 +13163,17 @@ func TestPageEvalElementTextContentAndInnerHTML(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -11590,9 +13194,15 @@ func TestPageEvalElementTextContentAndInnerHTML(t *testing.T) {
 		return initialText && literalText && textNoOp && parsedMarkup && htmlNoOp &&
 			root.innerHTML === "<strong id=\"parsed\">parsed</strong><i>tail</i>";
 	})()`)
-	if err != nil { t.Fatalf("Eval textContent/innerHTML: %v", err) }
-	if value != true { t.Fatalf("content accessor result = %#v, want true", value) }
-	if changes != 2 { t.Fatalf("content writes emitted %d changes, want 2 (textContent and changed innerHTML assignments)", changes) }
+	if err != nil {
+		t.Fatalf("Eval textContent/innerHTML: %v", err)
+	}
+	if value != true {
+		t.Fatalf("content accessor result = %#v, want true", value)
+	}
+	if changes != 2 {
+		t.Fatalf("content writes emitted %d changes, want 2 (textContent and changed innerHTML assignments)", changes)
+	}
 }
 
 // Stage 828: id and className properties stay synchronized with attributes and classList.
@@ -11602,11 +13212,17 @@ func TestPageEvalElementIDAndClassNameAccessors(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	changes := 0
 	page.OnChange(func(*Document) { changes++ })
@@ -11628,12 +13244,18 @@ func TestPageEvalElementIDAndClassNameAccessors(t *testing.T) {
 			!element.classList.contains("active");
 		return initial && reflected && noOp && removed;
 	})()`)
-	if err != nil { t.Fatalf("Eval id/className accessors: %v", err) }
-	if value != true { t.Fatalf("id/className result = %#v, want true", value) }
-	if changes != 4 { t.Fatalf("id/className operations emitted %d changes, want 4", changes) }
+	if err != nil {
+		t.Fatalf("Eval id/className accessors: %v", err)
+	}
+	if value != true {
+		t.Fatalf("id/className result = %#v, want true", value)
+	}
+	if changes != 4 {
+		t.Fatalf("id/className operations emitted %d changes, want 4", changes)
+	}
 }
 
- // Stage 834: a document retained across navigation must be detached from the active Page.
+// Stage 834: a document retained across navigation must be detached from the active Page.
 func TestPageDetachedDocumentDoesNotAffectActiveLifecycle(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -11648,28 +13270,50 @@ func TestPageDetachedDocumentDoesNotAffectActiveLifecycle(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatal(err)
+	}
 	oldDocument := page.Document()
-	if oldDocument == nil { t.Fatal("first navigation did not install a document") }
+	if oldDocument == nil {
+		t.Fatal("first navigation did not install a document")
+	}
 
 	changes := 0
 	page.OnChange(func(document *Document) {
 		changes++
-		if document != page.Document() { t.Error("active Page notified an observer with a detached document") }
+		if document != page.Document() {
+			t.Error("active Page notified an observer with a detached document")
+		}
 	})
-	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil {
+		t.Fatal(err)
+	}
 	activeDocument := page.Document()
-	if activeDocument == nil || activeDocument == oldDocument { t.Fatal("navigation did not replace the active document") }
-	if changes != 0 { t.Fatalf("navigation emitted %d mutation notifications, want 0", changes) }
+	if activeDocument == nil || activeDocument == oldDocument {
+		t.Fatal("navigation did not replace the active document")
+	}
+	if changes != 0 {
+		t.Fatalf("navigation emitted %d mutation notifications, want 0", changes)
+	}
 
 	oldTarget := oldDocument.GetElementByID("target")
-	if oldTarget == nil { t.Fatal("detached document lost its existing DOM tree") }
-	if err := oldTarget.SetTextContent("detached mutation"); err != nil { t.Fatalf("mutate detached document: %v", err) }
-	if changes != 0 { t.Fatalf("detached mutation emitted %d active-page notifications, want 0", changes) }
+	if oldTarget == nil {
+		t.Fatal("detached document lost its existing DOM tree")
+	}
+	if err := oldTarget.SetTextContent("detached mutation"); err != nil {
+		t.Fatalf("mutate detached document: %v", err)
+	}
+	if changes != 0 {
+		t.Fatalf("detached mutation emitted %d active-page notifications, want 0", changes)
+	}
 	if got := oldDocument.GetElementByID("target").TextContent(); got != "detached mutation" {
 		t.Fatalf("detached document text = %q, want detached mutation", got)
 	}
@@ -11680,21 +13324,29 @@ func TestPageDetachedDocumentDoesNotAffectActiveLifecycle(t *testing.T) {
 	if err := activeDocument.GetElementByID("target").SetTextContent("active mutation"); err != nil {
 		t.Fatalf("mutate active document: %v", err)
 	}
-	if changes != 1 { t.Fatalf("active mutation notifications = %d, want 1", changes) }
+	if changes != 1 {
+		t.Fatalf("active mutation notifications = %d, want 1", changes)
+	}
 }
 
- // Stage 835: one DOM node must have one stable wrapper identity within a Page Realm.
+// Stage 835: one DOM node must have one stable wrapper identity within a Page Realm.
 func TestPageEvalDOMBridgePreservesElementIdentity(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, `<html><body><main id="root"><span id="target">value</span></main></body></html>`)
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `(() => {
 		const target = document.getElementById("target");
@@ -11708,22 +13360,32 @@ func TestPageEvalDOMBridgePreservesElementIdentity(t *testing.T) {
 			target === byTag &&
 			document.querySelector("#root") === document.getElementById("root");
 	})()`)
-	if err != nil { t.Fatalf("Eval DOM wrapper identity: %v", err) }
-	if value != true { t.Fatalf("DOM wrapper identity = %#v, want true", value) }
+	if err != nil {
+		t.Fatalf("Eval DOM wrapper identity: %v", err)
+	}
+	if value != true {
+		t.Fatalf("DOM wrapper identity = %#v, want true", value)
+	}
 }
 
- // Stage 837: Promise jobs drain before Page.Eval returns, including nested jobs.
+// Stage 837: Promise jobs drain before Page.Eval returns, including nested jobs.
 func TestPageEvalDrainsPromiseJobsBeforeReturning(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, `<html><body></body></html>`)
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	if _, err := page.Eval(context.Background(), `globalThis.promiseOrder = ["sync"];
 		Promise.resolve().then(() => {
@@ -11734,12 +13396,13 @@ func TestPageEvalDrainsPromiseJobsBeforeReturning(t *testing.T) {
 		t.Fatalf("schedule Promise jobs: %v", err)
 	}
 	value, err := page.Eval(context.Background(), `promiseOrder.join(",")`)
-	if err != nil { t.Fatalf("read Promise job order: %v", err) }
+	if err != nil {
+		t.Fatalf("read Promise job order: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "sync,first,nested"; got != want {
 		t.Fatalf("Promise job order = %q, want %q", got, want)
 	}
 }
-
 
 func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	var stageMu sync.Mutex
@@ -11854,7 +13517,7 @@ func TestBrowserConcurrentCloseWaitsForCleanup(t *testing.T) {
 	setStage("release page.jsMu and wait for both Browser.Close calls")
 	unlockPage()
 	for name, result := range map[string]<-chan error{
-		"first Browser.Close": firstClose,
+		"first Browser.Close":  firstClose,
 		"second Browser.Close": secondClose,
 	} {
 		select {
@@ -11983,7 +13646,6 @@ func TestBrowserCloseClosesPageRuntimeOwner(t *testing.T) {
 	}
 }
 
-
 // TestBrowserCloseWaitsForConcurrentPageClose verifies that Browser.Close
 // joins an already-running Page.Close instead of racing its final registry cleanup.
 func TestBrowserCloseWaitsForConcurrentPageClose(t *testing.T) {
@@ -12029,7 +13691,7 @@ func TestBrowserCloseWaitsForConcurrentPageClose(t *testing.T) {
 
 	unlockPage()
 	for name, result := range map[string]<-chan error{
-		"Page.Close": pageClose,
+		"Page.Close":    pageClose,
 		"Browser.Close": browserClose,
 	} {
 		select {
@@ -12049,7 +13711,7 @@ func TestBrowserCloseWaitsForConcurrentPageClose(t *testing.T) {
 		t.Fatalf("NewPage after concurrent close error = %v, want browser closed", err)
 	}
 }
- 
+
 // TestAsyncCompletionDOMNotificationCanReenterPageEval verifies that DOM
 // mutations from a completion-triggered Runtime callback are dispatched only
 // after the owner finishes its checkpoint, allowing observers to re-enter Eval.
@@ -12161,7 +13823,6 @@ func TestAsyncOwnerDOMNotificationCanReenterPageEval(t *testing.T) {
 	}
 }
 
-
 func TestPageOwnerRunsQueuedMicrotaskAfterEvalReturns(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "<html><head><title>initial</title></head><body></body></html>")
@@ -12199,7 +13860,6 @@ func TestPageOwnerRunsQueuedMicrotaskAfterEvalReturns(t *testing.T) {
 	}
 }
 
-
 type emptyNavigationResourceFetcher struct{}
 
 func (emptyNavigationResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
@@ -12208,10 +13868,14 @@ func (emptyNavigationResourceFetcher) Fetch(context.Context, ResourceRequest, in
 
 func TestNavigateRejectsEmptyDocumentResourceResponse(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = emptyNavigationResourceFetcher{}
 
 	err = page.Navigate(context.Background(), "https://example.test/")
@@ -12220,33 +13884,42 @@ func TestNavigateRejectsEmptyDocumentResourceResponse(t *testing.T) {
 	}
 }
 
-
 func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	requestURL, err := url.Parse("https://example.test/document")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	finalURL, err := url.Parse("https://example.test/final-document")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	responseRequestURL, err := url.Parse("https://example.test/response-request")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	originalBody := []byte("<html><head><title>snapshot</title></head><body>committed</body></html>")
 	expectedBody := append([]byte(nil), originalBody...)
 	original := &ResourceResponse{
-		Request: ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
-		FinalURL: finalURL,
+		Request:    ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
+		FinalURL:   finalURL,
 		StatusCode: http.StatusOK,
-		Header: http.Header{"X-Resource": []string{"original"}},
-		Body: originalBody,
+		Header:     http.Header{"X-Resource": []string{"original"}},
+		Body:       originalBody,
 		Response: &http.Response{
 			StatusCode: http.StatusOK,
-			Header: http.Header{"X-Http": []string{"original"}},
-			Trailer: http.Header{"X-Trailer": []string{"original"}},
-			Request: &http.Request{Method: http.MethodGet, URL: responseRequestURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
-			Body: io.NopCloser(bytes.NewReader(originalBody)),
+			Header:     http.Header{"X-Http": []string{"original"}},
+			Trailer:    http.Header{"X-Trailer": []string{"original"}},
+			Request:    &http.Request{Method: http.MethodGet, URL: responseRequestURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
+			Body:       io.NopCloser(bytes.NewReader(originalBody)),
 		},
 	}
 	page.pipeline.fetcher = resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
@@ -12256,7 +13929,9 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 		t.Fatalf("Navigate: %v", err)
 	}
 	retained := page.Resources()
-	if len(retained) != 1 { t.Fatalf("Page.Resources count = %d, want 1", len(retained)) }
+	if len(retained) != 1 {
+		t.Fatalf("Page.Resources count = %d, want 1", len(retained))
+	}
 	snapshot := retained[0]
 	if snapshot == original || snapshot.Response == original.Response {
 		t.Fatal("Page retained fetcher-owned response pointers")
@@ -12286,19 +13961,27 @@ func TestNavigateRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 
 func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	parentURL, err := url.Parse("https://example.test/parent")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	childURL, err := url.Parse("https://example.test/child")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	parentResponse := &ResourceResponse{
-		Request: ResourceRequest{URL: parentURL, Method: http.MethodGet},
-		FinalURL: parentURL,
+		Request:    ResourceRequest{URL: parentURL, Method: http.MethodGet},
+		FinalURL:   parentURL,
 		StatusCode: http.StatusOK,
-		Body: []byte("<html><body><iframe></iframe></body></html>"),
+		Body:       []byte("<html><body><iframe></iframe></body></html>"),
 	}
 	childBody := []byte("<html><head><title>child snapshot</title></head><body>child committed</body></html>")
 	expectedChildBody := append([]byte(nil), childBody...)
@@ -12306,34 +13989,42 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 	// retain the expected spelling before mutating that fixture below.
 	expectedChildURL := childURL.String()
 	childResponse := &ResourceResponse{
-		Request: ResourceRequest{URL: childURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
-		FinalURL: childURL,
+		Request:    ResourceRequest{URL: childURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"original"}}},
+		FinalURL:   childURL,
 		StatusCode: http.StatusOK,
-		Header: http.Header{"X-Resource": []string{"original"}},
-		Body: childBody,
+		Header:     http.Header{"X-Resource": []string{"original"}},
+		Body:       childBody,
 		Response: &http.Response{
 			StatusCode: http.StatusOK,
-			Header: http.Header{"X-Http": []string{"original"}},
-			Request: &http.Request{Method: http.MethodGet, URL: childURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
-			Body: io.NopCloser(bytes.NewReader(childBody)),
+			Header:     http.Header{"X-Http": []string{"original"}},
+			Request:    &http.Request{Method: http.MethodGet, URL: childURL, Header: http.Header{"X-Response-Request": []string{"original"}}},
+			Body:       io.NopCloser(bytes.NewReader(childBody)),
 		},
 	}
 	page.pipeline.fetcher = resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
-		if request.URL != nil && request.URL.Path == "/parent" { return parentResponse, nil }
-		if request.URL != nil && request.URL.Path == "/child" { return childResponse, nil }
+		if request.URL != nil && request.URL.Path == "/parent" {
+			return parentResponse, nil
+		}
+		if request.URL != nil && request.URL.Path == "/child" {
+			return childResponse, nil
+		}
 		return nil, fmt.Errorf("unexpected resource request: %v", request.URL)
 	})
 	if err := page.Navigate(context.Background(), parentURL.String()); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), childURL.String()); err != nil {
 		t.Fatalf("navigate child frame: %v", err)
 	}
 	retained := child.Resources()
-	if len(retained) != 1 { t.Fatalf("Frame.Resources count = %d, want 1", len(retained)) }
+	if len(retained) != 1 {
+		t.Fatalf("Frame.Resources count = %d, want 1", len(retained))
+	}
 	snapshot := retained[0]
 	if snapshot == childResponse || snapshot.Response == childResponse.Response {
 		t.Fatal("Frame retained fetcher-owned response pointers")
@@ -12369,7 +14060,9 @@ func TestChildFrameRetainsFetcherResponseSnapshotAfterCommit(t *testing.T) {
 
 func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.T) {
 	fallbackURL, err := url.Parse("https://example.test/fallback.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page := &Page{navigation: navigationController{sequence: 1}}
 	called := false
 	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
@@ -12386,13 +14079,16 @@ func TestPageOnRequestRetainsFallbackWhenResponseRequestURLIsMissing(t *testing.
 	}}
 	response := &http.Response{StatusCode: http.StatusOK, Request: &http.Request{Method: http.MethodGet}}
 	page.notifyRequest(&http.Request{Method: http.MethodGet, URL: fallbackURL}, response, []byte("ok"), 1)
-	if !called { t.Fatal("OnRequest callback was not invoked") }
+	if !called {
+		t.Fatal("OnRequest callback was not invoked")
+	}
 }
-
 
 func TestPageOnRequestRejectsMissingRequestURL(t *testing.T) {
 	validURL, err := url.Parse("https://example.test/recovered.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page := &Page{navigation: navigationController{sequence: 1}}
 	calls := 0
 	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
@@ -12406,18 +14102,20 @@ func TestPageOnRequestRejectsMissingRequestURL(t *testing.T) {
 	}}
 	page.notifyRequest(&http.Request{Method: http.MethodGet}, &http.Response{
 		StatusCode: http.StatusOK,
-		Request: &http.Request{Method: http.MethodGet, URL: validURL},
+		Request:    &http.Request{Method: http.MethodGet, URL: validURL},
 	}, []byte("recovered"), 1)
-	if calls != 1 { t.Fatalf("OnRequest calls after URL recovery = %d, want 1", calls) }
+	if calls != 1 {
+		t.Fatalf("OnRequest calls after URL recovery = %d, want 1", calls)
+	}
 
 	page.notifyRequest(&http.Request{Method: http.MethodGet}, &http.Response{
 		StatusCode: http.StatusOK,
-		Request: &http.Request{Method: http.MethodGet},
+		Request:    &http.Request{Method: http.MethodGet},
 	}, []byte("unknown"), 1)
-	if calls != 1 { t.Fatalf("OnRequest calls after both URLs are missing = %d, want 1", calls) }
+	if calls != 1 {
+		t.Fatalf("OnRequest calls after both URLs are missing = %d, want 1", calls)
+	}
 }
-
-
 
 // Stage 1044: incomplete response request metadata must not erase a known resource URL.
 func TestResourceObserverRequestPreservesFallbackIdentity(t *testing.T) {
@@ -12431,24 +14129,24 @@ func TestResourceObserverRequestPreservesFallbackIdentity(t *testing.T) {
 	}
 	fallback := &http.Request{Method: http.MethodGet, URL: fallbackURL}
 	for _, tc := range []struct {
-		name string
+		name     string
 		response *http.Response
-		want *http.Request
+		want     *http.Request
 	}{
 		{
-			name: "missing response request",
+			name:     "missing response request",
 			response: &http.Response{},
-			want: fallback,
+			want:     fallback,
 		},
 		{
-			name: "response request without URL",
+			name:     "response request without URL",
 			response: &http.Response{Request: &http.Request{Method: http.MethodGet}},
-			want: fallback,
+			want:     fallback,
 		},
 		{
-			name: "complete response request",
+			name:     "complete response request",
 			response: &http.Response{Request: &http.Request{Method: http.MethodGet, URL: finalURL}},
-			want: &http.Request{Method: http.MethodGet, URL: finalURL},
+			want:     &http.Request{Method: http.MethodGet, URL: finalURL},
 		},
 		{
 			name: "nil response",
@@ -12470,28 +14168,30 @@ func TestResourceObserverRequestPreservesFallbackIdentity(t *testing.T) {
 // Stage 1049: response snapshots recover request metadata from ResourceResponse.Request.
 func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	resourceRequest := ResourceRequest{
-		URL: requestURL,
-		Kind: ResourceKindStylesheet,
+		URL:    requestURL,
+		Kind:   ResourceKindStylesheet,
 		Method: http.MethodGet,
 		Header: http.Header{"Accept": []string{"text/css"}, "X-Resource": []string{"call-site"}},
 	}
 	responseRequest := &http.Request{
 		Method: http.MethodGet,
-		URL: cloneURL(requestURL),
+		URL:    cloneURL(requestURL),
 		Header: make(http.Header),
 	}
 	resource := &ResourceResponse{
-		Request: resourceRequest,
-		FinalURL: cloneURL(requestURL),
+		Request:    resourceRequest,
+		FinalURL:   cloneURL(requestURL),
 		StatusCode: http.StatusOK,
-		Header: http.Header{"Content-Type": []string{"text/css"}},
-		Body: []byte("body"),
+		Header:     http.Header{"Content-Type": []string{"text/css"}},
+		Body:       []byte("body"),
 		Response: &http.Response{
-			Request: responseRequest,
-			Header: make(http.Header),
-			Trailer: http.Header{"X-Trailer": []string{"preserved"}},
+			Request:          responseRequest,
+			Header:           make(http.Header),
+			Trailer:          http.Header{"X-Trailer": []string{"preserved"}},
 			TransferEncoding: []string{"chunked"},
 		},
 	}
@@ -12522,15 +14222,15 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 
 	t.Run("does not restore headers when complete response metadata is empty", func(t *testing.T) {
 		complete := &ResourceResponse{
-			Request: resourceRequest,
-			FinalURL: cloneURL(requestURL),
-			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: []byte("body"),
+			Request:                         resourceRequest,
+			FinalURL:                        cloneURL(requestURL),
+			StatusCode:                      http.StatusOK,
+			Header:                          make(http.Header),
+			Body:                            []byte("body"),
 			ResponseRequestMetadataComplete: true,
 			Response: &http.Response{
 				Request: &http.Request{
-					URL: cloneURL(requestURL),
+					URL:    cloneURL(requestURL),
 					Header: make(http.Header),
 				},
 			},
@@ -12546,15 +14246,15 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 
 	t.Run("preserves non-empty response request headers", func(t *testing.T) {
 		explicit := &ResourceResponse{
-			Request: resourceRequest,
-			FinalURL: cloneURL(requestURL),
+			Request:    resourceRequest,
+			FinalURL:   cloneURL(requestURL),
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: []byte("body"),
+			Header:     make(http.Header),
+			Body:       []byte("body"),
 			Response: &http.Response{
 				Request: &http.Request{
 					Method: http.MethodGet,
-					URL: cloneURL(requestURL),
+					URL:    cloneURL(requestURL),
 					Header: http.Header{"X-Response-Request": []string{"explicit"}},
 				},
 			},
@@ -12572,12 +14272,16 @@ func TestResourceHTTPResponseSnapshotRecoversEmptyRequestHeaders(t *testing.T) {
 // Stage 1045: redirect-aware observer requests retain known method and headers.
 func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 	fallbackURL, err := url.Parse("https://example.test/requested.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	finalURL, err := url.Parse("https://cdn.example.test/final.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	fallback := &http.Request{
 		Method: http.MethodGet,
-		URL: fallbackURL,
+		URL:    fallbackURL,
 		Header: http.Header{"Accept": []string{"text/css"}, "X-Resource": []string{"known"}},
 	}
 
@@ -12630,7 +14334,7 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 	t.Run("keeps explicit response metadata", func(t *testing.T) {
 		responseRequest := &http.Request{
 			Method: http.MethodHead,
-			URL: finalURL,
+			URL:    finalURL,
 			Header: http.Header{"X-Resource": []string{"redirected"}},
 		}
 		got := resourceObserverRequest(fallback, &http.Response{Request: responseRequest}, false)
@@ -12640,11 +14344,10 @@ func TestResourceObserverRequestPreservesFallbackMetadata(t *testing.T) {
 	})
 }
 
-
 type emptyMetadataResourceFetcher struct {
-	mu sync.Mutex
-	responses map[string][]byte
-	requests []ResourceRequest
+	mu                              sync.Mutex
+	responses                       map[string][]byte
+	requests                        []ResourceRequest
 	responseRequestMetadataComplete bool
 }
 
@@ -12661,34 +14364,40 @@ func (f *emptyMetadataResourceFetcher) Fetch(_ context.Context, request Resource
 	}
 	finalURL := cloneURL(request.URL)
 	return &ResourceResponse{
-		Request: ResourceRequest{URL: cloneURL(request.URL)},
-		FinalURL: finalURL,
-		StatusCode: http.StatusOK,
-		Header: make(http.Header),
-		Body: append([]byte(nil), body...),
+		Request:                         ResourceRequest{URL: cloneURL(request.URL)},
+		FinalURL:                        finalURL,
+		StatusCode:                      http.StatusOK,
+		Header:                          make(http.Header),
+		Body:                            append([]byte(nil), body...),
 		ResponseRequestMetadataComplete: f.responseRequestMetadataComplete,
 		Response: &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Request: &http.Request{URL: cloneURL(finalURL), Header: make(http.Header)},
+			Header:     make(http.Header),
+			Request:    &http.Request{URL: cloneURL(finalURL), Header: make(http.Header)},
 		},
 	}, nil
 }
 
 func TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/index.html")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	fetcher := &emptyMetadataResourceFetcher{responses: map[string][]byte{
 		"/index.html": []byte(`<!doctype html><html><head><link rel="stylesheet" href="/site.css"></head><body><img src="/image.png"></body></html>`),
-		"/site.css": []byte(`@import url("/import.css"); body { color: red; }`),
+		"/site.css":   []byte(`@import url("/import.css"); body { color: red; }`),
 		"/import.css": []byte(`p { color: blue; }`),
-		"/image.png": []byte("image bytes"),
+		"/image.png":  []byte("image bytes"),
 	}}
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = fetcher
 
 	observed := make(map[string]*http.Request)
@@ -12710,9 +14419,9 @@ func TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds(t *testing
 		t.Fatal(err)
 	}
 	for path, wantAccept := range map[string]string{
-		"/site.css": "text/css,*/*;q=0.1",
+		"/site.css":   "text/css,*/*;q=0.1",
 		"/import.css": "text/css,*/*;q=0.1",
-		"/image.png": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+		"/image.png":  "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
 	} {
 		request := observed[path]
 		if request == nil {
@@ -12731,7 +14440,9 @@ func TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds(t *testing
 	defer fetcher.mu.Unlock()
 	seenKinds := make(map[string]ResourceKind)
 	for _, request := range fetcher.requests {
-		if request.URL != nil { seenKinds[request.URL.Path] = request.Kind }
+		if request.URL != nil {
+			seenKinds[request.URL.Path] = request.Kind
+		}
 	}
 	if seenKinds["/site.css"] != ResourceKindStylesheet ||
 		seenKinds["/import.css"] != ResourceKindStylesheet ||
@@ -12743,60 +14454,91 @@ func TestPageOnRequestRecoversEmptyFetcherMetadataAcrossResourceKinds(t *testing
 // Stage 1046: each OnRequest callback receives an independent request/response snapshot.
 func TestPageOnRequestSnapshotsAreIsolatedBetweenCallbacks(t *testing.T) {
 	resourceURL, err := url.Parse("https://example.test/assets/app.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page := &Page{navigation: navigationController{sequence: 7}}
 	request := &http.Request{
 		Method: http.MethodGet,
-		URL: resourceURL,
+		URL:    resourceURL,
 		Header: http.Header{"X-Request": []string{"original"}},
 	}
 	response := &http.Response{
 		StatusCode: http.StatusOK,
-		Header: http.Header{"X-Response": []string{"original"}},
-		Trailer: http.Header{"X-Trailer": []string{"original"}},
+		Header:     http.Header{"X-Response": []string{"original"}},
+		Trailer:    http.Header{"X-Trailer": []string{"original"}},
 	}
 	body := []byte("original response body")
 	calls := 0
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(req *http.Request, resp *http.Response) {
 			calls++
-			if resp.Request != req { t.Error("first response.Request does not match its request snapshot") }
+			if resp.Request != req {
+				t.Error("first response.Request does not match its request snapshot")
+			}
 			req.URL.Path = "/mutated.css"
 			req.Header.Set("X-Request", "mutated")
 			resp.Header.Set("X-Response", "mutated")
 			resp.Trailer.Set("X-Trailer", "mutated")
 			read, readErr := io.ReadAll(resp.Body)
-			if readErr != nil { t.Errorf("read first callback body: %v", readErr) }
-			if string(read) != string(body) { t.Errorf("first callback body = %q, want original body", read) }
+			if readErr != nil {
+				t.Errorf("read first callback body: %v", readErr)
+			}
+			if string(read) != string(body) {
+				t.Errorf("first callback body = %q, want original body", read)
+			}
 		},
 		func(req *http.Request, resp *http.Response) {
 			calls++
-			if resp.Request != req { t.Error("second response.Request does not match its request snapshot") }
-			if req.URL.Path != "/assets/app.css" { t.Errorf("second callback URL path = %q, want /assets/app.css", req.URL.Path) }
-			if got := req.Header.Get("X-Request"); got != "original" { t.Errorf("second callback request header = %q, want original", got) }
-			if got := resp.Header.Get("X-Response"); got != "original" { t.Errorf("second callback response header = %q, want original", got) }
-			if got := resp.Trailer.Get("X-Trailer"); got != "original" { t.Errorf("second callback trailer = %q, want original", got) }
+			if resp.Request != req {
+				t.Error("second response.Request does not match its request snapshot")
+			}
+			if req.URL.Path != "/assets/app.css" {
+				t.Errorf("second callback URL path = %q, want /assets/app.css", req.URL.Path)
+			}
+			if got := req.Header.Get("X-Request"); got != "original" {
+				t.Errorf("second callback request header = %q, want original", got)
+			}
+			if got := resp.Header.Get("X-Response"); got != "original" {
+				t.Errorf("second callback response header = %q, want original", got)
+			}
+			if got := resp.Trailer.Get("X-Trailer"); got != "original" {
+				t.Errorf("second callback trailer = %q, want original", got)
+			}
 			read, readErr := io.ReadAll(resp.Body)
-			if readErr != nil { t.Errorf("read second callback body: %v", readErr) }
-			if string(read) != string(body) { t.Errorf("second callback body = %q, want original body", read) }
+			if readErr != nil {
+				t.Errorf("read second callback body: %v", readErr)
+			}
+			if string(read) != string(body) {
+				t.Errorf("second callback body = %q, want original body", read)
+			}
 		},
 	}
 	page.notifyRequest(request, response, body, 7)
-	if calls != 2 { t.Fatalf("OnRequest callback count = %d, want 2", calls) }
-	if request.URL.Path != "/assets/app.css" { t.Errorf("source request URL was mutated: %q", request.URL.Path) }
-	if got := request.Header.Get("X-Request"); got != "original" { t.Errorf("source request header = %q, want original", got) }
-	if got := response.Header.Get("X-Response"); got != "original" { t.Errorf("source response header = %q, want original", got) }
-	if got := response.Trailer.Get("X-Trailer"); got != "original" { t.Errorf("source response trailer = %q, want original", got) }
+	if calls != 2 {
+		t.Fatalf("OnRequest callback count = %d, want 2", calls)
+	}
+	if request.URL.Path != "/assets/app.css" {
+		t.Errorf("source request URL was mutated: %q", request.URL.Path)
+	}
+	if got := request.Header.Get("X-Request"); got != "original" {
+		t.Errorf("source request header = %q, want original", got)
+	}
+	if got := response.Header.Get("X-Response"); got != "original" {
+		t.Errorf("source response header = %q, want original", got)
+	}
+	if got := response.Trailer.Get("X-Trailer"); got != "original" {
+		t.Errorf("source response trailer = %q, want original", got)
+	}
 }
-
 
 // Stage 1060: OnRequest callbacks receive independent replayable request-body readers.
 func TestPageOnRequestReplayableRequestBodiesAreIsolated(t *testing.T) {
 	const payload = "request body for observer callbacks"
 	request := &http.Request{
 		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
-		Body: io.NopCloser(bytes.NewBufferString(payload)),
+		URL:    &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body:   io.NopCloser(bytes.NewBufferString(payload)),
 		GetBody: func() (io.ReadCloser, error) {
 			return io.NopCloser(bytes.NewBufferString(payload)), nil
 		},
@@ -12806,25 +14548,45 @@ func TestPageOnRequestReplayableRequestBodiesAreIsolated(t *testing.T) {
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(req *http.Request, response *http.Response) {
 			calls++
-			if response.Request != req { t.Error("first response.Request does not reference its request snapshot") }
+			if response.Request != req {
+				t.Error("first response.Request does not reference its request snapshot")
+			}
 			body, err := io.ReadAll(req.Body)
-			if err != nil { t.Errorf("read first request snapshot body: %v", err) }
-			if string(body) != payload { t.Errorf("first request snapshot body = %q, want %q", body, payload) }
-			if err := req.Body.Close(); err != nil { t.Errorf("close first request snapshot body: %v", err) }
+			if err != nil {
+				t.Errorf("read first request snapshot body: %v", err)
+			}
+			if string(body) != payload {
+				t.Errorf("first request snapshot body = %q, want %q", body, payload)
+			}
+			if err := req.Body.Close(); err != nil {
+				t.Errorf("close first request snapshot body: %v", err)
+			}
 		},
 		func(req *http.Request, response *http.Response) {
 			calls++
-			if response.Request != req { t.Error("second response.Request does not reference its request snapshot") }
+			if response.Request != req {
+				t.Error("second response.Request does not reference its request snapshot")
+			}
 			body, err := io.ReadAll(req.Body)
-			if err != nil { t.Errorf("read second request snapshot body: %v", err) }
-			if string(body) != payload { t.Errorf("second request snapshot body = %q, want %q", body, payload) }
+			if err != nil {
+				t.Errorf("read second request snapshot body: %v", err)
+			}
+			if string(body) != payload {
+				t.Errorf("second request snapshot body = %q, want %q", body, payload)
+			}
 		},
 	}
 	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, nil, 7)
-	if calls != 2 { t.Fatalf("OnRequest callback count = %d, want 2", calls) }
+	if calls != 2 {
+		t.Fatalf("OnRequest callback count = %d, want 2", calls)
+	}
 	originalBody, err := io.ReadAll(request.Body)
-	if err != nil { t.Fatalf("read original request body: %v", err) }
-	if string(originalBody) != payload { t.Errorf("original request body = %q, want %q", originalBody, payload) }
+	if err != nil {
+		t.Fatalf("read original request body: %v", err)
+	}
+	if string(originalBody) != payload {
+		t.Errorf("original request body = %q, want %q", originalBody, payload)
+	}
 }
 
 // Stage 1061: observer-owned request body readers are closed even after callback panics.
@@ -12833,13 +14595,13 @@ func TestPageOnRequestClosesReplayableBodyAfterPanic(t *testing.T) {
 	newBody := func() io.ReadCloser {
 		return &pageCloseTrackingBody{
 			ReadCloser: io.NopCloser(bytes.NewBufferString("observer body")),
-			onClose: func() { closes++ },
+			onClose:    func() { closes++ },
 		}
 	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
-		Body: newBody(),
+		Method:  http.MethodPost,
+		URL:     &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body:    newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
 	page := &Page{navigation: navigationController{sequence: 9}}
@@ -12849,7 +14611,9 @@ func TestPageOnRequestClosesReplayableBodyAfterPanic(t *testing.T) {
 	reported := 0
 	page.onRequestError = []func(*http.Request, error){
 		func(_ *http.Request, err error) {
-			if err == nil { t.Error("OnRequestError received a nil error") }
+			if err == nil {
+				t.Error("OnRequestError received a nil error")
+			}
 			reported++
 		},
 	}
@@ -12868,18 +14632,20 @@ func TestPageOnRequestKeepsSourceBodyOpenWhenReplayFails(t *testing.T) {
 	closes := 0
 	requestBody := &pageCloseTrackingBody{
 		ReadCloser: io.NopCloser(bytes.NewBufferString("one-shot")),
-		onClose: func() { closes++ },
+		onClose:    func() { closes++ },
 	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
-		Body: requestBody,
+		Method:  http.MethodPost,
+		URL:     &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body:    requestBody,
 		GetBody: func() (io.ReadCloser, error) { return nil, errors.New("cannot replay") },
 	}
 	page := &Page{navigation: navigationController{sequence: 10}}
 	page.onRequest = []func(*http.Request, *http.Response){
 		func(snapshot *http.Request, _ *http.Response) {
-			if snapshot.Body != requestBody { t.Error("failed replay unexpectedly replaced source body") }
+			if snapshot.Body != requestBody {
+				t.Error("failed replay unexpectedly replaced source body")
+			}
 		},
 	}
 	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 10)
@@ -12895,13 +14661,13 @@ func TestPageOnRequestErrorPanicClosesReplayableRequestSnapshots(t *testing.T) {
 	newBody := func() io.ReadCloser {
 		return &pageCloseTrackingBody{
 			ReadCloser: io.NopCloser(bytes.NewBufferString("observer body")),
-			onClose: func() { closes++ },
+			onClose:    func() { closes++ },
 		}
 	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
-		Body: newBody(),
+		Method:  http.MethodPost,
+		URL:     &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body:    newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
 	page := &Page{navigation: navigationController{sequence: 11}}
@@ -12910,7 +14676,9 @@ func TestPageOnRequestErrorPanicClosesReplayableRequestSnapshots(t *testing.T) {
 	}
 	page.onRequestError = []func(*http.Request, error){
 		func(snapshot *http.Request, _ error) {
-			if snapshot.Body == request.Body { t.Error("error observer received the source request body") }
+			if snapshot.Body == request.Body {
+				t.Error("error observer received the source request body")
+			}
 			panic("error observer failure")
 		},
 	}
@@ -12934,13 +14702,13 @@ func TestPageOnRequestErrorBodiesAreIsolatedAcrossObservers(t *testing.T) {
 	newBody := func() io.ReadCloser {
 		return &pageCloseTrackingBody{
 			ReadCloser: io.NopCloser(bytes.NewBufferString("replayable error request")),
-			onClose: func() { closes++ },
+			onClose:    func() { closes++ },
 		}
 	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
-		Body: newBody(),
+		Method:  http.MethodPost,
+		URL:     &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body:    newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
 	page := &Page{navigation: navigationController{sequence: 12}}
@@ -12952,15 +14720,25 @@ func TestPageOnRequestErrorBodiesAreIsolatedAcrossObservers(t *testing.T) {
 		func(snapshot *http.Request, _ error) {
 			firstCalls++
 			got, err := io.ReadAll(snapshot.Body)
-			if err != nil { t.Errorf("read first error observer body: %v", err) }
-			if string(got) != "replayable error request" { t.Errorf("first body = %q", got) }
-			if err := snapshot.Body.Close(); err != nil { t.Errorf("close first observer body: %v", err) }
+			if err != nil {
+				t.Errorf("read first error observer body: %v", err)
+			}
+			if string(got) != "replayable error request" {
+				t.Errorf("first body = %q", got)
+			}
+			if err := snapshot.Body.Close(); err != nil {
+				t.Errorf("close first observer body: %v", err)
+			}
 		},
 		func(snapshot *http.Request, _ error) {
 			secondCalls++
 			got, err := io.ReadAll(snapshot.Body)
-			if err != nil { t.Errorf("read second error observer body: %v", err) }
-			if string(got) != "replayable error request" { t.Errorf("second body = %q; first observer must not affect it", got) }
+			if err != nil {
+				t.Errorf("read second error observer body: %v", err)
+			}
+			if string(got) != "replayable error request" {
+				t.Errorf("second body = %q; first observer must not affect it", got)
+			}
 		},
 	}
 	page.notifyRequest(request, &http.Response{StatusCode: http.StatusOK}, []byte("response"), 12)
@@ -12979,13 +14757,13 @@ func TestPageOnRequestErrorReentrantNavigationStopsDispatchAndClosesBodies(t *te
 	newBody := func() io.ReadCloser {
 		return &pageCloseTrackingBody{
 			ReadCloser: io.NopCloser(bytes.NewBufferString("replayable body")),
-			onClose: func() { closes++ },
+			onClose:    func() { closes++ },
 		}
 	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/old"},
-		Body: newBody(),
+		Method:  http.MethodPost,
+		URL:     &url.URL{Scheme: "https", Host: "example.test", Path: "/old"},
+		Body:    newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
 	page := &Page{navigation: navigationController{sequence: 21}}
@@ -12996,7 +14774,9 @@ func TestPageOnRequestErrorReentrantNavigationStopsDispatchAndClosesBodies(t *te
 	page.onRequestError = []func(*http.Request, error){
 		func(snapshot *http.Request, _ error) {
 			firstCalls++
-			if snapshot.Body == request.Body { t.Error("error observer received source body") }
+			if snapshot.Body == request.Body {
+				t.Error("error observer received source body")
+			}
 			page.navigation.mu.Lock()
 			page.navigation.sequence++
 			page.navigation.mu.Unlock()
@@ -13023,9 +14803,9 @@ func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 		responseRequestMetadataComplete: true,
 		responses: map[string][]byte{
 			"/index.html": []byte(`<!doctype html><html><head><link rel="stylesheet" href="/site.css"></head><body><img src="/image.png"></body></html>`),
-			"/site.css": []byte(`@import url("/import.css"); body { color: red; }`),
+			"/site.css":   []byte(`@import url("/import.css"); body { color: red; }`),
 			"/import.css": []byte(`p { color: blue; }`),
-			"/image.png": []byte("image bytes"),
+			"/image.png":  []byte("image bytes"),
 		},
 	}
 	browser, err := New()
@@ -13065,20 +14845,19 @@ func TestPageOnRequestPreservesCompleteEmptyResponseHeaders(t *testing.T) {
 	}
 }
 
-
 // Stage 1065: an error-observer panic stops later handlers and releases its request snapshot.
 func TestPageOnRequestErrorPanicStopsLaterHandlersAndClosesBodies(t *testing.T) {
 	closes := 0
 	newBody := func() io.ReadCloser {
 		return &pageCloseTrackingBody{
 			ReadCloser: io.NopCloser(bytes.NewBufferString("replayable error body")),
-			onClose: func() { closes++ },
+			onClose:    func() { closes++ },
 		}
 	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
-		Body: newBody(),
+		Method:  http.MethodPost,
+		URL:     &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body:    newBody(),
 		GetBody: func() (io.ReadCloser, error) { return newBody(), nil },
 	}
 	page := &Page{navigation: navigationController{sequence: 22}}
@@ -13120,16 +14899,15 @@ func TestPageOnRequestErrorPanicStopsLaterHandlersAndClosesBodies(t *testing.T) 
 	_ = request.Body.Close()
 }
 
-
 // Stage 1066: each error observer receives an independent mutable request snapshot.
 func TestPageOnRequestErrorMetadataIsolatedAcrossObservers(t *testing.T) {
 	requestURL := &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: requestURL,
-		Header: http.Header{"X-Observer": []string{"original"}},
-		Form: url.Values{"field": []string{"original-form"}},
-		PostForm: url.Values{"field": []string{"original-post-form"}},
+		Method:           http.MethodPost,
+		URL:              requestURL,
+		Header:           http.Header{"X-Observer": []string{"original"}},
+		Form:             url.Values{"field": []string{"original-form"}},
+		PostForm:         url.Values{"field": []string{"original-post-form"}},
 		TransferEncoding: []string{"chunked"},
 	}
 	page := &Page{navigation: navigationController{sequence: 23}}
@@ -13176,7 +14954,6 @@ func TestPageOnRequestErrorMetadataIsolatedAcrossObservers(t *testing.T) {
 	}
 }
 
-
 // Stage 1067: multipart form and uploaded-file metadata are isolated across error observers.
 func TestPageOnRequestErrorMultipartMetadataIsolatedAcrossObservers(t *testing.T) {
 	fileHeader := &multipart.FileHeader{
@@ -13189,8 +14966,8 @@ func TestPageOnRequestErrorMultipartMetadataIsolatedAcrossObservers(t *testing.T
 		File:  map[string][]*multipart.FileHeader{"upload": {fileHeader}},
 	}
 	request := &http.Request{
-		Method:       http.MethodPost,
-		URL:          &url.URL{Scheme: "https", Host: "example.test", Path: "/upload"},
+		Method:        http.MethodPost,
+		URL:           &url.URL{Scheme: "https", Host: "example.test", Path: "/upload"},
 		MultipartForm: form,
 	}
 	page := &Page{navigation: navigationController{sequence: 24}}
@@ -13239,19 +15016,18 @@ func TestPageOnRequestErrorMultipartMetadataIsolatedAcrossObservers(t *testing.T
 	}
 }
 
-
 // Stage 1068: OnRequest mutations must not leak into OnRequestError snapshots.
 func TestPageOnRequestErrorSnapshotExcludesPanickingRequestObserverMutations(t *testing.T) {
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/original"},
-		Header: http.Header{"X-Observer": []string{"original"}},
-		Form: url.Values{"field": []string{"original-form"}},
-		PostForm: url.Values{"field": []string{"original-post-form"}},
+		Method:           http.MethodPost,
+		URL:              &url.URL{Scheme: "https", Host: "example.test", Path: "/original"},
+		Header:           http.Header{"X-Observer": []string{"original"}},
+		Form:             url.Values{"field": []string{"original-form"}},
+		PostForm:         url.Values{"field": []string{"original-post-form"}},
 		TransferEncoding: []string{"chunked"},
 		MultipartForm: &multipart.Form{
 			Value: map[string][]string{"field": {"original-multipart"}},
-			File: map[string][]*multipart.FileHeader{},
+			File:  map[string][]*multipart.FileHeader{},
 		},
 	}
 	page := &Page{navigation: navigationController{sequence: 25}}
@@ -13305,18 +15081,17 @@ func TestPageOnRequestErrorSnapshotExcludesPanickingRequestObserverMutations(t *
 	}
 }
 
-
 // Stage 1069: a non-replayable source body remains caller-owned during error dispatch.
 func TestPageOnRequestErrorKeepsNonReplayableSourceBodyOpen(t *testing.T) {
 	closes := 0
 	requestBody := &pageCloseTrackingBody{
 		ReadCloser: io.NopCloser(bytes.NewBufferString("one-shot error body")),
-		onClose: func() { closes++ },
+		onClose:    func() { closes++ },
 	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
-		Body: requestBody,
+		Method:  http.MethodPost,
+		URL:     &url.URL{Scheme: "https", Host: "example.test", Path: "/submit"},
+		Body:    requestBody,
 		GetBody: func() (io.ReadCloser, error) { return nil, errors.New("cannot replay") },
 	}
 	page := &Page{navigation: navigationController{sequence: 26}}
@@ -13392,7 +15167,7 @@ func TestCloneCertificateSnapshotSyntheticSerialNumber(t *testing.T) {
 // Stage 1072: synthetic extension OIDs and values must be independent.
 func TestCloneCertificateSnapshotSyntheticExtensions(t *testing.T) {
 	source := &x509.Certificate{
-		Extensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{1, 2, 3}, Value: []byte{4, 5}}},
+		Extensions:      []pkix.Extension{{Id: asn1.ObjectIdentifier{1, 2, 3}, Value: []byte{4, 5}}},
 		ExtraExtensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{1, 2, 4}, Value: []byte{6, 7}}},
 	}
 	first := cloneCertificateSnapshot(source)
@@ -13412,7 +15187,7 @@ func TestCloneCertificateSnapshotSyntheticExtensions(t *testing.T) {
 // Stage 1073: synthetic certificate key usages must be independent.
 func TestCloneCertificateSnapshotSyntheticKeyUsages(t *testing.T) {
 	source := &x509.Certificate{
-		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		ExtKeyUsage:        []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		UnknownExtKeyUsage: []asn1.ObjectIdentifier{{1, 2, 3}},
 	}
 	first := cloneCertificateSnapshot(source)
@@ -13430,7 +15205,7 @@ func TestCloneCertificateSnapshotSyntheticKeyUsages(t *testing.T) {
 func TestCloneCertificateSnapshotSyntheticNames(t *testing.T) {
 	source := &x509.Certificate{
 		Subject: pkix.Name{Organization: []string{"subject"}},
-		Issuer: pkix.Name{Country: []string{"issuer"}},
+		Issuer:  pkix.Name{Country: []string{"issuer"}},
 	}
 	first := cloneCertificateSnapshot(source)
 	second := cloneCertificateSnapshot(source)
@@ -13446,7 +15221,7 @@ func TestCloneCertificateSnapshotSyntheticNames(t *testing.T) {
 // Stage 1075: mutable distinguished-name attributes must be independent.
 func TestCloneCertificateSnapshotSyntheticNameAttributes(t *testing.T) {
 	source := &x509.Certificate{Subject: pkix.Name{
-		Names: []pkix.AttributeTypeAndValue{{Type: asn1.ObjectIdentifier{1, 2, 3}, Value: []byte{4, 5}}},
+		Names:      []pkix.AttributeTypeAndValue{{Type: asn1.ObjectIdentifier{1, 2, 3}, Value: []byte{4, 5}}},
 		ExtraNames: []pkix.AttributeTypeAndValue{{Type: asn1.ObjectIdentifier{1, 2, 4}, Value: asn1.ObjectIdentifier{1, 2, 5}}},
 	}}
 	first := cloneCertificateSnapshot(source)
@@ -13465,9 +15240,9 @@ func TestCloneCertificateSnapshotSyntheticNameAttributes(t *testing.T) {
 // Stage 1076: synthetic certificate constraints must be independent.
 func TestCloneCertificateSnapshotSyntheticConstraints(t *testing.T) {
 	source := &x509.Certificate{
-		PermittedDNSDomains: []string{"example.com"},
-		PermittedIPRanges: []*net.IPNet{{IP: net.IP{10, 0, 0, 0}, Mask: net.IPMask{255, 0, 0, 0}}, nil},
-		PolicyIdentifiers: []asn1.ObjectIdentifier{{1, 2, 3}},
+		PermittedDNSDomains:         []string{"example.com"},
+		PermittedIPRanges:           []*net.IPNet{{IP: net.IP{10, 0, 0, 0}, Mask: net.IPMask{255, 0, 0, 0}}, nil},
+		PolicyIdentifiers:           []asn1.ObjectIdentifier{{1, 2, 3}},
 		UnhandledCriticalExtensions: []asn1.ObjectIdentifier{{1, 2, 4}},
 	}
 	first := cloneCertificateSnapshot(source)
@@ -13486,11 +15261,10 @@ func TestCloneCertificateSnapshotSyntheticConstraints(t *testing.T) {
 	}
 }
 
-
 // pageTestUncomparableReadCloser is intentionally non-comparable because it
 // contains a slice. Its pointer fields let value-receiver methods share state.
 type pageTestUncomparableReadCloser struct {
-	data []byte
+	data   []byte
 	offset *int
 	closed *bool
 }
@@ -13519,47 +15293,55 @@ func TestPageOnRequestSupportsNonComparableRequestBodyReaders(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			browser, err := New()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			defer browser.Close()
 			page, err := browser.NewPage()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 
 			originalClosed := false
 			originalOffset := 0
 			original := pageTestUncomparableReadCloser{
-				data: []byte("original request body"),
+				data:   []byte("original request body"),
 				offset: &originalOffset,
 				closed: &originalClosed,
 			}
 			var clonedClosed []*bool
 			requestURL, err := url.Parse("https://example.test/non-comparable-body")
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			request := &http.Request{
 				Method: http.MethodPost,
-				URL: requestURL,
-				Body: original,
+				URL:    requestURL,
+				Body:   original,
 				GetBody: func() (io.ReadCloser, error) {
 					closed := false
 					offset := 0
 					clonedClosed = append(clonedClosed, &closed)
 					return pageTestUncomparableReadCloser{
-						data: []byte("original request body"),
+						data:   []byte("original request body"),
 						offset: &offset,
 						closed: &closed,
 					}, nil
 				},
 			}
 			page.OnRequest(func(*http.Request, *http.Response) {
-				if panicObserver { panic("intentional observer panic") }
+				if panicObserver {
+					panic("intentional observer panic")
+				}
 			})
 			if panicObserver {
 				page.OnRequestError(func(*http.Request, error) {})
 			}
 			response := &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Request: request,
-				Body: io.NopCloser(strings.NewReader("response body")),
+				Header:     make(http.Header),
+				Request:    request,
+				Body:       io.NopCloser(strings.NewReader("response body")),
 			}
 
 			page.notifyRequest(request, response, []byte("response body"), 0)
@@ -13581,7 +15363,6 @@ func TestPageOnRequestSupportsNonComparableRequestBodyReaders(t *testing.T) {
 		})
 	}
 }
-
 
 // TestPageRuntimeOwnerRejectsInvalidRequestsBeforeDispatch keeps rejected
 // requests out of the unbuffered owner handoff and verifies the owner remains
@@ -13953,7 +15734,6 @@ func TestPageNewerNavigationCommitRetiresOlderPostCommitLifecycle(t *testing.T) 
 	}
 }
 
-
 // TestPageCloseStopsRemainingLifecycleCallbacks verifies that closing a page
 // from one lifecycle callback prevents later callbacks in the same dispatch batch.
 func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
@@ -13963,15 +15743,21 @@ func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
 		}))
 		defer server.Close()
 		browser, err := New()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		defer browser.Close()
 		page, err := browser.NewPage()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 
 		first, second := 0, 0
 		page.OnLoad(func(*Page) {
 			first++
-			if err := page.Close(); err != nil { t.Errorf("Close in first OnLoad callback: %v", err) }
+			if err := page.Close(); err != nil {
+				t.Errorf("Close in first OnLoad callback: %v", err)
+			}
 		})
 		page.OnLoad(func(*Page) { second++ })
 		if err := page.Navigate(context.Background(), server.URL); err != nil {
@@ -13988,10 +15774,14 @@ func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
 		}))
 		defer server.Close()
 		browser, err := New()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		defer browser.Close()
 		page, err := browser.NewPage()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := page.Navigate(context.Background(), server.URL); err != nil {
 			t.Fatalf("initial Navigate: %v", err)
 		}
@@ -13999,7 +15789,9 @@ func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
 		first, second := 0, 0
 		page.OnChange(func(*Document) {
 			first++
-			if err := page.Close(); err != nil { t.Errorf("Close in first OnChange callback: %v", err) }
+			if err := page.Close(); err != nil {
+				t.Errorf("Close in first OnChange callback: %v", err)
+			}
 		})
 		page.OnChange(func(*Document) { second++ })
 		element := page.Document().GetElementByID("target")
@@ -14011,7 +15803,6 @@ func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
 		}
 	})
 }
-
 
 // TestBrowserCloseStopsRemainingPageLifecycleCallbacks verifies Browser.Close
 // is safe when invoked reentrantly from a page lifecycle callback.
@@ -14154,24 +15945,34 @@ func TestBrowserCloseStopsRemainingPageLifecycleCallbacks(t *testing.T) {
 		}))
 		defer server.Close()
 		browser, err := New()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		page, err := browser.NewPage()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		first, second := 0, 0
 		page.OnLoad(func(*Page) {
 			first++
-			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in OnLoad callback: %v", err) }
+			if err := browser.Close(); err != nil {
+				t.Errorf("Browser.Close in OnLoad callback: %v", err)
+			}
 		})
 		page.OnLoad(func(*Page) { second++ })
 		done := make(chan error, 1)
 		go func() { done <- page.Navigate(context.Background(), server.URL) }()
 		select {
 		case err := <-done:
-			if err != nil { t.Fatalf("Navigate after reentrant Browser.Close: %v", err) }
+			if err != nil {
+				t.Fatalf("Navigate after reentrant Browser.Close: %v", err)
+			}
 		case <-time.After(3 * time.Second):
 			t.Fatal("Browser.Close from OnLoad callback deadlocked")
 		}
-		if first != 1 || second != 0 { t.Fatalf("OnLoad callbacks = (%d, %d), want (1, 0)", first, second) }
+		if first != 1 || second != 0 {
+			t.Fatalf("OnLoad callbacks = (%d, %d), want (1, 0)", first, second)
+		}
 	})
 
 	t.Run("OnChange", func(t *testing.T) {
@@ -14180,23 +15981,32 @@ func TestBrowserCloseStopsRemainingPageLifecycleCallbacks(t *testing.T) {
 		}))
 		defer server.Close()
 		browser, err := New()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		page, err := browser.NewPage()
-		if err != nil { t.Fatal(err) }
-		if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatalf("initial Navigate: %v", err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := page.Navigate(context.Background(), server.URL); err != nil {
+			t.Fatalf("initial Navigate: %v", err)
+		}
 		first, second := 0, 0
 		page.OnChange(func(*Document) {
 			first++
-			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in OnChange callback: %v", err) }
+			if err := browser.Close(); err != nil {
+				t.Errorf("Browser.Close in OnChange callback: %v", err)
+			}
 		})
 		page.OnChange(func(*Document) { second++ })
 		if err := page.Document().GetElementByID("target").SetAttribute("data-state", "closed"); err != nil {
 			t.Fatalf("SetAttribute: %v", err)
 		}
-		if first != 1 || second != 0 { t.Fatalf("OnChange callbacks = (%d, %d), want (1, 0)", first, second) }
+		if first != 1 || second != 0 {
+			t.Fatalf("OnChange callbacks = (%d, %d), want (1, 0)", first, second)
+		}
 	})
 }
-
 
 // TestBrowserCloseFromOnRequestStopsNavigationDispatch verifies that closing
 // the Browser from a pre-commit request observer cancels that candidate and
@@ -14207,19 +16017,27 @@ func TestBrowserCloseFromOnRequestStopsNavigationDispatch(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
 	committed := page.Document()
-	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+	if committed == nil {
+		t.Fatal("initial navigation did not commit a Document")
+	}
 
 	first, second := 0, 0
 	page.OnRequest(func(*http.Request, *http.Response) {
 		first++
-		if err := browser.Close(); err != nil { t.Errorf("Browser.Close in OnRequest callback: %v", err) }
+		if err := browser.Close(); err != nil {
+			t.Errorf("Browser.Close in OnRequest callback: %v", err)
+		}
 	})
 	page.OnRequest(func(*http.Request, *http.Response) { second++ })
 
@@ -14234,7 +16052,6 @@ func TestBrowserCloseFromOnRequestStopsNavigationDispatch(t *testing.T) {
 		t.Fatal("pre-commit Browser.Close replaced the previously committed Document")
 	}
 }
-
 
 // Stage 2778: closing a Page from either request observer suppresses the rest of the snapshot.
 func TestPageCloseFromRequestObserversStopsDispatch(t *testing.T) {
@@ -14373,7 +16190,6 @@ func TestPageRuntimeOwnerDiscardsCompletionsOutsideLock(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerContainsCompletionApplyPanic verifies a panicking
 // completion callback is reported through discard and does not kill the owner.
 func TestPageRuntimeOwnerContainsCompletionApplyPanic(t *testing.T) {
@@ -14452,7 +16268,6 @@ func TestPageRuntimeOwnerContainsCompletionApplyPanic(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerContainsWakeAndCleanupPanics verifies wake and cleanup
 // host callbacks cannot terminate the owner or prevent shutdown completion.
 func TestPageRuntimeOwnerContainsWakeAndCleanupPanics(t *testing.T) {
@@ -14506,7 +16321,6 @@ func TestPageRuntimeOwnerContainsWakeAndCleanupPanics(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerContainsRequestCallbackPanic verifies a panicking
 // serialized request is returned as an error and does not terminate the owner.
 func TestPageRuntimeOwnerContainsRequestCallbackPanic(t *testing.T) {
@@ -14537,7 +16351,6 @@ func TestPageRuntimeOwnerContainsRequestCallbackPanic(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerContainsInitializationPanic verifies initialization
 // panics are returned to the constructor and cleanup still runs exactly once.
 func TestPageRuntimeOwnerContainsInitializationPanic(t *testing.T) {
@@ -14564,7 +16377,6 @@ func TestPageRuntimeOwnerContainsInitializationPanic(t *testing.T) {
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
-
 
 // TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic verifies an
 // initialization error remains the constructor result even if cleanup panics.
@@ -14599,7 +16411,6 @@ func TestPageRuntimeOwnerInitializationErrorSurvivesCleanupPanic(t *testing.T) {
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
-
 
 // TestPageRuntimeOwnerInitializationCancellationTakesPrecedence verifies that
 // parent cancellation wins over an initialization callback error when both
@@ -14658,7 +16469,6 @@ func TestPageRuntimeOwnerInitializationCancellationTakesPrecedence(t *testing.T)
 		t.Fatalf("cleanup calls = %d, want exactly 1", cleanupCalls)
 	}
 }
-
 
 // TestPageRuntimeOwnerRunsCleanupWhenParentIsAlreadyCanceled verifies that
 // startup cancellation still runs cleanup before constructor handoff.
@@ -14765,7 +16575,6 @@ func TestPageRuntimeOwnerPreCanceledCleanupPanicPreservesContextError(t *testing
 	}
 }
 
-
 // TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation verifies that
 // request-context cancellation remains the primary result when the in-flight
 // host callback also panics before returning to the Runtime owner.
@@ -14819,7 +16628,6 @@ func TestPageRuntimeOwnerRequestPanicDoesNotOverrideCancellation(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls verifies
 // constructor arguments and nil-owner API calls fail safely without starting
 // callbacks or panicking.
@@ -14862,7 +16670,6 @@ func TestPageRuntimeOwnerRejectsInvalidConstructionAndNilReceiverCalls(t *testin
 	owner.notify()
 	owner.close()
 }
-
 
 // TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs verifies malformed
 // and stale completion publications are rejected without advancing the shared
@@ -14976,7 +16783,6 @@ func TestPageRuntimeOwnerRejectedCompletionsDoNotConsumeIDs(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation
 // verifies shutdown consistently wins over malformed or stale payload errors.
 func TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation(t *testing.T) {
@@ -14991,7 +16797,7 @@ func TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation(t
 		completion pageRuntimeHostCompletion
 	}{
 		{
-			name: "zero-value completion",
+			name:       "zero-value completion",
 			completion: pageRuntimeHostCompletion{},
 		},
 		{
@@ -15033,7 +16839,6 @@ func TestPageRuntimeOwnerClosedPublicationTakesPrecedenceOverPayloadValidation(t
 		t.Fatalf("closed publication queued %d completions, want 0", got)
 	}
 }
-
 
 func TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 63, nil)
@@ -15115,7 +16920,6 @@ func TestPageRuntimeOwnerFullQueueDoesNotConsumeExplicitCompletionID(t *testing.
 		t.Fatal("active request did not finish")
 	}
 }
-
 
 func TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 64, nil)
@@ -15199,7 +17003,6 @@ func TestPageRuntimeOwnerCompletionApplyReceivesOriginalPayloadAndError(t *testi
 	}
 }
 
-
 func TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime(t *testing.T) {
 	var wakeCalls atomic.Int32
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 65, nil, func(*headlessjs.Runtime) {
@@ -15257,7 +17060,6 @@ func TestPageRuntimeOwnerHostErrorStillAppliesAndWakesRuntime(t *testing.T) {
 		t.Fatalf("wake checkpoint count = %d, want exactly 1", got)
 	}
 }
-
 
 func TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 66, nil)
@@ -15345,7 +17147,6 @@ func TestPageRuntimeOwnerContainsDiscardPanicAfterApplyPanic(t *testing.T) {
 		t.Fatalf("follow-up apply count = %d, want exactly 1", got)
 	}
 }
-
 
 func TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion(t *testing.T) {
 	var wakeCalls atomic.Int32
@@ -15439,7 +17240,6 @@ func TestPageRuntimeOwnerCompletionWakePanicDoesNotBlockFollowingCompletion(t *t
 	}
 }
 
-
 // TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests verifies a panic
 // from an ordinary job-queue wake checkpoint is contained and does not stop
 // subsequent Runtime-owner requests.
@@ -15471,7 +17271,6 @@ func TestPageRuntimeOwnerWakeHandlerPanicDoesNotBlockRequests(t *testing.T) {
 		t.Fatalf("request result after wake-handler panic = %#v, want %q", got, want)
 	}
 }
-
 
 // TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler verifies
 // parent cancellation does not run cleanup or close the owner while a host wake
@@ -15535,7 +17334,6 @@ func TestPageRuntimeOwnerCloseWaitsForInFlightWakeHandler(t *testing.T) {
 	}
 }
 
-
 func TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler(t *testing.T) {
 	ownerCtx, cancelOwner := context.WithCancel(context.Background())
 	var wakeCalls atomic.Int32
@@ -15595,7 +17393,6 @@ func TestPageRuntimeOwnerParentCancellationWaitsForInFlightWakeHandler(t *testin
 	}
 	owner.close()
 }
-
 
 // TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler verifies
 // parent cancellation waits for the wake callback triggered by an applied
@@ -15683,7 +17480,6 @@ func TestPageRuntimeOwnerParentCancellationWaitsForCompletionWakeHandler(t *test
 	owner.close()
 }
 
- 
 // TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler verifies explicit
 // Close waits for a wake callback triggered by an already-applied completion.
 func TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler(t *testing.T) {
@@ -15710,8 +17506,8 @@ func TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler(t *testing.T) {
 	if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 		generation: 81,
 		kind:       "close-during-completion-wake",
-		apply: func(*headlessjs.Runtime, any, error) { applyCalls.Add(1) },
-		discard: func(error) { discardCalls.Add(1) },
+		apply:      func(*headlessjs.Runtime, any, error) { applyCalls.Add(1) },
+		discard:    func(error) { discardCalls.Add(1) },
 	}); err != nil {
 		close(releaseWake)
 		owner.close()
@@ -15760,7 +17556,6 @@ func TestPageRuntimeOwnerCloseWaitsForCompletionWakeHandler(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive verifies a
 // panicking request callback is converted into an error and does not terminate
 // the Runtime owner or prevent later requests.
@@ -15788,7 +17583,6 @@ func TestPageRuntimeOwnerRequestPanicReturnsErrorAndKeepsOwnerAlive(t *testing.T
 		t.Fatalf("request result after callback panic = %#v, want %q", got, want)
 	}
 }
-
 
 // TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive verifies
 // ordinary request errors are returned unchanged and do not poison later
@@ -15821,7 +17615,6 @@ func TestPageRuntimeOwnerRequestErrorPreservesIdentityAndKeepsOwnerAlive(t *test
 		t.Fatalf("request result after ordinary callback error = %#v, want request-after-error", value)
 	}
 }
-
 
 // TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce stresses
 // idempotent shutdown and verifies concurrent callers share one cleanup.
@@ -15868,7 +17661,6 @@ func TestPageRuntimeOwnerConcurrentCloseRunsCleanupExactlyOnce(t *testing.T) {
 		t.Fatal("owner done channel was not closed after concurrent close calls")
 	}
 }
-
 
 // TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce
 // verifies callers can concurrently join a parent-triggered shutdown without
@@ -15921,7 +17713,6 @@ func TestPageRuntimeOwnerConcurrentCloseAfterParentCancellationKeepsCleanupOnce(
 		t.Fatalf("cleanup handler calls after parent cancellation = %d, want exactly once", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp
 // verifies shutdown waits for an in-flight host callback, reports its recovered
@@ -15999,7 +17790,6 @@ func TestPageRuntimeOwnerCloseDuringPanickingRequestReturnsResultAndCleansUp(t *
 		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp
 // verifies shutdown waits for an in-flight request that returns an ordinary
@@ -16084,7 +17874,6 @@ func TestPageRuntimeOwnerCloseDuringRequestErrorPreservesResultAndCleansUp(t *te
 		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation
 // verifies request cancellation remains the caller-visible result when close
@@ -16173,7 +17962,6 @@ func TestPageRuntimeOwnerCloseDuringCanceledRequestPreservesCancellation(t *test
 		t.Fatalf("cleanup handler calls = %d, want exactly once", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerParentCancellationOverridesRequestError verifies parent
 // cancellation clears a partial request result and takes precedence over an
@@ -16556,7 +18344,6 @@ func TestPageRuntimeOwnerParentCancellationCleanupCannotPublishCompletion(t *tes
 	}
 }
 
-
 // TestPageRuntimeOwnerParentCancellationContainsCleanupPanic verifies a
 // cleanup panic on the live parent-cancellation exit path cannot strand owner
 // shutdown or cause cleanup to run again on a subsequent close.
@@ -16604,7 +18391,7 @@ func TestPageRuntimeOwnerParentCancellationCleanupPanicStillDrainsPendingComplet
 
 	type discardResult struct {
 		kind string
-		err error
+		err  error
 	}
 	discarded := make(chan discardResult, 3)
 	for _, item := range []struct {
@@ -16738,7 +18525,7 @@ func TestPageRuntimeOwnerParentCancellationCleanupReentryPanicStillDrainsPending
 		if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 			generation: generation,
 			kind:       kind,
-			apply:      func(*headlessjs.Runtime, any, error) {
+			apply: func(*headlessjs.Runtime, any, error) {
 				t.Errorf("completion %q applied after parent cancellation", kind)
 			},
 			discard: func(discardErr error) {
@@ -18053,7 +19840,6 @@ func TestPageRuntimeOwnerParentCancellationPrecedesCloseAfterRequestHandoff(t *t
 	}
 }
 
-
 func TestNavigateDeduplicatesRepeatedSiblingCSSImports(t *testing.T) {
 	var sharedHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -18104,7 +19890,6 @@ func TestNavigateDeduplicatesRepeatedSiblingCSSImports(t *testing.T) {
 		t.Fatal("document did not commit after duplicate CSS import reuse")
 	}
 }
-
 
 func TestNavigateStopsRecursiveCSSImportCycles(t *testing.T) {
 	var rootHits, nestedHits atomic.Int32
@@ -18161,7 +19946,6 @@ func TestNavigateStopsRecursiveCSSImportCycles(t *testing.T) {
 	}
 }
 
-
 func TestNavigateStopsRedirectedCSSImportCycle(t *testing.T) {
 	var rootHits, redirectHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -18217,13 +20001,11 @@ func TestNavigateStopsRedirectedCSSImportCycle(t *testing.T) {
 	}
 }
 
-
-
 func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		imports    int
-		wantErr    bool
+		name        string
+		imports     int
+		wantErr     bool
 		wantFetched int32
 	}{
 		{name: "exact limit succeeds", imports: maxCSSImportCount, wantFetched: maxCSSImportCount},
@@ -18290,7 +20072,6 @@ func TestNavigateEnforcesCSSImportCountBoundary(t *testing.T) {
 		})
 	}
 }
-
 
 func TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting(t *testing.T) {
 	const skippedImports = maxCSSImportCount + 1
@@ -18368,10 +20149,14 @@ func TestNavigateDeduplicatesCSSImportsSharedAcrossSiblingBranches(t *testing.T)
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
 
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
@@ -18405,10 +20190,14 @@ func TestNavigateDeduplicatesCSSImportsThatDifferOnlyByFragment(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
 
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
@@ -18450,10 +20239,14 @@ func TestNavigateDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
 
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
@@ -18497,10 +20290,14 @@ func TestNavigateStopsCycleThroughRedirectedCSSImportAlias(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
 
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
@@ -18554,10 +20351,14 @@ func TestNavigateResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL(t *test
 	defer originServer.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
 
 	if err := page.Navigate(context.Background(), originServer.URL+"/"); err != nil {
@@ -19004,7 +20805,6 @@ func TestNavigateResolvesNestedCSSImportsFromRedirectedQueryURL(t *testing.T) {
 	}
 }
 
-
 func TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
 	var redirectedHits, nestedHits, leafHits atomic.Int32
 	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -19069,7 +20869,6 @@ func TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
 	}
 }
 
-
 func TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T) {
 	var mainHits, nestedHits atomic.Int32
 	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -19126,7 +20925,6 @@ func TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T) {
 		t.Fatal("document did not commit after resolving protocol-relative CSS imports")
 	}
 }
-
 
 func TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports(t *testing.T) {
 	var mainHits, nestedHits atomic.Int32
@@ -19190,7 +20988,6 @@ func TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports(t *testing.T) 
 	}
 }
 
-
 func TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths(t *testing.T) {
 	var mainHits, nestedHits atomic.Int32
 	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -19253,7 +21050,6 @@ func TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths(t *t
 	}
 }
 
-
 func TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath(t *testing.T) {
 	var mainHits, themedHits, paletteHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -19268,7 +21064,7 @@ func TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath(t *testin
 		case r.URL.Path == "/assets/css/nested.css" && r.URL.Query().Get("palette") == "warm":
 			paletteHits.Add(1)
 			_, _ = w.Write([]byte("p { color: sienna; }"))
-		case r.URL.Path == "/" :
+		case r.URL.Path == "/":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = w.Write([]byte(`<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`))
 		case r.URL.Path == "/root.css":
@@ -19359,14 +21155,16 @@ func TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases(t *testing.
 		t.Fatalf("Navigate with indirect redirected CSS import cycle: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"first redirect alias": aliasAHits.Load(),
+		"first redirect alias":  aliasAHits.Load(),
 		"second redirect alias": aliasBHits.Load(),
-		"cycle redirect alias": aliasCycleHits.Load(),
+		"cycle redirect alias":  aliasCycleHits.Load(),
 		"canonical first stylesheet (initial plus redirect cycle target)": canonicalAHits.Load(),
-		"canonical second stylesheet": canonicalBHits.Load(),
+		"canonical second stylesheet":                                     canonicalBHits.Load(),
 	} {
 		want := int32(1)
-		if name == "canonical first stylesheet (initial plus redirect cycle target)" { want = 2 }
+		if name == "canonical first stylesheet (initial plus redirect cycle target)" {
+			want = 2
+		}
 		if got != want {
 			t.Errorf("%s request count = %d, want %d", name, got, want)
 		}
@@ -19425,10 +21223,10 @@ func TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel(t *testing.T)
 		t.Fatalf("Navigate with comma-separated CSS import media alternatives: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"root comma-separated media import": multiMediaHits.Load(),
-		"nested parent stylesheet": parentHits.Load(),
+		"root comma-separated media import":   multiMediaHits.Load(),
+		"nested parent stylesheet":            parentHits.Load(),
 		"nested comma-separated media import": nestedMultiMediaHits.Load(),
-		"print-only nested import": printOnlyHits.Load(),
+		"print-only nested import":            printOnlyHits.Load(),
 	} {
 		want := int32(1)
 		if name == "print-only nested import" {
@@ -19502,12 +21300,12 @@ func TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports(t *testing.
 		t.Fatalf("Navigate with only/not CSS import media qualifiers: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"root only screen import": onlyRootHits.Load(),
-		"root not print import": notRootHits.Load(),
-		"nested parent stylesheet": parentHits.Load(),
+		"root only screen import":   onlyRootHits.Load(),
+		"root not print import":     notRootHits.Load(),
+		"nested parent stylesheet":  parentHits.Load(),
 		"nested only screen import": onlyNestedHits.Load(),
-		"nested not print import": notNestedHits.Load(),
-		"nested not screen import": excludedHits.Load(),
+		"nested not print import":   notNestedHits.Load(),
+		"nested not screen import":  excludedHits.Load(),
 	} {
 		want := int32(1)
 		if name == "nested not screen import" {
@@ -19566,7 +21364,7 @@ func TestCSSViewportMediaFeatureThresholdBoundaries(t *testing.T) {
 // TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries locks down
 // absolute CSS length conversion and aspect-ratio comparison boundaries.
 func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) {
-	lengths := []struct { name, value string }{
+	lengths := []struct{ name, value string }{
 		{name: "pixels", value: "96px"},
 		{name: "root em", value: "6rem"},
 		{name: "em", value: "6em"},
@@ -19586,9 +21384,9 @@ func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) 
 	}
 
 	ratioTests := []struct {
-		name, query string
+		name, query   string
 		width, height int
-		want bool
+		want          bool
 	}{
 		{name: "exact aspect ratio", query: "(aspect-ratio: 16/9)", width: 1600, height: 900, want: true},
 		{name: "decimal approximation of repeating ratio", query: "(aspect-ratio: 1.3333333333/1)", width: 800, height: 600, want: true},
@@ -19633,7 +21431,11 @@ func TestCSSViewportLengthUnitConversionsAndAspectRatioBoundaries(t *testing.T) 
 // TestCSSViewportMediaQueryClauseListsAndBooleanComposition verifies OR,
 // clause-local negation, media types, and top-level AND parsing.
 func TestCSSViewportMediaQueryClauseListsAndBooleanComposition(t *testing.T) {
-	tests := []struct { name, query string; width, height int; want bool }{
+	tests := []struct {
+		name, query   string
+		width, height int
+		want          bool
+	}{
 		{name: "first comma alternative matches", query: "screen, print", width: 1280, height: 800, want: true},
 		{name: "second comma alternative matches", query: "print, screen", width: 1280, height: 800, want: true},
 		{name: "no comma alternative matches", query: "print, speech", width: 1280, height: 800, want: false},
@@ -19681,7 +21483,10 @@ func TestCSSViewportMediaQueryClauseListsAndBooleanComposition(t *testing.T) {
 }
 
 func TestSplitCSSMediaAndParenthesisBoundaries(t *testing.T) {
-	tests := []struct { name, input string; want []string }{
+	tests := []struct {
+		name, input string
+		want        []string
+	}{
 		{name: "and inside feature parentheses is preserved", input: "screen and (custom: a and b) and (min-width: 600px)", want: []string{"screen", "(custom: a and b)", "(min-width: 600px)"}},
 		{name: "and inside nested parentheses is preserved", input: "screen and ((custom: a and b)) and (min-width: 600px)", want: []string{"screen", "((custom: a and b))", "(min-width: 600px)"}},
 		{name: "and substring is not an operator", input: "screen and (brand: android) and (min-width: 600px)", want: []string{"screen", "(brand: android)", "(min-width: 600px)"}},
@@ -19704,7 +21509,10 @@ func TestSplitCSSMediaAndParenthesisBoundaries(t *testing.T) {
 }
 
 func TestCSSViewportMediaMalformedParenthesisBoundaries(t *testing.T) {
-	tests := []struct { name, query string; want bool }{
+	tests := []struct {
+		name, query string
+		want        bool
+	}{
 		{name: "unclosed feature parenthesis", query: "screen and (min-width: 600px", want: false},
 		{name: "extra closing feature parenthesis", query: "screen and (min-width: 600px))", want: false},
 		{name: "nested feature wrapper is unsupported", query: "screen and ((min-width: 600px))", want: false},
@@ -19722,7 +21530,11 @@ func TestCSSViewportMediaMalformedParenthesisBoundaries(t *testing.T) {
 }
 
 func TestCSSViewportRangeComparisonOperatorBoundaries(t *testing.T) {
-	tests := []struct { name, query string; width, height int; want bool }{
+	tests := []struct {
+		name, query   string
+		width, height int
+		want          bool
+	}{
 		{name: "greater than", query: "(width > 600px)", width: 601, height: 800, want: true},
 		{name: "greater than excludes equality", query: "(width > 600px)", width: 600, height: 800, want: false},
 		{name: "greater than or equal includes equality", query: "(width >= 600px)", width: 600, height: 800, want: true},
@@ -19760,7 +21572,11 @@ func TestCSSViewportRangeComparisonOperatorBoundaries(t *testing.T) {
 }
 
 func TestCSSViewportLengthNumberTokenGrammar(t *testing.T) {
-	tests := []struct { name, raw string; want float64; valid bool }{
+	tests := []struct {
+		name, raw string
+		want      float64
+		valid     bool
+	}{
 		{name: "integer", raw: "12px", want: 12, valid: true},
 		{name: "leading decimal point", raw: ".5px", want: .5, valid: true},
 		{name: "trailing decimal point", raw: "1.px", want: 1, valid: true},
@@ -19803,7 +21619,11 @@ func TestCSSViewportLengthNumberTokenGrammar(t *testing.T) {
 }
 
 func TestCSSViewportLengthConversionPrecisionAndOverflow(t *testing.T) {
-	tests := []struct { name, raw string; want float64; valid bool }{
+	tests := []struct {
+		name, raw string
+		want      float64
+		valid     bool
+	}{
 		{name: "inch fractional conversion", raw: "0.1in", want: 9.6, valid: true},
 		{name: "centimeter fractional conversion", raw: "1.27cm", want: 48, valid: true},
 		{name: "millimeter fractional conversion", raw: "12.7mm", want: 48, valid: true},
@@ -19834,7 +21654,6 @@ func TestCSSViewportLengthConversionPrecisionAndOverflow(t *testing.T) {
 	}
 }
 
-
 // TestPageWaitForSelectorFindsExistingElement verifies immediate selector resolution.
 func TestPageWaitForSelectorFindsExistingElement(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -19842,24 +21661,38 @@ func TestPageWaitForSelectorFindsExistingElement(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	element, err := page.WaitForSelector(context.Background(), "#ready")
-	if err != nil { t.Fatal(err) }
-	if got := element.TagName(); got != "button" { t.Fatalf("TagName() = %q, want button", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := element.TagName(); got != "button" {
+		t.Fatalf("TagName() = %q, want button", got)
+	}
 }
 
 // TestPageWaitForSelectorHonorsContextAndValidatesArguments covers cancellation
 // while waiting, nil contexts, and empty selectors.
 func TestPageWaitForSelectorHonorsContextAndValidatesArguments(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
 	defer cancel()
 	if _, err := page.WaitForSelector(ctx, "#missing"); !errors.Is(err, context.DeadlineExceeded) {
@@ -19881,11 +21714,17 @@ func TestPageDOMEventPropagationCaptureTargetBubbleOrder(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	value, err := page.Eval(context.Background(), `
 		const parent = document.getElementById("parent");
@@ -19912,7 +21751,9 @@ func TestPageDOMEventPropagationCaptureTargetBubbleOrder(t *testing.T) {
 		halt.push("accepted:" + halted);
 		JSON.stringify({ log, halt });
 	`)
-	if err != nil { t.Fatalf("dispatch propagation events: %v", err) }
+	if err != nil {
+		t.Fatalf("dispatch propagation events: %v", err)
+	}
 	got := fmt.Sprint(value)
 	want := `{"log":["window:capture","document:capture","parent:capture","target:capture","target:bubble","parent:bubble","document:bubble","window:bubble","accepted:false"],"halt":["window:capture","document:capture","parent:capture","accepted:true"]}`
 	if got != want {
@@ -19931,12 +21772,20 @@ document.querySelector("#parent").addEventListener("click", function(event) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if err := page.Click(context.Background(), "#target"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Click(context.Background(), "#target"); err != nil {
+		t.Fatal(err)
+	}
 	if got := page.Document().QuerySelector("#result").TextContent(); got != "clicked" {
 		t.Fatalf("click listener result = %q, want clicked", got)
 	}
@@ -19947,7 +21796,6 @@ document.querySelector("#parent").addEventListener("click", function(event) {
 		t.Fatal("Click accepted nil context")
 	}
 }
-
 
 func TestPageFillDispatchesInputAndChangeEvents(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -19965,24 +21813,46 @@ memo.addEventListener("input", () => { events.textContent += "memo:" + memo.valu
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	if err := page.Fill(context.Background(), "#field", "hello & goodbye"); err != nil { t.Fatal(err) }
-	if err := page.Fill(context.Background(), "#memo", "multi-line\nvalue"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Fill(context.Background(), "#field", "hello & goodbye"); err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Fill(context.Background(), "#memo", "multi-line\nvalue"); err != nil {
+		t.Fatal(err)
+	}
 	value, err := page.Eval(context.Background(), `document.querySelector("#field").value`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "hello & goodbye" { t.Fatalf("input value = %q", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "hello & goodbye" {
+		t.Fatalf("input value = %q", got)
+	}
 	value, err = page.Eval(context.Background(), `document.querySelector("#memo").value`)
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "multi-line\nvalue" { t.Fatalf("textarea value = %q", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "multi-line\nvalue" {
+		t.Fatalf("textarea value = %q", got)
+	}
 	if got := page.Document().GetElementByID("events").TextContent(); got != "input:hello & goodbye;change:hello & goodbye;memo:multi-line\nvalue;" {
 		t.Fatalf("input/change event log = %q", got)
 	}
-	if err := page.Fill(context.Background(), "#missing", "x"); err == nil { t.Fatal("Fill accepted missing selector") }
-	if err := page.Fill(context.Background(), "#field", "x"); err != nil { t.Fatalf("Fill text input: %v", err) }
+	if err := page.Fill(context.Background(), "#missing", "x"); err == nil {
+		t.Fatal("Fill accepted missing selector")
+	}
+	if err := page.Fill(context.Background(), "#field", "x"); err != nil {
+		t.Fatalf("Fill text input: %v", err)
+	}
 }
 
 func TestPageFillRejectsUnsupportedControlTypes(t *testing.T) {
@@ -19991,11 +21861,17 @@ func TestPageFillRejectsUnsupportedControlTypes(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Fill(context.Background(), "#check", "true"); err == nil {
 		t.Fatal("Fill accepted checkbox input")
 	}
@@ -20004,18 +21880,23 @@ func TestPageFillRejectsUnsupportedControlTypes(t *testing.T) {
 	}
 }
 
-
 func TestPageJavaScriptWebStoragePropertyDescriptors(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body>storage</body></html>"))
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	checks := []struct{ source, want string }{
 		{"Object.keys(localStorage).length", "0"},
@@ -20034,7 +21915,9 @@ func TestPageJavaScriptWebStoragePropertyDescriptors(t *testing.T) {
 	}
 	for _, check := range checks {
 		value, evalErr := page.Eval(context.Background(), check.source)
-		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
+		if evalErr != nil {
+			t.Fatalf("Eval(%q): %v", check.source, evalErr)
+		}
 		if got := fmt.Sprint(value); got != check.want {
 			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
 		}
@@ -20047,11 +21930,17 @@ func TestPageJavaScriptStorageConstructorIsIllegal(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := page.Eval(context.Background(), "new Storage()"); err == nil || !strings.Contains(err.Error(), "Illegal constructor") {
 		t.Fatalf("new Storage() error = %v, want Illegal constructor", err)
 	}
@@ -20063,11 +21952,17 @@ func TestPageJavaScriptWebStorageLengthGetterReceiverCheck(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	for _, source := range []string{
 		`Object.getOwnPropertyDescriptor(Storage.prototype, 'length').get.call({})`,
@@ -20090,11 +21985,17 @@ func TestPageJavaScriptWebStorageMethodReceiverChecks(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	checks := []string{
 		"localStorage.getItem.call({}, 'x')",
@@ -20122,11 +22023,17 @@ func TestPageJavaScriptWebStorageBindings(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	checks := []struct{ source, want string }{
 		{"localStorage.setItem('alpha', 'one'); localStorage.setItem('beta', 'two'); localStorage.length", "2"},
@@ -20137,20 +22044,37 @@ func TestPageJavaScriptWebStorageBindings(t *testing.T) {
 	}
 	for _, check := range checks {
 		value, evalErr := page.Eval(context.Background(), check.source)
-		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
-		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
+		if evalErr != nil {
+			t.Fatalf("Eval(%q): %v", check.source, evalErr)
+		}
+		if got := fmt.Sprint(value); got != check.want {
+			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
+		}
 	}
 	local, err := page.browserContext.LocalStorage(server.URL)
-	if err != nil { t.Fatal(err) }
-	if got, ok := local.GetItem("beta"); !ok || got != "two" { t.Fatalf("Go LocalStorage beta = %q, %v; want two, true", got, ok) }
-	if got, ok := page.SessionStorage().GetItem("tab"); !ok || got != "first" { t.Fatalf("Go SessionStorage tab = %q, %v; want first, true", got, ok) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := local.GetItem("beta"); !ok || got != "two" {
+		t.Fatalf("Go LocalStorage beta = %q, %v; want two, true", got, ok)
+	}
+	if got, ok := page.SessionStorage().GetItem("tab"); !ok || got != "first" {
+		t.Fatalf("Go SessionStorage tab = %q, %v; want first, true", got, ok)
+	}
 
-	if _, err := page.Eval(context.Background(), "localStorage.removeItem('alpha'); localStorage.getItem('alpha')"); err != nil { t.Fatal(err) }
-	if _, ok := local.GetItem("alpha"); ok { t.Fatal("JavaScript removeItem did not update Go LocalStorage") }
-	if _, err := page.Eval(context.Background(), "sessionStorage.clear(); sessionStorage.length"); err != nil { t.Fatal(err) }
-	if page.SessionStorage().Length() != 0 { t.Fatal("JavaScript clear did not update Go SessionStorage") }
+	if _, err := page.Eval(context.Background(), "localStorage.removeItem('alpha'); localStorage.getItem('alpha')"); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := local.GetItem("alpha"); ok {
+		t.Fatal("JavaScript removeItem did not update Go LocalStorage")
+	}
+	if _, err := page.Eval(context.Background(), "sessionStorage.clear(); sessionStorage.length"); err != nil {
+		t.Fatal(err)
+	}
+	if page.SessionStorage().Length() != 0 {
+		t.Fatal("JavaScript clear did not update Go SessionStorage")
+	}
 }
-
 
 func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -20158,11 +22082,17 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 
 	checks := []struct{ source, want string }{
 		{`localStorage.alpha = 'one'; localStorage.alpha`, "one"},
@@ -20215,30 +22145,40 @@ func TestPageJavaScriptWebStorageNamedAndIndexedProperties(t *testing.T) {
 		{`(() => { Object.defineProperty(localStorage, 'freezeA', { writable: false }); const d = Object.getOwnPropertyDescriptor(localStorage, 'freezeA'); return [d.value, d.writable, d.enumerable, d.configurable].join(':'); })()`, "updated:false:true:true"},
 		{`Reflect.deleteProperty(localStorage, 'freezeA') && !Reflect.ownKeys(localStorage).includes('freezeA')`, "true"},
 		{`(() => { localStorage.clear(); return [localStorage.length, Reflect.ownKeys(localStorage).includes('freezeA'), Reflect.ownKeys(localStorage).includes('postFreeze'), localStorage.getItem('postFreeze') === null].join(':'); })()`, "0:false:false:true"},
-
-
 	}
 	local, err := page.browserContext.LocalStorage(server.URL)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, check := range checks {
 		value, evalErr := page.Eval(context.Background(), check.source)
-		if evalErr != nil { t.Fatalf("Eval(%q): %v", check.source, evalErr) }
+		if evalErr != nil {
+			t.Fatalf("Eval(%q): %v", check.source, evalErr)
+		}
 		if check.want == "null" {
-			if value != nil { t.Errorf("Eval(%q) = %#v, want nil (JavaScript null)", check.source, value) }
+			if value != nil {
+				t.Errorf("Eval(%q) = %#v, want nil (JavaScript null)", check.source, value)
+			}
 		} else if got := fmt.Sprint(value); got != check.want {
 			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
 		}
 		// Check the shared Go storage immediately after the first JavaScript
 		// writes, before later cases deliberately clear and replace its keys.
 		if check.source == `localStorage.getItem('0')` {
-			if got, ok := local.GetItem("alpha"); !ok || got != "one" { t.Fatalf("Go LocalStorage alpha after JavaScript writes = %q, %v; want one, true", got, ok) }
-			if got, ok := local.GetItem("0"); !ok || got != "zero" { t.Fatalf("Go LocalStorage index 0 after JavaScript writes = %q, %v; want zero, true", got, ok) }
+			if got, ok := local.GetItem("alpha"); !ok || got != "one" {
+				t.Fatalf("Go LocalStorage alpha after JavaScript writes = %q, %v; want one, true", got, ok)
+			}
+			if got, ok := local.GetItem("0"); !ok || got != "zero" {
+				t.Fatalf("Go LocalStorage index 0 after JavaScript writes = %q, %v; want zero, true", got, ok)
+			}
 		}
 	}
 	// An own property may shadow an inherited Storage method, but deleting
 	// that own property must expose the prototype method again.
 	value, err := page.Eval(context.Background(), `localStorage.setItem = 'shadow'; delete localStorage.setItem; typeof localStorage.setItem`)
-	if err != nil { t.Fatalf("delete shadowed Storage method: %v", err) }
+	if err != nil {
+		t.Fatalf("delete shadowed Storage method: %v", err)
+	}
 	if got := fmt.Sprint(value); got != "function" {
 		t.Fatalf("Storage method after deleting shadow = %q, want function", got)
 	}
@@ -20250,50 +22190,87 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	contextA, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer contextA.Close()
 	contextB, err := browser.NewContext()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer contextB.Close()
 	pageA1, err := contextA.NewPage()
-	if err != nil { t.Fatal(err) }
-	pageA2, err := contextA.NewPage()
-	if err != nil { t.Fatal(err) }
-	pageB, err := contextB.NewPage()
-	if err != nil { t.Fatal(err) }
-	for _, page := range []*Page{pageA1, pageA2, pageB} {
-		if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := pageA1.Eval(context.Background(), "localStorage.setItem('shared', 'context-a'); sessionStorage.setItem('private', 'page-a1')"); err != nil { t.Fatal(err) }
+	pageA2, err := contextA.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pageB, err := contextB.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, page := range []*Page{pageA1, pageA2, pageB} {
+		if err := page.Navigate(context.Background(), server.URL); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := pageA1.Eval(context.Background(), "localStorage.setItem('shared', 'context-a'); sessionStorage.setItem('private', 'page-a1')"); err != nil {
+		t.Fatal(err)
+	}
 	var value any
-	for _, check := range []struct{ page *Page; source, want string }{
+	for _, check := range []struct {
+		page         *Page
+		source, want string
+	}{
 		{pageA2, "localStorage.getItem('shared')", "context-a"},
 		{pageA2, "sessionStorage.getItem('private')", "null"},
 		{pageB, "localStorage.getItem('shared')", "null"},
 		{pageB, "sessionStorage.getItem('private')", "null"},
 	} {
 		value, err = check.page.Eval(context.Background(), check.source)
-		if err != nil { t.Fatalf("Eval(%q): %v", check.source, err) }
+		if err != nil {
+			t.Fatalf("Eval(%q): %v", check.source, err)
+		}
 		if check.want == "null" {
-			if value != nil { t.Errorf("Eval(%q) = %#v, want nil (JavaScript null)", check.source, value) }
+			if value != nil {
+				t.Errorf("Eval(%q) = %#v, want nil (JavaScript null)", check.source, value)
+			}
 			continue
 		}
-		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want) }
+		if got := fmt.Sprint(value); got != check.want {
+			t.Errorf("Eval(%q) = %q, want %q", check.source, got, check.want)
+		}
 	}
-	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('getItem', 'hidden-method-collision')`); err != nil { t.Fatal(err) }
+	if _, err := pageA1.Eval(context.Background(), `localStorage.setItem('getItem', 'hidden-method-collision')`); err != nil {
+		t.Fatal(err)
+	}
 	value, err = pageA1.Eval(context.Background(), `(() => { const deleted = delete localStorage.getItem; return [deleted, typeof localStorage.getItem, localStorage.getItem('getItem')].join(':'); })()`)
-	if err != nil { t.Fatalf("delete inherited Storage method with colliding key: %v", err) }
+	if err != nil {
+		t.Fatalf("delete inherited Storage method with colliding key: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "true:function:hidden-method-collision"; got != want {
 		t.Fatalf("deleting inherited Storage method affected hidden entry = %q, want %q", got, want)
 	}
-	if _, err := pageA1.Eval(context.Background(), `localStorage.removeItem('getItem')`); err != nil { t.Fatalf("clean up colliding Storage key: %v", err) }
-	if _, err = pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated'); localStorage.setItem('added', 'from-page-a2')"); err != nil { t.Fatal(err) }
+	if _, err := pageA1.Eval(context.Background(), `localStorage.removeItem('getItem')`); err != nil {
+		t.Fatalf("clean up colliding Storage key: %v", err)
+	}
+	if _, err = pageA2.Eval(context.Background(), "localStorage.setItem('shared', 'updated'); localStorage.setItem('added', 'from-page-a2')"); err != nil {
+		t.Fatal(err)
+	}
 	sharedValue, sharedErr := pageA1.Eval(context.Background(), "localStorage.getItem('shared')")
-	if sharedErr != nil { t.Fatal(sharedErr) }
-	if got := fmt.Sprint(sharedValue); got != "updated" { t.Fatalf("same-context localStorage update = %q, want updated", got) }
+	if sharedErr != nil {
+		t.Fatal(sharedErr)
+	}
+	if got := fmt.Sprint(sharedValue); got != "updated" {
+		t.Fatalf("same-context localStorage update = %q, want updated", got)
+	}
 
 	// Each page owns a distinct JS Proxy, but same-origin pages share the
 	// underlying Storage area. Verify named properties, own-key enumeration,
@@ -20304,14 +22281,20 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 			Object.keys(localStorage).includes('added'), d && d.value,
 			localStorage.length].join(':');
 	})()`)
-	if err != nil { t.Fatalf("read cross-page Storage properties: %v", err) }
+	if err != nil {
+		t.Fatalf("read cross-page Storage properties: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "updated:from-page-a2:true:from-page-a2:2"; got != want {
 		t.Fatalf("cross-page Storage properties = %q, want %q", got, want)
 	}
 
-	if _, err := pageA2.Eval(context.Background(), "localStorage.removeItem('shared')"); err != nil { t.Fatal(err) }
+	if _, err := pageA2.Eval(context.Background(), "localStorage.removeItem('shared')"); err != nil {
+		t.Fatal(err)
+	}
 	value, err = pageA1.Eval(context.Background(), `[typeof localStorage.shared, 'shared' in localStorage, Object.keys(localStorage).includes('shared'), localStorage.length].join(':')`)
-	if err != nil { t.Fatalf("observe cross-page Storage removal: %v", err) }
+	if err != nil {
+		t.Fatalf("observe cross-page Storage removal: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "undefined:false:false:1"; got != want {
 		t.Fatalf("cross-page Storage removal = %q, want %q", got, want)
 	}
@@ -20323,7 +22306,9 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("prevent extensions on first page Storage: %v", err)
 	}
 	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenShared, localStorage.frozenClear, localStorage.frozenDelete, localStorage.length].join(':')`)
-	if err != nil { t.Fatalf("read Storage immediately after preventExtensions: %v", err) }
+	if err != nil {
+		t.Fatalf("read Storage immediately after preventExtensions: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "before:clear-me:delete-me:4"; got != want {
 		t.Fatalf("materialized Storage values after preventExtensions = %q, want %q", got, want)
 	}
@@ -20331,7 +22316,9 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("update frozen Storage property from second page: %v", err)
 	}
 	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenShared'); return [localStorage.frozenShared, d.value, Object.isExtensible(localStorage), Reflect.ownKeys(localStorage).includes('frozenShared')].join(':'); })()`)
-	if err != nil { t.Fatalf("read cross-page frozen Storage property: %v", err) }
+	if err != nil {
+		t.Fatalf("read cross-page frozen Storage property: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "updated-by-page-a2:updated-by-page-a2:false:true"; got != want {
 		t.Fatalf("cross-page frozen Storage update = %q, want %q", got, want)
 	}
@@ -20340,21 +22327,33 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("assign frozen Storage property directly: %v", err)
 	}
 	value, err = pageA2.Eval(context.Background(), `localStorage.getItem('frozenShared')`)
-	if err != nil { t.Fatalf("read direct frozen Storage assignment from second page: %v", err) }
+	if err != nil {
+		t.Fatalf("read direct frozen Storage assignment from second page: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "updated-directly-on-page-a1"; got != want {
 		t.Fatalf("cross-page direct frozen Storage assignment = %q, want %q", got, want)
 	}
 	value, err = pageA1.Eval(context.Background(), `delete localStorage.frozenDelete`)
-	if err != nil { t.Fatalf("delete frozen Storage named property: %v", err) }
-	if got := fmt.Sprint(value); got != "true" { t.Fatalf("delete frozen Storage named property = %q, want true", got) }
+	if err != nil {
+		t.Fatalf("delete frozen Storage named property: %v", err)
+	}
+	if got := fmt.Sprint(value); got != "true" {
+		t.Fatalf("delete frozen Storage named property = %q, want true", got)
+	}
 	value, err = pageA2.Eval(context.Background(), `localStorage.getItem('frozenDelete')`)
-	if err != nil { t.Fatalf("read deleted frozen Storage key from second page: %v", err) }
-	if value != nil { t.Fatalf("deleted frozen Storage key = %#v, want nil (JavaScript null)", value) }
+	if err != nil {
+		t.Fatalf("read deleted frozen Storage key from second page: %v", err)
+	}
+	if value != nil {
+		t.Fatalf("deleted frozen Storage key = %#v, want nil (JavaScript null)", value)
+	}
 	if _, err := pageA2.Eval(context.Background(), `localStorage.removeItem('frozenShared')`); err != nil {
 		t.Fatalf("remove frozen Storage property from second page: %v", err)
 	}
 	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenShared'); return [localStorage.frozenShared, d.value, Reflect.ownKeys(localStorage).includes('frozenShared')].join(':'); })()`)
-	if err != nil { t.Fatalf("read removed frozen Storage property: %v", err) }
+	if err != nil {
+		t.Fatalf("read removed frozen Storage property: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "::true"; got != want {
 		t.Fatalf("cross-page frozen Storage removal = %q, want %q", got, want)
 	}
@@ -20362,7 +22361,9 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("clear frozen Storage from second page: %v", err)
 	}
 	value, err = pageA1.Eval(context.Background(), `[localStorage.frozenClear, Object.getOwnPropertyDescriptor(localStorage, 'frozenClear').value, localStorage.length].join(':')`)
-	if err != nil { t.Fatalf("read cleared frozen Storage property: %v", err) }
+	if err != nil {
+		t.Fatalf("read cleared frozen Storage property: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "::0"; got != want {
 		t.Fatalf("cross-page frozen Storage clear = %q, want %q", got, want)
 	}
@@ -20374,7 +22375,9 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("recreate removed Storage key from second page: %v", err)
 	}
 	value, err = pageA1.Eval(context.Background(), `(() => { const d = Object.getOwnPropertyDescriptor(localStorage, 'frozenClear'); return [localStorage.frozenClear, d.value, d.enumerable, localStorage.getItem('frozenClear')].join(':'); })()`)
-	if err != nil { t.Fatalf("inspect detached Storage property after backing recreation: %v", err) }
+	if err != nil {
+		t.Fatalf("inspect detached Storage property after backing recreation: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "::false:recreated-after-descriptor-change"; got != want {
 		t.Fatalf("removed Storage property after descriptor change = %q, want %q", got, want)
 	}
@@ -20386,7 +22389,9 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("update sealed Storage entry through second page: %v", err)
 	}
 	value, err = pageA1.Eval(context.Background(), `[Object.isSealed(localStorage), localStorage.sealSnapshot, localStorage.getItem('sealSnapshot')].join(':')`)
-	if err != nil { t.Fatalf("inspect sealed Storage property: %v", err) }
+	if err != nil {
+		t.Fatalf("inspect sealed Storage property: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "true:updated-after-seal:updated-after-seal"; got != want {
 		t.Fatalf("sealed Storage shared value = %q, want %q", got, want)
 	}
@@ -20395,7 +22400,9 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("freeze second page Storage: %v", err)
 	}
 	value, err = pageA2.Eval(context.Background(), `[Object.isFrozen(localStorage), localStorage.freezeSnapshot, localStorage.getItem('freezeSnapshot')].join(':')`)
-	if err != nil { t.Fatalf("inspect frozen Storage property: %v", err) }
+	if err != nil {
+		t.Fatalf("inspect frozen Storage property: %v", err)
+	}
 	if got, want := fmt.Sprint(value), "true:before-freeze:before-freeze"; got != want {
 		t.Fatalf("frozen Storage initial state = %q, want %q", got, want)
 	}
@@ -20403,14 +22410,15 @@ func TestPageJavaScriptWebStorageContextAndPageIsolation(t *testing.T) {
 		t.Fatalf("update frozen Storage entry through API from first page: %v", err)
 	}
 	value, err = pageA2.Eval(context.Background(), `[localStorage.freezeSnapshot, localStorage.getItem('freezeSnapshot'), localStorage.length].join(':')`)
-	if err != nil { t.Fatalf("inspect frozen property after backing update: %v", err) }
+	if err != nil {
+		t.Fatalf("inspect frozen property after backing update: %v", err)
+	}
 	// The same-origin area still contains frozenClear and sealSnapshot from the preceding cases; updating freezeSnapshot replaces its value without deleting those keys.
 	if got, want := fmt.Sprint(value), "before-freeze:updated-through-storage-api:3"; got != want {
 		t.Fatalf("frozen Storage property/backing state = %q, want %q", got, want)
 	}
 
 }
-
 
 func TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation(t *testing.T) {
 	newServer := func() *httptest.Server {
@@ -20422,32 +22430,55 @@ func TestPageJavaScriptWebStorageSurvivesNavigationWithOriginIsolation(t *testin
 	defer originA.Close()
 	defer originB.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), originA.URL); err != nil { t.Fatal(err) }
-	if _, err := page.Eval(context.Background(), "localStorage.setItem('origin', 'a'); sessionStorage.setItem('tab', 'kept')"); err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), originB.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), originA.URL); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := page.Eval(context.Background(), "localStorage.setItem('origin', 'a'); sessionStorage.setItem('tab', 'kept')"); err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), originB.URL); err != nil {
+		t.Fatal(err)
+	}
 	for _, check := range []struct{ source, want string }{
 		{"localStorage.getItem('origin')", "null"},
 		{"sessionStorage.getItem('tab')", "kept"},
 	} {
 		value, err := page.Eval(context.Background(), check.source)
-		if err != nil { t.Fatalf("Eval(%q) at second origin: %v", check.source, err) }
+		if err != nil {
+			t.Fatalf("Eval(%q) at second origin: %v", check.source, err)
+		}
 		if check.want == "null" {
-			if value != nil { t.Errorf("Eval(%q) at second origin = %#v, want nil (JavaScript null)", check.source, value) }
+			if value != nil {
+				t.Errorf("Eval(%q) at second origin = %#v, want nil (JavaScript null)", check.source, value)
+			}
 			continue
 		}
-		if got := fmt.Sprint(value); got != check.want { t.Errorf("Eval(%q) at second origin = %q, want %q", check.source, got, check.want) }
+		if got := fmt.Sprint(value); got != check.want {
+			t.Errorf("Eval(%q) at second origin = %q, want %q", check.source, got, check.want)
+		}
 	}
-	if _, err := page.Eval(context.Background(), "localStorage.setItem('origin', 'b')"); err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), originA.URL); err != nil { t.Fatal(err) }
+	if _, err := page.Eval(context.Background(), "localStorage.setItem('origin', 'b')"); err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), originA.URL); err != nil {
+		t.Fatal(err)
+	}
 	value, err := page.Eval(context.Background(), "localStorage.getItem('origin') + ':' + sessionStorage.getItem('tab')")
-	if err != nil { t.Fatal(err) }
-	if got := fmt.Sprint(value); got != "a:kept" { t.Fatalf("return navigation storage = %q, want a:kept", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(value); got != "a:kept" {
+		t.Fatalf("return navigation storage = %q, want a:kept", got)
+	}
 }
-
 
 func TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -20525,7 +22556,6 @@ func TestPageChildFramesOwnInitialAboutBlankDocumentsAndDetachLifecycle(t *testi
 	}
 }
 
-
 func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body := "<html><body><p>" + r.URL.Path + "</p>"
@@ -20536,11 +22566,17 @@ func TestChildFrameNavigateCommitsIndependentDocumentAndURL(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	parentDocument := page.Document()
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
@@ -20745,7 +22781,6 @@ func TestChildFrameNavigationOwnsAndRetiresParserRuntime(t *testing.T) {
 	}
 }
 
-
 func TestChildFrameNavigationDoesNotCommitAfterPageClose(t *testing.T) {
 	scriptEntered := make(chan struct{})
 	releaseScript := make(chan struct{})
@@ -20877,11 +22912,17 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child navigation: %v", err)
@@ -20903,7 +22944,6 @@ func TestChildFrameNavigationExecutesInlineAndExternalClassicScripts(t *testing.
 		t.Fatalf("parent Runtime was disturbed by child scripts: parentOnly = %#v, %v", value, evalErr)
 	}
 }
-
 
 func TestChildFrameNavigationExecutesParserBlockingAndDeferredClassicScripts(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -20929,11 +22969,17 @@ func TestChildFrameNavigationExecutesParserBlockingAndDeferredClassicScripts(t *
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child navigation: %v", err)
@@ -20967,11 +23013,17 @@ func TestChildFrameExternalScriptHTTPFailureDispatchesErrorAndContinues(t *testi
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child navigation should recover from an external script HTTP failure: %v", err)
@@ -20987,7 +23039,6 @@ func TestChildFrameExternalScriptHTTPFailureDispatchesErrorAndContinues(t *testi
 		t.Fatalf("child parser session executed %d scripts, want only the preceding inline listener", len(child.parserSession.executedNodes))
 	}
 }
-
 
 func TestChildFrameDocumentTransportFailurePreservesCommittedDocumentAndRuntime(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -21263,18 +23314,28 @@ func TestChildFrameLocalStorageIsScopedToItsFinalOrigin(t *testing.T) {
 	}))
 	defer childServer.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), parentServer.URL); err != nil { t.Fatal(err) }
-	if _, err := page.Eval(context.Background(), `localStorage.setItem("scope", "parent")`); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), parentServer.URL); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := page.Eval(context.Background(), `localStorage.setItem("scope", "parent")`); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	if err := child.Navigate(context.Background(), childServer.URL); err != nil {
 		t.Fatalf("cross-origin child navigation: %v", err)
 	}
 	value, err := page.Eval(context.Background(), `localStorage.getItem("scope")`)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := fmt.Sprint(value); got != "parent" {
 		t.Fatalf("parent localStorage value = %q, want parent after cross-origin child write", got)
 	}
@@ -21289,11 +23350,17 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child navigation: %v", err)
@@ -21319,7 +23386,9 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	if grandchildSession == nil || grandchildSession.owner == nil || grandchild.runtimeCancel == nil {
 		t.Fatal("grandchild frame has no committed Runtime to retire")
 	}
-	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("close page: %v", err)
+	}
 	if child.parserSession != nil || child.runtimeCancel != nil {
 		t.Fatal("Page.Close retained the child frame parser Runtime")
 	}
@@ -21361,7 +23430,6 @@ func TestPageCloseRetiresCommittedChildFrameRuntime(t *testing.T) {
 	}
 }
 
-
 func TestDetachedChildFrameDisconnectsDocumentMutationObserver(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -21376,10 +23444,14 @@ func TestDetachedChildFrameDisconnectsDocumentMutationObserver(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -21464,7 +23536,6 @@ func TestDetachedChildFrameDisconnectsDocumentMutationObserver(t *testing.T) {
 	child.navigation.mu.Unlock()
 }
 
-
 func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -21545,7 +23616,6 @@ func TestPageCloseRejectsCapturedChildDocumentMutationObserver(t *testing.T) {
 		t.Fatalf("captured child mutation observer republished %d Frames after Page.Close", got)
 	}
 }
-
 
 // TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement verifies that
 // repeated Close callers join the first teardown until nested Frame Runtime
@@ -21648,7 +23718,7 @@ func TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement(t *testing.T) {
 
 	sibling.navigation.mu.Unlock()
 	for name, result := range map[string]<-chan error{
-		"first Page.Close": firstClose,
+		"first Page.Close":  firstClose,
 		"second Page.Close": secondClose,
 	} {
 		select {
@@ -22097,10 +24167,14 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
@@ -22115,8 +24189,12 @@ func TestChildFrameNavigationPreservesAncestorDocumentOwnedNestedFrames(t *testi
 		t.Fatal("outer Frame has no owner element")
 	}
 	nestedElement, err := page.Document().CreateElement("iframe")
-	if err != nil { t.Fatal(err) }
-	if err := nestedElement.SetAttribute("id", "ancestor-owned"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := nestedElement.SetAttribute("id", "ancestor-owned"); err != nil {
+		t.Fatal(err)
+	}
 	if err := owner.AppendChild(nestedElement); err != nil {
 		t.Fatalf("append nested iframe under ancestor-owned outer element: %v", err)
 	}
@@ -22285,11 +24363,17 @@ func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) 
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
@@ -22318,12 +24402,13 @@ func TestChildFrameNavigateRejectsDetachedFrameAndCanceledContext(t *testing.T) 
 		t.Fatal("caller cancellation did not stop the in-flight child navigation")
 	}
 
-	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil { t.Fatal(err) }
+	if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
+		t.Fatal(err)
+	}
 	if err := child.Navigate(context.Background(), server.URL); err == nil {
 		t.Fatal("detached child frame accepted navigation")
 	}
 }
-
 
 func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	started := make(chan struct{})
@@ -22339,11 +24424,17 @@ func TestChildFrameRemovalCancelsInFlightNavigation(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("initial child navigation: %v", err)
@@ -22689,10 +24780,14 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
@@ -22720,7 +24815,9 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 	close(releaseDescendant)
 	select {
 	case err := <-descendantResult:
-		if err != nil { t.Fatalf("descendant navigation failed: %v", err) }
+		if err != nil {
+			t.Fatalf("descendant navigation failed: %v", err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("descendant navigation did not commit")
 	}
@@ -23470,15 +25567,23 @@ func TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	doc := page.Document()
 	body := doc.QuerySelector("body")
-	if body == nil { t.Fatal("parent body not found") }
+	if body == nil {
+		t.Fatal("parent body not found")
+	}
 
 	navigationResult := make(chan error, 1)
 	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/slow") }()
@@ -23495,10 +25600,14 @@ func TestFrameTreeReconciliationDoesNotRequirePageRuntimeLock(t *testing.T) {
 	page.reconcileFrameTreeAfterDOMMutation(doc)
 	page.jsMu.Unlock()
 
-	if !child.IsDetached() { t.Fatal("frame reconciliation did not detach child while jsMu was held") }
+	if !child.IsDetached() {
+		t.Fatal("frame reconciliation did not detach child while jsMu was held")
+	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("child navigation succeeded after structural detach") }
+		if err == nil {
+			t.Fatal("child navigation succeeded after structural detach")
+		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("structural detach did not cancel child navigation while jsMu was held")
 	}
@@ -23519,11 +25628,17 @@ func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	slowResult := make(chan error, 1)
 	go func() { slowResult <- child.Navigate(context.Background(), server.URL+"/slow") }()
@@ -23537,7 +25652,9 @@ func TestChildFrameNavigationSupersedesPreviousAttempt(t *testing.T) {
 	}
 	select {
 	case err := <-slowResult:
-		if err == nil { t.Fatal("superseded child navigation unexpectedly succeeded") }
+		if err == nil {
+			t.Fatal("superseded child navigation unexpectedly succeeded")
+		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("replacement navigation did not cancel the previous attempt")
 	}
@@ -23579,13 +25696,21 @@ func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExec
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
-	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatalf("establish stable child context: %v", err) }
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("establish stable child context: %v", err)
+	}
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 		if executionCalls.Add(1) == 1 {
@@ -23599,25 +25724,43 @@ func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExec
 	go func() { firstResult <- child.Navigate(context.Background(), server.URL+"/first-candidate") }()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("first child candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("first child candidate did not enter parser-script execution")
 	}
 
-	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil { t.Fatalf("replacement child navigation: %v", err) }
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
 	replacementDocument := child.Document()
 	replacementSession := child.parserSession
-	if replacementDocument == nil || replacementSession == nil || child.runtimeCancel == nil { t.Fatal("replacement child Runtime was not committed") }
+	if replacementDocument == nil || replacementSession == nil || child.runtimeCancel == nil {
+		t.Fatal("replacement child Runtime was not committed")
+	}
 
 	close(releaseScript)
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded candidate unexpectedly succeeded after late executor error") }
-		if errors.Is(err, sentinelErr) { t.Fatalf("late stale executor error escaped instead of supersession classification: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("superseded parser-script execution did not finish after release")
+		if err == nil {
+			t.Fatal("superseded candidate unexpectedly succeeded after late executor error")
+		}
+		if errors.Is(err, sentinelErr) {
+			t.Fatalf("late stale executor error escaped instead of supersession classification: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("superseded parser-script execution did not finish after release")
 	}
-	if got := executionCalls.Load(); got != 2 { t.Fatalf("parser script executor calls = %d, want 2", got) }
-	if child.Document() != replacementDocument || child.URL() != server.URL+"/replacement" { t.Fatal("late stale executor error replaced the newer committed Document or URL") }
-	if child.parserSession != replacementSession || child.runtimeCancel == nil { t.Fatal("late stale executor error replaced the newer committed Runtime") }
-	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" { t.Fatal("newer replacement Document was mutated by the stale candidate") }
+	if got := executionCalls.Load(); got != 2 {
+		t.Fatalf("parser script executor calls = %d, want 2", got)
+	}
+	if child.Document() != replacementDocument || child.URL() != server.URL+"/replacement" {
+		t.Fatal("late stale executor error replaced the newer committed Document or URL")
+	}
+	if child.parserSession != replacementSession || child.runtimeCancel == nil {
+		t.Fatal("late stale executor error replaced the newer committed Runtime")
+	}
+	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" {
+		t.Fatal("newer replacement Document was mutated by the stale candidate")
+	}
 }
 
 func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess(t *testing.T) {
@@ -23641,13 +25784,21 @@ func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExec
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
-	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatalf("establish stable child context: %v", err) }
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("establish stable child context: %v", err)
+	}
 	stableDocument := child.Document()
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
@@ -23662,25 +25813,43 @@ func TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExec
 	go func() { firstResult <- child.Navigate(context.Background(), server.URL+"/first-candidate") }()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("first child candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("first child candidate did not enter parser-script execution")
 	}
 
-	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil { t.Fatalf("replacement child navigation: %v", err) }
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement child navigation: %v", err)
+	}
 	replacementDocument := child.Document()
 	replacementSession := child.parserSession
-	if replacementDocument == nil || replacementSession == nil || child.runtimeCancel == nil { t.Fatal("replacement child Runtime was not committed") }
-	if replacementDocument == stableDocument { t.Fatal("replacement navigation did not replace the stable Document") }
+	if replacementDocument == nil || replacementSession == nil || child.runtimeCancel == nil {
+		t.Fatal("replacement child Runtime was not committed")
+	}
+	if replacementDocument == stableDocument {
+		t.Fatal("replacement navigation did not replace the stable Document")
+	}
 
 	close(releaseScript)
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded candidate unexpectedly succeeded after late executor return") }
-	case <-time.After(3 * time.Second): t.Fatal("superseded parser-script execution did not finish after release")
+		if err == nil {
+			t.Fatal("superseded candidate unexpectedly succeeded after late executor return")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("superseded parser-script execution did not finish after release")
 	}
-	if got := executionCalls.Load(); got != 2 { t.Fatalf("parser script executor calls = %d, want 2", got) }
-	if child.Document() != replacementDocument || child.URL() != server.URL+"/replacement" { t.Fatal("late stale candidate replaced the newer committed Document or URL") }
-	if child.parserSession != replacementSession || child.runtimeCancel == nil { t.Fatal("late stale candidate replaced the newer committed Runtime") }
-	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" { t.Fatal("newer replacement Document was mutated by the stale candidate") }
+	if got := executionCalls.Load(); got != 2 {
+		t.Fatalf("parser script executor calls = %d, want 2", got)
+	}
+	if child.Document() != replacementDocument || child.URL() != server.URL+"/replacement" {
+		t.Fatal("late stale candidate replaced the newer committed Document or URL")
+	}
+	if child.parserSession != replacementSession || child.runtimeCancel == nil {
+		t.Fatal("late stale candidate replaced the newer committed Runtime")
+	}
+	if got := child.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" {
+		t.Fatal("newer replacement Document was mutated by the stale candidate")
+	}
 }
 func TestChildFrameNavigationSupersedesCandidateDuringScriptExecution(t *testing.T) {
 	scriptEntered := make(chan struct{})
@@ -23791,15 +25960,25 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScri
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatal(err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatal(err)
+	}
 	descendant := outer.Children()[0]
-	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatal(err)
+	}
 	stableDocument, stableURL := descendant.Document(), descendant.URL()
 	stableErrors := descendant.ResourceErrors()
 	if len(stableErrors) != 1 || stableErrors[0] == nil {
@@ -23816,18 +25995,24 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantCandidateAfterParserScri
 	go func() { descendantResult <- descendant.Navigate(context.Background(), server.URL+"/candidate") }()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("descendant candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant candidate did not enter parser-script execution")
 	}
 
 	if err := outer.Navigate(context.Background(), server.URL+"/outer-replacement"); err != nil {
 		t.Fatalf("replacement ancestor Navigate: %v", err)
 	}
-	if !descendant.IsDetached() { t.Fatal("ancestor replacement did not detach the descendant Frame") }
+	if !descendant.IsDetached() {
+		t.Fatal("ancestor replacement did not detach the descendant Frame")
+	}
 	close(releaseScript)
 	select {
 	case err := <-descendantResult:
-		if err == nil { t.Fatal("late successful parser executor allowed detached descendant candidate to commit") }
-	case <-time.After(3 * time.Second): t.Fatal("descendant navigation did not exit after parser executor was released")
+		if err == nil {
+			t.Fatal("late successful parser executor allowed detached descendant candidate to commit")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not exit after parser executor was released")
 	}
 	if descendant.Document() != stableDocument || descendant.URL() != stableURL {
 		t.Fatal("late parser executor success replaced the detached descendant's committed snapshot")
@@ -23956,18 +26141,30 @@ func TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScri
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatal(err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatal(err)
+	}
 	descendant := outer.Children()[0]
-	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	if err := descendant.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatal(err)
+	}
 	stableDocument, stableURL := descendant.Document(), descendant.URL()
 	stableSession := descendant.parserSession
-	if stableDocument == nil || stableSession == nil || descendant.runtimeCancel == nil { t.Fatal("descendant did not retain its committed Document and Runtime") }
+	if stableDocument == nil || stableSession == nil || descendant.runtimeCancel == nil {
+		t.Fatal("descendant did not retain its committed Document and Runtime")
+	}
 	ancestorDocument, ancestorURL := outer.Document(), outer.URL()
 
 	ancestorContext, cancelAncestor := context.WithCancel(context.Background())
@@ -23976,7 +26173,8 @@ func TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScri
 	go func() { ancestorResult <- outer.Navigate(ancestorContext, server.URL+"/ancestor-candidate") }()
 	select {
 	case <-ancestorStarted:
-	case <-time.After(3 * time.Second): t.Fatal("ancestor candidate request did not start")
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
 	}
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
@@ -23985,35 +26183,57 @@ func TestCanceledAncestorNavigationPreservesDescendantRuntimeAfterLateParserScri
 		return scriptErr
 	})
 	descendantResult := make(chan error, 1)
-	go func() { descendantResult <- descendant.Navigate(context.Background(), server.URL+"/descendant-candidate") }()
+	go func() {
+		descendantResult <- descendant.Navigate(context.Background(), server.URL+"/descendant-candidate")
+	}()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("descendant candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant candidate did not enter parser-script execution")
 	}
 
 	cancelAncestor()
 	select {
 	case err := <-ancestorResult:
-		if !errors.Is(err, context.Canceled) { t.Fatalf("ancestor navigation error = %v, want context.Canceled", err) }
-	case <-time.After(3 * time.Second): t.Fatal("canceled ancestor navigation did not return")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("ancestor navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("canceled ancestor navigation did not return")
 	}
 	select {
 	case <-ancestorCanceled:
-	case <-time.After(3 * time.Second): t.Fatal("ancestor request did not observe cancellation")
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor request did not observe cancellation")
 	}
-	if outer.IsDetached() || descendant.IsDetached() { t.Fatal("canceling the ancestor candidate detached an existing Frame") }
-	if outer.Document() != ancestorDocument || outer.URL() != ancestorURL { t.Fatal("canceled ancestor candidate changed the committed ancestor snapshot") }
+	if outer.IsDetached() || descendant.IsDetached() {
+		t.Fatal("canceling the ancestor candidate detached an existing Frame")
+	}
+	if outer.Document() != ancestorDocument || outer.URL() != ancestorURL {
+		t.Fatal("canceled ancestor candidate changed the committed ancestor snapshot")
+	}
 
 	close(releaseScript)
 	select {
 	case err := <-descendantResult:
-		if !errors.Is(err, scriptErr) { t.Fatalf("descendant navigation error = %v, want late parser script error %v", err, scriptErr) }
-	case <-time.After(3 * time.Second): t.Fatal("descendant navigation did not finish after late executor error")
+		if !errors.Is(err, scriptErr) {
+			t.Fatalf("descendant navigation error = %v, want late parser script error %v", err, scriptErr)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not finish after late executor error")
 	}
-	if descendant.IsDetached() || descendant.Parent() != outer { t.Fatal("descendant Frame detached after ancestor cancellation") }
-	if descendant.Document() != stableDocument || descendant.URL() != stableURL { t.Fatal("failed late candidate replaced the committed descendant Document or URL") }
-	if descendant.parserSession != stableSession || descendant.runtimeCancel == nil { t.Fatal("failed late candidate replaced the committed descendant Runtime") }
-	if got := stableDocument.GetElementByID("state"); got == nil || got.TextContent() != "stable descendant" { t.Fatal("committed descendant Document was mutated by the failed candidate") }
+	if descendant.IsDetached() || descendant.Parent() != outer {
+		t.Fatal("descendant Frame detached after ancestor cancellation")
+	}
+	if descendant.Document() != stableDocument || descendant.URL() != stableURL {
+		t.Fatal("failed late candidate replaced the committed descendant Document or URL")
+	}
+	if descendant.parserSession != stableSession || descendant.runtimeCancel == nil {
+		t.Fatal("failed late candidate replaced the committed descendant Runtime")
+	}
+	if got := stableDocument.GetElementByID("state"); got == nil || got.TextContent() != "stable descendant" {
+		t.Fatal("committed descendant Document was mutated by the failed candidate")
+	}
 }
 func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfterLateExecutorSuccess(t *testing.T) {
 	ancestorStarted := make(chan struct{})
@@ -24039,13 +26259,21 @@ func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfter
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatal(err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatal(err)
+	}
 	descendant := outer.Children()[0]
 	stableDocument, stableURL := outer.Document(), outer.URL()
 
@@ -24055,7 +26283,8 @@ func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfter
 	go func() { ancestorResult <- outer.Navigate(ancestorContext, server.URL+"/ancestor-candidate") }()
 	select {
 	case <-ancestorStarted:
-	case <-time.After(3 * time.Second): t.Fatal("ancestor candidate request did not start")
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
 	}
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
@@ -24064,36 +26293,54 @@ func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecutionAfter
 		return nil
 	})
 	descendantResult := make(chan error, 1)
-	go func() { descendantResult <- descendant.Navigate(context.Background(), server.URL+"/descendant-candidate") }()
+	go func() {
+		descendantResult <- descendant.Navigate(context.Background(), server.URL+"/descendant-candidate")
+	}()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("descendant candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant candidate did not enter parser-script execution")
 	}
 
 	cancelAncestor()
 	select {
 	case err := <-ancestorResult:
-		if !errors.Is(err, context.Canceled) { t.Fatalf("ancestor navigation error = %v, want context.Canceled", err) }
-	case <-time.After(3 * time.Second): t.Fatal("canceled ancestor navigation did not return")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("ancestor navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("canceled ancestor navigation did not return")
 	}
 	select {
 	case <-ancestorCanceled:
-	case <-time.After(3 * time.Second): t.Fatal("ancestor request did not observe cancellation")
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor request did not observe cancellation")
 	}
-	if outer.IsDetached() || descendant.IsDetached() { t.Fatal("canceling the ancestor candidate detached an existing Frame") }
-	if outer.Document() != stableDocument || outer.URL() != stableURL { t.Fatal("canceled ancestor candidate changed the committed ancestor snapshot") }
+	if outer.IsDetached() || descendant.IsDetached() {
+		t.Fatal("canceling the ancestor candidate detached an existing Frame")
+	}
+	if outer.Document() != stableDocument || outer.URL() != stableURL {
+		t.Fatal("canceled ancestor candidate changed the committed ancestor snapshot")
+	}
 
 	close(releaseScript)
 	select {
 	case err := <-descendantResult:
-		if err != nil { t.Fatalf("descendant navigation did not survive ancestor cancellation: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("descendant navigation did not finish after late executor success")
+		if err != nil {
+			t.Fatalf("descendant navigation did not survive ancestor cancellation: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not finish after late executor success")
 	}
-	if descendant.IsDetached() || descendant.Parent() != outer { t.Fatal("descendant Frame detached after ancestor cancellation") }
+	if descendant.IsDetached() || descendant.Parent() != outer {
+		t.Fatal("descendant Frame detached after ancestor cancellation")
+	}
 	if got := descendant.Document().GetElementByID("state"); got == nil || got.TextContent() != "late descendant candidate" {
 		t.Fatal("late descendant candidate Document was not committed")
 	}
-	if descendant.parserSession == nil || descendant.runtimeCancel == nil { t.Fatal("late descendant candidate Runtime was not committed") }
+	if descendant.parserSession == nil || descendant.runtimeCancel == nil {
+		t.Fatal("late descendant candidate Runtime was not committed")
+	}
 }
 func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecution(t *testing.T) {
 	ancestorStarted := make(chan struct{})
@@ -24119,13 +26366,21 @@ func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecution(t *t
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatal(err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatal(err)
+	}
 	descendant := outer.Children()[0]
 	stableDocument, stableURL := outer.Document(), outer.URL()
 
@@ -24135,7 +26390,8 @@ func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecution(t *t
 	go func() { ancestorResult <- outer.Navigate(ancestorContext, server.URL+"/ancestor-candidate") }()
 	select {
 	case <-ancestorStarted:
-	case <-time.After(3 * time.Second): t.Fatal("ancestor candidate request did not start")
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
 	}
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
@@ -24148,21 +26404,28 @@ func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecution(t *t
 		}
 	})
 	descendantResult := make(chan error, 1)
-	go func() { descendantResult <- descendant.Navigate(context.Background(), server.URL+"/descendant-candidate") }()
+	go func() {
+		descendantResult <- descendant.Navigate(context.Background(), server.URL+"/descendant-candidate")
+	}()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("descendant candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant candidate did not enter parser-script execution")
 	}
 
 	cancelAncestor()
 	select {
 	case err := <-ancestorResult:
-		if !errors.Is(err, context.Canceled) { t.Fatalf("ancestor navigation error = %v, want context.Canceled", err) }
-	case <-time.After(3 * time.Second): t.Fatal("canceled ancestor navigation did not return")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("ancestor navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("canceled ancestor navigation did not return")
 	}
 	select {
 	case <-ancestorCanceled:
-	case <-time.After(3 * time.Second): t.Fatal("ancestor request did not observe cancellation")
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor request did not observe cancellation")
 	}
 	if outer.IsDetached() || descendant.IsDetached() || descendant.Parent() != outer {
 		t.Fatal("canceling the ancestor candidate detached the descendant Frame")
@@ -24174,14 +26437,21 @@ func TestCanceledAncestorNavigationPreservesDescendantParserScriptExecution(t *t
 	close(releaseScript)
 	select {
 	case err := <-descendantResult:
-		if err != nil { t.Fatalf("descendant navigation did not survive ancestor cancellation: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("descendant navigation did not finish after script release")
+		if err != nil {
+			t.Fatalf("descendant navigation did not survive ancestor cancellation: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("descendant navigation did not finish after script release")
 	}
-	if descendant.IsDetached() || descendant.Parent() != outer { t.Fatal("descendant Frame detached after ancestor cancellation") }
+	if descendant.IsDetached() || descendant.Parent() != outer {
+		t.Fatal("descendant Frame detached after ancestor cancellation")
+	}
 	if got := descendant.Document().GetElementByID("state"); got == nil || got.TextContent() != "descendant candidate" {
 		t.Fatal("descendant candidate Document was not committed")
 	}
-	if descendant.parserSession == nil || descendant.runtimeCancel == nil { t.Fatal("descendant candidate Runtime was not committed") }
+	if descendant.parserSession == nil || descendant.runtimeCancel == nil {
+		t.Fatal("descendant candidate Runtime was not committed")
+	}
 }
 func TestChildFrameConcurrentNavigationsDoNotDeadlock(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -24189,15 +26459,21 @@ func TestChildFrameConcurrentNavigationsDoNotDeadlock(t *testing.T) {
 			_, _ = w.Write([]byte("<html><body><iframe></iframe></body></html>"))
 			return
 		}
-		_, _ = w.Write([]byte("<html><body><p>"+r.URL.Path+"</p></body></html>"))
+		_, _ = w.Write([]byte("<html><body><p>" + r.URL.Path + "</p></body></html>"))
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 
 	const attempts = 12
@@ -24304,7 +26580,9 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 	child := page.MainFrame().Children()[0]
 	var observedRequests []string
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil { observedRequests = append(observedRequests, request.URL.Path) }
+		if request.URL != nil {
+			observedRequests = append(observedRequests, request.URL.Path)
+		}
 	})
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate child: %v", err)
@@ -24313,7 +26591,9 @@ func TestChildFrameNavigateLoadsExternalStylesheets(t *testing.T) {
 		t.Fatalf("child stylesheet and @import requests = %d, want 2", got)
 	}
 	observed := make(map[string]int, len(observedRequests))
-	for _, path := range observedRequests { observed[path]++ }
+	for _, path := range observedRequests {
+		observed[path]++
+	}
 	for _, path := range []string{"/child", "/child.css", "/nested.css"} {
 		if observed[path] != 1 {
 			t.Fatalf("OnRequest observed %q %d times; all child stylesheet requests: %v", path, observed[path], observedRequests)
@@ -24483,7 +26763,9 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	child := page.MainFrame().Children()[0]
 	var observedRequests []string
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil { observedRequests = append(observedRequests, request.URL.Path) }
+		if request.URL != nil {
+			observedRequests = append(observedRequests, request.URL.Path)
+		}
 	})
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("navigate child: %v", err)
@@ -24492,7 +26774,9 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 		t.Fatalf("child image requests = %d, want 4", got)
 	}
 	observed := make(map[string]int, len(observedRequests))
-	for _, path := range observedRequests { observed[path]++ }
+	for _, path := range observedRequests {
+		observed[path]++
+	}
 	for _, path := range []string{"/child", "/child.css", "/inline.png", "/broken.png", "/invalid.png", "/background.png"} {
 		if observed[path] != 1 {
 			t.Fatalf("OnRequest observed %q %d times; all child resource requests: %v", path, observed[path], observedRequests)
@@ -24536,7 +26820,6 @@ func TestChildFrameNavigateLoadsImagesAndBackgroundImages(t *testing.T) {
 	}
 }
 
-
 // Stage 2737: canceled child CSS imports must not notify observers after their
 // owning Frame is detached or the Page is closed.
 func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *testing.T) {
@@ -24562,16 +26845,24 @@ func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *
 			defer server.Close()
 
 			browser, err := New()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			defer browser.Close()
 			page, err := browser.NewPage()
-			if err != nil { t.Fatal(err) }
-			if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+				t.Fatal(err)
+			}
 			child := page.MainFrame().Children()[0]
 
 			var observed []string
 			page.OnRequest(func(request *http.Request, _ *http.Response) {
-				if request.URL != nil { observed = append(observed, request.URL.Path) }
+				if request.URL != nil {
+					observed = append(observed, request.URL.Path)
+				}
 			})
 			navigationResult := make(chan error, 1)
 			go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/child") }()
@@ -24596,11 +26887,15 @@ func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *
 					t.Fatal("child frame remained attached after its iframe element was removed")
 				}
 			case "close":
-				if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+				if err := page.Close(); err != nil {
+					t.Fatalf("close page: %v", err)
+				}
 			}
 			select {
 			case err := <-navigationResult:
-				if err == nil { t.Fatal("child navigation succeeded after its import was canceled") }
+				if err == nil {
+					t.Fatal("child navigation succeeded after its import was canceled")
+				}
 			case <-time.After(2 * time.Second):
 				t.Fatal("canceling child import did not unblock navigation")
 			}
@@ -24612,7 +26907,6 @@ func TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads(t *
 		})
 	}
 }
-
 
 // Stage 2779: detaching a child frame from an observer must stop the current callback batch.
 func TestChildFrameDetachFromOnRequestStopsDispatch(t *testing.T) {
@@ -24629,24 +26923,32 @@ func TestChildFrameDetachFromOnRequestStopsDispatch(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	child := page.MainFrame().Children()[0]
 	first, second := 0, 0
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL == nil || request.URL.Path != "/child" { return }
+		if request.URL == nil || request.URL.Path != "/child" {
+			return
+		}
 		first++
 		if err := page.Document().QuerySelector("body").RemoveChild(child.Element()); err != nil {
 			t.Errorf("detach child frame from OnRequest callback: %v", err)
 		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil && request.URL.Path == "/child" { second++ }
+		if request.URL != nil && request.URL.Path == "/child" {
+			second++
+		}
 	})
 	err = child.Navigate(context.Background(), server.URL+"/child")
 	if err == nil {
@@ -24685,10 +26987,14 @@ func TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing(t *tes
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
@@ -24699,7 +27005,9 @@ func TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing(t *tes
 	}
 
 	oldErr := child.Navigate(context.Background(), server.URL+"/child")
-	if replacementErr != nil { t.Fatalf("replacement child navigation: %v", replacementErr) }
+	if replacementErr != nil {
+		t.Fatalf("replacement child navigation: %v", replacementErr)
+	}
 	if oldErr == nil || !strings.Contains(oldErr.Error(), "superseded by a newer navigation") {
 		t.Fatalf("old child navigation error = %v, want superseded navigation error", oldErr)
 	}
@@ -24722,17 +27030,23 @@ func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	child := page.MainFrame().Children()[0]
 	firstOld, secondOld, replacementSeen := 0, 0, 0
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL == nil { return }
+		if request.URL == nil {
+			return
+		}
 		switch request.URL.Path {
 		case "/old":
 			firstOld++
@@ -24744,7 +27058,9 @@ func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil && request.URL.Path == "/old" { secondOld++ }
+		if request.URL != nil && request.URL.Path == "/old" {
+			secondOld++
+		}
 	})
 	oldErr := child.Navigate(context.Background(), server.URL+"/old")
 	if oldErr == nil {
@@ -24785,10 +27101,14 @@ func TestChildFrameNavigationDoesNotCommitWhenContextCancelsAfterLastParserScrip
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -24839,10 +27159,14 @@ func TestChildFrameNavigationClassifiesCancellationWhenDocumentParserReturnsEmpt
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -24858,7 +27182,9 @@ func TestChildFrameNavigationClassifiesCancellationWhenDocumentParserReturnsEmpt
 		return (html5DocumentParser{}).Parse(ctx, reader)
 	})
 	oldErr := child.Navigate(context.Background(), server.URL+"/old")
-	if replacementErr != nil { t.Fatalf("replacement navigation from document parser: %v", replacementErr) }
+	if replacementErr != nil {
+		t.Fatalf("replacement navigation from document parser: %v", replacementErr)
+	}
 	if oldErr == nil || !strings.Contains(oldErr.Error(), "frame navigation superseded by a newer navigation") {
 		t.Fatalf("old child navigation error = %v, want superseded navigation error", oldErr)
 	}
@@ -24884,10 +27210,14 @@ func TestChildFrameNavigationFromScriptResourceObserverSupersedesDispatch(t *tes
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -24899,7 +27229,9 @@ func TestChildFrameNavigationFromScriptResourceObserverSupersedesDispatch(t *tes
 		}
 	})
 	oldErr := child.Navigate(context.Background(), server.URL+"/old")
-	if replacementErr != nil { t.Fatalf("replacement navigation from script request observer: %v", replacementErr) }
+	if replacementErr != nil {
+		t.Fatalf("replacement navigation from script request observer: %v", replacementErr)
+	}
 	if oldErr == nil || !strings.Contains(oldErr.Error(), "frame navigation superseded by a newer navigation") {
 		t.Fatalf("old child navigation error = %v, want frame navigation superseded error", oldErr)
 	}
@@ -24925,10 +27257,14 @@ func TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch(t *testing.T) 
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -24936,22 +27272,32 @@ func TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch(t *testing.T) 
 	var events []string
 	var replacementErr error
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL == nil { return }
+		if request.URL == nil {
+			return
+		}
 		events = append(events, "observer-one:"+request.URL.Path)
-		if request.URL.Path == "/old" { panic("old child response observer panic") }
+		if request.URL.Path == "/old" {
+			panic("old child response observer panic")
+		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil { events = append(events, "observer-two:"+request.URL.Path) }
+		if request.URL != nil {
+			events = append(events, "observer-two:"+request.URL.Path)
+		}
 	})
 	page.OnRequestError(func(request *http.Request, _ error) {
-		if request.URL == nil { return }
+		if request.URL == nil {
+			return
+		}
 		events = append(events, "error-one:"+request.URL.Path)
 		if request.URL.Path == "/old" {
 			replacementErr = child.Navigate(context.Background(), server.URL+"/replacement")
 		}
 	})
 	page.OnRequestError(func(request *http.Request, _ error) {
-		if request.URL != nil { events = append(events, "error-two:"+request.URL.Path) }
+		if request.URL != nil {
+			events = append(events, "error-two:"+request.URL.Path)
+		}
 	})
 	oldErr := child.Navigate(context.Background(), server.URL+"/old")
 	if replacementErr != nil {
@@ -25002,16 +27348,24 @@ func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T)
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 
 	var observed []string
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil { observed = append(observed, request.URL.Path) }
+		if request.URL != nil {
+			observed = append(observed, request.URL.Path)
+		}
 	})
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- child.Navigate(context.Background(), server.URL+"/child") }()
@@ -25026,7 +27380,9 @@ func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T)
 	}
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded child navigation unexpectedly succeeded") }
+		if err == nil {
+			t.Fatal("superseded child navigation unexpectedly succeeded")
+		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("replacement navigation did not cancel the in-flight import")
 	}
@@ -25043,19 +27399,20 @@ func TestChildFrameCSSImportObserverSuppressesSupersededNavigation(t *testing.T)
 	}
 }
 
-
 // Stage 2738: parser sessions validate their injected host and retire with
 // the host-owned context rather than relying on a Page-global Runtime owner.
 func TestParserScriptExecutionHostValidationAndCancellation(t *testing.T) {
 	doc := newDocument()
 	baseURL, err := url.Parse("https://child.example/document")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	validHost := parserScriptExecutionHost{
-		ownerContext: context.Background(),
-		localStorage: func(*url.URL) (*Storage, error) { return NewStorage(), nil },
+		ownerContext:   context.Background(),
+		localStorage:   func(*url.URL) (*Storage, error) { return NewStorage(), nil },
 		sessionStorage: func() *Storage { return NewStorage() },
-		notifyChange: func(*Document, bool) {},
+		notifyChange:   func(*Document, bool) {},
 	}
 	if _, err := newParserScriptExecutionSessionWithHost(nil, baseURL, nil, validHost); err == nil {
 		t.Fatal("nil document was accepted")
@@ -25086,10 +27443,16 @@ func TestParserScriptExecutionHostValidationAndCancellation(t *testing.T) {
 	host := validHost
 	host.ownerContext = ownerContext
 	host.notifyChange = func(_ *Document, synchronous bool) {
-		if synchronous { syncNotifications.Add(1) } else { asyncNotifications.Add(1) }
+		if synchronous {
+			syncNotifications.Add(1)
+		} else {
+			asyncNotifications.Add(1)
+		}
 	}
 	session, err := newParserScriptExecutionSessionWithHost(doc, baseURL, []uint64{7}, host)
-	if err != nil { t.Fatalf("create host-backed parser session: %v", err) }
+	if err != nil {
+		t.Fatalf("create host-backed parser session: %v", err)
+	}
 	if session.owner == nil || session.owner.generation != 7 {
 		t.Fatalf("Runtime owner = %#v, want generation 7", session.owner)
 	}
@@ -25112,7 +27475,6 @@ func TestParserScriptExecutionHostValidationAndCancellation(t *testing.T) {
 	}
 }
 
-
 // TestParserSessionCommitNotificationHandoffConcurrentMutations verifies
 // mutations racing the parser-session commit boundary are published exactly
 // once, regardless of which side of committed.Store(true) they observe.
@@ -25125,8 +27487,8 @@ func TestParserSessionCommitNotificationHandoffConcurrentMutations(t *testing.T)
 	var synchronous atomic.Int32
 	var asynchronous atomic.Int32
 	host := parserScriptExecutionHost{
-		ownerContext: context.Background(),
-		localStorage: func(*url.URL) (*Storage, error) { return NewStorage(), nil },
+		ownerContext:   context.Background(),
+		localStorage:   func(*url.URL) (*Storage, error) { return NewStorage(), nil },
 		sessionStorage: func() *Storage { return NewStorage() },
 		notifyChange: func(_ *Document, sync bool) {
 			if sync {
@@ -25167,41 +27529,57 @@ func TestParserSessionCommitNotificationHandoffConcurrentMutations(t *testing.T)
 	}
 }
 
-
 // Stage 2738: the legacy Page constructor remains a thin, behavior-preserving
 // adapter over the injected parser-session host.
 func TestPageParserScriptSessionWrapperPreservesHostServices(t *testing.T) {
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	doc := newDocument()
 	baseURL, err := url.Parse("https://wrapper.example/document")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 19)
-	if err != nil { t.Fatalf("create Page parser session: %v", err) }
+	if err != nil {
+		t.Fatalf("create Page parser session: %v", err)
+	}
 	defer session.owner.close()
 
-	if session.document != doc { t.Fatal("Page wrapper did not retain the supplied Document") }
+	if session.document != doc {
+		t.Fatal("Page wrapper did not retain the supplied Document")
+	}
 	if session.owner == nil || session.owner.generation != 19 {
 		t.Fatalf("Page Runtime owner = %#v, want generation 19", session.owner)
 	}
 	if session.bridge == nil || session.bridge.document != doc {
 		t.Fatal("Page wrapper did not initialize a DOM bridge for the supplied Document")
 	}
-	if session.executor == nil { t.Fatal("Page wrapper did not select a script executor") }
-	if session.notifyChange == nil { t.Fatal("Page wrapper did not inject mutation notifications") }
-	if session.eventLoop == nil { t.Fatal("Page wrapper did not initialize a browser event loop") }
+	if session.executor == nil {
+		t.Fatal("Page wrapper did not select a script executor")
+	}
+	if session.notifyChange == nil {
+		t.Fatal("Page wrapper did not inject mutation notifications")
+	}
+	if session.eventLoop == nil {
+		t.Fatal("Page wrapper did not initialize a browser event loop")
+	}
 }
-
 
 // Stage 2738: classic-script response commit semantics are independent of
 // whether the navigation host belongs to the Page or a child Frame.
 func TestCommitFetchedScriptResourceWithHost(t *testing.T) {
 	finalURL, err := url.Parse("https://scripts.example/app.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	t.Run("success notifies and records candidate resource", func(t *testing.T) {
 		resource := &ResourceResponse{FinalURL: finalURL, StatusCode: http.StatusOK, Body: []byte("window.ready = true;")}
@@ -25211,15 +27589,21 @@ func TestCommitFetchedScriptResourceWithHost(t *testing.T) {
 		body, sourceURL, err := commitFetchedScriptResourceWithHost(context.Background(), fetched, candidate,
 			func(_ *http.Request, _ *http.Response, got []byte) {
 				notified++
-				if string(got) != "window.ready = true;" { t.Errorf("notified body = %q", got) }
+				if string(got) != "window.ready = true;" {
+					t.Errorf("notified body = %q", got)
+				}
 			},
 			func(_ *url.URL, cause error) error { return cause },
 		)
-		if err != nil { t.Fatalf("commit fetched script: %v", err) }
+		if err != nil {
+			t.Fatalf("commit fetched script: %v", err)
+		}
 		if body != "window.ready = true;" || sourceURL != finalURL.String() {
 			t.Fatalf("commit result = (%q, %q)", body, sourceURL)
 		}
-		if notified != 1 { t.Fatalf("notifications = %d, want 1", notified) }
+		if notified != 1 {
+			t.Fatalf("notifications = %d, want 1", notified)
+		}
 		if len(candidate.loadedResources) != 1 || candidate.loadedResources[0] != resource {
 			t.Fatalf("candidate resources = %#v, want fetched resource", candidate.loadedResources)
 		}
@@ -25233,9 +27617,15 @@ func TestCommitFetchedScriptResourceWithHost(t *testing.T) {
 			func(*http.Request, *http.Response, []byte) { notified++ },
 			func(_ *url.URL, cause error) error { return cause },
 		)
-		if !errors.Is(err, errScriptHTTPStatus) { t.Fatalf("error = %v, want script HTTP status", err) }
-		if notified != 1 { t.Fatalf("notifications = %d, want 1", notified) }
-		if len(candidate.loadedResources) != 0 { t.Fatalf("failed response was committed: %#v", candidate.loadedResources) }
+		if !errors.Is(err, errScriptHTTPStatus) {
+			t.Fatalf("error = %v, want script HTTP status", err)
+		}
+		if notified != 1 {
+			t.Fatalf("notifications = %d, want 1", notified)
+		}
+		if len(candidate.loadedResources) != 0 {
+			t.Fatalf("failed response was committed: %#v", candidate.loadedResources)
+		}
 	})
 
 	t.Run("cancellation is classified by the injected host", func(t *testing.T) {
@@ -25252,18 +27642,21 @@ func TestCommitFetchedScriptResourceWithHost(t *testing.T) {
 				return fmt.Errorf("frame navigation canceled: %w", cause)
 			},
 		)
-		if !classified { t.Fatal("host cancellation classifier was not invoked with the final URL and context error") }
-		if !errors.Is(err, context.Canceled) { t.Fatalf("error = %v, want context cancellation", err) }
+		if !classified {
+			t.Fatal("host cancellation classifier was not invoked with the final URL and context error")
+		}
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("error = %v, want context cancellation", err)
+		}
 	})
 }
 
-
 type parserScriptHostTestFetcher struct {
 	response *ResourceResponse
-	request ResourceRequest
+	request  ResourceRequest
 	maxBytes int64
-	calls int
-	err error
+	calls    int
+	err      error
 }
 
 func (f *parserScriptHostTestFetcher) Fetch(_ context.Context, request ResourceRequest, maxBytes int64, _ *ResourceBudget) (*ResourceResponse, error) {
@@ -25277,19 +27670,27 @@ func (f *parserScriptHostTestFetcher) Fetch(_ context.Context, request ResourceR
 // immutable response-snapshot behavior without sharing navigation state.
 func TestFetchScriptResourceWithHost(t *testing.T) {
 	requestedURL, err := url.Parse("https://scripts.example/original.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	finalURL, err := url.Parse("https://cdn.example/final.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	t.Run("uses the tightest byte limit and preserves redirect snapshot", func(t *testing.T) {
 		fetcher := &parserScriptHostTestFetcher{response: &ResourceResponse{
 			FinalURL: finalURL, StatusCode: http.StatusOK,
 			Header: http.Header{"Content-Type": []string{"text/javascript"}},
-			Body: []byte("globalThis.loaded = true;"),
+			Body:   []byte("globalThis.loaded = true;"),
 		}}
 		fetched, err := fetchScriptResourceWithHost(context.Background(), fetcher, 1024, requestedURL, NewResourceBudget(4096), 512)
-		if err != nil { t.Fatalf("fetch script: %v", err) }
-		if fetcher.calls != 1 || fetcher.maxBytes != 512 { t.Fatalf("fetch calls/limit = %d/%d", fetcher.calls, fetcher.maxBytes) }
+		if err != nil {
+			t.Fatalf("fetch script: %v", err)
+		}
+		if fetcher.calls != 1 || fetcher.maxBytes != 512 {
+			t.Fatalf("fetch calls/limit = %d/%d", fetcher.calls, fetcher.maxBytes)
+		}
 		if fetcher.request.Kind != ResourceKindClassicScript || fetcher.request.Initiator != "script" || fetcher.request.Method != http.MethodGet {
 			t.Fatalf("request metadata = %#v", fetcher.request)
 		}
@@ -25299,8 +27700,12 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 		if fetched.finalURL.String() != finalURL.String() || fetched.request.URL.String() != finalURL.String() {
 			t.Fatalf("final request URL = %v / %v", fetched.finalURL, fetched.request.URL)
 		}
-		if string(fetched.resource.Body) != "globalThis.loaded = true;" { t.Fatalf("body = %q", fetched.resource.Body) }
-		if fetched.response == nil || fetched.response.StatusCode != http.StatusOK { t.Fatal("response snapshot was not initialized") }
+		if string(fetched.resource.Body) != "globalThis.loaded = true;" {
+			t.Fatalf("body = %q", fetched.resource.Body)
+		}
+		if fetched.response == nil || fetched.response.StatusCode != http.StatusOK {
+			t.Fatal("response snapshot was not initialized")
+		}
 	})
 
 	t.Run("preserves frame-specific request metadata and remaining byte budget", func(t *testing.T) {
@@ -25315,7 +27720,9 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 			Method: http.MethodGet, Header: headers,
 		}
 		fetched, err := fetchScriptResourceWithRequest(context.Background(), fetcher, 1024, request, NewResourceBudget(4096), 128)
-		if err != nil { t.Fatalf("fetch frame script: %v", err) }
+		if err != nil {
+			t.Fatalf("fetch frame script: %v", err)
+		}
 		if fetcher.calls != 1 || fetcher.maxBytes != 128 {
 			t.Fatalf("fetch calls/limit = %d/%d, want 1/128", fetcher.calls, fetcher.maxBytes)
 		}
@@ -25342,7 +27749,9 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 		headers.Set("X-Caller", "unchanged")
 		request := ResourceRequest{URL: requestedURL, Header: headers}
 		fetched, err := fetchScriptResourceWithRequest(context.Background(), fetcher, 1024, request, NewResourceBudget(4096), 128)
-		if err != nil { t.Fatalf("fetch zero-value request: %v", err) }
+		if err != nil {
+			t.Fatalf("fetch zero-value request: %v", err)
+		}
 		if fetcher.request.Kind != ResourceKindClassicScript {
 			t.Fatalf("default resource kind = %v, want classic script", fetcher.request.Kind)
 		}
@@ -25356,7 +27765,7 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 			t.Fatalf("caller header was not preserved in fetch request: %#v", fetcher.request.Header)
 		}
 	})
- 
+
 	t.Run("rejects missing host and invalid budget before fetching", func(t *testing.T) {
 		fetcher := &parserScriptHostTestFetcher{}
 		if _, err := fetchScriptResourceWithHost(context.Background(), nil, 0, requestedURL, nil, 10); err == nil {
@@ -25365,26 +27774,33 @@ func TestFetchScriptResourceWithHost(t *testing.T) {
 		if _, err := fetchScriptResourceWithHost(context.Background(), fetcher, 0, requestedURL, nil, 0); !errors.Is(err, errScriptSourceBudgetExceeded) {
 			t.Fatalf("zero remaining budget error = %v", err)
 		}
-		if fetcher.calls != 0 { t.Fatalf("fetch calls = %d, want 0", fetcher.calls) }
+		if fetcher.calls != 0 {
+			t.Fatalf("fetch calls = %d, want 0", fetcher.calls)
+		}
 	})
 
 	t.Run("redacts credentials in wrapped transport errors", func(t *testing.T) {
 		cause := errors.New("script transport failed")
 		requestURL, parseErr := url.Parse("https://script-user:script-secret@example.test/app.js")
-		if parseErr != nil { t.Fatal(parseErr) }
+		if parseErr != nil {
+			t.Fatal(parseErr)
+		}
 		fetcher := &parserScriptHostTestFetcher{err: &url.Error{
 			Op: "Get", URL: requestURL.String(), Err: fmt.Errorf("round trip: %w", cause),
 		}}
 		request := ResourceRequest{URL: requestURL, Kind: ResourceKindClassicScript, Method: http.MethodGet}
 		_, fetchErr := fetchScriptResourceWithRequest(context.Background(), fetcher, 1024, request, NewResourceBudget(4096), 128)
-		if fetchErr == nil { t.Fatal("script fetch unexpectedly succeeded") }
+		if fetchErr == nil {
+			t.Fatal("script fetch unexpectedly succeeded")
+		}
 		if strings.Contains(fetchErr.Error(), "script-secret") || !strings.Contains(fetchErr.Error(), "https://script-user:xxxxx@example.test/app.js") {
 			t.Fatalf("script fetch error = %v, want redacted URL without credentials", fetchErr)
 		}
-		if !errors.Is(fetchErr, cause) { t.Fatalf("script fetch error = %v, want wrapped transport cause", fetchErr) }
+		if !errors.Is(fetchErr, cause) {
+			t.Fatalf("script fetch error = %v, want wrapped transport cause", fetchErr)
+		}
 	})
 }
-
 
 // TestPageParserCommitMutationNotificationUsesSharedDrainer verifies that
 // parser-time mutations published at navigation commit cannot bypass an
@@ -25478,7 +27894,6 @@ func TestPageParserCommitMutationNotificationUsesSharedDrainer(t *testing.T) {
 	}
 }
 
-
 // TestPageMutationDrainerReleasesOwnershipAfterObserverPanic verifies that a
 // panicking observer does not permanently own the shared drainer or discard
 // notifications queued behind the callback.
@@ -25551,7 +27966,6 @@ func TestPageMutationDrainerReleasesOwnershipAfterObserverPanic(t *testing.T) {
 		t.Fatalf("queue state after resumed drain: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
 	}
 }
-
 
 // TestPageAsyncMutationDrainerContainsObserverPanic verifies that a panic in
 // the detached Runtime-owner notification drainer is contained at its
@@ -25638,7 +28052,6 @@ func TestPageAsyncMutationDrainerContainsObserverPanic(t *testing.T) {
 	}
 }
 
-
 func TestPageMutationDrainerTransfersWaitToReplacementOwner(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("<html><body><p>content</p></body></html>"))
@@ -25712,7 +28125,6 @@ func TestPageMutationDrainerTransfersWaitToReplacementOwner(t *testing.T) {
 		t.Fatal("notification drainer did not finish")
 	}
 }
-
 
 func TestPageMutationDrainerFollowsRepeatedReplacementOwners(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -25798,6 +28210,7 @@ func TestPageMutationDrainerFollowsRepeatedReplacementOwners(t *testing.T) {
 		t.Fatal("notification drainer did not finish after repeated owner handoffs")
 	}
 }
+
 // TestPageMutationDrainerSuppressesQueuedNotificationsAfterClose verifies that
 // queued notifications are drained without invoking observers once Page.Close
 // has linearized shutdown.
@@ -25807,11 +28220,17 @@ func TestPageMutationDrainerSuppressesQueuedNotificationsAfterClose(t *testing.T
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	document := page.Document()
 	var callbacks atomic.Int32
 	page.OnChange(func(*Document) { callbacks.Add(1) })
@@ -25819,7 +28238,9 @@ func TestPageMutationDrainerSuppressesQueuedNotificationsAfterClose(t *testing.T
 	page.pendingChanges = append(page.pendingChanges, document)
 	page.pendingChangeDispatch = true
 	page.changeMu.Unlock()
-	if err := page.Close(); err != nil { t.Fatalf("close page: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("close page: %v", err)
+	}
 	page.flushPendingChanges()
 	if got := callbacks.Load(); got != 0 {
 		t.Fatalf("observer callbacks after Page.Close = %d, want 0", got)
@@ -25842,12 +28263,18 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer page.Close()
-	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/old"); err != nil {
+		t.Fatal(err)
+	}
 	oldDocument := page.Document()
 	oldDocument.observerMu.RLock()
 	staleObserver := oldDocument.mutationObserver
@@ -25863,9 +28290,13 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 	page.pendingChanges = append(page.pendingChanges, oldDocument)
 	page.pendingChangeDispatch = true
 	page.changeMu.Unlock()
-	if err := page.Navigate(context.Background(), server.URL+"/new"); err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/new"); err != nil {
+		t.Fatal(err)
+	}
 	newDocument := page.Document()
-	if newDocument == oldDocument { t.Fatal("navigation retained the previous Document") }
+	if newDocument == oldDocument {
+		t.Fatal("navigation retained the previous Document")
+	}
 	oldDocument.observerMu.RLock()
 	oldObserverAfterNavigation := oldDocument.mutationObserver
 	oldDocument.observerMu.RUnlock()
@@ -25889,6 +28320,7 @@ func TestPageMutationDrainerDiscardsReplacedDocument(t *testing.T) {
 		t.Fatalf("queue after stale notification: running=%v scheduled=%v pending=%d; want all clear", running, scheduled, pending)
 	}
 }
+
 // TestPageMutationObserverStopsAfterCallbackClosesPage verifies that closing
 // a Page from one observer prevents later observers in the same dispatch batch.
 func TestPageMutationObserverStopsAfterCallbackClosesPage(t *testing.T) {
@@ -25897,17 +28329,25 @@ func TestPageMutationObserverStopsAfterCallbackClosesPage(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatal(err)
+	}
 	document := page.Document()
 	var firstCallbacks atomic.Int32
 	var secondCallbacks atomic.Int32
 	page.OnChange(func(*Document) {
 		firstCallbacks.Add(1)
-		if err := page.Close(); err != nil { t.Errorf("close page from observer: %v", err) }
+		if err := page.Close(); err != nil {
+			t.Errorf("close page from observer: %v", err)
+		}
 	})
 	page.OnChange(func(*Document) { secondCallbacks.Add(1) })
 	page.notifyChange(document)
@@ -25957,7 +28397,6 @@ func TestPageRuntimeOwnerMarksCleanupCallbackExecuting(t *testing.T) {
 		t.Fatal("Runtime owner remained marked executing after shutdown")
 	}
 }
-
 
 func TestPageRuntimeOwnerMarksShutdownDiscardCallbackExecuting(t *testing.T) {
 	wakeEntered := make(chan struct{})
@@ -26031,7 +28470,6 @@ func TestPageRuntimeOwnerMarksShutdownDiscardCallbackExecuting(t *testing.T) {
 	}
 }
 
-
 // TestPageMutationObserverRegistrationAppliesToNextDispatch verifies that an
 // observer registered from inside another observer does not join the callback
 // snapshot already being dispatched, but is visible to the next notification.
@@ -26085,7 +28523,6 @@ func TestPageMutationObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 	}
 }
 
-
 // TestPageOnLoadObserverRegistrationAppliesToNextDispatch verifies that an
 // OnLoad callback registered reentrantly is not added to the active snapshot.
 func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
@@ -26094,10 +28531,14 @@ func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer page.Close()
 
 	var firstCalls, lateCalls atomic.Int32
@@ -26129,7 +28570,6 @@ func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 		t.Fatalf("late OnLoad callback calls after second navigation = %d, want 1", got)
 	}
 }
-
 
 func TestChildFrameNavigationDoesNotCommitWhenContextCancelsWhileWaitingForCommitLock(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -26300,7 +28740,6 @@ func TestChildFrameNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t *test
 	}
 }
 
-
 func TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -26386,7 +28825,6 @@ func TestChildFrameNavigationDoesNotCommitAfterParentReplacesDocument(t *testing
 		t.Fatalf("active parent content = %q, want replacement", got)
 	}
 }
-
 
 func TestDetachedChildDocumentMutationCannotReconcileReplacementTree(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -26553,7 +28991,6 @@ func TestChildFrameNavigationDetachesNestedDescendantFrames(t *testing.T) {
 	}
 }
 
-
 func TestChildFrameReplacementCancelsNestedDescendantNavigation(t *testing.T) {
 	requestStarted := make(chan struct{})
 	requestCanceled := make(chan struct{})
@@ -26649,7 +29086,6 @@ func TestChildFrameReplacementCancelsNestedDescendantNavigation(t *testing.T) {
 	}
 }
 
-
 func TestChildFrameReplacementCancelsNestedDescendantImageRequest(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -26676,10 +29112,14 @@ func TestChildFrameReplacementCancelsNestedDescendantImageRequest(t *testing.T) 
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -26738,8 +29178,6 @@ func TestChildFrameReplacementCancelsNestedDescendantImageRequest(t *testing.T) 
 	}
 }
 
-
-
 func TestMainFrameReplacementCancelsNestedDescendantRedirectedImageRequest(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -26768,10 +29206,14 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedImageRequest(t *te
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -26859,10 +29301,14 @@ func TestChildFrameReplacementCancelsNestedDescendantStylesheetImport(t *testing
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -26921,8 +29367,6 @@ func TestChildFrameReplacementCancelsNestedDescendantStylesheetImport(t *testing
 	}
 }
 
-
-
 func TestMainFrameReplacementCancelsNestedDescendantRedirectedStylesheetImport(t *testing.T) {
 	importStarted := make(chan struct{})
 	importCanceled := make(chan struct{})
@@ -26954,10 +29398,14 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedStylesheetImport(t
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -27109,8 +29557,6 @@ func TestChildFrameReplacementCancelsNestedDescendantParserBlockingScriptRequest
 		t.Fatal("detached grandchild retained its previous Runtime")
 	}
 }
-
-
 
 func TestMainFrameReplacementCancelsNestedDescendantRedirectedParserBlockingScriptRequest(t *testing.T) {
 	scriptStarted := make(chan struct{})
@@ -27302,7 +29748,6 @@ func TestChildFrameReplacementCancelsNestedDescendantCSSBackgroundImage(t *testi
 	}
 }
 
-
 func TestChildFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -27399,9 +29844,6 @@ func TestChildFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImag
 	}
 }
 
-
-
-
 func TestMainFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -27497,6 +29939,7 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedCSSBackgroundImage
 		t.Fatal("detached grandchild retained its previous Runtime")
 	}
 }
+
 // Stage 2799: Page.Close cancels an active child-frame fetch without replacing
 // the last committed child Document or URL snapshot.
 func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *testing.T) {
@@ -27613,7 +30056,6 @@ func TestPageCloseCancelsInFlightChildFrameNavigationAndPreservesSnapshot(t *tes
 		t.Fatal("Page.Close did not leave the child Frame recursively detached")
 	}
 }
-
 
 // Stage 2800: Page.Close cancels concurrent in-flight navigations in nested
 // child Frames while retaining each Frame's last committed snapshot.
@@ -27780,7 +30222,6 @@ func TestPageCloseCancelsConcurrentNestedFrameNavigationsAndPreservesSnapshots(t
 	}
 }
 
-
 // Stage 2801: closing the Page reentrantly from the child document's request
 // observer must prevent that candidate from reaching the Frame commit boundary.
 func TestPageCloseFromChildNavigationRequestObserverPreventsCommit(t *testing.T) {
@@ -27799,15 +30240,21 @@ func TestPageCloseFromChildNavigationRequestObserverPreventsCommit(t *testing.T)
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable child Navigate: %v", err)
@@ -27819,28 +30266,37 @@ func TestPageCloseFromChildNavigationRequestObserverPreventsCommit(t *testing.T)
 
 	closeCalls, laterObservers := 0, 0
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL == nil || request.URL.Path != "/candidate" { return }
+		if request.URL == nil || request.URL.Path != "/candidate" {
+			return
+		}
 		closeCalls++
 		if err := page.Close(); err != nil {
 			t.Errorf("Page.Close from child request observer: %v", err)
 		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil && request.URL.Path == "/candidate" { laterObservers++ }
+		if request.URL != nil && request.URL.Path == "/candidate" {
+			laterObservers++
+		}
 	})
 
 	err = child.Navigate(context.Background(), server.URL+"/candidate")
-	if err == nil { t.Fatal("child navigation succeeded after Page.Close in its request observer") }
-	if closeCalls != 1 { t.Fatalf("Page.Close observer calls = %d, want 1", closeCalls) }
+	if err == nil {
+		t.Fatal("child navigation succeeded after Page.Close in its request observer")
+	}
+	if closeCalls != 1 {
+		t.Fatalf("Page.Close observer calls = %d, want 1", closeCalls)
+	}
 	if laterObservers != 0 {
 		t.Fatalf("request observers after reentrant Page.Close = %d, want 0", laterObservers)
 	}
 	if child.Document() != stableDocument || child.URL() != stableURL {
 		t.Fatal("candidate navigation replaced the last committed child snapshot after Page.Close")
 	}
-	if !child.IsDetached() { t.Fatal("child Frame was not detached by Page.Close") }
+	if !child.IsDetached() {
+		t.Fatal("child Frame was not detached by Page.Close")
+	}
 }
-
 
 // Stage 2802: Page.Close must complete while a child response observer is
 // blocked, and the observer must not resume dispatch against the closed Page.
@@ -27868,15 +30324,21 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable child Navigate: %v", err)
@@ -27885,12 +30347,16 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 
 	laterObservers := 0
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL == nil || request.URL.Path != "/candidate" { return }
+		if request.URL == nil || request.URL.Path != "/candidate" {
+			return
+		}
 		observerOnce.Do(func() { close(observerEntered) })
 		<-releaseObserver
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL != nil && request.URL.Path == "/candidate" { laterObservers++ }
+		if request.URL != nil && request.URL.Path == "/candidate" {
+			laterObservers++
+		}
 	})
 
 	navigationResult := make(chan error, 1)
@@ -27914,7 +30380,9 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 	for i := 0; i < 2; i++ {
 		select {
 		case err := <-closeResults:
-			if err != nil { t.Fatalf("concurrent Page.Close while request observer was blocked: %v", err) }
+			if err != nil {
+				t.Fatalf("concurrent Page.Close while request observer was blocked: %v", err)
+			}
 		case <-time.After(2 * time.Second):
 			releaseBlockedObserver()
 			t.Fatal("concurrent Page.Close calls did not both complete while a child request observer was blocked")
@@ -27924,7 +30392,9 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("child navigation succeeded after Page.Close") }
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close")
+		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("child navigation did not finish after its observer was released")
 	}
@@ -27934,9 +30404,10 @@ func TestPageCloseWhileChildNavigationRequestObserverIsBlocked(t *testing.T) {
 	if child.Document() != stableDocument || child.URL() != stableURL {
 		t.Fatal("child navigation changed the last committed snapshot after Page.Close")
 	}
-	if !child.IsDetached() { t.Fatal("child Frame was not detached by Page.Close") }
+	if !child.IsDetached() {
+		t.Fatal("child Frame was not detached by Page.Close")
+	}
 }
-
 
 // Stage 2804: shutdown during a child stylesheet fetch must cancel the
 // outstanding subresource and leave the last committed child Document intact.
@@ -27963,15 +30434,21 @@ func TestPageCloseCancelsInFlightChildStylesheetNavigation(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable child Navigate: %v", err)
@@ -27986,7 +30463,9 @@ func TestPageCloseCancelsInFlightChildStylesheetNavigation(t *testing.T) {
 		t.Fatal("child stylesheet request did not start")
 	}
 
-	if err := page.Close(); err != nil { t.Fatalf("Page.Close during child stylesheet fetch: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during child stylesheet fetch: %v", err)
+	}
 	select {
 	case <-stylesheetCanceled:
 	case <-time.After(3 * time.Second):
@@ -27994,16 +30473,19 @@ func TestPageCloseCancelsInFlightChildStylesheetNavigation(t *testing.T) {
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("child navigation succeeded after Page.Close canceled its stylesheet") }
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close canceled its stylesheet")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("child navigation did not return after stylesheet cancellation")
 	}
 	if child.Document() != stableDocument || child.URL() != stableURL {
 		t.Fatal("canceled stylesheet navigation replaced the last committed child snapshot")
 	}
-	if !child.IsDetached() { t.Fatal("Page.Close did not detach the child Frame") }
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
 }
-
 
 // Stage 2805: Page shutdown must cancel nested CSS @import fetches belonging
 // to an uncommitted child-frame navigation.
@@ -28087,8 +30569,6 @@ func TestPageCloseCancelsInFlightChildStylesheetImport(t *testing.T) {
 	}
 }
 
-
-
 func TestPageCloseCancelsNestedFrameStylesheetImport(t *testing.T) {
 	importStarted := make(chan struct{})
 	importCanceled := make(chan struct{})
@@ -28116,10 +30596,14 @@ func TestPageCloseCancelsNestedFrameStylesheetImport(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -28250,8 +30734,6 @@ func TestPageCloseCancelsInFlightChildImageNavigation(t *testing.T) {
 	}
 }
 
-
-
 func TestPageCloseCancelsNestedFrameImageNavigation(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -28276,10 +30758,14 @@ func TestPageCloseCancelsNestedFrameImageNavigation(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -28331,7 +30817,6 @@ func TestPageCloseCancelsNestedFrameImageNavigation(t *testing.T) {
 	}
 }
 
-
 func TestPageCloseCancelsNestedFrameCSSBackgroundImage(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -28359,10 +30844,14 @@ func TestPageCloseCancelsNestedFrameCSSBackgroundImage(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -28414,7 +30903,6 @@ func TestPageCloseCancelsNestedFrameCSSBackgroundImage(t *testing.T) {
 	}
 }
 
-
 func TestPageCloseCancelsNestedFrameRedirectedCSSBackgroundImage(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -28444,10 +30932,14 @@ func TestPageCloseCancelsNestedFrameRedirectedCSSBackgroundImage(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -28581,7 +31073,6 @@ func TestPageCloseCancelsInFlightChildCSSBackgroundImage(t *testing.T) {
 	}
 }
 
-
 func TestPageCloseCancelsInFlightChildRedirectedCSSBackgroundImage(t *testing.T) {
 	imageStarted := make(chan struct{})
 	imageCanceled := make(chan struct{})
@@ -28663,7 +31154,6 @@ func TestPageCloseCancelsInFlightChildRedirectedCSSBackgroundImage(t *testing.T)
 		t.Fatal("Page.Close did not detach the child Frame")
 	}
 }
-
 
 func TestMainFrameReplacementCancelsRedirectedChildCSSBackgroundImage(t *testing.T) {
 	imageStarted := make(chan struct{})
@@ -28749,7 +31239,6 @@ func TestMainFrameReplacementCancelsRedirectedChildCSSBackgroundImage(t *testing
 	}
 }
 
-
 // Stage 2811: replacing a child Document must retire its previous
 // Runtime even when that Runtime is still executing a lifecycle handler.
 func TestPageReadyStateChangeEventsTargetDocumentBeforeLoad(t *testing.T) {
@@ -28772,20 +31261,26 @@ func TestPageReadyStateChangeEventsTargetDocumentBeforeLoad(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Page.Navigate: %v", err)
 	}
 	body := page.Document().QuerySelector("body")
-	if body == nil { t.Fatal("page body is missing") }
+	if body == nil {
+		t.Fatal("page body is missing")
+	}
 	for name, want := range map[string]string{
 		"document-state-interactive": "yes",
-		"document-state-complete": "yes",
-		"dom-content-loaded-state": "interactive",
-		"load-state": "complete",
+		"document-state-complete":    "yes",
+		"dom-content-loaded-state":   "interactive",
+		"load-state":                 "complete",
 	} {
 		if got, ok := body.GetAttribute(name); !ok || got != want {
 			t.Errorf("body attribute %q = %q, %v; want %q", name, got, ok, want)
@@ -28825,25 +31320,35 @@ func TestChildFrameReadyStateChangeEventsTargetDocumentBeforeLoad(t *testing.T) 
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child Frame count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child Frame count = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child Navigate: %v", err)
 	}
 
 	body := child.Document().QuerySelector("body")
-	if body == nil { t.Fatal("child body is missing") }
+	if body == nil {
+		t.Fatal("child body is missing")
+	}
 	for name, want := range map[string]string{
 		"document-state-interactive": "yes",
-		"document-state-complete": "yes",
-		"dom-content-loaded-state": "interactive",
-		"load-state": "complete",
+		"document-state-complete":    "yes",
+		"dom-content-loaded-state":   "interactive",
+		"load-state":                 "complete",
 	} {
 		if got, ok := body.GetAttribute(name); !ok || got != want {
 			t.Errorf("body attribute %q = %q, %v; want %q", name, got, ok, want)
@@ -29050,7 +31555,6 @@ func TestPageCloseInterruptsChildFrameDOMContentLoadedHandler(t *testing.T) {
 	}
 }
 
-
 func TestChildFrameRemovalInterruptsDOMContentLoadedAndSkipsLoad(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -29144,7 +31648,6 @@ handlerStarted:
 	}
 }
 
-
 func TestPageCloseInterruptsChildFrameWindowLoadHandler(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -29231,7 +31734,6 @@ loadHandlerStarted:
 		}
 	}
 }
-
 
 func TestPageCloseInterruptsNestedChildFrameWindowLoadHandler(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -29353,13 +31855,21 @@ func TestPageCloseDoesNotCommitChildCandidateAfterParserScriptIgnoresCancellatio
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
-	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatal(err)
+	}
 	stableDocument, stableURL := child.Document(), child.URL()
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
@@ -29371,26 +31881,35 @@ func TestPageCloseDoesNotCommitChildCandidateAfterParserScriptIgnoresCancellatio
 	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("child candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("child candidate did not enter parser-script execution")
 	}
 
 	closeDone := make(chan error, 1)
 	go func() { closeDone <- page.Close() }()
 	select {
 	case err := <-closeDone:
-		if err != nil { t.Fatalf("Page.Close: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("Page.Close did not finish while parser executor was blocked")
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not finish while parser executor was blocked")
 	}
 	close(releaseScript)
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("late successful parser executor allowed candidate navigation to commit after Page.Close") }
-	case <-time.After(3 * time.Second): t.Fatal("child navigation did not exit after parser executor was released")
+		if err == nil {
+			t.Fatal("late successful parser executor allowed candidate navigation to commit after Page.Close")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not exit after parser executor was released")
 	}
 	if child.Document() != stableDocument || child.URL() != stableURL {
 		t.Fatal("late parser executor success replaced the committed child snapshot after Page.Close")
 	}
-	if !child.IsDetached() { t.Fatal("Page.Close did not detach the child Frame") }
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
 }
 func TestPageCloseCancelsChildFrameParserScriptExecution(t *testing.T) {
 	scriptEntered := make(chan struct{})
@@ -29410,13 +31929,21 @@ func TestPageCloseCancelsChildFrameParserScriptExecution(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
-	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil { t.Fatal(err) }
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatal(err)
+	}
 	stableDocument, stableURL := child.Document(), child.URL()
 
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, _ ScriptExecution) error {
@@ -29429,23 +31956,32 @@ func TestPageCloseCancelsChildFrameParserScriptExecution(t *testing.T) {
 	go func() { navigationResult <- child.Navigate(context.Background(), server.URL+"/candidate") }()
 	select {
 	case <-scriptEntered:
-	case <-time.After(3 * time.Second): t.Fatal("child candidate did not enter parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("child candidate did not enter parser-script execution")
 	}
 
-	if err := page.Close(); err != nil { t.Fatalf("Page.Close during child parser-script execution: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during child parser-script execution: %v", err)
+	}
 	select {
 	case <-scriptCanceled:
-	case <-time.After(3 * time.Second): t.Fatal("Page.Close did not cancel parser-script execution")
+	case <-time.After(3 * time.Second):
+		t.Fatal("Page.Close did not cancel parser-script execution")
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("child navigation succeeded after Page.Close canceled parser-script execution") }
-	case <-time.After(3 * time.Second): t.Fatal("child navigation did not return after Page.Close")
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close canceled parser-script execution")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("child navigation did not return after Page.Close")
 	}
 	if child.Document() != stableDocument || child.URL() != stableURL {
 		t.Fatal("Page.Close allowed the in-flight parser-script candidate to replace the committed child snapshot")
 	}
-	if !child.IsDetached() { t.Fatal("Page.Close did not detach the child Frame") }
+	if !child.IsDetached() {
+		t.Fatal("Page.Close did not detach the child Frame")
+	}
 }
 func TestPageCloseCancelsChildFrameParserBlockingScriptRequest(t *testing.T) {
 	scriptStarted := make(chan struct{})
@@ -29524,7 +32060,6 @@ func TestPageCloseCancelsChildFrameParserBlockingScriptRequest(t *testing.T) {
 	}
 }
 
-
 func TestPageCloseCancelsNestedFrameParserBlockingScriptRequest(t *testing.T) {
 	scriptStarted := make(chan struct{})
 	scriptCanceled := make(chan struct{})
@@ -29549,10 +32084,14 @@ func TestPageCloseCancelsNestedFrameParserBlockingScriptRequest(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -29604,7 +32143,6 @@ func TestPageCloseCancelsNestedFrameParserBlockingScriptRequest(t *testing.T) {
 	}
 }
 
-
 func TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest(t *testing.T) {
 	scriptStarted := make(chan struct{})
 	scriptCanceled := make(chan struct{})
@@ -29631,10 +32169,14 @@ func TestPageCloseCancelsNestedFrameRedirectedParserBlockingScriptRequest(t *tes
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -29782,7 +32324,6 @@ func TestPageCloseCancelsAllInFlightChildImageRequests(t *testing.T) {
 	}
 }
 
-
 func TestPageCloseCancelsAllInFlightNestedFrameImageRequests(t *testing.T) {
 	imageStarted := make(chan struct{}, 2)
 	imageCanceled := make(chan struct{}, 2)
@@ -29807,10 +32348,14 @@ func TestPageCloseCancelsAllInFlightNestedFrameImageRequests(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -29866,7 +32411,6 @@ func TestPageCloseCancelsAllInFlightNestedFrameImageRequests(t *testing.T) {
 	}
 }
 
-
 func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing.T) {
 	imageStarted := make(chan string, 2)
 	imageCanceled := make(chan string, 2)
@@ -29893,10 +32437,14 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -29925,7 +32473,9 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 	siblingResult := make(chan error, 1)
 	grandchildResult := make(chan error, 1)
 	go func() { siblingResult <- sibling.Navigate(context.Background(), server.URL+"/child-candidate") }()
-	go func() { grandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate") }()
+	go func() {
+		grandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate")
+	}()
 	started := map[string]bool{}
 	for len(started) < 2 {
 		select {
@@ -29951,7 +32501,9 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 	for name, result := range map[string]<-chan error{"sibling": siblingResult, "grandchild": grandchildResult} {
 		select {
 		case err := <-result:
-			if err == nil { t.Fatalf("%s navigation succeeded after Page.Close", name) }
+			if err == nil {
+				t.Fatalf("%s navigation succeeded after Page.Close", name)
+			}
 		case <-time.After(3 * time.Second):
 			t.Fatalf("%s navigation did not return after Page.Close", name)
 		}
@@ -29966,7 +32518,6 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 		t.Fatal("Page.Close did not detach every descendant Frame")
 	}
 }
-
 
 func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
@@ -30102,7 +32653,6 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 	}
 }
 
-
 func TestCanceledAncestorNavigationPreservesCommittedDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	descendantStarted := make(chan struct{})
@@ -30220,7 +32770,6 @@ func TestCanceledAncestorNavigationPreservesCommittedDescendantRuntime(t *testin
 		t.Fatal("canceled ancestor candidate changed descendant's Runtime ownership")
 	}
 }
-
 
 func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
@@ -30351,8 +32900,6 @@ func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *te
 	}
 }
 
-
-
 func TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	var ancestorStartedOnce sync.Once
@@ -30412,7 +32959,9 @@ func TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *t
 		t.Fatalf("initial grandchild navigation: %v", err)
 	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 	initialOuterDocument, initialOuterURL := outer.Document(), outer.URL()
 	initialInnerDocument, initialInnerURL := inner.Document(), inner.URL()
@@ -30580,7 +33129,9 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 	}
 
 	greatGrandchildResult := make(chan error, 1)
-	go func() { greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	go func() {
+		greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate")
+	}()
 	select {
 	case <-greatGrandchildStarted:
 	case <-time.After(2 * time.Second):
@@ -30736,7 +33287,9 @@ func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatG
 	}
 
 	greatGrandchildResult := make(chan error, 1)
-	go func() { greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	go func() {
+		greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate")
+	}()
 	select {
 	case <-greatGrandchildStarted:
 	case <-time.After(2 * time.Second):
@@ -30774,17 +33327,22 @@ func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatG
 	go func() { replacementResult <- outer.Navigate(replacementContext, server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate did not start")
 	}
 	cancelReplacement()
 	select {
 	case err := <-replacementResult:
-		if !errors.Is(err, context.Canceled) { t.Fatalf("replacement navigation error = %v, want context.Canceled", err) }
-	case <-time.After(3 * time.Second): t.Fatal("canceled replacement navigation did not return")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("replacement navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("canceled replacement navigation did not return")
 	}
 	select {
 	case <-replacementCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("replacement request did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement request did not observe cancellation")
 	}
 	select {
 	case <-ownerDone:
@@ -30842,7 +33400,9 @@ func TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildR
 			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
-				if err == nil { _ = conn.Close() }
+				if err == nil {
+					_ = conn.Close()
+				}
 			}
 		case "/great-grandchild-candidate":
 			close(greatGrandchildStarted)
@@ -30922,7 +33482,9 @@ func TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildR
 	}
 
 	greatGrandchildResult := make(chan error, 1)
-	go func() { greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	go func() {
+		greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate")
+	}()
 	select {
 	case <-greatGrandchildStarted:
 	case <-time.After(2 * time.Second):
@@ -30946,7 +33508,9 @@ func TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildR
 	close(failSecond)
 	select {
 	case err := <-secondResult:
-		if err == nil { t.Fatal("replacement ancestor navigation unexpectedly succeeded after transport failure") }
+		if err == nil {
+			t.Fatal("replacement ancestor navigation unexpectedly succeeded after transport failure")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("replacement ancestor navigation did not return after transport failure")
 	}
@@ -31080,7 +33644,9 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRu
 	}
 
 	greatGrandchildResult := make(chan error, 1)
-	go func() { greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	go func() {
+		greatGrandchildResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate")
+	}()
 	select {
 	case <-greatGrandchildStarted:
 	case <-time.After(2 * time.Second):
@@ -31133,7 +33699,6 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRu
 		t.Fatal("superseding and canceling ancestor navigation changed great-grandchild committed state")
 	}
 }
-
 
 func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	firstStarted := make(chan struct{})
@@ -31231,7 +33796,9 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRun
 	}
 
 	greatGrandchildResult := make(chan error, 1)
-	go func() { greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-candidate") }()
+	go func() {
+		greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-candidate")
+	}()
 	select {
 	case <-deepStarted:
 	case <-time.After(2 * time.Second):
@@ -31283,7 +33850,6 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRun
 		t.Fatal("superseding and canceling ancestor navigation changed deep descendant committed state")
 	}
 }
-
 
 func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
@@ -31364,7 +33930,9 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 	}
 
 	greatGrandchildResult := make(chan error, 1)
-	go func() { greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate") }()
+	go func() {
+		greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate")
+	}()
 	select {
 	case <-deepDescendantStarted:
 	case <-time.After(2 * time.Second):
@@ -31420,7 +33988,6 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 		t.Fatalf("outer URL = %q after failed candidate, want previous committed URL", outer.URL())
 	}
 }
-
 
 func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
@@ -31575,7 +34142,6 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 	}
 }
 
-
 func TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	releaseAncestor := make(chan struct{})
@@ -31646,7 +34212,9 @@ func TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch(t *tes
 	}
 
 	greatGrandchildResult := make(chan error, 1)
-	go func() { greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate") }()
+	go func() {
+		greatGrandchildResult <- grandchild.Navigate(context.Background(), server.URL+"/deep-descendant-candidate")
+	}()
 	select {
 	case <-deepDescendantStarted:
 	case <-time.After(2 * time.Second):
@@ -31713,7 +34281,6 @@ func TestAncestorCommitRetiresDeepDescendantCommittedDuringCandidateFetch(t *tes
 	}
 }
 
-
 func TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch(t *testing.T) {
 	ancestorStarted := make(chan struct{})
 	releaseAncestor := make(chan struct{})
@@ -31752,38 +34319,59 @@ func TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch(t *te
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer: %v", err)
+	}
 	inner := outer.Children()[0]
-	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("navigate inner: %v", err)
+	}
 	grandchild := inner.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate grandchild: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 
 	ancestorResult := make(chan error, 1)
 	go func() { ancestorResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-candidate") }()
 	select {
 	case <-ancestorStarted:
-	case <-time.After(2 * time.Second): t.Fatal("ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor candidate request did not start")
 	}
 	greatResult := make(chan error, 1)
-	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	go func() {
+		greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate")
+	}()
 	select {
 	case <-greatGrandchildStarted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild candidate request did not start")
 	}
 	close(releaseGreatGrandchild)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation failed: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit")
+		if err != nil {
+			t.Fatalf("great-grandchild navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not commit")
 	}
 	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
 	committedSession := greatGrandchild.parserSession
@@ -31795,23 +34383,35 @@ func TestAncestorCommitRetiresGreatGrandchildCommittedDuringCandidateFetch(t *te
 	close(releaseAncestor)
 	select {
 	case err := <-ancestorResult:
-		if err != nil { t.Fatalf("ancestor replacement navigation failed: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("ancestor replacement navigation did not commit")
+		if err != nil {
+			t.Fatalf("ancestor replacement navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor replacement navigation did not commit")
 	}
 	select {
 	case <-ownerDone:
-	case <-time.After(2 * time.Second): t.Fatal("ancestor commit did not retire great-grandchild Runtime")
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor commit did not retire great-grandchild Runtime")
 	}
 	for name, frame := range map[string]*Frame{"inner": inner, "grandchild": grandchild, "great-grandchild": greatGrandchild} {
-		if !frame.IsDetached() || frame.Parent() != nil { t.Errorf("%s Frame was not detached from its parent", name) }
-		if frame.parserSession != nil || frame.runtimeCancel != nil { t.Errorf("detached %s Frame retained parser Runtime state", name) }
+		if !frame.IsDetached() || frame.Parent() != nil {
+			t.Errorf("%s Frame was not detached from its parent", name)
+		}
+		if frame.parserSession != nil || frame.runtimeCancel != nil {
+			t.Errorf("detached %s Frame retained parser Runtime state", name)
+		}
 	}
 	if greatGrandchild.Document() != committedDocument || greatGrandchild.URL() != committedURL {
 		t.Fatal("ancestor commit rewrote great-grandchild's last committed Document/URL snapshot")
 	}
-	if outer.URL() != server.URL+"/ancestor-candidate" { t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL()) }
+	if outer.URL() != server.URL+"/ancestor-candidate" {
+		t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL())
+	}
 	children := outer.Children()
-	if len(children) != 1 || children[0] == inner { t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner) }
+	if len(children) != 1 || children[0] == inner {
+		t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner)
+	}
 	if owner := children[0].Element(); owner == nil {
 		t.Fatal("replacement child Frame has no owner element")
 	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
@@ -31863,53 +34463,79 @@ func TestSupersededAncestorReplacementCommitRetiresGreatGrandchildCommittedDurin
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer: %v", err)
+	}
 	inner := outer.Children()[0]
-	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("navigate inner: %v", err)
+	}
 	grandchild := inner.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate grandchild: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 
 	firstResult := make(chan error, 1)
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
 	case <-firstStarted:
-	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("first replacement ancestor candidate request did not start")
 	}
 	replacementResult := make(chan error, 1)
 	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate request did not start")
 	}
 	select {
 	case <-firstCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not observe cancellation")
 	}
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+		if err == nil {
+			t.Fatal("superseded first candidate unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not return")
 	}
 	greatResult := make(chan error, 1)
-	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate") }()
+	go func() {
+		greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-candidate")
+	}()
 	select {
 	case <-greatGrandchildStarted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild candidate request did not start")
 	}
 	close(releaseGreatGrandchild)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation failed: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit")
+		if err != nil {
+			t.Fatalf("great-grandchild navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not commit")
 	}
 	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
 	committedSession := greatGrandchild.parserSession
@@ -31921,23 +34547,35 @@ func TestSupersededAncestorReplacementCommitRetiresGreatGrandchildCommittedDurin
 	close(releaseReplacement)
 	select {
 	case err := <-replacementResult:
-		if err != nil { t.Fatalf("replacement ancestor navigation failed: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("ancestor replacement navigation did not commit")
+		if err != nil {
+			t.Fatalf("replacement ancestor navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor replacement navigation did not commit")
 	}
 	select {
 	case <-ownerDone:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor commit did not retire great-grandchild Runtime")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor commit did not retire great-grandchild Runtime")
 	}
 	for name, frame := range map[string]*Frame{"inner": inner, "grandchild": grandchild, "great-grandchild": greatGrandchild} {
-		if !frame.IsDetached() || frame.Parent() != nil { t.Errorf("%s Frame was not detached from its parent", name) }
-		if frame.parserSession != nil || frame.runtimeCancel != nil { t.Errorf("detached %s Frame retained parser Runtime state", name) }
+		if !frame.IsDetached() || frame.Parent() != nil {
+			t.Errorf("%s Frame was not detached from its parent", name)
+		}
+		if frame.parserSession != nil || frame.runtimeCancel != nil {
+			t.Errorf("detached %s Frame retained parser Runtime state", name)
+		}
 	}
 	if greatGrandchild.Document() != committedDocument || greatGrandchild.URL() != committedURL {
 		t.Fatal("ancestor commit rewrote great-grandchild's last committed Document/URL snapshot")
 	}
-	if outer.URL() != server.URL+"/ancestor-replacement" { t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL()) }
+	if outer.URL() != server.URL+"/ancestor-replacement" {
+		t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL())
+	}
 	children := outer.Children()
-	if len(children) != 1 || children[0] == inner { t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner) }
+	if len(children) != 1 || children[0] == inner {
+		t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner)
+	}
 	if owner := children[0].Element(); owner == nil {
 		t.Fatal("replacement child Frame has no owner element")
 	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
@@ -31987,19 +34625,33 @@ func TestSupersededAncestorReplacementCommitCancelsGreatGrandchildNavigationDuri
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer: %v", err)
+	}
 	inner := outer.Children()[0]
-	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("navigate inner: %v", err)
+	}
 	grandchild := inner.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate grandchild: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
 		t.Fatalf("initial great-grandchild navigation: %v", err)
@@ -32009,22 +34661,28 @@ func TestSupersededAncestorReplacementCommitCancelsGreatGrandchildNavigationDuri
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
 	case <-firstStarted:
-	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("first replacement ancestor candidate request did not start")
 	}
 	replacementResult := make(chan error, 1)
 	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate request did not start")
 	}
 	select {
 	case <-firstCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not observe cancellation")
 	}
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+		if err == nil {
+			t.Fatal("superseded first candidate unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not return")
 	}
 	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
 	committedSession := greatGrandchild.parserSession
@@ -32033,40 +34691,59 @@ func TestSupersededAncestorReplacementCommitCancelsGreatGrandchildNavigationDuri
 	}
 	ownerDone := committedSession.owner.done
 	greatResult := make(chan error, 1)
-	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
+	go func() {
+		greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow")
+	}()
 	select {
 	case <-greatGrandchildStarted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild in-flight request did not start")
-}
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild in-flight request did not start")
+	}
 	close(releaseReplacement)
 	select {
 	case err := <-replacementResult:
-		if err != nil { t.Fatalf("replacement ancestor navigation failed: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("ancestor replacement navigation did not commit")
+		if err != nil {
+			t.Fatalf("replacement ancestor navigation failed: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("ancestor replacement navigation did not commit")
 	}
 	select {
 	case err := <-greatResult:
-		if err == nil { t.Fatal("great-grandchild navigation succeeded after ancestor replacement committed") }
-	case <-time.After(2 * time.Second): t.Fatal("ancestor replacement did not cancel great-grandchild navigation")
+		if err == nil {
+			t.Fatal("great-grandchild navigation succeeded after ancestor replacement committed")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor replacement did not cancel great-grandchild navigation")
 	}
 	select {
 	case <-greatGrandchildRequestCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("ancestor replacement did not cancel great-grandchild request context")
+	case <-time.After(2 * time.Second):
+		t.Fatal("ancestor replacement did not cancel great-grandchild request context")
 	}
 	select {
 	case <-ownerDone:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor commit did not retire great-grandchild Runtime")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor commit did not retire great-grandchild Runtime")
 	}
 	for name, frame := range map[string]*Frame{"inner": inner, "grandchild": grandchild, "great-grandchild": greatGrandchild} {
-		if !frame.IsDetached() || frame.Parent() != nil { t.Errorf("%s Frame was not detached from its parent", name) }
-		if frame.parserSession != nil || frame.runtimeCancel != nil { t.Errorf("detached %s Frame retained parser Runtime state", name) }
+		if !frame.IsDetached() || frame.Parent() != nil {
+			t.Errorf("%s Frame was not detached from its parent", name)
+		}
+		if frame.parserSession != nil || frame.runtimeCancel != nil {
+			t.Errorf("detached %s Frame retained parser Runtime state", name)
+		}
 	}
 	if greatGrandchild.Document() != committedDocument || greatGrandchild.URL() != committedURL {
 		t.Fatal("ancestor commit rewrote great-grandchild's last committed Document/URL snapshot")
 	}
-	if outer.URL() != server.URL+"/ancestor-replacement" { t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL()) }
+	if outer.URL() != server.URL+"/ancestor-replacement" {
+		t.Fatalf("outer URL = %q, want committed ancestor candidate", outer.URL())
+	}
 	children := outer.Children()
-	if len(children) != 1 || children[0] == inner { t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner) }
+	if len(children) != 1 || children[0] == inner {
+		t.Fatalf("replacement child count = %d, old inner reused = %v", len(children), len(children) == 1 && children[0] == inner)
+	}
 	if owner := children[0].Element(); owner == nil {
 		t.Fatal("replacement child Frame has no owner element")
 	} else if id, ok := owner.GetAttribute("id"); !ok || id != "replacement" {
@@ -32124,19 +34801,33 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer: %v", err)
+	}
 	inner := outer.Children()[0]
-	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("navigate inner: %v", err)
+	}
 	grandchild := inner.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate grandchild: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
 		t.Fatalf("initial great-grandchild navigation: %v", err)
@@ -32146,7 +34837,8 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
 	case <-firstStarted:
-	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("first replacement ancestor candidate request did not start")
 	}
 	replacementCtx, cancelReplacement := context.WithCancel(context.Background())
 	defer cancelReplacement()
@@ -32154,16 +34846,21 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 	go func() { replacementResult <- outer.Navigate(replacementCtx, server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate request did not start")
 	}
 	select {
 	case <-firstCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not observe cancellation")
 	}
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+		if err == nil {
+			t.Fatal("superseded first candidate unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not return")
 	}
 	committedDocument, committedURL := greatGrandchild.Document(), greatGrandchild.URL()
 	committedSession := greatGrandchild.parserSession
@@ -32172,20 +34869,27 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 	}
 	ownerDone := committedSession.owner.done
 	greatResult := make(chan error, 1)
-	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
+	go func() {
+		greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow")
+	}()
 	select {
 	case <-greatGrandchildStarted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild in-flight request did not start")
-}
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild in-flight request did not start")
+	}
 	cancelReplacement()
 	select {
 	case err := <-replacementResult:
-		if err == nil { t.Fatal("canceled replacement ancestor navigation unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("canceled replacement ancestor navigation did not return")
+		if err == nil {
+			t.Fatal("canceled replacement ancestor navigation unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("canceled replacement ancestor navigation did not return")
 	}
 	select {
 	case <-replacementCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("replacement request did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement request did not observe cancellation")
 	}
 	select {
 	case <-greatGrandchildRequestCompleted:
@@ -32195,16 +34899,21 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 	close(greatGrandchildResponse)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor cancellation: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor cancellation")
+		if err != nil {
+			t.Fatalf("great-grandchild navigation did not survive ancestor cancellation: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not commit after ancestor cancellation")
 	}
 	select {
 	case <-greatGrandchildRequestCompleted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild request did not complete")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild request did not complete")
 	}
 	select {
 	case <-ownerDone:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
 	}
 	newSession := greatGrandchild.parserSession
 	if newSession == nil || newSession.owner == nil || greatGrandchild.runtimeCancel == nil {
@@ -32266,7 +34975,9 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 			}
 			if hijacker, ok := w.(http.Hijacker); ok {
 				conn, _, err := hijacker.Hijack()
-				if err == nil { _ = conn.Close() }
+				if err == nil {
+					_ = conn.Close()
+				}
 			}
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
@@ -32286,19 +34997,33 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer: %v", err)
+	}
 	inner := outer.Children()[0]
-	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("navigate inner: %v", err)
+	}
 	grandchild := inner.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate grandchild: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
 		t.Fatalf("initial great-grandchild navigation: %v", err)
@@ -32317,22 +35042,28 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
 	case <-firstStarted:
-	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("first replacement ancestor candidate request did not start")
 	}
 	replacementResult := make(chan error, 1)
 	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate request did not start")
 	}
 	select {
 	case <-firstCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not observe cancellation")
 	}
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+		if err == nil {
+			t.Fatal("superseded first candidate unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not return")
 	}
 	if currentSession := greatGrandchild.parserSession; greatGrandchild.IsDetached() ||
 		greatGrandchild.Parent() != grandchild || greatGrandchild.Document() != committedDocument ||
@@ -32344,16 +35075,22 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 			currentSession != nil && currentSession.owner != nil, greatGrandchild.runtimeCancel != nil)
 	}
 	greatResult := make(chan error, 1)
-	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
+	go func() {
+		greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow")
+	}()
 	select {
 	case <-greatGrandchildStarted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild in-flight request did not start")
-}
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild in-flight request did not start")
+	}
 	close(failReplacement)
 	select {
 	case err := <-replacementResult:
-		if err == nil { t.Fatal("replacement ancestor navigation unexpectedly succeeded after transport failure") }
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after transport failure")
+		if err == nil {
+			t.Fatal("replacement ancestor navigation unexpectedly succeeded after transport failure")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor navigation did not return after transport failure")
 	}
 
 	select {
@@ -32364,16 +35101,21 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 	close(greatGrandchildResponse)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor transport failure: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor transport failure")
+		if err != nil {
+			t.Fatalf("great-grandchild navigation did not survive ancestor transport failure: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not commit after ancestor transport failure")
 	}
 	select {
 	case <-greatGrandchildRequestCompleted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild request did not complete")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild request did not complete")
 	}
 	select {
 	case <-ownerDone:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
 	}
 	newSession := greatGrandchild.parserSession
 	if newSession == nil || newSession.owner == nil || greatGrandchild.runtimeCancel == nil {
@@ -32465,19 +35207,33 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer: %v", err)
+	}
 	inner := outer.Children()[0]
-	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("navigate inner: %v", err)
+	}
 	grandchild := inner.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate grandchild: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
 		t.Fatalf("initial great-grandchild navigation: %v", err)
@@ -32496,26 +35252,33 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
 	case <-firstStarted:
-	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("first replacement ancestor candidate request did not start")
 	}
 	replacementResult := make(chan error, 1)
 	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate request did not start")
 	}
 	select {
 	case <-externalScriptRequested:
-	case <-time.After(2 * time.Second): t.Fatal("replacement parser-blocking script was not requested")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement parser-blocking script was not requested")
 	}
 	select {
 	case <-firstCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not observe cancellation")
 	}
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+		if err == nil {
+			t.Fatal("superseded first candidate unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not return")
 	}
 	if currentSession := greatGrandchild.parserSession; greatGrandchild.IsDetached() ||
 		greatGrandchild.Parent() != grandchild || greatGrandchild.Document() != committedDocument ||
@@ -32527,16 +35290,22 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 			currentSession != nil && currentSession.owner != nil, greatGrandchild.runtimeCancel != nil)
 	}
 	greatResult := make(chan error, 1)
-	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
+	go func() {
+		greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow")
+	}()
 	select {
 	case <-greatGrandchildStarted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild in-flight request did not start")
-}
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild in-flight request did not start")
+	}
 	close(releaseExternalScript)
 	select {
 	case err := <-replacementResult:
-		if err == nil || !strings.Contains(err.Error(), "load child-frame parser-blocking script") { t.Fatalf("replacement ancestor navigation error = %v, want parser-blocking script transport failure", err) }
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after external script failure")
+		if err == nil || !strings.Contains(err.Error(), "load child-frame parser-blocking script") {
+			t.Fatalf("replacement ancestor navigation error = %v, want parser-blocking script transport failure", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor navigation did not return after external script failure")
 	}
 
 	select {
@@ -32547,16 +35316,21 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 	close(greatGrandchildResponse)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor script failure: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor script failure")
+		if err != nil {
+			t.Fatalf("great-grandchild navigation did not survive ancestor script failure: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not commit after ancestor script failure")
 	}
 	select {
 	case <-greatGrandchildRequestCompleted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild request did not complete")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild request did not complete")
 	}
 	select {
 	case <-ownerDone:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
 	}
 	newSession := greatGrandchild.parserSession
 	if newSession == nil || newSession.owner == nil || greatGrandchild.runtimeCancel == nil {
@@ -32649,19 +35423,33 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatalf("navigate parent: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
 	outer := page.MainFrame().Children()[0]
-	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil { t.Fatalf("navigate outer: %v", err) }
+	if err := outer.Navigate(context.Background(), server.URL+"/outer"); err != nil {
+		t.Fatalf("navigate outer: %v", err)
+	}
 	inner := outer.Children()[0]
-	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil { t.Fatalf("navigate inner: %v", err) }
+	if err := inner.Navigate(context.Background(), server.URL+"/inner"); err != nil {
+		t.Fatalf("navigate inner: %v", err)
+	}
 	grandchild := inner.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("navigate grandchild: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("navigate grandchild: %v", err)
+	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-stable"); err != nil {
 		t.Fatalf("initial great-grandchild navigation: %v", err)
@@ -32680,26 +35468,33 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	go func() { firstResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-first") }()
 	select {
 	case <-firstStarted:
-	case <-time.After(2 * time.Second): t.Fatal("first replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("first replacement ancestor candidate request did not start")
 	}
 	replacementResult := make(chan error, 1)
 	go func() { replacementResult <- outer.Navigate(context.Background(), server.URL+"/ancestor-replacement") }()
 	select {
 	case <-replacementStarted:
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor candidate request did not start")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor candidate request did not start")
 	}
 	select {
 	case <-externalScriptRequested:
-	case <-time.After(2 * time.Second): t.Fatal("replacement parser-blocking script was not requested")
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement parser-blocking script was not requested")
 	}
 	select {
 	case <-firstCanceled:
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not observe cancellation")
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not observe cancellation")
 	}
 	select {
 	case err := <-firstResult:
-		if err == nil { t.Fatal("superseded first candidate unexpectedly succeeded") }
-	case <-time.After(2 * time.Second): t.Fatal("superseded first candidate did not return")
+		if err == nil {
+			t.Fatal("superseded first candidate unexpectedly succeeded")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("superseded first candidate did not return")
 	}
 	if currentSession := greatGrandchild.parserSession; greatGrandchild.IsDetached() ||
 		greatGrandchild.Parent() != grandchild || greatGrandchild.Document() != committedDocument ||
@@ -32711,16 +35506,22 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 			currentSession != nil && currentSession.owner != nil, greatGrandchild.runtimeCancel != nil)
 	}
 	greatResult := make(chan error, 1)
-	go func() { greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow") }()
+	go func() {
+		greatResult <- greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild-slow")
+	}()
 	select {
 	case <-greatGrandchildStarted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild in-flight request did not start")
-}
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild in-flight request did not start")
+	}
 	close(releaseExternalScript)
 	select {
 	case err := <-replacementResult:
-		if err == nil { t.Fatal("replacement ancestor navigation unexpectedly succeeded after external script transport failure") }
-	case <-time.After(2 * time.Second): t.Fatal("replacement ancestor navigation did not return after external script transport failure")
+		if err == nil {
+			t.Fatal("replacement ancestor navigation unexpectedly succeeded after external script transport failure")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("replacement ancestor navigation did not return after external script transport failure")
 	}
 
 	select {
@@ -32731,16 +35532,21 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	close(greatGrandchildResponse)
 	select {
 	case err := <-greatResult:
-		if err != nil { t.Fatalf("great-grandchild navigation did not survive ancestor external script transport failure: %v", err) }
-	case <-time.After(3 * time.Second): t.Fatal("great-grandchild navigation did not commit after ancestor external script transport failure")
+		if err != nil {
+			t.Fatalf("great-grandchild navigation did not survive ancestor external script transport failure: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("great-grandchild navigation did not commit after ancestor external script transport failure")
 	}
 	select {
 	case <-greatGrandchildRequestCompleted:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild request did not complete")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild request did not complete")
 	}
 	select {
 	case <-ownerDone:
-	case <-time.After(2 * time.Second): t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
+	case <-time.After(2 * time.Second):
+		t.Fatal("great-grandchild navigation did not retire its previous Runtime owner")
 	}
 	newSession := greatGrandchild.parserSession
 	if newSession == nil || newSession.owner == nil || greatGrandchild.runtimeCancel == nil {
@@ -32765,7 +35571,6 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 	}
 
 }
-
 
 func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
@@ -32848,7 +35653,9 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 		t.Fatalf("initial grandchild navigation: %v", err)
 	}
 	greatGrandchildren := grandchild.Children()
-	if len(greatGrandchildren) != 1 { t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren)) }
+	if len(greatGrandchildren) != 1 {
+		t.Fatalf("great-grandchild count = %d, want one", len(greatGrandchildren))
+	}
 	greatGrandchild := greatGrandchildren[0]
 	outerDocument, outerURL := outer.Document(), outer.URL()
 	innerDocument, innerURL := inner.Document(), inner.URL()
@@ -32928,8 +35735,6 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 	}
 }
 
-
-
 // Stage 3069: Page.Close must cancel a nested descendant @import after the
 // stylesheet request has followed an HTTP redirect.
 func TestPageCloseCancelsNestedFrameRedirectedStylesheetImport(t *testing.T) {
@@ -32961,10 +35766,14 @@ func TestPageCloseCancelsNestedFrameRedirectedStylesheetImport(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -32973,7 +35782,9 @@ func TestPageCloseCancelsNestedFrameRedirectedStylesheetImport(t *testing.T) {
 		t.Fatalf("child Navigate: %v", err)
 	}
 	grandchildren := child.Children()
-	if len(grandchildren) != 1 { t.Fatalf("grandchild Frames = %d, want 1", len(grandchildren)) }
+	if len(grandchildren) != 1 {
+		t.Fatalf("grandchild Frames = %d, want 1", len(grandchildren))
+	}
 	grandchild := grandchildren[0]
 	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
 		t.Fatalf("stable grandchild Navigate: %v", err)
@@ -32986,14 +35797,18 @@ func TestPageCloseCancelsNestedFrameRedirectedStylesheetImport(t *testing.T) {
 	ownerDone := stableSession.owner.done
 
 	navigationResult := make(chan error, 1)
-	go func() { navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate") }()
+	go func() {
+		navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate")
+	}()
 	select {
 	case <-importStarted:
 	case <-time.After(3 * time.Second):
 		t.Fatal("grandchild navigation did not reach the redirected stylesheet import")
 	}
 
-	if err := page.Close(); err != nil { t.Fatalf("Page.Close during redirected grandchild stylesheet import: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during redirected grandchild stylesheet import: %v", err)
+	}
 	select {
 	case <-importCanceled:
 	case <-time.After(3 * time.Second):
@@ -33001,7 +35816,9 @@ func TestPageCloseCancelsNestedFrameRedirectedStylesheetImport(t *testing.T) {
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("grandchild navigation succeeded after Page.Close canceled its redirected stylesheet import") }
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after Page.Close canceled its redirected stylesheet import")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("grandchild navigation did not return after redirected stylesheet import cancellation")
 	}
@@ -33049,10 +35866,14 @@ func TestPageCloseCancelsNestedFrameRedirectedImageRequest(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
@@ -33061,7 +35882,9 @@ func TestPageCloseCancelsNestedFrameRedirectedImageRequest(t *testing.T) {
 		t.Fatalf("child Navigate: %v", err)
 	}
 	grandchildren := child.Children()
-	if len(grandchildren) != 1 { t.Fatalf("grandchild Frames = %d, want 1", len(grandchildren)) }
+	if len(grandchildren) != 1 {
+		t.Fatalf("grandchild Frames = %d, want 1", len(grandchildren))
+	}
 	grandchild := grandchildren[0]
 	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild-stable"); err != nil {
 		t.Fatalf("stable grandchild Navigate: %v", err)
@@ -33074,14 +35897,18 @@ func TestPageCloseCancelsNestedFrameRedirectedImageRequest(t *testing.T) {
 	ownerDone := stableSession.owner.done
 
 	navigationResult := make(chan error, 1)
-	go func() { navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate") }()
+	go func() {
+		navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-candidate")
+	}()
 	select {
 	case <-imageStarted:
 	case <-time.After(3 * time.Second):
 		t.Fatal("grandchild navigation did not reach the redirected image request")
 	}
 
-	if err := page.Close(); err != nil { t.Fatalf("Page.Close during redirected grandchild image request: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close during redirected grandchild image request: %v", err)
+	}
 	select {
 	case <-imageCanceled:
 	case <-time.After(3 * time.Second):
@@ -33089,7 +35916,9 @@ func TestPageCloseCancelsNestedFrameRedirectedImageRequest(t *testing.T) {
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("grandchild navigation succeeded after Page.Close canceled its redirected image request") }
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after Page.Close canceled its redirected image request")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("grandchild navigation did not return after redirected image cancellation")
 	}
@@ -33108,7 +35937,6 @@ func TestPageCloseCancelsNestedFrameRedirectedImageRequest(t *testing.T) {
 		t.Fatal("closed grandchild retained its previous Runtime")
 	}
 }
-
 
 // Stage 3070: Page.Close must cancel a child Frame navigation after its
 // navigation request has followed an HTTP redirect.
@@ -33134,15 +35962,21 @@ func TestPageCloseCancelsRedirectedChildFrameNavigationAndPreservesSnapshot(t *t
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child-stable"); err != nil {
 		t.Fatalf("stable child Navigate: %v", err)
@@ -33174,7 +36008,9 @@ func TestPageCloseCancelsRedirectedChildFrameNavigationAndPreservesSnapshot(t *t
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("child navigation succeeded after Page.Close canceled its redirected request") }
+		if err == nil {
+			t.Fatal("child navigation succeeded after Page.Close canceled its redirected request")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("child navigation did not return after redirected request cancellation")
 	}
@@ -33193,7 +36029,6 @@ func TestPageCloseCancelsRedirectedChildFrameNavigationAndPreservesSnapshot(t *t
 		t.Fatal("closed child retained its previous Runtime")
 	}
 }
-
 
 // Stage 3071: replacing a child Frame must cancel a nested descendant
 // navigation even after its document request has followed an HTTP redirect.
@@ -33223,21 +36058,29 @@ func TestChildFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *tes
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/nested"); err != nil {
 		t.Fatalf("nested child Navigate: %v", err)
 	}
 	grandchildren := child.Children()
-	if len(grandchildren) != 1 { t.Fatalf("child grandchild Frames = %d, want 1", len(grandchildren)) }
+	if len(grandchildren) != 1 {
+		t.Fatalf("child grandchild Frames = %d, want 1", len(grandchildren))
+	}
 	grandchild := grandchildren[0]
 	if err := grandchild.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable grandchild Navigate: %v", err)
@@ -33264,7 +36107,9 @@ func TestChildFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *tes
 	}
 	select {
 	case err := <-descendantResult:
-		if err == nil { t.Fatal("grandchild navigation succeeded after its ancestor Document was replaced") }
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after its ancestor Document was replaced")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("ancestor replacement did not stop the redirected grandchild navigation")
 	}
@@ -33288,7 +36133,6 @@ func TestChildFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *tes
 		t.Fatal("detached grandchild retained its committed Runtime")
 	}
 }
-
 
 // Stage 3072: replacing the main Frame must cancel a child Frame navigation
 // after its document request has followed an HTTP redirect.
@@ -33316,15 +36160,21 @@ func TestMainFrameReplacementCancelsRedirectedChildFrameNavigation(t *testing.T)
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child-stable"); err != nil {
 		t.Fatalf("stable child Navigate: %v", err)
@@ -33349,7 +36199,9 @@ func TestMainFrameReplacementCancelsRedirectedChildFrameNavigation(t *testing.T)
 	}
 	select {
 	case err := <-childResult:
-		if err == nil { t.Fatal("child navigation succeeded after its main Frame was replaced") }
+		if err == nil {
+			t.Fatal("child navigation succeeded after its main Frame was replaced")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame replacement did not stop the redirected child navigation")
 	}
@@ -33373,7 +36225,6 @@ func TestMainFrameReplacementCancelsRedirectedChildFrameNavigation(t *testing.T)
 		t.Fatal("detached child retained its committed Runtime")
 	}
 }
-
 
 // Stage 3073: replacing the main Frame must cancel a nested descendant
 // navigation after its document request has followed an HTTP redirect.
@@ -33403,21 +36254,29 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *test
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent Navigate: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("parent child Frames = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("parent child Frames = %d, want 1", len(children))
+	}
 	child := children[0]
 	if err := child.Navigate(context.Background(), server.URL+"/nested"); err != nil {
 		t.Fatalf("nested child Navigate: %v", err)
 	}
 	grandchildren := child.Children()
-	if len(grandchildren) != 1 { t.Fatalf("nested grandchild Frames = %d, want 1", len(grandchildren)) }
+	if len(grandchildren) != 1 {
+		t.Fatalf("nested grandchild Frames = %d, want 1", len(grandchildren))
+	}
 	grandchild := grandchildren[0]
 	if err := grandchild.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable grandchild Navigate: %v", err)
@@ -33430,7 +36289,9 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *test
 	ownerDone := stableSession.owner.done
 
 	navigationResult := make(chan error, 1)
-	go func() { navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/redirect-grandchild") }()
+	go func() {
+		navigationResult <- grandchild.Navigate(context.Background(), server.URL+"/redirect-grandchild")
+	}()
 	select {
 	case <-requestStarted:
 	case <-time.After(3 * time.Second):
@@ -33442,7 +36303,9 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *test
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("grandchild navigation succeeded after its main Frame was replaced") }
+		if err == nil {
+			t.Fatal("grandchild navigation succeeded after its main Frame was replaced")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame replacement did not stop the redirected grandchild navigation")
 	}
@@ -33467,7 +36330,6 @@ func TestMainFrameReplacementCancelsNestedDescendantRedirectedNavigation(t *test
 	}
 }
 
-
 // Stage 3074: Page.Close must cancel the main Frame navigation after its
 // document request has followed an HTTP redirect, preserving the committed snapshot.
 func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *testing.T) {
@@ -33490,10 +36352,14 @@ func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *te
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	mainFrame := page.MainFrame()
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
@@ -33525,7 +36391,9 @@ func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *te
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected request") }
+		if err == nil {
+			t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected request")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after redirected request cancellation")
 	}
@@ -33544,7 +36412,6 @@ func TestPageCloseCancelsRedirectedMainFrameNavigationAndPreservesSnapshot(t *te
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
-
 
 // Stage 3075: Page.Close must cancel a redirected parser-blocking script
 // request in a main Frame navigation without replacing its committed snapshot.
@@ -33570,10 +36437,14 @@ func TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreser
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	mainFrame := page.MainFrame()
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
@@ -33604,7 +36475,9 @@ func TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreser
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its parser-blocking script") }
+		if err == nil {
+			t.Fatal("main Frame navigation succeeded after Page.Close canceled its parser-blocking script")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after parser-blocking script cancellation")
 	}
@@ -33623,7 +36496,6 @@ func TestPageCloseCancelsRedirectedMainFrameParserBlockingScriptRequestAndPreser
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
-
 
 // Stage 3078: Page.Close must cancel a redirected CSS @import request
 // during main Frame navigation without replacing its committed snapshot.
@@ -33652,10 +36524,14 @@ func TestPageCloseCancelsRedirectedMainFrameStylesheetImportAndPreservesSnapshot
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	mainFrame := page.MainFrame()
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
@@ -33687,7 +36563,9 @@ func TestPageCloseCancelsRedirectedMainFrameStylesheetImportAndPreservesSnapshot
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected stylesheet import") }
+		if err == nil {
+			t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected stylesheet import")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after redirected stylesheet import cancellation")
 	}
@@ -33707,7 +36585,6 @@ func TestPageCloseCancelsRedirectedMainFrameStylesheetImportAndPreservesSnapshot
 	}
 }
 
- 
 // Stage 3079: Page.Close must cancel a redirected image request
 // during main Frame navigation without replacing its committed snapshot.
 func TestPageCloseCancelsRedirectedMainFrameImageRequestAndPreservesSnapshot(t *testing.T) {
@@ -33732,10 +36609,14 @@ func TestPageCloseCancelsRedirectedMainFrameImageRequestAndPreservesSnapshot(t *
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	mainFrame := page.MainFrame()
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
@@ -33766,7 +36647,9 @@ func TestPageCloseCancelsRedirectedMainFrameImageRequestAndPreservesSnapshot(t *
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected image request") }
+		if err == nil {
+			t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected image request")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after redirected image cancellation")
 	}
@@ -33785,7 +36668,6 @@ func TestPageCloseCancelsRedirectedMainFrameImageRequestAndPreservesSnapshot(t *
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
-
 
 // Stage 3080: Page.Close must cancel a redirected stylesheet request
 // during main Frame navigation without replacing its committed snapshot.
@@ -33811,10 +36693,14 @@ func TestPageCloseCancelsRedirectedMainFrameStylesheetRequestAndPreservesSnapsho
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	mainFrame := page.MainFrame()
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
@@ -33845,7 +36731,9 @@ func TestPageCloseCancelsRedirectedMainFrameStylesheetRequestAndPreservesSnapsho
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected stylesheet") }
+		if err == nil {
+			t.Fatal("main Frame navigation succeeded after Page.Close canceled its redirected stylesheet")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after redirected stylesheet cancellation")
 	}
@@ -33864,7 +36752,6 @@ func TestPageCloseCancelsRedirectedMainFrameStylesheetRequestAndPreservesSnapsho
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
-
 
 // Stage 3081: Page.Close must cancel a redirected CSS background image
 // during main Frame navigation without replacing its committed snapshot.
@@ -33893,10 +36780,14 @@ func TestPageCloseCancelsRedirectedMainFrameCSSBackgroundImageAndPreservesSnapsh
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	mainFrame := page.MainFrame()
 	if err := mainFrame.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("stable main Frame Navigate: %v", err)
@@ -33927,7 +36818,9 @@ func TestPageCloseCancelsRedirectedMainFrameCSSBackgroundImageAndPreservesSnapsh
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("main Frame navigation succeeded after Page.Close canceled its CSS background image") }
+		if err == nil {
+			t.Fatal("main Frame navigation succeeded after Page.Close canceled its CSS background image")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("main Frame navigation did not return after CSS background image cancellation")
 	}
@@ -33946,7 +36839,6 @@ func TestPageCloseCancelsRedirectedMainFrameCSSBackgroundImageAndPreservesSnapsh
 		t.Fatal("closed Page retained its previous Runtime owner")
 	}
 }
-
 
 // Stage 3089: Page.Close cancels simultaneous main-Frame and child-Frame
 // document navigations without replacing either committed snapshot.
@@ -34097,7 +36989,6 @@ func TestPageCloseCancelsConcurrentMainAndChildFrameNavigations(t *testing.T) {
 	}
 }
 
-
 // Stage 3091: Page.Close cancels mixed direct/redirected concurrent main and
 // child document navigations regardless of which Frame follows the redirect.
 func TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations(t *testing.T) {
@@ -34144,15 +37035,21 @@ func TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations(t *testing.
 			defer server.Close()
 
 			browser, err := New()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			defer browser.Close()
 			page, err := browser.NewPage()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if err := page.Navigate(context.Background(), server.URL+"/stable-main"); err != nil {
 				t.Fatalf("stable main navigation: %v", err)
 			}
 			children := page.MainFrame().Children()
-			if len(children) != 1 { t.Fatalf("main Frame children = %d, want 1", len(children)) }
+			if len(children) != 1 {
+				t.Fatalf("main Frame children = %d, want 1", len(children))
+			}
 			child := children[0]
 			if err := child.Navigate(context.Background(), server.URL+"/stable-child"); err != nil {
 				t.Fatalf("stable child navigation: %v", err)
@@ -34192,7 +37089,9 @@ func TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations(t *testing.
 			for name, result := range map[string]<-chan error{"main": mainResult, "child": childResult} {
 				select {
 				case err := <-result:
-					if err == nil { t.Errorf("%s navigation succeeded after Page.Close", name) }
+					if err == nil {
+						t.Errorf("%s navigation succeeded after Page.Close", name)
+					}
 				case <-time.After(3 * time.Second):
 					t.Errorf("%s navigation did not return after Page.Close", name)
 				}
@@ -34213,7 +37112,9 @@ func TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations(t *testing.
 			page.ownerMu.Lock()
 			remainingMainOwner := page.jsOwner
 			page.ownerMu.Unlock()
-			if remainingMainOwner != nil { t.Fatal("closed Page retained its main Runtime owner") }
+			if remainingMainOwner != nil {
+				t.Fatal("closed Page retained its main Runtime owner")
+			}
 			if child.parserSession != nil || child.runtimeCancel != nil || !child.IsDetached() {
 				t.Fatal("closed Page retained or failed to detach the child Frame Runtime")
 			}
@@ -34221,13 +37122,12 @@ func TestPageCloseCancelsMixedRedirectConcurrentMainChildNavigations(t *testing.
 	}
 }
 
-
 // Stage 3094: a redirect failure in one Frame must not interfere with
 // Page.Close canceling an independent document request in another Frame.
 func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t *testing.T) {
 	for _, tc := range []struct {
 		name, failedPath, activePath string
-		failedMain bool
+		failedMain                   bool
 	}{
 		{name: "main redirect fails while child request remains active", failedPath: "/main-fail", activePath: "/child-active", failedMain: true},
 		{name: "child redirect fails while main request remains active", failedPath: "/child-fail", activePath: "/main-active", failedMain: false},
@@ -34246,7 +37146,9 @@ func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t 
 				case "/main-active", "/child-active":
 					w.WriteHeader(http.StatusOK)
 					_, _ = io.WriteString(w, "<html><body>candidate")
-					if flusher, ok := w.(http.Flusher); ok { flusher.Flush() }
+					if flusher, ok := w.(http.Flusher); ok {
+						flusher.Flush()
+					}
 					close(activeStarted)
 					<-r.Context().Done()
 					close(activeCanceled)
@@ -34257,15 +37159,21 @@ func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t 
 			defer server.Close()
 
 			browser, err := New()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			defer browser.Close()
 			page, err := browser.NewPage()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if err := page.Navigate(context.Background(), server.URL+"/stable-main"); err != nil {
 				t.Fatalf("stable main navigation: %v", err)
 			}
 			children := page.MainFrame().Children()
-			if len(children) != 1 { t.Fatalf("main Frame children = %d, want 1", len(children)) }
+			if len(children) != 1 {
+				t.Fatalf("main Frame children = %d, want 1", len(children))
+			}
 			child := children[0]
 			if err := child.Navigate(context.Background(), server.URL+"/stable-child"); err != nil {
 				t.Fatalf("stable child navigation: %v", err)
@@ -34299,9 +37207,13 @@ func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t 
 			} else {
 				failedErr = child.Navigate(context.Background(), server.URL+tc.failedPath)
 			}
-			if failedErr == nil { t.Fatal("malformed redirect unexpectedly succeeded") }
+			if failedErr == nil {
+				t.Fatal("malformed redirect unexpectedly succeeded")
+			}
 
-			if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
+			if err := page.Close(); err != nil {
+				t.Fatalf("Page.Close: %v", err)
+			}
 			select {
 			case <-activeCanceled:
 			case <-time.After(3 * time.Second):
@@ -34309,7 +37221,9 @@ func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t 
 			}
 			select {
 			case err := <-activeResult:
-				if err == nil { t.Fatal("active sibling navigation succeeded after Page.Close") }
+				if err == nil {
+					t.Fatal("active sibling navigation succeeded after Page.Close")
+				}
 			case <-time.After(3 * time.Second):
 				t.Fatal("active sibling navigation did not return after Page.Close")
 			}
@@ -34329,7 +37243,9 @@ func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t 
 			page.ownerMu.Lock()
 			remainingMainOwner := page.jsOwner
 			page.ownerMu.Unlock()
-			if remainingMainOwner != nil { t.Error("closed Page retained main Runtime owner") }
+			if remainingMainOwner != nil {
+				t.Error("closed Page retained main Runtime owner")
+			}
 			if child.parserSession != nil || child.runtimeCancel != nil || !child.IsDetached() {
 				t.Error("closed Page retained or failed to detach child Frame Runtime")
 			}
@@ -34337,23 +37253,22 @@ func TestPageCloseCancelsConcurrentFrameNavigationAfterSiblingRedirectFailure(t 
 	}
 }
 
-
 // Stage 3096: a redirect failure in a nested Frame must not prevent
 // Page.Close from canceling an active navigation in its ancestor/descendant.
 func TestPageCloseCancelsNestedFrameNavigationAfterSiblingRedirectFailure(t *testing.T) {
 	for _, tc := range []struct {
-		name           string
-		failedPath     string
-		activePath     string
+		name             string
+		failedPath       string
+		activePath       string
 		failedGrandchild bool
 	}{
 		{
-			name: "grandchild redirect fails while child request remains active",
+			name:       "grandchild redirect fails while child request remains active",
 			failedPath: "/grandchild-fail", activePath: "/child-active",
 			failedGrandchild: true,
 		},
 		{
-			name: "child redirect fails while grandchild request remains active",
+			name:       "child redirect fails while grandchild request remains active",
 			failedPath: "/child-fail", activePath: "/grandchild-active",
 		},
 	} {
@@ -34427,8 +37342,8 @@ func TestPageCloseCancelsNestedFrameNavigationAfterSiblingRedirectFailure(t *tes
 				t.Fatal("expected committed main, child, and grandchild Documents with Runtime owners")
 			}
 			ownerDone := map[string]<-chan struct{}{
-				"main": mainOwner.done,
-				"child": childSession.owner.done,
+				"main":       mainOwner.done,
+				"child":      childSession.owner.done,
 				"grandchild": grandchildSession.owner.done,
 			}
 
@@ -34500,7 +37415,6 @@ func TestPageCloseCancelsNestedFrameNavigationAfterSiblingRedirectFailure(t *tes
 		})
 	}
 }
-
 
 // Stage 3097: Page.Close must cancel an ancestor navigation and retire every
 // Runtime when a redirect fails at a great-grandchild Frame.
@@ -34701,7 +37615,6 @@ func TestPageCloseCancelsAncestorNavigationAfterGreatGrandchildRedirectFailure(t
 	}
 }
 
-
 // Stage 3099: replacing a middle ancestor must cancel a redirected
 // great-grandchild navigation and retire the entire detached subtree.
 func TestChildFrameReplacementCancelsGreatGrandchildRedirectedNavigation(t *testing.T) {
@@ -34731,10 +37644,14 @@ func TestChildFrameReplacementCancelsGreatGrandchildRedirectedNavigation(t *test
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
 		t.Fatalf("main Navigate: %v", err)
 	}
@@ -34762,8 +37679,8 @@ func TestChildFrameReplacementCancelsGreatGrandchildRedirectedNavigation(t *test
 		t.Fatal("expected committed Runtime owners throughout the child subtree")
 	}
 	ownerDone := map[string]<-chan struct{}{
-		"child": childSession.owner.done,
-		"grandchild": grandchildSession.owner.done,
+		"child":            childSession.owner.done,
+		"grandchild":       grandchildSession.owner.done,
 		"great-grandchild": greatSession.owner.done,
 	}
 
@@ -34781,7 +37698,9 @@ func TestChildFrameReplacementCancelsGreatGrandchildRedirectedNavigation(t *test
 	}
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("great-grandchild navigation succeeded after middle ancestor replacement") }
+		if err == nil {
+			t.Fatal("great-grandchild navigation succeeded after middle ancestor replacement")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("middle ancestor replacement did not stop great-grandchild navigation")
 	}
@@ -34816,7 +37735,6 @@ func TestChildFrameReplacementCancelsGreatGrandchildRedirectedNavigation(t *test
 	}
 }
 
-
 // Stage 3100: Page.Close racing an in-flight middle-ancestor replacement
 // must cancel both that replacement and a redirected deep descendant load.
 func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t *testing.T) {
@@ -34849,10 +37767,14 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
 		t.Fatalf("main Navigate: %v", err)
 	}
@@ -34895,7 +37817,9 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	page.ownerMu.Unlock()
 	runtimeFrames := []*Frame{child, grandchild, greatGrandchild}
 	owners := map[string]<-chan struct{}{}
-	if mainOwner == nil { t.Fatal("main Frame has no committed Runtime owner") }
+	if mainOwner == nil {
+		t.Fatal("main Frame has no committed Runtime owner")
+	}
 	owners["main"] = mainOwner.done
 	for i, frame := range runtimeFrames {
 		if frame.parserSession == nil || frame.parserSession.owner == nil {
@@ -34942,7 +37866,9 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	} {
 		select {
 		case err := <-result:
-			if err == nil { t.Errorf("%s succeeded after Page.Close", name) }
+			if err == nil {
+				t.Errorf("%s succeeded after Page.Close", name)
+			}
 		case <-time.After(3 * time.Second):
 			t.Errorf("%s did not return after Page.Close", name)
 		}
@@ -34990,14 +37916,15 @@ func TestPageCloseCancelsMiddleAncestorReplacementAndGreatGrandchildNavigation(t
 	page.ownerMu.Lock()
 	remainingMainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	if remainingMainOwner != nil { t.Error("closed Page retained main Runtime owner") }
+	if remainingMainOwner != nil {
+		t.Error("closed Page retained main Runtime owner")
+	}
 	for i, frame := range runtimeFrames {
 		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
 			t.Errorf("Page.Close retained or failed to detach %s Frame", []string{"child", "grandchild", "great-grandchild"}[i])
 		}
 	}
 }
-
 
 // Stage 3101: a late-successful deep parser executor must not commit after
 // concurrent Page.Close calls have retired the Frame tree.
@@ -35022,10 +37949,14 @@ func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testi
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
 		t.Fatalf("main Navigate: %v", err)
 	}
@@ -35051,7 +37982,9 @@ func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testi
 	page.ownerMu.Unlock()
 	frames := []*Frame{child, grandchild, greatGrandchild}
 	owners := map[string]<-chan struct{}{}
-	if mainOwner == nil { t.Fatal("main Frame has no committed Runtime owner") }
+	if mainOwner == nil {
+		t.Fatal("main Frame has no committed Runtime owner")
+	}
 	owners["main"] = mainOwner.done
 	for i, frame := range frames {
 		if frame.parserSession == nil || frame.parserSession.owner == nil {
@@ -35088,7 +38021,9 @@ func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testi
 	for i := 0; i < 2; i++ {
 		select {
 		case err := <-closeResults:
-			if err != nil { t.Errorf("concurrent Page.Close %d: %v", i+1, err) }
+			if err != nil {
+				t.Errorf("concurrent Page.Close %d: %v", i+1, err)
+			}
 		case <-time.After(3 * time.Second):
 			close(releaseScript)
 			t.Fatalf("concurrent Page.Close call %d did not complete", i+1)
@@ -35097,7 +38032,9 @@ func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testi
 	close(releaseScript)
 	select {
 	case err := <-navigationResult:
-		if err == nil { t.Fatal("late parser executor success committed great-grandchild navigation after Page.Close") }
+		if err == nil {
+			t.Fatal("late parser executor success committed great-grandchild navigation after Page.Close")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("great-grandchild navigation did not return after parser executor release")
 	}
@@ -35124,7 +38061,9 @@ func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testi
 	page.ownerMu.Lock()
 	remainingMainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	if remainingMainOwner != nil { t.Error("closed Page retained main Runtime owner") }
+	if remainingMainOwner != nil {
+		t.Error("closed Page retained main Runtime owner")
+	}
 	for i, frame := range frames {
 		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
 			t.Errorf("Page.Close retained or failed to detach %s Frame", []string{"child", "grandchild", "great-grandchild"}[i])
@@ -35132,14 +38071,13 @@ func TestPageConcurrentClosePreventsLateGreatGrandchildNavigationCommit(t *testi
 	}
 }
 
-
 // lateSuccessfulImageResourceFetcher deliberately returns a successful image
 // response after its navigation context is canceled. It models a loader whose
 // underlying operation cannot be interrupted once response delivery is queued.
 type lateSuccessfulImageResourceFetcher struct {
 	delegate ResourceFetcher
-	started chan struct{}
-	release chan struct{}
+	started  chan struct{}
+	release  chan struct{}
 }
 
 func (f *lateSuccessfulImageResourceFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
@@ -35163,11 +38101,11 @@ func (f *lateSuccessfulImageResourceFetcher) Fetch(ctx context.Context, request 
 		return nil, errResourceBudgetExceeded
 	}
 	return &ResourceResponse{
-		Request: request,
-		FinalURL: cloneURL(request.URL),
+		Request:    request,
+		FinalURL:   cloneURL(request.URL),
 		StatusCode: http.StatusOK,
-		Header: http.Header{"Content-Type": []string{"image/png"}},
-		Body: body,
+		Header:     http.Header{"Content-Type": []string{"image/png"}},
+		Body:       body,
 	}, nil
 }
 
@@ -35191,10 +38129,14 @@ func TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion(t *testing.T
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
 		t.Fatalf("main Navigate: %v", err)
 	}
@@ -35218,7 +38160,9 @@ func TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion(t *testing.T
 	page.ownerMu.Lock()
 	mainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	if mainOwner == nil { t.Fatal("main Frame has no committed Runtime owner") }
+	if mainOwner == nil {
+		t.Fatal("main Frame has no committed Runtime owner")
+	}
 	owners := []<-chan struct{}{mainOwner.done}
 	for _, frame := range []*Frame{child, grandchild, greatGrandchild} {
 		if frame.parserSession == nil || frame.parserSession.owner == nil {
@@ -35229,8 +38173,8 @@ func TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion(t *testing.T
 
 	fetcher := &lateSuccessfulImageResourceFetcher{
 		delegate: &HTTPResourceLoader{Client: server.Client()},
-		started: make(chan struct{}),
-		release: make(chan struct{}),
+		started:  make(chan struct{}),
+		release:  make(chan struct{}),
 	}
 	page.pipeline.fetcher = fetcher
 	navigationResult := make(chan error, 1)
@@ -35280,7 +38224,6 @@ func TestPageCloseRejectsLateGreatGrandchildImageResourceCompletion(t *testing.T
 	}
 }
 
-
 func TestGreatGrandchildNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -35301,10 +38244,14 @@ func TestGreatGrandchildNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t 
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
 		t.Fatalf("main Navigate: %v", err)
 	}
@@ -35366,7 +38313,9 @@ func TestGreatGrandchildNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t 
 	}
 	select {
 	case err := <-closeResult:
-		if err != nil { t.Fatalf("Page.Close: %v", err) }
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("Page.Close did not finish after the commit lock was released")
 	}
@@ -35387,7 +38336,6 @@ func TestGreatGrandchildNavigationDoesNotCommitWhenPageClosesAtCommitBoundary(t 
 		t.Error("Page.Close did not detach the complete descendant Frame tree")
 	}
 }
-
 
 func TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -35411,10 +38359,14 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement(t *
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
 		t.Fatalf("main Navigate: %v", err)
 	}
@@ -35483,7 +38435,9 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement(t *
 	}
 	select {
 	case err := <-ancestorResult:
-		if err != nil { t.Fatalf("ancestor Frame replacement Navigate: %v", err) }
+		if err != nil {
+			t.Fatalf("ancestor Frame replacement Navigate: %v", err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("ancestor Frame replacement did not finish after releasing great-grandchild commit lock")
 	}
@@ -35512,7 +38466,6 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterAncestorFrameReplacement(t *
 	}
 }
 
-
 func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -35535,17 +38488,29 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *te
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil { t.Fatalf("main Navigate: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
+		t.Fatalf("main Navigate: %v", err)
+	}
 	child := page.MainFrame().Children()[0]
-	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil { t.Fatalf("child Navigate: %v", err) }
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child Navigate: %v", err)
+	}
 	grandchild := child.Children()[0]
-	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil { t.Fatalf("grandchild Navigate: %v", err) }
+	if err := grandchild.Navigate(context.Background(), server.URL+"/grandchild"); err != nil {
+		t.Fatalf("grandchild Navigate: %v", err)
+	}
 	greatGrandchild := grandchild.Children()[0]
-	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil { t.Fatalf("great-grandchild Navigate: %v", err) }
+	if err := greatGrandchild.Navigate(context.Background(), server.URL+"/great-grandchild"); err != nil {
+		t.Fatalf("great-grandchild Navigate: %v", err)
+	}
 
 	mainDocument, mainURL := page.Document(), page.URL()
 	childDocument, childURL := child.Document(), child.URL()
@@ -35566,7 +38531,9 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *te
 	}
 
 	parentResult := make(chan error, 1)
-	go func() { parentResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-replacement") }()
+	go func() {
+		parentResult <- grandchild.Navigate(context.Background(), server.URL+"/grandchild-replacement")
+	}()
 	deadline := time.After(3 * time.Second)
 	for {
 		doc := grandchild.Document()
@@ -35587,26 +38554,36 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *te
 
 	select {
 	case err := <-greatResult:
-		if err == nil { t.Fatal("great-grandchild navigation succeeded after its parent Frame replaced the containing document") }
+		if err == nil {
+			t.Fatal("great-grandchild navigation succeeded after its parent Frame replaced the containing document")
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("great-grandchild navigation did not finish after parent replacement")
 	}
 	select {
 	case err := <-parentResult:
-		if err != nil { t.Fatalf("parent Frame replacement Navigate: %v", err) }
+		if err != nil {
+			t.Fatalf("parent Frame replacement Navigate: %v", err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("parent Frame replacement did not finish after releasing great-grandchild commit lock")
 	}
 
-	if page.Document() != mainDocument || page.URL() != mainURL { t.Error("parent replacement changed main committed snapshot") }
-	if child.Document() != childDocument || child.URL() != childURL { t.Error("parent replacement changed child committed snapshot") }
+	if page.Document() != mainDocument || page.URL() != mainURL {
+		t.Error("parent replacement changed main committed snapshot")
+	}
+	if child.Document() != childDocument || child.URL() != childURL {
+		t.Error("parent replacement changed child committed snapshot")
+	}
 	if grandchild.Document() == grandchildDocument || grandchild.URL() != server.URL+"/grandchild-replacement" {
 		t.Error("parent Frame replacement did not commit its replacement snapshot")
 	}
 	if greatGrandchild.Document() != greatDocument || greatGrandchild.URL() != greatURL {
 		t.Error("late great-grandchild candidate rewrote its last committed snapshot")
 	}
-	if !greatGrandchild.IsDetached() { t.Error("great-grandchild Frame was not detached by its parent replacement") }
+	if !greatGrandchild.IsDetached() {
+		t.Error("great-grandchild Frame was not detached by its parent replacement")
+	}
 	if greatGrandchild.IsMainFrame() {
 		t.Error("detached great-grandchild Frame was incorrectly identified as the Page main Frame")
 	}
@@ -35614,7 +38591,6 @@ func TestGreatGrandchildNavigationDoesNotCommitAfterParentFrameReplacement(t *te
 		t.Error("detached great-grandchild retained parser Runtime state")
 	}
 }
-
 
 // Stage 3101: Page.Close must win when an ancestor Frame navigation has
 // finished parser execution but is blocked immediately before its commit lock.
@@ -35637,10 +38613,14 @@ func TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/main"); err != nil {
 		t.Fatalf("main Navigate: %v", err)
 	}
@@ -35705,7 +38685,9 @@ func TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary(t *testing.T) {
 
 	select {
 	case err := <-closeResult:
-		if err != nil { t.Fatalf("Page.Close: %v", err) }
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("Page.Close did not finish after the commit lock was released")
 	}
@@ -35728,8 +38710,8 @@ func TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary(t *testing.T) {
 		t.Error("Page.Close changed grandchild committed snapshot")
 	}
 	for name, done := range map[string]<-chan struct{}{
-		"main": mainOwner.done,
-		"child": childOwner.done,
+		"main":       mainOwner.done,
+		"child":      childOwner.done,
 		"grandchild": grandchildOwner.done,
 	} {
 		select {
@@ -35741,7 +38723,9 @@ func TestPageCloseRejectsAncestorFrameNavigationAtCommitBoundary(t *testing.T) {
 	page.ownerMu.Lock()
 	remainingMainOwner := page.jsOwner
 	page.ownerMu.Unlock()
-	if remainingMainOwner != nil { t.Error("closed Page retained main Runtime owner") }
+	if remainingMainOwner != nil {
+		t.Error("closed Page retained main Runtime owner")
+	}
 	for name, frame := range map[string]*Frame{"child": child, "grandchild": grandchild} {
 		if !frame.IsDetached() || frame.Parent() != nil || frame.parserSession != nil || frame.runtimeCancel != nil {
 			t.Errorf("Page.Close retained or failed to detach %s Frame Runtime", name)
@@ -36116,7 +39100,6 @@ func TestPageAndFrameResourceErrorsPreserveNilAndEmptySnapshots(t *testing.T) {
 	}
 }
 
-
 // TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded verifies
 // that a candidate which has already collected resource failures cannot
 // publish them after a newer navigation wins the commit race.
@@ -36146,10 +39129,14 @@ func TestPageResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *testing.
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("initial navigation: %v", err)
 	}
@@ -36247,10 +39234,14 @@ func TestChildFrameResourceErrorsRemainCommittedWhenNavigationIsSuperseded(t *te
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("parent navigation: %v", err)
 	}
@@ -36344,10 +39335,14 @@ func TestPageClosePreservesResourceErrorsDuringInFlightResourceLoad(t *testing.T
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
 		t.Fatalf("initial navigation: %v", err)
 	}
@@ -36625,7 +39620,6 @@ func TestDetachedChildFrameRetainsCommittedResourceErrorSnapshot(t *testing.T) {
 	assertFrameResourceSnapshotSlicesIsolated(t, newChild, replacementResources, "replacement child Frame")
 }
 
-
 // TestPageAndChildFrameResourceDecodeErrorsAreCommitted verifies that a
 // successful image HTTP response with an invalid image payload is retained as
 // a resource response while its decode failure is published with the
@@ -36705,7 +39699,6 @@ func TestPageAndChildFrameResourceDecodeErrorsAreCommitted(t *testing.T) {
 	assertDecodeFailure("child Frame", "/child", child.Resources(), child.ResourceErrors())
 }
 
-
 // TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted verifies that a
 // fetched image response with a non-success HTTP status remains in the
 // committed resource snapshot and publishes a status-specific resource error.
@@ -36784,7 +39777,6 @@ func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
 	assertStatusFailure("child Frame", "/child-error", child.Resources(), child.ResourceErrors())
 }
 
-
 // TestPageAndChildFrameImageTransportErrorsAreCommitted verifies that an
 // image transport failure is committed as a resource error without inventing
 // a response entry for the failed request.
@@ -36858,7 +39850,6 @@ func TestPageAndChildFrameImageTransportErrorsAreCommitted(t *testing.T) {
 	}
 	assertTransportFailure("child Frame", "/child", child.Resources(), child.ResourceErrors())
 }
-
 
 // TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted verifies that
 // failed CSS background image transports are committed as resource errors
@@ -36947,7 +39938,6 @@ func TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted(t *testing.T)
 	assertBackgroundTransportFailure("child Frame", "/child", "/child.css", child.Resources(), child.ResourceErrors())
 }
 
-
 // TestPageAndChildFrameCSSBackgroundHTTPStatusErrorsAreCommitted verifies that
 // unsuccessful CSS background image responses remain in committed Page and
 // child Frame resource snapshots and are reported as resource errors.
@@ -37027,7 +40017,6 @@ func TestPageAndChildFrameCSSBackgroundHTTPStatusErrorsAreCommitted(t *testing.T
 	}
 	assertBackgroundStatusFailure("child Frame", "/child", "/child.css", child.Resources(), child.ResourceErrors())
 }
-
 
 // TestPageAndChildFrameCSSBackgroundDecodeErrorsAreCommitted verifies that
 // undecodable CSS background images are retained and reported for committed
@@ -37110,7 +40099,6 @@ func TestPageAndChildFrameCSSBackgroundDecodeErrorsAreCommitted(t *testing.T) {
 	assertBackgroundDecodeFailure("child Frame", "/child", "/child.css", child.Resources(), child.ResourceErrors())
 }
 
-
 func closePageRuntimeOwnerFromTestHelper(owner *pageRuntimeOwner) {
 	owner.close()
 }
@@ -37136,7 +40124,6 @@ func TestPageRuntimeOwnerClosedErrorRetainsFirstCloseCaller(t *testing.T) {
 		t.Fatalf("closed Runtime owner error = %q, want first close caller attribution", err)
 	}
 }
-
 
 func closePageRuntimeOwnerFromConcurrentCallerA(owner *pageRuntimeOwner) {
 	owner.close()
@@ -37200,7 +40187,6 @@ func TestPageRuntimeOwnerConcurrentCloseRetainsOneCallerAttribution(t *testing.T
 	}
 }
 
-
 func closePageRuntimeOwnerAfterParentCancellation(owner *pageRuntimeOwner) {
 	owner.close()
 }
@@ -37238,7 +40224,6 @@ func TestPageRuntimeOwnerExplicitCloseAfterParentCancellationRecordsCaller(t *te
 	}
 }
 
-
 func TestPageRuntimeOwnerParentCancellationDoesNotInventCloseCaller(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	owner, err := newPageRuntimeOwnerForGeneration(ctx, 350, nil)
@@ -37258,7 +40243,6 @@ func TestPageRuntimeOwnerParentCancellationDoesNotInventCloseCaller(t *testing.T
 		t.Fatalf("closed error = %v, want unadorned errPageRuntimeOwnerClosed when no explicit close caller exists", got)
 	}
 }
-
 
 func closePageRuntimeOwnerDuringParentCancellation(owner *pageRuntimeOwner) {
 	owner.close()
@@ -37309,7 +40293,6 @@ func TestPageRuntimeOwnerConcurrentParentCancellationRetainsExplicitCloseCaller(
 		t.Fatalf("closed error after repeated close = %q, want %q", got, closeErr)
 	}
 }
-
 
 func closePageRuntimeOwnerFromLocationTestHelper(owner *pageRuntimeOwner) {
 	owner.close()
@@ -37490,7 +40473,6 @@ func TestPageRuntimeOwnerCloseAttributionIncludesSourceLocation(t *testing.T) {
 	}
 }
 
-
 // TestPageRuntimeOwnerConcurrentPublishAndParentCancellationDiscardsEveryAcceptedCompletion
 // races completion producers against parent-context cancellation and verifies
 // every accepted completion is discarded exactly once.
@@ -37619,7 +40601,6 @@ func TestPageRuntimeOwnerConcurrentPublishAndParentCancellationDiscardsEveryAcce
 	}
 }
 
-
 // TestPageRuntimeOwnerParentCancellationContainsWakePanic verifies a wake
 // handler panic after live parent cancellation is contained and does not
 // prevent the owner from running its cleanup handler.
@@ -37682,7 +40663,6 @@ func TestPageRuntimeOwnerParentCancellationContainsWakePanic(t *testing.T) {
 		t.Errorf("cleanup handler calls after repeated close = %d, want exactly 1", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerParentCancellationOverridesRequestPanic verifies parent
 // cancellation remains the published request result when the in-flight host
@@ -37923,7 +40903,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 	defer unblockSecondDiscard()
 	type discardResult struct {
 		kind string
-		err error
+		err  error
 	}
 	discarded := make(chan discardResult, 2)
 	for _, item := range []struct {
@@ -37944,7 +40924,7 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 					close(discardStarted)
 					<-releaseDiscard
 					panic("first discard panic during concurrent Close")
-					}
+				}
 				close(secondDiscardStarted)
 				<-releaseSecondDiscard
 			},
@@ -38065,8 +41045,6 @@ func TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicD
 		t.Fatalf("unexpected extra discard callbacks: %d", got)
 	}
 }
-
-
 
 func TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication(t *testing.T) {
 	const generation = 366
@@ -38204,7 +41182,6 @@ func TestPageRuntimeOwnerExplicitCloseRacesCompletionPublication(t *testing.T) {
 		t.Fatalf("unexpected extra discard callbacks: %d", got)
 	}
 }
-
 
 func TestPageRuntimeOwnerParentCancellationRacesCompletionPublication(t *testing.T) {
 	const generation = 367
@@ -39087,7 +42064,7 @@ func TestPageRuntimeOwnerShutdownDiscardReentryPanicStillDrainsQueue(t *testing.
 			generation: generation,
 			kind:       item.kind,
 			apply:      func(*headlessjs.Runtime, any, error) {},
-			discard: item.discard,
+			discard:    item.discard,
 		}); err != nil {
 			t.Fatalf("enqueue %s completion: %v", item.kind, err)
 		}
@@ -39344,7 +42321,6 @@ func TestPageRuntimeOwnerCleanupRequestContextCancellationWinsConcurrentShutdown
 	}
 }
 
- 
 // TestPageRuntimeOwnerCleanupRequestCancellationDuringShutdownKeepsPrecedence
 // verifies cancellation that occurs while cleanup is blocked wins when the
 // cleanup callback subsequently re-enters the synchronous request API.
@@ -39431,7 +42407,6 @@ func TestPageRuntimeOwnerCleanupRequestCancellationDuringShutdownKeepsPrecedence
 		t.Fatalf("reentrant Runtime request callback count = %d, want 0", got)
 	}
 }
-
 
 // TestPageRuntimeOwnerInFlightRequestDeadlinePrecedesParentCancellationAndClose
 // verifies a request deadline expiring during an active callback remains the
@@ -39521,7 +42496,6 @@ func TestPageRuntimeOwnerInFlightRequestDeadlinePrecedesParentCancellationAndClo
 	}
 }
 
-
 // TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackPanicAndShutdown
 // verifies an expired request deadline remains primary when the active
 // callback panics after parent cancellation and explicit Close.
@@ -39608,7 +42582,6 @@ func TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackPanicAndShutdown(t *tes
 		t.Fatal("Close did not return after panicking request and owner shutdown")
 	}
 }
-
 
 // TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackErrorAndShutdown
 // verifies an expired request deadline remains primary when an active
@@ -39697,7 +42670,6 @@ func TestPageRuntimeOwnerInFlightDeadlinePrecedesCallbackErrorAndShutdown(t *tes
 		t.Fatal("Close did not return after request completion and owner shutdown")
 	}
 }
-
 
 // TestPageRuntimeOwnerQueuedRequestDeadlinePrecedesParentCancellationAndClose
 // verifies an expired queued request deadline remains primary when owner
@@ -39812,11 +42784,17 @@ func TestChildFrameDOMContentLoadedDoesNotWaitForAsyncClassicScripts(t *testing.
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatal(err)
+	}
 	child := page.MainFrame().Children()[0]
 	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
 		t.Fatalf("child navigation: %v", err)
@@ -39828,7 +42806,6 @@ func TestChildFrameDOMContentLoadedDoesNotWaitForAsyncClassicScripts(t *testing.
 		}
 	}
 }
-
 
 // TestChildFrameDetachCancelsOutstandingAsyncClassicScriptFetch verifies that
 // detaching a child frame while DOMContentLoaded is running also cancels an
@@ -39943,7 +42920,6 @@ handlerStarted:
 	}
 }
 
-
 // TestPageStaleHistoryTraversalDoesNotSupersedeActiveNavigation verifies that
 // a traversal whose captured history cursor is stale is rejected before it
 // can cancel a valid document navigation already in flight.
@@ -40037,7 +43013,6 @@ func TestPageStaleHistoryTraversalDoesNotSupersedeActiveNavigation(t *testing.T)
 	}
 }
 
-
 func TestPageSessionHistoryNewerForwardSupersedesBack(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprintf(w, "<html><head><title>%s</title></head><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"), r.URL.Path)
@@ -40114,7 +43089,6 @@ func TestPageSessionHistoryNewerForwardSupersedesBack(t *testing.T) {
 	}
 }
 
-
 func TestPageReloadSupersedesBackWithoutMovingHistoryCursor(t *testing.T) {
 	var thirdRequests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -40131,10 +43105,14 @@ func TestPageReloadSupersedesBackWithoutMovingHistoryCursor(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, path := range []string{"/first", "/second", "/third", "/fourth"} {
 		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
 			t.Fatalf("Navigate(%s): %v", path, err)
@@ -40176,7 +43154,9 @@ func TestPageReloadSupersedesBackWithoutMovingHistoryCursor(t *testing.T) {
 	}
 	select {
 	case err := <-backResult:
-		if err == nil { t.Fatal("superseded Back traversal succeeded") }
+		if err == nil {
+			t.Fatal("superseded Back traversal succeeded")
+		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("superseded Back traversal did not return")
 	}
@@ -40198,7 +43178,6 @@ func TestPageReloadSupersedesBackWithoutMovingHistoryCursor(t *testing.T) {
 	}
 }
 
-
 func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
@@ -40206,10 +43185,14 @@ func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, path := range []string{"/first", "/second", "/third"} {
 		if err := page.Navigate(context.Background(), server.URL+path); err != nil {
 			t.Fatalf("Navigate(%s): %v", path, err)
@@ -40259,7 +43242,9 @@ func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
 	}
 	select {
 	case err := <-backResult:
-		if err == nil { t.Fatal("Back traversal succeeded after being superseded by Reload") }
+		if err == nil {
+			t.Fatal("Back traversal succeeded after being superseded by Reload")
+		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("superseded Back traversal did not return")
 	}
@@ -40279,7 +43264,6 @@ func TestPageFailedReloadPreservesCommittedHistoryDuringBack(t *testing.T) {
 		t.Fatalf("Document body after failed Reload = %q, want preserved %q", got, bodyBefore)
 	}
 }
-
 
 func TestPageHistoryBoundaryTraversalDoesNotSupersedeActiveNavigation(t *testing.T) {
 	slowStarted := make(chan struct{})
@@ -40365,7 +43349,6 @@ func TestPageHistoryBoundaryTraversalDoesNotSupersedeActiveNavigation(t *testing
 	}
 }
 
-
 func TestPageCloseCancelsHistoryTraversalAndPreservesCommittedSnapshot(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
@@ -40447,7 +43430,6 @@ func TestPageCloseCancelsHistoryTraversalAndPreservesCommittedSnapshot(t *testin
 		}
 	}
 }
-
 
 func TestPageCloseCancelsForwardTraversalAndPreservesCommittedSnapshot(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -40534,7 +43516,6 @@ func TestPageCloseCancelsForwardTraversalAndPreservesCommittedSnapshot(t *testin
 	}
 }
 
-
 func TestPageCloseCancelsReloadAndPreservesCommittedSnapshot(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprintf(w, "<html><body>%s</body></html>", strings.TrimPrefix(r.URL.Path, "/"))
@@ -40616,7 +43597,6 @@ func TestPageCloseCancelsReloadAndPreservesCommittedSnapshot(t *testing.T) {
 		}
 	}
 }
-
 
 func TestPageCloseDoesNotCommitMainFrameCandidateAfterParserScriptIgnoresCancellation(t *testing.T) {
 	scriptEntered := make(chan struct{})
@@ -41121,7 +44101,6 @@ func TestAncestorFrameReplacementDoesNotCommitDescendantAfterStylesheetProcessor
 	}
 }
 
-
 func TestPageSameDocumentFragmentHistoryPreservesDocumentAndRuntime(t *testing.T) {
 	var documentRequests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -41296,7 +44275,6 @@ func TestPageFragmentNavigationSupersedesPendingDocumentCandidate(t *testing.T) 
 	}
 }
 
-
 // TestMainFrameReplacementInvalidatesDeepDescendantNavigation verifies that
 // replacing the main Document retires every nested Frame and rejects a late
 // successful parser executor running in the deepest descendant.
@@ -41392,7 +44370,6 @@ func TestMainFrameReplacementInvalidatesDeepDescendantNavigation(t *testing.T) {
 		t.Fatal("detached deepest descendant retained parser Runtime state")
 	}
 }
-
 
 // TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation verifies
 // that replacing the main Document invalidates a deeply nested Frame navigation
@@ -41492,7 +44469,6 @@ func TestMainFrameReplacementInvalidatesDeepDescendantStylesheetNavigation(t *te
 	}
 }
 
-
 // TestDetachedFrameRejectsLateResourceSnapshotPublication verifies that
 // asynchronous resource completion cannot mutate a Frame's retained resource
 // snapshot after its browsing context has been detached.
@@ -41563,7 +44539,6 @@ func TestDetachedFrameRejectsLateResourceSnapshotPublication(t *testing.T) {
 	}
 }
 
-
 // TestClosedPageRejectsLateFrameResourceSnapshotPublication verifies that
 // Page.Close prevents a still-referenced child Frame from publishing resource
 // completions after shutdown has begun.
@@ -41620,7 +44595,6 @@ func TestClosedPageRejectsLateFrameResourceSnapshotPublication(t *testing.T) {
 		t.Fatalf("child resource snapshot after Page.Close = %#v, want retained committed snapshot", got)
 	}
 }
-
 
 // TestFrameResourcePublicationRejectsOwnerRemovedBeforeTreeReconciliation
 // verifies that publication checks the live iframe owner chain, not only the
@@ -41694,7 +44668,6 @@ func TestFrameResourcePublicationRejectsOwnerRemovedBeforeTreeReconciliation(t *
 	}
 }
 
-
 // TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation verifies that
 // a cached Frame-tree entry cannot authorize a new navigation after its iframe
 // owner has already left the parent Document.
@@ -41764,7 +44737,6 @@ func TestFrameNavigationRejectsOwnerRemovedBeforeTreeReconciliation(t *testing.T
 		t.Fatal("deferred reconciliation did not detach the ownerless child Frame")
 	}
 }
-
 
 // TestChildFrameNavigationDoesNotCommitAfterOwnerRemovalDuringScriptExecution
 // verifies that an already-started candidate is rejected at its commit boundary
@@ -41963,7 +44935,6 @@ func TestNestedFrameIsDetachedWhenAncestorOwnerLeavesDocumentBeforeReconciliatio
 	}
 }
 
-
 // Stage 3577: concurrent Page.Close callers wait for the first caller's full cleanup.
 func TestPageConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
 	browser, err := New()
@@ -42036,7 +45007,6 @@ func TestPageConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
 		t.Fatal("Page.Close returned while the Page remained registered with its Browser")
 	}
 }
-
 
 // Stage 3578: concurrent BrowserContext.Close callers wait for page cleanup.
 func TestBrowserContextConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
@@ -42119,7 +45089,6 @@ func TestBrowserContextConcurrentCloseWaitsForCleanupCompletion(t *testing.T) {
 		t.Fatal("BrowserContext.Close returned while the context remained registered with its Browser")
 	}
 }
-
 
 // Stage 3579: Browser.Close and BrowserContext.Close coordinate when both
 // begin while the same Page is still completing its shutdown.
@@ -42219,7 +45188,6 @@ func TestBrowserCloseWaitsForConcurrentBrowserContextClose(t *testing.T) {
 	}
 }
 
-
 // Stage 3580: Browser.Close starts first; BrowserContext.Close joins its
 // in-flight cleanup and must wait for the Browser-owned completion signal.
 func TestBrowserContextCloseWaitsForConcurrentBrowserClose(t *testing.T) {
@@ -42311,7 +45279,6 @@ func TestBrowserContextCloseWaitsForConcurrentBrowserClose(t *testing.T) {
 		t.Fatal("Browser.Close returned before Page shutdown completed")
 	}
 }
-
 
 // Stage 3581: Browser.Close must wait for every concurrently closing context.
 func TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup(t *testing.T) {
@@ -42446,7 +45413,6 @@ func TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup(t *testing.T) {
 		}
 	}
 }
-
 
 // Stage 3582: a Page cannot be created after Context.Close publishes shutdown.
 func TestBrowserContextCloseRejectsConcurrentNewPageBeforeRegistryRemoval(t *testing.T) {
@@ -42782,7 +45748,7 @@ window.addEventListener("error", function (event) {
 		t.Fatalf("Navigate: %v", err)
 	}
 	checks := map[string]string{
-		"scriptErrorMessage": "inline parser script exploded",
+		"scriptErrorMessage":  "inline parser script exploded",
 		"scriptErrorFilename": "inline-script",
 	}
 	for expression, want := range checks {
@@ -43394,8 +46360,6 @@ oldLifecycleStarted:
 	}
 }
 
-
-
 func TestPageCloseDiscardsFetchedChildAsyncScriptBeforeExecution(t *testing.T) {
 	asyncObserved := make(chan struct{})
 	releaseObserver := make(chan struct{})
@@ -43566,7 +46530,6 @@ childLifecycleStarted:
 	}
 }
 
-
 // TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime verifies that
 // shutdown drains each child Runtime owner's queue, not only the first child.
 func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
@@ -43620,10 +46583,10 @@ func TestPageCloseDiscardsCompletionsFromEveryNestedChildRuntime(t *testing.T) {
 	}
 
 	type queuedCompletion struct {
-		name       string
-		owner      *pageRuntimeOwner
-		started    chan struct{}
-		release    chan struct{}
+		name        string
+		owner       *pageRuntimeOwner
+		started     chan struct{}
+		release     chan struct{}
 		busyResult  chan error
 		discard     chan error
 		applied     chan struct{}
@@ -43949,7 +46912,6 @@ func TestChildFrameImageDecodeDiagnosticRedactsURLPassword(t *testing.T) {
 	}
 }
 
-
 // TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword
 // verifies that a failed parser-blocking script fetch never exposes URL userinfo.
 func TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword(t *testing.T) {
@@ -44013,7 +46975,6 @@ func TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword(t *
 	}
 }
 
-
 func TestInvalidNavigationURLDiagnosticsDoNotExposeCredentials(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/parent" {
@@ -44025,10 +46986,14 @@ func TestInvalidNavigationURLDiagnosticsDoNotExposeCredentials(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
@@ -44134,7 +47099,7 @@ func TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword(t *testing.T
 		{name: "decode", path: "/invalid.png", want: "decode image"},
 	}
 	contexts := []struct {
-		name string
+		name  string
 		child bool
 	}{
 		{name: "Page"},
@@ -44285,8 +47250,6 @@ func TestChildFrameStylesheetImportFailureRedactsURLPassword(t *testing.T) {
 	}
 }
 
-
-
 // TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword
 // verifies credential redaction for redirect failures in recursive child-frame
 // stylesheet import expansion.
@@ -44341,7 +47304,6 @@ func TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword(t *te
 		t.Errorf("child navigation error = %q, want nested import redirect context", message)
 	}
 }
-
 
 // TestChildFrameDirectCSSImportCycleStopsRecursion verifies that child-frame
 // stylesheet discovery uses the same ancestor-cycle protection as main-frame
@@ -44406,7 +47368,6 @@ func TestChildFrameDirectCSSImportCycleStopsRecursion(t *testing.T) {
 		t.Errorf("child stylesheet rules retained: root=%v nested=%v", rootRule, nestedRule)
 	}
 }
-
 
 // TestChildFrameCSSImportCacheDoesNotBypassNestingLimit verifies that a
 // stylesheet cached on one import branch cannot be reused from beyond the
@@ -44477,7 +47438,6 @@ func TestChildFrameCSSImportCacheDoesNotBypassNestingLimit(t *testing.T) {
 	}
 }
 
-
 // TestChildFrameCSSImportCountLimitRejectsExcessImports verifies that the
 // child-frame import path enforces the global CSS @import budget before
 // issuing requests for an over-budget sibling list.
@@ -44531,7 +47491,6 @@ func TestChildFrameCSSImportCountLimitRejectsExcessImports(t *testing.T) {
 		t.Errorf("import requests before rejecting over-budget sibling list = %d, want 0", got)
 	}
 }
-
 
 // TestChildFrameCSSImportCountLimitAllowsExactBudget verifies that child-frame
 // navigation accepts a stylesheet import graph at, but not above, the global
@@ -44678,7 +47637,6 @@ func TestNavigateInlineCSSImportCountLimitRejectsExcessImports(t *testing.T) {
 	}
 }
 
-
 // TestNavigateInlineCSSImportCountLimitAllowsExactBudget verifies that
 // main-frame embedded style elements accept exactly the CSS @import count limit.
 func TestNavigateInlineCSSImportCountLimitAllowsExactBudget(t *testing.T) {
@@ -44717,7 +47675,6 @@ func TestNavigateInlineCSSImportCountLimitAllowsExactBudget(t *testing.T) {
 		t.Errorf("embedded import requests at maximum allowed count = %d, want %d", got, want)
 	}
 }
-
 
 // TestChildFrameInlineCSSImportCountLimitAllowsExactBudget verifies that
 // child-frame embedded style elements accept exactly the CSS @import count limit.
@@ -44765,7 +47722,6 @@ func TestChildFrameInlineCSSImportCountLimitAllowsExactBudget(t *testing.T) {
 		t.Errorf("child embedded import requests at maximum allowed count = %d, want %d", got, want)
 	}
 }
-
 
 // TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL verifies
 // that child-frame @import URLs use the final URL of a redirected stylesheet.
@@ -44837,7 +47793,6 @@ func TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL(t *te
 	}
 }
 
-
 // TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL verifies that
 // sibling child-frame imports reuse a stylesheet fetched through a redirect.
 func TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
@@ -44888,8 +47843,8 @@ func TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
 		t.Fatalf("navigate child with converging redirected CSS imports: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"redirect alias": aliasHits.Load(),
-		"sibling branch": branchHits.Load(),
+		"redirect alias":       aliasHits.Load(),
+		"sibling branch":       branchHits.Load(),
 		"canonical stylesheet": finalHits.Load(),
 	} {
 		if got != 1 {
@@ -44900,7 +47855,6 @@ func TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
 		t.Fatal("child document did not commit after reusing the canonical redirected stylesheet cache entry")
 	}
 }
-
 
 // TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects
 // verifies that nested imports use the final URL after a multi-origin redirect chain.
@@ -44974,10 +47928,10 @@ func TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirec
 		t.Fatalf("navigate child with multi-hop redirected stylesheet: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"final stylesheet": finalStylesheetHits.Load(),
-		"nested stylesheet at final origin": finalNestedHits.Load(),
+		"final stylesheet":                         finalStylesheetHits.Load(),
+		"nested stylesheet at final origin":        finalNestedHits.Load(),
 		"nested stylesheet at intermediate origin": intermediateNestedHits.Load(),
-		"nested stylesheet at original origin": originalNestedHits.Load(),
+		"nested stylesheet at original origin":     originalNestedHits.Load(),
 	} {
 		want := int32(1)
 		if strings.Contains(name, "intermediate") || strings.Contains(name, "original") {
@@ -44991,7 +47945,6 @@ func TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirec
 		t.Fatal("child document did not commit after resolving the final redirected stylesheet URL")
 	}
 }
-
 
 // TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL verifies
 // relative imports preserve the path base and explicit query strings after redirect.
@@ -45056,9 +48009,9 @@ func TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL(t *testing.T) 
 		t.Fatalf("navigate child with query-bearing redirected stylesheet: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"redirected stylesheet with version query": redirectedHits.Load(),
-		"nested stylesheet with theme query": nestedHits.Load(),
-		"leaf stylesheet without query": leafHits.Load(),
+		"redirected stylesheet with version query":             redirectedHits.Load(),
+		"nested stylesheet with theme query":                   nestedHits.Load(),
+		"leaf stylesheet without query":                        leafHits.Load(),
 		"relative imports incorrectly sent to original origin": wrongOriginHits.Load(),
 	} {
 		want := int32(1)
@@ -45073,7 +48026,6 @@ func TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL(t *testing.T) 
 		t.Fatal("child document did not commit after resolving imports from a query-bearing redirected URL")
 	}
 }
-
 
 // TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs verifies that
 // dot segments are normalized at each recursive child-frame import level.
@@ -45137,8 +48089,8 @@ func TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
 		t.Fatalf("navigate child with dot-segment CSS imports after redirect: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"redirected stylesheet": redirectedHits.Load(),
-		"normalized nested stylesheet": nestedHits.Load(),
+		"redirected stylesheet":              redirectedHits.Load(),
+		"normalized nested stylesheet":       nestedHits.Load(),
 		"normalized second-level stylesheet": leafHits.Load(),
 	} {
 		if got != 1 {
@@ -45149,7 +48101,6 @@ func TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
 		t.Fatal("child document did not commit after normalizing dot-segment CSS imports")
 	}
 }
-
 
 // TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports verifies
 // percent-encoded path segments survive nested child-frame CSS URL resolution.
@@ -45222,7 +48173,6 @@ func TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports(t *testing.T
 	}
 }
 
-
 // TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect verifies
 // nested relative imports retain escaped path segments after a stylesheet redirect.
 func TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect(t *testing.T) {
@@ -45290,9 +48240,9 @@ func TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect(t *test
 		t.Fatalf("navigate child with percent-encoded imports after stylesheet redirect: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"redirect response": redirectedHits.Load(),
-		"percent-encoded redirected stylesheet": mainHits.Load(),
-		"percent-encoded nested stylesheet": nestedHits.Load(),
+		"redirect response":                       redirectedHits.Load(),
+		"percent-encoded redirected stylesheet":   mainHits.Load(),
+		"percent-encoded nested stylesheet":       nestedHits.Load(),
 		"relative import sent to original origin": wrongOriginHits.Load(),
 	} {
 		want := int32(1)
@@ -45307,7 +48257,6 @@ func TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect(t *test
 		t.Fatal("child document did not commit after resolving encoded imports from the redirected stylesheet URL")
 	}
 }
-
 
 // TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths
 // verifies reserved path characters remain escaped at every child-frame import level.
@@ -45380,7 +48329,6 @@ func TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths(t 
 	}
 }
 
-
 // TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs verifies
 // protocol-relative imports inherit the child document scheme and retain their origin.
 func TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T) {
@@ -45440,8 +48388,8 @@ func TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T)
 		t.Fatalf("navigate child with protocol-relative CSS import: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"protocol-relative stylesheet": mainHits.Load(),
-		"nested stylesheet": nestedHits.Load(),
+		"protocol-relative stylesheet":           mainHits.Load(),
+		"nested stylesheet":                      nestedHits.Load(),
 		"stylesheet requested from child origin": wrongOriginHits.Load(),
 	} {
 		want := int32(1)
@@ -45456,7 +48404,6 @@ func TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T)
 		t.Fatal("child document did not commit after resolving protocol-relative CSS imports")
 	}
 }
-
 
 // TestChildFrameProtocolRelativeCSSImportsInheritHTTPS verifies protocol-relative
 // imports in an HTTPS child document never downgrade to plain HTTP.
@@ -45516,9 +48463,9 @@ func TestChildFrameProtocolRelativeCSSImportsInheritHTTPS(t *testing.T) {
 		t.Fatalf("navigate HTTPS child with protocol-relative CSS import: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"root stylesheet": rootHits.Load(),
+		"root stylesheet":              rootHits.Load(),
 		"protocol-relative stylesheet": mainHits.Load(),
-		"nested stylesheet": nestedHits.Load(),
+		"nested stylesheet":            nestedHits.Load(),
 	} {
 		if got != 1 {
 			t.Errorf("%s request count = %d, want 1", name, got)
@@ -45528,7 +48475,6 @@ func TestChildFrameProtocolRelativeCSSImportsInheritHTTPS(t *testing.T) {
 		t.Fatal("HTTPS child document did not commit after resolving protocol-relative CSS imports")
 	}
 }
-
 
 // TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect verifies
 // nested imports use the final HTTPS stylesheet URL as their base.
@@ -45607,9 +48553,9 @@ func TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect(t *test
 		t.Fatalf("navigate HTTPS child with cross-origin stylesheet redirect: %v", err)
 	}
 	for name, got := range map[string]int32{
-		"redirect response": redirectHits.Load(),
-		"redirect-target stylesheet": redirectedHits.Load(),
-		"nested stylesheet": nestedHits.Load(),
+		"redirect response":                              redirectHits.Load(),
+		"redirect-target stylesheet":                     redirectedHits.Load(),
+		"nested stylesheet":                              nestedHits.Load(),
 		"nested resource requested from original origin": wrongOriginHits.Load(),
 	} {
 		want := int32(1)
@@ -45624,7 +48570,6 @@ func TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect(t *test
 		t.Fatal("HTTPS child document did not commit after resolving imports from the redirected stylesheet URL")
 	}
 }
-
 
 // TestChildFrameReplacementCancelsRedirectedStylesheetImport verifies a
 // superseding child navigation cancels stale redirected CSS work.
@@ -45718,7 +48663,6 @@ func TestChildFrameReplacementCancelsRedirectedStylesheetImport(t *testing.T) {
 	}
 }
 
-
 // TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResourceDiscovery
 // ensures a canceled CSS import cannot resume discovery in a stale candidate.
 func TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResourceDiscovery(t *testing.T) {
@@ -45808,7 +48752,6 @@ func TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResou
 		t.Fatalf("replacement child resource errors = %v, want none", errs)
 	}
 }
-
 
 // TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources
 // verifies a late failing response from a canceled import cannot affect the
