@@ -5116,14 +5116,16 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Protect retryable HTTP-handler notifications with per-channel `sync.Once` across 53 close sites in 15 related ancestor/descendant navigation regressions; this includes all eight tests explicitly associated with panic output events and adjacent retry-sensitive handlers.
 - [x] Keep the change in the existing `page_test.go`; do not add a test file.
 - [x] Restore `page_test.go` import ordering to gofmt's lexical order; local `gofmt` execution remains pending.
-- [ ] Run the focused navigation regression repeatedly to exercise retry behavior.
+- [x] Inspect the latest root `debug.log`: `gofmt` exited 0, but the focused navigation package did not compile because `TestAncestorScriptFailurePreservesCommittedDescendantRuntime` referenced `descendantStartedOnce` without declaring it; no target tests ran.
+- [x] Add the missing per-test `var descendantStartedOnce sync.Once` beside `descendantStarted`; retain the idempotent handler notification.
+- [ ] Re-run the focused navigation regression repeatedly after the compile fix to exercise retry behavior.
 - [ ] Run related ancestor/descendant navigation preservation tests and the full local Go suite.
 - [ ] Inspect all root-level `debug.log` and `debug*.log` files and verify no handler panic, test failure, build failure, or timeout remains.
 - [ ] Verify the test log checkout includes the code commit; ignore CI results.
 
-**Status:** EXPANDED CODE FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. The prior root `debug.log` (Blob SHA `5a973d75753f9bc08b3279bdc92de5b934a0becf`) contains `close of closed channel` diagnostics across multiple navigation regression handlers. This change guards every bare handler-side channel close in the affected tests with its own `sync.Once`. The old log predates this fix and is diagnostic evidence only, not validation. Its full test stream reports 18,387 run events, 18,391 pass events, seven skips, zero fail events, and runner exit 0.
+**Status:** COMPILE FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. The latest log exposed an undefined `descendantStartedOnce` in `TestAncestorScriptFailurePreservesCommittedDescendantRuntime`; the missing declaration is now present. The previous focused run failed at package compilation and provides no runtime validation. The prior root `debug.log` (Blob SHA `5a973d75753f9bc08b3279bdc92de5b934a0becf`) contains `close of closed channel` diagnostics across multiple navigation regression handlers. This change guards every bare handler-side channel close in the affected tests with its own `sync.Once`. The old log predates this fix and is diagnostic evidence only, not validation. Its full test stream reports 18,387 run events, 18,391 pass events, seven skips, zero fail events, and runner exit 0.
 
-**Code commits:** `5f6358195fbff11002932b44f32819ba31f24ee9`, `99268a92152f04338094aa56dcd44494f17ccbd6`, `2b2b23d533c71b5298835beb60d5ce4aea3cfed4` (53 retry-safe handler close sites in 15 tests), and `9e5e191909e6e949121baedacd27e66daa349d4b` (standard/external import grouping).
+**Code commits:** `5f6358195fbff11002932b44f32819ba31f24ee9`, `99268a92152f04338094aa56dcd44494f17ccbd6`, `2b2b23d533c71b5298835beb60d5ce4aea3cfed4` (53 retry-safe handler close sites in 15 tests), `9e5e191909e6e949121baedacd27e66daa349d4b` (standard/external import grouping), and `53eddda6f1d9b0a0720732f6b0d9f4a174a243ab` (declare the missing descendant retry guard).
 
 **Next focused local test command:**
 
