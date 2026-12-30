@@ -44947,6 +44947,54 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum byte point run length", func(t *testing.T) {
+		data := []byte{0x7f} // One byte run can contain at most 128 point deltas.
+		for i := 0; i < 128; i++ {
+			if i == 0 {
+				data = append(data, 0)
+			} else {
+				data = append(data, 1)
+			}
+		}
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 128)
+		if err != nil {
+			t.Fatalf("decode maximum byte point run: %v", err)
+		}
+		if len(points) != 128 || consumed != len(data) || allPoints {
+			t.Fatalf("decoded %d points, consumed %d bytes, all=%v; want 128, %d, false",
+				len(points), consumed, allPoints, len(data))
+		}
+		for i, point := range points {
+			if point != uint16(i) {
+				t.Fatalf("byte-run point %d = %d, want %d", i, point, i)
+			}
+		}
+	})
+
+	t.Run("maximum word point run length", func(t *testing.T) {
+		data := []byte{0xff} // Word run with the maximum 128 entries.
+		for i := 0; i < 128; i++ {
+			delta := uint16(1)
+			if i == 0 {
+				delta = 0
+			}
+			data = append(data, byte(delta>>8), byte(delta))
+		}
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 128)
+		if err != nil {
+			t.Fatalf("decode maximum word point run: %v", err)
+		}
+		if len(points) != 128 || consumed != len(data) || allPoints {
+			t.Fatalf("decoded %d points, consumed %d bytes, all=%v; want 128, %d, false",
+				len(points), consumed, allPoints, len(data))
+		}
+		for i, point := range points {
+			if point != uint16(i) {
+				t.Fatalf("word-run point %d = %d, want %d", i, point, i)
+			}
+		}
+	})
+
 	t.Run("decoded allocation budget exact boundary", func(t *testing.T) {
 		data := []byte{2, 0x01, 1, 1} // Two byte deltas, with cumulative point indices 1 and 2.
 		points, consumed, allPoints, err := decodeGvarPackedPointNumbersWithBudget(data, 3, 2)
