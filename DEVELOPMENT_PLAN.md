@@ -2651,7 +2651,7 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Commit the original regression directly to `main`: `59fc2d83b11f4be5a917a245f1bbcf7a67b2225`.
 - [x] Inspect the user's 2026-12-30 root `debug.log`: formatting exited 0, but focused and related variation runs failed because the fixture encoded 65,535 in the 15-bit count field, setting the LONG_WORDS flag and producing an undersized row. The full suite also failed on the same test; no production defect was demonstrated.
 - [x] Correct the fixture to set LONG_WORDS explicitly, encode 32,767 int32 deltas followed by 32,768 int16 deltas, and compute the VariationRegionList offset from the actual encoded row width.
-- [x] Commit the corrected regression directly to `main`; no production parser change and no new test file.
+- [x] Commit the corrected regression directly to `main`: `765667ea39a5b715ae762e4669e3f94fe9785cc9`; no production parser change and no new test file.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordRegionIndexCount
 
