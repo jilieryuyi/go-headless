@@ -2255,3 +2255,19 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
 **Status:** IN PROGRESS. The regression covers the format-1-specific case where a wide entry count could make the decoder read beyond the map's physical extent and into an adjacent ItemVariationStore. CI results remain ignored.
+
+
+## Font Stage 4610 — reject avar axis-index maps inside the ItemVariationStore region list (2026-12-30)
+
+- [x] Reuse the existing `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables` in `font_test.go`; do not add a test file.
+- [x] Extend reverse-order overlap coverage from the fixed ItemVariationStore header into the VariationRegionList payload. The fixture points the avar map offset at the region-list start, whose leading zero byte could otherwise be mistaken for a format-0 DeltaSetIndexMap header.
+- [x] Assert normalization returns the explicit axis-map / variation-store overlap error before interpreting the aliased bytes as an independent map.
+- [x] Commit directly to `main`: `a19105229d4857cb7e7ceffe5d82e6fe4c40bebd`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage. Do not infer local validation from GitHub or CI.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** IN PROGRESS. The regression now covers a map offset inside the VariationRegionList, complementing the existing fixed-header overlap and map-before-store extent tests. The change is committed; formatting and local runtime validation remain pending.
