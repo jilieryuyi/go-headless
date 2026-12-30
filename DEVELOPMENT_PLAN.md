@@ -2295,25 +2295,13 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a map offset into the final encoded delta byte of an ItemVariationData row. The aliased byte is zero and therefore resembles a supported format-0 map header byte.
 - [x] Assert complete ItemVariationStore extent validation rejects the alias before attempting to decode the row byte as a map format.
 - [x] Commit directly to `main`: `b7de1b66b6cc0be5c0e48ce5ad3e8152e669aa48`.
-- [x] User-local `gofmt -w font_test.go` passed (exit 0). The submitted log does not record a separate gofmt invocation for `font_variations.go`; no broader formatting claim is made.
-- [x] Focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables
-- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
-
-**Status:** COMPLETED. The final-byte alias is rejected as an ItemVariationStore overlap before the aliased byte can be interpreted as a map header. The focused regression, related avar/variation suite, and full local suite all passed. Validation log Blob SHA: `6bf0827bbea6780352bb8b858795d1fdf94fa354`. CI results remain ignored.
-
-- [x] Failure analysis: the preliminary map-offset guard required four bytes to remain before checking whether the offset aliased the store. A map pointer at the store's final byte was therefore misreported as `axis index map offset out of bounds` before store-overlap detection.
-- [x] Fix directly on `main`: relax the preliminary guard to reject only offsets outside the avar table; the bounded map parser still enforces its complete header/entry extent when the map is actually decoded. This lets the earlier store-extent check classify the final-byte alias correctly.
+- [x] Fix the preliminary map-offset guard so it rejects only offsets outside the avar table; the bounded map parser remains responsible for validating the complete map header and entries.
 - [x] Fix commit: `309febbd5b34cac1b42b3e27d6215c66bbc2bae8`.
-- [x] Re-run formatting, focused, related, and full local tests; inspect the next root `debug*.log` before marking this stage complete.
- -count=1 -v -timeout=180s` passed (exit 0), including the final delta-row byte alias.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0). The submitted log does not record a separate gofmt invocation for `font_variations.go`; no broader formatting claim is made.
+- [x] Focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables$' -count=1 -v -timeout=180s` passed (exit 0), including the final delta-row byte alias.
 - [x] Related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` passed (exit 0).
 - [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0); no test/package failure, build failure, or panic events were found.
-- [x] Reviewed root `debug.log` (Blob SHA `6bf0827bbea6780352bb8b858795d1fdf94fa354`, 41,325,426 bytes). Formatting, focused, related, and full-suite command blocks all have explicit exit 0 markers. The full-suite JSON ends with package PASS events and exit 0. Ignore CI results.
-- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+- [x] Reviewed root `debug.log` (Blob SHA `6bf0827bbea6780352bb8b858795d1fdf94fa354`, 41,325,426 bytes). Formatting, focused, related, and full-suite command blocks all have explicit exit 0 markers. The full-suite JSON ends with package PASS events and exit 0.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This isolates a subtle alias where the map's first byte is a valid format value but physically belongs to the final delta row byte in the ItemVariationStore.
-
-- [x] Failure analysis: the preliminary map-offset guard required four bytes to remain before checking whether the offset aliased the store. A map pointer at the store's final byte was therefore misreported as `axis index map offset out of bounds` before store-overlap detection.
-- [x] Fix directly on `main`: relax the preliminary guard to reject only offsets outside the avar table; the bounded map parser still enforces its complete header/entry extent when the map is actually decoded. This lets the earlier store-extent check classify the final-byte alias correctly.
-- [x] Fix commit: `309febbd5b34cac1b42b3e27d6215c66bbc2bae8`.
-- [ ] Re-run formatting, focused, related, and full local tests; inspect the next root `debug*.log` before marking this stage complete.
+**Status:** COMPLETED. The final-byte alias is rejected as an ItemVariationStore overlap before the aliased byte can be interpreted as a map header. The focused regression, related avar/variation suite, and full local suite all passed. Validation log Blob SHA: `6bf0827bbea6780352bb8b858795d1fdf94fa354`. CI results remain ignored.
