@@ -2042,25 +2042,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Reuse `font_test.go`; do not add another test file.
 - [x] Add a one-axis/four-region ItemVariationStore whose four differently sized ItemVariationData children are physically stored before the VariationRegionList.
 - [x] Exercise all 24 physical child permutations while preserving the logical offset-table order.
-- [x] Require all five readers to accept each valid arrangement; verify the decoded axis/region structure, logical region-index identities, and sorted adjacent child ranges ending exactly at the region list.
-- [x] Review user root `debug.log` (blob SHA `e5d7c1474d8a8b6248e071d46fc7bf049bc291e6`): `gofmt -w font_test.go` exited 0; full, focused, and related test commands exited 1 because the new test used an overflowing constant conversion and treated the `variationRegion` struct as a slice.
-- [x] Correct the F2DOT14 -1 encoding to the equivalent uint16 bit pattern `0xc000`, and access the region's axis slice through `region.Axes`.
+- [x] Require all five readers to accept each valid arrangement; verify decoded region coordinates, logical region-index identities, and sorted adjacent child ranges ending exactly at the region list.
+- [x] Review user root `debug.log` (blob SHA `e5d7c1474d8a8b6248e071d46fc7bf049bc291e6`): formatting exited 0; focused, related, and full test commands exited 1 due to test-source compile errors (overflowing constant conversion and incorrect region struct access).
+- [x] Fix the F2DOT14 -1 encoding to `0xc000` and read axis coordinates through `region.Axes` (commit `da062da64b43bebc5d8877f7dab26becf14df846`).
+- [x] Review latest user root `debug.log` (blob SHA `39a966feed1759285f480b9e527b6d8c48a98d8c`): `gofmt -w font_test.go`, focused Stage 4596 test, related ItemVariationStore regressions, and full `go test -p 1 ./... -json -timeout=300s` all exited 0; no JSON fail/build-fail/panic events.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** ACCEPTED. The Stage 4596 focused test passed all 24 physical permutations; the related regression suite and full local Go suite also passed (exit 0). Validation log blob SHA: `39a966feed1759285f480b9e527b6d8c48a98d8c`. Original test commit: `4f518746e4c2878b38441566d4bf43d061fa29de`; compile-fix commit: `da062da64b43bebc5d8877f7dab26becf14df846`. No production change was necessary. CI results remain ignored.
+
+**Acceptance:** For all 24 physical arrangements with the VariationRegionList after the ItemVariationData children, every reader accepts the valid store, decoded child order follows the offset table, and physical ranges are exact, adjacent, and terminate at the region-list start.
+
+---
+
+## Font Stage 4597 — preserve mixed-width delta rows across all ItemVariationData physical permutations (2026-12-30)
+
+- [x] Reuse `font_test.go`; no additional test file.
+- [x] Add four heterogeneous ItemVariationData layouts covering ordinary word/byte deltas, LONG_WORDS int32/int16 deltas, all-byte rows, and LONG_WORDS all-int16 rows.
+- [x] Include multiple rows and signed boundary values; verify decoded RegionIndices and every decoded delta value exactly match the logical child definitions.
+- [x] Place the VariationRegionList after the child payloads and enumerate all 24 physical child permutations while preserving logical offset-table order.
+- [x] Require all five readers to accept each valid permutation and verify exact adjacent physical ranges.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused Stage 4596 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreservePermutationsBeforeRegionList
+- [ ] Run focused Stage 4597 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutations$' -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
 - [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
-- [x] Keep changes on `main`; after each code commit, provide the next local test command.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST FIX COMMITTED; validation pending. Original test commit: `4f518746e4c2878b38441566d4bf43d061fa29de`. Compile-fix commit: `da062da64b43bebc5d8877f7dab26becf14df846`. No production change was necessary. CI results remain ignored.
+**Status:** TEST COMMITTED; validation pending. Test commit: `69939338814a77789834a86519e2aef402d811a8`. CI results remain ignored.
 
-**Acceptance:** For all 24 physical arrangements with the VariationRegionList after the ItemVariationData children, every reader accepts the store, decoded child order follows the offset table, and physical ranges are exact, adjacent, and terminate at the region-list start.
- -count=1 -v -timeout=180s`.
-- [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
-- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
-- [x] Keep changes on `main`; after each code commit, provide the next local test command.
-
-**Status:** TEST FIX COMMITTED; validation pending. Original test commit: `4f518746e4c2878b38441566d4bf43d061fa29de`. Compile-fix commit: `da062da64b43bebc5d8877f7dab26becf14df846`. No production change was necessary. CI results remain ignored.
-
-**Acceptance:** For all 24 physical arrangements with the VariationRegionList after the ItemVariationData children, every reader accepts the store, decoded child order follows the offset table, and physical ranges are exact, adjacent, and terminate at the region-list start.
+**Acceptance:** All five readers accept all 24 physical permutations, the decoder preserves the four logical children and their exact signed mixed-width delta rows, and the range probe returns the four exact adjacent physical ranges in ascending address order.
