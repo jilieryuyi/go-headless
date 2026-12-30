@@ -5983,7 +5983,9 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS. Regression test is committed directly to `main`; local validation is pending.
 
-**Test commit:** `c7c110795c21a61de70b814ca93fb99a86d3f99e` (the follow-up commit places the subtest inside the composite-application test so the focused composite command exercises it).
+**Test commits:** `c7c110795c21a61de70b814ca93fb99a86d3f99e` (subtest placement) and `ada779bc6cb59f3a2329cc5d1e3bece49a2199fc` (correct the fixture field to the actual `intermediateRegion` struct member).
+
+**Latest validation attempt:** root `debug.log`, Blob SHA `38a782b470c1fbcc0befbd4cbd8d08d0d7900e7b`, 7,801,537 bytes. Runner pulled `e82d850b4..d8d65d3e4`, covering the original test and plan commits. `gofmt` exited 0, but `go vet ./...`, focused composite test, GVAR regression group, and full test suite exposed a compile error: the fixture used nonexistent field `intermediate` instead of `intermediateRegion`. This has been corrected in the follow-up test commit; the correction has not yet been locally validated. Do not treat the failed run as a pass.
 
 **Acceptance:** Composite GVAR tuple application must treat shared decoded `peak`, `start`, and `end` axis metadata as immutable input when multiple tuples alias the same backing arrays.
 
