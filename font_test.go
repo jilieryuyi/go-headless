@@ -45405,6 +45405,26 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 			})
 		}
 	})
+	t.Run("axis vector cloning preserves nil and empty slices", func(t *testing.T) {
+		if got := cloneGvarAxisValues(nil); got != nil {
+			t.Fatalf("clone nil axis vector = %#v; want nil", got)
+		}
+		empty := make([]float64, 0)
+		gotEmpty := cloneGvarAxisValues(empty)
+		if gotEmpty == nil || len(gotEmpty) != 0 {
+			t.Fatalf("clone empty axis vector = %#v; want non-nil empty slice", gotEmpty)
+		}
+		values := []float64{0.25, -0.5}
+		gotValues := cloneGvarAxisValues(values)
+		if !reflect.DeepEqual(gotValues, values) {
+			t.Fatalf("clone populated axis vector = %v, want %v", gotValues, values)
+		}
+		gotValues[0] = 0.75
+		if values[0] != 0.25 {
+			t.Fatalf("mutating cloned axis vector changed source: %v", values)
+		}
+	})
+
 	t.Run("decoded tuple axis vectors own their storage", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			tuples: []gvarTupleVariationHeader{{
