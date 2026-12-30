@@ -23957,7 +23957,7 @@ func TestItemVariationStoreMixedDeltaWidthPartitionsKeepExactExtents(t *testing.
 				if longWords {
 					rowBytes = wideCount*4 + (regionCount-wideCount)*2
 				} else {
-					rowBytes = wideCount*2 + (regionCount-wideCount)
+					rowBytes = wideCount*2 + (regionCount - wideCount)
 				}
 				rowPayloadBytes := rowCount * rowBytes
 				rowStart := dataOffset + 6 + regionCount*2
