@@ -69503,3 +69503,97 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordItemCount(t *testing.T) {
 			ranges, childStart, regionEnd)
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount verifies maximum row count with a LONG_WORDS int32 prefix
+// followed by an int16 suffix in every two-column delta row.
+func TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount(t *testing.T) {
+	const (
+		itemCount       = 1<<16 - 1
+		headerEnd       = 12
+		regionStart     = headerEnd
+		regionListSize  = 4 // Two zero-axis regions.
+		childStart      = regionStart + regionListSize
+		childHeaderSize = 6
+		regionIndexSize = 2 * 2
+		deltaStart      = childStart + childHeaderSize + regionIndexSize
+		rowBytes        = 4 + 2
+	)
+	data := make([]byte, deltaStart+itemCount*rowBytes)
+
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionStart)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childStart)
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 2)
+
+	binary.BigEndian.PutUint16(data[childStart:childStart+2], itemCount)
+	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], 0x8001) // LONG_WORDS, one int32 column.
+	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], 2)
+	binary.BigEndian.PutUint16(data[childStart+6:childStart+8], 0)
+	binary.BigEndian.PutUint16(data[childStart+8:childStart+10], 1)
+
+	putRow := func(row int, longDelta int32, wordDelta int16) {
+		offset := deltaStart + row*rowBytes
+		binary.BigEndian.PutUint32(data[offset:offset+4], uint32(longDelta))
+		binary.BigEndian.PutUint16(data[offset+4:offset+6], uint16(wordDelta))
+	}
+	putRow(0, -1<<31, -32768)
+	putRow(1, 1<<31-1, 32767)
+	putRow(2, -1, 1)
+	putRow(itemCount/2, 0x12345678, -1234)
+	putRow(itemCount-2, -123456789, 2345)
+	putRow(itemCount-1, 1<<31-1, -1)
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode maximum LONG_WORDS mixed-width item count: %v", err)
+	}
+	if store.AxisCount != 0 || len(store.Regions) != 2 || len(store.Data) != 1 {
+		t.Fatalf("decoded dimensions = axes:%d regions:%d data:%d; want 0, 2, 1",
+			store.AxisCount, len(store.Regions), len(store.Data))
+	}
+	child := store.Data[0]
+	if !reflect.DeepEqual(child.RegionIndices, []uint16{0, 1}) {
+		t.Fatalf("decoded region indices = %v, want [0 1]", child.RegionIndices)
+	}
+	if len(child.Deltas) != itemCount {
+		t.Fatalf("decoded row count = %d, want %d", len(child.Deltas), itemCount)
+	}
+	indices := []int{0, 1, 2, itemCount / 2, itemCount - 2, itemCount - 1}
+	wantRows := [][]int32{
+		{-1 << 31, -32768},
+		{1<<31 - 1, 32767},
+		{-1, 1},
+		{0x12345678, -1234},
+		{-123456789, 2345},
+		{1<<31 - 1, -1},
+	}
+	for i, index := range indices {
+		if got := child.Deltas[index]; !reflect.DeepEqual(got, wantRows[i]) {
+			t.Fatalf("decoded row %d = %v, want %v", index, got, wantRows[i])
+		}
+	}
+
+	if length, err := itemVariationStoreEncodedLength(data); err != nil || length != len(data) {
+		t.Fatalf("encoded length = %d, error = %v; want %d and nil", length, err, len(data))
+	}
+	if err := validateItemVariationStoreRegionIndices(data); err != nil {
+		t.Fatalf("validate maximum LONG_WORDS mixed-width item count: %v", err)
+	}
+	if start, end, err := itemVariationStoreRegionListRange(data); err != nil ||
+		start != uint64(regionStart) || end != uint64(childStart) {
+		t.Fatalf("VariationRegionList range = [%d,%d), error = %v; want [%d,%d)",
+			start, end, err, regionStart, childStart)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe maximum LONG_WORDS mixed-width ItemVariationData range: %v", err)
+	}
+	wantEnd := uint64(deltaStart + itemCount*rowBytes)
+	if len(ranges) != 1 || ranges[0].start != uint64(childStart) || ranges[0].end != wantEnd {
+		t.Fatalf("ItemVariationData ranges = %#v; want one range [%d,%d)",
+			ranges, childStart, wantEnd)
+	}
+}
