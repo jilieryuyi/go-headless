@@ -47515,6 +47515,35 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 		}
 	})
 
+	t.Run("shared sparse delta vectors remain read-only during composite application", func(t *testing.T) {
+		sharedPoints := []uint16{0, 2, 4, 5}
+		sharedX := []int16{1, 2, 3, 4}
+		sharedY := []int16{4, 3, 2, 1}
+		tuples := []decodedGvarTupleVariation{
+			{peak: []float64{0.5}, points: sharedPoints, xDeltas: sharedX, yDeltas: sharedY},
+			{peak: []float64{0.5}, points: sharedPoints, xDeltas: sharedX, yDeltas: sharedY},
+		}
+		wantPoints := []uint16{0, 2, 4, 5}
+		wantX := []int16{1, 2, 3, 4}
+		wantY := []int16{4, 3, 2, 1}
+		if _, err := applyGvarCompositeTupleVariations(2, tuples, []float64{0.25}); err != nil {
+			t.Fatalf("apply composite tuples with shared sparse delta vectors: %v", err)
+		}
+		if !reflect.DeepEqual(sharedPoints, wantPoints) ||
+			!reflect.DeepEqual(sharedX, wantX) ||
+			!reflect.DeepEqual(sharedY, wantY) {
+			t.Fatalf("shared decoded tuple storage mutated: points=%v x=%v y=%v", sharedPoints, sharedX, sharedY)
+		}
+		for i := range tuples {
+			if !reflect.DeepEqual(tuples[i].points, wantPoints) ||
+				!reflect.DeepEqual(tuples[i].xDeltas, wantX) ||
+				!reflect.DeepEqual(tuples[i].yDeltas, wantY) {
+				t.Fatalf("composite tuple %d shared decoded storage mutated: points=%v x=%v y=%v",
+					i, tuples[i].points, tuples[i].xDeltas, tuples[i].yDeltas)
+			}
+		}
+	})
+ 
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
 		for i := range maximum {
