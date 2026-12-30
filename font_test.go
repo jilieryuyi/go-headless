@@ -44399,14 +44399,17 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("shared point storage counts toward cumulative decoded-value budget", func(t *testing.T) {
 		const pointCount = 1 << 16
-		const sharedPointCount = pointCount / 2
+		// The packed point-count format has a 15-bit extended count, so
+		// 32,767 is the largest representable non-sentinel shared point list.
+		const sharedPointCount = (1 << 15) - 1
 		const tupleCount = maxGvarDecodedValues/(sharedPointCount*2) + 1
-		zeroDeltas := make([]byte, sharedPointCount/64)
-		for i := range zeroDeltas {
+		zeroDeltas := make([]byte, sharedPointCount/64+1)
+		for i := 0; i < sharedPointCount/64; i++ {
 			zeroDeltas[i] = 0xbf // 64 zero deltas per run.
 		}
-		// Encode 32,768 sequential shared point numbers as 256 byte runs.
-		sharedPoints := []byte{0x80, 0x00}
+		zeroDeltas[len(zeroDeltas)-1] = byte(0x80 | (sharedPointCount%64 - 1))
+		// Encode the maximum 15-bit shared point count and sequential IDs.
+		sharedPoints := []byte{0xff, 0xff}
 		for decoded := 0; decoded < sharedPointCount; {
 			runCount := sharedPointCount - decoded
 			if runCount > 128 {
