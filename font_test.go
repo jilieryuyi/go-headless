@@ -34229,6 +34229,18 @@ func TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables(t *testing.T
 		t.Fatalf("reverse-order overlapping avar map error = %v, want overlap rejection", err)
 	}
 
+	// Also reject a map offset that lands inside the store's VariationRegionList,
+	// not just inside its fixed header. The first byte of this fixture's region
+	// list is zero, so it could otherwise look like a valid format-0 map header.
+	data = makeAvar2Table(8192, true)
+	storeOffset = binary.BigEndian.Uint32(data[26:30])
+	axisMapOffset := storeOffset + 12
+	binary.BigEndian.PutUint32(data[22:26], axisMapOffset)
+	font = buildAvarNormalizationTestFont(data)
+	if _, err := font.NormalizeVariationCoordinates(nil); err == nil || !strings.Contains(err.Error(), "overlaps variation store") {
+		t.Fatalf("avar map overlapping the VariationRegionList error = %v, want overlap rejection", err)
+	}
+
 	// A non-overlapping store-before-map layout is valid and must remain
 	// supported; offsets do not impose a fixed physical ordering.
 	data = makeAvar2Table(8192, true)
