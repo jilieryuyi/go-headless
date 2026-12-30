@@ -6879,14 +6879,15 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add regression coverage in the existing `font_test.go` for a shared all-points sentinel reused by a tuple and overridden by a private point-number stream in the next tuple.
 - [x] Add regression coverage for an explicit shared point-number list reused by multiple tuple payloads.
-- [ ] Run gofmt and the focused shared-point-domain test.
-- [ ] Run the GVAR regression group, `go vet ./...`, and the complete local test suite.
-- [ ] Inspect every root `debug*.log`; verify runner checkout contains the test commit, all command exit codes, complete JSONL results, and failure diagnostics. Ignore CI results.
+- [x] Run gofmt and the focused shared-point-domain test.
+- [x] Run the GVAR regression group, `go vet ./...`, and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify runner checkout contains the test commit, all command exit codes, complete JSONL results, and failure diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Added `TestOpenTypeGvarSharedPointDomainAcrossTuples` to the existing `font_test.go`. Production code unchanged; local validation pending.
+**Status:** COMPLETED AND VALIDATED ON `main`. The shared all-points sentinel and explicit shared point-number list remain reusable after tuple-local private point-number streams.
 
 **Test commit:** `5ffd0d16c3e141a69146cd094e1124129d3ccda5`.
 
+**Validation feedback (2026-12-31):** Root contains exactly one matching file, `debug.log`, Blob SHA `236bc3bae5e48818613b6c2264b0f790a391c652`, listed size 25,144,048 bytes (fetched text length 25,144,012 characters). The runner fast-forwarded from `ffab79d6f` to `2de3949d7`, including this test and the Stage 4806 regression. The focused shared-point-domain test, GVAR regression group, `go vet ./...`, and complete `go test -p 1 ./... -json -timeout=300s` each recorded exit code 0. The focused test passed all three subtests, including the shared/private/shared sequence. Full-suite JSONL: 104,303 valid records, 18,607 run, 18,611 pass events (including package-level passes), 7 skips, zero failures; stream ends with runner `exit 0`. No panic, fatal, or compilation diagnostics. CI results ignored.
 
 ## Font Stage 4806 — preserve shared GVAR point numbers across private tuple overrides (2026-12-31)
 
@@ -6894,22 +6895,23 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add a three-tuple regression that decodes the shared point list, applies a distinct private point list in the middle tuple, and then reuses the original shared list in the final tuple.
 - [x] Assert each tuple's point indices and X/Y deltas independently, so accidental replacement of shared state or cross-tuple delta reuse is detected.
 - [x] Keep production decoding unchanged unless the regression demonstrates a real implementation defect.
-- [ ] Run gofmt and the focused shared-point-domain test.
-- [ ] Run the GVAR regression group, `go vet ./...`, and the complete local JSONL test suite.
-- [ ] Inspect every root `debug*.log`; verify the runner checkout contains the latest test commit, all command exit codes, complete JSONL results, and failure diagnostics. Ignore CI.
+- [x] Run gofmt and the focused shared-point-domain test.
+- [x] Run the GVAR regression group, `go vet ./...`, and the complete local JSONL test suite.
+- [x] Inspect every root `debug*.log`; verify the runner checkout contains the latest test commit, all command exit codes, complete JSONL results, and failure diagnostics. Ignore CI.
 
-**Status:** IN PROGRESS. The regression is committed to `main`; local validation is pending. The shared explicit point list must remain the active glyph-level domain after a tuple uses its own private point list. No production-code change or new test file was required.
+**Status:** COMPLETED AND VALIDATED ON `main`. The shared explicit point list remains the active glyph-level domain after a tuple uses its own private point list. No production-code change or new test file was required.
 
 **Test commits:** `a7cf00eddd8155d954e4146286539129db7ee18f`, `d7c318bada51d4ee747d043dd22f6ceb3fec4818`.
 
-**Validation evidence available before this stage:** The only root log is `debug.log`, Blob SHA `1dcc0b09f23524ad2e614ebb0ea6429a3c40eb27`, 25,139,049 bytes. It records the Stage 4804 checkout at `72c93f02b8637e2e884e49ce439866636e5f852c`, which predates both Stage 4805 and Stage 4806 test commits. Its Stage 4804 focused commands, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s` each recorded exit code 0; the JSONL stream contains 18,603 run, 18,607 pass, 7 skip, and zero fail events. This log is historical evidence only and does not validate the current commits.
+**Validation feedback (2026-12-31):** The Stage 4806 focused test passed all three subtests, including the shared/private/shared three-tuple sequence. The GVAR regression group and `go vet ./...` also recorded exit code 0. The complete suite ended with exit code 0 and zero failure events; see the complete JSONL counts and root-log metadata recorded under Stage 4805 above. The runner checkout `2de3949d74db1ed1d9b42b8ba1f160fc26b82d18` contains both Stage 4806 test commits. CI results ignored.
 
-**Next local test commands (run independently, one command per line):**
+## Font Stage 4807 — verify GVAR shared-point decode budget accounting (PLANNED)
 
-```sh
-gofmt -w font_test.go
-go test -p 1 ./... -run '^TestOpenTypeGvarSharedPointDomainAcrossTuples$' -count=1 -v -timeout=180s
-go test -p 1 ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleScalarEvaluation|TestOpenTypeGvarTuplePayloadPaddingBoundaries|TestOpenTypeGvarTuplePayloadPointStreamBoundaries|TestOpenTypeGvarSharedPointDomainAcrossTuples)$' -count=1 -v -timeout=300s
-go vet ./...
-go test -p 1 ./... -json -timeout=300s
-```
+- [ ] Audit how shared point-number streams, private point-number streams, and per-tuple X/Y delta arrays contribute to the decoded-value budget.
+- [ ] Add exact-boundary and one-over-boundary regression cases to the existing GVAR tests in `font_test.go`; do not create a new test file.
+- [ ] Verify a shared point-number list reused by multiple tuples is charged once, while each tuple's delta arrays and each private point list are charged independently.
+- [ ] Keep production changes limited to any demonstrated accounting defect; preserve bounded allocation behavior.
+- [ ] Run gofmt, focused budget tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL test suite.
+- [ ] Inspect all root `debug*.log` files and verify the runner checkout contains the latest commits. Ignore CI results.
+
+**Status:** PLANNED. Source review identified the decoded-value budget as the next high-value GVAR hardening target: `decodeTupleVariations` shares one decoded point slice across tuple entries but independently allocates X/Y deltas and private point lists. Tests should pin the exact accounting contract before changing production code.
