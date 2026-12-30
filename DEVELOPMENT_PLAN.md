@@ -2630,11 +2630,30 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Verify signed byte-delta decoding at the first, middle, and final rows, one valid region index, all row widths, encoded extent, region-index validation, RegionList range, and physical child range.
 - [x] Commit directly to `main`: `af3e5165b41e3ad13756e32e6971b058f29c2b7f`.
 - [x] Correct the VariationRegionList extent for the zero-axis fixture (four-byte list header, no region coordinate payload) in code commit `c99aeda8d6d621bf0479381c0e4a0a2e3d6f507f`.
+- [x] User `gofmt -w font_test.go` exited 0 (debug.log SHA `10c911377b00fb4c8c66c32b71857ccadea004bb`).
+- [x] The focused command was not separately recorded; the related ItemVariationStore suite and full JSONL suite both contain explicit `run`/`pass` events for `TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount`.
+- [x] Related ItemVariationStore/avar suite exited 0.
+- [x] Full JSONL suite exited 0: 18,171 run / 18,175 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] `git pull`, `gofmt`, focused prior-stage test, related suite, and full suite each exited 0. `debug.log` SHA `10c911377b00fb4c8c66c32b71857ccadea004bb`.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The root `debug.log` confirms formatting, the related variation suite, and the full suite exited 0. The exact Stage 4627 regression appears as `run` and `pass` in full JSONL and in the related ItemVariationStore suite. Full JSONL summary: 18,171 run events, 18,175 pass events, 7 skips, zero fail/build-fail/panic events. The separately listed focused command was not run; the test itself was nevertheless explicitly executed and passed in both broader commands. No production parser behavior changed; CI results remain ignored.
+
+
+---
+
+## Font Stage 4628 — cover maximum mixed-width ItemVariationData item count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid single-child store with 65,535 rows and two region-index columns, with one signed int16 delta followed by one signed int8 delta per row.
+- [x] Verify the row-width transition and signed boundaries at first, second, middle, and final rows.
+- [x] Verify decoded dimensions, ordered region indices, row count, encoded extent, region-index validation, RegionList range, and physical child range.
+- [x] Commit directly to `main`: `cbce73a2fe77c38df89a07bbe47b71bd6f98777b`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount$' -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumMixedWidthItemCount$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Record the user's local debug log and exact exit codes before marking validation complete.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This isolates the maximum 16-bit row count with a one-column signed-byte delta matrix. It complements Stage 4626's empty-row allocation case and stays comfortably within the existing decoded-value budget. No production parser behavior is changed.
+**Status:** IN PROGRESS. This checks the maximum 16-bit row count with a non-uniform two-column payload and crosses the ordinary word/byte encoding boundary on every row. It complements the existing one-row mixed-width tests and Stage 4627's maximum one-byte-column case. No production parser behavior is changed.
