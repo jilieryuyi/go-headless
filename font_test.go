@@ -70743,3 +70743,58 @@ func TestItemVariationStoreRegionListRangeAcceptsAdjacentItemVariationDataChildr
 		t.Fatalf("region range = [%d,%d), want [%d,%d)", start, end, regionOffset, regionOffset+4)
 	}
 }
+
+
+func TestItemVariationStoreItemDataRangesRejectsNestedChildOverlap(t *testing.T) {
+	const regionOffset = 64
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 3)
+	binary.BigEndian.PutUint32(data[8:12], 20)
+	binary.BigEndian.PutUint32(data[12:16], 28)
+	binary.BigEndian.PutUint32(data[16:20], 36)
+
+	// The first child occupies [20,48); the later child headers are
+	// independently readable but nested inside its delta-row payload.
+	binary.BigEndian.PutUint16(data[20:22], 20)
+	binary.BigEndian.PutUint16(data[22:24], 0)
+	binary.BigEndian.PutUint16(data[24:26], 1)
+	binary.BigEndian.PutUint16(data[26:28], 0)
+	for _, offset := range []int{28, 36} {
+		binary.BigEndian.PutUint16(data[offset:offset+2], 0)
+		binary.BigEndian.PutUint16(data[offset+2:offset+4], 0)
+		binary.BigEndian.PutUint16(data[offset+4:offset+6], 0)
+	}
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 0)
+
+	if ranges, err := itemVariationStoreItemDataRanges(data); err == nil {
+		t.Fatalf("accepted nested ItemVariationData overlap: %#v", ranges)
+	}
+}
+
+func TestItemVariationStoreItemDataRangesAcceptsAdjacentChildren(t *testing.T) {
+	const (
+		firstOffset  = 16
+		secondOffset = firstOffset + 6
+		regionOffset = secondOffset + 6
+	)
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], firstOffset)
+	binary.BigEndian.PutUint32(data[12:16], secondOffset)
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 0)
+
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("rejected adjacent ItemVariationData children: %v", err)
+	}
+	if len(ranges) != 2 || ranges[0].start != firstOffset || ranges[0].end != firstOffset+6 ||
+		ranges[1].start != secondOffset || ranges[1].end != secondOffset+6 {
+		t.Fatalf("unexpected adjacent child ranges: %#v", ranges)
+	}
+}

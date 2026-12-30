@@ -3183,33 +3183,36 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4651 — reject overlapping ItemVariationData child ranges in the region-list range probe (2026-12-30)
 
-- [x] Reuse `font_variations.go` and `font_test.go`; do not add a test file.
-- [x] Collect each ItemVariationData child range from its offset through the complete encoded delta payload.
-- [x] Sort the child ranges and reject partial or exact sibling overlap, including overlap limited to fixed child headers.
-- [x] Add a regression fixture with two individually readable but overlapping six-byte child headers.
-- [x] Commit implementation, regression, and plan update directly to `main`.
+- [x] Reuse `font_variations.go` and `font_test.go`; no new test file.
+- [x] Collect each child range through its complete encoded delta payload.
+- [x] Reject sibling overlap, including overlap confined to fixed child headers.
+- [x] Add a regression with two individually readable but overlapping six-byte child headers.
+- [x] Commit implementation, test, and plan update directly to `main`: `f204b752b90001da89b0824575670c51efcfbb95`.
+- [x] Run formatting, focused overlap regression, related ItemVariationStore/Avar/Fvar tests, and full suite; user log SHA `2163f33207a1a89fae1f3fca19d267534da8be7a` records all commands exiting 0.
+- [x] Full JSONL suite: 18,264 pass, 7 skip, zero fail/build-fail.
+- [x] Ignore CI results and provide the next local test command after every code commit.
+
+**Status:** COMPLETED. The dedicated sibling-header overlap regression, related suite, and full local suite passed. This stage's range-only probe now checks child physical isolation as well as the VariationRegionList boundary.
+
+**Acceptance:** Overlapping ItemVariationData child ranges are rejected, while exact adjacency remains valid.
+
+## Font Stage 4652 — detect nested ItemVariationData child overlaps in the region-list range probe (2026-12-30)
+
+- [x] Reuse existing `font_variations.go` and `font_test.go`; no new test file.
+- [x] Replace adjacent-pair comparison with a running maximum end offset.
+- [x] Add a regression where two non-overlapping short child headers are nested inside an earlier long child.
+- [x] Add a regression ensuring exactly adjacent children remain accepted.
+- [x] Commit directly to `main`: `9348042da0303050f00afe1db9656eabf9ef6950`.
 - [x] Run `gofmt -w font_variations.go font_test.go`; exit 0.
-- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreRegionListRangeRejectsOverlappingItemVariationDataChildren
-- [x] After every code commit, provide the exact next local test command in the response.
-
-**Status:** IN PROGRESS. The dedicated range probe now verifies every child's header, index array, delta-row payload, and overlap with the VariationRegionList. Unlike `itemVariationStoreItemDataRanges`, it still does not compare child ranges against one another. Consequently, two ItemVariationData offsets can point into overlapping sibling bytes while the range probe reports the VariationRegionList as valid. The next fix makes this lightweight probe enforce child-to-child physical isolation as well.
-
-**Acceptance:** The range-only probe rejects overlapping ItemVariationData children, including partial overlap confined to child headers, without rejecting exactly adjacent complete children.
- -count=1 -v -timeout=180s`; exit 0; the overlapping-header regression explicitly passed.
+- [x] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreRegionListRange(RejectsNestedItemVariationDataOverlap|AcceptsAdjacentItemVariationDataChildren)$' -count=1 -v -timeout=180s`; both tests explicitly passed.
 - [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0.
-- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0; JSONL: 18,264 pass, 7 skip, zero fail, zero build-fail. Ignore CI results.
-- [x] Review root `debug.log`; blob SHA `2163f33207a1a89fae1f3fca19d267534da8be7a`; all seven recorded commands exited 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0; JSONL: 18,266 pass, 7 skip, zero fail/build-fail/panic.
+- [x] Review root `debug.log`; blob SHA `92d3430008eb7ad7f73f10791d339df776460b5c`; seven logged commands exited 0. Ignore CI results.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** COMPLETED. The dedicated overlap regression explicitly passed; the related suite and full local suite exited 0. The full JSONL stream contains 18,264 pass events, 7 skips, and no fail/build-fail events. CI results are ignored.
-- [x] After every code commit, provide the exact next local test command in the response.
+**Status:** COMPLETED. Nested overlap is rejected and exact adjacency accepted. The related and full local test suites passed.
 
-**Status:** IN PROGRESS. The dedicated range probe now verifies every child's header, index array, delta-row payload, and overlap with the VariationRegionList. Unlike `itemVariationStoreItemDataRanges`, it still does not compare child ranges against one another. Consequently, two ItemVariationData offsets can point into overlapping sibling bytes while the range probe reports the VariationRegionList as valid. The next fix makes this lightweight probe enforce child-to-child physical isolation as well.
-
-**Acceptance:** The range-only probe rejects overlapping ItemVariationData children, including partial overlap confined to child headers, without rejecting exactly adjacent complete children.
-
-
----
+**Acceptance:** Any child whose start is before the maximum end of an earlier child is rejected, including nested overlaps; exact adjacency remains valid.
 
 ## Font Stage 4652 — detect nested ItemVariationData child overlaps in the region-list range probe (2026-12-30)
 
@@ -3228,3 +3231,24 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** IN PROGRESS. Stage 4651's adjacent-pair comparison can miss a nested interval: after sorting, a short middle child may end before a later child begins even though both remain inside the first, much longer child. The running-maximum comparison preserves the furthest active end and detects this case. A separate adjacency fixture protects valid exact boundary contact.
 
 **Acceptance:** Any ItemVariationData child whose start lies before the maximum end of an earlier child is rejected, including nested overlaps; exact adjacency remains valid.
+
+
+---
+
+## Font Stage 4653 — detect nested ItemVariationData overlaps in the shared physical-range validator (2026-12-30)
+
+- [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
+- [x] Apply the running-maximum overlap check to `itemVariationStoreItemDataRanges`, which had the same adjacent-pair blind spot.
+- [x] Add a nested-child overlap regression with the nested headers located inside an earlier child's delta payload.
+- [x] Add an exact-adjacency regression and verify the returned physical ranges.
+- [x] Commit directly to `main`; ignore CI results.
+- [ ] Run `gofmt -w font_variations.go font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreItemDataRanges(RejectsNestedChildOverlap|AcceptsAdjacentChildren)$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. The shared ItemVariationData range collector used by the full ItemVariationStore decoder has the same adjacent-pair comparison previously fixed in the lightweight region-list probe. A long first child can contain a later child header, while a short intervening child ends before that later child begins; comparing only the immediately preceding end can miss the overlap. This stage applies the same running-maximum invariant to the shared collector.
+
+**Acceptance:** The shared range collector rejects nested physical child overlap and continues to accept exact adjacency.
