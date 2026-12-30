@@ -7003,15 +7003,28 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Compare HVAR/VVAR metric deltas with normalized coordinates: both metric APIs normalize overrides in fvar axis order before calling ItemVariationStore.evaluateDelta; malformed table parsing returns before metric values are exposed.
 - [x] Add a combined HVAR/VVAR regression to existing `font_test.go` for a complete eight-byte ItemVariationStore header declaring one absent ItemVariationData offset entry; assert a clean error and source immutability.
 - [x] Fix the demonstrated panic path in shared `validateVariationMapStoreHeaderOverlap`: reject `storeOffset + 8 + dataCount*4` beyond the table before either parser iterates the untrusted ItemVariationData offset directory.
-- [ ] Run focused HVAR/VVAR tests, related variation-store tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Run the exact HVAR/VVAR truncated-store regression, related ItemVariationStore tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — source audit exposed an out-of-bounds slice/panic in both HVAR and VVAR when the ItemVariationStore header's dataCount exceeds the available offset-array bytes. Added a shared preflight guard and a combined regression in `font_test.go`; focused tests, related variation-store tests, vet, and full-suite validation are pending.
+**Status:** COMPLETE — the shared preflight guard and combined HVAR/VVAR regression are validated. The exact regression (both HVAR and VVAR subtests), the `^TestItemVariationStore` group, `go vet ./...`, and the complete local JSONL suite all exited 0. The attempted broad HVAR/VVAR selector matched no tests and is not counted as evidence; the exact regression and full suite provide the effective coverage.
 
 **Production fix:** `font_variations.go` checks the computed ItemVariationStore header end against the enclosing HVAR/VVAR table length before either parser reads any ItemVariationData offset. Commit `fe39423d1a00ced7e851e0066ca4f07a33a0fc25`.
 
 **Regression test:** `font_test.go` adds HVAR and VVAR cases with a truncated offset directory, checks the parser returns a bounded error instead of panicking, and verifies the source bytes remain unchanged. Commit `d153e013daf8340dfa980fc247d677853a333ef3`.
 
-- [ ] Run the new HVAR/VVAR regression, all HVAR/VVAR tests, related ItemVariationStore tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Run the new HVAR/VVAR regression, related ItemVariationStore tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
 
 **2026-12-31 feedback audit:** The repository root contains exactly one matching feedback file, `debug.log` (blob SHA `bf6f6f7b7bb23c85d17cccba00497a94ac52f520`, 25,176,942 bytes, 105,494 lines); the recursive `main` tree contains no additional root-level `debug*.log` files. Its recorded run window is 2026-12-31 07:40:49–07:41:23 +08:00 and includes `go vet ./...`, formatting, focused GVAR tests, and `go test -p 1 ./... -json -timeout=300s`, all with exit code 0 and no JSONL `fail`/`build-fail` events. However, the log's `git pull` stops at `18d8673f5`, before the HVAR/VVAR fix commit `fe39423d1a00ced7e851e0066ca4f07a33a0fc25` (07:44:47 +08:00) and regression commit `d153e013daf8340dfa980fc247d677853a333ef3` (07:44:54 +08:00). Therefore this log is historical evidence for the preceding GVAR state only and does **not** validate Stage 4813. No task completion is claimed; the new HVAR/VVAR tests, vet, and full suite remain pending on the current `main` head.
+
+**Verified runner feedback (2026-12-31, follow-up):** The current `main` tree has exactly one root-level matching file, `debug.log` (blob SHA `b89ca9f0a3975ca168088e03857956cb8d5da19c`, 25,234,659 bytes); no other root `debug*.log` exists. The log run window is 2026-12-31 07:49:08.929–07:49:42.104 +08:00. Its `git pull` fast-forwarded the runner from `ab4d9dd1b` to `1dfa6dc62`, which includes both HVAR/VVAR implementation and regression commits. Formatting, the exact `TestHVARVVARRejectTruncatedItemVariationStoreOffsetDirectories` test (HVAR and VVAR subtests), `^TestItemVariationStore`, `go vet ./...`, and `go test -p 1 ./... -json -timeout=300s` each exited 0. The JSONL stream contains 104,363 valid records, 18,622 run events, 18,626 pass events, 7 skips, and zero fail/build-fail events; no malformed JSONL, panic, fatal, or compile error was found. One attempted broad HVAR/VVAR regex command reported “no tests to run”; it is explicitly not counted as focused coverage. The full suite and exact regression both passed. Current `main` is `913423808d7b5b99a62717f8f290091d69d73989`; that later commit changes only `debug.log`, so it introduces no source difference from the tested `1dfa6dc` checkout.
+
+## Font Stage 4814 — audit HVAR/VVAR DeltaSetIndexMap offset and entry boundaries (2026-12-31)
+
+- [ ] Audit DeltaSetIndexMap format 0/1 headers, reserved bits, entryFormat bitfields, entry-size arithmetic, map count, and table-relative extents.
+- [ ] Verify implicit mapping and last-entry fallback at zero entries, one entry, maximum count, and out-of-range glyph indices.
+- [ ] Verify packed outer/inner indices are checked against ItemVariationStore data/region counts before evaluation and malformed maps fail without panic or source mutation.
+- [ ] Add only demonstrated missing cases to existing `font_test.go`; do not create a new test file.
+- [ ] Fix only demonstrated parser or lookup defects while preserving valid OpenType mapping behavior.
+- [ ] Run focused map tests, related HVAR/VVAR and ItemVariationStore groups, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — next targeted audit after Stage 4813.
