@@ -6280,15 +6280,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Permit a single zero alignment byte only for short-offset glyph records; reject the same redundant byte for long-offset records.
 - [x] Preserve direct decoder tests for legitimate short-record alignment by making their padding mode explicit.
 - [x] Run `gofmt -w font_gvar.go font_test.go` (initial run exited 0).
-- [ ] Run focused `TestOpenTypeGvarStructuralParsing` and `TestOpenTypeGvarTuplePayloadDecoding`.
-- [ ] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root `debug*.log`; require runner checkout to contain the final implementation and test commits, and verify command exit codes and full-suite JSONL results. Ignore CI results.
+- [x] Run focused `TestOpenTypeGvarStructuralParsing` and `TestOpenTypeGvarTuplePayloadDecoding`; all cases passed.
+- [x] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group; all cases passed.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Verify the runner was already up to date after the fix and plan commits, all command exit codes, and full-suite JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — compilation fix committed; validation must be rerun. The parser previously accepted a trailing zero byte unconditionally. OpenType's short-offset writer pads glyph records to a two-byte boundary, while long-offset records are not padded this way. The implementation now carries the offset format into each parsed glyph record and applies the alignment exception only to short-offset records. The first test run exposed a constant-to-byte overflow in the new tuple-flag fixture (`font_test.go:44710`); this was corrected in `e6e50d0f844b0521d04168e2d28aa0e40e41b2bc` by explicitly masking the low byte. No GVAR test reached execution in that run.
+**Status:** COMPLETED AND VALIDATED ON `main`. Short-offset glyph records accept the required single zero alignment byte; long-offset records accept unpadded odd-sized records and reject unnecessary trailing zero padding. Focused and regression tests, `go vet`, and the full suite all passed. The parser previously accepted a trailing zero byte unconditionally. OpenType's short-offset writer pads glyph records to a two-byte boundary, while long-offset records are not padded this way. The implementation now carries the offset format into each parsed glyph record and applies the alignment exception only to short-offset records. The first test run exposed a constant-to-byte overflow in the new tuple-flag fixture (`font_test.go:44710`); this was corrected in `e6e50d0f844b0521d04168e2d28aa0e40e41b2bc` by explicitly masking the low byte. No GVAR test reached execution in that run.
 
 **Acceptance:** Short-offset records with their required zero alignment byte continue to decode. Long-offset records without padding decode, while a long-offset record with an otherwise-unused trailing zero byte is rejected. Existing direct decoder tests explicitly opt into short-record padding.
 
 
 **Failed validation log:** root `debug.log`, Blob SHA `2dcefa04d0ec939e3c9cd329fae3a9ea9a10f27c` (7,800,499 bytes), runner checkout `ac7650c2fedf56d09741f8f513e5b48613c8be29`. `gofmt` exited 0; `go vet`, focused GVAR tests, GVAR regression group, and full suite exited 1 at compile time with `constant 32768 overflows byte`. The failure is fixed in the test fixture commit above; all validation checkboxes remain open pending fresh logs for the corrected checkout.
+
+
+**Successful validation log (2026-12-31):** The only root-level match is `debug.log`, Blob SHA `bb8cecf4b3c7a5a447147aeadb43d575ad10a691`, 24,979,366 bytes (retrieved text 24,979,330 characters). The runner's `git pull` reported `Already up to date`; the log-upload commit's parent is `eb751ce0aec4b1b07826f50da523acbc3a771cf8`, which contains the corrected fixture commit `e6e50d0f844b0521d04168e2d28aa0e40e41b2bc` and this stage's implementation/test commits. All eight recorded operations exited 0: checkout, pull, `go vet ./...`, gofmt, focused structural/tuple tests, the GVAR regression group, a second `go vet ./...`, and the full suite. The full-suite JSONL spans 2026-12-31 04:31:19–04:31:54 +08:00 and records 18,481 run events, 18,485 pass events, 7 skips, and zero fail/build-fail events. No panic, fatal error, or timeout was found. The seven skips include packages without test files / optional TC39 fixtures and are not failures. CI results were ignored.
+
+**Validated code:** `font_gvar.go` blob `f7216e5abd7f82db4cf0f20d99a8b5c177edb539`; `font_test.go` blob `175d990363618a17ee19c8a0be56377994b94ccd`. Validation checkout is anchored by the runner's successful `Already up to date` pull and the subsequent log commit parent `eb751ce0aec4b1b07826f50da523acbc3a771cf8`.
