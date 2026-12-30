@@ -6179,3 +6179,23 @@ go test -p 1 ./... -json -timeout=300s
 **Validation time:** 2026-12-31 03:47:30–03:48:05 +08:00.
 
 **Acceptance:** The packed point-number decoder rejects invalid point-domain and decoded-allocation budgets before consuming even a valid all-points sentinel. Each malformed budget returns an error atomically without exposing partial output or advancing the input cursor.
+
+## Font Stage 4765 — validate aggregate GVAR tuple payload extents (2026-12-31)
+
+- [x] Reuse the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Add a two-tuple fixture whose individual `dataSize` fields aggregate to exactly the available serialized payload extent.
+- [x] Add a paired fixture where the same two tuple sizes exceed the serialized extent by one byte; assert the glyph parser reports truncated serialized tuple data.
+- [x] Keep directory parsing and glyph-record parsing assertions separate so the test verifies the aggregate check in `glyphVariationData`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarStructuralParsing` and verify both aggregate-size boundary cases.
+- [ ] Run the packed point-number, packed delta, tuple payload, and structural GVAR regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect all root-level `debug*.log` files and verify the runner checkout includes this test commit.
+- [ ] Verify all command exit codes and full-suite JSONL outcomes; ignore CI results.
+
+**Status:** IN PROGRESS. The exact-extent and one-byte-over-extent regression fixtures are committed to `main`; validation is pending.
+
+**Test commit:** `3e0efd7480091594df0718e5592c95829d4846db`.
+
+**Acceptance:** The GVAR glyph parser must account for the sum of all tuple `dataSize` fields, accepting an aggregate payload exactly equal to the available serialized extent and rejecting an aggregate that exceeds it even when each individual tuple size is small and plausible.
