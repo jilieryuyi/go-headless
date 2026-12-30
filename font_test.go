@@ -13995,7 +13995,6 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 		{name: "truncated header", mutate: func(data []byte) []byte { return data[:15] }},
 		{name: "unsupported version", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data, 2); return data }},
 		{name: "invalid reserved field", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[6:], 0); return data }},
-		{name: "zero axes", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[8:], 0); return data }},
 		{name: "too many axes", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[8:], 65); return data }},
 		{name: "invalid axis record size", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[10:], 19); return data }},
 		{name: "axes offset overlaps header", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[4:], 12); return data }},
@@ -14067,6 +14066,48 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 				t.Fatal("accepted malformed fvar table")
 			}
 		})
+	}
+}
+
+// OpenType requires a zero-axis fvar table to be treated as a non-variable
+// font; variation-specific records and tables must be ignored in that case.
+func TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable(t *testing.T) {
+	data := make([]byte, 36)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[4:], 16)
+	binary.BigEndian.PutUint16(data[6:], 2)
+	binary.BigEndian.PutUint16(data[8:], 0) // No variation axes.
+	binary.BigEndian.PutUint16(data[10:], 0)
+	binary.BigEndian.PutUint16(data[12:], 1) // Deliberately malformed, ignored instance metadata.
+	binary.BigEndian.PutUint16(data[14:], 1)
+
+	fontData := make([]byte, 28)
+	copy(fontData, "OTTO")
+	binary.BigEndian.PutUint16(fontData[4:], 1)
+	copy(fontData[12:], "fvar")
+	binary.BigEndian.PutUint32(fontData[20:], 28)
+	binary.BigEndian.PutUint32(fontData[24:], uint32(len(data)))
+	fontData = append(fontData, data...)
+	font, err := ParseFontContainer(fontData)
+	if err != nil {
+		t.Fatalf("parse SFNT fixture: %v", err)
+	}
+	axes, err := font.VariationAxes()
+	if err != nil {
+		t.Fatalf("zero-axis fvar should be treated as static: %v", err)
+	}
+	if axes == nil || len(axes) != 0 {
+		t.Fatalf("expected empty non-nil axis list, got %#v", axes)
+	}
+	coordinates, err := font.NormalizeVariationCoordinates(nil)
+	if err != nil {
+		t.Fatalf("normalize static zero-axis font: %v", err)
+	}
+	if coordinates == nil || len(coordinates) != 0 {
+		t.Fatalf("expected empty non-nil normalized coordinates, got %#v", coordinates)
+	}
+	if _, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 400}); err == nil {
+		t.Fatal("accepted an override for an axis absent from the zero-axis fvar table")
 	}
 }
 
