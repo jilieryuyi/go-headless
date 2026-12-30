@@ -43791,6 +43791,43 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum glyph count with empty short and long offset records", func(t *testing.T) {
+		const glyphCount = int(^uint16(0))
+		for _, offsetMode := range []struct {
+			name       string
+			longOffset bool
+		}{
+			{name: "short offsets"},
+			{name: "long offsets", longOffset: true},
+		} {
+			t.Run(offsetMode.name, func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, glyphCount, nil, offsetMode.longOffset, nil)
+				parsed, err := parseGvarTable(data, 1, glyphCount)
+				if err != nil {
+					t.Fatalf("parse maximum glyph-count gvar table: %v", err)
+				}
+				if len(parsed.glyphDataOffsets) != glyphCount+1 {
+					t.Fatalf("glyph offset count = %d, want %d", len(parsed.glyphDataOffsets), glyphCount+1)
+				}
+				for index, offset := range parsed.glyphDataOffsets {
+					if offset != 0 {
+						t.Fatalf("glyph offset %d = %d, want 0 for empty records", index, offset)
+					}
+				}
+
+				for _, glyphIndex := range []uint16{0, uint16(glyphCount / 2), uint16(glyphCount - 1)} {
+					glyph, err := parsed.glyphVariationData(glyphIndex)
+					if err != nil {
+						t.Fatalf("parse empty glyph record %d: %v", glyphIndex, err)
+					}
+					if len(glyph.tuples) != 0 || len(glyph.serializedData) != 0 || glyph.sharedPointNumbers {
+						t.Fatalf("glyph %d empty record = %+v, want no tuple data", glyphIndex, glyph)
+					}
+				}
+			})
+		}
+	})
+
 	t.Run("shared tuple allocation budget exact boundary", func(t *testing.T) {
 		const sharedTupleCount = maxGvarDecodedValues / maxFvarAxes
 		sharedTuples := make([][]int16, sharedTupleCount)
