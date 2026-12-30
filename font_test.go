@@ -14081,13 +14081,19 @@ func TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable(t *testing.T) {
 	binary.BigEndian.PutUint16(data[12:], 1) // Deliberately malformed, ignored instance metadata.
 	binary.BigEndian.PutUint16(data[14:], 1)
 
-	fontData := make([]byte, 28)
+	// Include a deliberately malformed avar table. Since the fvar table
+	// declares no axes, normalization must ignore all variation-specific data.
+	fontData := make([]byte, 44)
 	copy(fontData, "OTTO")
-	binary.BigEndian.PutUint16(fontData[4:], 1)
+	binary.BigEndian.PutUint16(fontData[4:], 2)
 	copy(fontData[12:], "fvar")
-	binary.BigEndian.PutUint32(fontData[20:], 28)
+	binary.BigEndian.PutUint32(fontData[20:], 44)
 	binary.BigEndian.PutUint32(fontData[24:], uint32(len(data)))
+	copy(fontData[28:], "avar")
+	binary.BigEndian.PutUint32(fontData[36:], uint32(44+len(data)))
+	binary.BigEndian.PutUint32(fontData[40:], 1)
 	fontData = append(fontData, data...)
+	fontData = append(fontData, 0xff) // Invalid/truncated avar header.
 	font, err := ParseFontContainer(fontData)
 	if err != nil {
 		t.Fatalf("parse SFNT fixture: %v", err)
