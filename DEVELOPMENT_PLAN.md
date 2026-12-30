@@ -4023,16 +4023,52 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4695 — maximum representable GVAR shared-tuple count (2026-12-30)
 
-- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
-- [x] Exercise the maximum 16-bit shared tuple count (65,535) with the largest axis count that keeps the decoded coordinate count within the GVAR allocation budget (16 axes; 1,048,560 decoded values).
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Exercise the maximum 16-bit shared tuple count (65,535) with 16 axes, keeping the decoded coordinate count at 1,048,560 values within the allocation budget.
 - [x] Verify the parsed tuple count and all coordinates in the first, middle, and final shared tuples.
-- [ ] Run gofmt and the focused GVAR structural parser regression; inspect every root-level `debug*.log`.
-- [ ] Run the complete local Go test suite after the focused regression passes.
-- [ ] Confirm the local validation checkout contains code commit `73f5dca2b34a799ca6eca21326753c3c11123e15`.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run the focused `TestOpenTypeGvarStructuralParsing` regression; all subtests, including the maximum shared tuple count case, passed; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run the complete `go test -p 1 ./... -json -timeout=300s` suite; exit 0, 103,399 valid JSONL events, 18,321 test run events, zero fail events, seven skip events, and six successful package results.
+- [x] Inspect every root-level `debug*.log`; only `debug.log` exists and was read completely.
+- [x] Verify validation provenance: test checkout fast-forwarded to `33cc8a1b630b865b77242ad9dfb44e1c9883ed18`, containing code commit `73f5dca2b34a799ca6eca21326753c3c11123e15`. Current `main` differs from that tested baseline only by the updated `debug.log`.
+- [x] Record the focused and full test command exit codes as 0.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This is parser boundary coverage only; no production behavior changed. CI results are intentionally ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Maximum representable shared tuple count and the complete local test suite passed. CI results are intentionally ignored.
 
 **Code commit:** `73f5dca2b34a799ca6eca21326753c3c11123e15`.
+
+**Tested checkout baseline:** `33cc8a1b630b865b77242ad9dfb44e1c9883ed18`.
+
+**Validation log:** root `debug.log`, blob SHA `ce53d43bc24aad20f77510eb479e794eae6965d9`, 24,786,822 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4696 — maximum GVAR glyph-directory count with empty records (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Exercise the maximum 16-bit glyph count (65,535) with short and long GVAR offset arrays.
+- [x] Verify the complete 65,536-entry glyph-offset directory is decoded and every offset remains zero for empty glyph records.
+- [x] Verify empty glyph records at the first, middle, and final glyph IDs are accepted without tuple or serialized payload data.
+- [ ] Run gofmt and focused GVAR structural parser tests; inspect every root-level `debug*.log`.
+- [ ] Run the complete local Go test suite after focused validation passes.
+- [ ] Confirm the local validation checkout contains code commit `b0aca74aaa00a155d18f2e1566461ebfd7c26aba`.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This stage adds parser boundary coverage only; no production behavior changed. CI results are intentionally ignored.
+
+**Code commit:** `b0aca74aaa00a155d18f2e1566461ebfd7c26aba`.
 
 **Focused local test command:**
 
