@@ -67921,6 +67921,10 @@ func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows(t *testing.
 			_, err := itemVariationStoreEncodedLength(data)
 			return err
 		},
+		"ItemVariationData range probe": func(data []byte) error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
 		// These probes validate region references and declared overlap boundaries,
 		// not the completeness of delta-row payloads.
 
