@@ -71084,6 +71084,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		exactMapAlias, sameExtentWrongKind  int
 		sameStart, sameEnd                  int
 		nested, partial, adjacent, disjoint int
+		validCases, invalidCases, zeroLengthRanges, unsupportedKinds int
 	}
 	var coverage relationCoverage
 
@@ -71148,8 +71149,21 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 			}
 		}
 
+		for _, current := range ranges {
+			if current.start >= current.end {
+				coverage.zeroLengthRanges++
+			}
+			if current.kind > variationRangeMap {
+				coverage.unsupportedKinds++
+			}
+		}
 		original := append([]variationStorageRange(nil), ranges...)
 		wantOK := wantValid(ranges)
+		if wantOK {
+			coverage.validCases++
+		} else {
+			coverage.invalidCases++
+		}
 		if gotOK := validateVariationStorageRanges("VVAR", ranges) == nil; gotOK != wantOK {
 			t.Fatalf("case %d ranges %+v: validation success = %v, want %v", caseIndex, ranges, gotOK, wantOK)
 		}
@@ -71178,6 +71192,10 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		coverage.nested < 100 || coverage.partial < 100 ||
 		coverage.adjacent < 100 || coverage.disjoint < 100 {
 		t.Fatalf("collision-heavy generator did not meet relationship coverage minimums: %+v", coverage)
+	}
+	if coverage.validCases < 100 || coverage.invalidCases < 100 ||
+		coverage.zeroLengthRanges < 100 || coverage.unsupportedKinds < 100 {
+		t.Fatalf("collision-heavy generator did not meet outcome coverage minimums: %+v", coverage)
 	}
 }
 
