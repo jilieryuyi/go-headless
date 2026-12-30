@@ -6511,13 +6511,28 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4782 — verify intermediate GVAR scalar validation after an inactive middle axis (2026-12-31)
 
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a three-axis intermediate-region case where the middle axis is outside its support region, producing a zero scalar while a later axis remains active.
+- [x] Add a companion case proving a non-finite coordinate on the later axis is still rejected after the middle axis makes the scalar zero.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. The intermediate tuple retains a zero scalar after an inactive middle axis, and a later non-finite coordinate is still rejected.
+
+**Test commit:** 532c058e160cec14c589cf39a029c512e746e607 (two cases added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The only root-level match for `debug*.log` is `debug.log`, Blob SHA `f5f83dca1ccc81e4980381bf2bedcedd61fcc31d`, 24,999,747 bytes (retrieved text 24,999,711 characters). The runner pulled `main` from `a9947c54b` to `9607224e9`; GitHub compare confirms the tested checkout contains Stage 4782 test commit `532c058e160cec14c589cf39a029c512e746e607`. The log records checkout, pull, an initial `go vet`, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`; all eight recorded commands exited 0. Full-suite JSONL spans 2026-12-31 05:28:13–05:28:47 +08:00 and contains 18,506 run, 18,510 pass, 7 skip, and zero fail events. No panic, fatal, or build-failure diagnostics were found. CI results ignored.
+
+## Font Stage 4783 — validate later intermediate GVAR axes after an inactive middle axis (2026-12-31)
+
 - [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
-- [ ] Add a three-axis intermediate-region case where the middle axis is outside its support region, producing a zero scalar while a later axis remains active.
-- [ ] Add a companion case proving a non-finite coordinate on the later axis is still rejected after the middle axis makes the scalar zero.
+- [ ] Add a case proving a non-finite peak on a later axis is still rejected after the middle axis makes the intermediate tuple scalar zero.
+- [ ] Add a case proving malformed intermediate-region bounds on a later axis are still rejected after the middle axis makes the scalar zero.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — intermediate-region inactive-middle-axis propagation and continued validation.
+**Status:** IN PROGRESS — continued validation of later-axis peak and intermediate-region metadata.
 
-**Test commit:** 532c058e160cec14c589cf39a029c512e746e607 (two cases added to the existing scalar test table; no production code or new test file).
+**Test commit:** cae49f38a99f700a341a98dc69fbab61e216702e (two cases added to the existing scalar test table; no production code or new test file).
