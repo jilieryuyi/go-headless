@@ -2288,3 +2288,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
 **Status:** COMPLETED. The ItemVariationData payload overlap regression passed focused, related, and full-suite validation. Validation log Blob SHA: `ec273dd6a9c313ac5cc881b7ce6a48b169be0a9e`. The test now covers the full ItemVariationStore extent: fixed header, VariationRegionList, and ItemVariationData. CI results remain ignored.
+
+## Font Stage 4612 — reject avar axis-index maps inside ItemVariationData delta rows (2026-12-30)
+
+- [x] Reuse `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables` in `font_test.go`; no new test file.
+- [x] Add a map offset into the final encoded delta byte of an ItemVariationData row. The aliased byte is zero and therefore resembles a supported format-0 map header byte.
+- [x] Assert complete ItemVariationStore extent validation rejects the alias before attempting to decode the row byte as a map format.
+- [x] Commit directly to `main`: `b7de1b66b6cc0be5c0e48ce5ad3e8152e669aa48`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log` and record its Blob SHA and actual exit statuses. Ignore CI results.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** IN PROGRESS. This isolates a subtle alias where the map's first byte is a valid format value but physically belongs to the final delta row byte in the ItemVariationStore.
