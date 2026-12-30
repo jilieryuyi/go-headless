@@ -1950,18 +1950,33 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4591 — verify all ItemVariationStore readers reject child offsets aliasing the fixed header (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; do not add a new test file or change production code without a demonstrated defect.
-- [ ] Build minimal one-entry and multi-entry stores whose ItemVariationData offsets point into the fixed header or the top-level offset array, including the final byte before `headerEnd`.
-- [ ] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to reject each alias before interpreting aliased bytes as child dimensions.
-- [ ] Add a valid exact-boundary control with the child beginning at the first byte after the complete offset array, while ensuring it does not overlap the VariationRegionList.
-- [ ] Run `gofmt -w font_test.go` and focused Stage 4591 coverage.
-- [ ] Run related ItemVariationStore offset-table truncation, child-overlap, offset-order, and exact-adjacency regressions.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Cover one-entry and multi-entry stores whose ItemVariationData offsets point into the fixed header or offset array, including the final byte before `headerEnd`.
+- [x] Require all five readers to reject every alias, while accepting a child beginning exactly after the complete offset array.
+- [x] The initial local run exposed a defect in `itemVariationStoreRegionListRange`; the implementation now checks every child offset against `headerEnd`.
+- [x] `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused Stage 4591 test passed (exit 0).
+- [x] Related `ItemVariationStore` regressions passed (exit 0).
+- [x] `go test ./... -timeout=300s` passed (exit 0); ignore CI results.
+- [x] Reviewed user-provided root `debug.log` (blob SHA `e6df2934e1f929ded23f3ae60e3e217288c548b4`) and recorded actual command exits.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** ACCEPTED. The focused alias test, ItemVariationStore regression suite, and full local suite all passed (exit 0). Validation log blob SHA: `e6df2934e1f929ded23f3ae60e3e217288c548b4`. Test commit: `369a61f6337715f7603a0752b1c0b6927c4d1fca`; implementation fix commit: `f7c4d4c28f20840269aaa0975bff26860517f33b`.
+
+**Acceptance:** All five ItemVariationStore readers reject child offsets that alias the fixed header or any byte of the top-level offset array, while accepting a child that begins at the first legal post-array location and does not overlap the VariationRegionList.
+
+## Font Stage 4592 — reject ItemVariationData children overlapping the VariationRegionList in every preflight reader (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; no new test file.
+- [ ] Add a minimal structurally valid empty child whose six-byte ItemVariationData header begins inside a zero-axis/zero-region VariationRegionList; verify the overlap is rejected by all five readers.
+- [ ] Confirm the case isolates physical overlap rather than malformed dimensions, truncation, invalid region references, or header aliasing.
+- [ ] Fix only readers demonstrated by the focused test to accept the overlap.
+- [ ] Run `gofmt -w font_variations.go font_test.go` and focused Stage 4592 coverage.
+- [ ] Run related ItemVariationStore child-overlap, region-list range, offset-alias, and exact-adjacency regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** FIX COMMITTED TO `main`; local validation pending. Test commit: `369a61f6337715f7603a0752b1c0b6927c4d1fca`; implementation fix commit: `f7c4d4c28f20840269aaa0975bff26860517f33b`. The first user-local run exposed that `itemVariationStoreRegionListRange` did not inspect child offsets; it now rejects offsets below the complete header/offset-array boundary.
+**Status:** TEST ADDED; implementation validation pending. The fixture uses a zero-dimension VariationRegionList at [12,16) and a valid empty ItemVariationData header at [14,20), so the two physical structures overlap by two bytes without requiring any malformed child dimensions.
 
-**Failed validation evidence:** Root `debug.log` blob SHA `636fb01fbb559a735655df246c46b7a4a1a2f394`: Stage 4591 focused test failed in all four alias subcases solely at `region-list range probe`; other four readers and the exact post-array control passed. The focused command and full test run ended with exit 1. Re-run all Stage 4591 checks after this fix.
-
-**Acceptance:** Every reader rejects child offsets that alias the fixed header or any byte of the top-level offset array, while accepting a child that starts exactly at the first legal post-array location and is physically disjoint from the VariationRegionList.
+**Acceptance:** The decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject ItemVariationData children that overlap the VariationRegionList, while existing exact-adjacency cases remain accepted.
