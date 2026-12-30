@@ -43726,6 +43726,35 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum representable tuple count", func(t *testing.T) {
+		const tupleCount = maxGvarTupleCount
+		const dataOffset = 4 + tupleCount*4
+		glyphData := make([]byte, dataOffset)
+		binary.BigEndian.PutUint16(glyphData[0:], uint16(tupleCount))
+		binary.BigEndian.PutUint16(glyphData[2:], uint16(dataOffset))
+
+		// Every tuple references the same shared peak. This keeps the fixture
+		// compact while exercising the maximum tuple-header and copied-peak
+		// allocation permitted by the packed 12-bit tuple-count field.
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse maximum tuple count: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse maximum tuple headers: %v", err)
+		}
+		if len(glyph.tuples) != tupleCount {
+			t.Fatalf("parsed tuple count = %d, want %d", len(glyph.tuples), tupleCount)
+		}
+		for _, index := range []int{0, tupleCount / 2, tupleCount - 1} {
+			if glyph.tuples[index].embeddedPeak || len(glyph.tuples[index].peak) != 1 || glyph.tuples[index].peak[0] != 1 {
+				t.Fatalf("tuple %d = %+v; want shared peak [1]", index, glyph.tuples[index])
+			}
+		}
+	})
+
 	t.Run("shared tuple coordinate boundaries", func(t *testing.T) {
 		for _, tc := range []struct {
 			name       string
