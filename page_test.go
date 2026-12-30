@@ -1,7 +1,6 @@
 package goheadless
 
 import (
-	"math"
 	"bytes"
 	"context"
 	"crypto/tls"
@@ -13,6 +12,7 @@ import (
 	"image"
 	"image/png"
 	"io"
+	"math"
 	"math/big"
 	"mime/multipart"
 	"net"
@@ -26,7 +26,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
 	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
@@ -22530,7 +22529,9 @@ func TestAncestorFrameNavigationCancelsNestedInFlightNavigation(t *testing.T) {
 
 func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 	started := make(chan struct{})
+	var startedOnce sync.Once
 	requestCanceled := make(chan struct{})
+	var requestCanceledOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -22540,9 +22541,9 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 		case "/stable":
 			_, _ = w.Write([]byte("<html><body><p>stable nested document</p></body></html>"))
 		case "/slow":
-			close(started)
+			startedOnce.Do(func() { close(started) })
 			<-r.Context().Done()
-			close(requestCanceled)
+			requestCanceledOnce.Do(func() { close(requestCanceled) })
 		default:
 			http.NotFound(w, r)
 		}
@@ -22644,6 +22645,7 @@ func TestAncestorFrameRemovalCancelsNestedInFlightNavigation(t *testing.T) {
 
 func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	releaseAncestor := make(chan struct{})
 	descendantStarted := make(chan struct{})
 	releaseDescendant := make(chan struct{})
@@ -22654,7 +22656,7 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 		case "/outer":
 			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
 		case "/ancestor-script-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			select {
 			case <-releaseAncestor:
 			case <-r.Context().Done():
@@ -29967,9 +29969,12 @@ func TestPageCloseCancelsConcurrentImageNavigationsAcrossNestedFrames(t *testing
 
 func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	descendantStarted := make(chan struct{})
+	var descendantStartedOnce sync.Once
 	releaseDescendant := make(chan struct{})
 	externalScriptRequested := make(chan struct{})
+	var externalScriptRequestedOnce sync.Once
 	releaseExternalScript := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -29978,10 +29983,10 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 		case "/outer":
 			_, _ = io.WriteString(w, `<html><body><iframe id="inner"></iframe></body></html>`)
 		case "/ancestor-external-script-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
-			close(externalScriptRequested)
+			externalScriptRequestedOnce.Do(func() { close(externalScriptRequested) })
 			select {
 			case <-releaseExternalScript:
 			case <-r.Context().Done():
@@ -29997,7 +30002,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedDescendantRuntime(t *tes
 				panic(http.ErrAbortHandler)
 			}
 		case "/descendant-candidate":
-			close(descendantStarted)
+			descendantStartedOnce.Do(func() { close(descendantStarted) })
 			select {
 			case <-releaseDescendant:
 			case <-r.Context().Done():
@@ -30218,8 +30223,11 @@ func TestCanceledAncestorNavigationPreservesCommittedDescendantRuntime(t *testin
 
 func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	ancestorCanceled := make(chan struct{})
+	var ancestorCanceledOnce sync.Once
 	deepDescendantStarted := make(chan struct{})
+	var deepDescendantStartedOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -30229,11 +30237,11 @@ func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *te
 		case "/inner":
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/ancestor-candidate":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			<-r.Context().Done()
-			close(ancestorCanceled)
+			ancestorCanceledOnce.Do(func() { close(ancestorCanceled) })
 		case "/deep-descendant-candidate":
-			close(deepDescendantStarted)
+			deepDescendantStartedOnce.Do(func() { close(deepDescendantStarted) })
 			_, _ = io.WriteString(w, "<html><body><p>deep descendant committed</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -30346,8 +30354,11 @@ func TestCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *te
 
 func TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	ancestorCanceled := make(chan struct{})
+	var ancestorCanceledOnce sync.Once
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -30359,11 +30370,11 @@ func TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *t
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-candidate":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			<-r.Context().Done()
-			close(ancestorCanceled)
+			ancestorCanceledOnce.Do(func() { close(ancestorCanceled) })
 		case "/great-grandchild-candidate":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild committed</p></body></html>")
 		default:
 			http.NotFound(w, r)
@@ -30480,8 +30491,10 @@ func TestCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *t
 
 func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	closeAncestor := make(chan struct{})
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	releaseGreatGrandchild := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -30494,7 +30507,7 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			select {
 			case <-closeAncestor:
 			case <-r.Context().Done():
@@ -30507,7 +30520,7 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 				}
 			}
 		case "/great-grandchild-candidate":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			select {
 			case <-releaseGreatGrandchild:
 			case <-r.Context().Done():
@@ -30626,10 +30639,14 @@ func TestFailedAncestorCandidatePreservesCommittedGreatGrandchildRuntime(t *test
 
 func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	closeAncestor := make(chan struct{})
 	replacementStarted := make(chan struct{})
+	var replacementStartedOnce sync.Once
 	replacementCanceled := make(chan struct{})
+	var replacementCanceledOnce sync.Once
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	releaseGreatGrandchild := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -30642,11 +30659,11 @@ func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatG
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-replacement":
-			close(replacementStarted)
+			replacementStartedOnce.Do(func() { close(replacementStarted) })
 			<-r.Context().Done()
-			close(replacementCanceled)
+			replacementCanceledOnce.Do(func() { close(replacementCanceled) })
 		case "/ancestor-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			select {
 			case <-closeAncestor:
 			case <-r.Context().Done():
@@ -30659,7 +30676,7 @@ func TestAncestorTransportFailureThenCanceledReplacementPreservesCommittedGreatG
 				}
 			}
 		case "/great-grandchild-candidate":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			select {
 			case <-releaseGreatGrandchild:
 			case <-r.Context().Done():
@@ -30957,10 +30974,15 @@ func TestSupersededReplacementTransportFailurePreservesCommittedGreatGrandchildR
 
 func TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	firstStarted := make(chan struct{})
+	var firstStartedOnce sync.Once
 	firstCanceled := make(chan struct{})
+	var firstCanceledOnce sync.Once
 	secondStarted := make(chan struct{})
+	var secondStartedOnce sync.Once
 	secondCanceled := make(chan struct{})
+	var secondCanceledOnce sync.Once
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -30972,15 +30994,15 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRu
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-first":
-			close(firstStarted)
+			firstStartedOnce.Do(func() { close(firstStarted) })
 			<-r.Context().Done()
-			close(firstCanceled)
+			firstCanceledOnce.Do(func() { close(firstCanceled) })
 		case "/ancestor-second":
-			close(secondStarted)
+			secondStartedOnce.Do(func() { close(secondStarted) })
 			<-r.Context().Done()
-			close(secondCanceled)
+			secondCanceledOnce.Do(func() { close(secondCanceled) })
 		case "/great-grandchild-candidate":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			_, _ = io.WriteString(w, "<html><body>great-grandchild commit survives canceled replacement</body></html>")
 		default:
 			http.NotFound(w, r)
@@ -31114,10 +31136,15 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedGreatGrandchildRu
 
 func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	firstStarted := make(chan struct{})
+	var firstStartedOnce sync.Once
 	firstCanceled := make(chan struct{})
+	var firstCanceledOnce sync.Once
 	secondStarted := make(chan struct{})
+	var secondStartedOnce sync.Once
 	secondCanceled := make(chan struct{})
+	var secondCanceledOnce sync.Once
 	deepStarted := make(chan struct{})
+	var deepStartedOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -31127,15 +31154,15 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRun
 		case "/inner":
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/ancestor-first":
-			close(firstStarted)
+			firstStartedOnce.Do(func() { close(firstStarted) })
 			<-r.Context().Done()
-			close(firstCanceled)
+			firstCanceledOnce.Do(func() { close(firstCanceled) })
 		case "/ancestor-second":
-			close(secondStarted)
+			secondStartedOnce.Do(func() { close(secondStarted) })
 			<-r.Context().Done()
-			close(secondCanceled)
+			secondCanceledOnce.Do(func() { close(secondCanceled) })
 		case "/deep-candidate":
-			close(deepStarted)
+			deepStartedOnce.Do(func() { close(deepStarted) })
 			_, _ = io.WriteString(w, "<html><body>deep commit survives canceled replacement</body></html>")
 		default:
 			http.NotFound(w, r)
@@ -31259,8 +31286,10 @@ func TestSupersededCanceledAncestorNavigationPreservesCommittedDeepDescendantRun
 
 func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	closeAncestor := make(chan struct{})
 	deepDescendantStarted := make(chan struct{})
+	var deepDescendantStartedOnce sync.Once
 	releaseDeepDescendant := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -31271,7 +31300,7 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 		case "/inner":
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/ancestor-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			select {
 			case <-closeAncestor:
 			case <-r.Context().Done():
@@ -31284,7 +31313,7 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 				}
 			}
 		case "/deep-descendant-candidate":
-			close(deepDescendantStarted)
+			deepDescendantStartedOnce.Do(func() { close(deepDescendantStarted) })
 			select {
 			case <-releaseDeepDescendant:
 			case <-r.Context().Done():
@@ -31394,9 +31423,12 @@ func TestFailedAncestorCandidatePreservesCommittedDeepDescendantRuntime(t *testi
 
 func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	externalScriptRequested := make(chan struct{})
+	var externalScriptRequestedOnce sync.Once
 	releaseExternalScript := make(chan struct{})
 	deepDescendantStarted := make(chan struct{})
+	var deepDescendantStartedOnce sync.Once
 	releaseDeepDescendant := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -31407,10 +31439,10 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 		case "/inner":
 			_, _ = io.WriteString(w, `<html><body><iframe id="grandchild"></iframe></body></html>`)
 		case "/ancestor-external-script-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
-			close(externalScriptRequested)
+			externalScriptRequestedOnce.Do(func() { close(externalScriptRequested) })
 			select {
 			case <-releaseExternalScript:
 			case <-r.Context().Done():
@@ -31426,7 +31458,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedDeepDescendantRuntime(t 
 				panic(http.ErrAbortHandler)
 			}
 		case "/deep-descendant-candidate":
-			close(deepDescendantStarted)
+			deepDescendantStartedOnce.Do(func() { close(deepDescendantStarted) })
 			select {
 			case <-releaseDeepDescendant:
 			case <-r.Context().Done():
@@ -32043,12 +32075,18 @@ func TestSupersededAncestorReplacementCommitCancelsGreatGrandchildNavigationDuri
 
 func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch(t *testing.T) {
 	firstStarted := make(chan struct{})
+	var firstStartedOnce sync.Once
 	firstCanceled := make(chan struct{})
+	var firstCanceledOnce sync.Once
 	replacementStarted := make(chan struct{})
+	var replacementStartedOnce sync.Once
 	replacementCanceled := make(chan struct{})
+	var replacementCanceledOnce sync.Once
 	greatGrandchildResponse := make(chan struct{})
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	greatGrandchildRequestCompleted := make(chan struct{})
+	var greatGrandchildRequestCompletedOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -32062,22 +32100,22 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/ancestor-first":
-			close(firstStarted)
+			firstStartedOnce.Do(func() { close(firstStarted) })
 			<-r.Context().Done()
-			close(firstCanceled)
+			firstCanceledOnce.Do(func() { close(firstCanceled) })
 		case "/ancestor-replacement":
-			close(replacementStarted)
+			replacementStartedOnce.Do(func() { close(replacementStarted) })
 			<-r.Context().Done()
-			close(replacementCanceled)
+			replacementCanceledOnce.Do(func() { close(replacementCanceled) })
 		case "/great-grandchild-slow":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			select {
 			case <-greatGrandchildResponse:
 			case <-r.Context().Done():
 				return
 			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor cancellation</p></body></html>")
-			close(greatGrandchildRequestCompleted)
+			greatGrandchildRequestCompletedOnce.Do(func() { close(greatGrandchildRequestCompleted) })
 		default:
 			http.NotFound(w, r)
 		}
@@ -32193,12 +32231,17 @@ func TestCanceledSupersededAncestorReplacementPreservesGreatGrandchildNavigation
 
 func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch(t *testing.T) {
 	firstStarted := make(chan struct{})
+	var firstStartedOnce sync.Once
 	firstCanceled := make(chan struct{})
+	var firstCanceledOnce sync.Once
 	replacementStarted := make(chan struct{})
+	var replacementStartedOnce sync.Once
 	failReplacement := make(chan struct{})
 	greatGrandchildResponse := make(chan struct{})
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	greatGrandchildRequestCompleted := make(chan struct{})
+	var greatGrandchildRequestCompletedOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -32210,11 +32253,11 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-first":
-			close(firstStarted)
+			firstStartedOnce.Do(func() { close(firstStarted) })
 			<-r.Context().Done()
-			close(firstCanceled)
+			firstCanceledOnce.Do(func() { close(firstCanceled) })
 		case "/ancestor-replacement":
-			close(replacementStarted)
+			replacementStartedOnce.Do(func() { close(replacementStarted) })
 			select {
 			case <-failReplacement:
 			case <-r.Context().Done():
@@ -32227,14 +32270,14 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/great-grandchild-slow":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			select {
 			case <-greatGrandchildResponse:
 			case <-r.Context().Done():
 				return
 			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor transport failure</p></body></html>")
-			close(greatGrandchildRequestCompleted)
+			greatGrandchildRequestCompletedOnce.Do(func() { close(greatGrandchildRequestCompleted) })
 		default:
 			http.NotFound(w, r)
 		}
@@ -32357,13 +32400,19 @@ func TestFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDu
 
 func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchildNavigationDuringFetch(t *testing.T) {
 	firstStarted := make(chan struct{})
+	var firstStartedOnce sync.Once
 	firstCanceled := make(chan struct{})
+	var firstCanceledOnce sync.Once
 	replacementStarted := make(chan struct{})
+	var replacementStartedOnce sync.Once
 	externalScriptRequested := make(chan struct{})
+	var externalScriptRequestedOnce sync.Once
 	releaseExternalScript := make(chan struct{})
 	greatGrandchildResponse := make(chan struct{})
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	greatGrandchildRequestCompleted := make(chan struct{})
+	var greatGrandchildRequestCompletedOnce sync.Once
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/parent":
@@ -32375,14 +32424,14 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-first":
-			close(firstStarted)
+			firstStartedOnce.Do(func() { close(firstStarted) })
 			<-r.Context().Done()
-			close(firstCanceled)
+			firstCanceledOnce.Do(func() { close(firstCanceled) })
 		case "/ancestor-replacement":
-			close(replacementStarted)
+			replacementStartedOnce.Do(func() { close(replacementStarted) })
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
-			close(externalScriptRequested)
+			externalScriptRequestedOnce.Do(func() { close(externalScriptRequested) })
 			select {
 			case <-releaseExternalScript:
 			case <-r.Context().Done():
@@ -32400,14 +32449,14 @@ func TestExternalScriptFailedSupersededAncestorReplacementPreservesGreatGrandchi
 		case "/great-grandchild-stable":
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild stable baseline</p></body></html>")
 		case "/great-grandchild-slow":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			select {
 			case <-greatGrandchildResponse:
 			case <-r.Context().Done():
 				return
 			}
 			_, _ = io.WriteString(w, "<html><body><p>great-grandchild navigation survived ancestor script failure</p></body></html>")
-			close(greatGrandchildRequestCompleted)
+			greatGrandchildRequestCompletedOnce.Do(func() { close(greatGrandchildRequestCompleted) })
 		default:
 			http.NotFound(w, r)
 		}
@@ -32719,9 +32768,12 @@ func TestExternalScriptTransportFailedSupersededAncestorReplacementPreservesGrea
 
 func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	externalScriptRequested := make(chan struct{})
+	var externalScriptRequestedOnce sync.Once
 	releaseExternalScript := make(chan struct{})
 	greatGrandchildStarted := make(chan struct{})
+	var greatGrandchildStartedOnce sync.Once
 	releaseGreatGrandchild := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -32734,10 +32786,10 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 		case "/grandchild":
 			_, _ = io.WriteString(w, `<html><body><iframe id="great-grandchild"></iframe></body></html>`)
 		case "/ancestor-external-script-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			_, _ = io.WriteString(w, `<html><body><script src="/ancestor-failure.js"></script></body></html>`)
 		case "/ancestor-failure.js":
-			close(externalScriptRequested)
+			externalScriptRequestedOnce.Do(func() { close(externalScriptRequested) })
 			select {
 			case <-releaseExternalScript:
 			case <-r.Context().Done():
@@ -32753,7 +32805,7 @@ func TestAncestorExternalScriptFailurePreservesCommittedGreatGrandchildRuntime(t
 				panic(http.ErrAbortHandler)
 			}
 		case "/great-grandchild-candidate":
-			close(greatGrandchildStarted)
+			greatGrandchildStartedOnce.Do(func() { close(greatGrandchildStarted) })
 			select {
 			case <-releaseGreatGrandchild:
 			case <-r.Context().Done():
