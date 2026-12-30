@@ -43900,6 +43900,20 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("glyph-data offset beyond table is rejected", func(t *testing.T) {
+		for _, offset := range []uint32{uint32(len(makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{nil}))) + 1, ^uint32(0)} {
+			t.Run(fmt.Sprintf("offset_%d", offset), func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{nil})
+				binary.BigEndian.PutUint32(data[16:], offset)
+
+				if _, err := parseGvarTable(data, 1, 1); err == nil ||
+					!strings.Contains(err.Error(), "invalid gvar glyph variation data offset") {
+					t.Fatalf("parse table with glyph-data offset %d error = %v, want invalid-data-offset rejection", offset, err)
+				}
+			})
+		}
+	})
+
 	t.Run("long glyph-data offsets reject descending entries", func(t *testing.T) {
 		glyphRecords := [][]byte{
 			{0x11, 0x22},
