@@ -71309,7 +71309,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 				{start: 12, end: 14, kind: variationRangeStore},
 				{start: 16, end: 18, kind: variationRangeHeader},
 			},
-		}
+		},
 	}
 	permutationCount := 0
 	for _, fixture := range exhaustiveFixtures {
