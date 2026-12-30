@@ -45892,6 +45892,37 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("later tuple failure does not expose earlier decoded tuples", func(t *testing.T) {
+		firstPayload := []byte{0, 5, 0, 0xfd}
+		malformedSecondPayload := []byte{0x81, 0x81, 0xaa}
+		glyph := &gvarGlyphVariationData{
+			serializedData: append(append([]byte(nil), firstPayload...), malformedSecondPayload...),
+			tuples: []gvarTupleVariationHeader{
+				{dataSize: uint16(len(firstPayload)), peak: []float64{1}},
+				{dataSize: uint16(len(malformedSecondPayload)), peak: []float64{0.5}},
+			},
+		}
+
+		firstOnly := &gvarGlyphVariationData{
+			serializedData: append([]byte(nil), firstPayload...),
+			tuples:         []gvarTupleVariationHeader{{dataSize: uint16(len(firstPayload)), peak: []float64{1}}},
+		}
+		decodedFirst, err := firstOnly.decodeTupleVariations(1)
+		if err != nil || len(decodedFirst) != 1 ||
+			!reflect.DeepEqual(decodedFirst[0].xDeltas, []int16{5}) ||
+			!reflect.DeepEqual(decodedFirst[0].yDeltas, []int16{-3}) {
+			t.Fatalf("valid first tuple fixture did not decode: tuples=%+v err=%v", decodedFirst, err)
+		}
+
+		decoded, err := glyph.decodeTupleVariations(1)
+		if err == nil || !strings.Contains(err.Error(), "unused serialized bytes") {
+			t.Fatalf("later malformed tuple error = %v, want unused serialized bytes", err)
+		}
+		if decoded != nil {
+			t.Fatalf("decoder exposed %d earlier tuples after later tuple failure: %+v", len(decoded), decoded)
+		}
+	})
+
 	t.Run("private points and signed deltas", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: []byte{1, 0, 2, 0, 5, 0, 0xfd},
