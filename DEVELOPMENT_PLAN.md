@@ -3255,19 +3255,40 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4655 — make variation-storage overlap validation scale with range count (2026-12-30)
 
-- [ ] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
-- [ ] Replace the pairwise all-ranges overlap scan with a sorted running-maximum scan, preserving the exact-alias exception for identical sibling DeltaSetIndexMaps.
-- [ ] Avoid mutating the caller's range slice while sorting.
-- [ ] Add regressions for unsorted nested overlap, exact map aliases amid disjoint ranges, and preservation of caller order.
-- [ ] Verify the nested-overlap case is rejected even when a short interval is immediately before a later interval nested in a longer one.
-- [ ] Commit implementation, tests, and plan update directly to `main`.
+- [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
+- [x] Replace the pairwise all-ranges overlap scan with a sorted running-maximum scan, preserving the exact-alias exception for identical sibling DeltaSetIndexMaps.
+- [x] Avoid mutating the caller's range slice while sorting.
+- [x] Add regressions for unsorted nested overlap, exact map aliases amid disjoint ranges, and preservation of caller order.
+- [x] Verify the nested-overlap case is rejected even when a short interval is immediately before a later interval nested in a longer one.
+- [x] Commit implementation, tests, and plan update directly to `main`.
+- [x] Run `gofmt -w font_variations.go font_test.go`.
+- [x] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`.
+- [x] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The latest root `debug.log` blob SHA `9797e43ec6638a64226b6c6d3fced7205041953b` records the focused regression, related suite, and full suite. All seven logged command blocks exited 0; JSONL contains 18,275 pass events, 7 skips, and zero fail/build-fail/panic events. The caller-slice preservation and alias/nested-overlap cases passed. CI results are ignored. The current validator compares every pair of ranges. HVAR/VVAR stores can contribute many ItemVariationData child ranges, so this makes validation quadratic in the number of children even though the ranges can be sorted and checked with a running maximum. The optimization must preserve the narrow rule that only exactly identical map-to-map aliases are legal, reject all other overlaps, and leave the caller's input order untouched.
+
+**Acceptance:** Validation sorts a private copy and scans it in O(n log n) time, rejecting nested and partial overlaps while continuing to allow exact aliases between identical DeltaSetIndexMaps only.
+
+
+---
+
+## Font Stage 4656 — reject empty and reversed variation-storage ranges (2026-12-30)
+
+- [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
+- [x] Validate every declared storage interval has a strictly positive extent before sorting and overlap detection.
+- [x] Reject zero-length and reversed ranges rather than silently treating malformed intervals as non-overlapping.
+- [x] Add table-driven regressions to the existing `TestValidateVariationStorageRangesUsesSortedRunningMaximum` test.
+- [x] Commit implementation, tests, and plan update directly to `main`; no development branch.
 - [ ] Run `gofmt -w font_variations.go font_test.go`.
 - [ ] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The current validator compares every pair of ranges. HVAR/VVAR stores can contribute many ItemVariationData child ranges, so this makes validation quadratic in the number of children even though the ranges can be sorted and checked with a running maximum. The optimization must preserve the narrow rule that only exactly identical map-to-map aliases are legal, reject all other overlaps, and leave the caller's input order untouched.
+**Status:** IN PROGRESS. The overlap scan previously treated empty and reversed intervals as ordinary non-overlapping ranges. Although current table parsers should construct well-formed physical extents, rejecting malformed ranges at this shared validation boundary makes its contract explicit and prevents future callers from bypassing structural checks with invalid intervals.
 
-**Acceptance:** Validation sorts a private copy and scans it in O(n log n) time, rejecting nested and partial overlaps while continuing to allow exact aliases between identical DeltaSetIndexMaps only.
+**Acceptance:** Every range passed to the variation-storage validator satisfies `start < end`; zero-length and reversed intervals fail with a table-specific validation error, while existing exact-map-alias and non-overlap behavior remains unchanged.

@@ -482,6 +482,14 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 // DeltaSetIndexMaps. Headers, ItemVariationStores, and maps are distinct
 // structures; partial overlaps and cross-structure aliases are always invalid.
 func validateVariationStorageRanges(tableTag string, ranges []variationStorageRange) error {
+	// Every range represents a non-empty encoded structure. Reject malformed
+	// extents before sorting so empty or reversed intervals cannot disappear
+	// from the overlap scan and accidentally make an invalid table acceptable.
+	for _, current := range ranges {
+		if current.start >= current.end {
+			return fmt.Errorf("goheadless: invalid %s storage range", tableTag)
+		}
+	}
 	// Work on a private copy so callers retain their declared range order.
 	// Sorting reduces the overlap check from quadratic pairwise comparisons
 	// to O(n log n) sorting plus a single linear scan.

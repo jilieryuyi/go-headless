@@ -70866,6 +70866,20 @@ func TestValidateVariationStorageRangesUsesSortedRunningMaximum(t *testing.T) {
 			},
 		},
 		{
+			name: "reject empty storage range",
+			ranges: []variationStorageRange{
+				{start: 24, end: 24, kind: variationRangeMap},
+			},
+			wantErr: true,
+		},
+		{
+			name: "reject reversed storage range",
+			ranges: []variationStorageRange{
+				{start: 30, end: 20, kind: variationRangeStore},
+			},
+			wantErr: true,
+		},
+		{
 			name: "non-identical nested map overlap",
 			ranges: []variationStorageRange{
 				{start: 24, end: 40, kind: variationRangeMap},
