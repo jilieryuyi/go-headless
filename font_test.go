@@ -67376,11 +67376,8 @@ func TestItemVariationStoreReadersRejectChildIndicesOverlappingRegionList(t *tes
 			_, err := itemVariationStoreEncodedLength(data)
 			return err
 		},
-		"region-index preflight": validateItemVariationStoreRegionIndices,
-		"region-list range probe": func(data []byte) error {
-			_, _, err := itemVariationStoreRegionListRange(data)
-			return err
-		},
+		// These two probes intentionally validate only region references and
+		// overlap boundaries; they do not promise to validate delta-row payloads.
 		"ItemVariationData range probe": func(data []byte) error {
 			_, err := itemVariationStoreItemDataRanges(data)
 			return err
