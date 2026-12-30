@@ -70396,3 +70396,56 @@ func TestItemVariationStoreReadersAcceptMultiRowMixedWidthDeltaPayloadEndingExac
 		})
 	}
 }
+
+
+func TestItemVariationStoreReadersRejectMultiRowMixedWidthDeltaBorrowingFromRegionList(t *testing.T) {
+	const (
+		childOffset  = 12
+		regionOffset = 27 // The final int8 delta would otherwise be borrowed from the RegionList header.
+	)
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childOffset)
+
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 2)
+	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 1) // One int16 column followed by one int8 column.
+	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 2)
+	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
+	binary.BigEndian.PutUint16(data[childOffset+8:childOffset+10], 1)
+	offset := childOffset + 10
+	for _, value := range []int16{-2345, 1234} {
+		binary.BigEndian.PutUint16(data[offset:offset+2], uint16(value))
+		offset += 2
+	}
+	// The second row's int8 delta is intentionally absent. Its apparent byte
+	// would be the first byte of the sibling VariationRegionList.
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 2)
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func() error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"ItemVariationData range probe": func() error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err == nil {
+				t.Fatal("accepted a truncated second delta row by borrowing its final int8 byte from the VariationRegionList")
+			}
+		})
+	}
+}
