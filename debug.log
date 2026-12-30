@@ -6,11 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   f8901c17e..3e485a872  main       -> origin/main
-Updating f8901c17e..3e485a872
+   f7ccf1063..fd51c4099  main       -> origin/main
+Updating f7ccf1063..fd51c4099
 Fast-forward
- DEVELOPMENT_PLAN.md | 6 +++---
- 1 file changed, 3 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md | 20 ++++++++++++++++++++
+ font_gvar.go        |  3 +++
+ font_test.go        |  8 ++++++++
+ 3 files changed, 31 insertions(+)
 
 ===== exit 0 =====
 
