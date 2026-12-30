@@ -6388,3 +6388,14 @@ go test -p 1 ./... -json -timeout=300s
 **Validation feedback (2026-12-31):** The only root `debug*.log` is `debug.log`, Blob SHA `1b5eb1986924d72096a207d7bbd2ec12d4be09c2`, 24,982,698 bytes. Runner pull fast-forwarded from `dbd81c7aa` to `f3c77ae08`, including the test commit; current log-recording HEAD `01e1c2c42d2265f06ddee0b16cbb7b324fee51f1` descends from it. All eight recorded operations exited 0: checkout, pull, initial vet, gofmt, focused scalar test, GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`. JSONL contained 18,494 run, 18,498 pass, zero fail, and 7 skip events. CI results ignored.
 
 
+
+## Font Stage 4774 — cover GVAR intermediate-region upper endpoints (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go` with exact upper-endpoint cases for positive and negative peaks.
+- [ ] Verify both endpoints evaluate to a zero scalar, complementing the existing lower-endpoint and outside-region cases.
+- [ ] Keep tests in the existing font test file; no production change unless a concrete defect is exposed.
+- [ ] Run gofmt, focused scalar tests, GVAR regression tests, `go vet ./...`, and the full suite.
+- [ ] Inspect every root `debug*.log`; verify runner checkout ancestry, all command exit codes, and full-suite JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS — endpoint symmetry coverage for positive and negative intermediate regions.
+**Test commit:** `0ca50f9bbb62bf6d0030e59533e5722173694325` (two endpoint cases added to the existing scalar test table).
