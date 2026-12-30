@@ -2986,18 +2986,37 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4641 — accept an ordinary all-int16 delta row ending exactly at VariationRegionList (2026-12-30)
 
-- [x] Reuse the existing `font_test.go`; do not add a test file.
-- [x] Add a one-row ordinary ItemVariationData fixture with two int16 delta columns and no int8 suffix; place the final row byte exactly at the VariationRegionList boundary.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Add a one-row ordinary ItemVariationData fixture with two int16 delta columns and no int8 suffix; final row byte ends exactly at the VariationRegionList boundary.
 - [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
 - [x] Verify signed decoded values (`-2345`, `1234`), exact encoded length, and exact physical child range.
-- [x] Commit directly to `main`: `b3ca0e025415a52d7c562cc7496722fb44044f8a`.
+- [x] Test commit directly on `main`: `b3ca0e025415a52d7c562cc7496722fb44044f8a`.
+- [x] User root `debug.log` blob SHA `1df7bbcb0ebcf22cd6813ebe7f077ab66822ee1c`: `gofmt -w font_test.go` exited 0.
+- [x] Standalone focused command in this batch targeted the previous mixed-width test, not Stage 4641; Stage 4641 parent and all four reader subtests explicitly ran and passed in the related suite.
+- [x] Related ItemVariationStore/Avar/Fvar suite exited 0; Stage 4641 parent and all four subtests explicitly passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0. JSONL: 18,220 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Ignore CI results; validation is based on the user-local root log.
+
+**Status:** COMPLETED. The ordinary all-int16 width partition is accepted by all four readers at exact RegionList adjacency. The related and full local suites passed; no production code changed.
+
+**Acceptance:** All four ItemVariationStore readers accept a complete ordinary all-int16 row ending exactly at the VariationRegionList boundary, with identical decoded values, encoded extent, and physical child range.
+
+---
+
+## Font Stage 4642 — accept a multi-row ordinary all-int16 delta payload ending exactly at VariationRegionList (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a two-row, two-column ordinary ItemVariationData fixture with four signed int16 deltas; the second row ends exactly at the VariationRegionList boundary.
+- [ ] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
+- [ ] Verify both decoded rows in order, exact encoded length, and exact physical child range.
+- [ ] Commit directly to `main`; do not create a development branch.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptAllInt16DeltaRowEndingExactlyAtRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMultiRowAllInt16DeltaPayloadEndingExactlyAtRegionList$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual command exit statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This adds the ordinary (non-LONG_WORDS) all-int16 width partition to the exact RegionList-adjacency matrix. Existing stages cover ordinary int8 and int16-plus-int8, plus LONG_WORDS int32, mixed int32-plus-int16, and all-int16 encodings.
+**Status:** IN PROGRESS. This extends exact RegionList adjacency coverage from one all-int16 row to multiple rows, validating row-stride accumulation consistently across all four readers.
 
-**Acceptance:** All four ItemVariationStore readers accept a complete ordinary all-int16 row ending exactly at the VariationRegionList boundary, with identical decoded values, encoded extent, and physical child range.
+**Acceptance:** All four ItemVariationStore readers accept a complete two-row ordinary all-int16 payload ending exactly at the VariationRegionList boundary, with decoded row order, encoded extent, and physical child range agreeing.
