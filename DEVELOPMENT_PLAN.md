@@ -6231,6 +6231,20 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** Both metric paths reject either direction of outline-emptiness mismatch, while existing tests for two empty outlines and two non-empty outlines continue to pass.
 
+## Font Stage 4768 — verify atomic GVAR tuple decoding across multi-tuple failures (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [ ] Construct a two-tuple glyph record where tuple 1 decodes successfully and tuple 2 contains unused serialized payload bytes.
+- [ ] Prove the first tuple fixture is independently valid, then assert the complete decode reports the second-tuple error and returns no partially decoded tuple slice.
+- [ ] Preserve the existing successful multi-tuple shared/private point and decoded-input immutability cases.
+- [ ] Run gofmt, focused tuple-payload decoding, the GVAR regression group, go vet, and the full test suite.
+- [ ] Inspect every root `debug*.log`; require runner checkout to contain the final test commit and verify command exit codes and full-suite JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS. Code review found that the decoder intentionally accumulates tuples in a local result slice but must return `nil` on a later tuple failure. Existing tests cover malformed payload rejection and cumulative-budget atomicity, but do not directly lock down this multi-tuple late-failure boundary.
+
+**Acceptance:** A valid earlier tuple followed by a malformed later tuple must fail with the later tuple's precise payload error and expose no partial decoded result. The valid first tuple must decode independently, ensuring the test exercises failure atomicity rather than a malformed fixture.
+
+
 ## Font Stage 4767 — verify composite GVAR sparse phantom-point accumulation and rounding (2026-12-31)
 
 - [ ] Extend the existing composite GVAR tuple-application test in `font_test.go`; do not add a test file.
