@@ -46097,6 +46097,43 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
+	t.Run("composite application results own independent storage", func(t *testing.T) {
+		sharedPeak := []float64{0.5}
+		sharedPoints := []uint16{0, 2, 4, 5}
+		sharedX := []int16{2, 4, 6, 8}
+		sharedY := []int16{-2, -4, -6, -8}
+		tuple := decodedGvarTupleVariation{
+			peak: sharedPeak,
+			points: sharedPoints,
+			xDeltas: sharedX,
+			yDeltas: sharedY,
+		}
+		tuples := []decodedGvarTupleVariation{tuple}
+		first, err := applyGvarCompositeTupleVariations(2, tuples, []float64{0.25})
+		if err != nil {
+			t.Fatalf("apply first composite tuple result: %v", err)
+		}
+		second, err := applyGvarCompositeTupleVariations(2, tuples, []float64{0.25})
+		if err != nil {
+			t.Fatalf("apply second composite tuple result: %v", err)
+		}
+		want := []GlyphPoint{{X: 1, Y: -1}, {}, {X: 2, Y: -2}, {}, {X: 3, Y: -3}, {X: 4, Y: -4}}
+		if !reflect.DeepEqual(first, want) || !reflect.DeepEqual(second, want) {
+			t.Fatalf("composite application results = %#v and %#v, want %#v", first, second, want)
+		}
+		first[0] = GlyphPoint{X: 99, Y: 98}
+		if !reflect.DeepEqual(second, want) {
+			t.Fatalf("mutating first composite application result changed second result: got %#v, want %#v", second, want)
+		}
+		if !reflect.DeepEqual(sharedPeak, []float64{0.5}) ||
+			!reflect.DeepEqual(sharedPoints, []uint16{0, 2, 4, 5}) ||
+			!reflect.DeepEqual(sharedX, []int16{2, 4, 6, 8}) ||
+			!reflect.DeepEqual(sharedY, []int16{-2, -4, -6, -8}) {
+			t.Fatalf("composite application mutated decoded tuple storage: peak=%v points=%v x=%v y=%v",
+				sharedPeak, sharedPoints, sharedX, sharedY)
+		}
+	})
+
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
 		for i := range maximum {
