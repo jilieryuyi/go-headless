@@ -68781,7 +68781,7 @@ func TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices(t *testing.T)
 func TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices(t *testing.T) {
 	const (
 		regionIndexCount = 1<<16 - 1
-		regionCount      = 1<<16 - 2
+		regionCount      = maxVariationRegions - 1
 		axisCount        = 1
 	)
 	const headerEnd = 12
