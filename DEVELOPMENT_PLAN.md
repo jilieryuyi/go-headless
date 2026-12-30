@@ -2061,6 +2061,42 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Include multiple rows and signed boundary values; verify decoded RegionIndices and every decoded delta value exactly match the logical child definitions.
 - [x] Place the VariationRegionList after the child payloads and enumerate all 24 physical child permutations while preserving logical offset-table order.
 - [x] Require all five readers to accept each valid permutation and verify exact adjacent physical ranges.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] The first focused command ran the adjacent Stage 4596 test `TestItemVariationStoreReadersPreservePermutationsBeforeRegionList` (24/24 permutations passed; exit 0).
+- [x] The related `ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables` command ran `TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutations`; all 24 subtests passed (exit 0).
+- [x] Full local suite `go test -p 1 ./... -json -timeout=300s` passed (exit 0); no fail/build-fail/panic events.
+- [x] Reviewed user root `debug.log` (blob SHA `5117a18bfbe6b3352cc20fcc40f3d69537a781d1`) and verified actual command names and exits.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** ACCEPTED. All five readers accepted the mixed-width store in all 24 physical permutations, and the decoder preserved each logical child's RegionIndices and signed delta rows. The targeted adjacent permutation test, related ItemVariationStore regressions, and full local suite all passed (exit 0). Validation log blob SHA: `5117a18bfbe6b3352cc20fcc40f3d69537a781d1`. Test commit: `69939338814a77789834a86519e2aef402d811a8`. CI results remain ignored.
+
+**Acceptance:** All five readers accept all 24 physical permutations, the decoder preserves the four logical children and their exact signed mixed-width delta rows, and the range probe returns the four exact adjacent physical ranges in ascending address order.
+
+---
+
+## Font Stage 4598 — reject every truncated suffix of mixed-width ItemVariationData delta rows (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Cover ordinary word/byte, LONG_WORDS int32/int16, ordinary all-byte, and LONG_WORDS all-int16 row encodings.
+- [x] For each encoding, generate every incomplete final-row suffix from one missing byte through a fully missing row; keep the preceding row complete.
+- [x] Place a structurally valid VariationRegionList immediately after the truncated child so its bytes cannot be borrowed to complete the row.
+- [x] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to reject every truncated case.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused Stage 4598 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows$' -count=1 -v -timeout=180s`.
+- [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
+- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** TEST COMMITTED; validation pending. Test commit: `b211c582b93453481b7d5bcf61759b524ec5226a`. CI results remain ignored.
+
+**Acceptance:** Each of the five ItemVariationStore readers rejects every incomplete final-row suffix for all four delta encodings, including when the following valid VariationRegionList occupies the missing bytes; complete rows and existing adjacency cases remain unaffected.
+
+- [x] Reuse `font_test.go`; no additional test file.
+- [x] Add four heterogeneous ItemVariationData layouts covering ordinary word/byte deltas, LONG_WORDS int32/int16 deltas, all-byte rows, and LONG_WORDS all-int16 rows.
+- [x] Include multiple rows and signed boundary values; verify decoded RegionIndices and every decoded delta value exactly match the logical child definitions.
+- [x] Place the VariationRegionList after the child payloads and enumerate all 24 physical child permutations while preserving logical offset-table order.
+- [x] Require all five readers to accept each valid permutation and verify exact adjacent physical ranges.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused Stage 4597 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutations$' -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
