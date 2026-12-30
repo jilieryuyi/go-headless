@@ -47550,11 +47550,11 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 		sharedEnd := []float64{0.75}
 		tuples := []decodedGvarTupleVariation{
 			{
-				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediate: true, allPoints: true,
+				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediateRegion: true, allPoints: true,
 				xDeltas: []int16{1, 0, 0, 0, 2, 3}, yDeltas: []int16{-1, 0, 0, 0, -2, -3},
 			},
 			{
-				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediate: true, allPoints: true,
+				peak: sharedPeak, start: sharedStart, end: sharedEnd, intermediateRegion: true, allPoints: true,
 				xDeltas: []int16{4, 0, 0, 0, 5, 6}, yDeltas: []int16{-4, 0, 0, 0, -5, -6},
 			},
 		}
