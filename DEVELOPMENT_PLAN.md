@@ -5439,6 +5439,27 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Extend the malformed cases in the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file or production change.
 - [x] Add a zero-point glyph with a shared all-points sentinel, an empty tuple payload, and a non-zero trailing alignment byte.
 - [x] Assert malformed shared-point padding is rejected rather than accepted as record alignment.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` records exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0. The new `malformed/non-zero_alignment_byte_after_shared_all-points_sentinel` subtest has explicit RUN/PASS events.
+- [x] Run focused packed delta and tuple payload/application/structural GVAR regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,416 run events, 18,420 pass events, seven skips, zero fail/build-fail events.
+- [x] Inspect every root `debug*.log`: only `debug.log` exists. No panic/fatal/timeout diagnostics. Verify checkout provenance: runner pulled `3bc098752..e06127204`, which includes code/test commit `62365e8782c8eae2e5c8a78d9c57a85b2331f282`. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. A non-zero trailing alignment byte after the shared all-points sentinel is rejected.
+
+**Code/test commit:** `62365e8782c8eae2e5c8a78d9c57a85b2331f282`.
+
+**Validation log:** root `debug.log`, Blob SHA `eb6c079883ae222767a07ffc1de104ac51efab30`.
+
+---
+
+## Font Stage 4738 — accept the single zero alignment byte after shared GVAR point sentinels (2026-12-31)
+
+- [x] Inspect `decodeTupleVariations`: after consuming shared point numbers and tuple payloads, exactly one trailing zero byte is the supported two-byte record alignment; non-zero or multiple trailing bytes are rejected.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file or production change.
+- [x] Add a zero-point glyph with a shared all-points sentinel, two empty tuple payloads, and exactly one zero alignment byte.
+- [x] Assert both tuples retain the empty all-points domain and non-nil empty X/Y delta slices, proving the legal alignment byte is accepted without being mistaken for tuple data.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
 - [ ] Run focused packed delta and tuple payload/application/structural GVAR regressions.
@@ -5448,12 +5469,12 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 **Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
 
-**Code/test commit:** `62365e8782c8eae2e5c8a78d9c57a85b2331f282`.
+**Code/test commit:** `1f991a74082c85e09667a35af6aee0726b802c33`.
 
 **Next focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
 ```
 
 ---
