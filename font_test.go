@@ -34788,6 +34788,27 @@ func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 	if got, want := mapping.index(^uint16(0)), (deltaSetIndex{outer: 0x1234, inner: 0x5678}); got != want {
 		t.Fatalf("maximum-glyph map entry = %+v, want %+v", got, want)
 	}
+
+	// Format 0 has a 16-bit count and therefore tops out at 65,535 entries.
+	// Glyph 65,535 must use the final encoded entry through the specified
+	// last-entry fallback rather than overflowing the count field.
+	format0 := []byte{0, 0, 0xff, 0xff}
+	format0 = append(format0, make([]byte, (1<<16)-1)...)
+	format0[len(format0)-1] = 0x7e
+	format0Length, err := deltaSetIndexMapEncodedLength(format0)
+	if err != nil {
+		t.Fatalf("generic preflight rejected maximum format 0 map: %v", err)
+	}
+	format0Map, format0DecodedLength, err := parseDeltaSetIndexMap(format0)
+	if err != nil {
+		t.Fatalf("generic decoder rejected maximum format 0 map: %v", err)
+	}
+	if format0Length != len(format0) || format0DecodedLength != len(format0) || len(format0Map.entries) != (1<<16)-1 {
+		t.Fatalf("maximum format 0 map extent/entry count = %d/%d/%d; want %d/%d/%d", format0Length, format0DecodedLength, len(format0Map.entries), len(format0), len(format0), (1<<16)-1)
+	}
+	if got, want := format0Map.index(^uint16(0)), (deltaSetIndex{outer: 0x3f, inner: 0}); got != want {
+		t.Fatalf("maximum-glyph format 0 fallback = %+v, want %+v", got, want)
+	}
 }
 
 func TestParseOpenTypeDeltaSetIndexMapFormats(t *testing.T) {
