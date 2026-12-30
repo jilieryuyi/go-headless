@@ -6575,15 +6575,29 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4786 — validate later intermediate GVAR bounds independently around the peak (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
-- [ ] Add a case proving a later-axis intermediate start above its peak is rejected after the middle axis makes the scalar zero.
-- [ ] Add a case proving a later-axis intermediate end below its peak is rejected after the middle axis makes the scalar zero.
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a case proving a later-axis intermediate start above its peak is rejected after the middle axis makes the scalar zero.
+- [x] Add a case proving a later-axis intermediate end below its peak is rejected after the middle axis makes the scalar zero.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. Both sides of `start <= peak <= end` are independently rejected on a later axis even after an inactive middle axis has already reduced the accumulated scalar to zero.
+
+**Test commit:** ed6eaf55dee1fcff2f2f5bdb4428e7f38762cd4b (two cases added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The root directory contains exactly one matching feedback file, `debug.log` (Blob SHA `5a5ce4ece1876088b7586d2e29d4ee1ac8e17ed6`, listed size 25,012,658 bytes; fetched text length 25,012,622 characters); no additional root-level `debug*.log` files are present. The complete file was retrieved and parsed: 103,931 valid JSON records plus 860 non-JSON runner/wrapper lines. The runner pulled `main` from `8fca7fda9` to `4edd64915`; GitHub commit comparison confirms the tested checkout contains Stage 4786 test commit `ed6eaf55dee1fcff2f2f5bdb4428e7f38762cd4b` (the tested checkout is two commits ahead of that test commit, with no divergence). The log records seven commands—checkout, pull, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`—all with explicit exit code 0. Full-suite JSONL spans 2026-12-31 05:43:10.6840375–05:43:44.601607 +08:00 and contains 18,514 run, 18,518 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found. CI results ignored.
+
+
+## Font Stage 4787 — validate zero-peak intermediate GVAR regions after an inactive axis (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a later-axis case where a zero-peak intermediate axis has a positive start bound, which must be rejected even after an earlier axis makes the scalar zero.
+- [x] Add a later-axis case where a zero-peak intermediate axis has a negative end bound, which must be rejected even after an earlier axis makes the scalar zero.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Isolates each side of the required intermediate-region invariant `start <= peak <= end` on a later axis, ensuring validation continues after the middle axis has made the accumulated scalar zero.
+**Status:** IN PROGRESS. Adds explicit regression coverage for the zero-peak intermediate-axis invariant: its support interval must contain zero, and malformed bounds must still be rejected when a preceding axis has already made the tuple scalar zero.
 
-**Test commit:** ed6eaf55dee1fcff2f2f5bdb4428e7f38762cd4b (two cases added to the existing scalar test table; no production code or new test file).
-
-**Latest validation audit (2026-12-31):** The root tree contains exactly one matching feedback file, `debug.log` (Blob SHA `d0d050302f72d187070482263b5901920421ee7e`, 25,010,387 bytes); no additional `debug*.log` files are present. The complete log was read and its command/JSONL records parsed. It validates the prior Stage 4785 test commit `810158a65ba26d25e4ea16ef46014d2534506f6f` on runner checkout `7ff8016a2`, not Stage 4786 commit `ed6eaf55dee1fcff2f2f5bdb4428e7f38762cd4b`, which was created after the logged run. The log's full-suite stream ended at 2026-12-31 05:38:32 +08:00 with 18,512 run, 18,516 pass, 7 skip, and zero fail events; the Stage 4786 test commit timestamp is 05:39:45 +08:00. Therefore Stage 4786 remains IN PROGRESS and must not be marked validated until fresh local feedback includes that commit.
+**Test commit:** 3faa11f08afa79ec863bc148ca8380edd325f1cc (two cases added to the existing scalar test table; no production code or new test file).
