@@ -35207,3 +35207,14 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageR
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^TestParseHVARVVARTablesPreserveImplicitMetricMaps$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4680 — maximum valid glyph ID for implicit HVAR/VVAR advance maps (2026-12-30)
+
+- [x] Add API-level HVAR/VVAR regressions at glyph ID 65,534 using 65,535 ItemVariationData delta rows and omitted advance maps in the existing `font_test.go`.
+- [ ] Run gofmt, Stage 4679/4680 focused tests, related HVAR/VVAR and ItemVariationStore regressions, and the full local JSONL suite. Ignore CI.
+- [ ] Inspect the next root `debug*.log` and record the blob SHA and command exit statuses before marking validation complete.
+
+**Status:** IN_PROGRESS; code test commit `52a5fcd97202722f164996f6220e896adb18f41d` is on `main`. Local validation is pending. The latest tester batch could not be submitted because the local tester endpoint was unreachable. The only root `debug.log` has blob SHA `1f62fbfcdecfa98ebd22bc31d74c9d0123d2dd01`, records checkout baseline `fc0a5d2da`, and covers Stage 4678 rather than the Stage 4679/4680 test commits. No test exit status is available; do not infer pass or fail.
+
+**Acceptance:** HVAR and VVAR both apply implicit `(outer=0, inner=65534)` deltas for glyph 65,534 in a valid 65,535-glyph fixture, with focused, related, and full local tests passing.
