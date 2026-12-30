@@ -8,41 +8,41 @@ import (
 )
 
 const (
-	gvarHeaderSize = 20
-	maxGvarTupleCount = 4095
+	gvarHeaderSize       = 20
+	maxGvarTupleCount    = 4095
 	maxGvarDecodedValues = 1 << 20
 
-	gvarFlagLongOffsets = 0x0001
-	gvarTupleCountMask = 0x0fff
-	gvarSharedPointNumbers = 0x8000
-	gvarTupleEmbeddedPeak = 0x8000
-	gvarTupleIntermediateRegion = 0x4000
+	gvarFlagLongOffsets          = 0x0001
+	gvarTupleCountMask           = 0x0fff
+	gvarSharedPointNumbers       = 0x8000
+	gvarTupleEmbeddedPeak        = 0x8000
+	gvarTupleIntermediateRegion  = 0x4000
 	gvarTuplePrivatePointNumbers = 0x2000
-	gvarTupleReserved = 0x1000
+	gvarTupleReserved            = 0x1000
 )
 
 // gvarTable is a bounded view of a TrueType glyph-variation table. Glyph
 // records are decoded on demand so a font with many glyphs does not require
 // allocating one descriptor slice per glyph during table validation.
 type gvarTable struct {
-	data              []byte
-	axisCount         int
-	sharedTuples      [][]float64
-	glyphDataOffset   uint64
-	glyphDataOffsets  []uint32
+	data             []byte
+	axisCount        int
+	sharedTuples     [][]float64
+	glyphDataOffset  uint64
+	glyphDataOffsets []uint32
 }
 
 // gvarTupleVariationHeader describes one tuple's variation region and the
 // byte range of its serialized point/delta payload.
 type gvarTupleVariationHeader struct {
-	dataSize             uint16
-	tupleIndex           uint16
-	peak                 []float64
-	start                []float64
-	end                  []float64
-	embeddedPeak         bool
-	intermediateRegion   bool
-	privatePointNumbers  bool
+	dataSize            uint16
+	tupleIndex          uint16
+	peak                []float64
+	start               []float64
+	end                 []float64
+	embeddedPeak        bool
+	intermediateRegion  bool
+	privatePointNumbers bool
 }
 
 // gvarGlyphVariationData is the parsed descriptor for one glyph. The packed
@@ -432,13 +432,13 @@ func decodeGvarPackedDeltas(data []byte, count int) (deltas []int16, consumed in
 // coordinate deltas. allPoints means the tuple applies to every outline and
 // phantom point in the caller-provided point domain.
 type decodedGvarTupleVariation struct {
-	peak              []float64
-	start             []float64
-	end               []float64
+	peak               []float64
+	start              []float64
+	end                []float64
 	intermediateRegion bool
-	points            []uint16
-	allPoints         bool
-	xDeltas           []int16
+	points             []uint16
+	allPoints          bool
+	xDeltas            []int16
 	yDeltas            []int16
 }
 
@@ -635,7 +635,6 @@ func (tuple *decodedGvarTupleVariation) scalarAt(coordinates []float64) (float64
 	return evaluateGvarTupleScalar(tuple.peak, tuple.start, tuple.end, coordinates, tuple.intermediateRegion)
 }
 
-
 // iupInterpolateContourDeltas fills untouched point deltas in one contour.
 // coordinates, deltas, and touched are parallel slices in contour order. The
 // caller invokes this independently for X and Y and never across contour
@@ -706,8 +705,6 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 	}
 	return nil
 }
-
-
 
 // validateGvarTuplePointDomain checks the decoded point-index and delta shape
 // without allocating the expanded point domain or running IUP interpolation.
@@ -903,7 +900,6 @@ func glyphPointCoordinates(points []GlyphPoint, xAxis bool) []int {
 	return coordinates
 }
 
-
 // applyGvarTupleVariationsToOutline applies the weighted tuple deltas to a
 // decoded simple outline. Phantom-point deltas are intentionally returned
 // separately by expandGvarTupleDeltas and are not folded into contour points.
@@ -981,7 +977,6 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	return result, phantom, nil
 }
 
-
 // glyphOutlineBounds returns the extrema of the stored outline points. TrueType
 // glyph header bounds are point bounds (including off-curve control points),
 // so scanning every decoded point matches the bounds used by phantom metrics.
@@ -993,10 +988,18 @@ func glyphOutlineBounds(outline GlyphOutline) (minX, maxX, minY, maxY int, ok bo
 				ok = true
 				continue
 			}
-			if point.X < minX { minX = point.X }
-			if point.X > maxX { maxX = point.X }
-			if point.Y < minY { minY = point.Y }
-			if point.Y > maxY { maxY = point.Y }
+			if point.X < minX {
+				minX = point.X
+			}
+			if point.X > maxX {
+				maxX = point.X
+			}
+			if point.Y < minY {
+				minY = point.Y
+			}
+			if point.Y > maxY {
+				maxY = point.Y
+			}
 		}
 	}
 	return
