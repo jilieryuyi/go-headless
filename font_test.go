@@ -69694,3 +69694,71 @@ func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRow(t *testing.T
 		})
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptDeltaRowEndingExactlyAtRegionList ensures
+// that a complete final delta byte may end exactly where the VariationRegionList
+// begins; preflight readers must reject overlap without rejecting adjacency.
+func TestItemVariationStoreReadersAcceptDeltaRowEndingExactlyAtRegionList(t *testing.T) {
+	const (
+		childOffset  = 12
+		regionOffset = 21 // 6-byte child header + 2-byte index + 1-byte delta.
+	)
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childOffset)
+
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 1) // one delta row
+	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0)
+	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 1) // one region index
+	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
+	data[regionOffset-1] = 0x7f // final int8 delta ends at regionOffset.
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0) // axisCount
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 1) // regionCount
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+				store, err := parseOpenTypeItemVariationStore(data)
+				if err != nil {
+					return err
+				}
+				if len(store.Data) != 1 || len(store.Data[0].Deltas) != 1 || len(store.Data[0].Deltas[0]) != 1 || store.Data[0].Deltas[0][0] != 127 {
+					return fmt.Errorf("decoded final delta = %+v, want [[127]]", store.Data)
+				}
+				return nil
+			},
+			"encoded-length preflight": func() error {
+					extent, err := itemVariationStoreEncodedLength(data)
+					if err != nil {
+						return err
+					}
+					if extent != len(data) {
+						return fmt.Errorf("encoded extent = %d, want %d", extent, len(data))
+					}
+					return nil
+			},
+			"region-index preflight": func() error {
+					return validateItemVariationStoreRegionIndices(data)
+			},
+			"ItemVariationData range probe": func() error {
+					ranges, err := itemVariationStoreItemDataRanges(data)
+					if err != nil {
+						return err
+					}
+					want := []variationStorageRange{{start: childOffset, end: regionOffset, kind: variationRangeStore}}
+					if !reflect.DeepEqual(ranges, want) {
+						return fmt.Errorf("child ranges = %+v, want %+v", ranges, want)
+					}
+					return nil
+				},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("rejected complete delta row adjacent to VariationRegionList: %v", err)
+			}
+		})
+	}
+}
