@@ -5161,10 +5161,9 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 
 - [x] Inspect the packed point-run decoder: the seven-bit run length field encodes 1–128 entries, and the high bit selects byte or word deltas.
 - [x] Reuse the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file.
-- [x] Add a maximum 128-entry byte-run case; verify all cumulative point IDs, exact consumed length, and non-sentinel result.
-- [x] Add a maximum 128-entry word-run case with the same complete output and consumption assertions.
-- [x] Inspect the first validation log: both new cases failed because the test data omitted the leading packed point-count byte; the run control byte was incorrectly interpreted as the point count (byte case truncated, word case interpreted as count 32,512).
-- [x] Correct both fixtures to prefix the run control with the declared point count 128; keep the tests in the existing `font_test.go`.
+- [x] Add maximum 128-entry byte-run and word-run cases; verify all cumulative point IDs, exact consumed length, and non-sentinel results.
+- [x] Inspect the latest validation log: both runs still failed because packed point count 128 uses the two-byte extended-count form (`0x80, 0x80`); the one-byte value `0x80` is the extended-count marker, not count 128.
+- [x] Correct both fixtures to use the extended point-count prefix `0x80, 0x80`, followed by the respective run control and 128 deltas.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
 - [ ] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions.
@@ -5172,13 +5171,15 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** FIXTURE CORRECTED AND COMMITTED TO `main`; LOCAL VALIDATION PENDING. The previous validation run pulled `3717adc7774ac00819a00551e2b75e77d19fa39f` (includes the original Stage 4725 tests), but the focused test failed due to malformed test fixture framing. Do not treat the full suite as passing until the corrected commit is included in a fresh local run.
+**Status:** SECOND FIXTURE CORRECTION COMMITTED TO `main`; LOCAL VALIDATION PENDING. The latest root log (Blob SHA `eea4683d3a3ece453f0b867f51c01e39c2c88d0b`) pulled `3a3fdf57d0b3770dc2de730c44366f3279e9bda5`, which contains the first fixture correction. The focused tests still failed because 128 requires extended count bytes `0x80, 0x80`; the byte-run was read as a truncated stream and the word-run as a 255-point declaration. Do not mark this stage complete until a fresh run includes the latest correction and passes.
 
 **Original test commit:** `8f482e415aae18db14540951e2b75e77d19fa39f`.
 
-**Fixture correction commit:** `b909bfb7af7b909db5b8fcad50ecc9185d70b56f`.
+**First fixture correction commit:** `b909bfb7af7b909db5b8fcad50ecc9185d70b56f`.
 
-**Validation log:** root `debug.log`, Blob SHA `7ccc7c913434c40ea6b829b806aaf7410c14908c` (failed focused test; runner exit 1).
+**Second fixture correction commit:** `5b147d1ed96e5a5a9c330a4edb89b908d571b42f`.
+
+**Validation log:** root `debug.log`, Blob SHA `eea4683d3a3ece453f0b867f51c01e39c2c88d0b` (focused and full suite exit 1).
 
 **Next focused local test command:**
 
