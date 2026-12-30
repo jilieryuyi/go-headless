@@ -3786,10 +3786,11 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^(TestDeltaSetIndexMapCountLim
 - [x] Identify the two full-suite failures in `TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID`: the HVAR and VVAR exact implicit-row-boundary subtests queried glyph 65,533, but the fixture initialized only the final hmtx/vmtx metric at glyph 65,534. Both tests therefore received a zero static advance/bearing before the expected delta was applied.
 - [x] Fix the shared in-test metric fixture to initialize all 65,535 long metric records, keeping the intended test focused on the ItemVariationStore implicit-row boundary rather than unrelated zero-valued base metrics.
 - [x] Keep the change in existing `font_test.go`; no new test file and no production-code change.
-- [ ] Run gofmt, the maximum-glyph HVAR/VVAR regression plus related DeltaSetIndexMap tests, then the full local JSONL suite. Ignore CI.
-- [ ] Inspect a fresh root `debug*.log` whose checkout includes code commit `2c5e4e001b23d353d916375d6f1b69e8d8226798`.
+- [x] Run gofmt and the maximum-glyph HVAR/VVAR regression plus related DeltaSetIndexMap tests.
+- [x] Run the full local JSONL suite; latest root `debug.log` reports exit code 0 with no test failures.
+- [x] Inspect the fresh root `debug.log` from a checkout including code commit `2c5e4e001b23d353d916375d6f1b69e8d8226798`.
 
-**Status:** FIX COMMITTED TO `main`; local validation pending. The inspected full-suite log reported exactly two failing subtests, HVAR and VVAR exact implicit delta-row boundary; the focused Stage 4685 parser test command passed. The fixture correction is committed but has not yet been validated.
+**Status:** FIX COMMITTED AND VALIDATED ON `main`. The latest local focused test command and full suite both exited 0; no failures, panic, or build errors were present in the refreshed root `debug.log`.
 
 **Failure evidence:** `font_test.go:71837` reported HVAR metrics `(77, 0)` instead of `(577, 10)`; `font_test.go:71877` reported VVAR metrics `(77, 0)` instead of `(977, 30)`.
 
@@ -3799,6 +3800,33 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^(TestDeltaSetIndexMapCountLim
 
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^(TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID|TestDeltaSetIndexMapCountLimitsMatchAvarDecoder|TestParseDeltaSetIndexMapFormatsAndFallback|TestDeltaSetIndexMapEncodedLengthPreflight|TestParseOpenTypeDeltaSetIndexMapFormats|TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage)$' -count=1 -v -timeout=180s
+```
+
+**Full local suite after focused tests:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+
+
+## Font Stage 4687 — maximum format-0 DeltaSetIndexMap fallback at glyph 65,535 (2026-12-30)
+
+- [x] Extend existing `TestDeltaSetIndexMapCountLimitsMatchAvarDecoder` in `font_test.go`; no new test file.
+- [x] Cover the maximum representable format-0 entry count (65,535), whose 16-bit count field cannot encode 65,536.
+- [x] Verify glyph ID 65,535 uses the final encoded entry via the OpenType last-entry fallback rule.
+- [x] Keep the format-1 65,536-entry maximum-width packed-index test as complementary coverage.
+- [ ] Run gofmt, focused DeltaSetIndexMap/HVAR/VVAR parser tests, then the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout includes code commit `7c94b3bde75071673ee3cb391283dd02ceb65113`.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending.
+
+**Code commit:** `7c94b3bde75071673ee3cb391283dd02ceb65113`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestDeltaSetIndexMapCountLimitsMatchAvarDecoder|TestParseDeltaSetIndexMapFormatsAndFallback|TestDeltaSetIndexMapEncodedLengthPreflight|TestParseOpenTypeDeltaSetIndexMapFormats|TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID)$' -count=1 -v -timeout=180s
 ```
 
 **Full local suite after focused tests:**
