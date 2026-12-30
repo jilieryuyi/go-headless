@@ -70510,7 +70510,6 @@ func TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowin
 	}
 }
 
-
 // TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthFirstRowBorrowingFromRegionList
 // verifies that the first LONG_WORDS row cannot borrow the final byte of an
 // int16 delta from the sibling VariationRegionList.
