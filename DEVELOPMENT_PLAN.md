@@ -3140,3 +3140,22 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** COMPLETED. The first-row truncation fixture passed through the related suite, and all four reader/preflight paths explicitly rejected borrowing the missing int16 byte from the sibling VariationRegionList. The standalone focused Stage 4648 command was not run in this batch; the related-suite evidence and full-suite evidence are recorded separately. CI results are ignored.
 
 **Acceptance:** All four readers reject a truncated first LONG_WORDS mixed-width row rather than borrowing its missing int16 byte from the sibling VariationRegionList.
+
+---
+
+## Font Stage 4649 — reject a multi-row ordinary mixed-width first row borrowing from VariationRegionList (2026-12-30)
+
+- [x] Reuse `font_test.go`; do not add a test file.
+- [x] Add a two-row ordinary ItemVariationData fixture with one int16 column followed by one int8 column; truncate the first row's final int8 delta so the VariationRegionList begins at the missing byte.
+- [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the malformed fixture.
+- [x] Commit directly to `main`: `a8e33601f49ed657f463c377b8bc79e5afa0e027`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This complements Stage 4646's truncated final ordinary mixed-width row and Stage 4648's truncated first LONG_WORDS mixed-width row. It verifies that all four readers enforce the ItemVariationData boundary even when the first ordinary row is incomplete. Validation is pending user-run local tests.
+
+**Acceptance:** All four readers reject a truncated first ordinary mixed-width row rather than borrowing its missing int8 byte from the sibling VariationRegionList.
