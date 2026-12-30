@@ -4651,6 +4651,50 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Preserve a valid table extent beyond the glyph-data base by appending one padding byte.
 - [x] With zero shared tuples, set `sharedTuplesOffset` to exactly one byte after `glyphDataOffset`.
 - [x] Require the parser to reject this upper-bound violation with the exact `invalid empty gvar shared tuple offset` error.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR structural parsing tests: exit 0; parent test and the target upper-bound subtest passed.
+- [x] Run related GVAR offset and shared-tuple regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run the full local test suite: exit 0; 18,352 run events, 18,356 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Confirm JSONL records `TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_immediately_after_glyph-data_base_is_rejected` with explicit run/pass events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `619d7fedee3e88dc583b8c202f0e22c480298eda`, 24,848,131 bytes.
+- [x] Verify test provenance: `git pull` advanced checkout from `8c5623727` to `dc03d8ed7`, containing code commit `6d7b3cb5fb79374357fa1816894be971c1aacbe2`. Formatting, focused, related, vet, and full-suite commands all exited 0 after pull. JSONL events span `2026-12-30T23:16:21.5136724+08:00`–`2026-12-30T23:16:55.3948358+08:00`.
+- [x] Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The first byte beyond the permitted empty shared-tuple offset upper boundary is rejected even when that byte remains inside the table extent. No production parser behavior was changed.
+
+**Code commit:** `6d7b3cb5fb79374357fa1816894be971c1aacbe2`.
+
+**Tested checkout baseline:** `dc03d8ed749da329d57cd690853dec5731d1ae3d`.
+
+**Validation log:** root `debug.log`, Blob SHA `619d7fedee3e88dc583b8c202f0e22c480298eda`, 24,848,131 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4711 — accept zero GVAR shared-tuple offset when tuple count is zero (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Set `sharedTuplesOffset` to zero while `sharedTupleCount` remains zero.
+- [x] Require parsing to succeed and produce no shared tuples.
+- [x] Verify the empty glyph variation record remains readable and contains no tuples or serialized payload.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR structural parsing tests.
 - [ ] Run related GVAR offset and shared-tuple regressions.
@@ -4659,9 +4703,9 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Inspect every root-level `debug*.log`; verify the tested checkout contains the code commit and the target JSONL subtest has run/pass.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This covers the first byte beyond the accepted upper boundary, complementing Stage 4706 (exact glyph-data base) and Stage 4708 (interior pre-glyph padding). The appended byte ensures rejection is specifically caused by exceeding `glyphDataOffset`, not by exceeding the table length. No production parser behavior was changed.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. The parser explicitly treats a zero shared-tuple offset as an absent/unused offset when the shared-tuple count is zero. This stage adds direct regression coverage for that existing accepted sentinel case; no production parser behavior was changed.
 
-**Code commit:** `6d7b3cb5fb79374357fa1816894be971c1aacbe2`.
+**Code commit:** `f5b3a6df99bbf43538931197aa64db45d774ccf9`.
 
 **Focused local test command:**
 
