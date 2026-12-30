@@ -3758,3 +3758,22 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARVVARTablesPrese
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID|TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows|TestParseHVARVVARTablesPreserveImplicitMetricMaps)$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4685 — maximum glyph lookup in a full-size DeltaSetIndexMap (2026-12-30)
+
+- [x] Extend existing `TestDeltaSetIndexMapCountLimitsMatchAvarDecoder` in `font_test.go`; no new test file.
+- [x] Decode a 65,536-entry format-1 map using maximum-width four-byte entries and verify glyph ID 65,535 resolves to the final packed outer/inner indices (`0x1234/0x5678`).
+- [x] Preserve the distinct avar axis-map limit and the generic HVAR/VVAR 16-bit glyph-map count limit.
+- [ ] Run gofmt and focused DeltaSetIndexMap/HVAR/VVAR parser tests, then the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout baseline includes code commit `5398a6c7196a5fd47b3e6ba3ba08129bb6647e4b`.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. The tester endpoint is unavailable. The only available root `debug.log` remains stale at blob SHA `1f62fbfcdecfa98ebd22bc31d74c9d0123d2dd01`; no pass/fail result is known for this or recent stages.
+
+**Code commit:** `5398a6c7196a5fd47b3e6ba3ba08129bb6647e4b`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestDeltaSetIndexMapCountLimitsMatchAvarDecoder|TestParseDeltaSetIndexMapFormatsAndFallback|TestDeltaSetIndexMapEncodedLengthPreflight|TestParseOpenTypeDeltaSetIndexMapFormats|TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage)$' -count=1 -v -timeout=180s
+```
