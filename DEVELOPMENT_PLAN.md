@@ -5713,23 +5713,48 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4748 — detach decoded shared point indices from serialized GVAR bytes (2026-12-31)
 
-- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add a shared-point-number fixture and assert decoded point indices are detached from the serialized byte stream in both mutation directions.
-- [ ] Run gofmt, the focused tuple payload test, the GVAR regression group, `go vet ./...`, and the full local test suite.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0, including the bidirectional decoded-point/source-byte ownership regression.
+- [x] Run the packed point/delta and GVAR tuple/application/structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect all root `debug*.log`; only `debug.log` exists. Complete content fetched (24,884,177 characters); directory size 24,884,213 bytes; Blob SHA `2048d85eff8aaa2455498113b6e70a78a2345c32`, matching the fetched file.
+- [x] Verify runner checkout: `git pull` fast-forwarded `7c66db3c4..73bb5aa7e`; the pulled commit includes the `font_test.go` test change from `e775510d49fd3eea0aa510f893bfa71656865da4` and the plan update `73bb5aa7ed9d1ef31206e23f3ab641ea9e170fb6`.
+- [x] Verify all seven runner commands (checkout, pull, gofmt, focused tuple test, GVAR regression group, vet, full suite) exited 0. JSONL timestamps: 2026-12-31 02:24:25.538 +08:00 through 02:24:58.798 +08:00.
+- [x] Verify full-suite JSONL: 18,432 run events, 18,436 pass events, seven skips, zero fail/build-fail events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Decoded shared point indices own storage independent of the serialized glyph variation byte stream in both mutation directions.
+
+**Test commit:** `e775510d49fd3eea0aa510f893bfa71656865da4`.
+
+**Tested checkout baseline:** `73bb5aa7ed9d1ef31206e23f3ab641ea9e170fb6`.
+
+**Validation log:** root `debug.log`, Blob SHA `2048d85eff8aaa2455498113b6e70a78a2345c32`.
+
+---
+
+## Font Stage 4749 — detach decoded GVAR X/Y deltas from serialized input (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Add an implicit-all-points tuple fixture with independently decoded X and Y delta streams.
+- [x] Assert decoded X/Y deltas preserve expected signed values and own storage independent of serialized input in both mutation directions.
+- [ ] Run gofmt, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local test suite.
 - [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
 
 **Status:** IN PROGRESS. Regression test committed directly to `main`; validation is pending.
 
-**Test commit:** `e775510d49fd3eea0aa510f893bfa71656865da4`.
+**Test commit:** `df8d85025dea4a38aa8e336dc8304f5e26d66e3d`.
 
-**Acceptance:** The decoded shared point-index slice owns its storage and cannot alias the serialized glyph variation data bytes.
+**Acceptance:** Decoded X/Y delta slices must not alias the serialized tuple payload, and X/Y outputs must remain independent of one another.
 
 **Next local test commands:**
 
 ```sh
 gofmt -w font_test.go
-go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
-go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarStructuralParsing)$' -count=1 -v -timeout=300s
+go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding -count=1 -v -timeout=180s
+go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarStructuralParsing) -count=1 -v -timeout=300s
 go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
