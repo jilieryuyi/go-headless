@@ -2196,31 +2196,15 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4606 — combine zero avar 2.0 segment maps with null optional offsets (2026-12-30)
 
-- [ ] Reuse `font_test.go`; do not add a test file.
-- [ ] Add a regression derived from `TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps`: remove the segment-map records, set `axisSegmentMapCount` to zero, then set both optional Offset32 fields to zero.
-- [ ] Verify coordinate normalization succeeds and preserves the unmodified normalized coordinate (no segment map and no ItemVariationStore delta).
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Add `TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMapsAndNullOffsets`: remove the segment-map records, set `axisSegmentMapCount` to zero, and set both optional Offset32 fields to zero.
+- [x] Verify normalization succeeds and preserves the raw normalized coordinate because neither segment mapping nor ItemVariationStore deltas are present.
+- [x] Commit regression directly to `main`: `2b948501aec91a742a1300716e286dfa358c174d`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused Stage 4606 test.
-- [ ] Run related `Avar|VariationCoordinates|VariationAxes|Fvar` regressions.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Run focused Stage 4606 test: `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMapsAndNullOffsets$' -count=1 -v -timeout=180s`.
+- [ ] Run related avar/fvar regressions: `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This combines two independently supported avar 2.0 layouts to guard the fixed-header/offset-cursor boundary when no segment maps or optional subtables are present. CI results remain ignored.
-
----
-
-## Font Stage 4604 — support avar 2.0 tables with no axis segment maps (2026-12-30)
-
-- [x] Confirm the avar 2.0 header permits `axisSegmentMapCount == 0`; in this form, the two Offset32 fields immediately follow the fixed eight-byte header.
-- [x] Reuse `font_test.go`; no new test file.
-- [x] Add a regression that removes the v1 segment-map records, sets the count to zero, relocates both offsets, and verifies the avar 2.0 ItemVariationStore delta is still applied.
-- [x] Correct the regression fixture to capture both original Offset32 values before removing the segment-map bytes; code commit `d937b9c5ea4e5083e2da115a03d8ab1a6343fcd6`.
-- [x] User-local `gofmt -w font_test.go` passed (exit 0).
-- [x] Focused Stage 4604 test `TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps` passed (exit 0).
-- [x] Related `Avar|VariationCoordinates|VariationAxes|Fvar` regressions passed (exit 0).
-- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0); 18,115 package-level pass events, no fail events, build errors, or panics.
-- [x] Reviewed root `debug.log` (Blob SHA `e7062b9864840b2ce1cf420824f1b55e9aa41a84`); formatting, focused, related, and full-suite commands all exited 0.
-- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
-
-**Status:** COMPLETED. The avar 2.0 zero-segment-map layout is covered, including offsets based at byte 8. User-local formatting, the focused regression, related avar/fvar regressions, and the full Go suite all exited 0. Regression commit: `51301ffd5f59b2fc9a71e681e56a881d0e677457`; fixture correction commit: `d937b9c5ea4e5083e2da115a03d8ab1a6343fcd6`. Validation log Blob SHA: `e7062b9864840b2ce1cf420824f1b55e9aa41a84`. CI results remain ignored.
+**Status:** TEST COMMITTED; local formatting and runtime validation are pending. This combines two independently supported avar 2.0 layouts to guard the fixed-header/offset-cursor boundary when no segment maps or optional subtables are present. CI results remain ignored.
