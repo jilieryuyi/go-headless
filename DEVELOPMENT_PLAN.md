@@ -6864,11 +6864,12 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend existing GVAR tuple decoding tests in `font_test.go`; do not add a test file.
 - [ ] Verify short-offset glyph records accept only the permitted single zero padding byte after all tuple payloads.
 - [ ] Verify long-offset glyph records reject trailing padding, and both offset modes reject nonzero or multi-byte trailing data.
-- [ ] Verify exact tuple `dataSize` boundaries remain enforced when private/shared point-number streams and X/Y delta streams are decoded.
+- [x] Verify exact tuple `dataSize` boundaries for all-points X/Y delta streams.
+- [x] Add private/shared point-number stream boundary cases, including truncated point streams, truncated Y deltas, and unused payload bytes; pending local validation.
 - [ ] Run gofmt, focused GVAR tuple decoding tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
 - [ ] Inspect every root `debug*.log`, confirm runner checkout includes the test commit, and validate all command exits and JSONL output. Ignore CI results.
 
 **Status:** IN PROGRESS. Added focused cases to the existing `font_test.go` for short-offset single-zero padding, long-offset rejection, nonzero/multiple trailing bytes, and tuple `dataSize` underflow/overrun. Production code unchanged pending local validation.
 
-**Test commit:** `a4d5a07985979d9a60232591cf5bf9da06406cc3`.
+**Test commits:** `a4d5a07985979d9a60232591cf5bf9da06406cc3`, `1ee35f8c2002f33ac283b1a0e328664c4377ace5`.
 
