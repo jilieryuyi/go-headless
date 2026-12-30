@@ -3071,13 +3071,33 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
 - [x] Verify signed decoded values and row order, exact encoded length, and exact physical child range.
 - [x] Commit the regression directly to `main`: `c5f1b0639082d115a0d076398f910a7a9a215bdd`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMultiRowMixedWidthDeltaPayloadEndingExactlyAtRegionList$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual command exit statuses, then update this stage.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMultiRowMixedWidthDeltaPayloadEndingExactlyAtRegionList$' -count=1 -v -timeout=180s`.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Review the next user-provided root `debug*.log`, record its blob SHA and actual command exit statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This verifies that the ordinary mixed-width row stride is applied consistently across multiple rows, complementing the one-row ordinary mixed-width fixture and the multi-row all-int16 fixtures.
+**Status:** COMPLETED. Root `debug.log` blob SHA `5c23c0b30ab10757be29eaca2b47fe9cd10799de`: formatting exited 0; the related ItemVariationStore/Avar/Fvar suite exited 0 and explicitly passed Stage 4645 plus all four reader subtests; full `go test -p 1 ./... -json -timeout=300s` exited 0 with 18,240 pass, 7 skip, zero fail/build-fail/panic. The standalone focused command in this batch targeted Stage 4644, not Stage 4645, and is not counted as a Stage 4645 focused run. CI results ignored. This verifies that the ordinary mixed-width row stride is applied consistently across multiple rows, complementing the one-row ordinary mixed-width fixture and the multi-row all-int16 fixtures.
 
 **Acceptance:** All four ItemVariationStore readers accept the complete two-row ordinary mixed-width payload at exact RegionList adjacency, preserving signed decoded values and row order while agreeing on encoded extent and physical child range.
+
+
+---
+
+## Font Stage 4646 — reject a multi-row mixed-width delta row borrowing its final byte from VariationRegionList (2026-12-30)
+
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Add a two-row ordinary ItemVariationData fixture with one int16 and one int8 column, but omit the final row's int8 byte so that the advertised VariationRegionList begins at that missing byte.
+- [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the malformed sibling-overlap fixture.
+- [x] Commit directly to `main`: `a07ab12fa981cbd2f029c10284c8caa540857649`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowMixedWidthDeltaBorrowingFromRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Inspect the next root `debug*.log`, record its blob SHA and exact local exit statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This negative boundary case complements Stage 4645's valid exact-adjacency fixture and verifies that the VariationRegionList cannot supply a missing final delta byte.
+
+**Acceptance:** All four readers reject the truncated second mixed-width row rather than consuming a byte owned by the sibling VariationRegionList.
