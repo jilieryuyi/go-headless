@@ -35123,3 +35123,24 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS. Regression coverage is committed to `main`; local formatting and runtime validation remain pending. The tests stay in `font_test.go` and do not add production code because the current full decoder, encoded-length preflight, and physical-range probe already contain sibling-range overlap checks.
 
 **Acceptance:** All three readers reject exact child-range aliases and partial sibling overlaps, while the existing reverse-physical-order fixture continues to accept physically adjacent, non-overlapping children.
+
+## Font Stage 4492 — collision-heavy oracle coverage for variation-storage range validation (2026-12-30)
+
+- [x] Extend the existing `font_test.go` variation-storage range validator tests; do not add a test file.
+- [x] Add deterministic exhaustive-permutation fixtures for overlapping ranges, duplicate aliases, wrong-kind equal extents, and nested overlaps with disjoint tails.
+- [x] Inspect the user's latest root `debug.log` (SHA `a73252a1513a58ef2328bd2b6cbf59c281ce5374`): both targeted and related test commands failed during package setup because the final multi-line fixture element lacked its required trailing comma at `font_test.go:71286`; no Stage 4492 test executed.
+- [x] Fix the malformed composite literal in the existing test file; commit `bfab7473de8a5c7a6c557b0232624400ad2ff24a`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run `go test -p 1 ./... -run '^TestValidateVariationStorageRangesCollisionHeavyRandomOracle$' -count=1 -v -timeout=180s`.
+- [ ] Run related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR tests and `go test -p 1 ./... -json -timeout=300s`. Ignore all CI results.
+- [ ] Review the new root `debug*.log` for compile errors, failed tests, and panics; mark COMPLETED only after local validation succeeds.
+
+**Status:** IN_PROGRESS. The compile-blocking fixture syntax error is corrected and committed to `main`; formatting and runtime validation remain pending. The test remains in `font_test.go`, with no new test file and no production-code changes. Stage 4491 remains separately IN_PROGRESS until its own focused and related validation is confirmed.
+
+**Acceptance:** The deterministic permutation oracle agrees with the production validator across collision-heavy fixtures, including equal-range aliases and nested overlaps, without introducing order-dependent results.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageRangesCollisionHeavyRandomOracle$' -count=1 -v -timeout=180s
+```
