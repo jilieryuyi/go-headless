@@ -6139,18 +6139,21 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Reuse the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file or change production code without a demonstrated defect.
 - [x] Add inactive simple-outline tuple cases for an out-of-range sparse point, duplicate sparse indices, sparse point/delta count mismatch, sparse indices on an all-points tuple, and all-points delta-count mismatch.
 - [x] Use a zero tuple scalar with otherwise valid outline and normalized coordinate inputs so each case specifically exercises point-domain validation before the tuple is skipped.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarTupleApplicationToOutline` and verify all five new inactive-domain subtests explicitly pass.
-- [ ] Run focused simple/composite inactive GVAR point-domain and axis-metadata regressions together.
-- [ ] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root-level `debug*.log`, including `debug.log`, and verify the test runner checkout contains this commit.
-- [ ] Verify the full-suite JSONL has no fail/build-fail events and all package streams finish successfully. Ignore CI results.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run focused `TestOpenTypeGvarTupleApplicationToOutline` and verify all five new inactive-domain subtests explicitly pass.
+- [x] Run focused simple/composite inactive GVAR point-domain and axis-metadata regressions together.
+- [x] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
+- [x] Run `go vet ./...`.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`.
+- [x] Inspect every root-level `debug*.log`, including `debug.log`, and verify the test runner checkout contains this commit.
+- [x] Verify the full-suite JSONL has no fail/build-fail events and all package streams finish successfully. Ignore CI results.
 
-**Status:** IN PROGRESS. Five simple-outline inactive point-domain regressions are committed; local validation is pending. The implementation already routes zero-scalar tuples through `validateGvarTuplePointDomain`; no production change is justified unless test execution demonstrates a defect.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All five inactive simple-outline point-domain subtests passed, along with the existing simple/composite inactive tuple metadata and point-domain regressions, the GVAR regression group, `go vet ./...`, and the full test suite. No production change was needed.
 
 **Test commit:** `8adc51c0045dd7c78d118fb0aa9a563a64164f7c`.
+**Validated checkout:** `8061e6f88001b15efee54da483b1615cff92bbbe` (runner fast-forwarded `931a71942..8061e6f88`).
+**Validation log:** root `debug.log`, Blob SHA `db60800ac26bd64afe0b76ae1143f238a92a2b31` (24,940,132 bytes).
+**Validation time:** 2026-12-31 03:41:47–03:42:21 +08:00. `gofmt`, `go vet ./...`, the focused simple-outline test, the combined simple/composite validation tests, the eight-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s` all exited 0. Full-suite JSONL: 18,464 run events, 18,462 test pass events, 2 test skips, 0 fail/build-fail; all six package streams terminated successfully; no panic/fatal.
 
 **Acceptance:** Simple-outline GVAR application must reject malformed sparse/all-points point domains even when the tuple scalar is zero. The five cases must fail specifically during point-domain validation, without being masked by scalar evaluation or unrelated malformed outline inputs.
 
