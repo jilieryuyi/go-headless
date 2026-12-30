@@ -69306,13 +69306,13 @@ func TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount(t *testi
 
 // TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount exercises
 // the maximum region-index width when every delta uses the int16 representation.
-func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testing.T) {
+func TestItemVariationStoreReadersAcceptMaximumLongWordRegionIndexCount(t *testing.T) {
 	const (
 		regionIndexCount = 1<<16 - 1
 		regionCount      = maxVariationRegions - 1
 		axisCount        = 1
 		itemCount        = 1
-		wordDeltaCount   = regionIndexCount
+		wordDeltaCount   = 1<<15 - 1
 	)
 	const (
 		headerEnd   = 12
@@ -69321,7 +69321,8 @@ func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testin
 	)
 	indicesStart := childStart + childHeader
 	deltaStart := indicesStart + regionIndexCount*2
-	regionStart := deltaStart + wordDeltaCount*2
+	deltaRowBytes := wordDeltaCount*4 + (regionIndexCount-wordDeltaCount)*2
+	regionStart := deltaStart + deltaRowBytes
 	regionEnd := regionStart + 4 + axisCount*regionCount*6
 	data := make([]byte, regionEnd)
 
@@ -69330,19 +69331,26 @@ func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testin
 	binary.BigEndian.PutUint16(data[6:8], 1)
 	binary.BigEndian.PutUint32(data[8:12], uint32(childStart))
 	binary.BigEndian.PutUint16(data[childStart:childStart+2], itemCount)
-	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], wordDeltaCount)
+	// LONG_WORDS occupies the high bit; the remaining 15 bits hold the
+	// maximum signed 32-bit delta count.
+	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], 0x8000|wordDeltaCount)
 	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], regionIndexCount)
 
 	for i := 0; i < regionIndexCount; i++ {
 		binary.BigEndian.PutUint16(data[indicesStart+i*2:indicesStart+i*2+2], uint16(i%regionCount))
 	}
+	putLongWord := func(index int, value int32) {
+		offset := deltaStart + index*4
+		binary.BigEndian.PutUint32(data[offset:offset+4], uint32(value))
+	}
 	putWord := func(index int, value int16) {
-		offset := deltaStart + index*2
+		offset := deltaStart + wordDeltaCount*4 + (index-wordDeltaCount)*2
 		binary.BigEndian.PutUint16(data[offset:offset+2], uint16(value))
 	}
-	putWord(0, -32768)
-	putWord(1, 32767)
-	putWord(regionIndexCount/2, -1)
+	putLongWord(0, -1<<31)
+	putLongWord(1, 1<<31-1)
+	putLongWord(wordDeltaCount-1, -1)
+	putWord(wordDeltaCount, -32768)
 	putWord(regionIndexCount-1, 1234)
 
 	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], axisCount)
@@ -69351,7 +69359,7 @@ func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testin
 
 	store, err := parseOpenTypeItemVariationStore(data)
 	if err != nil {
-		t.Fatalf("decode maximum all-word region-index count: %v", err)
+		t.Fatalf("decode maximum LONG_WORDS region-index count: %v", err)
 	}
 	if store.AxisCount != axisCount || len(store.Regions) != regionCount || len(store.Data) != 1 {
 		t.Fatalf("decoded dimensions = axes:%d regions:%d data:%d; want %d, %d, 1",
@@ -69372,9 +69380,10 @@ func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testin
 		t.Fatalf("decoded delta width = %d, want %d", len(row), regionIndexCount)
 	}
 	for index, want := range map[int]int32{
-		0:                    -32768,
-		1:                    32767,
-		regionIndexCount / 2: -1,
+		0:                    -1 << 31,
+		1:                    1<<31 - 1,
+		wordDeltaCount - 1:   -1,
+		wordDeltaCount:       -32768,
 		regionIndexCount - 1: 1234,
 	} {
 		if got := row[index]; got != want {
@@ -69386,7 +69395,7 @@ func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testin
 		t.Fatalf("encoded length = %d, error = %v; want %d", length, err, regionEnd)
 	}
 	if err := validateItemVariationStoreRegionIndices(data); err != nil {
-		t.Fatalf("validate maximum all-word region-index count: %v", err)
+		t.Fatalf("validate maximum LONG_WORDS region-index count: %v", err)
 	}
 	if start, end, err := itemVariationStoreRegionListRange(data); err != nil ||
 		start != uint64(regionStart) || end != uint64(regionEnd) {
@@ -69395,7 +69404,7 @@ func TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount(t *testin
 	}
 	ranges, err := itemVariationStoreItemDataRanges(data)
 	if err != nil {
-		t.Fatalf("probe maximum all-word ItemVariationData range: %v", err)
+		t.Fatalf("probe maximum LONG_WORDS ItemVariationData range: %v", err)
 	}
 	if len(ranges) != 1 || ranges[0].start != uint64(childStart) || ranges[0].end != uint64(regionStart) {
 		t.Fatalf("ItemVariationData ranges = %#v; want one range [%d,%d)",
