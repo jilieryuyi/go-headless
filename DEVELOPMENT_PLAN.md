@@ -3910,3 +3910,26 @@ go test -p 1 ./... -json -timeout=300s
 **Validation-log commit:** `f3a6837cda39a05306538b57c713b488d2576670`.
 
 **Validation log:** root `debug.log`, blob SHA `ce960566171f70972f424057b3e2e67c1ed4314d`.
+
+## Font Stage 4691 — maximum representable GVAR tuple-header count (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Build a compact valid glyph variation record with the maximum representable 12-bit tuple count (`maxGvarTupleCount`).
+- [x] Exercise allocation and parsing of every tuple header while reusing one shared peak tuple, avoiding an unnecessarily large fixture.
+- [x] Verify the first, middle, and final tuple preserve the shared peak reference and the complete tuple count.
+- [ ] Run the focused GVAR structural parser regression and inspect every root-level `debug*.log` file on `main`.
+- [ ] Run the complete local test suite after the focused test passes.
+
+**Status:** IMPLEMENTED; AWAITING LOCAL VALIDATION. No production behavior changed. CI results are intentionally ignored.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
