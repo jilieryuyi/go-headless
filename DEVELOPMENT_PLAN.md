@@ -2642,6 +2642,24 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ---
 
+## Font Stage 4629 — cover maximum nonempty ItemVariationData region-index count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a one-row ItemVariationData child with the maximum 65,535 region-index entries and a nonempty delta row.
+- [x] Split the delta row across the maximum-width int16 prefix and int8 suffix; verify signed extrema at both sides of the transition.
+- [x] Verify maximum region-index count, ordered/repeated valid region references, decoded row width, region dimensions, encoded extent, RegionList range, and physical child range.
+- [x] Commit code directly to `main`: `a3347ab328364b3e66d74c0f58d6ff5a2d4b0772`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local debug log and exact exit codes before marking validation complete.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. Stage 4628 already covers the maximum row count with a two-column mixed-width row; the existing maximum region-index test only uses zero rows. This stage closes that adjacent gap by combining the maximum uint16 region-index count with a real delta row, exercising the int16/int8 transition and structural readers. No production parser behavior is changed.
+
+---
+
 ## Font Stage 4628 — cover maximum mixed-width ItemVariationData item count (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
