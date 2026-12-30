@@ -70397,7 +70397,6 @@ func TestItemVariationStoreReadersAcceptMultiRowMixedWidthDeltaPayloadEndingExac
 	}
 }
 
-
 func TestItemVariationStoreReadersRejectMultiRowMixedWidthDeltaBorrowingFromRegionList(t *testing.T) {
 	const (
 		childOffset  = 12
