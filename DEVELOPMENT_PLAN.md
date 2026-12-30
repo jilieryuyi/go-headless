@@ -2326,12 +2326,16 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4614 — reject malformed avar 2.0 DeltaSetIndexMap headers (2026-12-30)
 
-- [ ] Extend the existing malformed avar 2.0 table-driven regression in `font_test.go`; do not add a test file.
-- [ ] Cover reserved `entryFormat` bits, an inner-index bit count wider than the encoded entry, and a zero entry count.
-- [ ] Cover a format-1 map whose uint32 count header is physically truncated when the optional variation-store offset is null.
-- [ ] Assert each malformed map is rejected without reading bytes beyond the avar table.
-- [ ] Commit tests directly to `main`; keep related cases in the existing test function.
-- [ ] Run `gofmt -w font_test.go`, focused malformed-avar test, related avar/variation suite, and full local suite; review the next user-provided root `debug*.log`.
-- [ ] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
+- [x] Extend the existing malformed avar 2.0 table-driven regression in `font_test.go`; no new test file.
+- [x] Cover reserved `entryFormat` bits, an inner-index bit count wider than the encoded entry, and a zero entry count.
+- [x] Cover a format-1 map whose uint32 count header is physically truncated when the optional variation-store offset is null.
+- [x] Assert each malformed map is rejected without reading bytes beyond the avar table.
+- [x] Commit regression tests directly to `main`: `44775c4fb47c3e364ef882a42ea9e161ee24989a`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses. Ignore CI results.
+- [x] Keep all changes on `main`; after every code commit, provide the next local test command.
 
-**Status:** PLANNED. This stage tightens malformed DeltaSetIndexMap header coverage for avar 2.0, complementing the completed offset-boundary and ItemVariationStore-overlap regressions.
+**Status:** IN PROGRESS. This stage adds malformed map-header cases to the existing avar 2.0 table-driven test. Local validation is pending; CI results remain ignored.
