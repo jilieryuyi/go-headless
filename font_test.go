@@ -70564,3 +70564,56 @@ func TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthFirstRowBorro
 		})
 	}
 }
+
+
+// TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromRegionList
+// verifies that an ordinary mixed-width row cannot borrow its final int8
+// delta from the sibling VariationRegionList.
+func TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromRegionList(t *testing.T) {
+	const (
+		childOffset  = 12
+		regionOffset = 24 // Header + indices + the int16 prefix of a truncated first row.
+	)
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childOffset)
+
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 2)
+	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 1) // One int16 column followed by one int8 column.
+	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 2)
+	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
+	binary.BigEndian.PutUint16(data[childOffset+8:childOffset+10], 1)
+	firstWideDelta := int16(-2345)
+	binary.BigEndian.PutUint16(data[childOffset+10:childOffset+12], uint16(firstWideDelta))
+	// The first row's final int8 delta is absent. Its apparent byte would be
+	// the first byte owned by the sibling VariationRegionList.
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0) // axisCount
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 2)
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func() error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"ItemVariationData range probe": func() error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err == nil {
+				t.Fatal("accepted a truncated first ordinary mixed-width row by borrowing its final int8 byte from the VariationRegionList")
+			}
+		})
+	}
+}
