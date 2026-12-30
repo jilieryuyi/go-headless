@@ -5518,27 +5518,25 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 ## Font Stage 4741 — zero-count GVAR delta decoding leaves input untouched (2026-12-31)
 
-- [x] Inspect `decodeGvarPackedDeltas`: the zero-count fast path returns an empty result and consumes zero bytes without examining the input.
-- [x] Extend existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
+- [x] Inspect `decodeGvarPackedDeltas`: the zero-count fast path returns a non-nil empty result and consumes zero bytes without examining the input.
+- [x] Extend existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no production change or new test file.
 - [x] Add a zero-count case with non-empty input and assert empty output plus zero consumed bytes.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
-- [ ] Run focused packed point/delta and GVAR tuple/application/structural regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
-- [ ] Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` records exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`; explicit RUN/PASS records are present in the combined GVAR regression command.
+- [x] Run focused packed point/delta and GVAR tuple/application/structural regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,420 run events, 18,424 pass events, seven skips, zero fail/build-fail events; all six tested packages have successful package results.
+- [x] Inspect every root `debug*.log`: only `debug.log` exists; it was read completely (24,864,706 bytes). No failure, panic, fatal, timeout, or build-error diagnostics.
+- [x] Verify checkout provenance: runner pulled `5e7e79b5d..7ded37fcb`, which includes test commit `6239ede586b5e53f71cc176f773c6626f2c0075f` and plan commit `7ded37fcbbe15f165ddd93a95e56a294c567e330`. The subsequent current-main commit `5cc8befc212636c6e5ff0b16a92e0e45fe618497` changes only the validation log. Ignore CI results.
+- [x] Record validation evidence: root `debug.log`, Blob SHA `532beb703389e0c6b05aa4fa8644dc93d1b5741d`; JSONL timestamps 2026-12-31 01:49:49.998 +08:00 through 01:50:23.823 +08:00; all recorded commands exited 0.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The zero-count packed-delta decoder returns a non-nil empty result and leaves non-empty input untouched. Focused GVAR regressions, `go vet ./...`, and the complete local suite passed. No production code or additional test file was needed.
 
 **Code/test commit:** `6239ede586b5e53f71cc176f773c6626f2c0075f`.
 
-**Next focused local test command:**
+**Tested code baseline:** `7ded37fcbbe15f165ddd93a95e56a294c567e330`.
 
-```sh
-go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
-```
+**Validation-log commit:** `5cc8befc212636c6e5ff0b16a92e0e45fe618497`.
 
----
-
----
+**Validation log:** root `debug.log`, Blob SHA `532beb703389e0c6b05aa4fa8644dc93d1b5741d`.
 
