@@ -46289,7 +46289,6 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
-
 	t.Run("shared point allocation plus earlier tuple deltas exhaust budget atomically", func(t *testing.T) {
 		const (
 			pointCount = 129
@@ -46345,7 +46344,7 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 		privatePayload := []byte{1, 0, 0, 0x80, 0x80}
 		headers[fullTupleCount] = gvarTupleVariationHeader{
-			dataSize:           uint16(len(privatePayload)),
+			dataSize:            uint16(len(privatePayload)),
 			privatePointNumbers: true,
 		}
 		serialized = append(serialized, privatePayload...)
@@ -74764,4 +74763,3 @@ func TestOpenTypeGvarTuplePayloadExtentPreservesSource(t *testing.T) {
 		}
 	})
 }
-
