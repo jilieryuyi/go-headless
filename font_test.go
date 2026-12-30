@@ -45094,6 +45094,7 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		{name: "zero run", data: []byte{0x81, 0xaa}, count: 2, want: []int16{0, 0}, wantUsed: 1},
 		{name: "mixed zero byte and word runs", data: []byte{0x80, 0x00, 0xfe, 0x40, 0x01, 0x2c}, count: 3, want: []int16{0, -2, 300}, wantUsed: 6},
 		{name: "empty output", data: nil, count: 0, want: []int16{}, wantUsed: 0},
+		{name: "zero output leaves input untouched", data: []byte{0xaa, 0xbb}, count: 0, want: []int16{}, wantUsed: 0},
 		{name: "truncated byte run", data: []byte{1, 2}, count: 2, wantErr: true},
 		{name: "truncated word run", data: []byte{0x41, 0, 1}, count: 2, wantErr: true},
 		{name: "run exceeds declared count", data: []byte{2, 1, 2, 3}, count: 2, wantErr: true},
