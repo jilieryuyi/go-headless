@@ -3235,18 +3235,39 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4654 — enforce zero-row ItemVariationData index-array boundaries in the shared range collector (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Add a regression where a zero-row ItemVariationData index array intrudes one byte into the VariationRegionList; require rejection.
-- [ ] Add the exact-adjacency counterpart where the zero-row index array ends at the first byte of the VariationRegionList; require acceptance and the exact returned range.
-- [ ] Keep the fixture minimal and ensure the only difference between cases is the VariationRegionList offset.
-- [ ] Commit the regression and plan update directly to `main`; no development branch.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Add a regression where a zero-row ItemVariationData index array intrudes one byte into the VariationRegionList; require rejection.
+- [x] Add the exact-adjacency counterpart where the zero-row index array ends at the first byte of the VariationRegionList; require acceptance and the exact returned range.
+- [x] Keep the fixture minimal and ensure the only difference between cases is the VariationRegionList offset.
+- [x] Commit regression and plan update directly to `main`: `ca8552cea60101cb918e9b397dbcc3a24ec9b016`.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary$' -count=1 -v -timeout=180s`; both subtests passed.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,271 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Review root `debug.log`; blob SHA `a2b3c2ba21bad5b275c23a0a14b07f66d5fce497`; all seven logged command blocks exited 0.
+- [x] Ignore CI results and provide the next local test command after every code commit.
+
+**Status:** COMPLETED. Zero-row ItemVariationData index-array overlap with the VariationRegionList is rejected, while exact adjacency is accepted. Both subtests passed in the focused run, and related plus full local suites passed.
+
+**Acceptance:** The range collector rejects a zero-row child whose index array intrudes into the VariationRegionList and reports the exact physical end for a valid adjacent child.
+
+---
+
+## Font Stage 4655 — make variation-storage overlap validation scale with range count (2026-12-30)
+
+- [ ] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
+- [ ] Replace the pairwise all-ranges overlap scan with a sorted running-maximum scan, preserving the exact-alias exception for identical sibling DeltaSetIndexMaps.
+- [ ] Avoid mutating the caller's range slice while sorting.
+- [ ] Add regressions for unsorted nested overlap, exact map aliases amid disjoint ranges, and preservation of caller order.
+- [ ] Verify the nested-overlap case is rejected even when a short interval is immediately before a later interval nested in a longer one.
+- [ ] Commit implementation, tests, and plan update directly to `main`.
+- [ ] Run `gofmt -w font_variations.go font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The shared range collector computes the complete ItemVariationData physical extent from the fixed header, region-index array, and delta rows. Zero-row children are an important edge case because their payload extent is entirely determined by the index array; an overlap regression and exact-adjacency counterpart will pin this boundary without adding another test file.
+**Status:** IN PROGRESS. The current validator compares every pair of ranges. HVAR/VVAR stores can contribute many ItemVariationData child ranges, so this makes validation quadratic in the number of children even though the ranges can be sorted and checked with a running maximum. The optimization must preserve the narrow rule that only exactly identical map-to-map aliases are legal, reject all other overlaps, and leave the caller's input order untouched.
 
-**Acceptance:** A zero-row ItemVariationData child whose region-index array overlaps the VariationRegionList is rejected, while an index array ending exactly at the VariationRegionList start remains valid and reports the exact child range.
+**Acceptance:** Validation sorts a private copy and scans it in O(n log n) time, rejecting nested and partial overlaps while continuing to allow exact aliases between identical DeltaSetIndexMaps only.

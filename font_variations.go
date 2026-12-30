@@ -482,17 +482,31 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 // DeltaSetIndexMaps. Headers, ItemVariationStores, and maps are distinct
 // structures; partial overlaps and cross-structure aliases are always invalid.
 func validateVariationStorageRanges(tableTag string, ranges []variationStorageRange) error {
-	for i := range ranges {
-		for j := i + 1; j < len(ranges); j++ {
-			left, right := ranges[i], ranges[j]
-			if left.start >= right.end || right.start >= left.end {
-				continue
-			}
-			identicalMapStorage := left.start == right.start &&
-				left.end == right.end && left.kind == variationRangeMap && right.kind == variationRangeMap
+	// Work on a private copy so callers retain their declared range order.
+	// Sorting reduces the overlap check from quadratic pairwise comparisons
+	// to O(n log n) sorting plus a single linear scan.
+	ordered := append([]variationStorageRange(nil), ranges...)
+	sort.Slice(ordered, func(i, j int) bool {
+		if ordered[i].start == ordered[j].start {
+			return ordered[i].end < ordered[j].end
+		}
+		return ordered[i].start < ordered[j].start
+	})
+
+	var maxRange variationStorageRange
+	maxEnd := uint64(0)
+	for i, current := range ordered {
+		if i > 0 && current.start < maxEnd {
+			identicalMapStorage := current.start == maxRange.start &&
+				current.end == maxRange.end &&
+				current.kind == variationRangeMap && maxRange.kind == variationRangeMap
 			if !identicalMapStorage {
 				return fmt.Errorf("goheadless: overlapping %s header, ItemVariationStore, or DeltaSetIndexMap", tableTag)
 			}
+		}
+		if i == 0 || current.end > maxEnd {
+			maxEnd = current.end
+			maxRange = current
 		}
 	}
 	return nil

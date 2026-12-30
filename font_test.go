@@ -70840,3 +70840,52 @@ func TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary
 		})
 	}
 }
+
+
+func TestValidateVariationStorageRangesUsesSortedRunningMaximum(t *testing.T) {
+	tests := []struct {
+		name    string
+		ranges  []variationStorageRange
+		wantErr bool
+	}{
+		{
+			name: "unsorted nested overlap hidden by shorter interval",
+			ranges: []variationStorageRange{
+				{start: 30, end: 35, kind: variationRangeStore},
+				{start: 10, end: 50, kind: variationRangeStore},
+				{start: 40, end: 45, kind: variationRangeMap},
+			},
+			wantErr: true,
+		},
+		{
+			name: "identical map aliases among disjoint ranges",
+			ranges: []variationStorageRange{
+				{start: 60, end: 68, kind: variationRangeStore},
+				{start: 24, end: 30, kind: variationRangeMap},
+				{start: 24, end: 30, kind: variationRangeMap},
+				{start: 0, end: 16, kind: variationRangeHeader},
+			},
+		},
+		{
+			name: "non-identical nested map overlap",
+			ranges: []variationStorageRange{
+				{start: 24, end: 40, kind: variationRangeMap},
+				{start: 30, end: 35, kind: variationRangeMap},
+			},
+			wantErr: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			original := append([]variationStorageRange(nil), tc.ranges...)
+			if err := validateVariationStorageRanges("HVAR", tc.ranges); (err != nil) != tc.wantErr {
+				t.Fatalf("validation error = %v, wantErr %v", err, tc.wantErr)
+			}
+			for i := range tc.ranges {
+				if tc.ranges[i] != original[i] {
+					t.Fatalf("validator mutated caller range order/content at index %d: got %+v want %+v", i, tc.ranges[i], original[i])
+				}
+			}
+		})
+	}
+}
