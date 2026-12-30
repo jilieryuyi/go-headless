@@ -43937,6 +43937,31 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("glyph tuple peak owns storage independent of shared tuple table", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(0, 2)
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse shared tuple table: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse glyph referencing shared tuple: %v", err)
+		}
+		if len(glyph.tuples) != 1 || !reflect.DeepEqual(glyph.tuples[0].peak, []float64{1}) {
+			t.Fatalf("parsed glyph peak = %+v; want independent [1] peak", glyph.tuples)
+		}
+
+		parsed.sharedTuples[0][0] = 0.5
+		if !reflect.DeepEqual(glyph.tuples[0].peak, []float64{1}) {
+			t.Fatalf("mutating shared tuple table changed glyph header peak: %v", glyph.tuples[0].peak)
+		}
+		glyph.tuples[0].peak[0] = -0.5
+		if !reflect.DeepEqual(parsed.sharedTuples[0], []float64{0.5}) {
+			t.Fatalf("mutating glyph header peak changed shared tuple table: %v", parsed.sharedTuples[0])
+		}
+	})
+
 	t.Run("shared tuple extent may end exactly at glyph-data boundary", func(t *testing.T) {
 		glyphData := makeGvarStructuralTestGlyphData(0, 2)
 		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
