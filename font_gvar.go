@@ -442,6 +442,15 @@ type decodedGvarTupleVariation struct {
 	yDeltas            []int16
 }
 
+func cloneGvarAxisValues(values []float64) []float64 {
+	if values == nil {
+		return nil
+	}
+	cloned := make([]float64, len(values))
+	copy(cloned, values)
+	return cloned
+}
+
 // decodeTupleVariations decodes the serialized point-number and X/Y delta
 // streams for one glyph. pointCount must include the four phantom points.
 func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decodedGvarTupleVariation, error) {
@@ -479,9 +488,9 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 		dataPos += dataSize
 
 		entry := decodedGvarTupleVariation{
-			peak:               header.peak,
-			start:              header.start,
-			end:                header.end,
+			peak:               cloneGvarAxisValues(header.peak),
+			start:              cloneGvarAxisValues(header.start),
+			end:                cloneGvarAxisValues(header.end),
 			intermediateRegion: header.intermediateRegion,
 		}
 		var pointCountForTuple int
