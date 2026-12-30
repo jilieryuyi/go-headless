@@ -35108,3 +35108,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Acceptance:** A selected GPOS CursivePos lookup with MarkAttachmentType=N skips intervening GDEF marks whose MarkAttachClassDef value differs from N, but does not skip marks whose value equals N; behavior is identical for direct/ExtensionPos and LTR/RTL execution.
 
 **Commit:** `a4bc7f394ab9ffc60d0c6b51aa8d4c90490dd84f`.
+
+## Font Stage 4491 — reject aliased and overlapping ItemVariationData child ranges (2026-12-30)
+
+- [x] Extend the existing `font_test.go`; do not add a new test file.
+- [x] Add a regression for duplicate child offsets that alias the same encoded range.
+- [x] Add a regression where an earlier child's region-index payload overlaps a later child's fixed header.
+- [x] Require the full decoder, encoded-length preflight, and allocation-free physical-range probe to reject both malformed layouts.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run `go test ./... -run '^TestItemVariationStoreReaders(RejectOverlappingChildRanges|AcceptReversePhysicalChildOrder|RejectChildrenOverlappingEmptyRegionList|RejectChildIndicesOverlappingRegionList)$' -count=1 -v -timeout=120s`.
+- [ ] Run related ItemVariationStore / GDEF / HVAR / VVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [ ] Review local test output for compile errors, failed tests, and panics; only then mark this stage COMPLETED.
+
+**Status:** IN_PROGRESS. Regression coverage is committed to `main`; local formatting and runtime validation remain pending. The tests stay in `font_test.go` and do not add production code because the current full decoder, encoded-length preflight, and physical-range probe already contain sibling-range overlap checks.
+
+**Acceptance:** All three readers reject exact child-range aliases and partial sibling overlaps, while the existing reverse-physical-order fixture continues to accept physically adjacent, non-overlapping children.
