@@ -2642,21 +2642,85 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ---
 
-## Font Stage 4630 — cover maximum all-word ItemVariationData region-index row (2026-12-30)
+## Font Stage 4630 — cover maximum LONG_WORDS ItemVariationData region-index row (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
-- [x] Add a one-row ItemVariationData child with all 65,535 region-index entries and all 65,535 deltas encoded as signed int16 values.
-- [x] Verify signed int16 extrema and representative middle/final values, plus ordered valid region references.
+- [x] Add a one-row ItemVariationData child with all 65,535 region-index entries, the maximum 32,767 LONG_WORDS int32 deltas, and the remaining 32,768 int16 deltas.
+- [x] Verify signed int32 and int16 extrema and representative boundary values on both sides of the width transition, plus ordered valid region references.
 - [x] Verify decoded dimensions, row width, encoded extent, RegionList range, and physical child range.
-- [x] Commit code directly to `main`: `59fc2d83b11f4be5a917a245f1fbbcf7a67b2225`.
+- [x] Commit the original regression directly to `main`: `59fc2d83b11f4be5a917a245f1bbcf7a67b2225`.
+- [x] Inspect the user's 2026-12-30 root `debug.log`: formatting exited 0, but focused and related variation runs failed because the fixture encoded 65,535 in the 15-bit count field, setting the LONG_WORDS flag and producing an undersized row. The full suite also failed on the same test; no production defect was demonstrated.
+- [x] Correct the fixture to set LONG_WORDS explicitly, encode 32,767 int32 deltas followed by 32,768 int16 deltas, and compute the VariationRegionList offset from the actual encoded row width.
+- [x] Commit the corrected regression directly to `main`; no production parser change and no new test file.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount$' -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordRegionIndexCount
+
+---
+
+## Font Stage 4629 — cover maximum nonempty ItemVariationData region-index count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a one-row ItemVariationData child with the maximum 65,535 region-index entries and a nonempty delta row.
+- [x] Split the delta row across the maximum-width int16 prefix and int8 suffix; verify signed extrema at both sides of the transition.
+- [x] Verify maximum region-index count, ordered/repeated valid region references, decoded row width, region dimensions, encoded extent, RegionList range, and physical child range.
+- [x] Commit code directly to `main`: `a3347ab328364b3e66d74c0f58d6ff5a2d4b0772`.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumNonemptyRegionIndexCount
+
+---
+
+## Font Stage 4628 — cover maximum mixed-width ItemVariationData item count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid single-child store with 65,535 rows and two region-index columns, with one signed int16 delta followed by one signed int8 delta per row.
+- [x] Verify the row-width transition and signed boundaries at first, second, middle, and final rows.
+- [x] Verify decoded dimensions, ordered region indices, row count, encoded extent, region-index validation, RegionList range, and physical child range.
+- [x] Commit directly to `main`: `cbce73a2fe77c38df89a07bbe47b71bd6f98777b`.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumMixedWidthItemCount
+ -count=1 -v -timeout=180s` exited 0; the regression explicitly ran and passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,172 run / 18,176 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] Root `debug.log` SHA `ee2e21dc26806c5959031dec9a35fb463e64200d` (24,797,316 bytes) records `git checkout .`, `git pull`, gofmt, focused, related, and full test commands, each with exit code 0.
+- [x] The user's pull advanced local main from `95fb8a7ec` to `520e6f66e`, containing the Stage 4628 test and plan.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The focused regression ran and passed independently; the related suite and full JSONL suite also exited 0. Full-suite JSONL summary: 18,172 run events, 18,176 pass events, 7 skips, zero fail/build-fail/panic events. The log's final command exit code is 0. No production parser behavior changed; CI results remain ignored.
+ -count=1 -v -timeout=180s` exited 0; the regression explicitly ran and passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,173 run / 18,177 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] Root `debug.log` SHA `19ec34958b9df5a2a1d233f8163a5fb9e7d11863` (24,800,547 bytes) records `git checkout .`, `git pull`, gofmt, focused, related, and full test commands, each with exit code 0.
+- [x] User pull advanced to the commit containing Stage 4629; the focused test appears as explicit `run` and `pass` events in both focused output and full JSONL.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The focused regression ran and passed independently; the related suite and full JSONL suite also exited 0. Full-suite JSONL summary: 18,173 run events, 18,177 pass events, 7 skips, zero fail/build-fail/panic events. The final command exit code is 0. No production parser behavior changed; CI results remain ignored.
+
+---
+
+## Font Stage 4628 — cover maximum mixed-width ItemVariationData item count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid single-child store with 65,535 rows and two region-index columns, with one signed int16 delta followed by one signed int8 delta per row.
+- [x] Verify the row-width transition and signed boundaries at first, second, middle, and final rows.
+- [x] Verify decoded dimensions, ordered region indices, row count, encoded extent, region-index validation, RegionList range, and physical child range.
+- [x] Commit directly to `main`: `cbce73a2fe77c38df89a07bbe47b71bd6f98777b`.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumMixedWidthItemCount
+ -count=1 -v -timeout=180s` exited 0; the regression explicitly ran and passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,172 run / 18,176 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] Root `debug.log` SHA `ee2e21dc26806c5959031dec9a35fb463e64200d` (24,797,316 bytes) records `git checkout .`, `git pull`, gofmt, focused, related, and full test commands, each with exit code 0.
+- [x] The user's pull advanced local main from `95fb8a7ec` to `520e6f66e`, containing the Stage 4628 test and plan.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The focused regression ran and passed independently; the related suite and full JSONL suite also exited 0. Full-suite JSONL summary: 18,172 run events, 18,176 pass events, 7 skips, zero fail/build-fail/panic events. The log's final command exit code is 0. No production parser behavior changed; CI results remain ignored.
+ -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Record the user's local debug log and exact exit codes before marking validation complete.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Stage 4629 validates the maximum region-index count with a mixed int16/int8 row. This stage isolates the all-int16 branch at the same maximum index width, ensuring the maximum word-delta payload is decoded without a byte-width suffix. No production parser behavior is changed.
+**Status:** IN PROGRESS. The user's log exposed a test-fixture encoding error, not a production parser failure. The corrected fixture now exercises the maximum 16-bit RegionIndex width while respecting the OpenType 15-bit delta-count plus LONG_WORDS flag layout. Local runtime validation is pending the user's next `debug.log`.
 
 ---
 
