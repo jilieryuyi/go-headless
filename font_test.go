@@ -71789,6 +71789,9 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		if advance != 623 || bearing != 10 {
 			t.Fatalf("maximum-glyph HVAR metrics = (%v, %d), want (623, 10)", advance, bearing)
 		}
+		if advance, bearing, err := font.GlyphHorizontalMetricsWithVariations(uint16(glyphCount), map[string]float64{"wght": 200}); err == nil {
+			t.Fatalf("out-of-range HVAR glyph %d unexpectedly returned metrics (%v, %d)", glyphCount, advance, bearing)
+		}
 	})
 
 	t.Run("VVAR", func(t *testing.T) {
@@ -71801,6 +71804,9 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		}
 		if advance != 1023 || bearing != 30 {
 			t.Fatalf("maximum-glyph VVAR metrics = (%v, %v), want (1023, 30)", advance, bearing)
+		}
+		if advance, bearing, err := font.GlyphVerticalMetricsWithVariations(uint16(glyphCount), map[string]float64{"wght": 200}); err == nil {
+			t.Fatalf("out-of-range VVAR glyph %d unexpectedly returned metrics (%v, %v)", glyphCount, advance, bearing)
 		}
 	})
 }
