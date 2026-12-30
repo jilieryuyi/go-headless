@@ -67679,7 +67679,7 @@ func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testin
 			binary.BigEndian.PutUint16(data[regionListStart+2:regionListStart+4], childCount)
 			for region := 0; region < childCount; region++ {
 				record := regionListStart + 4 + region*6
-				binary.BigEndian.PutUint16(data[record:record+2], uint16(int16(-16384)))
+				binary.BigEndian.PutUint16(data[record:record+2], 0xc000) // F2DOT14 -1.
 				binary.BigEndian.PutUint16(data[record+2:record+4], 0)
 				binary.BigEndian.PutUint16(data[record+4:record+6], uint16(16384))
 			}
@@ -67698,11 +67698,11 @@ func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testin
 				t.Fatalf("decoded region count = %d, want %d", len(store.Regions), childCount)
 			}
 			for regionIndex, region := range store.Regions {
-				if len(region) != 1 {
-					t.Errorf("region %d axis count = %d, want 1", regionIndex, len(region))
+				if len(region.Axes) != 1 {
+					t.Errorf("region %d axis count = %d, want 1", regionIndex, len(region.Axes))
 					continue
 				}
-				got := region[0]
+				got := region.Axes[0]
 				if got.Start != -1 || got.Peak != 0 || got.End != 1 {
 					t.Errorf("region %d axis coordinates = %+v, want [-1, 0, 1]", regionIndex, got)
 				}
