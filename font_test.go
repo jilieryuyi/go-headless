@@ -71227,6 +71227,90 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		coverage.zeroLengthRanges < 100 || coverage.unsupportedKinds < 100 {
 		t.Fatalf("collision-heavy generator did not meet outcome coverage minimums: %+v", coverage)
 	}
+
+	// Exhaust every ordering of representative six-range fixtures. The
+	// randomized permutations above provide breadth; exhaustive permutations
+	// make the order-independence guarantee deterministic for key edge cases.
+	exhaustiveFixtures := []struct {
+		name   string
+		ranges []variationStorageRange
+	}{
+		{
+			name: "disjoint ranges",
+			ranges: []variationStorageRange{
+				{start: 0, end: 2, kind: variationRangeHeader},
+				{start: 4, end: 6, kind: variationRangeStore},
+				{start: 8, end: 10, kind: variationRangeMap},
+				{start: 12, end: 14, kind: variationRangeHeader},
+				{start: 16, end: 18, kind: variationRangeStore},
+				{start: 20, end: 22, kind: variationRangeMap},
+			},
+		},
+		{
+			name: "exact map aliases",
+			ranges: []variationStorageRange{
+				{start: 0, end: 2, kind: variationRangeMap},
+				{start: 0, end: 2, kind: variationRangeMap},
+				{start: 4, end: 6, kind: variationRangeStore},
+				{start: 8, end: 10, kind: variationRangeHeader},
+				{start: 12, end: 14, kind: variationRangeMap},
+				{start: 16, end: 18, kind: variationRangeStore},
+			},
+		},
+		{
+			name: "partial overlap",
+			ranges: []variationStorageRange{
+				{start: 0, end: 5, kind: variationRangeHeader},
+				{start: 4, end: 8, kind: variationRangeStore},
+				{start: 10, end: 12, kind: variationRangeMap},
+				{start: 14, end: 16, kind: variationRangeHeader},
+				{start: 18, end: 20, kind: variationRangeStore},
+				{start: 22, end: 24, kind: variationRangeMap},
+			},
+		},
+		{
+			name: "same extent wrong kind",
+			ranges: []variationStorageRange{
+				{start: 0, end: 2, kind: variationRangeMap},
+				{start: 0, end: 2, kind: variationRangeStore},
+				{start: 4, end: 6, kind: variationRangeHeader},
+				{start: 8, end: 10, kind: variationRangeStore},
+				{start: 12, end: 14, kind: variationRangeMap},
+				{start: 16, end: 18, kind: variationRangeHeader},
+			},
+		},
+	}
+	permutationCount := 0
+	for _, fixture := range exhaustiveFixtures {
+		wantOK := wantValid(fixture.ranges)
+		permuted := append([]variationStorageRange(nil), fixture.ranges...)
+		var visit func(int)
+		visit = func(index int) {
+			if index == len(permuted) {
+				before := append([]variationStorageRange(nil), permuted...)
+				if gotOK := validateVariationStorageRanges("VVAR", permuted) == nil; gotOK != wantOK {
+					t.Fatalf("fixture %q permutation %+v: validation success = %v, want %v",
+						fixture.name, permuted, gotOK, wantOK)
+				}
+				for i := range permuted {
+					if permuted[i] != before[i] {
+						t.Fatalf("fixture %q permutation mutated input at index %d", fixture.name, i)
+					}
+				}
+				permutationCount++
+				return
+			}
+			for i := index; i < len(permuted); i++ {
+				permuted[index], permuted[i] = permuted[i], permuted[index]
+				visit(index + 1)
+				permuted[index], permuted[i] = permuted[i], permuted[index]
+			}
+		}
+		visit(0)
+	}
+	if permutationCount != 4*720 {
+		t.Fatalf("exhaustive permutation count = %d, want %d", permutationCount, 4*720)
+	}
 }
 
 func TestValidateVariationStorageRangesDeterministicRandomOracle(t *testing.T) {

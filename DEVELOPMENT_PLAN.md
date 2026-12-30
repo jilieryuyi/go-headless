@@ -3533,14 +3533,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4671 — randomized permutation invariance beyond reversal (2026-12-30)
 
-- [ ] Extend the existing collision-heavy oracle test with three deterministic Fisher-Yates permutations per generated range set.
-- [ ] Require each permutation to produce the same validation result as the independent O(n²) oracle.
-- [ ] Verify the validator does not mutate any permuted caller slice.
-- [ ] Preserve the existing relationship/outcome coverage thresholds and forward/reverse checks.
+- [x] Extend the existing collision-heavy oracle test with three deterministic Fisher-Yates permutations per generated range set.
+- [x] Require each permutation to produce the same validation result as the independent O(n²) oracle.
+- [x] Verify the validator does not mutate any permuted caller slice.
+- [x] Preserve the existing relationship/outcome coverage thresholds and forward/reverse checks.
+- [x] Run gofmt, the exact focused test, related variation-storage regressions, and full local tests; ignore CI.
+- [x] Review root `debug.log`; blob SHA `f9c5c49d0bb1fd0d2c8a35fc8dd76998113e414b`. Exact focused test explicitly passed (0.01s); related suite exited 0; full suite exited 0.
+- [x] Full JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic.
+- [x] Confirm user pulled commit `d02bc57` before running the tests.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The local log explicitly records `TestValidateVariationStorageRangesCollisionHeavyRandomOracle` as PASS after the three deterministic permutations were added. The related variation-storage suite and full suite also exited 0. CI results are ignored.
+
+**Acceptance:** All three deterministic permutations for each of the 4,096 generated cases agree with the independent oracle and leave caller-owned slices unchanged.
+
+---
+
+## Font Stage 4672 — exhaustive six-range permutation invariance fixtures (2026-12-30)
+
+- [ ] Add four representative six-range fixtures to the existing collision-heavy oracle test: disjoint ranges, exact map aliases, partial overlap, and same-extent wrong-kind overlap.
+- [ ] Enumerate all 720 permutations per fixture and compare each result with the independent O(n²) oracle.
+- [ ] Verify validation leaves every permuted input slice unchanged.
+- [ ] Assert exactly 2,880 permutations were checked.
 - [ ] Run gofmt, the exact focused test, related variation-storage regressions, and full local tests; ignore CI.
 - [ ] Review the next root `debug*.log`, record its blob SHA and actual command statuses, then update this stage.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. A single reverse-order check covers only one permutation per input. Three reproducible Fisher-Yates shuffles per case broaden the order-independence check while retaining the independent pairwise oracle and caller-slice immutability assertions. The added work is bounded to 12,288 small permutations (at most 12 ranges each).
+**Status:** IN_PROGRESS. Stage 4671 broadens randomized ordering coverage, while this stage adds a deterministic exhaustive check for four deliberately chosen edge-case classes. Six distinct entries produce 720 orderings per fixture; the total remains small enough for the existing test suite.
 
-**Acceptance:** All three deterministic permutations for each of the 4,096 generated cases agree with the oracle and leave caller-owned slices unchanged.
+**Acceptance:** All 2,880 fixture permutations agree with the independent oracle and preserve caller-owned slices.
