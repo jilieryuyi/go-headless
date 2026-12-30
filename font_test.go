@@ -67277,7 +67277,6 @@ func TestItemVariationStoreReadersRejectChildrenOverlappingEmptyRegionList(t *te
 	}
 }
 
-
 func TestItemVariationStoreReadersAcceptReversePhysicalChildOrder(t *testing.T) {
 	// The offset table keeps logical order [child at 28, child at 20],
 	// while physical storage is the reverse. The first logical child is an
