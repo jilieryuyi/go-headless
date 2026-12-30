@@ -69504,7 +69504,6 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordItemCount(t *testing.T) {
 	}
 }
 
-
 // TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount verifies maximum row count with a LONG_WORDS int32 prefix
 // followed by an int16 suffix in every two-column delta row.
 func TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount(t *testing.T) {
