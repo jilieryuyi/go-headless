@@ -45894,7 +45894,7 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("later tuple failure does not expose earlier decoded tuples", func(t *testing.T) {
 		firstPayload := []byte{0, 5, 0, 0xfd}
-		malformedSecondPayload := []byte{0x81, 0x81, 0xaa}
+		malformedSecondPayload := []byte{0x80, 0x80, 0xaa}
 		glyph := &gvarGlyphVariationData{
 			serializedData: append(append([]byte(nil), firstPayload...), malformedSecondPayload...),
 			tuples: []gvarTupleVariationHeader{
