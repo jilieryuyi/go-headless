@@ -69770,7 +69770,7 @@ func TestItemVariationStoreReadersAcceptLongWordsDeltaRowEndingExactlyAtRegionLi
 		childOffset  = 12
 		regionOffset = 24 // 6-byte child header + 2-byte index + 4-byte int32 delta.
 	)
-	const wantDelta int32 = -123456789
+	wantDelta := int32(-123456789)
 	data := make([]byte, regionOffset+4)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
 	binary.BigEndian.PutUint32(data[2:6], regionOffset)
