@@ -70448,3 +70448,62 @@ func TestItemVariationStoreReadersRejectMultiRowMixedWidthDeltaBorrowingFromRegi
 		})
 	}
 }
+
+
+// TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowingFromRegionList
+// verifies that a LONG_WORDS row cannot borrow the final byte of an int16
+// delta from the sibling VariationRegionList.
+func TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowingFromRegionList(t *testing.T) {
+	const (
+		childOffset  = 12
+		regionOffset = 33 // Header + indices + one full 6-byte row + a 5-byte truncated row.
+	)
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childOffset)
+
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 2)
+	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0x8001) // LONG_WORDS, one int32 prefix column.
+	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 2)
+	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
+	binary.BigEndian.PutUint16(data[childOffset+8:childOffset+10], 1)
+	offset := childOffset + 10
+	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(int32(-123456789)))
+	offset += 4
+	binary.BigEndian.PutUint16(data[offset:offset+2], uint16(int16(-2345)))
+	offset += 2
+	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(int32(987654321)))
+	offset += 4
+	// Only the first byte of the final int16 delta is present. The next byte
+	// would be the first byte owned by the sibling VariationRegionList.
+	data[offset] = 0x7f
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0) // axisCount
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 2)
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func() error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"ItemVariationData range probe": func() error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err == nil {
+				t.Fatal("accepted a truncated LONG_WORDS second row by borrowing the final int16 byte from the VariationRegionList")
+			}
+		})
+	}
+}
