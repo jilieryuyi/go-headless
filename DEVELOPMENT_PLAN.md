@@ -7035,8 +7035,8 @@ go test -p 1 ./... -json -timeout=300s
 
 ```sh
 gofmt -w font_test.go
-go test -p 1 ./... -run '^TestParseHVARTableRejectsMissingDeltaSetReferencesAcrossMetricMaps -count=1 -v -timeout=180s
-go test -p 1 ./... -run '^(TestParseDeltaSetIndexMap.*|TestDeltaSetIndexMap.*|TestParseHVAR.*|TestGlyphHorizontalMetricsWithHVAR.*|TestParseVVAR.*|TestGlyphVerticalMetricsWithVVAR.*|TestVVAR.*|TestHVARVVAR.*) -count=1 -v -timeout=300s
+go test -p 1 ./... -run '^TestParseHVARTableRejectsMissingDeltaSetReferencesAcrossMetricMaps$' -count=1 -v -timeout=180s
+go test -p 1 ./... -run '^(TestParseDeltaSetIndexMap.*|TestDeltaSetIndexMap.*|TestParseHVAR.*|TestGlyphHorizontalMetricsWithHVAR.*|TestParseVVAR.*|TestGlyphVerticalMetricsWithVVAR.*|TestVVAR.*|TestHVARVVAR.*)$' -count=1 -v -timeout=300s
 go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
