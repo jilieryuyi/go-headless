@@ -35120,7 +35120,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [ ] Run related ItemVariationStore / GDEF / HVAR / VVAR tests and `go test ./... -json -timeout=300s`. Ignore all CI results.
 - [ ] Review local test output for compile errors, failed tests, and panics; only then mark this stage COMPLETED.
 
-**Status:** IN_PROGRESS. Regression coverage is committed to `main`; local formatting and runtime validation remain pending. The tests stay in `font_test.go` and do not add production code because the current full decoder, encoded-length preflight, and physical-range probe already contain sibling-range overlap checks.
+**Status:** COMPLETED. Root `debug.log` blob SHA `e6f118e3d725c24eb1b632fd41e4885c261845e9` confirms `gofmt -w font_test.go`, the related ItemVariationStore / GDEF / HVAR / VVAR regression command, and the full local JSONL suite exited 0. `TestItemVariationStoreReadersRejectOverlappingChildRanges`, `TestItemVariationStoreReadersAcceptReversePhysicalChildOrder`, `TestItemVariationStoreReadersRejectChildrenOverlappingEmptyRegionList`, and `TestItemVariationStoreReadersRejectChildIndicesOverlappingRegionList` all explicitly passed. No new test file or production-code change was needed.
 
 **Acceptance:** All three readers reject exact child-range aliases and partial sibling overlaps, while the existing reverse-physical-order fixture continues to accept physically adjacent, non-overlapping children.
 
@@ -35135,7 +35135,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [ ] Run related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR tests and `go test -p 1 ./... -json -timeout=300s`. Ignore all CI results.
 - [ ] Review the new root `debug*.log` for compile errors, failed tests, and panics; mark COMPLETED only after local validation succeeds.
 
-**Status:** IN_PROGRESS. The compile-blocking fixture syntax error is corrected and committed to `main`; formatting and runtime validation remain pending. The test remains in `font_test.go`, with no new test file and no production-code changes. Stage 4491 remains separately IN_PROGRESS until its own focused and related validation is confirmed.
+**Status:** COMPLETED. Root `debug.log` blob SHA `e6f118e3d725c24eb1b632fd41e4885c261845e9` confirms formatting, the exact `TestValidateVariationStorageRangesCollisionHeavyRandomOracle` test, the related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR regressions, and the full local JSONL suite all exited 0. The focused oracle explicitly passed. Full JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic. The prior fixture syntax error is resolved; no production-code change or new test file was added.
 
 **Acceptance:** The deterministic permutation oracle agrees with the production validator across collision-heavy fixtures, including equal-range aliases and nested overlaps, without introducing order-dependent results.
 
