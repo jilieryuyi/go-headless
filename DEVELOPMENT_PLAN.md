@@ -6436,10 +6436,25 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add a positive intermediate-region coordinate just inside its lower endpoint and assert the matching linear support scalar.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. The positive intermediate-region interior coordinate `0.3125` evaluates to the expected support scalar `0.25`, mirroring the negative-region lower-bound interpolation case. No production change or new test file was needed.
+
+**Test commit:** `da8095a323139c6aa10e71c358f0c93404e6bd2a` (one interpolation case added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The only root-level `debug*.log` is `debug.log`, Blob SHA `2078e0c6ddfe5c65ed4b579a2bc6c18b5ace9665`, 24,989,921 bytes (retrieved text 24,989,885 characters). The runner pulled `main` from `c09d78a8a` to `835390db3`, including Stage 4777 test commit `da8095a323139c6aa10e71c358f0c93404e6bd2a`. The log records checkout, pull, `go vet ./...`, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s`; all seven operations exited 0. Full-suite JSONL spans 2026-12-31 05:12:34–05:13:08 +08:00 and records 18,499 run, 18,503 pass, 7 skips, and zero fail events. No panic, fatal, or build-failure diagnostics were found. The optional TC39 suite skipped because the external Test262 checkout is absent. CI results ignored.
+
+## Font Stage 4778 — verify three-axis GVAR intermediate scalar multiplication (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a three-axis intermediate-region case with mixed positive/negative peaks and distinct per-axis interpolation factors.
+- [x] Assert that the three support factors (0.75, 0.5, and 0.25) multiply to the exact expected scalar 0.09375.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — positive-region lower-bound interpolation symmetry; awaiting local validation.
+**Status:** IN PROGRESS — three-axis mixed-sign scalar product coverage; awaiting local validation.
 
-**Test commit:** `da8095a323139c6aa10e71c358f0c93404e6bd2a` (one interpolation case added to the existing scalar test table; no production code or new test file).
+**Test commit:** `93199deb163b142d1a490d8c6627e03d2b07d1c5` (one case added to the existing scalar test table; no production code or new test file).
