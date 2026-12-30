@@ -3684,3 +3684,20 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^TestParseHVARVVARTablesPreser
 
 
 **Validation recheck (2026-12-30):** The latest tester batch could not be submitted because the local tester endpoint was unreachable. The only root `debug.log` currently present has blob SHA `1f62fbfcdecfa98ebd22bc31d74c9d0123d2dd01`; its recorded checkout baseline is `fc0a5d2da` and it contains Stage 4678 validation, not execution records for the Stage 4679/4680 test commits. Therefore this log is stale for these stages. No local test exit status is available; keep both stages pending and do not infer pass/fail.
+
+## Font Stage 4681 — implicit HVAR/VVAR glyph-count upper boundary (2026-12-30)
+
+- [x] Extend the existing `TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID` in `font_test.go`; do not add a test file.
+- [x] Keep the highest valid glyph ID (65,534) success assertions and add adjacent out-of-range glyph ID 65,535 rejection assertions for both variation-aware metric APIs.
+- [ ] Run `gofmt -w font_test.go`, focused Stage 4679/4680/4681 tests, related HVAR/VVAR and ItemVariationStore regressions, and the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout baseline includes the test commit before recording validation status.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. The only root log remains `debug.log` blob SHA `1f62fbfcdecfa98ebd22bc31d74c9d0123d2dd01`, which predates Stages 4679–4681. The tester endpoint is unavailable, so no test outcome is known.
+
+**Code commit:** `b8657b3dc5f8c746287fcefd1c36162228f8828f`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARVVARTablesPreserveImplicitMetricMaps|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID)$' -count=1 -v -timeout=180s
+```
