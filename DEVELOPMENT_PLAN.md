@@ -5951,11 +5951,38 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Reuse the same decoded sparse point-index, X-delta, and Y-delta slices across multiple composite tuples.
 - [x] Verify composite tuple application leaves all shared slices unchanged.
 - [x] Verify each tuple still references the original point-index and delta values after application.
+- [x] Run `gofmt -w font_test.go`; runner exit 0.
+- [x] Run focused composite tuple application; runner exit 0 and the shared sparse delta-vector subtest explicitly passes.
+- [x] Run the six-test GVAR regression group; runner exit 0 and the shared sparse delta-vector subtest explicitly passes.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `67822efbac7e29945a2c07ac9806165cb63ce86e`, 24,890,776 bytes; complete content fetched and parsed.
+- [x] Verify runner checkout: `git pull` fast-forwarded `a9d068b06..0a2421742`, covering this stage's test and plan commits.
+- [x] Verify runner operations (checkout, pull, vet, gofmt, focused composite test, GVAR regression group, full suite) exited 0. JSONL timestamps: 2026-12-31 02:59:55.205 +08:00 through 03:00:29.888 +08:00.
+- [x] Verify full-suite JSONL: 18,440 run events, 18,444 pass events (including package pass events), seven skips, zero fail/build-fail events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Composite GVAR tuple application preserves shared decoded sparse point-index and X/Y delta-vector storage.
+
+**Test commit:** `24187660ade47044ff8229b00c8717899ef62b43`.
+
+**Tested checkout baseline:** `0a2421742ff9db45a3f7f5a48f954c3d72df76d8`.
+
+**Validation log:** root `debug.log`, Blob SHA `67822efbac7e29945a2c07ac9806165cb63ce86e`.
+
+**Acceptance:** Composite GVAR tuple consumers must treat decoded sparse point-index and X/Y delta slices as read-only input, including when multiple tuples share the same backing arrays.
+
+---
+
+## Font Stage 4757 — preserve shared GVAR axis metadata during composite application (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; do not add a test file.
+- [x] Reuse shared `peak`, `start`, and `end` axis-metadata slices across multiple intermediate composite tuples.
+- [x] Verify composite tuple application does not mutate shared axis metadata or any tuple's references.
 - [ ] Run gofmt, focused composite tuple application, the GVAR regression group, `go vet ./...`, and the full local test suite.
 - [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
 
 **Status:** IN PROGRESS. Regression test is committed directly to `main`; local validation is pending.
 
-**Acceptance:** Composite GVAR tuple consumers must treat decoded sparse point-index and X/Y delta slices as read-only input, including when multiple tuples share the same backing arrays.
+**Acceptance:** Composite GVAR tuple application must treat shared decoded `peak`, `start`, and `end` axis metadata as immutable input when multiple tuples alias the same backing arrays.
 
 
