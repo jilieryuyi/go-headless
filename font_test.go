@@ -70744,7 +70744,6 @@ func TestItemVariationStoreRegionListRangeAcceptsAdjacentItemVariationDataChildr
 	}
 }
 
-
 func TestItemVariationStoreItemDataRangesRejectsNestedChildOverlap(t *testing.T) {
 	const regionOffset = 64
 	data := make([]byte, regionOffset+4)
