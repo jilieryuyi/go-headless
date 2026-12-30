@@ -46103,8 +46103,8 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		sharedX := []int16{2, 4, 6, 8}
 		sharedY := []int16{-2, -4, -6, -8}
 		tuple := decodedGvarTupleVariation{
-			peak: sharedPeak,
-			points: sharedPoints,
+			peak:    sharedPeak,
+			points:  sharedPoints,
 			xDeltas: sharedX,
 			yDeltas: sharedY,
 		}
