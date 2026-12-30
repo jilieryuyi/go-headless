@@ -46279,6 +46279,16 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
+	t.Run("inactive tuple accepts repeated sparse point indices", func(t *testing.T) {
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{0.5}, points: []uint16{1, 1},
+			xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
+		}
+		if _, _, err := applyGvarTupleVariationsToOutline(base, []decodedGvarTupleVariation{tuple}, []float64{0}); err != nil {
+			t.Fatalf("inactive tuple rejected repeated sparse point indices: %v", err)
+		}
+	})
+
 	t.Run("shared decoded point indices remain read-only during application", func(t *testing.T) {
 		sharedPoints := []uint16{0, 2, 3, 6}
 		tuples := []decodedGvarTupleVariation{
@@ -48116,6 +48126,15 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 			}
 		})
 	}
+	t.Run("inactive composite tuple accepts repeated sparse point indices", func(t *testing.T) {
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{0.5}, points: []uint16{0, 0},
+			xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
+		}
+		if _, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tuple}, []float64{0}); err != nil {
+			t.Fatalf("inactive composite tuple rejected repeated sparse point indices: %v", err)
+		}
+	})
 }
 
 func TestParseCompositeGlyphComponentsPreservesVariationPointOrder(t *testing.T) {
