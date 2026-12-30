@@ -69643,3 +69643,48 @@ func TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow(t *testin
 		})
 	}
 }
+
+func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRow(t *testing.T) {
+	const (
+		regionStart = 12
+		childStart  = 16
+		deltaStart  = childStart + 6 + 2*2
+	)
+	data := make([]byte, deltaStart+2+1)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionStart)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childStart)
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 2)
+	binary.BigEndian.PutUint16(data[childStart:childStart+2], 1)
+	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], 1) // One int16 column, then one int8 column.
+	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], 2)
+	binary.BigEndian.PutUint16(data[childStart+6:childStart+8], 0)
+	binary.BigEndian.PutUint16(data[childStart+8:childStart+10], 1)
+	wordDelta := int16(-2345)
+	narrowDelta := int8(-117)
+	binary.BigEndian.PutUint16(data[deltaStart:deltaStart+2], uint16(wordDelta))
+	data[deltaStart+2] = byte(narrowDelta)
+
+	truncated := data[:len(data)-1]
+	checks := []struct {
+		name  string
+		check func([]byte) error
+	}{
+		{name: "decode", check: func(b []byte) error { _, err := parseOpenTypeItemVariationStore(b); return err }},
+		{name: "encoded length", check: func(b []byte) error { _, err := itemVariationStoreEncodedLength(b); return err }},
+		{name: "region indices", check: validateItemVariationStoreRegionIndices},
+		{name: "ItemVariationData ranges", check: func(b []byte) error { _, err := itemVariationStoreItemDataRanges(b); return err }},
+	}
+	for _, check := range checks {
+		t.Run(check.name, func(t *testing.T) {
+			if err := check.check(data); err != nil {
+				t.Fatalf("valid mixed-width store rejected: %v", err)
+			}
+			if err := check.check(truncated); err == nil {
+				t.Fatal("truncated trailing int8 delta unexpectedly accepted")
+			}
+		})
+	}
+}
