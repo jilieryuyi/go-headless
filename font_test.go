@@ -71605,3 +71605,107 @@ func TestValidateVariationStorageRangesTranslationInvariance(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseHVARVVARMapPhysicalOrderInvariance(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200, 300, 400)
+	for _, table := range []struct {
+		name      string
+		headerLen int
+		mapCount  int
+		parse     func([]byte) ([]*deltaSetIndexMap, error)
+	}{
+		{
+			name: "HVAR", headerLen: 20, mapCount: 3,
+			parse: func(data []byte) ([]*deltaSetIndexMap, error) {
+				parsed, err := parseHVARTable(data, 1)
+				if err != nil {
+					return nil, err
+				}
+				return []*deltaSetIndexMap{parsed.advanceMap, parsed.lsbMap, parsed.rsbMap}, nil
+			},
+		},
+		{
+			name: "VVAR", headerLen: 24, mapCount: 4,
+			parse: func(data []byte) ([]*deltaSetIndexMap, error) {
+				parsed, err := parseVVARTable(data, 1)
+				if err != nil {
+					return nil, err
+				}
+				return parsed.maps[:], nil
+			},
+		},
+	} {
+		t.Run(table.name, func(t *testing.T) {
+			maps := make([][]byte, table.mapCount)
+			want := make([]deltaSetIndex, table.mapCount)
+			for slot := range maps {
+				// Format 0, one 16-bit entry; the low four bits select
+				// the inner delta row, making each slot observably distinct.
+				maps[slot] = []byte{0, 0, 0, 1, 0, byte(slot)}
+				want[slot] = deltaSetIndex{outer: 0, inner: uint16(slot)}
+			}
+
+			order := make([]int, table.mapCount)
+			used := make([]bool, table.mapCount)
+			permutations := 0
+			var visit func(int)
+			visit = func(depth int) {
+				if depth != table.mapCount {
+					for slot := 0; slot < table.mapCount; slot++ {
+						if used[slot] {
+							continue
+						}
+						used[slot] = true
+						order[depth] = slot
+						visit(depth + 1)
+						used[slot] = false
+					}
+					return
+				}
+
+				// Put all maps before the ItemVariationStore in the physical
+				// table, while retaining each map's logical header slot.
+				data := make([]byte, table.headerLen)
+				binary.BigEndian.PutUint16(data[0:2], 1)
+				for _, slot := range order {
+					offset := len(data)
+					binary.BigEndian.PutUint32(data[8+slot*4:12+slot*4], uint32(offset))
+					data = append(data, maps[slot]...)
+				}
+				storeOffset := len(data)
+				binary.BigEndian.PutUint32(data[4:8], uint32(storeOffset))
+				data = append(data, store...)
+
+				parsed, err := table.parse(data)
+				if err != nil {
+					t.Fatalf("physical map order %v: parse failed: %v", order, err)
+				}
+				if len(parsed) != table.mapCount {
+					t.Fatalf("physical map order %v: parsed %d maps, want %d", order, len(parsed), table.mapCount)
+				}
+				for slot, mapping := range parsed {
+					if mapping == nil {
+						t.Fatalf("physical map order %v: logical map slot %d is nil", order, slot)
+					}
+					if len(mapping.entries) != 1 || mapping.entries[0] != want[slot] {
+						t.Fatalf("physical map order %v: logical map slot %d entries = %#v, want %#v", order, slot, mapping.entries, []deltaSetIndex{want[slot]})
+					}
+				}
+				permutations++
+			}
+			visit(0)
+			if want := factorialForTest(table.mapCount); permutations != want {
+				t.Fatalf("tested %d physical map permutations, want %d", permutations, want)
+			}
+		})
+	}
+}
+
+func factorialForTest(n int) int {
+	result := 1
+	for value := 2; value <= n; value++ {
+		result *= value
+	}
+	return result
+}
