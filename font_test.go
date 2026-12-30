@@ -43885,6 +43885,33 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("long glyph-data offsets reject descending entries", func(t *testing.T) {
+		glyphRecords := [][]byte{
+			{0x11, 0x22},
+			{0x33, 0x44},
+			{0x55, 0x66},
+		}
+		for _, tc := range []struct {
+			name       string
+			offsetIndex int
+			badOffset  uint32
+		}{
+			{name: "first interior offset", offsetIndex: 1, badOffset: 1},
+			{name: "second interior offset", offsetIndex: 2, badOffset: 1},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, len(glyphRecords), nil, true, glyphRecords)
+				binary.BigEndian.PutUint32(data[gvarHeaderSize+tc.offsetIndex*4:], tc.badOffset)
+
+				if _, err := parseGvarTable(data, 1, len(glyphRecords)); err == nil ||
+					!strings.Contains(err.Error(), "gvar glyph variation offsets are not monotonic") {
+					t.Fatalf("parse long-offset table with descending entry %d error = %v, want monotonicity rejection",
+						tc.offsetIndex, err)
+				}
+			})
+		}
+	})
+
 	t.Run("long offsets preserve odd-sized glyph record boundaries", func(t *testing.T) {
 		glyphRecords := [][]byte{
 			{0xa1},
