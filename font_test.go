@@ -43972,6 +43972,17 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("shared tuple extent truncated by one byte at table end is rejected", func(t *testing.T) {
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{nil})
+		sharedTupleOffset := uint32(len(data) - 1)
+		binary.BigEndian.PutUint32(data[8:12], sharedTupleOffset)
+
+		if _, err := parseGvarTable(data, 1, 1); err == nil ||
+			!strings.Contains(err.Error(), "invalid gvar shared tuple extent") {
+			t.Fatalf("parse table with shared tuple extent truncated by one byte error = %v; want invalid shared-tuple extent rejection", err)
+		}
+	})
+
 	t.Run("non-empty shared tuple offset immediately before offset-array end is rejected", func(t *testing.T) {
 		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{nil})
 		const offsetsEnd = gvarHeaderSize + 2*2
