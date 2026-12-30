@@ -6199,3 +6199,6 @@ go test -p 1 ./... -json -timeout=300s
 **Test commit:** `3e0efd7480091594df0718e5592c95829d4846db`.
 
 **Acceptance:** The GVAR glyph parser must account for the sum of all tuple `dataSize` fields, accepting an aggregate payload exactly equal to the available serialized extent and rejecting an aggregate that exceeds it even when each individual tuple size is small and plausible.
+
+
+**Fixture correction (2026-12-31):** The first validation run exposed a test-fixture issue, not a confirmed parser defect: the shared helper pads odd-length glyph records when short offsets are used. That padding supplied the byte the truncated case intended to omit. Both paired aggregate-extent fixtures now use long offsets so the serialized extent is exact and the one-byte-short case remains genuinely truncated. Re-run the complete Stage 4765 validation against the corrected test commit before changing this stage to COMPLETED.
