@@ -44479,8 +44479,8 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		for i := range tuples {
 			tuples[i] = gvarTupleVariationHeader{
 				dataSize:            uint16(dataSize),
-					peak:                []float64{1},
-					privatePointNumbers: true,
+				peak:                []float64{1},
+				privatePointNumbers: true,
 			}
 			payload = append(payload, privatePoints...)
 			payload = append(payload, zeroDeltas...)
