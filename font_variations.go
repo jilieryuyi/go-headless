@@ -479,8 +479,14 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	if reserved != 2 {
 		return nil, fmt.Errorf("goheadless: invalid fvar reserved field")
 	}
-	if axisCount == 0 || axisCount > maxFvarAxes {
+	if axisCount > maxFvarAxes {
 		return nil, fmt.Errorf("goheadless: invalid fvar axis count %d", axisCount)
+	}
+	// OpenType specifies that an fvar table with no axes does not define a
+	// functional variable font. Treat it as a static font and ignore all
+	// variation-specific records and tables.
+	if axisCount == 0 {
+		return []FontVariationAxis{}, nil
 	}
 	// Minor-version revisions may append fields to variation records.
 	// Read the fields defined by this version and skip any declared tail bytes.
@@ -625,6 +631,9 @@ func (f *FontContainer) NormalizeVariationCoordinates(overrides map[string]float
 		if math.IsNaN(value) || math.IsInf(value, 0) {
 			return nil, fmt.Errorf("goheadless: non-finite coordinate for axis %q", tag)
 		}
+	}
+	if len(axes) == 0 {
+		return normalized, nil
 	}
 	if err := f.applyAvarSegmentMaps(normalized, axes); err != nil {
 		return nil, err
