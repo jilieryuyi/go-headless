@@ -46596,6 +46596,8 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate inactive middle axis still validates zero-peak end below zero", peak: []float64{0.5, 0.5, 0}, start: []float64{0.25, 0.25, -1}, end: []float64{1, 1, -0.1}, coordinates: []float64{0.5, 0, 0}, intermediate: true, wantErr: true},
 		{name: "intermediate underflowed scalar still validates later start above peak", peak: []float64{1, 1, 0.5}, start: []float64{0, 0, 0.75}, end: []float64{1, 1, 1}, coordinates: []float64{1e-200, 1e-200, 0.5}, intermediate: true, wantErr: true},
 		{name: "intermediate underflowed scalar still validates later end below peak", peak: []float64{1, 1, 0.5}, start: []float64{0, 0, 0.25}, end: []float64{1, 1, 0.4}, coordinates: []float64{1e-200, 1e-200, 0.5}, intermediate: true, wantErr: true},
+		{name: "intermediate underflowed scalar still validates later non-finite coordinate", peak: []float64{1, 1, 0.5}, start: []float64{0, 0, 0}, end: []float64{1, 1, 1}, coordinates: []float64{1e-200, 1e-200, math.NaN()}, intermediate: true, wantErr: true},
+		{name: "intermediate underflowed scalar still validates later non-finite peak", peak: []float64{1, 1, math.Inf(1)}, start: []float64{0, 0, 0}, end: []float64{1, 1, 1}, coordinates: []float64{1e-200, 1e-200, 0.5}, intermediate: true, wantErr: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
