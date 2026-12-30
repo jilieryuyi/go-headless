@@ -46481,6 +46481,8 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 		{name: "single touched point propagates", coordinates: []int{0, 5, 10}, deltas: []int32{0, 7, 0}, touched: []bool{false, true, false}, want: []int32{7, 7, 7}},
 		{name: "linear interpolation", coordinates: []int{0, 5, 10}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 5, 10}},
 		{name: "extreme integer coordinates do not overflow interpolation ratio", coordinates: []int{minInt, 0, maxInt}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 5, 10}},
+		{name: "full signed delta range negative half midpoint rounds away from zero", coordinates: []int{minInt, 0, maxInt}, deltas: []int32{math.MinInt32, 0, math.MaxInt32}, touched: []bool{true, false, true}, want: []int32{math.MinInt32, -1, math.MaxInt32}},
+		{name: "full signed delta range positive half midpoint rounds away from zero", coordinates: []int{minInt, 0, maxInt}, deltas: []int32{math.MaxInt32, 0, math.MinInt32}, touched: []bool{true, false, true}, want: []int32{math.MaxInt32, 1, math.MinInt32}},
 		{name: "adjacent maximum integer coordinates retain interpolation precision", coordinates: []int{maxInt - 2, maxInt - 1, maxInt}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 5, 10}},
 		{name: "adjacent minimum integer coordinates retain interpolation precision", coordinates: []int{minInt, minInt + 1, minInt + 2}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 5, 10}},
 		{name: "clamps outside reference coordinates", coordinates: []int{20, 0, 10}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 10, 10}},
