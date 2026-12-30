@@ -46097,37 +46097,7 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
-	t.Run("expanded composite deltas own independent storage", func(t *testing.T) {
-		sharedPoints := []uint16{0, 2, 4, 5}
-		sharedX := []int16{1, 2, 3, 4}
-		sharedY := []int16{-1, -2, -3, -4}
-		tuple := decodedGvarTupleVariation{
-			points:  sharedPoints,
-			xDeltas: sharedX,
-			yDeltas: sharedY,
-		}
-		first, err := expandGvarCompositeTupleDeltas(2, &tuple)
-		if err != nil {
-			t.Fatalf("expand first composite tuple: %v", err)
-		}
-		second, err := expandGvarCompositeTupleDeltas(2, &tuple)
-		if err != nil {
-			t.Fatalf("expand second composite tuple: %v", err)
-		}
-		want := []GlyphPoint{{X: 1, Y: -1}, {}, {X: 2, Y: -2}, {}, {X: 3, Y: -3}, {X: 4, Y: -4}}
-		if !reflect.DeepEqual(first, want) || !reflect.DeepEqual(second, want) {
-			t.Fatalf("expanded composite deltas = %#v and %#v, want %#v", first, second, want)
-		}
-		first[0] = GlyphPoint{X: 99, Y: 98}
-		if !reflect.DeepEqual(second, want) {
-			t.Fatalf("mutating first expanded result changed second result: got %#v, want %#v", second, want)
-		}
-		if !reflect.DeepEqual(sharedPoints, []uint16{0, 2, 4, 5}) ||
-			!reflect.DeepEqual(sharedX, []int16{1, 2, 3, 4}) ||
-			!reflect.DeepEqual(sharedY, []int16{-1, -2, -3, -4}) {
-			t.Fatalf("expansion result aliases decoded tuple storage: points=%v x=%v y=%v", sharedPoints, sharedX, sharedY)
-		}
-	})
+
 
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
@@ -47608,6 +47578,38 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 				t.Fatalf("composite tuple %d shared axis metadata mutated: peak=%v start=%v end=%v",
 					i, tuples[i].peak, tuples[i].start, tuples[i].end)
 			}
+		}
+	})
+
+	t.Run("expanded composite deltas own independent storage", func(t *testing.T) {
+		sharedPoints := []uint16{0, 2, 4, 5}
+		sharedX := []int16{1, 2, 3, 4}
+		sharedY := []int16{-1, -2, -3, -4}
+		tuple := decodedGvarTupleVariation{
+			points:  sharedPoints,
+			xDeltas: sharedX,
+			yDeltas: sharedY,
+		}
+		first, err := expandGvarCompositeTupleDeltas(2, &tuple)
+		if err != nil {
+			t.Fatalf("expand first composite tuple: %v", err)
+		}
+		second, err := expandGvarCompositeTupleDeltas(2, &tuple)
+		if err != nil {
+			t.Fatalf("expand second composite tuple: %v", err)
+		}
+		want := []GlyphPoint{{X: 1, Y: -1}, {}, {X: 2, Y: -2}, {}, {X: 3, Y: -3}, {X: 4, Y: -4}}
+		if !reflect.DeepEqual(first, want) || !reflect.DeepEqual(second, want) {
+			t.Fatalf("expanded composite deltas = %#v and %#v, want %#v", first, second, want)
+		}
+		first[0] = GlyphPoint{X: 99, Y: 98}
+		if !reflect.DeepEqual(second, want) {
+			t.Fatalf("mutating first expanded result changed second result: got %#v, want %#v", second, want)
+		}
+		if !reflect.DeepEqual(sharedPoints, []uint16{0, 2, 4, 5}) ||
+			!reflect.DeepEqual(sharedX, []int16{1, 2, 3, 4}) ||
+			!reflect.DeepEqual(sharedY, []int16{-1, -2, -3, -4}) {
+			t.Fatalf("expansion result aliases decoded tuple storage: points=%v x=%v y=%v", sharedPoints, sharedX, sharedY)
 		}
 	})
 
