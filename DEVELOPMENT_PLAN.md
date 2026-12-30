@@ -4350,25 +4350,30 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4702 — reject truncated long GVAR offset arrays (2026-12-30)
 
-- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
 - [x] Build a valid one-glyph long-offset table, then truncate one through four bytes from the final Offset32 entry.
-- [x] Require each truncated fixture to fail specifically with `truncated gvar glyph variation offsets`, proving the parser does not accept a partial terminal offset or misclassify it as a later data-range error.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`.
-- [ ] Run related GVAR offset regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root-level `debug*.log`, record blob SHA and actual exit statuses, and verify the test checkout contains this stage's code commit.
-- [ ] Ignore CI results.
+- [x] Require each truncated fixture to fail specifically with `truncated gvar glyph variation offsets`.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s`: exit 0; parent and all four truncation subtests passed.
+- [x] Run related GVAR offset regressions: exit 0; all four truncation subtests passed again.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,340 run events, 18,344 pass events, zero fail events, seven skip events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `f341940a48691fa3f9dce6970b2211de99ed60a3`, 24,828,022 bytes.
+- [x] Verify test provenance: the log records a successful `git pull` from `c0136e3ff` to `0fcbc6c18`, then gofmt, focused tests, related tests, vet, and full tests. That pulled revision includes code commit `46219af60caa2dafbc4054f60ed18a222d30b7b3`; all commands ran after the pull. Full-test JSON events span `2026-12-30T22:39:48.4739164+08:00` to `22:40:22.8422525+08:00`; the four new subtests have explicit run/pass events.
+- [x] Ignore CI results; acceptance is based only on the user's local log.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This adds parser regression coverage only; no production change is intended.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All four partial Offset32 terminal-entry truncations were rejected with the expected parser error. No production parser change was needed.
 
 **Code commit:** `46219af60caa2dafbc4054f60ed18a222d30b7b3`.
+
+**Tested checkout baseline:** `0fcbc6c18f5bd7b71f1f394d3180f3606ec176c7` (the log's successful pull target; this includes the Stage 4702 code commit).
+
+**Validation log:** root `debug.log`, Blob SHA `f341940a48691fa3f9dce6970b2211de99ed60a3`, 24,828,022 bytes.
 
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
@@ -4377,7 +4382,44 @@ go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=18
 go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
 ```
 
-**Full local test command after focused validation:**
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4703 — reject GVAR glyph-data offsets beyond the table (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Add an offset one byte beyond the table end and the maximum uint32 offset.
+- [x] Require both malformed directory values to fail specifically with `invalid gvar glyph variation data offset`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused GVAR structural parsing tests.
+- [ ] Run related GVAR offset regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local test suite.
+- [ ] Inspect all root-level `debug*.log` files and verify this code commit is in the tested checkout.
+- [ ] Ignore CI results.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. Parser behavior is unchanged; this stage adds exact-error regression coverage for out-of-table glyph-data directory offsets.
+
+**Code commit:** `7484c4c13797af12420a3cb22ff07b4ef05f90ac`.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
 
 ```sh
 go test -p 1 ./... -json -timeout=300s
