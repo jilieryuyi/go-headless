@@ -4438,17 +4438,23 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
 - [x] Add short-offset and long-offset fixtures whose glyph-data base equals the exact table length and whose glyph record is empty.
 - [x] Require `parseGvarTable` to accept the inclusive table-end boundary and `glyphVariationData(0)` to return an empty record without tuples or serialized payload.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused GVAR structural parsing tests.
-- [ ] Run related GVAR offset regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run the full local test suite.
-- [ ] Inspect all root-level `debug*.log` files and verify this code commit is in the tested checkout.
-- [ ] Ignore CI results.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`: exit 0.
+- [x] Run related `go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s`: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,346 run events, 18,350 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Confirm the full JSONL stream explicitly records the parent test and both `long_offsets_false` and `long_offsets_true` subtests as run/pass.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `e7ccc74870520457365ab1f41d3a99380d92e886`, 24,838,335 bytes.
+- [x] Verify test provenance: `git pull` advanced the checkout from `f9e06108e` to `4531fc590`, which contains Stage 4704 code commit `21a09246b9440f2e62a8ae3581d77e02c192a3c5`. Formatting, focused tests, related regressions, vet, and full tests all ran after the pull. Full JSONL events span `2026-12-30T22:50:03.402022+08:00` to `2026-12-30T22:50:36.3250124+08:00`.
+- [x] Ignore CI results; acceptance is based only on the user's local log.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This is the inclusive-boundary counterpart to Stage 4703's out-of-range rejection cases. Parser behavior is unchanged unless validation exposes a defect.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The exact table-end glyph-data base is accepted with both short and long offset arrays, and each empty glyph record parses successfully. This is the inclusive-boundary counterpart to Stage 4703's out-of-range rejection.
 
 **Code commit:** `21a09246b9440f2e62a8ae3581d77e02c192a3c5`.
+
+**Tested checkout baseline:** `4531fc5904765ebad8b655b577f6c211000c2c34`.
+
+**Validation log:** root `debug.log`, Blob SHA `e7ccc74870520457365ab1f41d3a99380d92e886`, 24,838,335 bytes.
 
 **Focused local test command:**
 
@@ -4460,6 +4466,43 @@ go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=18
 
 ```sh
 go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4705 — accept exact adjacency between GVAR shared tuples and glyph data (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Build a short-offset GVAR table with one shared tuple and one glyph record, placing the glyph-data base exactly at the end of the shared tuple array.
+- [x] Assert the shared tuple decodes correctly and the glyph tuple can reference it across the exact adjacency boundary.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused GVAR structural parsing tests.
+- [ ] Run related GVAR offset and shared-tuple regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local test suite.
+- [ ] Inspect all root-level `debug*.log` files and verify this code commit is in the tested checkout.
+- [ ] Ignore CI results.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This complements the existing overlap rejection coverage by explicitly checking that two valid extents may be adjacent without a gap or overlap. No parser behavior was changed.
+
+**Code commit:** `e14757569f0f3da6b830c935d3e9b413ab2ef388`.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
 ```
 
 **Full local test command:**
