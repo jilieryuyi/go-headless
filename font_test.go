@@ -45211,6 +45211,36 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 			t.Fatalf("over-limit delta count error = %v (consumed %d), want allocation-limit error", err, consumed)
 		}
 	})
+	t.Run("byte run exceeding remaining count after a decoded run fails atomically", func(t *testing.T) {
+		deltas, consumed, err := decodeGvarPackedDeltas([]byte{0x00, 0x05, 0x01}, 2)
+		if err == nil || !strings.Contains(err.Error(), "gvar packed delta run exceeds declared count") {
+			t.Fatalf("later byte-run count error = %v, want declared-count error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("later byte-run count failure returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
+	t.Run("word run exceeding remaining count after a decoded run fails atomically", func(t *testing.T) {
+		deltas, consumed, err := decodeGvarPackedDeltas([]byte{0x00, 0x05, 0x41}, 2)
+		if err == nil || !strings.Contains(err.Error(), "gvar packed delta run exceeds declared count") {
+			t.Fatalf("later word-run count error = %v, want declared-count error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("later word-run count failure returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
+	t.Run("zero run exceeding remaining count after a decoded run fails atomically", func(t *testing.T) {
+		deltas, consumed, err := decodeGvarPackedDeltas([]byte{0x00, 0x05, 0x81}, 2)
+		if err == nil || !strings.Contains(err.Error(), "gvar packed delta run exceeds declared count") {
+			t.Fatalf("later zero-run count error = %v, want declared-count error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("later zero-run count failure returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
 }
 
 func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
