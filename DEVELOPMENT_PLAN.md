@@ -2047,6 +2047,14 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Correct the F2DOT14 -1 encoding to the equivalent uint16 bit pattern `0xc000`, and access the region's axis slice through `region.Axes`.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused Stage 4596 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreservePermutationsBeforeRegionList
+- [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
+- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
+- [x] Keep changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** TEST FIX COMMITTED; validation pending. Original test commit: `4f518746e4c2878b38441566d4bf43d061fa29de`. Compile-fix commit: `da062da64b43bebc5d8877f7dab26becf14df846`. No production change was necessary. CI results remain ignored.
+
+**Acceptance:** For all 24 physical arrangements with the VariationRegionList after the ItemVariationData children, every reader accepts the store, decoded child order follows the offset table, and physical ranges are exact, adjacent, and terminate at the region-list start.
  -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
 - [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
