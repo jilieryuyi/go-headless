@@ -70472,7 +70472,8 @@ func TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowin
 	firstLongDelta := int32(-123456789)
 	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(firstLongDelta))
 	offset += 4
-	binary.BigEndian.PutUint16(data[offset:offset+2], uint16(int16(-2345)))
+	firstShortDelta := int16(-2345)
+	binary.BigEndian.PutUint16(data[offset:offset+2], uint16(firstShortDelta))
 	offset += 2
 	secondLongDelta := int32(987654321)
 	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(secondLongDelta))
