@@ -3515,14 +3515,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4670 — assert randomized validator outcome and malformed-range coverage (2026-12-30)
 
-- [ ] Extend the same collision-heavy test with counters for accepted sets, rejected sets, zero-length/reversed ranges, and unsupported kinds.
-- [ ] Require at least 100 accepted and 100 rejected generated sets.
-- [ ] Require at least 100 zero-length/reversed ranges and 100 unsupported-kind entries.
-- [ ] Keep relationship coverage assertions, independent O(n²) oracle, reverse-order checks, and input immutability.
-- [ ] Run `gofmt -w font_test.go`, the exact focused test, related variation-storage regressions, and full local tests; ignore CI.
+- [x] Extend the same collision-heavy test with counters for accepted sets, rejected sets, zero-length/reversed ranges, and unsupported kinds.
+- [x] Require at least 100 accepted and 100 rejected generated sets.
+- [x] Require at least 100 zero-length/reversed ranges and 100 unsupported-kind entries.
+- [x] Keep relationship coverage assertions, independent O(n²) oracle, reverse-order checks, and input immutability.
+- [x] Run `gofmt -w font_test.go`, the exact focused test, related variation-storage regressions, and full local tests; ignore CI.
+- [x] Review root `debug.log`; blob SHA `35efdfbe4be14f7145067bd68a45fa08aa4808a0`. Exact focused test passed (0.01s); related variation-storage suite exited 0; full suite exited 0.
+- [x] Full JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic.
+- [x] Confirm the pull baseline included commit `4ca7ea2`; latest main also contains the subsequent user `debug test` commit `2e50bb8`.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The user-local log confirms all four required outcome/malformed-input counters were exercised by the new assertions. The exact focused invocation ran `TestValidateVariationStorageRangesCollisionHeavyRandomOracle` and explicitly passed; the related suite and full suite also exited 0. CI results are ignored.
+
+**Acceptance:** The fixed-seed 4,096-case generator meets the valid/invalid and malformed-range minimums while continuing to satisfy Stage 4669 relationship coverage, independent-oracle equivalence, reverse-order invariance, and input immutability. Verified from the focused, related, and full local test output.
+
+---
+
+## Font Stage 4671 — randomized permutation invariance beyond reversal (2026-12-30)
+
+- [ ] Extend the existing collision-heavy oracle test with three deterministic Fisher-Yates permutations per generated range set.
+- [ ] Require each permutation to produce the same validation result as the independent O(n²) oracle.
+- [ ] Verify the validator does not mutate any permuted caller slice.
+- [ ] Preserve the existing relationship/outcome coverage thresholds and forward/reverse checks.
+- [ ] Run gofmt, the exact focused test, related variation-storage regressions, and full local tests; ignore CI.
 - [ ] Review the next root `debug*.log`, record its blob SHA and actual command statuses, then update this stage.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. Pairwise relationship coverage alone does not guarantee a healthy mix of accepted and rejected inputs, or continued exercise of malformed empty ranges and unsupported range kinds. The fixed-seed stream currently yields 446 accepted and 3,650 rejected sets, 241 zero-length ranges, and 6,533 unsupported-kind entries; this stage turns those observed properties into assertions.
+**Status:** IN_PROGRESS. A single reverse-order check covers only one permutation per input. Three reproducible Fisher-Yates shuffles per case broaden the order-independence check while retaining the independent pairwise oracle and caller-slice immutability assertions. The added work is bounded to 12,288 small permutations (at most 12 ranges each).
 
-**Acceptance:** The 4,096-case generator maintains minimum valid/invalid case counts and malformed-range coverage while continuing to satisfy all Stage 4669 relationship checks and oracle invariants.
+**Acceptance:** All three deterministic permutations for each of the 4,096 generated cases agree with the oracle and leave caller-owned slices unchanged.

@@ -71185,6 +71185,36 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 				t.Fatalf("case %d mutated reversed input at index %d", caseIndex, i)
 			}
 		}
+
+		// Exercise several deterministic Fisher-Yates permutations. The
+		// validator must remain order-independent beyond the single reverse
+		// ordering, and each shuffled caller slice must remain untouched.
+		permutationState := uint64(0x94d049bb133111eb) ^
+			uint64(caseIndex+1)*0x9e3779b97f4a7c15
+		nextPermutation := func() uint64 {
+			permutationState ^= permutationState << 7
+			permutationState ^= permutationState >> 9
+			permutationState ^= permutationState << 8
+			return permutationState
+		}
+		for permutationIndex := 0; permutationIndex < 3; permutationIndex++ {
+			permuted := append([]variationStorageRange(nil), original...)
+			for i := len(permuted) - 1; i > 0; i-- {
+				j := int(nextPermutation() % uint64(i+1))
+				permuted[i], permuted[j] = permuted[j], permuted[i]
+			}
+			beforeValidation := append([]variationStorageRange(nil), permuted...)
+			if gotOK := validateVariationStorageRanges("VVAR", permuted) == nil; gotOK != wantOK {
+				t.Fatalf("case %d permutation %d ranges %+v: validation success = %v, want %v",
+					caseIndex, permutationIndex, permuted, gotOK, wantOK)
+			}
+			for i := range permuted {
+				if permuted[i] != beforeValidation[i] {
+					t.Fatalf("case %d permutation %d mutated input at index %d",
+						caseIndex, permutationIndex, i)
+				}
+			}
+		}
 	}
 
 	if coverage.exactMapAlias < 100 || coverage.sameExtentWrongKind < 100 ||
