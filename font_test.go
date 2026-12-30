@@ -34241,6 +34241,17 @@ func TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables(t *testing.T
 		t.Fatalf("avar map overlapping the VariationRegionList error = %v, want overlap rejection", err)
 	}
 
+	// Also reject a map offset into the ItemVariationData payload. The
+	// ItemVariationStore extent includes both its region list and data rows;
+	// neither payload may be reinterpreted as a sibling DeltaSetIndexMap.
+	data = makeAvar2Table(8192, true)
+	storeOffset = binary.BigEndian.Uint32(data[26:30])
+	binary.BigEndian.PutUint32(data[22:26], storeOffset+22)
+	font = buildAvarNormalizationTestFont(data)
+	if _, err := font.NormalizeVariationCoordinates(nil); err == nil || !strings.Contains(err.Error(), "overlaps variation store") {
+		t.Fatalf("avar map overlapping ItemVariationData error = %v, want overlap rejection", err)
+	}
+
 	// A non-overlapping store-before-map layout is valid and must remain
 	// supported; offsets do not impose a fixed physical ordering.
 	data = makeAvar2Table(8192, true)
