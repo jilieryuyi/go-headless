@@ -45408,6 +45408,38 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("decoded X and Y deltas own storage independent of serialized input", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			serializedData: []byte{0, 5, 0, 0xfd},
+			tuples:         []gvarTupleVariationHeader{{dataSize: 4}},
+		}
+		decoded, err := glyph.decodeTupleVariations(1)
+		if err != nil {
+			t.Fatalf("decode tuple delta streams: %v", err)
+		}
+		if len(decoded) != 1 ||
+			!reflect.DeepEqual(decoded[0].xDeltas, []int16{5}) ||
+			!reflect.DeepEqual(decoded[0].yDeltas, []int16{-3}) {
+			t.Fatalf("decoded tuple deltas = %+v; want X [5], Y [-3]", decoded)
+		}
+
+		originalInput := append([]byte(nil), glyph.serializedData...)
+		decoded[0].xDeltas[0] = 7
+		decoded[0].yDeltas[0] = 8
+		if !reflect.DeepEqual(glyph.serializedData, originalInput) {
+			t.Fatalf("mutating decoded deltas changed serialized input: got %v, want %v", glyph.serializedData, originalInput)
+		}
+
+		glyph.serializedData[1] = 9
+		glyph.serializedData[3] = 10
+		if decoded[0].xDeltas[0] != 7 || decoded[0].yDeltas[0] != 8 {
+			t.Fatalf("mutating serialized delta streams changed decoded values: X %v Y %v", decoded[0].xDeltas, decoded[0].yDeltas)
+		}
+		if decoded[0].xDeltas[0] == decoded[0].yDeltas[0] {
+			t.Fatalf("X and Y delta slices unexpectedly share storage: X %v Y %v", decoded[0].xDeltas, decoded[0].yDeltas)
+		}
+	})
+
 	t.Run("tuple headers and axis vectors remain unchanged", func(t *testing.T) {
 		cloneHeaders := func(headers []gvarTupleVariationHeader) []gvarTupleVariationHeader {
 			cloned := append([]gvarTupleVariationHeader(nil), headers...)
