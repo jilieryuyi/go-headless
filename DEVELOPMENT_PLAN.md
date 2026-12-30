@@ -5790,14 +5790,24 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add two tuples with identical but separately serialized private point-number streams.
 - [x] Assert both tuples decode the expected point index and that mutating either tuple's decoded point slice does not affect the other tuple.
-- [ ] Run gofmt, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local test suite.
-- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused tuple decoding and the GVAR packed point/delta, tuple payload/application, and structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `fcdc04d500204c01014474c1fb2bf3d5ed0496a6`, 24,888,966 characters; full content fetched and parsed.
+- [x] Verify runner checkout: `git pull` fast-forwarded `d9f8e80da..1f3d7d6e8`, including this test and the prior plan update.
+- [x] Verify all seven logged operations (checkout, pull, gofmt, focused test, GVAR regression group, vet, full suite) exited 0. JSONL timestamps: 2026-12-31 02:43:09.637 +08:00 through 02:43:44.270 +08:00.
+- [x] Verify full-suite JSONL: 18,436 run events, 18,440 pass events (including package pass events), seven skips, zero fail/build-fail events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Regression test committed directly to `main`; validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Decoded private point-index slices for separate tuples own independent backing storage.
 
 **Test commit:** `6c0c9781176f118b55ed6836e6285d59f92242ca`.
 
-**Acceptance:** Private point-number slices belonging to separate tuples must not share mutable backing storage.
+**Tested checkout baseline:** `1f3d7d6e85aedb5a63f3625893b29b0733f5e5f3`.
+
+**Validation log:** root `debug.log`, Blob SHA `fcdc04d500204c01014474c1fb2bf3d5ed0496a6`.
+
+**Acceptance:** Private point-number slices belonging to separate tuples do not share mutable backing storage.
 
 **Next local test commands:**
 
@@ -5815,14 +5825,24 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add two tuples with identical but separately serialized X/Y delta streams.
 - [x] Assert decoded signed X/Y values and bidirectional mutation isolation between tuples.
-- [ ] Run gofmt, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local test suite.
-- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused tuple decoding and the GVAR packed point/delta, tuple payload/application, and structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `fcdc04d500204c01014474c1fb2bf3d5ed0496a6`; complete content fetched and parsed.
+- [x] Verify runner checkout: `git pull` fast-forwarded `d9f8e80da..1f3d7d6e8`, including this test and the prior plan update.
+- [x] Verify all seven logged operations (checkout, pull, gofmt, focused test, GVAR regression group, vet, full suite) exited 0. JSONL timestamps: 2026-12-31 02:43:09.637 +08:00 through 02:43:44.270 +08:00.
+- [x] Verify full-suite JSONL: 18,436 run events, 18,440 pass events (including package pass events), seven skips, zero fail/build-fail events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Regression test committed directly to `main`; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Every tuple's decoded X/Y delta slices own storage independent of serialized input and all other tuples.
 
 **Test commit:** `b8bdc3d187cd50310211ff29ff779fe71a61455b`.
 
-**Acceptance:** Each tuple's decoded X/Y delta slices must own storage independent of serialized input and of every other tuple's decoded delta slices.
+**Tested checkout baseline:** `1f3d7d6e85aedb5a63f3625893b29b0733f5e5f3`.
+
+**Validation log:** root `debug.log`, Blob SHA `fcdc04d500204c01014474c1fb2bf3d5ed0496a6`.
+
+**Acceptance:** Each tuple's decoded X/Y delta slices own storage independent of serialized input and of every other tuple's decoded delta slices.
 
 **Next local test commands:**
 
@@ -5833,3 +5853,25 @@ go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTyp
 go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
+
+
+---
+
+## Font Stage 4753 — keep decoded GVAR tuple axis vectors tuple-local (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Add two tuple headers that deliberately share their source `peak`, `start`, and `end` slices.
+- [x] Verify each decoded tuple retains the expected axis values.
+- [x] Verify mutations to one decoded tuple's axis vectors do not affect the other decoded tuple or the source headers.
+- [x] Verify mutations to the source header vectors do not affect either decoded tuple.
+- [x] Clarify the `decodedGvarTupleVariation` ownership contract, including that shared point-number slices are read-only and may be shared across tuples.
+- [ ] Run gofmt, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local test suite.
+- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+
+**Status:** IN PROGRESS. Test and ownership-comment commits are on `main`; local validation is pending.
+
+**Test commit:** `65dd86400879b16fe6e8f5c7611d79b5ad619a36`.
+
+**Documentation commit:** `98011eb5bb763214c6f84c4f981859f79e914ee1`.
+
+**Acceptance:** Every decoded tuple's `peak`, `start`, and `end` vectors own independent storage, even when multiple source tuple headers share the same backing arrays. Shared point-number domains remain intentionally reusable and read-only.
