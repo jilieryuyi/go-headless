@@ -68,6 +68,18 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		decodedMaps[offset] = decodedMap{mapping: mapping, size: size}
 		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
 	}
+	// Reject maps embedded in ItemVariationData headers before any range
+	// probe interprets the aliased bytes as dimensions. In particular, a map
+	// can corrupt the region-index count and otherwise turn a clear sibling
+	// overlap into a generic invalid-extent diagnostic.
+	for i, dataCount := uint64(0), uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6:int(storeOffset)+8])); i < dataCount; i++ {
+		itemOffset := storeOffset + uint64(binary.BigEndian.Uint32(data[int(storeOffset)+8+int(i)*4:int(storeOffset)+12+int(i)*4]))
+		for mapIndex, mapOffset := range mapOffsets {
+			if mapOffset != 0 && mapOffset >= itemOffset && mapOffset < itemOffset+6 {
+				return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", mapIndex)
+			}
+		}
+	}
 	// Classify map offsets already inside the declared region payload before
 	// interpreting aliased coordinate bytes as a DeltaSetIndexMap header.
 	regionStart, regionEnd, rangeErr := itemVariationStoreRegionListRange(data[int(storeOffset):])
@@ -79,17 +91,6 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	for i, offset := range mapOffsets {
 		if offset != 0 && offset >= regionStartAbsolute && offset < regionEndAbsolute {
 			return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", i)
-		}
-	}
-	// Reject maps embedded in ItemVariationData before interpreting their
-	// bytes as map headers. First protect the six-byte subtable headers, whose
-	// dimensions would otherwise be corrupted by the alias itself.
-	for i, dataCount := uint64(0), uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6:int(storeOffset)+8])); i < dataCount; i++ {
-		itemOffset := storeOffset + uint64(binary.BigEndian.Uint32(data[int(storeOffset)+8+int(i)*4:int(storeOffset)+12+int(i)*4]))
-		for mapIndex, mapOffset := range mapOffsets {
-			if mapOffset != 0 && mapOffset >= itemOffset && mapOffset < itemOffset+6 {
-				return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", mapIndex)
-			}
 		}
 	}
 	itemDataRanges, itemDataErr := itemVariationStoreItemDataRanges(data[int(storeOffset):])
