@@ -44965,6 +44965,32 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("maximum decoded delta count is accepted", func(t *testing.T) {
+		const count = maxGvarDecodedValues
+		data := make([]byte, count/64)
+		for i := range data {
+			data[i] = 0xbf // Each zero run expands to 64 signed deltas.
+		}
+		got, consumed, err := decodeGvarPackedDeltas(data, count)
+		if err != nil {
+			t.Fatalf("decode maximum in-range delta count: %v", err)
+		}
+		if len(got) != count || consumed != len(data) {
+			t.Fatalf("decoded %d deltas and consumed %d bytes; want %d and %d", len(got), consumed, count, len(data))
+		}
+		for i, delta := range got {
+			if delta != 0 {
+				t.Fatalf("delta %d = %d, want zero", i, delta)
+			}
+		}
+	})
+
+	t.Run("decoded delta count above allocation limit is rejected before reading", func(t *testing.T) {
+		if _, consumed, err := decodeGvarPackedDeltas(nil, maxGvarDecodedValues+1); err == nil || !strings.Contains(err.Error(), "invalid gvar packed delta count") {
+			t.Fatalf("over-limit delta count error = %v (consumed %d), want allocation-limit error", err, consumed)
+		}
+	})
 }
 
 func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
