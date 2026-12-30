@@ -2303,3 +2303,8 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
 **Status:** IN PROGRESS. This isolates a subtle alias where the map's first byte is a valid format value but physically belongs to the final delta row byte in the ItemVariationStore.
+
+- [x] Failure analysis: the preliminary map-offset guard required four bytes to remain before checking whether the offset aliased the store. A map pointer at the store's final byte was therefore misreported as `axis index map offset out of bounds` before store-overlap detection.
+- [x] Fix directly on `main`: relax the preliminary guard to reject only offsets outside the avar table; the bounded map parser still enforces its complete header/entry extent when the map is actually decoded. This lets the earlier store-extent check classify the final-byte alias correctly.
+- [x] Fix commit: `309febbd5b34cac1b42b3e27d6215c66bbc2bae8`.
+- [ ] Re-run formatting, focused, related, and full local tests; inspect the next root `debug*.log` before marking this stage complete.
