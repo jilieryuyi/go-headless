@@ -6466,10 +6466,26 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add a three-axis ordinary-region case using mixed positive and negative peaks, with all axes contributing non-zero factors.
 - [x] Assert the product of the three ordinary support factors is `0.125`.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. The ordinary three-axis mixed-sign case evaluates to `0.125`, the product of three non-zero axis factors.
+
+**Validation feedback (2026-12-31):** The only root-level match for `debug*.log` is `debug.log`, Blob SHA `cb1f64430207806d345bdf812c3c449a91609cb1`, 24,993,901 bytes. The runner pulled `main` from `97240104b` to `92520b749`, including Stage 4779 test commit `46a2f601f47f2226c67acae0385f424c9d2f1bc3`. The log records checkout, pull, `go vet ./...`, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s`; all eight recorded operations exited 0. Full-suite JSONL spans 2026-12-31 05:18:58–05:19:33 +08:00 and contains 18,501 run, 18,505 pass, 7 skip, and zero fail events. No panic, fatal, or build-failure diagnostics were found. CI results ignored.
+
+**Test commit:** `46a2f601f47f2226c67acae0385f424c9d2f1bc3` (one case added to the existing scalar test table; no production code or new test file).
+
+
+## Font Stage 4780 — verify ordinary GVAR product with an exact-peak axis (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a three-axis ordinary tuple where one mixed-sign axis is exactly at its peak (factor 1), while the other two axes contribute distinct fractional factors (0.5 and 0.25).
+- [x] Assert that the full product remains `0.125`, covering the exact-peak fast path in a multi-axis multiplication rather than only in a single-axis case.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — ordinary three-axis mixed-sign scalar product coverage; awaiting local validation.
+**Status:** IN PROGRESS — exact-peak factor in an ordinary three-axis GVAR scalar product; awaiting local validation.
 
-**Test commit:** `46a2f601f47f2226c67acae0385f424c9d2f1bc3` (one case added to the existing scalar test table; no production code or new test file).
+**Test commit:** 2b8c95d1181e8cc2d6ad289bc64ed2fe6294079c (one case added to the existing scalar test table; no production code or new test file).
