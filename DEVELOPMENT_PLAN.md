@@ -2097,24 +2097,16 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4599 — reject truncated DeltaSetIndexMap entry payloads at every byte boundary (2026-12-30)
 
-- [x] Reuse the existing `font_test.go`; do not add a test file.
-- [x] Add coverage for both DeltaSetIndexMap header formats (format 0 and format 1) and all four packed entry widths (1–4 bytes).
-- [x] For each format/width combination, reject every strict prefix of the encoded map through both `deltaSetIndexMapEncodedLength` and `parseOpenTypeDeltaSetIndexMap`.
-- [x] Verify complete maps are accepted, both readers report the same encoded extent, and trailing bytes are excluded from that extent.
-- [x] User-local `gofmt -w font_test.go` passed (exit 0).
-- [x] Full local `go test ./... -timeout=300s` passed (exit 0), executing the Stage 4599 regression as part of the complete suite.
-- [x] `go vet ./...` passed (exit 0); the complete suite covers related DeltaSetIndexMap, HVAR, VVAR, and avar tests.
-- [x] Reviewed root `debug.log`; formatting, vet, and complete test suite all exited 0 with no failure or panic.
-- [x] Reviewed root `debug.log` (blob SHA `2ec61f48abb12fafb89ca1ce35d4dd05d3c5a6f8`); recorded the actual commands and exit statuses.
-- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Cover format 0 and format 1 with all four packed-entry widths.
+- [x] Reject every strict truncated prefix through the allocation-free extent preflight and full avar decoder.
+- [x] Verify complete maps agree on encoded extent and exclude trailing bytes.
+- [x] User-local formatting, `go vet ./...`, and the full `go test ./... -timeout=300s` suite passed (exit 0).
+- [x] Review root `debug.log` (blob SHA `2ec61f48abb12fafb89ca1ce35d4dd05d3c5a6f8`); all recorded commands exited 0 with no failure or panic.
 
-- [x] Reviewed root `debug.log` (blob SHA `9fc9edfdd9c7477540f578da9ce350173ba08cc1`). User-local `gofmt -w font_test.go` passed (exit 0), but all three Go test commands failed at package build because the new test declared `headerSize` without using it (`font_test.go:34293:3`). The focused Stage 4599 test was not run; the commands recorded in the log instead targeted prior ItemVariationStore tests and the full suite.
-- [x] Removed the unused `headerSize` local; no production code changed. Fix commit: `4483c49ccff2a8459108073125fba1f6ed4e072b`.
+**Status:** COMPLETED. The full local suite executes the Stage 4599 regression. Test commit: `9587826b8da21731212e13a3662ba47062dd3dfc`; compile-fix commit: `4483c49ccff2a8459108073125fba1f6ed4e072b`. Validation log blob SHA: `2ec61f48abb12fafb89ca1ce35d4dd05d3c5a6f8`. CI results remain ignored.
 
-**Status:** COMPLETED. The latest user-provided root `debug.log` confirms formatting, `go vet ./...`, and the complete local Go suite all passed (exit 0). The complete suite executes the Stage 4599 regression. Validation log blob SHA: `2ec61f48abb12fafb89ca1ce35d4dd05d3c5a6f8`. Test commit: `9587826b8da21731212e13a3662ba47062dd3dfc`; compile-fix commit: `4483c49ccff2a8459108073125fba1f6ed4e072b`. Test commit: `9587826b8da21731212e13a3662ba47062dd3dfc`. Fix commit: `4483c49ccff2a8459108073125fba1f6ed4e072b`. CI results remain ignored.
-
-**Acceptance:** Both map readers reject every truncated prefix for both header formats and all four packed-entry widths, accept complete maps, and agree on the encoded extent without consuming trailing bytes.
-
+**Acceptance:** Both readers reject every truncated prefix for both header formats and all four packed-entry widths, accept complete maps, and agree on encoded extents without consuming trailing bytes.
 
 
 ## Font Stage 4600 — align avar DeltaSetIndexMap count preflight and decoder limits (2026-12-30)
@@ -2123,9 +2115,15 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Confirm the generic HVAR/VVAR DeltaSetIndexMap preflight permits up to 65,536 entries, while avar's axis index map is constrained by `maxFvarAxes` (64); these are distinct consuming-structure limits and must not be collapsed into one global cap.
 - [x] Add a shared allocation-free count-limited extent helper. Keep `deltaSetIndexMapEncodedLength` on the generic 65,536-entry limit and apply the 64-axis limit to the avar parser.
 - [x] Add format 0 and format 1 boundary cases for 64, 65, and 65,536 entries; verify the avar preflight and decoder agree and reject nonzero high 16 bits rather than narrowing the format 1 count.
-- [x] Preserve generic HVAR/VVAR behavior and keep the test in `font_test.go`.
+- [x] Preserve and explicitly test the generic HVAR/VVAR 65,536-entry format 1 map limit while enforcing avar's 64-axis limit.
 - [ ] Run `gofmt -w font_test.go font_variations.go`.
-- [ ] Run focused Stage 4600 test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapCountLimitsMatchAvarDecoder
+- [ ] Run focused Stage 4600 test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapCountLimitsMatchAvarDecoder`.
+- [ ] Run related regressions: `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
+- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. The preflight now shares the AVAR-specific 64-axis count boundary with its decoder without restricting HVAR/VVAR glyph maps.
  -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
 - [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
