@@ -6215,6 +6215,8 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run gofmt, focused phantom-metric tests, the GVAR regression group, go vet, and the full test suite.
 - [ ] Inspect every root `debug*.log`; require the runner checkout to include the test commit and verify every command exit code and full-suite JSONL result. Ignore CI results.
 
-**Status:** IN PROGRESS. This is a focused regression-coverage addition for explicit guards already present in `applyGvarHorizontalPhantomMetrics` and `applyGvarVerticalPhantomMetrics`; no production behavior change is planned unless the new tests expose one.
+**Status:** IN PROGRESS. Regression cases are committed to `main`; validation is pending.
+
+**Test commits:** `f442873c4ee37287b930a2d61610d2d917903328` (initial cases), `8ffc1e6c67484ee0cbfeead33ab27a67825dbc31` (explicit direction field for fixture selection).
 
 **Acceptance:** Both metric paths reject either direction of outline-emptiness mismatch, while existing tests for two empty outlines and two non-empty outlines continue to pass.
