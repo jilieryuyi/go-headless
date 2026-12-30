@@ -35255,3 +35255,22 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARVVARTablesPrese
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARVVARTablesPreserveImplicitMetricMaps|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID|TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows)$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4683 — exact implicit delta-row count boundary (2026-12-30)
+
+- [x] Extend the existing maximum-glyph HVAR/VVAR regression in `font_test.go`; no new test file.
+- [x] For each table, build a store with exactly 65,534 rows: verify glyph 65,533 uses the final available row and glyph 65,534 returns the appropriate missing-row error.
+- [x] Retain full 65,535-row success, 2-row exhaustion, and out-of-range glyph 65,535 coverage.
+- [ ] Run gofmt, focused Stage 4679–4683 regressions, related HVAR/VVAR and ItemVariationStore tests, and the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout baseline includes code commit `9c36af8b29d73a20083ca05488873fdfdfa482fb`; do not infer a test outcome from the stale log.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. The tester endpoint remains unavailable. The currently available root `debug.log` blob SHA is `1f62fbfcdecfa98ebd22bc31d74c9d0123d2dd01`, predating Stages 4679–4683.
+
+**Code commit:** `9c36af8b29d73a20083ca05488873fdfdfa482fb`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARVVARTablesPreserveImplicitMetricMaps|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID|TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows)$' -count=1 -v -timeout=180s
+```
