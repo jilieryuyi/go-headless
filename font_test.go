@@ -47900,12 +47900,12 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 			t.Fatalf("apply sparse component and phantom deltas: %v", err)
 		}
 		want := []GlyphPoint{
-			{X: 1, Y: -1},  // Component pseudo-point 0.
-			{},             // Component pseudo-point 1 is not encoded in this sparse tuple.
-			{X: -1, Y: 1},  // pp1.
-			{X: 2, Y: -2},  // pp2.
-			{X: -2, Y: 2},  // pp3.
-			{X: 3, Y: -3},  // pp4.
+			{X: 1, Y: -1}, // Component pseudo-point 0.
+			{},            // Component pseudo-point 1 is not encoded in this sparse tuple.
+			{X: -1, Y: 1}, // pp1.
+			{X: 2, Y: -2}, // pp2.
+			{X: -2, Y: 2}, // pp3.
+			{X: 3, Y: -3}, // pp4.
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("sparse composite component and phantom deltas = %#v, want %#v", got, want)
