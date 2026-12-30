@@ -44704,6 +44704,47 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 			t.Fatalf("aggregate tuple payload extent error = %v; want truncated serialized tuple data", err)
 		}
 	})
+	t.Run("glyph record alignment depends on offset format", func(t *testing.T) {
+		// One embedded-peak tuple with a three-byte serialized payload. The
+		// short-offset table builder adds the required word-alignment byte.
+		glyphRecord := []byte{0, 1, 0, 10, 0, 3, gvarTupleEmbeddedPeak >> 8, byte(gvarTupleEmbeddedPeak), 0x40, 0, 0, 9, 0x80}
+		for _, tc := range []struct {
+			name        string
+			longOffsets bool
+			extraPad    bool
+			wantErr     bool
+		}{
+			{name: "short offsets accept required zero padding"},
+			{name: "long offsets accept unpadded odd record", longOffsets: true},
+			{name: "long offsets reject unnecessary zero padding", longOffsets: true, extraPad: true, wantErr: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				record := append([]byte(nil), glyphRecord...)
+				if tc.extraPad {
+					record = append(record, 0)
+				}
+				data := makeGvarStructuralTestTable(1, 1, nil, tc.longOffsets, [][]byte{record})
+				parsed, err := parseGvarTable(data, 1, 1)
+				if err != nil {
+					t.Fatalf("parse gvar table: %v", err)
+				}
+				glyph, err := parsed.glyphVariationData(0)
+				if err != nil {
+					t.Fatalf("parse glyph variation data: %v", err)
+				}
+				decoded, err := glyph.decodeTupleVariations(1)
+				if (err != nil) != tc.wantErr {
+					t.Fatalf("decode tuple variations error = %v, wantErr %v", err, tc.wantErr)
+				}
+				if !tc.wantErr && (len(decoded) != 1 ||
+					!reflect.DeepEqual(decoded[0].xDeltas, []int16{9}) ||
+					!reflect.DeepEqual(decoded[0].yDeltas, []int16{0})) {
+					t.Fatalf("decoded tuple = %+v", decoded)
+				}
+			})
+		}
+	})
+
 	t.Run("directory and tuple corruption", func(t *testing.T) {
 		validGlyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
 		valid := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{validGlyph})
@@ -45846,9 +45887,10 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("shared explicit point stream accepts trailing zero alignment", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			sharedPointNumbers: true,
-			serializedData:     []byte{1, 0, 0, 0x80, 0x80, 0}, // Point 0, zero X/Y deltas, then one alignment byte.
-			tuples:             []gvarTupleVariationHeader{{dataSize: 2, peak: []float64{1}}},
+			sharedPointNumbers:    true,
+			allowTrailingPadding: true,
+			serializedData:        []byte{1, 0, 0, 0x80, 0x80, 0}, // Point 0, zero X/Y deltas, then one alignment byte.
+			tuples:                []gvarTupleVariationHeader{{dataSize: 2, peak: []float64{1}}},
 		}
 		got, err := glyph.decodeTupleVariations(2)
 		if err != nil {
@@ -46088,8 +46130,9 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("single zero alignment byte", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			serializedData: []byte{0, 9, 0x80, 0},
-			tuples:         []gvarTupleVariationHeader{{dataSize: 3}},
+			allowTrailingPadding: true,
+			serializedData:      []byte{0, 9, 0x80, 0},
+			tuples:              []gvarTupleVariationHeader{{dataSize: 3}},
 		}
 		got, err := glyph.decodeTupleVariations(1)
 		if err != nil {
