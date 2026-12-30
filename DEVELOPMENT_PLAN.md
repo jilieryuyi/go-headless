@@ -5254,9 +5254,34 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only maximum-run count-boundary coverage.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The maximum 64-entry byte and word runs, plus the maximum zero run, are all rejected when the declared count is 63. The two new Stage 4729 byte/word overflow subtests explicitly passed; full local suite passed.
 
 **Code/test commit:** `0f7f0a5f1b03bf27f96b22957becbc66cb9725fa`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
+```
+
+
+---
+
+## Font Stage 4730 — reject maximum GVAR zero runs exceeding declared count (2026-12-31)
+
+- [x] Inspect the packed-delta run-count guard and existing maximum zero-run acceptance coverage; the zero-run control shares the same declared-count guard but has no explicit overflow regression.
+- [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
+- [x] Add a maximum 64-entry zero-run control with declared count 63; assert the declared-count error, nil deltas, and zero consumed bytes without requiring payload bytes.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
+- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
+- [ ] Ignore CI results.
+
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only zero-run count-boundary coverage.
+
+**Code/test commit:** `a08cdde107d9022a309796abb11a4c080879e2c4`.
 
 **Next focused local test command:**
 
