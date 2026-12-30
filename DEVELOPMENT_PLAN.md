@@ -3739,3 +3739,22 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARVVARTablesPrese
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARVVARTablesPreserveImplicitMetricMaps|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID|TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows)$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4684 — invalid delta-set references in every HVAR metric map (2026-12-30)
+
+- [x] Extend existing `TestParseHVARRetainsRightSideBearingMap` in `font_test.go`; no additional test file.
+- [x] Exercise all three HVAR map slots (advance width, left side bearing, right side bearing) with a missing outer index and a missing inner index.
+- [x] Retain the existing explicit invalid-RSB regression and complementary VVAR coverage across all four slots.
+- [ ] Run gofmt, focused Stage 4679–4684 tests, HVAR/VVAR parser and ItemVariationStore regressions, then the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose test baseline includes code commit `eee31cdf74ce10d4836dd17fa8c6353113de3548`.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. Tester endpoint unavailable. The only available root `debug.log` remains stale at blob SHA `1f62fbfcdecfa98ebd22bc31d74c9d0123d2dd01`; it predates this and the previous stages, so no pass/fail result is known.
+
+**Code commit:** `eee31cdf74ce10d4836dd17fa8c6353113de3548`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID|TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows|TestParseHVARVVARTablesPreserveImplicitMetricMaps)$' -count=1 -v -timeout=180s
+```
