@@ -6231,15 +6231,15 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** Both metric paths reject either direction of outline-emptiness mismatch, while existing tests for two empty outlines and two non-empty outlines continue to pass.
 
-## Font Stage 4767 — validate inactive composite GVAR tuple point domains (2026-12-31)
+## Font Stage 4767 — verify composite GVAR sparse phantom-point accumulation and rounding (2026-12-31)
 
 - [ ] Extend the existing composite GVAR tuple-application test in `font_test.go`; do not add a test file.
-- [ ] Verify that a tuple with scalar zero still rejects an out-of-range sparse component pseudo-point.
-- [ ] Verify duplicate or descending sparse component pseudo-point indices and sparse point/delta length mismatches are rejected even when the tuple is inactive.
-- [ ] Preserve successful inactive composite tuples and existing active composite tuple behavior.
+- [ ] Cover sparse component pseudo-point and all four phantom-point indices in one composite tuple.
+- [ ] Verify weighted composite deltas round positive and negative half-unit results away from zero, including phantom points.
+- [ ] Preserve existing active/inactive composite tuple behavior and decoded-input immutability.
 - [ ] Run gofmt, focused composite GVAR tests, the GVAR regression group, go vet, and the full test suite.
 - [ ] Inspect every root `debug*.log`; require the runner checkout to include the test commit and verify each command exit code and full-suite JSONL result. Ignore CI results.
 
-**Status:** IN PROGRESS. This stage is a targeted validation of the existing inactive-tuple guard in `applyGvarCompositeTupleVariations`; no production-code change is assumed until tests expose a defect.
+**Status:** IN PROGRESS. Code review confirms the composite point domain is component pseudo-points followed by four phantom points, and accumulation uses `math.Round`; the missing targeted assertions are the complete sparse index mapping and signed half-unit rounding behavior.
 
-**Acceptance:** Composite tuples with zero support scalar are still structurally validated against the component-plus-phantom point domain and cannot bypass sparse-index ordering, range, or count checks.
+**Acceptance:** Sparse deltas map to the exact component-plus-phantom indices, and positive/negative half-unit weighted deltas are rounded away from zero consistently for both component pseudo-points and phantom points.
