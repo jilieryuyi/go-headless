@@ -22785,7 +22785,7 @@ func TestFailedAncestorCandidatePreservesCommittedDescendantRuntime(t *testing.T
 				_ = conn.Close()
 			}
 		case "/descendant-candidate":
-			close(descendantStarted)
+			descendantStartedOnce.Do(func() { close(descendantStarted) })
 			select {
 			case <-releaseDescendant:
 			case <-r.Context().Done():
