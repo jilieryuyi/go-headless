@@ -1960,6 +1960,8 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST COMMITTED TO `main`; local validation pending. Test commit: `369a61f6337715f7603a0752b1c0b6927c4d1fca`. Production readers already contain explicit `offset < headerEnd` guards; this stage adds a cross-reader regression contract to prevent future drift.
+**Status:** FIX COMMITTED TO `main`; local validation pending. Test commit: `369a61f6337715f7603a0752b1c0b6927c4d1fca`; implementation fix commit: `f7c4d4c28f20840269aaa0975bff26860517f33b`. The first user-local run exposed that `itemVariationStoreRegionListRange` did not inspect child offsets; it now rejects offsets below the complete header/offset-array boundary.
+
+**Failed validation evidence:** Root `debug.log` blob SHA `636fb01fbb559a735655df246c46b7a4a1a2f394`: Stage 4591 focused test failed in all four alias subcases solely at `region-list range probe`; other four readers and the exact post-array control passed. The focused command and full test run ended with exit 1. Re-run all Stage 4591 checks after this fix.
 
 **Acceptance:** Every reader rejects child offsets that alias the fixed header or any byte of the top-level offset array, while accepting a child that starts exactly at the first legal post-array location and is physically disjoint from the VariationRegionList.
