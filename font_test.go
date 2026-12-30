@@ -47155,6 +47155,9 @@ func TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudge
 		if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "references missing region") {
 			t.Fatalf("extent error = %v, want missing-region reference rejection", err)
 		}
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "references missing region") {
+			t.Fatalf("decoder error = %v, want the same missing-region reference rejection", err)
+		}
 	})
 
 	t.Run("reject decoded value budget before materialization", func(t *testing.T) {
@@ -47179,6 +47182,9 @@ func TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudge
 		// The zero-filled region indices all reference the sole valid region.
 		if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
 			t.Fatalf("extent error = %v, want decoded-value budget rejection", err)
+		}
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("decoder error = %v, want the same decoded-value budget rejection", err)
 		}
 	})
 }
@@ -47216,6 +47222,9 @@ func TestItemVariationStoreEncodedLengthRejectsOverlappingStructures(t *testing.
 			tc.mutate(data)
 			if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("encoded extent error = %v, want message containing %q", err, tc.want)
+			}
+			if _, err := parseOpenTypeItemVariationStore(data); err == nil {
+				t.Fatalf("full decoder accepted malformed structure; want rejection containing %q", tc.want)
 			}
 		})
 	}
