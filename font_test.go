@@ -68702,3 +68702,75 @@ func TestItemVariationStoreReadersAcceptEmptyDataChildWithNoRegions(t *testing.T
 		})
 	}
 }
+
+// TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices verifies that
+// an ItemVariationData child may retain region-index metadata even when it
+// contains no delta rows.
+func TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices(t *testing.T) {
+	data := []byte{
+		0, 1, 0, 0, 0, 24, 0, 1, // Format 1, region list at 24, one data child.
+		0, 0, 0, 16, // Child at 16.
+		0, 0, 0, 1, 0, 1, 0, 0, // Zero rows, one wide-delta slot, one region index (0).
+		0, 2, 0, 1, // Two axes and one region.
+		0, 0, 0x40, 0, 0x40, 0, // Axis 0: start 0, peak 1, end 1.
+		0, 0, 0, 0, 0, 0, // Axis 1: zero-width neutral region.
+	}
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil {
+				return err
+			}
+			if store.AxisCount != 2 || len(store.Regions) != 1 || len(store.Data) != 1 {
+				return fmt.Errorf("decoded store = axisCount %d, %d regions, %d data children; want 2, 1, 1",
+					store.AxisCount, len(store.Regions), len(store.Data))
+			}
+			if len(store.Data[0].RegionIndices) != 1 || store.Data[0].RegionIndices[0] != 0 || len(store.Data[0].Deltas) != 0 {
+				return fmt.Errorf("decoded empty-row ItemVariationData = indices %v, rows %d; want [0], 0",
+					store.Data[0].RegionIndices, len(store.Data[0].Deltas))
+			}
+			return nil
+		},
+		"encoded-length preflight": func() error {
+			length, err := itemVariationStoreEncodedLength(data)
+			if err != nil {
+				return err
+			}
+			if length != 40 {
+				return fmt.Errorf("encoded length = %d, want 40", length)
+			}
+			return nil
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"region-list range probe": func() error {
+			start, end, err := itemVariationStoreRegionListRange(data)
+			if err != nil {
+				return err
+			}
+			if start != 24 || end != 40 {
+				return fmt.Errorf("region-list range = [%d,%d), want [24,40)", start, end)
+			}
+			return nil
+		},
+		"ItemVariationData range probe": func() error {
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil {
+				return err
+			}
+			if len(ranges) != 1 || ranges[0].start != 16 || ranges[0].end != 24 {
+				return fmt.Errorf("ItemVariationData ranges = %v, want [{16 24}]", ranges)
+			}
+			return nil
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("rejected valid zero-row ItemVariationData with region indices: %v", err)
+			}
+		})
+	}
+}
