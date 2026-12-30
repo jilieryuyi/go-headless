@@ -6768,28 +6768,32 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add ordinary and intermediate three-axis cases using a smallest-subnormal factor, a half factor, and a third factor immediately below or above one.
 - [x] Assert exact round-to-nearest behavior on both sides of the half-subnormal threshold.
 - [x] Keep production code unchanged unless the tests expose a real defect.
-- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
-- [ ] Run `go vet ./...` and the complete local test suite.
-- [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — first valid-checkout test run exposed that the just-above case used an out-of-range normalized coordinate (> 1); corrected in follow-up test commit `cfcbca861cf123d2d9db09d4c9ea8c70c7fd663e`. The below-boundary cases and remaining existing GVAR tests passed; validation must be rerun.
+**Status:** COMPLETED AND VALIDATED ON `main`. The normalized-coordinate fixtures were corrected in `cfcbca861cf123d2d9db09d4c9ea8c70c7fd663e`; all ordinary and intermediate three-axis half-subnormal boundary cases passed in the complete logged validation run.
 
 **Test commit:** c1c78d6b8aaf2af80a192fd44550a47664944457.
 
+
+**Validation feedback (2026-12-31):** Root `debug.log` Blob SHA `6a549631b4dcd2b3ed248c85fa79e0fae77ad613`, 25,103,375 bytes; complete log parsed as 104,131 JSON records plus 1,063 runner lines. The runner fast-forwarded from `f0e322640` to `fa037a99c`, containing the test and fix commits. Formatting, focused scalar test, GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s` all recorded exit code 0. Full-suite JSONL: 18,564 run, 18,568 pass events (including package pass events), 7 skip, zero fail; 2026-12-31 06:47:42–06:48:16 +08:00. The three-axis half-subnormal boundary tests passed.
 ## Font Stage 4799 — test three-axis products around the 1.5-subnormal midpoint (2026-12-31)
 
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add ordinary and intermediate three-axis cases immediately below and above the 1.5-smallest-subnormal midpoint.
 - [x] Require exact equality: values below the midpoint round to one subnormal unit and values above it round to two.
 - [x] Keep production code unchanged unless the new regressions expose a real defect.
-- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
-- [ ] Run `go vet ./...` and the complete local test suite.
-- [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — first valid-checkout test run exposed an out-of-range coordinate in the just-above case and an intermediate float64 product-rounding defect at the midpoint. Both are addressed by follow-up commits `7af94f88f4caf43c719f9101274a50b67ed553f8` and `cfcbca861cf123d2d9db09d4c9ea8c70c7fd663e`; validation must be rerun.
+**Status:** COMPLETED AND VALIDATED ON `main`. The normalized-coordinate fixtures and exact rational scalar accumulation fixes were included in the tested checkout; all ordinary and intermediate three-axis 1.5-subnormal midpoint cases passed.
 
 **Test commit:** 32b42f917ff3f68b27f30b50bfc34798e813ee4c.
 
+
+**Validation:** Same successful local run as Stage 4798; the three-axis 1.5-subnormal midpoint boundary tests passed.
 ## Font Stage 4800 — verify exact three-axis GVAR subnormal ties (2026-12-31)
 
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
@@ -6797,25 +6801,44 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add adjacent representable third-axis factors immediately below and above the half-subnormal tie.
 - [x] Add ordinary and intermediate three-axis products that land exactly on the 1.5-smallest-subnormal tie, requiring ties-to-even rounding to the second subnormal unit.
 - [x] Add adjacent representable third-axis factors immediately below and above the 1.5-subnormal tie.
-- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
-- [ ] Run `go vet ./...` and the complete local test suite.
-- [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — first valid-checkout test run exposed an out-of-range coordinate in several adjacent-value cases and premature rounding of intermediate subnormal products. The follow-up corrects the test coordinates and accumulates axis factors exactly with `math/big.Rat`, converting to float64 only once at the end. Validation must be rerun.
+**Status:** COMPLETED AND VALIDATED ON `main`. All exact three-axis half-subnormal and 1.5-subnormal ties, including immediately adjacent representable factors, passed in ordinary and intermediate tuple modes.
 
 **Test commit:** 7461aec1506bab72c8a6be12a9f29cccaa6e7241.
 
+
+**Validation:** Same successful local run as Stage 4798; all exact three-axis tie and adjacent-value tests passed in ordinary and intermediate modes.
 ## Font Stage 4801 — preserve GVAR scalar product precision across axes (2026-12-31)
 
 - [x] Inspect all failures in the valid-checkout run of Stage 4798–4800; distinguish invalid test coordinates from production arithmetic defects.
 - [x] Correct test inputs that used `math.Nextafter(1, 2)`, which lies outside the normalized coordinate domain.
 - [x] Replace per-axis float64 scalar multiplication with exact rational accumulation of the already-computed axis factors, followed by one correctly rounded float64 conversion.
 - [x] Preserve validation of every axis, including axes after a scalar has become zero.
-- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
-- [ ] Run `go vet ./...` and the complete local test suite.
-- [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing both fix commits, all command exit codes, and complete JSONL results. Ignore CI results.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing both fix commits, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. The first run revealed both invalid test coordinates and a real precision defect: sequential float64 multiplication rounded a subnormal intermediate product before later axis factors could move it across a rounding midpoint. The implementation now uses exact rational accumulation of binary64 axis factors and performs one final float64 conversion. No new test file or dependency was added.
+**Status:** COMPLETED AND VALIDATED ON `main`. Exact rational accumulation of the computed binary64 axis factors fixes premature intermediate subnormal rounding. All targeted GVAR tests, `go vet ./...`, and the complete local suite passed.
 
 **Production commit:** 7af94f88f4caf43c719f9101274a50b67ed553f8.
 **Test correction commit:** cfcbca861cf123d2d9db09d4c9ea8c70c7fd663e.
+
+
+**Validation:** Same successful local run as Stage 4798; the corrected normalized-coordinate cases and exact rational accumulation passed the focused scalar test, eight-test GVAR regression group, vet, and full suite.
+
+## Font Stage 4802 — verify GVAR scalar rounding is independent of axis order (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` in `font_test.go`; do not add a test file.
+- [x] Exercise the half-subnormal-above-tie product with the smallest-subnormal factor first, middle, and last.
+- [x] Exercise the 1.5-subnormal-above-tie product with the subnormal-scale factor first, middle, and last.
+- [x] Run every permutation in both ordinary and intermediate tuple modes, requiring exact expected results.
+- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [ ] Run `go vet ./...` and the complete local test suite.
+- [ ] Inspect every root `debug*.log`; verify the runner pulls this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS. Added 12 order-permutation regressions to the existing scalar test. No production code or new test file was added.
+
+**Test commit:** d5cc8d2c81042c6d790143f6c491006878fc44f0.
