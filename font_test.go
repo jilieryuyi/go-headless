@@ -43937,6 +43937,30 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("shared tuple extent may end exactly at glyph-data boundary", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(0, 2)
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
+		sharedTupleEnd := gvarHeaderSize + 2*(1+1) + 2
+		if got := int(binary.BigEndian.Uint32(data[16:20])); got != sharedTupleEnd {
+			t.Fatalf("glyph-data offset = %d, shared tuple end = %d; want exact adjacency", got, sharedTupleEnd)
+		}
+
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse table with adjacent shared tuple and glyph data extents: %v", err)
+		}
+		if len(parsed.sharedTuples) != 1 || len(parsed.sharedTuples[0]) != 1 || parsed.sharedTuples[0][0] != 1 {
+			t.Fatalf("parsed shared tuples = %v; want one axis coordinate at 1", parsed.sharedTuples)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse glyph referencing adjacent shared tuple: %v", err)
+		}
+		if len(glyph.tuples) != 1 || glyph.tuples[0].embeddedPeak || len(glyph.tuples[0].peak) != 1 || glyph.tuples[0].peak[0] != 1 {
+			t.Fatalf("parsed glyph tuple = %+v; want shared peak [1]", glyph.tuples)
+		}
+	})
+
 	t.Run("long glyph-data offsets reject descending entries", func(t *testing.T) {
 		glyphRecords := [][]byte{
 			{0x11, 0x22},
