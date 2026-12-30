@@ -6772,7 +6772,7 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Four three-axis boundary cases are added to the existing scalar table. No production code or new test file was added.
+**Status:** IN PROGRESS — first valid-checkout test run exposed that the just-above case used an out-of-range normalized coordinate (> 1); corrected in follow-up test commit `cfcbca861cf123d2d9db09d4c9ea8c70c7fd663e`. The below-boundary cases and remaining existing GVAR tests passed; validation must be rerun.
 
 **Test commit:** c1c78d6b8aaf2af80a192fd44550a47664944457.
 
@@ -6786,7 +6786,7 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Four ordinary/intermediate three-axis midpoint-boundary cases are added to the existing scalar table. No production code or new test file was added.
+**Status:** IN PROGRESS — first valid-checkout test run exposed an out-of-range coordinate in the just-above case and an intermediate float64 product-rounding defect at the midpoint. Both are addressed by follow-up commits `7af94f88f4caf43c719f9101274a50b67ed553f8` and `cfcbca861cf123d2d9db09d4c9ea8c70c7fd663e`; validation must be rerun.
 
 **Test commit:** 32b42f917ff3f68b27f30b50bfc34798e813ee4c.
 
@@ -6801,6 +6801,21 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Twelve exact ordinary/intermediate three-axis boundary cases are added to the existing scalar test table. Unlike the preceding adjacent-value cases, all three factors contribute nontrivially to the product. No production code or new test file was added.
+**Status:** IN PROGRESS — first valid-checkout test run exposed an out-of-range coordinate in several adjacent-value cases and premature rounding of intermediate subnormal products. The follow-up corrects the test coordinates and accumulates axis factors exactly with `math/big.Rat`, converting to float64 only once at the end. Validation must be rerun.
 
 **Test commit:** 7461aec1506bab72c8a6be12a9f29cccaa6e7241.
+
+## Font Stage 4801 — preserve GVAR scalar product precision across axes (2026-12-31)
+
+- [x] Inspect all failures in the valid-checkout run of Stage 4798–4800; distinguish invalid test coordinates from production arithmetic defects.
+- [x] Correct test inputs that used `math.Nextafter(1, 2)`, which lies outside the normalized coordinate domain.
+- [x] Replace per-axis float64 scalar multiplication with exact rational accumulation of the already-computed axis factors, followed by one correctly rounded float64 conversion.
+- [x] Preserve validation of every axis, including axes after a scalar has become zero.
+- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [ ] Run `go vet ./...` and the complete local test suite.
+- [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing both fix commits, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS. The first run revealed both invalid test coordinates and a real precision defect: sequential float64 multiplication rounded a subnormal intermediate product before later axis factors could move it across a rounding midpoint. The implementation now uses exact rational accumulation of binary64 axis factors and performs one final float64 conversion. No new test file or dependency was added.
+
+**Production commit:** 7af94f88f4caf43c719f9101274a50b67ed553f8.
+**Test correction commit:** cfcbca861cf123d2d9db09d4c9ea8c70c7fd663e.
