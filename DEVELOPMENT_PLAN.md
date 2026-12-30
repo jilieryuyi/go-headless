@@ -2305,3 +2305,20 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
 **Status:** COMPLETED. The final-byte alias is rejected as an ItemVariationStore overlap before the aliased byte can be interpreted as a map header. The focused regression, related avar/variation suite, and full local suite all passed. Validation log Blob SHA: `6bf0827bbea6780352bb8b858795d1fdf94fa354`. CI results remain ignored.
+
+
+## Font Stage 4613 — cover avar 2.0 axis-map offsets at the physical table boundary (2026-12-30)
+
+- [x] Reuse the existing malformed avar 2.0 regression table in `font_test.go`; do not add a test file.
+- [x] Add a case where the axis-index-map offset equals the avar table length while the optional variation-store offset is null; the offset must be rejected as out of bounds.
+- [x] Add a case where the map offset points at the final physical byte of the avar table while the store offset is null; the incomplete map header/entry must be rejected without reading beyond the table.
+- [x] Keep the two cases in the existing malformed-avar table-driven test to avoid test-file and test-function proliferation.
+- [x] Commit directly to `main`: `b31fc2a7f15c17352e3f917ab5c609417816cfc8`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses. Ignore CI results.
+- [x] Keep all changes on `main`; after every code commit, provide the next local test command.
+
+**Status:** IN PROGRESS. This stage verifies the two terminal offset cases independently of ItemVariationStore overlap: an offset exactly at EOF and a map that begins at the last available byte.
