@@ -70798,7 +70798,6 @@ func TestItemVariationStoreItemDataRangesAcceptsAdjacentChildren(t *testing.T) {
 	}
 }
 
-
 func TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
