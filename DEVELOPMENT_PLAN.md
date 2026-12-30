@@ -5341,16 +5341,19 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
 - [x] Add byte-, word-, and zero-run cases with a sentinel byte following the completed run.
 - [x] Assert decoded values, exact consumed-byte counts, and that the following stream byte remains untouched.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
-- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
-- [ ] Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`; exit 0. Byte, word, and zero run sentinel subtests emitted RUN/PASS events.
+- [x] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,413 run events, 18,417 pass events, seven skips, zero fail/build-fail events.
+- [x] Inspect all root `debug*.log`: only `debug.log` exists; no panic, fatal, timeout, fail, or build-fail events.
+- [x] Verify test checkout: runner pulled from `97f57b912` to `713f7b9f9`; resulting checkout contains code/test commit `aca55e6c539816587bb58ec920769ead21e30bfb`. Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Byte-, word-, and zero-run completion leaves following serialized bytes untouched.
 
 **Code/test commit:** `aca55e6c539816587bb58ec920769ead21e30bfb`.
+
+**Validation log:** root `debug.log`, Blob SHA `72e17e39cb0881a3ca722422e5334bed455b59d6`.
 
 **Next focused local test command:**
 
@@ -5366,21 +5369,49 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
 - [x] Add a non-empty input stream case with a zero requested count.
 - [x] Assert a non-nil empty delta slice, zero bytes consumed, and unchanged input bytes.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`; exit 0. The zero-requested-deltas regression emitted RUN/PASS.
+- [x] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,413 run events, 18,417 pass events, seven skips, zero fail/build-fail events.
+- [x] Inspect all root `debug*.log`: only `debug.log` exists; no panic, fatal, timeout, fail, or build-fail events.
+- [x] Verify test checkout: runner pulled from `97f57b912` to `713f7b9f9`; resulting checkout contains code/test commit `24b44b460b457af15ca5ac61981bc13f6c7918f6`. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. A zero requested delta count returns a non-nil empty slice and consumes none of the subsequent stream.
+
+**Code/test commit:** `24b44b460b457af15ca5ac61981bc13f6c7918f6`.
+
+**Validation log:** root `debug.log`, Blob SHA `72e17e39cb0881a3ca722422e5334bed455b59d6`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
+```
+
+---
+
+## Font Stage 4735 — decode an empty GVAR tuple point domain safely (2026-12-31)
+
+- [x] Inspect `decodeTupleVariations`: zero point domains flow through both X and Y delta decoders with a requested count of zero.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
+- [x] Add a tuple with zero points and an empty serialized payload.
+- [x] Assert one all-points tuple and non-nil empty X/Y delta slices.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
-- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
+- [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
+- [ ] Run focused packed delta and tuple payload/application/structural GVAR regressions.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
 - [ ] Ignore CI results.
 
 **Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
 
-**Code/test commit:** `24b44b460b457af15ca5ac61981bc13f6c7918f6`.
+**Code/test commit:** `03ce41c68ab2572015900fa5214f779409336f9c`.
 
 **Next focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
 ```
 
 ---
