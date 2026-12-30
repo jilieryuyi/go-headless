@@ -2464,13 +2464,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4620 — audit empty and zero-dimension ItemVariationStore boundary parity (2026-12-30)
 
-- [ ] Inspect existing zero-row, empty-region-list, zero-data-child, and zero-axis coverage before adding assertions; avoid duplicate fixtures.
-- [ ] Compare the full decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe for valid empty structures and malformed zero-dimension declarations.
-- [ ] Add only missing regression cases to the existing `font_test.go`; do not add a test file.
-- [ ] Preserve intentional differences between semantic validation and overlap-only probes; do not weaken existing validation or add allocations to preflight paths.
-- [ ] If a concrete reader-parity defect is found, fix it in `font_variations.go` and add a focused regression; otherwise keep the stage test-only and document the audited contract.
-- [ ] Commit directly to `main`; after every code commit, provide the exact next local test command.
-- [ ] Run `gofmt -w font_test.go font_variations.go` when source files change.
-- [ ] Run focused ItemVariationStore zero/empty boundary tests, related variation tests, and full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Inspect existing zero-row, empty-region-list, zero-data-child, and zero-axis coverage before adding assertions; avoid duplicate fixtures.
+- [x] Compare the full decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe for valid empty structures and malformed zero-dimension declarations.
+- [x] Add the missing valid empty-store regression to the existing `font_test.go`; no new test file.
+- [x] Verify the decoder returns zero axes, regions, and data children; the encoded-length preflight returns exactly 12 bytes; the region-list range is [8,12); both allocation-free probes accept the store; and four trailing enclosing-table bytes are excluded.
+- [x] Preserve intentional differences between semantic validation and overlap-only probes; no production behavior was changed.
+- [x] Commit directly to `main`: `d3db6c9bb44ea1047f094e419e9742e13ea40889`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes
+ -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] After the code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Stage 4619 is validated; Stage 4620 begins with a coverage audit before changing code.
+**Status:** IN PROGRESS. Coverage audit found the empty-store acceptance case was not explicitly tested across all five readers. Regression committed directly to `main`; awaiting user-local validation.
