@@ -12,6 +12,14 @@ import (
 // tables use this preflight to reject maps that cross into an ItemVariationStore
 // before malformed entry payloads can obscure the structural overlap.
 func deltaSetIndexMapEncodedLength(data []byte) (int, error) {
+	return deltaSetIndexMapEncodedLengthWithLimit(data, 1<<16)
+}
+
+// deltaSetIndexMapEncodedLengthWithLimit validates a DeltaSetIndexMap using
+// the entry-count limit imposed by its consuming OpenType structure. HVAR/VVAR
+// maps use the full 16-bit glyph-index domain, while avar's axis index map is
+// bounded by the maximum number of fvar axes.
+func deltaSetIndexMapEncodedLengthWithLimit(data []byte, maxEntries uint64) (int, error) {
 	if len(data) < 4 {
 		return 0, fmt.Errorf("goheadless: truncated DeltaSetIndexMap")
 	}
@@ -35,7 +43,7 @@ func deltaSetIndexMapEncodedLength(data []byte) (int, error) {
 		count = uint64(binary.BigEndian.Uint32(data[2:6]))
 		pos = 6
 	}
-	if count == 0 || count > 1<<16 || count > uint64((len(data)-pos)/entrySize) {
+	if count == 0 || count > maxEntries || count > uint64((len(data)-pos)/entrySize) {
 		return 0, fmt.Errorf("goheadless: invalid DeltaSetIndexMap entry count")
 	}
 	return pos + int(count)*entrySize, nil
@@ -639,6 +647,10 @@ func parseOpenTypeDeltaSetIndexMap(data []byte) ([]variationIndex, int, error) {
 	if len(data) < 4 {
 		return nil, 0, fmt.Errorf("goheadless: truncated avar axis index map")
 	}
+	encodedLength, err := deltaSetIndexMapEncodedLengthWithLimit(data, maxFvarAxes)
+	if err != nil {
+		return nil, 0, err
+	}
 	format := data[0]
 	entryFormat := data[1]
 	if format > 1 || entryFormat&0xc0 != 0 {
@@ -660,12 +672,7 @@ func parseOpenTypeDeltaSetIndexMap(data []byte) ([]variationIndex, int, error) {
 		count = uint64(binary.BigEndian.Uint32(data[2:6]))
 		headerSize = 6
 	}
-	if count == 0 || count > maxFvarAxes {
-		return nil, 0, fmt.Errorf("goheadless: invalid avar axis index map entry count %d", count)
-	}
-	if count > uint64((len(data)-headerSize)/entrySize) {
-		return nil, 0, fmt.Errorf("goheadless: truncated avar axis index map entries")
-	}
+
 	entries := make([]variationIndex, int(count))
 	var mask uint32
 	if innerBits == 32 {
@@ -685,7 +692,7 @@ func parseOpenTypeDeltaSetIndexMap(data []byte) ([]variationIndex, int, error) {
 		}
 		entries[i] = variationIndex{outer: uint16(outer), inner: uint16(inner)}
 	}
-	return entries, headerSize + int(count)*entrySize, nil
+	return entries, encodedLength, nil
 }
 
 // applyAvarSegmentMaps applies avar segment maps and, for version 2.0,
