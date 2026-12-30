@@ -69424,7 +69424,7 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordItemCount(t *testing.T) {
 		deltaStart  = childStart + 6 + 2
 		rowBytes    = 4
 	)
-	data := make([]byte, deltaStart+itemCount*rowBytes+4)
+	data := make([]byte, deltaStart+itemCount*rowBytes)
 
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
 	binary.BigEndian.PutUint32(data[2:6], regionStart)
@@ -69450,8 +69450,6 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordItemCount(t *testing.T) {
 	putDelta(itemCount-1, 1<<31-1)
 
 	regionEnd := deltaStart + itemCount*rowBytes
-	binary.BigEndian.PutUint16(data[regionEnd:regionEnd+2], 0)
-	binary.BigEndian.PutUint16(data[regionEnd+2:regionEnd+4], 0)
 
 	store, err := parseOpenTypeItemVariationStore(data)
 	if err != nil {
