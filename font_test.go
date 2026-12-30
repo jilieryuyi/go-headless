@@ -43885,6 +43885,28 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("long offsets preserve odd-sized glyph record boundaries", func(t *testing.T) {
+		glyphRecords := [][]byte{
+			{0xa1},
+			{0xb2, 0xc3, 0xd4},
+		}
+		data := makeGvarStructuralTestTable(1, len(glyphRecords), nil, true, glyphRecords)
+		parsed, err := parseGvarTable(data, 1, len(glyphRecords))
+		if err != nil {
+			t.Fatalf("parse long-offset table with odd-sized glyph records: %v", err)
+		}
+		if got, want := parsed.glyphDataOffsets, []uint32{0, 1, 4}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("long glyph-data offsets = %v, want %v", got, want)
+		}
+		for glyphIndex, want := range glyphRecords {
+			start := parsed.glyphDataOffset + uint64(parsed.glyphDataOffsets[glyphIndex])
+			end := parsed.glyphDataOffset + uint64(parsed.glyphDataOffsets[glyphIndex+1])
+			if !bytes.Equal(data[int(start):int(end)], want) {
+				t.Fatalf("glyph %d record = %x, want exact unpadded bytes %x", glyphIndex, data[int(start):int(end)], want)
+			}
+		}
+	})
+
 	t.Run("shared tuple allocation budget exact boundary", func(t *testing.T) {
 		const sharedTupleCount = maxGvarDecodedValues / maxFvarAxes
 		sharedTuples := make([][]int16, sharedTupleCount)
