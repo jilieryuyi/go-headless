@@ -34037,6 +34037,33 @@ func TestNormalizeVariationCoordinatesAppliesAvar2CrossAxisDelta(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAvar2Format1AxisIndexMapCannotOverlapStore(t *testing.T) {
+	data := makeAvar2Table(8192, true)
+	// Keep only one physical entry before the store but declare two entries.
+	// The format-1 decoder can otherwise consume the store's first byte as
+	// the missing second entry; the enclosing avar parser must reject it.
+	const mapOffset = 30
+	const oldMapLength = 5
+	axisMap := []byte{1, 0, 0, 0, 0, 2, 0} // format 1, count 2, one physical entry
+	oldStoreOffset := int(binary.BigEndian.Uint32(data[26:30]))
+	if oldStoreOffset != mapOffset+oldMapLength {
+		t.Fatalf("fixture store offset = %d, want %d", oldStoreOffset, mapOffset+oldMapLength)
+	}
+	store := append([]byte(nil), data[oldStoreOffset:]...)
+	updated := make([]byte, mapOffset+len(axisMap)+len(store))
+	copy(updated[:mapOffset], data[:mapOffset])
+	copy(updated[mapOffset:], axisMap)
+	copy(updated[mapOffset+len(axisMap):], store)
+	binary.BigEndian.PutUint32(updated[22:26], mapOffset)
+	binary.BigEndian.PutUint32(updated[26:30], uint32(mapOffset+len(axisMap)))
+
+	font := buildAvarNormalizationTestFont(updated)
+	_, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err == nil || !strings.Contains(err.Error(), "axis index map overlaps variation store") {
+		t.Fatalf("format-1 axis-index map borrowing a store byte returned %v, want overlap error", err)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2AcceptsFormat1AxisIndexMap(t *testing.T) {
 	data := makeAvar2Table(8192, true)
 	// Format 1 stores the entry count in uint32 rather than uint16. Replace
