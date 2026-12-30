@@ -6952,12 +6952,40 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS — source audit and existing boundary-test review complete; local execution evidence pending. `glyphVariationData` checks `tupleCount * (axisCount*3 + 1)` against `maxGvarDecodedValues` before allocating the tuple slice. Embedded/intermediate tuple coordinates allocate at most three axis slices; shared tuple peaks are cloned into each tuple header. Existing `TestOpenTypeGvarStructuralParsing` cases cover maximum tuple count and the combined maximum axis/tuple count. No production change or new test file is justified.
 
-## Font Stage 4810 — audit GVAR serialized tuple range and padding invariants (PLANNED)
+## Font Stage 4810 — audit GVAR serialized tuple range and padding invariants (2026-12-31)
 
-- [ ] Audit tuple data-size accumulation, per-tuple slicing, total serialized payload bounds, and short-offset-only trailing padding.
-- [ ] Add regression cases for cumulative tuple data sizes at exact boundaries and malformed ranges to existing `font_test.go`.
-- [ ] Verify failed parsing/decoding leaves source table bytes unchanged and returns no partial decoded tuples.
-- [ ] Change production code only for demonstrated defects; do not add a test file.
-- [ ] Run focused GVAR tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Audit tuple data-size accumulation, per-tuple slicing, total serialized payload bounds, and short-offset-only trailing padding.
+- [x] Verify each tuple payload is bounds-checked using subtraction before slicing, and aggregate declared sizes are compared against the remaining serialized extent before retaining the payload view.
+- [x] Verify the parser permits exactly the declared aggregate payload extent, rejects a one-byte truncation, and accepts only one zero alignment byte for short-offset records; long-offset records cannot hide trailing bytes.
+- [x] Add source-preservation regression coverage for exact aggregate extent and one-byte truncation to the existing `font_test.go`.
+- [x] Confirm malformed decode paths return nil instead of partial tuple results and do not mutate serialized input.
+- [ ] Run focused extent/padding tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite.
+- [ ] Inspect every root `debug*.log` and verify the runner checkout includes the latest test commit. Ignore CI results.
 
-**Status:** PLANNED. Follow-on parser-boundary audit after metadata allocation accounting.
+**Status:** IN PROGRESS — source audit and regression test committed; local execution pending. `glyphVariationData` accumulates each uint16 tuple size in uint64, compares the aggregate against the bytes remaining after `dataOffset`, and retains only the bounded serialized-data view. `decodeTupleVariations` checks each tuple using `dataPos > len` and `dataSize > len-dataPos` before slicing, and validates the only permitted trailing padding (one zero byte for short offsets). Existing exact-extent, one-byte-truncation, short/long-offset, and malformed-payload tests were supplemented with a source-table immutability regression. No production-code defect was demonstrated; no production code or new test file was added.
+
+**Latest runner feedback:** Root `debug.log` (Blob SHA `364f60a1741c33eff9cf355a613ff9ac4463c4f1`, 451 bytes) fast-forwarded from `a3951b8f9` to `701094565`, then ran only `go vet ./...` with exit code 0. The runner checkout does not include the subsequent debug-log-only commit `9002a9affa4cc163fb54571bcca63ca821a8345a`; more importantly, the log contains no Go test execution. This is not test evidence for Stage 4810.
+
+**Test commit:** `ed57d23d1bec825fcac40ed143d60eeaf9d12502`.
+
+**Next local test commands (run independently, one command per line):**
+
+```sh
+gofmt -w font_test.go
+go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadExtentPreservesSource$' -count=1 -v -timeout=300s
+go test -p 1 ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=300s
+go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=300s
+go test -p 1 ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleScalarEvaluation|TestOpenTypeGvarTuplePayloadPaddingBoundaries|TestOpenTypeGvarTuplePayloadPointStreamBoundaries|TestOpenTypeGvarSharedPointDomainAcrossTuples|TestOpenTypeGvarTuplePayloadExtentPreservesSource)$' -count=1 -v -timeout=300s
+go vet ./...
+go test -p 1 ./... -json -timeout=300s
+```
+
+## Font Stage 4811 — audit GVAR glyph offset directory monotonicity and range boundaries (PLANNED)
+
+- [ ] Audit short/long glyph variation offset decoding, alignment scaling, monotonicity, and final offset containment.
+- [ ] Add boundary and malformed-directory regression cases to existing `font_test.go`.
+- [ ] Verify invalid offsets are rejected before any glyph payload slicing and source table bytes remain unchanged.
+- [ ] Modify production code only for a demonstrated parsing defect; do not add test files.
+- [ ] Run focused offset-directory tests, the GVAR regression group, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** PLANNED. Next parser hardening audit after tuple payload extent validation.
