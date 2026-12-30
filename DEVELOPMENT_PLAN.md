@@ -3928,10 +3928,17 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing GVAR structural parsing test in `font_test.go`; do not create a new test file.
 - [x] Combine the maximum supported fvar axis count (`maxFvarAxes`) with the maximum representable GVAR tuple count (`maxGvarTupleCount`).
 - [x] Verify the complete tuple-header array and shared peak coordinate copies at the first, middle, and final tuple.
-- [ ] Run focused GVAR structural parser regression and inspect every root-level `debug*.log` file on `main`.
-- [ ] Run the complete local test suite after the focused test passes.
+- [x] Run focused GVAR structural parser regression; `debug.log` includes `TestOpenTypeGvarStructuralParsing/maximum_axes_and_tuple_count` passing.
+- [x] Run the complete local test suite after the focused test passes; all six Go packages report successful package-level results.
+- [x] Inspect every root-level `debug*.log` file on `main`; only `debug.log` exists and was read completely (24,773,860 bytes; blob SHA `9010618e22b64d5cd9c65fb131cc532815876a3c`).
+- [x] Verify validation provenance: log commit `122e4ec88c46222a18d77355f90e45b8d71c4052` has parent `5f48a31d52e40c9f3a9861a1617695142a75ead0`, which is the Stage 4692 plan commit and descends from code commit `11f7cf223956bf463c1fa21e0945c311fc3f1c99`.
+- [x] Record JSONL evidence: 103,367 valid events, 130 non-JSON lines, 18,313 test run events, zero fail events, and six successful package results.
 
-**Status:** IMPLEMENTED; AWAITING LOCAL VALIDATION. No production behavior changed. CI results are intentionally ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The maximum-axis/maximum-tuple-count structural parsing case passed, and the complete local test suite passed across all six packages. No production behavior changed. CI results are intentionally ignored.
+
+**Code commit:** `11f7cf223956bf463c1fa21e0945c311fc3f1c99`.
+
+**Validation-log commit:** `122e4ec88c46222a18d77355f90e45b8d71c4052`.
 
 **Focused local test command:**
 
