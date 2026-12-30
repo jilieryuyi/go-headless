@@ -2147,16 +2147,31 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4602 — treat zero-axis fvar fonts as non-variable (2026-12-30)
 
-- [x] Verify OpenType fvar requirements: when `axisCount == 0`, the font is not a functional variable font and variation-specific tables/data must be ignored (Microsoft OpenType specification: https://learn.microsoft.com/typography/opentype/spec/fvar).
-- [x] Reuse the existing `font_test.go`; remove zero-axis fvar from malformed-input expectations and add an explicit static-font regression.
-- [x] Make `VariationAxes` return an empty, non-nil axis slice immediately for a zero-axis fvar table, without interpreting instance metadata.
+- [x] Verify OpenType fvar requirements: when \`axisCount == 0\`, the font is not a functional variable font and variation-specific tables/data must be ignored (Microsoft OpenType specification: https://learn.microsoft.com/typography/opentype/spec/fvar).
+- [x] Reuse the existing \`font_test.go\`; remove zero-axis fvar from malformed-input expectations and add an explicit static-font regression.
+- [x] Make \`VariationAxes\` return an empty, non-nil axis slice immediately for a zero-axis fvar table, without interpreting instance metadata.
 - [x] Make coordinate normalization return an empty, non-nil map without parsing avar when no axes exist; continue rejecting explicit overrides for nonexistent axes.
-- [ ] Run `gofmt -w font_test.go font_variations.go`.
-- [ ] Run focused Stage 4602 test: `go test -p 1 ./... -run '^TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable -count=1 -v -timeout=180s`.
-- [ ] Run related fvar/variation regressions: `go test -p 1 ./... -run 'Fvar|VariationAxes|VariationCoordinates|Avar' -count=1 -v -timeout=180s`.
-- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record Blob SHA and actual exit statuses, then update this stage.
-- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+- [x] User-local \`gofmt -w font_test.go font_variations.go\` passed (exit 0).
+- [x] Focused \`TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable\` passed (exit 0).
+- [x] Related \`Fvar|VariationAxes|VariationCoordinates|Avar\` regressions passed (exit 0).
+- [x] Full local \`go test -p 1 ./... -json -timeout=300s\` passed (exit 0).
+- [x] Reviewed root \`debug.log\` (Blob SHA \`9f00d676695c115136cc06d2725cf94815217244\`); all three test commands and formatting exited 0.
+- [x] Keep all changes on \`main\`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. OpenType defines a zero-axis fvar table as a non-variable font; variation-specific records and tables must be ignored. This stage implements that behavior without adding a test file.
+**Status:** COMPLETED. A zero-axis fvar font is treated as static: variation instance metadata is ignored, the axis and normalized-coordinate results are empty, and explicit overrides for nonexistent axes remain rejected. Production commit: \`468c3ce0b3e20d0930cbb9d164964c8f206cc302\`; regression test commit: \`f2ab482372d0b70446001e06b8fe97ddaff36518\`. Validation log Blob SHA: \`9f00d676695c115136cc06d2725cf94815217244\`.
 
+---
+
+## Font Stage 4603 — verify zero-axis fvar ignores malformed avar data (2026-12-30)
+
+- [x] Reuse the existing zero-axis fvar regression in \`font_test.go\`; no new test file.
+- [x] Extend its SFNT fixture with an intentionally truncated \`avar\` table while retaining malformed fvar instance metadata.
+- [x] Verify \`NormalizeVariationCoordinates(nil)\` succeeds and returns an empty result, proving variation-specific avar data is ignored for a zero-axis font.
+- [ ] Run \`gofmt -w font_test.go\`.
+- [ ] Run focused Stage 4603 test: \`go test -p 1 ./... -run '^TestFontVariationAxesTreatsZeroAxisFvarAsNonVariable$' -count=1 -v -timeout=180s\`.
+- [ ] Run related fvar/variation regressions: \`go test -p 1 ./... -run 'Fvar|VariationAxes|VariationCoordinates|Avar' -count=1 -v -timeout=180s\`.
+- [ ] Run full local suite: \`go test -p 1 ./... -json -timeout=300s\`.
+- [ ] Review the next user-provided root \`debug*.log\`, record Blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on \`main\`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** TEST COMMITTED; local formatting and runtime validation are pending. This closes a specific coverage gap in Stage 4602: it verifies not only that malformed instance records are ignored, but also that a malformed variation-specific table is ignored when \`axisCount\` is zero.
