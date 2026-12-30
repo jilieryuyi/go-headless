@@ -4170,17 +4170,76 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
 - [x] Add long-offset malformed fixtures for terminal glyph-data offsets `0x7fffffff`, `0x80000000`, `0xfffffffe`, and `0xffffffff`.
 - [x] Require every high uint32 terminal offset to be rejected as out of range, covering the signed-boundary transition and maximum uint32 without wraparound.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+ -count=1 -v -timeout=180s`: exit 0; all four high uint32 offset cases passed.
+- [x] Run related GVAR offset regressions `go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s`: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,331 run events, 18,335 pass events, zero fail events, seven skip events.
+- [x] Inspect all root-level `debug*.log`; only `debug.log` exists. Blob SHA `d2ee8facecdba8563e3b3cc8fbbdd7b37f8d294a`, 24,814,723 bytes.
+- [x] Verify test provenance: local checkout pulled to `8673a63f35c8ad33a01edd9f9dcd04d274fd9623`, containing code commit `439945e979029dee6f2b79bc25349afd8c705323`. Current `main` at review time was `d4df8822c35e37a2dfba0c6194b7b7ac26f4894d`; comparison shows the only difference from the tested baseline is `debug.log`.
+- [x] Ignore CI results; acceptance is based only on the user's local log.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All four high uint32 terminal offsets were explicitly rejected as expected. No production parser change was needed.
+
+**Code commit:** `439945e979029dee6f2b79bc25349afd8c705323`.
+
+**Tested checkout baseline:** `8673a63f35c8ad33a01edd9f9dcd04d274fd9623`.
+
+**Validation log:** root `debug.log`, blob SHA `d2ee8facecdba8563e3b3cc8fbbdd7b37f8d294a`, 24,814,723 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4700 — preserve odd-sized long GVAR glyph record boundaries (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Build a long-offset GVAR table containing two glyph records with odd byte lengths (one and three bytes).
+- [x] Assert the exact offset vector is `[0, 1, 4]`, proving long offsets are byte offsets and do not inherit the short-offset two-byte scaling or alignment padding.
+- [x] Compare each parsed glyph byte range against the original record bytes to detect inserted padding, truncation, or boundary drift.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`.
-- [ ] Run related GVAR offset monotonicity, odd-sized long-record, short-offset maximum, and long-offset ceiling regressions.
+- [ ] Run related GVAR offset regressions, including high uint32 rejection, short-offset maximum, and long-offset ceiling.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Inspect every root-level `debug*.log`, record blob SHA and actual exit statuses, and verify the test checkout contains this stage's code commit.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This is parser boundary coverage only; no production change is intended.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This adds parser regression coverage only; no production change is intended.
 
-**Code commit:** `439945e979029dee6f2b79bc25349afd8c705323`.
+**Code commit:** `e0d54610a38264486989407444ee96454ff4157e`.
 
 **Focused local test command:**
 
