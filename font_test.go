@@ -34325,6 +34325,13 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 		{name: "axis map offset before tail", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[22:26], 8) }},
 		{name: "variation store axis count mismatch", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[35+12:35+14], 2) }},
 		{name: "unsupported delta map format", mutate: func(data []byte) { data[30] = 2 }},
+		{name: "reserved delta map entry format bits", mutate: func(data []byte) { data[31] = 0x40 }},
+		{name: "delta map inner index width exceeds entry size", mutate: func(data []byte) { data[31] = 0x0f }},
+		{name: "delta map zero entry count", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[32:34], 0) }},
+		{name: "format-1 delta map count truncated", mutate: func(data []byte) {
+			data[30] = 1
+			binary.BigEndian.PutUint32(data[26:30], 0)
+		}},
 		{name: "axis map offset at table end", mutate: func(data []byte) {
 			binary.BigEndian.PutUint32(data[22:26], uint32(len(data)))
 			binary.BigEndian.PutUint32(data[26:30], 0)
@@ -34343,9 +34350,16 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 			case "axis map offset before tail",
 				"variation store axis count mismatch",
 				"unsupported delta map format",
+				"reserved delta map entry format bits",
+				"delta map inner index width exceeds entry size",
+				"delta map zero entry count",
+				"format-1 delta map count truncated",
 				"axis map offset at table end",
 				"axis map truncated at table end":
 				tc.mutate(data)
+				if tc.name == "format-1 delta map count truncated" {
+					data = data[:34]
+				}
 			}
 			font := buildAvarNormalizationTestFont(data)
 			if _, err := font.NormalizeVariationCoordinates(nil); err == nil {
