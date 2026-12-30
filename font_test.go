@@ -67815,7 +67815,7 @@ func TestItemVariationStoreReadersAcceptReversePhysicalChildOrder(t *testing.T) 
 			_, err := itemVariationStoreEncodedLength(data)
 			return err
 		},
-		"region-index preflight": func(data []byte) error {
+		"region-index preflight": func() error {
 			return validateItemVariationStoreRegionIndices(data)
 		},
 		"region-list range probe": func() error {
@@ -68122,7 +68122,7 @@ func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testin
 			_, err := itemVariationStoreEncodedLength(data)
 			return err
 		},
-		"region-index preflight": func() error {
+		"region-index preflight": func(data []byte) error {
 			return validateItemVariationStoreRegionIndices(data)
 		},
 		"region-list range probe": func(data []byte) error {
