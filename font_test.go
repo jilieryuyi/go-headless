@@ -67746,3 +67746,148 @@ func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testin
 		t.Fatalf("tested %d physical permutations, want 24", permutationCount)
 	}
 }
+
+
+// TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutations
+// exercises ordinary and LONG_WORDS row encodings in every physical child
+// arrangement while the VariationRegionList follows the child payloads.
+func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutations(t *testing.T) {
+	type childSpec struct {
+		longWords bool
+		wordCount int
+		indices   []uint16
+		rows      [][]int32
+	}
+	specs := []childSpec{
+		{wordCount: 1, indices: []uint16{0, 1, 2}, rows: [][]int32{{-32768, -128, 127}, {32767, -1, 0}}},
+		{longWords: true, wordCount: 2, indices: []uint16{1, 2, 3}, rows: [][]int32{{-2147483648, 2147483647, -32768}, {123456789, -123456789, 32767}}},
+		{indices: []uint16{0, 3}, rows: [][]int32{{-128, 127}, {-1, 1}, {0, -2}}},
+		{longWords: true, indices: []uint16{2, 3}, rows: [][]int32{{-32768, 32767}}},
+	}
+	lengths := make([]int, len(specs))
+	for i, spec := range specs {
+		rowBytes := 0
+		if spec.longWords {
+			rowBytes = spec.wordCount*4 + (len(spec.indices)-spec.wordCount)*2
+		} else {
+			rowBytes = spec.wordCount*2 + len(spec.indices)-spec.wordCount
+		}
+		lengths[i] = 6 + len(spec.indices)*2 + len(spec.rows)*rowBytes
+	}
+	const childCount = 4
+	const headerEnd = 8 + childCount*4
+	const regionListBytes = 4 + childCount*6
+	checks := map[string]func([]byte) error{
+		"decoder": func(data []byte) error { _, err := parseOpenTypeItemVariationStore(data); return err },
+		"encoded-length preflight": func(data []byte) error { _, err := itemVariationStoreEncodedLength(data); return err },
+		"region-index preflight": validateItemVariationStoreRegionIndices,
+		"region-list range probe": func(data []byte) error { _, _, err := itemVariationStoreRegionListRange(data); return err },
+		"ItemVariationData range probe": func(data []byte) error { _, err := itemVariationStoreItemDataRanges(data); return err },
+	}
+	permutation := make([]int, childCount)
+	used := make([]bool, childCount)
+	permutationCount := 0
+	var visit func(int)
+	visit = func(depth int) {
+		if depth != childCount {
+			for logical := 0; logical < childCount; logical++ {
+				if used[logical] { continue }
+				used[logical] = true
+				permutation[depth] = logical
+				visit(depth + 1)
+				used[logical] = false
+			}
+			return
+		}
+		permutationCount++
+		name := fmt.Sprintf("physical_order_%d_%d_%d_%d", permutation[0], permutation[1], permutation[2], permutation[3])
+		t.Run(name, func(t *testing.T) {
+			total := 0
+			for _, logical := range permutation { total += lengths[logical] }
+			regionStart := headerEnd + total
+			data := make([]byte, regionStart+regionListBytes)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], uint32(regionStart))
+			binary.BigEndian.PutUint16(data[6:8], childCount)
+			offsets := make([]uint32, childCount)
+			cursor := headerEnd
+			for _, logical := range permutation {
+				spec := specs[logical]
+				offsets[logical] = uint32(cursor)
+				binary.BigEndian.PutUint16(data[cursor:cursor+2], uint16(len(spec.rows)))
+				wordRaw := uint16(spec.wordCount)
+				if spec.longWords { wordRaw |= 0x8000 }
+				binary.BigEndian.PutUint16(data[cursor+2:cursor+4], wordRaw)
+				binary.BigEndian.PutUint16(data[cursor+4:cursor+6], uint16(len(spec.indices)))
+				pos := cursor + 6
+				for _, index := range spec.indices {
+					binary.BigEndian.PutUint16(data[pos:pos+2], index)
+					pos += 2
+				}
+				for _, row := range spec.rows {
+					for column, value := range row {
+						switch {
+						case spec.longWords && column < spec.wordCount:
+							binary.BigEndian.PutUint32(data[pos:pos+4], uint32(value))
+							pos += 4
+						case spec.longWords:
+							binary.BigEndian.PutUint16(data[pos:pos+2], uint16(int16(value)))
+							pos += 2
+						case column < spec.wordCount:
+							binary.BigEndian.PutUint16(data[pos:pos+2], uint16(int16(value)))
+							pos += 2
+						default:
+							data[pos] = byte(int8(value))
+							pos++
+						}
+					}
+				}
+				if pos != cursor+lengths[logical] {
+					t.Fatalf("logical child %d encoded to %d bytes, want %d", logical, pos-cursor, lengths[logical])
+				}
+				cursor = pos
+			}
+			for logical, offset := range offsets {
+				binary.BigEndian.PutUint32(data[8+logical*4:12+logical*4], offset)
+			}
+			binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 1)
+			binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], childCount)
+			for region := 0; region < childCount; region++ {
+				record := regionStart + 4 + region*6
+				binary.BigEndian.PutUint16(data[record:record+2], 0xc000)
+				binary.BigEndian.PutUint16(data[record+2:record+4], 0)
+				binary.BigEndian.PutUint16(data[record+4:record+6], 0x4000)
+			}
+			for reader, check := range checks {
+				if err := check(data); err != nil {
+					t.Errorf("%s rejected mixed-width permutation %v: %v", reader, permutation, err)
+				}
+			}
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil { t.Fatalf("decode mixed-width permutation %v: %v", permutation, err) }
+			if len(store.Data) != childCount { t.Fatalf("decoded child count = %d, want %d", len(store.Data), childCount) }
+			for logical, spec := range specs {
+				got := store.Data[logical]
+				if !reflect.DeepEqual(got.RegionIndices, spec.indices) {
+					t.Errorf("logical child %d region indices = %v, want %v", logical, got.RegionIndices, spec.indices)
+				}
+				if !reflect.DeepEqual(got.Deltas, spec.rows) {
+					t.Errorf("logical child %d deltas = %v, want %v", logical, got.Deltas, spec.rows)
+				}
+			}
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil { t.Fatalf("probe physical ranges: %v", err) }
+			cursor = headerEnd
+			for physical, logical := range permutation {
+				wantEnd := cursor + lengths[logical]
+				if ranges[physical].start != uint64(cursor) || ranges[physical].end != uint64(wantEnd) {
+					t.Errorf("physical range %d = %+v, want [%d,%d)", physical, ranges[physical], cursor, wantEnd)
+				}
+				cursor = wantEnd
+			}
+			if cursor != regionStart { t.Errorf("last child end = %d, region list starts at %d", cursor, regionStart) }
+		})
+	}
+	visit(0)
+	if permutationCount != 24 { t.Fatalf("tested %d permutations, want 24", permutationCount) }
+}
