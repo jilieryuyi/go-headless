@@ -7020,11 +7020,23 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4814 — audit HVAR/VVAR DeltaSetIndexMap offset and entry boundaries (2026-12-31)
 
-- [ ] Audit DeltaSetIndexMap format 0/1 headers, reserved bits, entryFormat bitfields, entry-size arithmetic, map count, and table-relative extents.
-- [ ] Verify implicit mapping and last-entry fallback at zero entries, one entry, maximum count, and out-of-range glyph indices.
-- [ ] Verify packed outer/inner indices are checked against ItemVariationStore data/region counts before evaluation and malformed maps fail without panic or source mutation.
-- [ ] Add only demonstrated missing cases to existing `font_test.go`; do not create a new test file.
-- [ ] Fix only demonstrated parser or lookup defects while preserving valid OpenType mapping behavior.
-- [ ] Run focused map tests, related HVAR/VVAR and ItemVariationStore groups, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Audit DeltaSetIndexMap format 0/1 headers, reserved bits, entryFormat bitfields, entry-size arithmetic, map count, and table-relative extents.
+- [x] Verify implicit mapping and last-entry fallback at zero entries, one entry, maximum count, and out-of-range glyph indices.
+- [x] Verify packed outer/inner indices are checked against ItemVariationStore data/region counts before evaluation and malformed maps fail without panic or source mutation.
+- [x] Compare HVAR and VVAR map-reference validation across every metric slot; add the missing HVAR cross-slot outer/inner reference and source-immutability regression to existing `font_test.go`.
+- [x] Confirm no production parser defect is demonstrated; retain current format/count/entry bounds and implicit/fallback behavior.
+- [ ] Run the new HVAR cross-slot reference regression, existing DeltaSetIndexMap/HVAR/VVAR tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — next targeted audit after Stage 4813.
+**Status:** IN PROGRESS — source audit found HVAR had a narrower explicit missing-index regression than VVAR. Added one table-driven test covering missing outer and inner indices across advance-width, left-side-bearing, and right-side-bearing maps, with source-byte immutability assertions. No production change is justified; validation is pending.
+
+**Regression test commit:** `8cd0891ce720ff695793acdf6343da8777f280da`.
+
+**Next local test commands (run independently, one command per line):**
+
+```sh
+gofmt -w font_test.go
+go test -p 1 ./... -run '^TestParseHVARTableRejectsMissingDeltaSetReferencesAcrossMetricMaps -count=1 -v -timeout=180s
+go test -p 1 ./... -run '^(TestParseDeltaSetIndexMap.*|TestDeltaSetIndexMap.*|TestParseHVAR.*|TestGlyphHorizontalMetricsWithHVAR.*|TestParseVVAR.*|TestGlyphVerticalMetricsWithVVAR.*|TestVVAR.*|TestHVARVVAR.*) -count=1 -v -timeout=300s
+go vet ./...
+go test -p 1 ./... -json -timeout=300s
+```
