@@ -68567,7 +68567,6 @@ func TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes(t *tes
 	}
 }
 
- 
 // TestItemVariationStoreReadersAcceptAxesWithoutRegions verifies that a
 // VariationRegionList may declare axes while containing no regions, and that
 // all ItemVariationStore readers agree on its exact extent.
