@@ -3878,7 +3878,41 @@ go test -p 1 ./... -json -timeout=300s
 **Next local test command:**
 
 ```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain) -v -timeout=180s
+```
+
+**Full local suite after focused tests:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4690 — cumulative GVAR private-point allocation budget (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Exercise repeated maximum-size 32,767-entry private sparse-point lists across tuples at the 65,536-point glyph domain.
+- [x] Include each tuple's X/Y delta arrays in the same cumulative decoded-value budget calculation; the next tuple must be rejected with a decoded-value-budget error and no partial result.
+- [ ] Run gofmt and focused GVAR tuple/packed-point/outline regressions, then the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout includes this Stage 4690 test commit before marking it validated.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. This stage adds private-point coverage complementary to Stage 4689's shared-point case. It intentionally changes no production code and adds no test file.
+
+**Code commit:** `f1ee3c9307cb9eaace5f353198552e8bb9394ac8`.
+
+**Next local test command:**
+
+```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain) -count=1 -v -timeout=180s
+```
+
+**Full local suite after focused tests:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+ -count=1 -v -timeout=180s
 ```
 
 **Full local suite after focused tests:**
