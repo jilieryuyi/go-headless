@@ -34285,6 +34285,76 @@ func TestParseOpenTypeDeltaSetIndexMapRejectsMalformedHeadersAndEntries(t *testi
 	}
 }
 
+// TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix keeps the
+// allocation-free extent preflight and the full decoder in agreement for
+// both map header formats and every supported packed-entry width.
+func TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix(t *testing.T) {
+	for _, format := range []byte{0, 1} {
+		headerSize := 4
+		if format == 1 {
+			headerSize = 6
+		}
+		for entrySize := 1; entrySize <= 4; entrySize++ {
+			t.Run(fmt.Sprintf("format_%d/entry_width_%d", format, entrySize), func(t *testing.T) {
+				innerBits := entrySize * 8
+				if innerBits > 16 {
+					innerBits = 16
+				}
+				entryFormat := byte((entrySize-1)<<4 | (innerBits - 1))
+				data := []byte{format, entryFormat}
+				if format == 0 {
+					data = append(data, 0, 2)
+				} else {
+					data = append(data, 0, 0, 0, 2)
+				}
+				for entry := 0; entry < 2; entry++ {
+					for b := 0; b < entrySize; b++ {
+						data = append(data, byte(0x31+entry*entrySize+b))
+					}
+				}
+
+				for cut := 0; cut < len(data); cut++ {
+					truncated := data[:cut]
+					if _, err := deltaSetIndexMapEncodedLength(truncated); err == nil {
+						t.Errorf("preflight accepted truncated prefix of %d/%d bytes", cut, len(data))
+					}
+					if _, _, err := parseOpenTypeDeltaSetIndexMap(truncated); err == nil {
+						t.Errorf("decoder accepted truncated prefix of %d/%d bytes", cut, len(data))
+					}
+				}
+
+				preflightSize, err := deltaSetIndexMapEncodedLength(data)
+				if err != nil {
+					t.Fatalf("preflight rejected complete map: %v", err)
+				}
+				indices, decodedSize, err := parseOpenTypeDeltaSetIndexMap(data)
+				if err != nil {
+					t.Fatalf("decoder rejected complete map: %v", err)
+				}
+				if preflightSize != len(data) || decodedSize != len(data) {
+					t.Fatalf("encoded sizes = preflight %d, decoder %d; want %d", preflightSize, decodedSize, len(data))
+				}
+				if len(indices) != 2 {
+					t.Fatalf("decoded entry count = %d, want 2", len(indices))
+				}
+
+				withTrailing := append(append([]byte(nil), data...), 0xde, 0xad)
+				preflightSize, err = deltaSetIndexMapEncodedLength(withTrailing)
+				if err != nil {
+					t.Fatalf("preflight rejected map with trailing bytes: %v", err)
+				}
+				_, decodedSize, err = parseOpenTypeDeltaSetIndexMap(withTrailing)
+				if err != nil {
+					t.Fatalf("decoder rejected map with trailing bytes: %v", err)
+				}
+				if preflightSize != len(data) || decodedSize != len(data) {
+					t.Fatalf("trailing bytes included in encoded size: preflight %d, decoder %d; want %d", preflightSize, decodedSize, len(data))
+				}
+			})
+		}
+	}
+}
+
 func TestParseOpenTypeDeltaSetIndexMapFormats(t *testing.T) {
 	cases := []struct {
 		name string
