@@ -45408,6 +45408,31 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("decoded private point indices own storage independent of serialized input", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			serializedData: []byte{1, 0, 2, 1, 5, 1, 0xfd},
+			tuples:         []gvarTupleVariationHeader{{dataSize: 7, privatePointNumbers: true}},
+		}
+		decoded, err := glyph.decodeTupleVariations(6)
+		if err != nil {
+			t.Fatalf("decode private point-number stream: %v", err)
+		}
+		if len(decoded) != 1 || !reflect.DeepEqual(decoded[0].points, []uint16{2}) {
+			t.Fatalf("decoded private points = %+v; want [2]", decoded)
+		}
+
+		originalInput := append([]byte(nil), glyph.serializedData...)
+		decoded[0].points[0] = 4
+		if !reflect.DeepEqual(glyph.serializedData, originalInput) {
+			t.Fatalf("mutating decoded private points changed serialized input: got %v, want %v", glyph.serializedData, originalInput)
+		}
+
+		glyph.serializedData[2] = 3
+		if decoded[0].points[0] != 4 {
+			t.Fatalf("mutating serialized private point stream changed decoded points: %v", decoded[0].points)
+		}
+	})
+
 	t.Run("decoded X and Y deltas own storage independent of serialized input", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: []byte{0, 5, 0, 0xfd},
