@@ -5271,19 +5271,64 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 ## Font Stage 4730 — reject maximum GVAR zero runs exceeding declared count (2026-12-31)
 
-- [x] Inspect the packed-delta run-count guard and existing maximum zero-run acceptance coverage; the zero-run control shares the same declared-count guard but has no explicit overflow regression.
+- [x] Inspect the packed-delta run-count guard and existing maximum zero-run acceptance coverage.
 - [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file or production change.
 - [x] Add a maximum 64-entry zero-run control with declared count 63; assert the declared-count error, nil deltas, and zero consumed bytes without requiring payload bytes.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`; exit 0, including the maximum zero-run overflow subtest.
+- [x] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,405 run events, 18,409 pass events, seven skips, zero fail/build-fail events.
+- [x] Inspect all root-level `debug*.log`: only `debug.log` exists. No panic, fatal error, timeout, fail, or build-fail events.
+- [x] Verify test checkout provenance: the log-update commit `31241645cf9d31eac1af867c2bc9a745740c2181` has parent `f69c0974f5840c934a136f0b373d7cdefec293c0`, which includes this stage's code/test commit `a08cdde107d9022a309796abb11a4c080879e2c4). Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. A maximum 64-entry zero run is rejected when the declared count is 63, returning nil deltas and zero consumed bytes.
+
+**Code/test commit:** `a08cdde107d9022a309796abb11a4c080879e2c4`.
+
+**Validation log:** root `debug.log`, Blob SHA `93eb42a0d2f3603144fc1b08615623d794783a17`.
+
+---
+
+## Font Stage 4731 — preserve atomic failure after partially decoded GVAR delta runs (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedDeltas`: failures in a later run return nil deltas and zero consumed bytes even when earlier runs have already populated the internal result slice.
+- [x] Reuse the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; no new test file.
+- [x] Add truncated byte-run and word-run cases after a successfully decoded zero run.
+- [x] Add a missing subsequent run-control case after a successfully decoded byte run.
+- [x] Assert each specific error category and the atomic failure contract (nil deltas, zero consumed bytes).
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedDeltaDecoding`; exit 0. All three new partial-decode failure subtests emitted RUN/PASS.
+- [x] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,405 run events, 18,409 pass events, seven skips, zero fail/build-fail events.
+- [x] Inspect all root-level `debug*.log`: only `debug.log` exists; no failure or abnormal termination events.
+- [x] Verify test checkout provenance: the log-update commit `31241645cf9d31eac1af867c2bc9a745740c2181` has parent `f69c0974f5840c934a136f0b373d7cdefec293c0`, containing this stage's code/test commit `addb7a38acb9a6a171d36bfc527470438557742e). Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The three partial-decode truncation cases all fail atomically with the expected errors, nil deltas, and zero consumed bytes.
+
+**Code/test commit:** `addb7a38acb9a6a171d36bfc527470438557742e`.
+
+**Validation log:** root `debug.log`, Blob SHA `93eb42a0d2f3603144fc1b08615623d794783a17`.
+
+---
+
+## Font Stage 4732 — reject GVAR runs exceeding the remaining count after partial decoding (2026-12-31)
+
+- [x] Inspect the decoder's run-length guard and identify missing coverage for an oversized later run after an earlier run has already decoded values.
+- [x] Extend the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; keep tests in the existing module test file.
+- [x] Add byte-, word-, and zero-run cases where the later run exceeds the remaining declared count.
+- [x] Assert the declared-count error and atomic failure contract (nil deltas, zero consumed bytes) for each later-run overflow.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
 - [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
 - [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect all root `debug*.log` files and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only zero-run count-boundary coverage. The current root `debug.log` (Blob SHA `d4e7e0f4a3653e0f10d22aac3a23edb8382f7a44`) records a runner checkout at `7a0c4222bfeedb9849fb11d867f7881279ec6103`, which predates this stage's test commit `a08cdde107d9022a309796abb11a4c080879e2c4`; therefore that log cannot validate Stage 4730.
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only hardening; no production change or new test file.
 
-**Code/test commit:** `a08cdde107d9022a309796abb11a4c080879e2c4`.
+**Code/test commit:** `13ea1039d22ca5809b1b531bb81adbc0bef1f239`.
 
 **Next focused local test command:**
 
@@ -5291,6 +5336,7 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
 ```
 
+---
 
 ## Font Stage 4731 — preserve atomic failure after partially decoded GVAR delta runs (2026-12-31)
 
