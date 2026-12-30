@@ -2024,13 +2024,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add one table-driven permutation test covering all 24 physical arrangements of four differently sized ItemVariationData children.
 - [x] Require decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to accept every valid arrangement.
 - [x] Verify the decoder always returns logical offset-table order and the physical range probe always returns sorted, exactly adjacent ranges.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused Stage 4595 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreserveFourChildOffsetPermutations$' -count=1 -v -timeout=180s`.
-- [ ] Run related permutation, overlap, alias, and ItemVariationStore regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
-- [ ] Run the full local suite: `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [x] `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused Stage 4595 permutation test passed (exit 0); all 24 arrangements passed.
+- [x] Related ItemVariationStore/permutation/overlap/alias regression command passed (exit 0).
+- [x] Full local suite `go test -p 1 ./... -json -timeout=300s` passed (exit 0).
+- [x] Review root `debug.log` (blob SHA `d1667631e814180fbdae80a94a380b492524f730`): gofmt and all three test commands exited 0; no JSON fail/build-fail/panic events.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST COMMITTED; validation pending. Test commit: `d692aaf3bd4960ed101ab8e58c86452e0f757fc6`. The test adds no production changes. CI results remain ignored.
+**Status:** ACCEPTED. All 24 physical permutations passed through the five readers. The focused test, related regression suite, and full local suite all exited 0. Validation log blob SHA: `d1667631e814180fbdae80a94a380b492524f730`. Test commit: `d692aaf3bd4960ed101ab8e58c86452e0f757fc6`. No production change was needed. CI results remain ignored.
 
 **Acceptance:** For all 24 physical permutations, each reader accepts the valid store, the decoder preserves the four logical child identities and their distinct region-index counts, and the allocation-free range probe returns the four exact adjacent physical ranges in ascending address order.
+
+---
+
+## Font Stage 4596 — validate all child permutations when VariationRegionList follows the child data (2026-12-30)
+
+- [ ] Reuse `font_test.go`; do not add another test file.
+- [ ] Add a one-axis/four-region ItemVariationStore whose four differently sized ItemVariationData children are physically stored before the VariationRegionList.
+- [ ] Exercise all 24 physical child permutations while preserving the logical offset-table order.
+- [ ] Require all five readers to accept each valid arrangement; verify the decoded axis/region structure, logical region-index identities, and sorted adjacent child ranges ending exactly at the region list.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused Stage 4596 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersPreservePermutationsBeforeRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
+- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
+- [x] Keep changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** PLANNED. Stage 4595 validation is complete. No production change is planned unless a new test demonstrates a defect. CI results remain ignored.
+
+**Acceptance:** For all 24 physical arrangements with the VariationRegionList after the ItemVariationData children, every reader accepts the store, decoded child order follows the offset table, and physical ranges are exact, adjacent, and terminate at the region-list start.
