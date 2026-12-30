@@ -44399,12 +44399,30 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("shared point storage counts toward cumulative decoded-value budget", func(t *testing.T) {
 		const pointCount = 1 << 16
-		const tupleCount = maxGvarDecodedValues / (pointCount * 2)
-		zeroDeltas := make([]byte, pointCount/64)
+		const sharedPointCount = pointCount / 2
+		const tupleCount = maxGvarDecodedValues/(sharedPointCount*2) + 1
+		zeroDeltas := make([]byte, sharedPointCount/64)
 		for i := range zeroDeltas {
-			zeroDeltas[i] = 0xbf
+			zeroDeltas[i] = 0xbf // 64 zero deltas per run.
 		}
-		payload := []byte{1, 0, 0} // One shared point (glyph point zero).
+		// Encode 32,768 sequential shared point numbers as 256 byte runs.
+		sharedPoints := []byte{0x80, 0x00}
+		for decoded := 0; decoded < sharedPointCount; {
+			runCount := sharedPointCount - decoded
+			if runCount > 128 {
+				runCount = 128
+			}
+			sharedPoints = append(sharedPoints, byte(runCount-1))
+			for i := 0; i < runCount; i++ {
+				if decoded == 0 && i == 0 {
+					sharedPoints = append(sharedPoints, 0)
+				} else {
+					sharedPoints = append(sharedPoints, 1)
+				}
+			}
+			decoded += runCount
+		}
+		payload := append([]byte(nil), sharedPoints...)
 		tuples := make([]gvarTupleVariationHeader, tupleCount)
 		for i := range tuples {
 			tuples[i] = gvarTupleVariationHeader{dataSize: uint16(len(zeroDeltas) * 2), peak: []float64{1}}

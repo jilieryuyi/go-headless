@@ -3864,11 +3864,11 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
 - [x] Cover the exact cumulative decoded-value budget across eight all-points tuples at the maximum 65,536-point domain (X and Y deltas together).
-- [x] Verify a shared sparse point list also consumes the same cumulative budget and causes the final tuple to be rejected before its delta arrays are decoded; require a nil partial result.
+- [x] Verify a 32,768-entry shared sparse point list is counted toward the cumulative budget; sixteen tuples exercise pre-allocation rejection, and no partial decoded result is returned.
 - [ ] Run gofmt and focused GVAR tuple/packed-point/outline regressions, then the full local JSONL suite. Ignore CI.
 - [ ] Inspect a fresh root `debug*.log` whose checkout includes this Stage 4689 commit before marking it validated.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending. Stage 4688 was validated from root `debug.log` blob SHA `0542172b040668fecd13760cb03f698f7ee0d6f8`: the focused GVAR command and full `go test -p 1 ./... -json -timeout=300s` both exited 0. This stage adds allocation-budget regression coverage only; production code is unchanged.
+**Status:** FIXTURE CORRECTION COMMITTED TO `main`; local validation pending. Stage 4688 was validated from root `debug.log` blob SHA `0542172b040668fecd13760cb03f698f7ee0d6f8`: the focused GVAR command and full `go test -p 1 ./... -json -timeout=300s` both exited 0. The first shared-point fixture incorrectly paired one shared point with 65,536 delta values, so decoding correctly rejected the delta run before reaching the budget check. The fixture now encodes 32,768 valid sequential shared points and matching delta streams; production code remains unchanged.
 
 **Next local test command:**
 
