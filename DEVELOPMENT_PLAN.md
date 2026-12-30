@@ -6996,13 +6996,19 @@ go test -p 1 ./... -json -timeout=300s
 
 
 **Status:** COMPLETE — audit and existing boundary coverage are validated by the focused GVAR group and complete test suite.
-## Font Stage 4813 — begin HVAR/VVAR variation metric table audit (PLANNED)
+## Font Stage 4813 — audit HVAR/VVAR ItemVariationStore and metric map bounds (2026-12-31)
 
-- [ ] Audit HVAR and VVAR header validation, store/map offsets, table-relative bounds, and shared ItemVariationStore ownership.
-- [ ] Review DeltaSetIndexMap format/count decoding, implicit mapping rules, outer/inner index bounds, and overflow-safe glyph metric lookup.
+- [x] Audit HVAR and VVAR header validation, store/map offsets, table-relative bounds, and shared ItemVariationStore ownership; confirm both parsers share the same map/store header-overlap preflight.
+- [x] Review DeltaSetIndexMap format/count decoding, last-entry fallback, implicit mapping rules, outer/inner index bounds, and HVAR/VVAR metric-slot behavior against existing boundary tests.
 - [ ] Compare HVAR/VVAR metric deltas with the normalized variation coordinates and ensure malformed maps/stores fail without exposing partial results.
-- [ ] Add only missing boundary regressions to the existing font tests; do not create a new test file.
-- [ ] Modify production code only for a demonstrated defect.
+- [x] Add a combined HVAR/VVAR regression to existing `font_test.go` for a complete eight-byte ItemVariationStore header declaring one absent ItemVariationData offset entry; assert a clean error and source immutability.
+- [x] Fix the demonstrated panic path in shared `validateVariationMapStoreHeaderOverlap`: reject `storeOffset + 8 + dataCount*4` beyond the table before either parser iterates the untrusted ItemVariationData offset directory.
 - [ ] Run focused HVAR/VVAR tests, related variation-store tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** PLANNED — GVAR parser, tuple decoding, tuple application, glyph-offset and shared-tuple boundary coverage are validated. The next font-table audit moves to HVAR/VVAR metric variation mapping and ItemVariationStore integration.
+**Status:** IN PROGRESS — source audit exposed an out-of-bounds slice/panic in both HVAR and VVAR when the ItemVariationStore header's dataCount exceeds the available offset-array bytes. Added a shared preflight guard and a combined regression in `font_test.go`; focused tests, related variation-store tests, vet, and full-suite validation are pending.
+
+**Production fix:** `font_variations.go` checks the computed ItemVariationStore header end against the enclosing HVAR/VVAR table length before either parser reads any ItemVariationData offset. Commit `fe39423d1a00ced7e851e0066ca4f07a33a0fc25`.
+
+**Regression test:** `font_test.go` adds HVAR and VVAR cases with a truncated offset directory, checks the parser returns a bounded error instead of panicking, and verifies the source bytes remain unchanged. Commit `d153e013daf8340dfa980fc247d677853a333ef3`.
+
+- [ ] Run the new HVAR/VVAR regression, all HVAR/VVAR tests, related ItemVariationStore tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
