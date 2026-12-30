@@ -6536,3 +6536,17 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS — continued validation of later-axis peak and intermediate-region metadata.
 
 **Test commit:** cae49f38a99f700a341a98dc69fbab61e216702e (two cases added to the existing scalar test table; no production code or new test file).
+
+
+## Font Stage 4784 — validate later intermediate GVAR bounds after an inactive middle axis (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [ ] Add a case proving a non-finite later-axis intermediate start bound is rejected after the middle axis makes the scalar zero.
+- [ ] Add a case proving a non-finite later-axis intermediate end bound is rejected after the middle axis makes the scalar zero.
+- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [ ] Run `go vet ./...` and the complete local test suite.
+- [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing the Stage 4783 and Stage 4784 test commits, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS. These cases extend the later-axis metadata-validation matrix to non-finite start/end bounds. Stage 4783 remains pending validation: the currently available root log predates its test commit and does not include that commit in the runner's pulled checkout.
+
+**Test commit:** 855bd728f2fafe4c61de685b6cc6ad11f208c9af (two cases added to the existing scalar test table; no production code or new test file).
