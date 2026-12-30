@@ -71558,13 +71558,12 @@ func TestValidateVariationStorageRangesAtUint64Boundaries(t *testing.T) {
 	}
 }
 
-
 func TestValidateVariationStorageRangesTranslationInvariance(t *testing.T) {
 	// Translating a valid coordinate domain must not change overlap decisions.
 	// Include both legal aliases and invalid nested/cross-kind overlaps.
 	fixtures := []struct {
-		name string
-		ranges []variationStorageRange
+		name    string
+		ranges  []variationStorageRange
 		wantErr bool
 	}{
 		{"adjacent and aliases", []variationStorageRange{
