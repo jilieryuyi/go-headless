@@ -74384,3 +74384,48 @@ func TestOpenTypeGvarTuplePayloadPaddingBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOpenTypeGvarTuplePayloadPointStreamBoundaries(t *testing.T) {
+	pointStream := []byte{1, 0, 0} // one point, encoded point-index delta zero
+	deltaStream := []byte{0, 5, 0, 7} // one X delta (+5), then one Y delta (+7)
+	tests := []struct {
+		name             string
+		privatePoints    bool
+		sharedPoints     bool
+		dataSize         uint16
+		payload          []byte
+		wantErr          bool
+	}{
+		{name: "private points and complete deltas", privatePoints: true, dataSize: 7, payload: append(append([]byte(nil), pointStream...), deltaStream...)},
+		{name: "private point stream truncated", privatePoints: true, dataSize: 2, payload: append(append([]byte(nil), pointStream...), deltaStream...), wantErr: true},
+		{name: "private Y delta truncated", privatePoints: true, dataSize: 6, payload: append(append([]byte(nil), pointStream...), deltaStream...), wantErr: true},
+		{name: "shared points and complete deltas", sharedPoints: true, dataSize: 4, payload: append(append([]byte(nil), pointStream...), deltaStream...)},
+		{name: "shared Y delta truncated", sharedPoints: true, dataSize: 3, payload: append(append([]byte(nil), pointStream...), deltaStream...), wantErr: true},
+		{name: "shared tuple payload has unused byte", sharedPoints: true, dataSize: 5, payload: append(append([]byte(nil), pointStream...), deltaStream...), wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			glyph := &gvarGlyphVariationData{
+				sharedPointNumbers: tc.sharedPoints,
+				tuples: []gvarTupleVariationHeader{{dataSize: tc.dataSize, privatePointNumbers: tc.privatePoints}},
+				serializedData: tc.payload,
+			}
+			got, err := glyph.decodeTupleVariations(1)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("decodeTupleVariations unexpectedly succeeded: %#v", got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("decodeTupleVariations: %v", err)
+			}
+			if len(got) != 1 || got[0].allPoints || !reflect.DeepEqual(got[0].points, []uint16{0}) ||
+				!reflect.DeepEqual(got[0].xDeltas, []int16{5}) ||
+				!reflect.DeepEqual(got[0].yDeltas, []int16{7}) {
+				t.Fatalf("decoded tuple = %#v, want point [0], X=[5], Y=[7]", got)
+			}
+		})
+	}
+}
