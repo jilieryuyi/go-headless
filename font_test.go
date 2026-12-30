@@ -47514,7 +47514,7 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 			}
 		}
 	})
- 
+
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
 		for i := range maximum {
