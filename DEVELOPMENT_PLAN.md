@@ -6862,14 +6862,27 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4804 — verify GVAR tuple payload padding boundaries (2026-12-31)
 
 - [x] Extend existing GVAR tuple decoding tests in `font_test.go`; do not add a test file.
-- [ ] Verify short-offset glyph records accept only the permitted single zero padding byte after all tuple payloads.
-- [ ] Verify long-offset glyph records reject trailing padding, and both offset modes reject nonzero or multi-byte trailing data.
+- [x] Verify short-offset glyph records accept only the permitted single zero padding byte after all tuple payloads.
+- [x] Verify long-offset glyph records reject trailing padding, and both offset modes reject nonzero or multi-byte trailing data.
 - [x] Verify exact tuple `dataSize` boundaries for all-points X/Y delta streams.
-- [x] Add private/shared point-number stream boundary cases, including truncated point streams, truncated Y deltas, and unused payload bytes; pending local validation.
-- [ ] Run gofmt, focused GVAR tuple decoding tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
-- [ ] Inspect every root `debug*.log`, confirm runner checkout includes the test commit, and validate all command exits and JSONL output. Ignore CI results.
+- [x] Add private/shared point-number stream boundary cases, including truncated point streams, truncated Y deltas, and unused payload bytes.
+- [x] Run gofmt, focused GVAR tuple decoding tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
+- [x] Inspect every root `debug*.log`, confirm runner checkout includes both test commits, and validate all command exits and JSONL output. Ignore CI results.
 
-**Status:** IN PROGRESS. Added focused cases to the existing `font_test.go` for short-offset single-zero padding, long-offset rejection, nonzero/multiple trailing bytes, and tuple `dataSize` underflow/overrun. Production code unchanged pending local validation.
+**Status:** COMPLETED AND VALIDATED ON `main`. Short-offset alignment padding is accepted only in its single zero-byte form; long-offset padding, nonzero/multiple trailing bytes, tuple payload truncation/overrun, private/shared point stream truncation, truncated Y deltas, and unused tuple bytes are rejected.
 
 **Test commits:** `a4d5a07985979d9a60232591cf5bf9da06406cc3`, `1ee35f8c2002f33ac283b1a0e328664c4377ace5`.
 
+**Validation feedback (2026-12-31):** Exactly one root log matched, `debug.log`, Blob SHA `1dcc0b09f23524ad2e614ebb0ea6429a3c40eb27`, listed size 25,139,049 bytes (fetched text length 25,139,013 characters). Runner fast-forwarded from `88a1f6108` to `72c93f02b`, containing both test commits and the plan update. `gofmt -w font_test.go`, `go vet ./...`, focused `TestOpenTypeGvarTuplePayloadPaddingBoundaries|TestOpenTypeGvarTuplePayloadPointStreamBoundaries`, the ten-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s` all recorded explicit exit code 0. Both focused test groups and all 12 subtests passed. Full-suite JSONL contains 104,287 valid records, zero malformed records, 18,603 run, 18,607 pass events (including package-level pass events), 7 skips, and zero failures; it ends with runner `exit 0`. Window: 2026-12-31 07:08:25.441–07:08:58.326 +08:00. No panic, fatal, or compilation diagnostics. CI results ignored.
+
+## Font Stage 4805 — verify GVAR shared point-domain reuse across tuple records (2026-12-31)
+
+- [x] Add regression coverage in the existing `font_test.go` for a shared all-points sentinel reused by a tuple and overridden by a private point-number stream in the next tuple.
+- [x] Add regression coverage for an explicit shared point-number list reused by multiple tuple payloads.
+- [ ] Run gofmt and the focused shared-point-domain test.
+- [ ] Run the GVAR regression group, `go vet ./...`, and the complete local test suite.
+- [ ] Inspect every root `debug*.log`; verify runner checkout contains the test commit, all command exit codes, complete JSONL results, and failure diagnostics. Ignore CI results.
+
+**Status:** IN PROGRESS. Added `TestOpenTypeGvarSharedPointDomainAcrossTuples` to the existing `font_test.go`. Production code unchanged; local validation pending.
+
+**Test commit:** `5ffd0d16c3e141a69146cd094e1124129d3ccda5`.
