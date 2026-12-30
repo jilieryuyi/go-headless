@@ -34290,10 +34290,6 @@ func TestParseOpenTypeDeltaSetIndexMapRejectsMalformedHeadersAndEntries(t *testi
 // both map header formats and every supported packed-entry width.
 func TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix(t *testing.T) {
 	for _, format := range []byte{0, 1} {
-		headerSize := 4
-		if format == 1 {
-			headerSize = 6
-		}
 		for entrySize := 1; entrySize <= 4; entrySize++ {
 			t.Run(fmt.Sprintf("format_%d/entry_width_%d", format, entrySize), func(t *testing.T) {
 				innerBits := entrySize * 8
