@@ -71043,7 +71043,6 @@ func TestValidateVariationStorageRangesScalesAndPreservesOrder(t *testing.T) {
 	}
 }
 
-
 func TestValidateVariationStorageRangesAtUint64Boundaries(t *testing.T) {
 	maxUint64 := ^uint64(0)
 	tests := []struct {
