@@ -4586,6 +4586,57 @@ go test -p 1 ./... -json -timeout=300s
 
 ```sh
 go test ./... -run '^TestOpenTypeGvarStructuralParsing
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4709 — reject empty GVAR shared-tuple offset immediately before offset-array end (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Set `sharedTuplesOffset` to one byte before `offsetsEnd` while `sharedTupleCount` is zero.
+- [x] Require the parser to reject the value with the exact `invalid empty gvar shared tuple offset` error.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused GVAR structural parsing tests.
+- [ ] Run related GVAR offset and shared-tuple regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local test suite.
+- [ ] Inspect all root-level `debug*.log` files and verify this code commit is included in the tested checkout.
+- [ ] Ignore CI results.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This tests the immediately-outside lower boundary complementary to Stages 4707 and 4708. No production parser behavior was changed.
+
+**Code commit:** `bf132e7693a32638fcaf48d17c8dfd0d0f47eb6b`.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing
+ -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
  -count=1 -v -timeout=180s
 ```
 
@@ -4624,6 +4675,19 @@ go test -p 1 ./... -json -timeout=300s
 
 ```sh
 go test ./... -run '^TestOpenTypeGvarStructuralParsing
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
  -count=1 -v -timeout=180s
 ```
 
