@@ -69411,3 +69411,98 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordRegionIndexCount(t *testi
 			ranges, childStart, regionStart)
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptMaximumLongWordItemCount verifies that the maximum uint16 row count is preserved when
+// every row contains one LONG_WORDS signed int32 delta.
+func TestItemVariationStoreReadersAcceptMaximumLongWordItemCount(t *testing.T) {
+	const (
+		itemCount   = 1<<16 - 1
+		headerEnd   = 12
+		regionStart = headerEnd
+		childStart  = regionStart + 4
+		deltaStart  = childStart + 6 + 2
+		rowBytes    = 4
+	)
+	data := make([]byte, deltaStart+itemCount*rowBytes+4)
+
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionStart)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childStart)
+	// One zero-axis region; its empty coordinate tuple is valid.
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 1)
+	// Maximum row count, LONG_WORDS, one int32 delta column.
+	binary.BigEndian.PutUint16(data[childStart:childStart+2], itemCount)
+	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], 0x8001)
+	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], 1)
+	binary.BigEndian.PutUint16(data[childStart+6:childStart+8], 0)
+	putDelta := func(row int, value int32) {
+		offset := deltaStart + row*rowBytes
+		binary.BigEndian.PutUint32(data[offset:offset+rowBytes], uint32(value))
+	}
+	putDelta(0, -1<<31)
+	putDelta(1, 1<<31-1)
+	putDelta(2, -1)
+	putDelta(itemCount/2, 0x12345678)
+	putDelta(itemCount-2, -123456789)
+	putDelta(itemCount-1, 1<<31-1)
+
+	regionEnd := deltaStart + itemCount*rowBytes
+	binary.BigEndian.PutUint16(data[regionEnd:regionEnd+2], 0)
+	binary.BigEndian.PutUint16(data[regionEnd+2:regionEnd+4], 0)
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode maximum LONG_WORDS item count: %v", err)
+	}
+	if store.AxisCount != 0 || len(store.Regions) != 1 || len(store.Data) != 1 {
+		t.Fatalf("decoded dimensions = axes:%d regions:%d data:%d; want 0, 1, 1",
+			store.AxisCount, len(store.Regions), len(store.Data))
+	}
+	child := store.Data[0]
+	if len(child.RegionIndices) != 1 || child.RegionIndices[0] != 0 {
+		t.Fatalf("decoded region indices = %v, want [0]", child.RegionIndices)
+	}
+	if len(child.Deltas) != itemCount {
+		t.Fatalf("decoded row count = %d, want %d", len(child.Deltas), itemCount)
+	}
+	for _, index := range []int{0, 1, 2, itemCount / 2, itemCount - 2, itemCount - 1} {
+		if len(child.Deltas[index]) != 1 {
+			t.Fatalf("decoded row %d width = %d, want one", index, len(child.Deltas[index]))
+		}
+	}
+	for index, want := range map[int]int32{
+		0:             -1 << 31,
+		1:             1<<31 - 1,
+		2:             -1,
+		itemCount / 2: 0x12345678,
+		itemCount - 2: -123456789,
+		itemCount - 1: 1<<31 - 1,
+	} {
+		if got := child.Deltas[index][0]; got != want {
+			t.Fatalf("decoded delta[%d][0] = %d, want %d", index, got, want)
+		}
+	}
+
+	if length, err := itemVariationStoreEncodedLength(data); err != nil || length != len(data) {
+		t.Fatalf("encoded length = %d, error = %v; want %d and nil", length, err, len(data))
+	}
+	if err := validateItemVariationStoreRegionIndices(data); err != nil {
+		t.Fatalf("validate maximum LONG_WORDS item count: %v", err)
+	}
+	if start, end, err := itemVariationStoreRegionListRange(data); err != nil ||
+		start != uint64(regionStart) || end != uint64(childStart) {
+		t.Fatalf("region-list range = [%d,%d), error = %v; want [%d,%d)",
+			start, end, err, regionStart, childStart)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe maximum LONG_WORDS ItemVariationData range: %v", err)
+	}
+	if len(ranges) != 1 || ranges[0].start != uint64(childStart) || ranges[0].end != uint64(regionEnd) {
+		t.Fatalf("ItemVariationData ranges = %#v; want one range [%d,%d)",
+			ranges, childStart, regionEnd)
+	}
+}
