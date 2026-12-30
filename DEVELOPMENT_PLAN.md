@@ -6309,6 +6309,6 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run gofmt, focused packed-point and tuple-expansion tests, GVAR regression tests, go vet, and the full suite.
 - [ ] Inspect all root `debug*.log` files and verify checkout ancestry, command exit codes, and JSONL results. Ignore CI results.
 
-**Implementation commits:** `06a04d20e7f737517324f5bc34f57bc7f98a4f9a` (decoder and application behavior), `b5cc1fa3ad78b02f75d369dfb8e883d65e24eee7` (decoder/simple/composite regression coverage). The initial stage plan was committed as `19c5e8362ccf702c5537a5321ff37f3a240061d0`.
+**Implementation commits:** `06a04d20e7f737517324f5bc34f57bc7f98a4f9a` (decoder and application behavior), `b5cc1fa3ad78b02f75d369dfb8e883d65e24eee7` (decoder/simple/composite regression coverage), `06c2afa08bd2c9d1e62f95525d728e2a21e1e3ea` (inactive simple/composite tuple coverage). The initial stage plan was committed as `19c5e8362ccf702c5537a5321ff37f3a240061d0`.
 
 **Status:** IN PROGRESS — implementation and regression fixtures are committed; validation is pending. OpenType common variation formats explicitly allow repeated point indices in packed point-number data; each associated delta must be applied cumulatively. The decoder now preserves duplicate indices, sparse-domain validation accepts non-decreasing indices, and simple/composite expansion accumulates duplicate deltas.
