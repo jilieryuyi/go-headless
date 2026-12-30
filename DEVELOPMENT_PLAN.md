@@ -2961,3 +2961,23 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** IN PROGRESS. This closes the remaining positive-boundary gap for the ordinary mixed-width row layout. Stages 4636–4638 already cover ordinary int8, LONG_WORDS int32, and LONG_WORDS int32-plus-int16 exact adjacency; this stage adds the ordinary int16-plus-int8 counterpart.
 
 **Acceptance:** All four ItemVariationStore readers accept a complete ordinary int16-plus-int8 delta row ending exactly at the VariationRegionList boundary, and the decoded signed values and child range agree.
+
+---
+
+## Font Stage 4640 — accept a LONG_WORDS all-int16 delta row ending exactly at VariationRegionList (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a one-row LONG_WORDS ItemVariationData fixture with zero int32-prefix columns and two int16 delta columns; the complete row ends exactly at the VariationRegionList boundary.
+- [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
+- [x] Verify signed decoded values (`-2345`, `1234`) and the exact physical child range.
+- [x] Commit the regression directly to `main`: `8895718898945450f0204df093d638158fa7a1f1`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptLongWordsAllInt16DeltaRowEndingExactlyAtRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's root `debug.log` and exact command exit codes before marking validation complete.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This covers the LONG_WORDS branch where the int32 prefix count is zero and every encoded delta is int16. It complements the existing LONG_WORDS int32 and mixed int32-plus-int16 exact-adjacency fixtures.
+
+**Acceptance:** All four ItemVariationStore readers accept the complete LONG_WORDS all-int16 row ending exactly at the VariationRegionList boundary, and decoded values and physical child range agree.
