@@ -6340,3 +6340,14 @@ go test -p 1 ./... -json -timeout=300s
 - Root causes were test-fixture expectations, not production defects: the repeated-point byte-run payload `{2,1,0,0}` encodes cumulative indices `[0,0]`, not `[1,1]`; it is corrected to `{2,1,1,0}`. The reversed IUP endpoints `MaxInt32` and `MinInt32` have midpoint `-0.5`, so expected rounded delta is `-1`; a separate positive-half case now uses `MinInt32+1` as the second endpoint.
 - [x] Reconcile the observed failures and correct the two existing test fixtures in `font_test.go`; no new test file and no production change.
 - [ ] Re-run focused GVAR/IUP tests, `go vet ./...`, and the full suite against the corrected commit. Stage 4770 and 4771 remain IN PROGRESS until fresh logs validate them.
+
+### Stage 4770/4771 test feedback — 2026-12-31 (second validation)
+
+- Root log inspection found exactly one matching file: `debug.log`, Blob SHA `f03f40648962d92b3d834007faeb8866333e696d`, size 24,919,447 bytes.
+- The runner's `git pull` fast-forwarded from `a21109579` to `05cf13defcecf591c950cc7c5be0722742251453`; the tested commit contains the prior fixture corrections. Current `main` has a later log-recording commit descended from that tested revision.
+- Command exit codes: `git checkout .` 0; `git pull` 0; `go vet ./...` 0; `gofmt -w font_test.go` 0; focused GVAR test command 1; full `go test -p 1 ./... -json -timeout=300s` 1.
+- Full-suite JSONL: 18,486 run events, 18,487 pass events, 3 fail events (one failing leaf test plus parent and package aggregates), and 7 skip events. The only root failure is `TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_positive_half_midpoint_rounds_away_from_zero`: actual midpoint delta 0, expected 1.
+- Root cause is still the test fixture, not production interpolation. The prior endpoints `MaxInt32` and `MinInt32+1` sum to zero, so their midpoint is exactly 0 rather than +0.5. Use `MinInt32+2`; its sum with `MaxInt32` is 1, producing the intended exact +0.5 midpoint, which rounds to +1.
+- [x] Correct the positive-half fixture in the existing `font_test.go`; no new test file and no production code change.
+- [ ] Re-run focused GVAR/IUP tests, `go vet ./...`, and the full suite against the corrected commit. Stage 4770 and 4771 remain IN PROGRESS until fresh logs validate them.
+- CI results ignored.
