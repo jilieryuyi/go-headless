@@ -70691,7 +70691,6 @@ func TestItemVariationStoreRegionListRangeRejectsOverlappingItemVariationDataChi
 	}
 }
 
-
 func TestItemVariationStoreRegionListRangeRejectsNestedItemVariationDataOverlap(t *testing.T) {
 	const regionOffset = 64
 	data := make([]byte, regionOffset+4)
