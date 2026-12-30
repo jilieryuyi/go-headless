@@ -5205,19 +5205,41 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file.
 - [x] Add byte-run and word-run cases declaring 127 points but encoding the maximum 128-entry run.
 - [x] Assert the specific declared-count error and atomic failure contract (nil points, zero consumed bytes, false all-points sentinel).
+- [x] Run `gofmt -w font_test.go`; root `debug.log` (Blob SHA `daac7548ddbe1d20240f496230f0982afe23f82d`) records exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`; exit 0. Both new maximum byte/word run-overflow subtests have explicit RUN/PASS events.
+- [x] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,397 run events, 18,401 pass events, seven skips, zero fail/build-fail events.
+- [x] Verify test checkout provenance: runner pulled `db96f16cb197ae483348d17f4e50af0536ef0e39`; ancestry comparison confirms it contains code/test commit `415579e285024aa4367eef23344358dffae5edd7` (one plan-only commit ahead). Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The maximum 128-entry byte and word runs are rejected when the declared count is 127. Both failures return nil points, zero consumed bytes, and a false all-points sentinel.
+
+**Code/test commit:** `415579e285024aa4367eef23344358dffae5edd7`.
+
+**Validation log:** root `debug.log`, Blob SHA `daac7548ddbe1d20240f496230f0982afe23f82d`.
+
+---
+
+## Font Stage 4728 — reject truncated maximum GVAR packed delta runs atomically (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedDeltas`: maximum byte/word run payload extents are checked before individual values are decoded.
+- [x] Reuse the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; do not add a test file or production code without a demonstrated defect.
+- [x] Add a 64-entry byte-run fixture missing one payload byte and assert the specific truncation error, nil deltas, and zero consumed bytes.
+- [x] Add a 64-entry word-run fixture missing one payload byte and assert the same atomic failure contract.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
-- [ ] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions.
+- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding`.
+- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. This is test-only boundary coverage for the existing early run-count guard.
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage for maximum-size packed byte/word delta truncation.
 
-**Code/test commit:** `415579e285024aa4367eef23344358dffae5edd7`.
+**Code/test commit:** `e29a23ce3af409003947b3c9760d2bf996c3064a`.
 
 **Next focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding$' -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding
+ -count=1 -v -timeout=180s
 ```
