@@ -44656,6 +44656,54 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("aggregate tuple payload sizes accept the exact serialized extent", func(t *testing.T) {
+		glyphData := make([]byte, 14)
+		binary.BigEndian.PutUint16(glyphData[0:], 2)
+		binary.BigEndian.PutUint16(glyphData[2:], 12)
+		binary.BigEndian.PutUint16(glyphData[4:], 1)
+		binary.BigEndian.PutUint16(glyphData[6:], 0)
+		binary.BigEndian.PutUint16(glyphData[8:], 1)
+		binary.BigEndian.PutUint16(glyphData[10:], 0)
+		glyphData[12] = 0xaa
+		glyphData[13] = 0xbb
+
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse table with aggregate tuple payloads at exact extent: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse glyph with aggregate tuple payloads at exact extent: %v", err)
+		}
+		if len(glyph.tuples) != 2 || glyph.tuples[0].dataSize != 1 || glyph.tuples[1].dataSize != 1 {
+			t.Fatalf("parsed tuple headers = %+v; want two one-byte payloads", glyph.tuples)
+		}
+		if !reflect.DeepEqual(glyph.serializedData, []byte{0xaa, 0xbb}) {
+			t.Fatalf("serialized tuple data = %x; want aabb", glyph.serializedData)
+		}
+	})
+
+	t.Run("aggregate tuple payload sizes reject a one-byte truncated extent", func(t *testing.T) {
+		glyphData := make([]byte, 13)
+		binary.BigEndian.PutUint16(glyphData[0:], 2)
+		binary.BigEndian.PutUint16(glyphData[2:], 12)
+		binary.BigEndian.PutUint16(glyphData[4:], 1)
+		binary.BigEndian.PutUint16(glyphData[6:], 0)
+		binary.BigEndian.PutUint16(glyphData[8:], 1)
+		binary.BigEndian.PutUint16(glyphData[10:], 0)
+		glyphData[12] = 0xaa
+
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse gvar directory before tuple payload validation: %v", err)
+		}
+		if _, err := parsed.glyphVariationData(0); err == nil ||
+			!strings.Contains(err.Error(), "truncated gvar serialized tuple data") {
+			t.Fatalf("aggregate tuple payload extent error = %v; want truncated serialized tuple data", err)
+		}
+	})
 	t.Run("directory and tuple corruption", func(t *testing.T) {
 		validGlyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
 		valid := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{validGlyph})
