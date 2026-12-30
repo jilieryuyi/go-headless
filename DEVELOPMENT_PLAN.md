@@ -6886,3 +6886,30 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS. Added `TestOpenTypeGvarSharedPointDomainAcrossTuples` to the existing `font_test.go`. Production code unchanged; local validation pending.
 
 **Test commit:** `5ffd0d16c3e141a69146cd094e1124129d3ccda5`.
+
+
+## Font Stage 4806 — preserve shared GVAR point numbers across private tuple overrides (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarSharedPointDomainAcrossTuples` table in `font_test.go`; do not add a test file.
+- [x] Add a three-tuple regression that decodes the shared point list, applies a distinct private point list in the middle tuple, and then reuses the original shared list in the final tuple.
+- [x] Assert each tuple's point indices and X/Y deltas independently, so accidental replacement of shared state or cross-tuple delta reuse is detected.
+- [x] Keep production decoding unchanged unless the regression demonstrates a real implementation defect.
+- [ ] Run gofmt and the focused shared-point-domain test.
+- [ ] Run the GVAR regression group, `go vet ./...`, and the complete local JSONL test suite.
+- [ ] Inspect every root `debug*.log`; verify the runner checkout contains the latest test commit, all command exit codes, complete JSONL results, and failure diagnostics. Ignore CI.
+
+**Status:** IN PROGRESS. The regression is committed to `main`; local validation is pending. The shared explicit point list must remain the active glyph-level domain after a tuple uses its own private point list. No production-code change or new test file was required.
+
+**Test commits:** `a7cf00eddd8155d954e4146286539129db7ee18f`, `d7c318bada51d4ee747d043dd22f6ceb3fec4818`.
+
+**Validation evidence available before this stage:** The only root log is `debug.log`, Blob SHA `1dcc0b09f23524ad2e614ebb0ea6429a3c40eb27`, 25,139,049 bytes. It records the Stage 4804 checkout at `72c93f02b8637e2e884e49ce439866636e5f852c`, which predates both Stage 4805 and Stage 4806 test commits. Its Stage 4804 focused commands, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s` each recorded exit code 0; the JSONL stream contains 18,603 run, 18,607 pass, 7 skip, and zero fail events. This log is historical evidence only and does not validate the current commits.
+
+**Next local test commands (run independently, one command per line):**
+
+```sh
+gofmt -w font_test.go
+go test -p 1 ./... -run '^TestOpenTypeGvarSharedPointDomainAcrossTuples$' -count=1 -v -timeout=180s
+go test -p 1 ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleScalarEvaluation|TestOpenTypeGvarTuplePayloadPaddingBoundaries|TestOpenTypeGvarTuplePayloadPointStreamBoundaries|TestOpenTypeGvarSharedPointDomainAcrossTuples)$' -count=1 -v -timeout=300s
+go vet ./...
+go test -p 1 ./... -json -timeout=300s
+```
