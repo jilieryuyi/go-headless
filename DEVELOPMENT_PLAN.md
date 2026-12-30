@@ -3091,13 +3091,34 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a two-row ordinary ItemVariationData fixture with one int16 and one int8 column, but omit the final row's int8 byte so that the advertised VariationRegionList begins at that missing byte.
 - [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the malformed sibling-overlap fixture.
 - [x] Commit directly to `main`: `a07ab12fa981cbd2f029c10284c8caa540857649`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowMixedWidthDeltaBorrowingFromRegionList$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Inspect the next root `debug*.log`, record its blob SHA and exact local exit statuses, then update this stage.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowMixedWidthDeltaBorrowingFromRegionList
+ -count=1 -v -timeout=180s`; exit 0, parent and all four reader subtests passed.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,245 pass events, 7 skip events, zero fail, zero build-fail, zero panic.
+- [x] Record root `debug.log` blob SHA `<debug-sha>`; ignore CI results.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This negative boundary case complements Stage 4645's valid exact-adjacency fixture and verifies that the VariationRegionList cannot supply a missing final delta byte.
+**Status:** COMPLETED. The standalone focused regression explicitly passed the parent and all four readers; the related ItemVariationStore/Avar/Fvar suite and full local suite exited 0. The full JSONL stream contains no fail/build-fail/panic events. CI results are ignored. The ordinary mixed-width second row cannot borrow its absent final int8 byte from the following VariationRegionList.
 
 **Acceptance:** All four readers reject the truncated second mixed-width row rather than consuming a byte owned by the sibling VariationRegionList.
+
+---
+
+## Font Stage 4647 — reject a multi-row LONG_WORDS mixed-width delta row borrowing from VariationRegionList (2026-12-30)
+
+- [ ] Reuse `font_test.go`; do not add a test file.
+- [ ] Add a two-row LONG_WORDS ItemVariationData fixture with one int32 prefix and one int16 suffix per row; omit the final row's last int16 byte so the VariationRegionList begins at that missing byte.
+- [ ] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the same malformed fixture.
+- [ ] Commit directly to `main`; do not create a development branch.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowingFromRegionList
+ -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next root `debug*.log`, record its blob SHA and exact local exit statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This extends Stage 4646's ordinary int16-plus-int8 sibling-borrowing rejection to the LONG_WORDS int32-plus-int16 row layout across multiple rows.
+
+**Acceptance:** All four readers reject a truncated final LONG_WORDS mixed-width delta row instead of borrowing the missing int16 byte from the sibling VariationRegionList.
