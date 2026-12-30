@@ -71043,6 +71043,93 @@ func TestValidateVariationStorageRangesScalesAndPreservesOrder(t *testing.T) {
 	}
 }
 
+func TestValidateVariationStorageRangesDeterministicRandomOracle(t *testing.T) {
+	// Exercise a broad uint64 coordinate space with a deterministic generator.
+	// The independent pairwise oracle makes this complementary to the finite
+	// exhaustive template matrix above, while reverse-order checks ensure the
+	// validator's answer does not depend on the caller's range ordering.
+	var state uint64 = 0x9e3779b97f4a7c15
+	next := func() uint64 {
+		state ^= state << 7
+		state ^= state >> 9
+		state ^= state << 8
+		return state
+	}
+	wantValid := func(ranges []variationStorageRange) bool {
+		for _, current := range ranges {
+			if current.start >= current.end {
+				return false
+			}
+			switch current.kind {
+			case variationRangeHeader, variationRangeStore, variationRangeMap:
+			default:
+				return false
+			}
+		}
+		for i := range ranges {
+			for j := i + 1; j < len(ranges); j++ {
+				a, b := ranges[i], ranges[j]
+				if a.start >= b.end || b.start >= a.end {
+					continue
+				}
+				if a.start == b.start && a.end == b.end &&
+					a.kind == variationRangeMap && b.kind == variationRangeMap {
+					continue
+				}
+				return false
+			}
+		}
+		return true
+	}
+
+	const cases = 4096
+	for caseIndex := 0; caseIndex < cases; caseIndex++ {
+		count := int(next() % 13)
+		ranges := make([]variationStorageRange, count)
+		for i := range ranges {
+			start := next()
+			// Keep additions overflow-safe while still reaching the upper
+			// uint64 region; occasionally produce empty and reversed extents.
+			width := next() & 0xffff
+			end := start + width
+			if end < start {
+				end = ^uint64(0)
+			}
+			if next()%19 == 0 {
+				end = start
+			} else if next()%23 == 0 && start > 0 {
+				end = start - 1
+			}
+			kind := variationStorageRangeKind(next() % 4)
+			ranges[i] = variationStorageRange{start: start, end: end, kind: kind}
+		}
+		original := append([]variationStorageRange(nil), ranges...)
+		wantOK := wantValid(ranges)
+		if gotOK := validateVariationStorageRanges("HVAR", ranges) == nil; gotOK != wantOK {
+			t.Fatalf("case %d ranges %+v: validation success = %v, want %v", caseIndex, ranges, gotOK, wantOK)
+		}
+		for i := range ranges {
+			if ranges[i] != original[i] {
+				t.Fatalf("case %d mutated input at index %d: got %+v want %+v", caseIndex, i, ranges[i], original[i])
+			}
+		}
+
+		// Reverse the same set and require the same oracle-backed result.
+		reversed := append([]variationStorageRange(nil), original...)
+		for left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 {
+			reversed[left], reversed[right] = reversed[right], reversed[left]
+		}
+		if gotOK := validateVariationStorageRanges("HVAR", reversed) == nil; gotOK != wantOK {
+			t.Fatalf("case %d reversed ranges %+v: validation success = %v, want %v", caseIndex, reversed, gotOK, wantOK)
+		}
+		for i := range reversed {
+			if reversed[i] != original[len(original)-1-i] {
+				t.Fatalf("case %d mutated reversed input at index %d", caseIndex, i)
+			}
+		}
+	}
+}
+
 func TestValidateVariationStorageRangesAtUint64Boundaries(t *testing.T) {
 	maxUint64 := ^uint64(0)
 	tests := []struct {

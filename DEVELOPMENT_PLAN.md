@@ -3439,15 +3439,34 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4666 — exercise variation-storage extents at uint64 boundaries (2026-12-30)
 
+- [x] Reuse the existing `font_test.go`; do not add a new test file.
+- [x] Accept adjacent non-overlapping ranges whose final exclusive end is `math.MaxUint64`.
+- [x] Reject true overlaps ending at `math.MaxUint64`, while continuing to allow exact DeltaSetIndexMap aliases.
+- [x] Reject non-identical nested map ranges at the upper uint64 boundary.
+- [x] Verify caller-slice contents remain unchanged for every accepted and rejected boundary case.
+- [x] Run focused, related variation-storage, and full local test commands; ignore CI results.
+- [x] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. Root `debug.log` blob SHA `a77697e699cc0796caceb4fb56faed4a4ddb96bd` confirms the Stage 4666 test passed in all four subtests, the related variation-storage suite exited 0, and the full local suite exited 0 (18,281 run, 18,285 pass, 7 skip, zero fail/build-fail/panic). The log's standalone focused command selected the differential oracle rather than this boundary test; the boundary test was explicitly observed passing in both the related-suite output and full JSONL output. The log pull baseline included commit `95dd9f5`; current main also contains the subsequent user `debug test` commit `eb1f0c4`.
+
+**Acceptance:** Adjacent intervals ending at the maximum uint64 value are accepted, overlapping intervals are rejected except for exact map aliases, and caller slices are not mutated. Verified from the related and full local test runs.
+
+
+---
+
+
+## Font Stage 4667 — randomized uint64 interval-oracle and permutation coverage (2026-12-30)
+
 - [ ] Reuse the existing `font_test.go`; do not add a new test file.
-- [ ] Accept adjacent non-overlapping ranges whose final exclusive end is `math.MaxUint64`.
-- [ ] Reject true overlaps ending at `math.MaxUint64`, while continuing to allow exact DeltaSetIndexMap aliases.
-- [ ] Reject non-identical nested map ranges at the upper uint64 boundary.
-- [ ] Verify caller-slice contents remain unchanged for every accepted and rejected boundary case.
+- [ ] Add deterministic randomized interval sets spanning the uint64 coordinate space, including empty/reversed ranges and unknown kinds.
+- [ ] Compare every generated set against an independent O(n²) pairwise-overlap oracle.
+- [ ] Reverse each generated input and verify acceptance/rejection is invariant under input order.
+- [ ] Verify neither original nor reversed caller slices are mutated.
 - [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. High-cardinality coverage now exercises sort and scan behavior; this stage probes arithmetic-free interval comparisons at the largest representable exclusive endpoint and ensures alias exceptions do not mask partial overlaps.
+**Status:** IN_PROGRESS. The existing exhaustive matrix covers a compact set of hand-selected coordinates; this stage extends differential validation across deterministic pseudo-random uint64 values and checks ordering invariance without introducing a new test file.
 
-**Acceptance:** Adjacent intervals ending at the maximum uint64 value are accepted, overlapping intervals are rejected except for exact map aliases, and caller slices are not mutated.
+**Acceptance:** 4,096 deterministic range sets match an independent pairwise oracle, produce the same result when reversed, and preserve both caller slices.
