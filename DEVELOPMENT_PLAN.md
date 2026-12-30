@@ -2366,18 +2366,30 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Require the full decoder to reject each malformed overlapping-structure fixture already covered by the extent helper (unsupported format, region-list/header alias, data/header alias, data/region alias, and child/child overlap).
 - [x] Preserve bounded reads and decoded-value budgets; no parser acceptance rule was weakened and no allocation was added to the preflight path.
 - [x] Commit regression coverage directly to `main`: `131d768e26122be900fa8a806fb5af4be2c5a215`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget|TestItemVariationStoreEncodedLengthRejectsOverlappingStructures' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses.
+- [x] Run `gofmt -w font_test.go` (exit 0).
+- [x] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget|TestItemVariationStoreEncodedLengthRejectsOverlappingStructures' -count=1 -v -timeout=180s` (exit 0).
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` (exit 0).
+- [x] Run full local `go test -p 1 ./... -json -timeout=300s` (exit 0; no fail, build-fail, or panic events).
+- [x] Review root `debug.log` (Blob SHA `6f3fb7872df37f90d87788ce6cb59bf5909bb5f5`, 24,744,154 bytes); checkout, pull, gofmt, focused, related, and full command blocks all have explicit exit 0 markers.
 - [x] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. The audit found an asymmetric test-coverage gap: the lightweight extent helper had explicit negative assertions for several malformed structures, while those same fixtures did not consistently assert rejection by the allocating decoder. The existing tests now enforce rejection by both paths. Local validation is pending; CI results remain ignored.
+**Status:** COMPLETED. The extent helper and full ItemVariationStore decoder now share negative regression assertions for missing region references, decoded-value-budget overflow, and malformed overlapping structures. The corrected budget fixture has a complete VariationRegionList and complete delta rows, so the full decoder reaches the intended budget guard. Validation log Blob SHA: `6f3fb7872df37f90d87788ce6cb59bf5909bb5f5`. CI results remain ignored.
 
 #### Stage 4616 validation follow-up — complete ItemVariationStore budget fixture
 
-- The latest user-run log (debug.log, blob `92ae3dc6544a54a7b905d2718206451950a1ff0a`) showed that the full suite failed only in `TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget/reject_decoded_value_budget_before_materialization`: the full decoder correctly reported truncated delta rows because the fixture allocated only one byte per item despite declaring 65,535 region indices.
-- Corrected the fixture to use 65,535 items × 257 valid regions, a complete VariationRegionList, and a complete byte-delta matrix (about 16.8 MB). This still exceeds the decoded-value budget while allowing the full decoder to reach the intended budget guard.
+- The earlier user-run log (debug.log, blob `92ae3dc6544a54a7b905d2718206451950a1ff0a`) exposed the malformed fixture: it declared 65,535 region indices but allocated only one byte per item. The full decoder correctly rejected truncated delta rows before reaching the budget check.
+- Corrected the fixture to use 65,535 items × 257 valid regions, a complete VariationRegionList, and a complete byte-delta matrix (about 16.8 MB).
 - Test-only correction committed directly to `main`: `bc43e4fbebdaeb45564ba450b4b9ec85dc34645c`.
-- Stage 4616 remains **IN PROGRESS** until the focused, related, and full local test commands pass. Continue to ignore CI results.
+- The corrected focused, related, and full local test commands all passed in the latest log. CI results remain ignored.
+
+## Font Stage 4617 — extend ItemVariationStore reader parity to delta-row encodings (2026-12-30)
+
+- Audit the shared structural invariants for compact and LONG_WORDS ItemVariationData rows in both `itemVariationStoreEncodedLength` and `parseOpenTypeItemVariationStore`.
+- Reuse the existing ItemVariationStore tests in `font_test.go`; do not add a new test file.
+- Add parity cases for truncated region-index arrays, truncated short-word delta rows, truncated LONG_WORDS delta rows, and trailing bytes / exact encoded extents where the two readers may differ.
+- Ensure fixtures are structurally valid up to the specific malformed boundary being tested, so an earlier unrelated validation error cannot mask the intended assertion.
+- Keep parser allocation and decoded-value budgets bounded; do not weaken acceptance checks merely to make the helper and decoder agree.
+- Commit directly to `main`; after the code commit, provide the exact focused, related, and full local test commands in the response.
+- Ignore all CI results.
+
+**Status:** IN PROGRESS. This stage continues the reader-parity audit after Stage 4616 established matching rejection behavior for missing region references, decoded-value-budget overflow, and overlapping structures. No implementation change is presumed until the remaining row-layout cases are inspected.
