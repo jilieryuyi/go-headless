@@ -5481,21 +5481,43 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file or production change.
 - [x] Add an explicit shared point list containing point 0, zero X/Y delta streams, and one trailing zero alignment byte.
 - [x] Assert the decoded tuple retains the explicit point index and both zero delta arrays, ensuring the alignment byte is consumed only after the tuple payload.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` records exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0 and explicit RUN/PASS for `shared_explicit_point_stream_accepts_trailing_zero_alignment`.
+- [x] Run focused packed delta and tuple payload/application/structural GVAR regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,418 run events, 18,422 pass events, seven skips, zero fail events.
+- [x] Inspect every root `debug*.log`: only `debug.log` exists; no panic, fatal, timeout, fail, or build-fail diagnostics. Verify tested checkout: runner pulled `d61edd95c..dee9e8d83`, which includes code/test commit `dcd487487d712e5613c117d87b24cb71c2dbfffa` and plan commit `dee9e8d83f8822a690ef02728fd6a312fc8ead0b`. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The shared explicit point stream retains point 0 and its zero X/Y deltas while the single trailing zero alignment byte is accepted.
+
+**Code/test commit:** `dcd487487d712e5613c117d87b24cb71c2dbfffa`.
+
+**Validation log:** root `debug.log`, Blob SHA `d3eef6e8c994c3442898d590c50fa9ae8eb39972`.
+
+---
+
+## Font Stage 4740 — reject duplicate point indices encoded in a GVAR word run (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedPointNumbersWithBudget`: duplicate cumulative point IDs are rejected for both byte and word runs by the shared zero-delta check.
+- [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file or production change.
+- [x] Add a two-entry word run whose zero deltas repeat point index 0.
+- [x] Assert the duplicate is rejected and the decoder returns no partial points, zero consumed bytes, and no all-points sentinel.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
-- [ ] Run focused packed delta and tuple payload/application/structural GVAR regressions.
+- [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
+- [ ] Run focused packed point/delta and GVAR tuple/application/structural regressions.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
 
-**Code/test commit:** `dcd487487d712e5613c117d87b24cb71c2dbfffa`.
+**Code/test commit:** `32bfb06af14991157a8c13429b0b9d0346721ad4`.
 
 **Next focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding
+ -count=1 -v -timeout=180s
 ```
 
 ---
