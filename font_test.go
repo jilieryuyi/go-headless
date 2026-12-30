@@ -68632,7 +68632,6 @@ func TestItemVariationStoreReadersAcceptAxesWithoutRegions(t *testing.T) {
 	}
 }
 
- 
 // TestItemVariationStoreReadersAcceptEmptyDataChildWithNoRegions verifies
 // that a zero-row ItemVariationData child with no region indices remains
 // valid when its VariationRegionList declares axes but contains no regions.
