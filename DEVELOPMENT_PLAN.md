@@ -6206,3 +6206,15 @@ go test -p 1 ./... -json -timeout=300s
 
 
 **Successful validation evidence:** root `debug.log`, Blob SHA `74515b2296d2525112704780c4556dda847871e2`, 24,952,455 bytes; 2026-12-31 03:55:43–03:56:17 +08:00. Runner pulled `1a8a682af..c48558ae9`, so checkout `c48558ae95e7cb2d939531a0c1b41bc78a4eb5a8` includes corrected test commit `e3d5968fb76aa4d887948a10b2e5b49dabea3c27`. `gofmt -w font_test.go`, focused structural test, GVAR regression group, `go vet ./...`, and full suite all exited 0. Full-suite JSONL: 18,471 RUN, 18,475 PASS, 7 SKIP, 0 FAIL, 0 BUILD FAIL.
+
+## Font Stage 4766 — cover GVAR phantom-metric outline-presence mismatches (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeGvarPhantomMetricsRejectInvalidResults` in `font_test.go`; do not add a test file.
+- [ ] Cover horizontal and vertical phantom-metric calculation when exactly one of the base and varied outlines is empty.
+- [ ] Verify both empty-to-nonempty and nonempty-to-empty transitions are rejected without changing existing valid empty-outline metric behavior.
+- [ ] Run gofmt, focused phantom-metric tests, the GVAR regression group, go vet, and the full test suite.
+- [ ] Inspect every root `debug*.log`; require the runner checkout to include the test commit and verify every command exit code and full-suite JSONL result. Ignore CI results.
+
+**Status:** IN PROGRESS. This is a focused regression-coverage addition for explicit guards already present in `applyGvarHorizontalPhantomMetrics` and `applyGvarVerticalPhantomMetrics`; no production behavior change is planned unless the new tests expose one.
+
+**Acceptance:** Both metric paths reject either direction of outline-emptiness mismatch, while existing tests for two empty outlines and two non-empty outlines continue to pass.
