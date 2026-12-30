@@ -4852,3 +4852,43 @@ go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
+
+
+## Font Stage 4715 — enforce normalized coordinate limits for GVAR shared tuples (2026-12-30)
+
+- [x] Inspect `parseGvarTable`: shared tuple coordinates are signed F2Dot14 values and must remain within the normalized interval [-1, 1].
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Cover both valid endpoints (-16384 and 16384), immediate out-of-range values (-16385 and 16385), and the signed 16-bit extremes (-32768 and 32767).
+- [x] Require invalid values to return the explicit shared-tuple axis range error; require valid endpoints to decode exactly to -1 and 1.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused GVAR structural parsing tests.
+- [ ] Run related GVAR offset and shared-tuple regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local test suite.
+- [ ] Inspect every root-level `debug*.log`; verify tested checkout contains the code commit and target JSONL subtests have explicit run/pass.
+- [ ] Ignore CI results.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This adds exact semantic boundary coverage for shared tuple coordinates without changing parser behavior. Font Stage 4714 remains awaiting its own local validation; its stale log evidence is not reused here.
+
+**Code commit:** pending commit creation.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+

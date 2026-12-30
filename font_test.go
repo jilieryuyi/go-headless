@@ -44760,6 +44760,39 @@ func buildGvarStructuralTestFont(gvar []byte, includeOutlines bool) *FontContain
 	}
 	appendTable("gvar", gvar)
 	return font
+	t.Run("shared tuple coordinates enforce normalized range boundaries", func(t *testing.T) {
+		for _, testCase := range []struct {
+			name       string
+			coordinate int16
+			wantError  bool
+		}{
+			{name: "minimum valid coordinate", coordinate: -16384},
+			{name: "maximum valid coordinate", coordinate: 16384},
+			{name: "one unit below minimum", coordinate: -16385, wantError: true},
+			{name: "one unit above maximum", coordinate: 16385, wantError: true},
+			{name: "minimum int16", coordinate: -32768, wantError: true},
+			{name: "maximum int16", coordinate: 32767, wantError: true},
+		} {
+			t.Run(testCase.name, func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, 1, [][]int16{{testCase.coordinate}}, false, [][]byte{nil})
+				parsed, err := parseGvarTable(data, 1, 1)
+				if testCase.wantError {
+					if err == nil || !strings.Contains(err.Error(), "gvar shared tuple 0 axis 0 is outside [-1, 1]") {
+						t.Fatalf("parse shared tuple coordinate %d error = %v; want normalized-range rejection", testCase.coordinate, err)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatalf("parse boundary shared tuple coordinate %d: %v", testCase.coordinate, err)
+				}
+				want := float64(testCase.coordinate) / 16384
+				if len(parsed.sharedTuples) != 1 || len(parsed.sharedTuples[0]) != 1 || parsed.sharedTuples[0][0] != want {
+					t.Fatalf("parsed shared tuple coordinate = %v; want %v", parsed.sharedTuples, want)
+				}
+			})
+		}
+	})
+
 }
 
 func TestFontContainerParsedGvarRequiresTrueTypeVariationTables(t *testing.T) {
