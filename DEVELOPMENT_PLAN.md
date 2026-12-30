@@ -1937,15 +1937,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Declare two ItemVariationData entries and test every incomplete top-level offset-array prefix (0–7 of 8 bytes).
 - [x] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to reject every incomplete prefix.
 - [x] Add an exact-completion control with two valid empty ItemVariationData records; verify logical decoded count, exact store extent, region-list range, and both physical child ranges.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestItemVariationStoreRejectsTruncatedDataOffsetTablePrefixes`.
-- [ ] Run related ItemVariationStore header/offset truncation, offset-order permutation, empty-child, overlap, region-list extent, and decoded-budget regressions.
+- [x] `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused `TestItemVariationStoreRejectsTruncatedDataOffsetTablePrefixes` passed (exit 0).
+- [x] Related `ItemVariationStore` regressions passed (exit 0).
+- [x] `go test ./... -timeout=300s` passed (exit 0); ignore CI results.
+- [x] Reviewed user-provided root `debug.log` (blob SHA `84a08b09c70d1c3a3cad7675e950e7b5c5553a91`) and recorded actual command exits.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** ACCEPTED. All five ItemVariationStore readers rejected every incomplete offset-array prefix (0–7 of 8 bytes); the complete two-entry offset table and exact child ranges were accepted. Formatting, the focused test, the ItemVariationStore regression suite, and the full local Go suite all passed (exit 0). Validation log blob SHA: `84a08b09c70d1c3a3cad7675e950e7b5c5553a91`. Test commit: `c6661bf263b036a19bd484db89475cdc3c87259b`.
+
+**Acceptance:** Every incomplete byte prefix of the top-level ItemVariationData offset array is rejected consistently by all five store readers, while the complete offset table and its two valid child ranges are accepted exactly.
+
+## Font Stage 4591 — verify all ItemVariationStore readers reject child offsets aliasing the fixed header (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a new test file or change production code without a demonstrated defect.
+- [ ] Build minimal one-entry and multi-entry stores whose ItemVariationData offsets point into the fixed header or the top-level offset array, including the final byte before `headerEnd`.
+- [ ] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to reject each alias before interpreting aliased bytes as child dimensions.
+- [ ] Add a valid exact-boundary control with the child beginning at the first byte after the complete offset array, while ensuring it does not overlap the VariationRegionList.
+- [ ] Run `gofmt -w font_test.go` and focused Stage 4591 coverage.
+- [ ] Run related ItemVariationStore offset-table truncation, child-overlap, offset-order, and exact-adjacency regressions.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST COMMITTED TO `main`; focused Stage 4590 validation pending. Test commit: `c6661bf263b036a19bd484db89475cdc3c87259b`.
+**Status:** PLANNED. Production readers already contain explicit `offset < headerEnd` guards; this stage adds a cross-reader regression contract to prevent future drift.
 
-**Partial user-local evidence (not acceptance):** Root `debug.log` blob SHA `9a338f035871e6e758b784df9ce04118b4f9acbd` records `gofmt -w font_test.go` exit 0 and `go test ./... -timeout=300s` exit 0. It does not contain the Stage 4590 focused test or its requested ItemVariationStore regression command, so those checks remain pending.
-
-**Acceptance:** Every incomplete byte prefix of the top-level ItemVariationData offset array is rejected consistently by all five store readers, while the complete offset table and its two valid child ranges are accepted exactly.
+**Acceptance:** Every reader rejects child offsets that alias the fixed header or any byte of the top-level offset array, while accepting a child that starts exactly at the first legal post-array location and is physically disjoint from the VariationRegionList.
