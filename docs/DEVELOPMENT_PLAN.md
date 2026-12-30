@@ -35312,3 +35312,32 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^(TestParseHVARRetainsRightSid
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^(TestDeltaSetIndexMapCountLimitsMatchAvarDecoder|TestParseDeltaSetIndexMapFormatsAndFallback|TestDeltaSetIndexMapEncodedLengthPreflight|TestParseOpenTypeDeltaSetIndexMapFormats|TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage)$' -count=1 -v -timeout=180s
 ```
+
+
+
+## Font Stage 4686 — repair maximum-glyph implicit delta boundary fixture (2026-12-30)
+
+- [x] Inspect the refreshed root `debug.log` from the local run. The focused Stage 4685 DeltaSetIndexMap/HVAR/VVAR parser tests passed.
+- [x] Identify the two full-suite failures in `TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID`: the HVAR and VVAR exact implicit-row-boundary subtests queried glyph 65,533, but the fixture initialized only the final hmtx/vmtx metric at glyph 65,534. Both tests therefore received a zero static advance/bearing before the expected delta was applied.
+- [x] Fix the shared in-test metric fixture to initialize all 65,535 long metric records, keeping the intended test focused on the ItemVariationStore implicit-row boundary rather than unrelated zero-valued base metrics.
+- [x] Keep the change in existing `font_test.go`; no new test file and no production-code change.
+- [ ] Run gofmt, the maximum-glyph HVAR/VVAR regression plus related DeltaSetIndexMap tests, then the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout includes code commit `2c5e4e001b23d353d916375d6f1b69e8d8226798`.
+
+**Status:** FIX COMMITTED TO `main`; local validation pending. The inspected full-suite log reported exactly two failing subtests, HVAR and VVAR exact implicit delta-row boundary; the focused Stage 4685 parser test command passed. The fixture correction is committed but has not yet been validated.
+
+**Failure evidence:** `font_test.go:71837` reported HVAR metrics `(77, 0)` instead of `(577, 10)`; `font_test.go:71877` reported VVAR metrics `(77, 0)` instead of `(977, 30)`.
+
+**Code commit:** `2c5e4e001b23d353d916375d6f1b69e8d8226798`.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID|TestDeltaSetIndexMapCountLimitsMatchAvarDecoder|TestParseDeltaSetIndexMapFormatsAndFallback|TestDeltaSetIndexMapEncodedLengthPreflight|TestParseOpenTypeDeltaSetIndexMapFormats|TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage)$' -count=1 -v -timeout=180s
+```
+
+**Full local suite after focused tests:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
