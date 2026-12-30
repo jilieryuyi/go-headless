@@ -4229,9 +4229,71 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Build a long-offset GVAR table containing two glyph records with odd byte lengths (one and three bytes).
 - [x] Assert the exact offset vector is `[0, 1, 4]`, proving long offsets are byte offsets and do not inherit the short-offset two-byte scaling or alignment padding.
 - [x] Compare each parsed glyph byte range against the original record bytes to detect inserted padding, truncation, or boundary drift.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+ -count=1 -v -timeout=180s`: exit 0; the new `long_offsets_preserve_odd-sized_glyph_record_boundaries` subtest explicitly ran and passed.
+- [x] Run related GVAR offset regressions, including high uint32 rejection, short-offset maximum, and long-offset ceiling: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,332 run events, 18,336 pass events, zero fail events, seven skip events.
+- [x] Inspect every root-level `debug*.log`; only `debug.log` exists. Blob SHA `0280bf51ffc60d6f3e0a9be3b48c4901ba29078f`, 24,814,776 bytes.
+- [x] Verify test provenance: `git pull` advanced local checkout from `d4df8822c` to `e88645aa0`, which contains code commit `e0d54610a38264486989407444ee96454ff4157e). Current `main` is `a954a229e97a8012239aef445caf1a7b828853c3`; comparison shows the only post-test change is `debug.log`.
+- [x] Ignore CI results; acceptance is based only on the user's local log.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The odd-sized long-offset record boundary regression passed in focused and full local test runs. No production parser change was needed.
+
+**Code commit:** `e0d54610a38264486989407444ee96454ff4157e`.
+
+**Tested checkout baseline:** `e88645aa0dd4b7ed0055a9e7d904a5ea6c223f6a`.
+
+**Validation log:** root `debug.log`, blob SHA `0280bf51ffc60d6f3e0a9be3b48c4901ba29078f`, 24,814,776 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+
+---
+
+## Font Stage 4701 — reject descending long GVAR glyph-data offsets (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Add malformed long-offset tables whose first and second interior offset entries each descend below their predecessor while remaining inside the glyph-data extent.
+- [x] Require both malformed tables to fail specifically with the GVAR glyph-offset monotonicity error, rather than passing or being rejected for an unrelated out-of-range condition.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`.
-- [ ] Run related GVAR offset regressions, including high uint32 rejection, short-offset maximum, and long-offset ceiling.
+- [ ] Run related GVAR offset regressions.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Inspect every root-level `debug*.log`, record blob SHA and actual exit statuses, and verify the test checkout contains this stage's code commit.
@@ -4239,7 +4301,7 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This adds parser regression coverage only; no production change is intended.
 
-**Code commit:** `e0d54610a38264486989407444ee96454ff4157e`.
+**Code commit:** `8ea386576304d96aa2a61c66efde22658d808cab`.
 
 **Focused local test command:**
 
