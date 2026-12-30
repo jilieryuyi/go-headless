@@ -69112,7 +69112,6 @@ func TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount(t *testing.T) 
 	}
 }
 
-
 // TestItemVariationStoreReadersAcceptMaximumMixedWidthItemCount verifies the
 // maximum row count with a two-column matrix split across signed int16 and
 // int8 payloads, including the per-row width transition.
