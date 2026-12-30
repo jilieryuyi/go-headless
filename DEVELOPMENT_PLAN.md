@@ -4905,28 +4905,39 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing malformed-payload cases in `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add rejection coverage for a non-zero one-byte record suffix.
 - [x] Add rejection coverage for two zero suffix bytes, ensuring padding cannot silently expand beyond one byte.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused GVAR tuple payload decoding tests.
-- [ ] Run related GVAR tuple application and structural parsing regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run the full local test suite.
-- [ ] Inspect every root-level `debug*.log`; verify tested checkout contains the code commit and target JSONL subtests have explicit run/pass.
-- [ ] Ignore CI results.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR tuple payload decoding tests: exit 0; parent test and both new malformed suffix subtests explicitly passed.
+- [x] Run related GVAR tuple application and structural parsing regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run the full local test suite: exit 0; 18,365 run events, 18,369 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `52e2b40a3491802bd41aba43a865b0d84a32a398`, 24,853,999 bytes. Both target subtests have explicit JSONL run/pass events.
+- [x] Verify test provenance: `git pull` advanced the checkout from `8dc721f15` to `c358da79d`; GitHub ancestry comparison confirms the tested checkout contains code commit `f61fe6037f1122af12203ecedaf42d35f9b6c70f`. All five commands exited 0 after the pull. JSONL events span `2026-12-30T23:50:34.9735689+08:00`–`2026-12-30T23:51:08.3252392+08:00`.
+- [x] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. Existing decoder logic already rejects both malformed suffixes; this stage locks down the exact record-padding boundary.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Both malformed suffixes are rejected, while the existing exact one-zero-byte alignment case remains accepted.
 
 **Code commit:** `f61fe6037f1122af12203ecedaf42d35f9b6c70f`.
+
+**Tested checkout baseline:** `c358da79d0e15f637775e05376189a7c47c57571`.
+
+**Validation log:** root `debug.log`, Blob SHA `52e2b40a3491802bd41aba43a865b0d84a32a398`, 24,853,999 bytes.
 
 **Focused local test command:**
 
 ```sh
-go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
+go test ./... -run '^TestOpenTypeGvarTuplePayloadDecoding
+---
+
+ -count=1 -v -timeout=180s
 ```
 
 **Related regression command:**
 
 ```sh
-go test ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplication|TestOpenTypeGvarStructuralParsing)$' -count=1 -v -timeout=180s
+go test ./... -run '^(TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplication|TestOpenTypeGvarStructuralParsing)
+---
+
+ -count=1 -v -timeout=180s
 ```
 
 **Full local test command:**
