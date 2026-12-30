@@ -3402,13 +3402,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4664 — extend malformed-range differential enumeration to seven-entry lists (2026-12-30)
 
-- [ ] Reuse the existing font_test.go; do not add a new test file.
-- [ ] Extend the exhaustive independent pairwise oracle to every ordered seven-range list drawn from all ten valid and malformed templates (10,000,000 combinations).
-- [ ] Preserve independent extent/kind validation, pairwise overlap rules, and caller-slice immutability checks for every generated list.
-- [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
-- [ ] Review the next root debug*.log, record its blob SHA and exact command statuses, then update this stage.
-- [x] After every code commit, provide the exact next local test command in the response.
+- [x] Reuse the existing font_test.go; no new test file.
+- [x] Extend the exhaustive independent pairwise oracle to every ordered seven-range list drawn from all ten valid and malformed templates (10,000,000 combinations).
+- [x] Preserve independent extent/kind validation, pairwise overlap rules, and caller-slice immutability checks for every generated list.
+- [x] Run `gofmt -w font_test.go`; root `debug.log` blob SHA `be9236e678499226cf22a0b1ef74f187bad89751`, exit 0.
+- [x] Run the focused oracle test; exit 0, 14.69 seconds.
+- [x] Run related variation-storage tests; exit 0. The oracle also passed in this suite (16.29 seconds).
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,275 run, 18,279 pass, 7 skip, zero fail/build-fail/panic; the seven-entry oracle passed in 9.73 seconds.
+- [x] Review root `debug.log`; blob SHA `be9236e678499226cf22a0b1ef74f187bad89751`. All six command blocks exited 0; pull baseline included commit `47e8e36`.
+- [x] Ignore CI results and provide the next local test command after every code commit.
 
-**Status:** IN_PROGRESS. Stage 4663 established exhaustive coverage through six-entry lists using ten templates, including three malformed categories. This stage adds seven-entry lists to probe denser combinations and interactions between malformed entries and overlap exceptions.
+**Status:** COMPLETED. All 10,000,000 ordered seven-entry inputs matched the independent pairwise oracle, with caller-slice immutability checked for both accepted and rejected inputs. Focused, related, and full local test commands passed. CI results are ignored.
 
 **Acceptance:** All 10,000,000 ordered seven-entry inputs agree with the independent reference model and leave caller slices unchanged.
+
+---
+
+## Font Stage 4665 — validate high-cardinality variation-storage range sets (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a new test file.
+- [ ] Validate 65,536 pairwise-disjoint ranges in ascending and descending input order.
+- [ ] Validate rejection of a 65,537-range input where a spanning interval overlaps the full set, guarding the running-maximum overlap scan at scale.
+- [ ] Verify the validator preserves caller input order and contents for accepted and rejected large inputs.
+- [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
+- [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN_PROGRESS. The exhaustive differential oracle covers short lists deeply; this stage complements it with large deterministic inputs that exercise sorting, the running-maximum scan, and caller-slice preservation at realistic high cardinality.
+
+**Acceptance:** The validator accepts 65,536 disjoint ranges regardless of input order, rejects a spanning overlap among 65,537 ranges, and never mutates either caller slice.

@@ -70992,3 +70992,54 @@ func TestValidateVariationStorageRangesUsesSortedRunningMaximum(t *testing.T) {
 		})
 	}
 }
+
+
+func TestValidateVariationStorageRangesScalesAndPreservesOrder(t *testing.T) {
+	const count = 1 << 16
+	ranges := make([]variationStorageRange, count)
+	for i := range ranges {
+		start := uint64(i)*4 + 1
+		ranges[i] = variationStorageRange{
+			start: start,
+			end:   start + 1,
+			kind:  variationRangeStore,
+		}
+	}
+
+	reversed := append([]variationStorageRange(nil), ranges...)
+	for left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 {
+		reversed[left], reversed[right] = reversed[right], reversed[left]
+	}
+	for name, input := range map[string][]variationStorageRange{
+		"ascending": ranges,
+		"descending": reversed,
+	} {
+		original := append([]variationStorageRange(nil), input...)
+		if err := validateVariationStorageRanges("HVAR", input); err != nil {
+			t.Fatalf("%s 65,536-range input rejected: %v", name, err)
+		}
+		for i := range input {
+			if input[i] != original[i] {
+				t.Fatalf("%s input mutated at index %d: got %+v want %+v", name, i, input[i], original[i])
+			}
+		}
+	}
+
+	// A long interval sorts before all children. The running-maximum scan
+	// must still detect the overlap at the far end of this large input.
+	overlapping := append([]variationStorageRange(nil), ranges...)
+	overlapping = append(overlapping, variationStorageRange{
+		start: 0,
+		end:   uint64(count)*4 + 4,
+		kind:  variationRangeHeader,
+	})
+	original := append([]variationStorageRange(nil), overlapping...)
+	if err := validateVariationStorageRanges("HVAR", overlapping); err == nil {
+		t.Fatal("65,537-range input with a spanning overlap unexpectedly accepted")
+	}
+	for i := range overlapping {
+		if overlapping[i] != original[i] {
+			t.Fatalf("overlapping input mutated at index %d: got %+v want %+v", i, overlapping[i], original[i])
+		}
+	}
+}
