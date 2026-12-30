@@ -24102,6 +24102,118 @@ func TestItemVariationStoreZeroRowDeltaPartitionsKeepExactExtents(t *testing.T) 
 	}
 }
 
+// TestItemVariationStoreRejectsTruncatedDataOffsetTablePrefixes ensures every
+// ItemVariationStore reader rejects a partial top-level ItemVariationData
+// offset array before consulting the VariationRegionList or child offsets.
+func TestItemVariationStoreRejectsTruncatedDataOffsetTablePrefixes(t *testing.T) {
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{
+			name: "region-index preflight",
+			fn:   validateItemVariationStoreRegionIndices,
+		},
+		{
+			name: "region-list range probe",
+			fn: func(b []byte) error {
+				_, _, err := itemVariationStoreRegionListRange(b)
+				return err
+			},
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+
+	// Two declared ItemVariationData entries require eight offset bytes after
+	// the fixed header. Exercise every incomplete prefix, including an empty
+	// offset array and the prefix missing only its final byte.
+	for offsetBytes := 0; offsetBytes < 8; offsetBytes++ {
+		data := make([]byte, 8+offsetBytes)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], 16) // Immediately after both offsets.
+		binary.BigEndian.PutUint16(data[6:8], 2)  // Two ItemVariationData entries.
+
+		t.Run(fmt.Sprintf("offset_bytes_%d_of_8", offsetBytes), func(t *testing.T) {
+			for _, check := range checks {
+				t.Run(check.name, func(t *testing.T) {
+					if err := check.fn(data); err == nil {
+						t.Fatalf("accepted truncated ItemVariationData offset table with %d of 8 bytes", offsetBytes)
+					}
+				})
+			}
+		})
+	}
+
+	// Exact completion of the offset array remains valid. Both empty child
+	// records begin after the four-byte empty VariationRegionList and must be
+	// retained in logical offset-table order by the decoder.
+	const (
+		regionOffset = 16
+		firstOffset  = 20
+		secondOffset = 26
+	)
+	data := make([]byte, 32)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], firstOffset)
+	binary.BigEndian.PutUint32(data[12:16], secondOffset)
+	// Empty VariationRegionList: zero axes and zero regions.
+	// Each ItemVariationData has a complete six-byte zero-dimension header.
+	for _, offset := range []int{firstOffset, secondOffset} {
+		binary.BigEndian.PutUint16(data[offset:offset+2], 0)
+		binary.BigEndian.PutUint16(data[offset+2:offset+4], 0)
+		binary.BigEndian.PutUint16(data[offset+4:offset+6], 0)
+	}
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("parse complete two-entry offset table: %v", err)
+	}
+	if store == nil || len(store.Data) != 2 {
+		t.Fatalf("decoded data entries = %+v; want two entries", store)
+	}
+	if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+		t.Fatalf("encoded extent = %d, error = %v; want %d and nil", extent, err, len(data))
+	}
+	if err := validateItemVariationStoreRegionIndices(data); err != nil {
+		t.Fatalf("validate complete offset table: %v", err)
+	}
+	start, end, err := itemVariationStoreRegionListRange(data)
+	if err != nil || start != regionOffset || end != firstOffset {
+		t.Fatalf("region-list range = [%d,%d), error = %v; want [%d,%d) and nil",
+			start, end, err, regionOffset, firstOffset)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	wantRanges := []variationStorageRange{
+		{start: firstOffset, end: firstOffset + 6, kind: variationRangeStore},
+		{start: secondOffset, end: secondOffset + 6, kind: variationRangeStore},
+	}
+	if err != nil || !reflect.DeepEqual(ranges, wantRanges) {
+		t.Fatalf("ItemVariationData ranges = %+v, error = %v; want %+v and nil", ranges, err, wantRanges)
+	}
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
