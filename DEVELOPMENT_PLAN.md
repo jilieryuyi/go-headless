@@ -1944,6 +1944,8 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST COMMITTED TO `main`; user-local formatting and validation pending. Test commit: `c6661bf263b036a19bd484db89475cdc3c87259b`.
+**Status:** TEST COMMITTED TO `main`; focused Stage 4590 validation pending. Test commit: `c6661bf263b036a19bd484db89475cdc3c87259b`.
+
+**Partial user-local evidence (not acceptance):** Root `debug.log` blob SHA `9a338f035871e6e758b784df9ce04118b4f9acbd` records `gofmt -w font_test.go` exit 0 and `go test ./... -timeout=300s` exit 0. It does not contain the Stage 4590 focused test or its requested ItemVariationStore regression command, so those checks remain pending.
 
 **Acceptance:** Every incomplete byte prefix of the top-level ItemVariationData offset array is rejected consistently by all five store readers, while the complete offset table and its two valid child ranges are accepted exactly.
