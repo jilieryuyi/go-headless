@@ -46071,6 +46071,59 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		t.Fatalf("base outline was mutated: %#v", base)
 	}
 
+	t.Run("inactive tuples still validate simple-outline point domains", func(t *testing.T) {
+		tests := []struct {
+			name  string
+			tuple decodedGvarTupleVariation
+		}{
+			{
+				name: "out-of-range sparse point",
+				tuple: decodedGvarTupleVariation{
+					peak: []float64{0.5}, points: []uint16{7},
+					xDeltas: []int16{1}, yDeltas: []int16{1},
+				},
+			},
+			{
+				name: "duplicate sparse points",
+				tuple: decodedGvarTupleVariation{
+					peak: []float64{0.5}, points: []uint16{1, 1},
+					xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
+				},
+			},
+			{
+				name: "sparse point and delta count mismatch",
+				tuple: decodedGvarTupleVariation{
+					peak: []float64{0.5}, points: []uint16{1, 2},
+					xDeltas: []int16{1}, yDeltas: []int16{1, 2},
+				},
+			},
+			{
+				name: "all-points tuple carries sparse indices",
+				tuple: decodedGvarTupleVariation{
+					peak: []float64{0.5}, allPoints: true, points: []uint16{1},
+					xDeltas: []int16{1, 1, 1, 1, 1, 1, 1},
+					yDeltas: []int16{1, 1, 1, 1, 1, 1, 1},
+				},
+			},
+			{
+				name: "all-points delta count mismatch",
+				tuple: decodedGvarTupleVariation{
+					peak: []float64{0.5}, allPoints: true,
+					xDeltas: []int16{1, 1, 1, 1, 1, 1},
+					yDeltas: []int16{1, 1, 1, 1, 1, 1, 1},
+				},
+			},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				_, _, err := applyGvarTupleVariationsToOutline(base, []decodedGvarTupleVariation{tc.tuple}, []float64{0})
+				if err == nil || !strings.Contains(err.Error(), "deltas") {
+					t.Fatalf("inactive malformed tuple error = %v, want point-domain validation error", err)
+				}
+			})
+		}
+	})
+
 	t.Run("shared decoded point indices remain read-only during application", func(t *testing.T) {
 		sharedPoints := []uint16{0, 2, 3, 6}
 		tuples := []decodedGvarTupleVariation{
