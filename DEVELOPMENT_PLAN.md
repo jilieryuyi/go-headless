@@ -3551,14 +3551,30 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4672 — exhaustive six-range permutation invariance fixtures (2026-12-30)
 
-- [ ] Add four representative six-range fixtures to the existing collision-heavy oracle test: disjoint ranges, exact map aliases, partial overlap, and same-extent wrong-kind overlap.
-- [ ] Enumerate all 720 permutations per fixture and compare each result with the independent O(n²) oracle.
-- [ ] Verify validation leaves every permuted input slice unchanged.
-- [ ] Assert exactly 2,880 permutations were checked.
-- [ ] Run gofmt, the exact focused test, related variation-storage regressions, and full local tests; ignore CI.
+- [x] Add four representative six-range fixtures to the existing collision-heavy oracle test: disjoint ranges, exact map aliases, partial overlap, and same-extent wrong-kind overlap.
+- [x] Enumerate all 720 index permutations per fixture and compare each result with the independent O(n²) oracle.
+- [x] Verify validation leaves every permuted input slice unchanged.
+- [x] Assert exactly 2,880 index permutations were visited.
+- [x] Run gofmt and the exact focused test; root `debug.log` blob SHA `71411858588eeb43264abca5d3437ba2d531959b`. Focused test exited 0 and explicitly passed (0.02s); related variation-storage suite exited 0; full suite exited 0.
+- [x] Full JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic.
+- [x] Ignore CI results; after every code commit provide the exact next local test command.
+
+**Status:** COMPLETED. The log confirms all 2,880 index permutations ran with independent-oracle agreement and input immutability. The focused test and related suite passed; the full local suite reported no failures.
+
+**Acceptance:** Every index permutation across the four fixtures agrees with the independent oracle and preserves caller-owned slices. The exact-map-alias fixture contains a duplicate value, so 2,880 counts index permutations rather than unique value sequences; Stage 4673 corrects that distinction.
+
+---
+
+## Font Stage 4673 — enumerate unique multiset permutations exactly once (2026-12-30)
+
+- [ ] Extend the existing exhaustive fixture table with an expected unique-permutation count for each fixture.
+- [ ] Deduplicate equal range values at each recursion depth so duplicate-valued index permutations are not counted repeatedly.
+- [ ] Assert 720 unique permutations for each all-distinct fixture and 360 for the exact-map-alias fixture (2,520 total).
+- [ ] Compare each unique ordering against the independent O(n²) oracle and retain per-ordering input immutability checks.
+- [ ] Run gofmt, the exact focused test, related variation-storage regressions, and full local tests; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and actual command statuses, then update this stage.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. Stage 4671 broadens randomized ordering coverage, while this stage adds a deterministic exhaustive check for four deliberately chosen edge-case classes. Six distinct entries produce 720 orderings per fixture; the total remains small enough for the existing test suite.
+**Status:** IN_PROGRESS. Stage 4672 exhaustively visited every index permutation, but the fixture with two identical exact-map aliases revisited identical value sequences. This stage makes the count precise by enumerating each distinct multiset ordering once.
 
-**Acceptance:** All 2,880 fixture permutations agree with the independent oracle and preserve caller-owned slices.
+**Acceptance:** Exactly 2,520 unique fixture orderings are checked (720 + 360 + 720 + 720), each agrees with the independent oracle, and no validation call mutates its input slice.

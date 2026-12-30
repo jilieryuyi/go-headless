@@ -71232,11 +71232,13 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 	// randomized permutations above provide breadth; exhaustive permutations
 	// make the order-independence guarantee deterministic for key edge cases.
 	exhaustiveFixtures := []struct {
-		name   string
-		ranges []variationStorageRange
+		name              string
+		wantPermutations int
+		ranges            []variationStorageRange
 	}{
 		{
 			name: "disjoint ranges",
+			wantPermutations: 720,
 			ranges: []variationStorageRange{
 				{start: 0, end: 2, kind: variationRangeHeader},
 				{start: 4, end: 6, kind: variationRangeStore},
@@ -71248,6 +71250,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		},
 		{
 			name: "exact map aliases",
+			wantPermutations: 360,
 			ranges: []variationStorageRange{
 				{start: 0, end: 2, kind: variationRangeMap},
 				{start: 0, end: 2, kind: variationRangeMap},
@@ -71259,6 +71262,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		},
 		{
 			name: "partial overlap",
+			wantPermutations: 720,
 			ranges: []variationStorageRange{
 				{start: 0, end: 5, kind: variationRangeHeader},
 				{start: 4, end: 8, kind: variationRangeStore},
@@ -71270,6 +71274,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		},
 		{
 			name: "same extent wrong kind",
+			wantPermutations: 720,
 			ranges: []variationStorageRange{
 				{start: 0, end: 2, kind: variationRangeMap},
 				{start: 0, end: 2, kind: variationRangeStore},
@@ -71284,6 +71289,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 	for _, fixture := range exhaustiveFixtures {
 		wantOK := wantValid(fixture.ranges)
 		permuted := append([]variationStorageRange(nil), fixture.ranges...)
+		fixturePermutationCount := 0
 		var visit func(int)
 		visit = func(index int) {
 			if index == len(permuted) {
@@ -71298,18 +71304,31 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 					}
 				}
 				permutationCount++
+				fixturePermutationCount++
 				return
 			}
+			// Skip equal values at each recursion depth so every distinct
+			// ordering of this multiset is checked exactly once.
+			seen := make(map[variationStorageRange]struct{}, len(permuted)-index)
 			for i := index; i < len(permuted); i++ {
+				candidate := permuted[i]
+				if _, exists := seen[candidate]; exists {
+					continue
+				}
+				seen[candidate] = struct{}{}
 				permuted[index], permuted[i] = permuted[i], permuted[index]
 				visit(index + 1)
 				permuted[index], permuted[i] = permuted[i], permuted[index]
 			}
 		}
 		visit(0)
+		if fixturePermutationCount != fixture.wantPermutations {
+			t.Fatalf("fixture %q unique permutation count = %d, want %d",
+				fixture.name, fixturePermutationCount, fixture.wantPermutations)
+		}
 	}
-	if permutationCount != 4*720 {
-		t.Fatalf("exhaustive permutation count = %d, want %d", permutationCount, 4*720)
+	if permutationCount != 3*720+360 {
+		t.Fatalf("exhaustive unique permutation count = %d, want %d", permutationCount, 3*720+360)
 	}
 }
 
