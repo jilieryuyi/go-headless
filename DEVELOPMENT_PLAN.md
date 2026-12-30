@@ -1911,3 +1911,21 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** TEST COMMITTED TO `main`; formatting and user-local validation pending. Test commit: `53bd4e02f464a24949d7e589832c0d643e386be3`.
 
 **Acceptance:** For every ordinary/LONG_WORDS wide-column partition (0–3 of 3), the decoder must preserve all signed delta values, all extent readers must accept the complete exact-boundary payload, and every incomplete payload prefix must be rejected consistently.
+
+## Font Stage 4589 — validate zero-row ItemVariationData extents (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; no new test file and no production change without a demonstrated defect.
+- [x] Cover ordinary and LONG_WORDS headers with zero rows and either zero or three region-index columns.
+- [x] For three region indices, exercise every legal wide-column count (0–3); for zero indices, exercise the zero-wide-column form.
+- [x] Verify decoded region indices are retained, the decoded delta matrix has zero rows, and the decoder accepts the exact table-boundary extent.
+- [x] Require encoded-length preflight and physical ItemVariationData range probing to agree on the exact end immediately after the region-index array, with no phantom row bytes.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreZeroRowDeltaPartitionsKeepExactExtents`.
+- [ ] Run Stage 4588 mixed-width partitions and related zero-row, LONG_WORDS, adjacency/overlap, exact-boundary, extent, and decoded-budget regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update both pending stages based on explicit local results.
+- [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** TEST COMMITTED TO `main`; formatting and user-local validation pending. Test commit: `9e73c64b8a2c3bf85355686dcd6a99fd5ed07808`.
+
+**Acceptance:** Zero-row ItemVariationData entries with ordinary or LONG_WORDS headers must be accepted; all extent readers must end exactly after the fixed header and region-index array, with no fabricated delta-row payload.
