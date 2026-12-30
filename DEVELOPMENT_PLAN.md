@@ -4392,9 +4392,52 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4703 — reject GVAR glyph-data offsets beyond the table (2026-12-30)
 
-- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
 - [x] Add an offset one byte beyond the table end and the maximum uint32 offset.
 - [x] Require both malformed directory values to fail specifically with `invalid gvar glyph variation data offset`.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR structural parsing tests: exit 0.
+- [x] Run related GVAR offset regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,343 run events, 18,347 pass events, seven skip events, zero fail events.
+- [x] Confirm the full JSONL stream explicitly records both malformed offsets (`offset_25` and `offset_4294967295`) and their parent test as run/pass.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `df2b49058ebaf5ffb86d28ac200a6e1e318f95cf`, 24,833,612 bytes.
+- [x] Verify test provenance: `git pull` advanced the checkout from `b6840e7c4` to `04faecef0`, which includes Stage 4703 code commit `7484c4c13797af12420a3cb22ff07b4ef05f90ac). Formatting, focused tests, related regressions, vet, and full tests all ran after the pull. Full JSONL events span `2026-12-30T22:46:04.4956123+08:00` to `22:46:38.236301+08:00`.
+- [x] Ignore CI results; acceptance is based only on the user's local log.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The parser rejects a glyph-data base offset beyond the table, including the maximum uint32 value. No production change was required.
+
+**Code commit:** `7484c4c13797af12420a3cb22ff07b4ef05f90ac`.
+
+**Tested checkout baseline:** `04faecef085f7df781aecff7a0c17d039c9490ce`.
+
+**Validation log:** root `debug.log`, Blob SHA `df2b49058ebaf5ffb86d28ac200a6e1e318f95cf`, 24,833,612 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4704 — accept GVAR glyph-data base at the exact table-end boundary (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Add short-offset and long-offset fixtures whose glyph-data base equals the exact table length and whose glyph record is empty.
+- [x] Require `parseGvarTable` to accept the inclusive table-end boundary and `glyphVariationData(0)` to return an empty record without tuples or serialized payload.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR structural parsing tests.
 - [ ] Run related GVAR offset regressions.
@@ -4403,9 +4446,9 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Inspect all root-level `debug*.log` files and verify this code commit is in the tested checkout.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. Parser behavior is unchanged; this stage adds exact-error regression coverage for out-of-table glyph-data directory offsets.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This is the inclusive-boundary counterpart to Stage 4703's out-of-range rejection cases. Parser behavior is unchanged unless validation exposes a defect.
 
-**Code commit:** `7484c4c13797af12420a3cb22ff07b4ef05f90ac`.
+**Code commit:** `21a09246b9440f2e62a8ae3581d77e02c192a3c5`.
 
 **Focused local test command:**
 
