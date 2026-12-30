@@ -43961,6 +43961,17 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("shared tuple extent overlapping glyph-data base by one byte is rejected", func(t *testing.T) {
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{nil})
+		sharedTupleEnd := uint32(gvarHeaderSize + 2*2 + 2)
+		binary.BigEndian.PutUint32(data[16:20], sharedTupleEnd-1)
+
+		if _, err := parseGvarTable(data, 1, 1); err == nil ||
+			!strings.Contains(err.Error(), "overlapping gvar shared tuples and glyph variation data") {
+			t.Fatalf("parse table with one-byte shared-tuple/glyph-data overlap error = %v; want overlap rejection", err)
+		}
+	})
+
 	t.Run("non-empty shared tuple offset immediately before offset-array end is rejected", func(t *testing.T) {
 		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{nil})
 		const offsetsEnd = gvarHeaderSize + 2*2
