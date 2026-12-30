@@ -71283,7 +71283,7 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 				{start: 12, end: 14, kind: variationRangeMap},
 				{start: 16, end: 18, kind: variationRangeHeader},
 			},
-		},,
+		},
 		{
 			name:             "deeply nested overlap with disjoint tail",
 			wantPermutations: 5040,
@@ -71353,8 +71353,8 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 				fixture.name, fixturePermutationCount, fixture.wantPermutations)
 		}
 	}
-	if permutationCount != 3*720+360 {
-		t.Fatalf("exhaustive unique permutation count = %d, want %d", permutationCount, 3*720+360)
+	if permutationCount != 3*720+360+5040+2520 {
+		t.Fatalf("exhaustive unique permutation count = %d, want %d", permutationCount, 3*720+360+5040+2520)
 	}
 }
 

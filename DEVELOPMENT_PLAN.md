@@ -3551,47 +3551,36 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4672 — exhaustive six-range permutation invariance fixtures (2026-12-30)
 
-- [x] Add four representative six-range fixtures to the existing collision-heavy oracle test: disjoint ranges, exact map aliases, partial overlap, and same-extent wrong-kind overlap.
-- [x] Enumerate all 720 index permutations per fixture and compare each result with the independent O(n²) oracle.
-- [x] Verify validation leaves every permuted input slice unchanged.
-- [x] Assert exactly 2,880 index permutations were visited.
-- [x] Run gofmt and the exact focused test; root `debug.log` blob SHA `71411858588eeb43264abca5d3437ba2d531959b`. Focused test exited 0 and explicitly passed (0.02s); related variation-storage suite exited 0; full suite exited 0.
-- [x] Full JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic.
-- [x] Ignore CI results; after every code commit provide the exact next local test command.
+- [x] Add four representative six-range fixtures and compare all 2,880 index permutations against the independent O(n²) oracle.
+- [x] Verify validation preserves every input slice.
+- [x] User root `debug.log` blob SHA `71411858588eeb43264abca5d3437ba2d531959b`; focused test, related suite, and full suite passed. Full JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail/build failure/panic.
 
-**Status:** COMPLETED. The log confirms all 2,880 index permutations ran with independent-oracle agreement and input immutability. The focused test and related suite passed; the full local suite reported no failures.
-
-**Acceptance:** Every index permutation across the four fixtures agrees with the independent oracle and preserves caller-owned slices. The exact-map-alias fixture contains a duplicate value, so 2,880 counts index permutations rather than unique value sequences; Stage 4673 corrects that distinction.
+**Status:** COMPLETED. The duplicate exact-map alias means 2,880 was an index-permutation count; Stage 4673 changed this to unique value orderings.
 
 ---
 
 ## Font Stage 4673 — enumerate unique multiset permutations exactly once (2026-12-30)
 
-- [x] Extend the exhaustive fixture table with an expected unique-permutation count for each fixture.
-- [x] Deduplicate equal range values at each recursion depth so duplicate-valued index permutations are not counted repeatedly.
-- [x] Assert 720 unique permutations for each all-distinct fixture and 360 for the exact-map-alias fixture (2,520 total).
-- [x] Compare each unique ordering against the independent O(n²) oracle and retain per-ordering input immutability checks.
-- [x] Run gofmt, exact focused test, related variation-storage regressions, and full local tests; ignore CI.
-- [x] Review root `debug.log`; blob SHA `9048a84e4cb0a0bf0a4e91e268dff29d3fa952c1`. Focused test and related suite exited 0; full suite JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic.
-- [x] After every code commit, provide the exact next local test command.
+- [x] Deduplicate equal range values at each recursion depth.
+- [x] Assert per-fixture unique counts 720, 360, 720, 720 (2,520 total).
+- [x] Compare each unique ordering with the independent O(n²) oracle and verify input immutability.
+- [x] User root `debug.log` blob SHA `9048a84e4cb0a0bf0a4e91e268dff29d3fa952c1`: focused test and related suite exited 0; full JSONL 18,283 run, 18,287 pass, 7 skip, 0 fail/build failure/panic.
+- [x] After each code commit provide the next local test command.
 
-**Status:** COMPLETED. The local log explicitly confirms the focused collision-heavy oracle test passed. The four fixtures produced exactly 2,520 unique multiset orderings (720 + 360 + 720 + 720), each checked against the independent oracle and for input immutability.
-
-**Acceptance:** Each distinct value ordering is visited exactly once; the expected per-fixture counts and total are asserted in the test.
-
+**Status:** COMPLETED. All 2,520 unique multiset orderings passed oracle and immutability checks.
 
 ---
 
 ## Font Stage 4674 — broaden unique exhaustive fixtures to seven ranges (2026-12-30)
 
-- [ ] Add a seven-range deeply nested overlap fixture with a disjoint tail (5,040 unique orderings).
-- [ ] Add a seven-range exact-map-alias fixture with adjacent extents (2,520 unique orderings).
-- [ ] Reuse per-depth value deduplication; compare every ordering with the independent O(n²) oracle and check input immutability.
-- [ ] Assert per-fixture unique ordering counts and 10,080 total additional orderings.
-- [ ] Run gofmt, exact focused test, related variation-storage regressions, and full local tests; ignore CI results.
-- [ ] Review the next root `debug*.log`, record its blob SHA and actual command statuses, then update this stage.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] Add a seven-range deeply nested overlap fixture with a disjoint tail (5,040 unique orderings).
+- [x] Add a seven-range exact-map-alias fixture with adjacent ranges (2,520 unique orderings).
+- [x] Reuse per-depth value deduplication; compare every ordering with the independent O(n²) oracle and check input immutability.
+- [x] Assert per-fixture unique ordering counts and 10,080 total orderings.
+- [ ] Verify the syntax repair and aggregate count update with gofmt and focused/related/full local tests.
+- [ ] Review the next root `debug*.log`, record its blob SHA and actual command statuses; ignore CI.
+- [ ] After every code commit, provide the exact next local test command.
 
-**Status:** IN_PROGRESS. The existing six-range fixtures cover four base relationships. This stage adds a deeper nesting chain and a mixed duplicate-alias/adjacency case at seven entries to stress the same order-independent validator over larger permutations.
+**Status:** IN_PROGRESS. The first Stage 4674 test run exposed an extra comma after the fourth fixture and a stale aggregate assertion expecting 2,520. The current repair fixes both. Failed log SHA: `a73252a1513a58ef2328bd2b6cbf59c281ce5374`; no test pass is claimed for that run.
 
-**Acceptance:** The two new fixtures contribute exactly 7,560 unique orderings (5,040 + 2,520); every ordering matches the independent oracle and leaves its input unchanged. Total exhaustive coverage across all six fixtures is 10,080 unique orderings.
+**Acceptance:** Six fixtures enumerate exactly 10,080 unique orderings (720 + 360 + 720 + 720 + 5,040 + 2,520); every ordering matches the independent oracle and preserves caller-owned input.
