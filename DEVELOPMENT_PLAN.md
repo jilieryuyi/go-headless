@@ -4782,6 +4782,47 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Build a valid one-axis table with one shared tuple and an empty glyph record.
 - [x] Move `glyphDataOffset` one byte into the shared tuple extent while keeping the directory offset-array boundary valid.
 - [x] Require the parser to return `overlapping gvar shared tuples and glyph variation data`.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR structural parsing tests: exit 0; target subtest has explicit verbose RUN/PASS and JSONL run/pass events.
+- [x] Run related GVAR offset and shared-tuple regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run the full local test suite: exit 0; 18,355 run events, 18,359 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `1d819ab90139834d8cc68998dffb1748bfdfc49f`, 24,852,830 bytes. The target JSONL subtest has explicit run/pass events.
+- [x] Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The parser rejects a one-byte overlap between a non-empty shared tuple extent and glyph variation data; no production parser change was needed.
+
+**Code commit:** `e15717dc6d6997f1dff4417716014e7150723b97`.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+**Tested checkout baseline:** `0558ad607e150de1aa9e0e9b4ccf27b82113eae3`, reached by `git pull` from `022d9a7f0`. All formatting, focused, related, vet, and full-suite commands exited 0 after the pull. Full JSONL events span `2026-12-30T23:27:33.4681101+08:00`–`2026-12-30T23:28:07.1064212+08:00`.
+
+
+---
+
+## Font Stage 4714 — reject GVAR shared-tuple extent truncated by one byte at table end (2026-12-30)
+
+- [x] Inspect `parseGvarTable`: non-empty shared tuple data must fit completely within the table before coordinates are decoded.
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Build a valid one-axis, one-shared-tuple table and move the shared tuple start to the final table byte, leaving only one of the required two coordinate bytes.
+- [x] Require rejection with `invalid gvar shared tuple extent`, exercising the exact one-byte table-end truncation boundary.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR structural parsing tests.
 - [ ] Run related GVAR offset and shared-tuple regressions.
@@ -4790,9 +4831,9 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Inspect every root-level `debug*.log`; verify tested checkout contains the code commit and target JSONL subtest has explicit run/pass.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This covers the exact one-byte upper-bound overlap for a non-empty shared tuple extent. Existing parser behavior is expected to reject it; no production change is intended.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This distinguishes a one-byte truncated shared tuple at the physical table boundary from the separate glyph-data overlap and offset-array lower-bound cases. No production parser change is intended.
 
-**Code commit:** `e15717dc6d6997f1dff4417716014e7150723b97`.
+**Code commit:** `04cf7d8a19735f43b4e2ab71ba8591500414ecec`.
 
 **Focused local test command:**
 
