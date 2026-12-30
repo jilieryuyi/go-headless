@@ -4695,17 +4695,60 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Set `sharedTuplesOffset` to zero while `sharedTupleCount` remains zero.
 - [x] Require parsing to succeed and produce no shared tuples.
 - [x] Verify the empty glyph variation record remains readable and contains no tuples or serialized payload.
+- [x] Run `gofmt -w font_test.go`: exit 0.
+- [x] Run focused GVAR structural parsing tests: exit 0; parent test and `empty_shared_tuple_offset_may_be_zero` explicitly recorded run/pass.
+- [x] Run related GVAR offset and shared-tuple regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run the full local test suite: exit 0; 18,353 run events, 18,357 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `9a249e63dcec35f83a31f7fb3c45d5121dfb377c`, 24,846,708 bytes.
+- [x] Verify test provenance: `git pull` advanced checkout from `cc7cac6cb` to `1d1d3f19d`, which contains code commit `f5b3a6df99bbf43538931197aa64db45d774ccf9). All recorded formatting, focused, related, vet, and full-suite commands exited 0. JSONL events span `2026-12-30T23:19:33.9662833+08:00`–`2026-12-30T23:20:06.9353474+08:00`.
+- [x] Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The parser accepts the zero shared-tuple offset sentinel when no shared tuples exist. No production parser behavior was changed.
+
+**Code commit:** `f5b3a6df99bbf43538931197aa64db45d774ccf9`.
+
+**Tested checkout baseline:** `1d1d3f19df42a4b18b23e82b148e24aaa02bdd89`.
+
+**Validation log:** root `debug.log`, Blob SHA `9a249e63dcec35f83a31f7fb3c45d5121dfb377c`, 24,846,708 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run TestOpenTypeGvarStructuralParsing -count=1 -v -timeout=180s
+```
+
+**Related regression command:**
+
+```sh
+go test ./... -run '^(TestOpenTypeGvarStructuralParsing|Test.*Gvar.*Offset|Test.*Gvar.*Shared)' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4712 — reject non-empty GVAR shared-tuple offset immediately before offset-array end (2026-12-30)
+
+- [x] Inspect `parseGvarTable` and the existing GVAR structural fixtures; positive shared-tuple extents must begin at or after `offsetsEnd`.
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Build a valid one-axis, one-shared-tuple table, then move `sharedTuplesOffset` to exactly one byte before `offsetsEnd`.
+- [x] Require rejection with the `invalid gvar shared tuple extent` error, covering the immediate lower-bound violation independently of the existing broader overlap case.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused GVAR structural parsing tests.
 - [ ] Run related GVAR offset and shared-tuple regressions.
 - [ ] Run `go vet ./...`.
 - [ ] Run the full local test suite.
-- [ ] Inspect every root-level `debug*.log`; verify the tested checkout contains the code commit and the target JSONL subtest has run/pass.
+- [ ] Inspect every root-level `debug*.log`; verify tested checkout contains the code commit and the target JSONL subtest has explicit run/pass.
 - [ ] Ignore CI results.
 
-**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. The parser explicitly treats a zero shared-tuple offset as an absent/unused offset when the shared-tuple count is zero. This stage adds direct regression coverage for that existing accepted sentinel case; no production parser behavior was changed.
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This adds a precise one-byte lower-bound regression for a non-empty shared tuple table. The existing parser already rejects the invalid extent, so no production change is needed.
 
-**Code commit:** `f5b3a6df99bbf43538931197aa64db45d774ccf9`.
+**Code commit:** `8d15429225280a44f407a16dd98568bfb467235a`.
 
 **Focused local test command:**
 
