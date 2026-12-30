@@ -74428,3 +74428,79 @@ func TestOpenTypeGvarTuplePayloadPointStreamBoundaries(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenTypeGvarSharedPointDomainAcrossTuples(t *testing.T) {
+	tests := []struct {
+		name         string
+		serialized   []byte
+		tupleHeaders []gvarTupleVariationHeader
+		pointCount   int
+		check        func(*testing.T, []decodedGvarTupleVariation)
+	}{
+		{
+			name: "shared all-points domain with private tuple override",
+			// Shared zero-count sentinel, then two all-point X/Y runs,
+			// followed by a private point-zero stream and its X/Y deltas.
+			serialized: []byte{0, 1, 5, 6, 1, 7, 8, 1, 0, 0, 0, 9, 0, 10},
+			tupleHeaders: []gvarTupleVariationHeader{
+				{dataSize: 6},
+				{dataSize: 7, privatePointNumbers: true},
+			},
+			pointCount: 2,
+			check: func(t *testing.T, got []decodedGvarTupleVariation) {
+				if len(got) != 2 {
+					t.Fatalf("decoded %d tuples, want 2", len(got))
+				}
+				if !got[0].allPoints || len(got[0].points) != 0 ||
+					!reflect.DeepEqual(got[0].xDeltas, []int16{5, 6}) ||
+					!reflect.DeepEqual(got[0].yDeltas, []int16{7, 8}) {
+					t.Fatalf("shared all-points tuple = %#v", got[0])
+				}
+				if got[1].allPoints || !reflect.DeepEqual(got[1].points, []uint16{0}) ||
+					!reflect.DeepEqual(got[1].xDeltas, []int16{9}) ||
+					!reflect.DeepEqual(got[1].yDeltas, []int16{10}) {
+					t.Fatalf("private override tuple = %#v", got[1])
+				}
+			},
+		},
+		{
+			name: "shared explicit point domain reused by multiple tuples",
+			// Shared point zero, then two independent X/Y payload pairs.
+			serialized: []byte{1, 0, 0, 0, 11, 0, 12, 0, 13, 0, 14},
+			tupleHeaders: []gvarTupleVariationHeader{
+				{dataSize: 4},
+				{dataSize: 4},
+			},
+			pointCount: 2,
+			check: func(t *testing.T, got []decodedGvarTupleVariation) {
+				if len(got) != 2 {
+					t.Fatalf("decoded %d tuples, want 2", len(got))
+				}
+				for i, want := range [][]int16{{11}, {13}} {
+					if got[i].allPoints || !reflect.DeepEqual(got[i].points, []uint16{0}) ||
+						!reflect.DeepEqual(got[i].xDeltas, want) {
+						t.Fatalf("tuple %d shared point/X data = %#v, want point [0], X=%v", i, got[i], want)
+					}
+				}
+				if !reflect.DeepEqual(got[0].yDeltas, []int16{12}) ||
+					!reflect.DeepEqual(got[1].yDeltas, []int16{14}) {
+					t.Fatalf("shared tuple Y deltas = (%v, %v), want ([12], [14])", got[0].yDeltas, got[1].yDeltas)
+				}
+			},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			glyph := &gvarGlyphVariationData{
+				sharedPointNumbers: true,
+				tuples:             tc.tupleHeaders,
+				serializedData:     tc.serialized,
+			}
+			got, err := glyph.decodeTupleVariations(tc.pointCount)
+			if err != nil {
+				t.Fatalf("decodeTupleVariations: %v", err)
+			}
+			tc.check(t, got)
+		})
+	}
+}
