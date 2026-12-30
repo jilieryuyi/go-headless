@@ -46529,6 +46529,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "ordinary zero coordinate", peak: []float64{-0.5}, coordinates: []float64{0}, want: 0},
 		{name: "ordinary zero peak ignores axis", peak: []float64{0}, coordinates: []float64{-1}, want: 1},
 		{name: "intermediate lower half", peak: []float64{0.5}, start: []float64{0.25}, end: []float64{1}, coordinates: []float64{0.375}, intermediate: true, want: 0.5},
+		{name: "positive intermediate lower boundary interpolation", peak: []float64{0.5}, start: []float64{0.25}, end: []float64{1}, coordinates: []float64{0.3125}, intermediate: true, want: 0.25},
 		{name: "intermediate upper half", peak: []float64{0.5}, start: []float64{0.25}, end: []float64{1}, coordinates: []float64{0.75}, intermediate: true, want: 0.5},
 		{name: "intermediate lower bound equals peak", peak: []float64{0.5}, start: []float64{0.5}, end: []float64{1}, coordinates: []float64{0.75}, intermediate: true, want: 0.5},
 		{name: "intermediate lower bound equals peak at peak coordinate", peak: []float64{0.5}, start: []float64{0.5}, end: []float64{1}, coordinates: []float64{0.5}, intermediate: true, want: 1},
