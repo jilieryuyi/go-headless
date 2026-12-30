@@ -1981,15 +1981,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4593 — reject ItemVariationData region-index arrays overlapping the VariationRegionList (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Add a zero-row ItemVariationData child whose complete six-byte header ends exactly at the VariationRegionList start but whose region-index array crosses into the list.
-- [ ] Use a valid region index and a structurally valid zero-axis/one-region list so rejection isolates the index-array physical overlap, not invalid references or malformed dimensions.
-- [ ] Require all five readers to reject the overlap and accept the exact-adjacency control where the child index array ends exactly at the region-list start.
-- [ ] Fix only readers demonstrated by the focused test to accept the overlap.
-- [ ] Run `gofmt -w font_variations.go font_test.go`, focused Stage 4593 coverage, related ItemVariationStore overlap/adjacency/offset regressions, and `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a zero-row ItemVariationData child whose complete six-byte header ends exactly at the VariationRegionList start but whose region-index array crosses into the list.
+- [x] Use a valid region index and a structurally valid zero-axis/one-region list so rejection isolates the index-array physical overlap, not invalid references or malformed dimensions.
+- [x] Require all five readers to reject the overlap and accept the exact-adjacency control.
+- [x] Fix the region-index preflight and region-list range probe to validate the complete encoded region-index array.
+- [x] Review user-provided root `debug.log` (blob SHA `63cde7c15c3307176c348af74aecf7eea4a152b5`): formatting, Stage 4593 focused test, and ItemVariationStore suite passed (exit 0); the first full suite and final JSON full suite failed due four existing HVAR/VVAR embedded-map diagnostic regressions.
+- [x] Preserve early map-overlap classification by checking map aliases against the six-byte ItemVariationData header before the region-list range probe in both HVAR and VVAR parsers.
+- [ ] Re-run the four HVAR/VVAR header-alias regression cases, Stage 4593 focused coverage, ItemVariationStore regressions, and full suite.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
-- [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST AND FIX COMMITTED; local validation pending. Test commit: `a9930980893db1dfacd44bfe91b281cf474340ba`; implementation fix commit: `d38dcf996934bbcda2b8f0bed9650ca14da47ce4`. The region-index preflight and region-list range probe now validate the complete encoded region-index array against the VariationRegionList range, not only the six-byte child header.
+**Status:** IMPLEMENTATION FIX COMMITTED; validation pending. Test commit: `a9930980893db1dfacd44bfe91b281cf474340ba`; index-array validation commit: `d38dcf996934bbcda2b8f0bed9650ca14da47ce4`. The user log showed all five readers correctly reject the index-array overlap and accept exact adjacency, but full tests exposed four HVAR/VVAR cases where a DeltaSetIndexMap embedded in the ItemVariationData fixed header corrupted the index count before overlap classification. The header-alias checks were moved ahead of the region-list range probe in HVAR commit `bf959d42c4f1aed7d37adad72ec0f59d87207165` and VVAR commit `92462d043fed085dbea3d428f46c7ea3a95e0fdc`. No acceptance until the focused legacy regression and full local suite pass. CI results remain ignored.
 
-**Acceptance:** All five readers reject a child whose region-index bytes overlap the VariationRegionList, and all five accept a child whose complete index array ends exactly at the list start.
+**Acceptance:** All five ItemVariationStore readers reject a child whose region-index bytes overlap the VariationRegionList, and accept a child whose complete index array ends exactly at the list start; HVAR/VVAR map-in-header overlap tests continue to report early overlap errors.
