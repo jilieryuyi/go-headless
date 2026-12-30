@@ -6186,15 +6186,15 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add a two-tuple fixture whose individual `dataSize` fields aggregate to exactly the available serialized payload extent.
 - [x] Add a paired fixture where the same two tuple sizes exceed the serialized extent by one byte; assert the glyph parser reports truncated serialized tuple data.
 - [x] Keep directory parsing and glyph-record parsing assertions separate so the test verifies the aggregate check in `glyphVariationData`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarStructuralParsing` and verify both aggregate-size boundary cases.
-- [ ] Run the packed point-number, packed delta, tuple payload, and structural GVAR regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect all root-level `debug*.log` files and verify the runner checkout includes this test commit.
-- [ ] Verify all command exit codes and full-suite JSONL outcomes; ignore CI results.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run focused `TestOpenTypeGvarStructuralParsing` and verify both aggregate-size boundary cases.
+- [x] Run the packed point-number, packed delta, tuple payload, and structural GVAR regression group.
+- [x] Run `go vet ./...`.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`.
+- [x] Inspect all root-level `debug*.log` files and verify the runner checkout includes this test commit.
+- [x] Verify all command exit codes and full-suite JSONL outcomes; ignore CI results.
 
-**Status:** IN PROGRESS. The exact-extent and one-byte-over-extent regression fixtures are committed to `main`; validation is pending.
+**Status:** COMPLETED. The corrected exact-extent and one-byte-truncated fixtures passed focused, regression-group, vet, and full-suite validation.
 
 **Initial test commit:** `3e0efd7480091594df0718e5592c95829d4846db`.
 **Corrected fixture commit:** `e3d5968fb76aa4d887948a10b2e5b49dabea3c27`.
@@ -6203,3 +6203,6 @@ go test -p 1 ./... -json -timeout=300s
 
 
 **Fixture correction (2026-12-31):** The first validation run exposed a test-fixture issue, not a confirmed parser defect: the shared helper pads odd-length glyph records when short offsets are used. That padding supplied the byte the truncated case intended to omit. Both paired aggregate-extent fixtures now use long offsets so the serialized extent is exact and the one-byte-short case remains genuinely truncated. The initial validation evidence is root `debug.log` (Blob SHA `fd27392ed920c36d383d3b2c248c931c6665c4bf`, 24,950,883 bytes; 2026-12-31 03:52:02–03:52:37 +08:00); runner checkout was `a68101d459b3bcc999dc51c685924160e547876c`. `go vet ./...` and `gofmt -w font_test.go` exited 0, but focused, regression-group, and full-suite commands each exited 1 because of the fixture issue above. Full-suite JSONL contained 18,471 run actions, 18,472 pass actions, 7 skips, 3 fail actions, and 0 build failures. Re-run the complete Stage 4765 validation against the corrected test commit before changing this stage to COMPLETED.
+
+
+**Successful validation evidence:** root `debug.log`, Blob SHA `74515b2296d2525112704780c4556dda847871e2`, 24,952,455 bytes; 2026-12-31 03:55:43–03:56:17 +08:00. Runner pulled `1a8a682af..c48558ae9`, so checkout `c48558ae95e7cb2d939531a0c1b41bc78a4eb5a8` includes corrected test commit `e3d5968fb76aa4d887948a10b2e5b49dabea3c27`. `gofmt -w font_test.go`, focused structural test, GVAR regression group, `go vet ./...`, and full suite all exited 0. Full-suite JSONL: 18,471 RUN, 18,475 PASS, 7 SKIP, 0 FAIL, 0 BUILD FAIL.
