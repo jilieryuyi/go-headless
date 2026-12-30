@@ -6363,12 +6363,25 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4772 — exercise degenerate GVAR intermediate-region boundaries (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` cases in `font_test.go` to cover intermediate regions whose lower bound equals the peak and whose upper bound equals the peak.
-- [ ] Verify the peak evaluates to one, interpolation on the non-degenerate side remains linear, and no division-by-zero/NaN scalar is produced.
-- [ ] Keep tests in the existing font test file; do not add a new test file.
-- [ ] Run gofmt, the focused scalar test, GVAR regression tests, go vet, and the full suite.
-- [ ] Inspect all root `debug*.log` files and verify tested commit ancestry, each command exit code, and JSONL results. Ignore CI results.
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` cases in `font_test.go` to cover intermediate regions whose lower bound equals the peak and whose upper bound equals the peak.
+- [x] Verify the peak evaluates to one, interpolation on the non-degenerate side remains linear, and no division-by-zero/NaN scalar is produced.
+- [x] Keep tests in the existing font test file; do not add a new test file.
+- [x] Run gofmt, the focused scalar test, GVAR regression tests, go vet, and the full suite.
+- [x] Inspect all root `debug*.log` files and verify tested commit ancestry, each command exit code, and JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — targeted boundary-test hardening based on the current scalar evaluator's explicit zero-width-side branches. No production behavior change is planned unless a test demonstrates a concrete defect.
-**Test commit:** `86d34706087501833a6f0fbf91b79c4cbcd41800` (four existing-table cases for degenerate lower/upper intermediate-region bounds).
+**Status:** COMPLETED AND VALIDATED ON `main`. The four positive-peak degenerate-boundary cases pass. No production behavior change was needed.
+**Test commit:** `86d34706087501833a6f0fbf91b79c4cbcd41800`.
+
+**Validation feedback (2026-12-31):** The only root-level matching log is `debug.log`, Blob SHA `5f0e1ed6e89d4446aa4ca5de53d3a667ae269e13` (24,975,150 bytes; retrieved text 24,975,114 characters). Runner `git pull` fast-forwarded from `8e354efaf` to `c84f2853f`, which includes the Stage 4772 test commit; current `main` HEAD `dbd81c7aaa5f7f09a335db9f05035a34301c4c60` is a descendant. All seven recorded operations exited 0: checkout, pull, `go vet ./...`, gofmt, focused scalar test, GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s`. Full-suite JSONL records 18,490 run, 18,494 pass, zero fail, and 7 skip. The optional TC39 suite skipped because its external Test262 checkout is absent. CI results ignored.
+
+## Font Stage 4773 — mirror degenerate GVAR region coverage for negative peaks (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go` with negative-peak cases where the lower bound equals the peak and where the upper bound equals the peak.
+- [ ] Verify the non-degenerate side interpolates linearly and the peak remains exactly one for both negative-region orientations.
+- [ ] Keep tests in `font_test.go`; do not add a test file or change production code unless a concrete defect is exposed.
+- [ ] Run gofmt, the focused scalar test, the GVAR regression group, go vet, and the full suite.
+- [ ] Inspect every root `debug*.log`, verify runner checkout ancestry and command exit codes, and parse full-suite JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS — symmetry coverage for negative peaks complements Stage 4772's positive-peak degenerate-boundary cases.
+**Test commit:** `d1612a3053242f82557ecec2b513c35739cc9d91` (four cases added to the existing scalar table).
 
