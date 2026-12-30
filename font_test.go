@@ -68971,7 +68971,6 @@ func TestItemVariationStoreReadersAcceptMaximumDataCount(t *testing.T) {
 	}
 }
 
-
 // TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount verifies that
 // the uint16 ItemVariationData item count is preserved when each decoded row
 // has zero region columns and therefore consumes no encoded delta bytes.
