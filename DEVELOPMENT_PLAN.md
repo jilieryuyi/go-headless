@@ -1929,3 +1929,21 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** ACCEPTED. User-local formatting, the combined focused Stage 4588/4589 test command, and the full Go suite all passed (exit 0). Validation log blob SHA: `9787460343cbfe63662d596fa1cba6d0b7bacf6c`. Test commit: `9e73c64b8a2c3bf85355686dcd6a99fd5ed07808`.
 
 **Acceptance:** Zero-row ItemVariationData entries with ordinary or LONG_WORDS headers must be accepted; all extent readers must end exactly after the fixed header and region-index array, with no fabricated delta-row payload.
+
+
+## Font Stage 4590 — reject every truncated ItemVariationStore data-offset table prefix (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a new test file or change production code without a demonstrated defect.
+- [x] Declare two ItemVariationData entries and test every incomplete top-level offset-array prefix (0–7 of 8 bytes).
+- [x] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to reject every incomplete prefix.
+- [x] Add an exact-completion control with two valid empty ItemVariationData records; verify logical decoded count, exact store extent, region-list range, and both physical child ranges.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestItemVariationStoreRejectsTruncatedDataOffsetTablePrefixes`.
+- [ ] Run related ItemVariationStore header/offset truncation, offset-order permutation, empty-child, overlap, region-list extent, and decoded-budget regressions.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** TEST COMMITTED TO `main`; user-local formatting and validation pending. Test commit: `c6661bf263b036a19bd484db89475cdc3c87259b`.
+
+**Acceptance:** Every incomplete byte prefix of the top-level ItemVariationData offset array is rejected consistently by all five store readers, while the complete offset table and its two valid child ranges are accepted exactly.
