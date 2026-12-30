@@ -67912,9 +67912,9 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 // The following VariationRegionList must never be allowed to complete a row.
 func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows(t *testing.T) {
 	type rowLayout struct {
-		name      string
-		longWords bool
-		wordCount int
+		name       string
+		longWords  bool
+		wordCount  int
 		indexCount int
 	}
 	layouts := []rowLayout{
@@ -67993,4 +67993,3 @@ func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows(t *testing.
 		}
 	}
 }
-
