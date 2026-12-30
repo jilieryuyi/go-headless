@@ -14025,6 +14025,13 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 			binary.BigEndian.PutUint16(data[14:], 10)
 			return data
 		}},
+		{name: "partial PostScript name ID", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 9)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 9)
+			binary.BigEndian.PutUint16(data[36:], 2)
+			return data
+		}},
 		{name: "instance coordinate outside axis range", mutate: func(data []byte) []byte {
 			data = append(data, make([]byte, 10)...)
 			binary.BigEndian.PutUint16(data[12:], 1)
