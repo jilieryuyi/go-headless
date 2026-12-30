@@ -74385,17 +74385,16 @@ func TestOpenTypeGvarTuplePayloadPaddingBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestOpenTypeGvarTuplePayloadPointStreamBoundaries(t *testing.T) {
-	pointStream := []byte{1, 0, 0} // one point, encoded point-index delta zero
+	pointStream := []byte{1, 0, 0}    // one point, encoded point-index delta zero
 	deltaStream := []byte{0, 5, 0, 7} // one X delta (+5), then one Y delta (+7)
 	tests := []struct {
-		name             string
-		privatePoints    bool
-		sharedPoints     bool
-		dataSize         uint16
-		payload          []byte
-		wantErr          bool
+		name          string
+		privatePoints bool
+		sharedPoints  bool
+		dataSize      uint16
+		payload       []byte
+		wantErr       bool
 	}{
 		{name: "private points and complete deltas", privatePoints: true, dataSize: 7, payload: append(append([]byte(nil), pointStream...), deltaStream...)},
 		{name: "private point stream truncated", privatePoints: true, dataSize: 2, payload: append(append([]byte(nil), pointStream...), deltaStream...), wantErr: true},
@@ -74408,8 +74407,8 @@ func TestOpenTypeGvarTuplePayloadPointStreamBoundaries(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			glyph := &gvarGlyphVariationData{
 				sharedPointNumbers: tc.sharedPoints,
-				tuples: []gvarTupleVariationHeader{{dataSize: tc.dataSize, privatePointNumbers: tc.privatePoints}},
-				serializedData: tc.payload,
+				tuples:             []gvarTupleVariationHeader{{dataSize: tc.dataSize, privatePointNumbers: tc.privatePoints}},
+				serializedData:     tc.payload,
 			}
 			got, err := glyph.decodeTupleVariations(1)
 			if tc.wantErr {
