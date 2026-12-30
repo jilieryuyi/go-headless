@@ -46656,6 +46656,45 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		})
 	}
 
+
+	t.Run("exact scalar product is independent of axis order", func(t *testing.T) {
+		tests := []struct {
+			name      string
+			factors   [3]float64
+			want      float64
+		}{
+			{name: "half-subnormal above tie: tiny first", factors: [3]float64{math.SmallestNonzeroFloat64, 0.5, math.Nextafter(0.5, 1)}, want: math.SmallestNonzeroFloat64},
+			{name: "half-subnormal above tie: tiny middle", factors: [3]float64{0.5, math.SmallestNonzeroFloat64, math.Nextafter(0.5, 1)}, want: math.SmallestNonzeroFloat64},
+			{name: "half-subnormal above tie: tiny last", factors: [3]float64{math.Nextafter(0.5, 1), 0.5, math.SmallestNonzeroFloat64}, want: math.SmallestNonzeroFloat64},
+			{name: "one-and-a-half-subnormal above tie: tiny first", factors: [3]float64{math.Ldexp(1, -1072), 0.75, math.Nextafter(0.5, 1)}, want: 2 * math.SmallestNonzeroFloat64},
+			{name: "one-and-a-half-subnormal above tie: tiny middle", factors: [3]float64{0.75, math.Ldexp(1, -1072), math.Nextafter(0.5, 1)}, want: 2 * math.SmallestNonzeroFloat64},
+			{name: "one-and-a-half-subnormal above tie: tiny last", factors: [3]float64{math.Nextafter(0.5, 1), 0.75, math.Ldexp(1, -1072)}, want: 2 * math.SmallestNonzeroFloat64},
+		}
+		for _, tc := range tests {
+			for _, intermediate := range []bool{false, true} {
+				mode := "ordinary"
+				start, end := []float64(nil), []float64(nil)
+				if intermediate {
+					mode = "intermediate"
+					start, end = []float64{0, 0, 0}, []float64{1, 1, 1}
+				}
+				t.Run(mode+"/"+tc.name, func(t *testing.T) {
+					got, err := evaluateGvarTupleScalar(
+						[]float64{1, 1, 1}, start, end,
+						[]float64{tc.factors[0], tc.factors[1], tc.factors[2]},
+						intermediate,
+					)
+					if err != nil {
+						t.Fatalf("evaluate scalar: %v", err)
+					}
+					if got != tc.want {
+						t.Fatalf("axis-order scalar = %g, want exact %g", got, tc.want)
+					}
+				})
+			}
+		}
+	})
+
 	t.Run("decoded tuple uses stored region metadata", func(t *testing.T) {
 		tuple := &decodedGvarTupleVariation{
 			peak:               []float64{0.5},
