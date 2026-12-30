@@ -34325,6 +34325,14 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 		{name: "axis map offset before tail", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[22:26], 8) }},
 		{name: "variation store axis count mismatch", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[35+12:35+14], 2) }},
 		{name: "unsupported delta map format", mutate: func(data []byte) { data[30] = 2 }},
+		{name: "axis map offset at table end", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[22:26], uint32(len(data)))
+			binary.BigEndian.PutUint32(data[26:30], 0)
+		}},
+		{name: "axis map truncated at table end", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[22:26], uint32(len(data)-1))
+			binary.BigEndian.PutUint32(data[26:30], 0)
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -34332,11 +34340,11 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 			switch tc.name {
 			case "truncated offsets":
 				data = data[:29]
-			case "axis map offset before tail":
-				tc.mutate(data)
-			case "variation store axis count mismatch":
-				tc.mutate(data)
-			case "unsupported delta map format":
+			case "axis map offset before tail",
+				"variation store axis count mismatch",
+				"unsupported delta map format",
+				"axis map offset at table end",
+				"axis map truncated at table end":
 				tc.mutate(data)
 			}
 			font := buildAvarNormalizationTestFont(data)
