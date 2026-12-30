@@ -2485,10 +2485,25 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a valid ItemVariationStore fixture with two axes, zero regions, zero ItemVariationData children, and unrelated trailing enclosing-table bytes.
 - [x] Assert decoder axis count and empty collections, exact encoded length (12 bytes), region-list range [8,12), and acceptance by both allocation-free probes.
 - [x] Commit the regression directly to `main`: `663ad0084223412ad1071a84ef2dfc422877e160`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptAxesWithoutRegions$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] The dedicated focused command in the prior instruction targeted the Stage 4620 test; this regression was exercised and passed in the related suite.
+- [x] Related `ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar` suite exited 0 and ran/passed all five subtests of `TestItemVariationStoreReadersAcceptAxesWithoutRegions`.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0; JSONL contained 18,145 run events and 18,149 pass events, with no fail/build-fail/panic events.
 - [x] After the code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. This adds the complementary zero-region/nonzero-axis case; Stage 4620 covered only the all-zero axes/regions/data case. No production parsing behavior changed. Await user-local validation of this new fixture. CI results remain ignored.
+**Status:** COMPLETED. User local root `debug.log` Blob SHA `d28b1e241f13eb92173808d5b59414c88d848aff` (24,768,107 bytes) confirms `git pull` advanced to `9eb37132e`, gofmt exited 0, the related ItemVariationStore/avar suite exited 0 and explicitly ran/passed all five checks of this regression, and the full JSONL suite exited 0 with no fail/build-fail/panic events. The dedicated focused command in the prior instruction targeted the Stage 4620 test rather than this new test, so Stage 4621 validation is claimed through the related and full-suite runs only. CI results remain ignored.
+
+
+## Font Stage 4622 — accept empty ItemVariationData when axes exist but regions do not (2026-12-30)
+
+- [x] Reuse `font_test.go`; do not add a test file.
+- [x] Add a valid ItemVariationStore fixture with two axes, zero regions, one empty ItemVariationData child, zero rows, and zero region indices.
+- [x] Assert decoded logical structure, exact encoded length (22 bytes), region-list range [12,16), physical child range [16,22), and acceptance by all five readers.
+- [x] Commit the regression directly to `main`: `4ee5d29aa2d7c483037f3c666ce4a227af0735cb`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyDataChildWithNoRegions$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN_PROGRESS. This tests the adjacent empty-child boundary beyond Stage 4621's no-child case. No production parsing behavior changed. Await user-local validation. CI results remain ignored.
