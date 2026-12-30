@@ -44994,7 +44994,7 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		{name: "maximum uint16 point index", data: []byte{2, 0x00, 255, 0x80, 0xff, 0x00}, maxPoints: 65536, want: []uint16{255, 65535}, wantUsed: 6},
 		{name: "word run", data: []byte{2, 0x81, 0, 10, 1, 0}, maxPoints: 300, want: []uint16{10, 266}, wantUsed: 6},
 		{name: "extended point count", data: []byte{0x80, 2, 1, 0, 1}, maxPoints: 4, want: []uint16{0, 1}, wantUsed: 5},
-		{name: "duplicate point indices", data: []byte{2, 1, 0}, maxPoints: 4, wantErr: true},
+		{name: "repeated point indices accumulate", data: []byte{2, 1, 0}, maxPoints: 4, want: []uint16{1, 1}, wantUsed: 3},
 		{name: "truncated extended count", data: []byte{0x80}, maxPoints: 8, wantErr: true},
 		{name: "truncated point run", data: []byte{2, 1}, maxPoints: 8, wantErr: true},
 		{name: "run exceeds declared count", data: []byte{1, 1, 2}, maxPoints: 8, wantErr: true},
@@ -45017,14 +45017,25 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		})
 	}
 
-	t.Run("duplicate word-run point indices fail atomically", func(t *testing.T) {
-		data := []byte{2, 0x81, 0, 0, 0, 0} // Two word deltas of zero produce the same cumulative point index.
+	t.Run("repeated word-run point indices are retained", func(t *testing.T) {
+		data := []byte{2, 0x81, 0, 0, 0, 0} // Two word deltas of zero repeat point zero.
 		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 2)
-		if err == nil || !strings.Contains(err.Error(), "duplicate gvar packed point number") {
-			t.Fatalf("duplicate word-run point error = %v, want duplicate-point error", err)
+		if err != nil {
+			t.Fatalf("decode repeated word-run point indices: %v", err)
 		}
-		if points != nil || consumed != 0 || allPoints {
-			t.Fatalf("duplicate word-run failure returned points=%v consumed=%d all=%v; want nil, 0, false", points, consumed, allPoints)
+		if !reflect.DeepEqual(points, []uint16{0, 0}) || consumed != len(data) || allPoints {
+			t.Fatalf("repeated word-run points = %v consumed=%d all=%v; want [0 0], %d, false", points, consumed, allPoints, len(data))
+		}
+	})
+	
+	 t.Run("repeated point index across runs is retained", func(t *testing.T) {
+		data := []byte{2, 0x00, 1, 0x00, 0}
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 4)
+		if err != nil {
+			t.Fatalf("decode repeated point across runs: %v", err)
+		}
+		if !reflect.DeepEqual(points, []uint16{1, 1}) || consumed != len(data) || allPoints {
+			t.Fatalf("cross-run repeated points = %v consumed=%d all=%v; want [1 1], %d, false", points, consumed, allPoints, len(data))
 		}
 	})
 
@@ -46235,13 +46246,6 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 				},
 			},
 			{
-				name: "duplicate sparse points",
-				tuple: decodedGvarTupleVariation{
-					peak: []float64{0.5}, points: []uint16{1, 1},
-					xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
-				},
-			},
-			{
 				name: "sparse point and delta count mismatch",
 				tuple: decodedGvarTupleVariation{
 					peak: []float64{0.5}, points: []uint16{1, 2},
@@ -46423,6 +46427,13 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			ends:   []int{2},
 			tuple:  &decodedGvarTupleVariation{allPoints: true, xDeltas: []int16{1, 2, 3, 4, 5, 6}, yDeltas: []int16{6, 5, 4, 3, 2, 1}},
 			want:   []GlyphPoint{{X: 1, Y: 6}, {X: 2, Y: 5}, {X: 3, Y: 4}, {X: 4, Y: 3}, {X: 5, Y: 2}, {X: 6, Y: 1}},
+		},
+		{
+			name:   "repeated sparse point deltas accumulate before IUP",
+			points: []GlyphPoint{{X: 0, Y: 0}, {X: 10, Y: 10}},
+			ends: []int{2},
+			tuple: &decodedGvarTupleVariation{points: []uint16{0, 0}, xDeltas: []int16{3, 4}, yDeltas: []int16{2, 5}},
+			want: []GlyphPoint{{X: 7, Y: 7}, {X: 7, Y: 7}, {}, {}, {}, {}},
 		},
 		{
 			name:    "sparse point outside glyph domain",
@@ -47752,6 +47763,22 @@ func TestOpenTypeGvarTupleApplicationRejectsFinalCoordinateOverflow(t *testing.T
 }
 
 func TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP(t *testing.T) {
+	t.Run("repeated component and phantom indices accumulate", func(t *testing.T) {
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1},
+			points: []uint16{0, 0, 5, 5},
+			xDeltas: []int16{3, 4, 5, 6},
+			yDeltas: []int16{-3, 1, 7, 8},
+		}
+		got, err := expandGvarCompositeTupleDeltas(2, &tuple)
+		if err != nil {
+			t.Fatalf("expand repeated composite point indices: %v", err)
+		}
+		want := []GlyphPoint{{X: 7, Y: -2}, {}, {}, {}, {}, {X: 11, Y: 15}}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("repeated composite deltas = %#v, want %#v", got, want)
+		}
+	})
 	tuple := decodedGvarTupleVariation{
 		peak:    []float64{1},
 		points:  []uint16{0, 5},
@@ -47996,7 +48023,7 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 		tuple decodedGvarTupleVariation
 	}{
 		{name: "point outside component and phantom domain", count: 1, tuple: decodedGvarTupleVariation{points: []uint16{5}, xDeltas: []int16{1}, yDeltas: []int16{1}}},
-		{name: "duplicate sparse point", count: 1, tuple: decodedGvarTupleVariation{points: []uint16{0, 0}, xDeltas: []int16{1, 1}, yDeltas: []int16{1, 1}}},
+		
 		{name: "all points length mismatch", count: 1, tuple: decodedGvarTupleVariation{allPoints: true, xDeltas: []int16{1}, yDeltas: []int16{1}}},
 		{name: "component budget", count: maxGlyphOutlineComponents + 1},
 	}
@@ -48017,13 +48044,6 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 			tuple: decodedGvarTupleVariation{
 				peak: []float64{0.5}, points: []uint16{5},
 				xDeltas: []int16{1}, yDeltas: []int16{1},
-			},
-		},
-		{
-			name: "duplicate sparse points",
-			tuple: decodedGvarTupleVariation{
-				peak: []float64{0.5}, points: []uint16{0, 0},
-				xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
 			},
 		},
 		{
