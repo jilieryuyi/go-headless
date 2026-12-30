@@ -5521,8 +5521,3 @@ go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding' -count=1 -v -tim
 
 ---
 
- -count=1 -v -timeout=180s
-```
-
----
-
