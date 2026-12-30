@@ -5865,13 +5865,41 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Verify mutations to one decoded tuple's axis vectors do not affect the other decoded tuple or the source headers.
 - [x] Verify mutations to the source header vectors do not affect either decoded tuple.
 - [x] Clarify the `decodedGvarTupleVariation` ownership contract, including that shared point-number slices are read-only and may be shared across tuples.
-- [ ] Run gofmt, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local test suite.
-- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; exit 0.
+- [x] Run focused tuple decoding and the five-test GVAR regression group; both exit 0. The axis-vector isolation subtest is present in the focused test output.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect all root `debug*.log`; only `debug.log` exists. Blob SHA `e966b1d2d1f87d924708cdb589e2b582b310f0eb`, 24,891,428 characters, fully fetched.
+- [x] Verify runner checkout: `git pull` fast-forwarded `678652f2e..57b706355`, which includes both Stage 4753 commits and plan state.
+- [x] Verify all five logged operations (pull, vet, gofmt, focused tuple test, GVAR regression group, full suite) exit 0. Log timestamps: 2026-12-31 02:48:10.782 +08:00 through 02:48:45.078 +08:00.
+- [x] Verify full-suite JSONL: 18,437 run events, 18,441 pass events (including package pass events), seven skips, zero fail/build-fail events. The 553 non-JSON lines are runner command/output/exit wrappers, not malformed test events. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Test and ownership-comment commits are on `main`; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Each decoded tuple's `peak`, `start`, and `end` vectors own independent storage even when source tuple headers share their backing arrays.
 
 **Test commit:** `65dd86400879b16fe6e8f5c7611d79b5ad619a36`.
 
 **Documentation commit:** `98011eb5bb763214c6f84c4f981859f79e914ee1`.
 
+**Tested checkout baseline:** `57b706355c494138e2bf2aa6dfd5552b9e702ec5`.
+
+**Validation log:** root `debug.log`, Blob SHA `e966b1d2d1f87d924708cdb589e2b582b310f0eb`.
+
 **Acceptance:** Every decoded tuple's `peak`, `start`, and `end` vectors own independent storage, even when multiple source tuple headers share the same backing arrays. Shared point-number domains remain intentionally reusable and read-only.
+
+
+---
+
+## Font Stage 4754 — preserve shared GVAR point-index slices during tuple application (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file.
+- [x] Apply multiple sparse tuples that deliberately reference the same decoded point-index slice.
+- [x] Verify tuple application leaves the shared point-index slice unchanged.
+- [x] Verify every tuple still observes the original point-index values after application.
+- [ ] Run gofmt, focused tuple application, the GVAR regression group, `go vet ./...`, and the full local test suite.
+- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+
+**Status:** IN PROGRESS. Regression test is committed directly to `main`; local validation is pending.
+
+**Test commit:** `ac9a61218bbc6ef8fcac5c1adb62228bf98ba0bf`.
+
+**Acceptance:** GVAR tuple consumers must treat shared decoded point-number slices as immutable and must not alter their contents during outline application.
