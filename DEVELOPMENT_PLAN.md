@@ -7025,18 +7025,24 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Verify packed outer/inner indices are checked against ItemVariationStore data/region counts before evaluation and malformed maps fail without panic or source mutation.
 - [x] Compare HVAR and VVAR map-reference validation across every metric slot; add the missing HVAR cross-slot outer/inner reference and source-immutability regression to existing `font_test.go`.
 - [x] Confirm no production parser defect is demonstrated; retain current format/count/entry bounds and implicit/fallback behavior.
-- [ ] Run the new HVAR cross-slot reference regression, existing DeltaSetIndexMap/HVAR/VVAR tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Run the new HVAR cross-slot reference regression, the full local JSONL suite, and `go vet ./...`; inspect all root `debug*.log`. Ignore CI results.
+- [x] Confirm all six new subtests pass and the full suite has no fail/build-fail events.
+- [x] Record that the broad HVAR/VVAR selector returned `no tests to run`; do not count it as focused-test evidence.
 
-**Status:** IN PROGRESS — source audit found HVAR had a narrower explicit missing-index regression than VVAR. Added one table-driven test covering missing outer and inner indices across advance-width, left-side-bearing, and right-side-bearing maps, with source-byte immutability assertions. No production change is justified; validation is pending.
+**Status:** COMPLETE — the new HVAR cross-slot reference regression passed all six combinations (three metric-map slots × missing outer/inner index). The full local JSONL suite exited 0 with 18,629 run events, 18,633 pass events, 7 skips, and zero fail/build-fail events; `go vet ./...` and formatting also exited 0. The attempted broad selector returned `no tests to run` and is explicitly excluded from focused coverage; the complete suite remains the coverage evidence for the existing tests.
 
 **Regression test commit:** `8cd0891ce720ff695793acdf6343da8777f280da`.
 
-**Next local test commands (run independently, one command per line):**
+**Verified feedback (2026-12-31):** The only root-level matching file is `debug.log` (blob SHA `129844ae89aaff4b5a46f92718753f44924b76be`, 25,073,143 bytes). The run window is 07:54:14.906–07:54:48.274 +08:00. Runner fast-forwarded to `7ab61dd05`, containing the test and plan changes. The exact HVAR regression command passed; full suite and vet exited 0. The broad regex command emitted `no tests to run` for every package and is not considered a pass for that focused group.
 
-```sh
-gofmt -w font_test.go
-go test -p 1 ./... -run '^TestParseHVARTableRejectsMissingDeltaSetReferencesAcrossMetricMaps$' -count=1 -v -timeout=180s
-go test -p 1 ./... -run '^(TestParseDeltaSetIndexMap.*|TestDeltaSetIndexMap.*|TestParseHVAR.*|TestGlyphHorizontalMetricsWithHVAR.*|TestParseVVAR.*|TestGlyphVerticalMetricsWithVVAR.*|TestVVAR.*|TestHVARVVAR.*)$' -count=1 -v -timeout=300s
-go vet ./...
-go test -p 1 ./... -json -timeout=300s
-```
+## Font Stage 4815 — audit avar 2.0 axis-index-map cardinality and VariationIndex validation (2026-12-31)
+
+- [ ] Verify the avar 2.0 AxisIndexMap count semantics against the fvar axis count, including shorter, exact, and longer maps.
+- [ ] Verify every encoded map entry's outer/inner VariationIndex reference, including entries not consumed by the current axis loop.
+- [ ] Confirm implicit mapping and last-entry fallback behavior for valid shorter maps.
+- [ ] Check map/store ordering, overlap, null-offset combinations, and malformed map precedence remain intact.
+- [ ] Add only specification-backed missing regressions to existing `font_test.go`; do not create a new test file.
+- [ ] Fix only demonstrated invalid acceptance or compatibility regressions.
+- [ ] Run focused avar 2.0 tests, related fvar/avar normalization tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — source review identified a boundary worth verifying: avar 2.0 decodes the full axis-index map but currently validates VariationIndex references only when an entry is consumed for an existing fvar axis. Confirm the specification's cardinality and unused-entry rules before changing behavior.
