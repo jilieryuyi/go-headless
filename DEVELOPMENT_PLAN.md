@@ -5117,7 +5117,7 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Confirm the handler closes `ancestorStarted` and `descendantStarted` unconditionally, although navigation retries can issue multiple requests to either endpoint.
 - [x] Protect retryable HTTP-handler notifications with per-channel `sync.Once` across 53 close sites in 15 related ancestor/descendant navigation regressions; this includes all eight tests explicitly associated with panic output events and adjacent retry-sensitive handlers.
 - [x] Keep the change in the existing `page_test.go`; do not add a test file.
-- [x] Restore `page_test.go` import ordering to gofmt's lexical order; local `gofmt` execution remains pending.
+- [x] Restore `page_test.go` import ordering to gofmt's lexical order; `gofmt -w page_test.go` exited 0 in the validated run.
 - [x] Inspect the latest root `debug.log`: `gofmt` exited 0, but the focused navigation package did not compile because `TestAncestorScriptFailurePreservesCommittedDescendantRuntime` referenced `descendantStartedOnce` without declaring it; no target tests ran.
 - [x] Add the missing per-test `var descendantStartedOnce sync.Once` beside `descendantStarted`; retain the idempotent handler notification.
 - [x] Re-run the 16 focused navigation regressions three times after the compile fix; all 48 executions passed.
@@ -5158,5 +5158,3 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 ```sh
 go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding$' -count=1 -v -timeout=180s
 ```
-
-**Pending adjacent task:** Font Stage 4722 (packed GVAR delta allocation-count boundary) remains locally unvalidated. Its next focused command is `go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s`.
