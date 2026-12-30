@@ -6640,10 +6640,23 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add a case where valid tiny intermediate factors underflow to zero but a later finite coordinate outside [-1, 1] is still rejected.
 - [x] Add a case where the accumulated scalar underflows to zero but a later finite peak outside [-1, 1] is still rejected.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. Later finite out-of-domain coordinates and peaks are rejected even after valid earlier intermediate factors underflow the accumulated scalar to zero.
+
+**Test commit:** f1cf2ed7498c79c52a437fc1eb8dfd06f6e03f13 (two cases added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The root tree contains exactly one matching log, `debug.log`, Blob SHA `93d3215b6eb57aad94e325f8fd901a234f06181d`, listed size 25,026,689 bytes (retrieved text length 25,026,653 characters). The full file parses into 103,963 JSON records and 894 non-JSON wrapper lines. The runner pulled `main` from `222ce6a39` to `81cc9f60e`; GitHub compare confirms the tested checkout contains test commit `f1cf2ed7498c79c52a437fc1eb8dfd06f6e03f13` (one commit ahead, no divergence). All eight recorded commands—checkout, pull, initial `go vet`, gofmt, focused scalar test, eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`—have explicit exit code 0. The focused test output explicitly passes both new cases. Full-suite JSONL spans 2026-12-31 05:57:26.4747278–05:57:59.4612601 +08:00 and contains 18,522 run, 18,526 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found. CI results ignored.
+
+## Font Stage 4791 — validate zero-peak GVAR axes after scalar underflow (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [ ] Add an ordinary-tuple case where two valid tiny factors underflow the accumulated scalar, but a later zero-peak axis with an out-of-range normalized coordinate is still rejected.
+- [ ] Add the corresponding intermediate-tuple case.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Complements the non-finite validation cases by proving finite but out-of-domain later-axis coordinates and peaks are not skipped after floating-point scalar underflow.
-
-**Test commit:** f1cf2ed7498c79c52a437fc1eb8dfd06f6e03f13 (two cases added to the existing scalar test table; no production code or new test file).
+**Status:** IN PROGRESS. This closes the remaining validation-order boundary where a later zero-peak axis must not bypass normalized-coordinate validation after prior factors have underflowed to zero. Tests remain grouped in the existing GVAR scalar table.
