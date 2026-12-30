@@ -2935,3 +2935,23 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** COMPLETED. The mixed-width LONG_WORDS boundary case is independently and suite-validated. All four ItemVariationStore readers agree that the int32-plus-int16 row ends exactly at the RegionList boundary without overlap or truncation.
 
 **Acceptance:** Every ItemVariationStore reader accepts the complete mixed-width LONG_WORDS row ending exactly at the RegionList boundary, while existing truncation and overlap cases remain rejected.
+
+---
+
+## Font Stage 4639 — accept an ordinary mixed-width delta row ending exactly at VariationRegionList (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a one-row ordinary ItemVariationData fixture with one int16 delta followed by one int8 delta, ending exactly at the VariationRegionList boundary.
+- [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
+- [x] Verify both signed decoded values (`-2345`, `-117`) and the exact physical child range.
+- [x] Commit the regression directly to `main`: `266463d9401f32fb156d451bf54aebd76f3bbb13`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMixedWidthDeltaRowEndingExactlyAtRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's root `debug.log` and exact command exit codes before marking validation complete.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This closes the remaining positive-boundary gap for the ordinary mixed-width row layout. Stages 4636–4638 already cover ordinary int8, LONG_WORDS int32, and LONG_WORDS int32-plus-int16 exact adjacency; this stage adds the ordinary int16-plus-int8 counterpart.
+
+**Acceptance:** All four ItemVariationStore readers accept a complete ordinary int16-plus-int8 delta row ending exactly at the VariationRegionList boundary, and the decoded signed values and child range agree.
