@@ -2247,14 +2247,14 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add `TestNormalizeVariationCoordinatesAvar2Format1AxisIndexMapCannotOverlapStore`: declare two format-1 map entries while placing only one physical entry before the immediately adjacent ItemVariationStore.
 - [x] Assert normalization rejects the map with the explicit axis-index-map/store overlap error, rather than accepting a byte from the store as the missing map entry.
 - [x] Commit the regression directly to `main`: `f89cd26d53f2e010af3a8cc188bb3ead62e04bd8`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2Format1AxisIndexMapCannotOverlapStore$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] The related `Avar|VariationCoordinates|VariationAxes|Fvar` suite passed (exit 0), including `TestNormalizeVariationCoordinatesAvar2Format1AxisIndexMapCannotOverlapStore`.
+- [ ] A standalone focused invocation was not separately recorded; the regression is confirmed by the related suite.
+- [ ] The full `go test -p 1 ./... -json -timeout=300s` command began, but the committed log ends mid-stream before its exit status; full-suite completion remains unverified.
+- [x] Reviewed root `debug.log` (Blob SHA `bf77fb391001fce7cbf5467de75e0d1bcd11b00a`): checkout, pull, gofmt, focused Stage 4610 test, and related avar suite all exited 0; no fail/build-fail/panic records appear in the readable log range.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. The regression covers the format-1-specific case where a wide entry count could make the decoder read beyond the map's physical extent and into an adjacent ItemVariationStore. CI results remain ignored.
+**Status:** IN PROGRESS — targeted and related validation passed; the full-suite command's completion is not verifiable from the truncated log. The regression covers the format-1-specific case where a wide entry count could make the decoder read beyond the map's physical extent and into an adjacent ItemVariationStore. CI results remain ignored.
 
 
 ## Font Stage 4610 — reject avar axis-index maps inside the ItemVariationStore region list (2026-12-30)
@@ -2263,11 +2263,12 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Extend reverse-order overlap coverage from the fixed ItemVariationStore header into the VariationRegionList payload. The fixture points the avar map offset at the region-list start, whose leading zero byte could otherwise be mistaken for a format-0 DeltaSetIndexMap header.
 - [x] Assert normalization returns the explicit axis-map / variation-store overlap error before interpreting the aliased bytes as an independent map.
 - [x] Commit directly to `main`: `a19105229d4857cb7e7ceffe5d82e6fe4c40bebd`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage. Do not infer local validation from GitHub or CI.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables` passed (exit 0).
+- [x] Related `Avar|VariationCoordinates|VariationAxes|Fvar` suite passed (exit 0), including the reverse-order VariationRegionList overlap case.
+- [ ] The full `go test -p 1 ./... -json -timeout=300s` command began, but the committed log ends mid-stream before its exit status; full-suite completion remains unverified.
+- [x] Reviewed root `debug.log` (Blob SHA `bf77fb391001fce7cbf5467de75e0d1bcd11b00a`): checkout, pull, gofmt, focused test, and related suite all exited 0; no fail/build-fail/panic records appear in the readable log range.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. The regression now covers a map offset inside the VariationRegionList, complementing the existing fixed-header overlap and map-before-store extent tests. The change is committed; formatting and local runtime validation remain pending.
+**Status:** IN PROGRESS — formatting, focused regression, and related avar validation passed; full-suite completion remains unverified because the log ends mid-stream. The regression now covers a map offset inside the VariationRegionList, complementing the existing fixed-header overlap and map-before-store extent tests.
