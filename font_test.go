@@ -46295,13 +46295,8 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 			pointCount = 129
 			tupleCount = 4064
 		)
-		sharedPoints := []byte{0x80, 0x81}
-		sharedPoints = append(sharedPoints, 0x3f)
-		sharedPoints = append(sharedPoints, 0)
-		sharedPoints = append(sharedPoints, make([]byte, 63)...)
-		for i := 2; i < 65; i++ {
-			sharedPoints[4+i-1] = 1
-		}
+		sharedPoints := []byte{0x80, 0x81, 0x3f, 0}
+		sharedPoints = append(sharedPoints, bytes.Repeat([]byte{1}, 63)...)
 		sharedPoints = append(sharedPoints, 0x3f)
 		sharedPoints = append(sharedPoints, bytes.Repeat([]byte{1}, 64)...)
 		sharedPoints = append(sharedPoints, 0x00, 1)
