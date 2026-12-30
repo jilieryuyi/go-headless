@@ -2314,11 +2314,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a case where the map offset points at the final physical byte of the avar table while the store offset is null; the incomplete map header/entry must be rejected without reading beyond the table.
 - [x] Keep the two cases in the existing malformed-avar table-driven test to avoid test-file and test-function proliferation.
 - [x] Commit directly to `main`: `b31fc2a7f15c17352e3f917ab5c609417816cfc8`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses. Ignore CI results.
-- [x] Keep all changes on `main`; after every code commit, provide the next local test command.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsMalformedAvar2$' -count=1 -v -timeout=180s` passed (exit 0); both new table-end cases passed.
+- [x] Related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0); no test/package failure, build failure, or panic records were found.
+- [x] Reviewed root `debug.log` (Blob SHA `7ab6e3e8f6280b71065b4f2c942fdc21694faeb1`, 24,570,741 bytes); checkout, pull, gofmt, focused, related, and full-suite command blocks all have explicit exit 0 markers. The full-suite JSON ends with package PASS events and exit 0.
+- [x] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This stage verifies the two terminal offset cases independently of ItemVariationStore overlap: an offset exactly at EOF and a map that begins at the last available byte.
+**Status:** COMPLETED. Both terminal avar table-boundary cases pass focused, related, and full local validation. An axis-index-map offset at EOF is rejected, and an incomplete map beginning at the final physical byte is rejected without an out-of-bounds read. Validation log Blob SHA: `7ab6e3e8f6280b71065b4f2c942fdc21694faeb1`. CI results remain ignored.
