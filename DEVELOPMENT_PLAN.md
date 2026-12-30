@@ -6002,22 +6002,48 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4758 — keep expanded composite GVAR delta buffers tuple-local (2026-12-31)
 
-- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; do not add a test file.
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; no new test file.
 - [x] Expand the same sparse decoded composite tuple twice and verify both calls return the expected component-plus-phantom delta domain.
 - [x] Mutate one expanded result and verify the other result remains unchanged.
 - [x] Verify neither expanded result aliases or mutates the tuple's shared decoded point-index or X/Y delta slices.
-- [x] Run gofmt, focused composite delta/application tests, the GVAR regression group, `go vet ./...`, and the full local test suite; all runner command blocks exited 0.
-- [x] Inspect the only root `debug*.log`: `debug.log`, Blob SHA `3f52ca119ca2e25fd83c5d98517260b640647aec`, 24,896,262 bytes and 104,174 lines; complete content fetched.
-- [x] Verify runner checkout: `git pull` fast-forwarded `7e8e0b9c9..c6ae8965c`, covering the original test commit and plan commit.
-- [x] Verify log JSONL: 18,442 run events, 18,446 pass events, seven skips, zero fail/build-fail events; timestamps 2026-12-31 03:10:20.2842269 +08:00 through 03:10:54.3274699 +08:00.
-- [ ] Re-run validation after correcting the test placement. The previous focused and full-suite runs did **not** execute the new subtest: inspection showed it had been inserted into `TestOpenTypeGvarTupleApplicationToOutline`, not this stage's composite test. Do not accept the previous green run as Stage 4758 validation.
+- [x] Correct the subtest placement so it runs inside the intended composite tuple application test.
+- [x] Run `gofmt -w font_test.go`; runner exit 0.
+- [x] Run the focused composite tuple application test; the `expanded_composite_deltas_own_independent_storage` subtest explicitly reports PASS.
+- [x] Run the six-test GVAR regression group; runner exit 0 and the new subtest explicitly reports PASS.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `beac8fce25bff346d1e566de7b81e9de760afa38`, 24,894,428 bytes; complete content fetched and parsed.
+- [x] Verify runner checkout: `git pull` fast-forwarded `8c1cf387f..2a4b47198`, covering the placement correction commit `1fd834386055ecfe15105d2954ff6b3108464392` and plan commit `2a4b47198c16ebda84b63d03c24611496994ea0c`.
+- [x] Verify full-suite JSONL: 18,442 run events, 18,446 pass events, seven skips, zero fail/build-fail events; timestamps 2026-12-31 03:13:53.209 +08:00 through 03:14:26.861 +08:00. No panic, fatal, timeout diagnostic, or build error. Ignore CI results.
 
-**Status:** IN PROGRESS. The misplaced regression subtest has been moved into the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` function and committed directly to `main`; validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Repeated composite tuple expansion returns fresh component-plus-phantom delta buffers, independent of decoded source slices and other expansion results.
 
 **Original test commit:** `d97c1d3bf16311678255956a80c0e9fb6bf15936`.
 **Placement correction commit:** `1fd834386055ecfe15105d2954ff6b3108464392`.
-**Previous runner baseline:** `c6ae8965c4ff6500d3f4c152846959a1a3e4c39d`.
-**Previous validation log:** `debug.log`, Blob SHA `3f52ca119ca2e25fd83c5d98517260b640647aec`.
+**Tested checkout baseline:** `2a4b47198c16ebda84b63d03c24611496994ea0c`.
+**Validation log:** root `debug.log`, Blob SHA `beac8fce25bff346d1e566de7b81e9de760afa38`.
 
 **Acceptance:** Each call to `expandGvarCompositeTupleDeltas` returns a fresh component-plus-phantom delta buffer, independent of the decoded tuple's source slices and every other expansion result.
+
+---
+
+## Font Stage 4759 — keep composite GVAR application results independent (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` in `font_test.go`; do not add a test file.
+- [x] Apply the same sparse decoded tuple twice through `applyGvarCompositeTupleVariations` and assert the expected accumulated component-plus-phantom domain on both calls.
+- [x] Mutate the first returned result and assert the second result remains unchanged.
+- [x] Assert the application path leaves shared peak metadata, sparse point indices, and X/Y delta vectors unchanged.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused composite tuple application test and verify the new subtest explicitly passes.
+- [ ] Run the six-test GVAR regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect every root `debug*.log` and verify the test runner fast-forwarded through both this stage's test and plan commits.
+- [ ] Verify all required local test commands exit 0 and the full-suite JSONL has no fail/build-fail events.
+
+**Status:** IN PROGRESS. The regression test is committed directly to `main`; local validation is pending.
+
+**Test commit:** `b9d0db9ec9eacdb8c53ee0c6120d0ae02e10d254`.
+
+**Acceptance:** Repeated calls to `applyGvarCompositeTupleVariations` must return independent result buffers and must not mutate shared decoded tuple inputs. Mutating one returned composite variation result must not affect another result or the decoded tuple's peak, point-index, or delta storage.
 
