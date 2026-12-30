@@ -2642,6 +2642,24 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ---
 
+## Font Stage 4630 — cover maximum all-word ItemVariationData region-index row (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a one-row ItemVariationData child with all 65,535 region-index entries and all 65,535 deltas encoded as signed int16 values.
+- [x] Verify signed int16 extrema and representative middle/final values, plus ordered valid region references.
+- [x] Verify decoded dimensions, row width, encoded extent, RegionList range, and physical child range.
+- [x] Commit code directly to `main`: `59fc2d83b11f4be5a917a245f1fbbcf7a67b2225`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumAllWordRegionIndexCount$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local debug log and exact exit codes before marking validation complete.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. Stage 4629 validates the maximum region-index count with a mixed int16/int8 row. This stage isolates the all-int16 branch at the same maximum index width, ensuring the maximum word-delta payload is decoded without a byte-width suffix. No production parser behavior is changed.
+
+---
+
 ## Font Stage 4629 — cover maximum nonempty ItemVariationData region-index count (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
