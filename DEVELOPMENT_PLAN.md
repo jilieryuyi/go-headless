@@ -4956,7 +4956,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover valid normalized endpoints for an intermediate-region start and end.
 - [x] Cover peak values immediately outside both normalized endpoints.
 - [x] Cover intermediate start/end values immediately outside the normalized range and signed int16 extremes.
-- [ ] Run `gofmt -w font_test.go`: this command is not present in the captured runner log; formatting step is not independently evidenced.
+- [x] Run `gofmt -w font_test.go`: exit 0, confirmed in the latest root `debug.log` (Blob SHA `86c5ac547d5fee408caa33234ad1558dc71146b5`, 532 bytes).
 - [x] Run focused GVAR structural parsing tests: exit 0; parent test and all eight new `intermediate_region_coordinate_boundaries` subtests have explicit verbose RUN/PASS evidence.
 - [x] Run related GVAR tuple decoding/application and intermediate-region regressions: exit 0.
 - [x] Run `go vet ./...`: exit 0.
@@ -4988,4 +4988,27 @@ go test ./... -run '^(TestOpenTypeGvarStructuralParsing|TestOpenTypeGvarTuplePay
 
 ```sh
 go test -p 1 ./... -json -timeout=300s
+```
+
+
+## Font Stage 4718 — enforce intermediate GVAR scalar region validation boundaries (2026-12-31)
+
+- [x] Inspect `evaluateGvarTupleScalar`: runtime validation checks intermediate-region axis bounds before scalar interpolation, including inactive axes.
+- [ ] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [ ] Cover exact normalized start/end boundaries (-1 and 1) in scalar evaluation.
+- [ ] Cover out-of-range intermediate start/end values and non-finite region coordinates (NaN and ±Inf).
+- [ ] Ensure invalid metadata is rejected even when the tuple axis would otherwise be inactive.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused GVAR tuple scalar evaluation tests.
+- [ ] Run related GVAR structural parsing and tuple application regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run the full local test suite and inspect all root-level `debug*.log` files for explicit test events, failures, and checkout provenance.
+- [ ] Ignore CI results.
+
+**Status:** TEST CASES PLANNED; IMPLEMENTATION NOT YET COMMITTED.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarTupleScalarEvaluation$' -count=1 -v -timeout=180s
 ```
