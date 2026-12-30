@@ -46602,6 +46602,8 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate underflowed scalar still validates later out-of-range peak", peak: []float64{1, 1, -1.0001}, start: []float64{0, 0, -1}, end: []float64{1, 1, 0}, coordinates: []float64{1e-200, 1e-200, -0.5}, intermediate: true, wantErr: true},
 		{name: "ordinary underflowed scalar still validates later zero-peak coordinate", peak: []float64{1, 1, 0}, coordinates: []float64{1e-200, 1e-200, 1.0001}, wantErr: true},
 		{name: "intermediate underflowed scalar still validates later zero-peak coordinate", peak: []float64{1, 1, 0}, start: []float64{0, 0, -1}, end: []float64{1, 1, 1}, coordinates: []float64{1e-200, 1e-200, 1.0001}, intermediate: true, wantErr: true},
+		{name: "intermediate underflowed scalar still validates later zero-peak start below normalized minimum", peak: []float64{1, 1, 0}, start: []float64{0, 0, -1.0001}, end: []float64{1, 1, 0}, coordinates: []float64{1e-200, 1e-200, 0}, intermediate: true, wantErr: true},
+		{name: "intermediate underflowed scalar still validates later zero-peak end above normalized maximum", peak: []float64{1, 1, 0}, start: []float64{0, 0, 0}, end: []float64{1, 1, 1.0001}, coordinates: []float64{1e-200, 1e-200, 0}, intermediate: true, wantErr: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
