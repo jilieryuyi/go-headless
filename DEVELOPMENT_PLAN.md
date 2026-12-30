@@ -6916,7 +6916,7 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS — regression coverage committed; local validation pending. Added exact-budget and one-over-budget tuple-delta cases to the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`, using the shared all-points sentinel and maximum legal glyph point domain. Added an explicit shared-point-list reuse assertion across tuple entries. No new test file, dependency, or production-code change.
 
-**Test commit:** `c66ba596f9ad56e72de31c866cd6007153b6cacd`.
+**Test commit:** `605c9f5eb379b180bf53922d8f6986d444de6bc4`.
 
 **Latest available test feedback before these changes:** Root `debug.log` (Blob SHA `1f1bdb713995963156266d81aa418ba4abc725bb`, 459 bytes) contains only `go vet ./...` with exit code 0, after fast-forward to `8fc6d45c8e652673328ffee4c4360ddfc83317df`. It does not include Stage 4807 tests or a full test run and predates the test commit. The current runner feedback is therefore insufficient to mark this stage complete.
 
