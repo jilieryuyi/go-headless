@@ -34357,7 +34357,7 @@ func TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix(t *testing.T) {
 func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 	for _, format := range []byte{0, 1} {
 		for _, count := range []uint32{maxFvarAxes, maxFvarAxes + 1, 1 << 16} {
-			if format == 0 && count > 1<<16-1 {
+			if format == 0 && count > (1<<16)-1 {
 				continue
 			}
 			t.Run(fmt.Sprintf("format_%d/count_%d", format, count), func(t *testing.T) {
@@ -34386,6 +34386,22 @@ func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 				}
 			})
 		}
+	}
+
+	// The generic HVAR/VVAR reader retains the wider 16-bit glyph-map limit;
+	// only avar's axis-index map is constrained by maxFvarAxes.
+	generic := []byte{1, 0, 0, 1, 0, 0}
+	generic = append(generic, make([]byte, 1<<16)...)
+	encodedLength, err := deltaSetIndexMapEncodedLength(generic)
+	if err != nil {
+		t.Fatalf("generic preflight rejected 65,536-entry format 1 map: %v", err)
+	}
+	mapping, decodedLength, err := parseDeltaSetIndexMap(generic)
+	if err != nil {
+		t.Fatalf("generic HVAR/VVAR decoder rejected 65,536-entry format 1 map: %v", err)
+	}
+	if encodedLength != len(generic) || decodedLength != len(generic) || len(mapping.entries) != 1<<16 {
+		t.Fatalf("generic map extent/entry count = %d/%d/%d; want %d/%d/%d", encodedLength, decodedLength, len(mapping.entries), len(generic), len(generic), 1<<16)
 	}
 }
 
