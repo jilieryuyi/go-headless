@@ -70470,11 +70470,13 @@ func TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthDeltaBorrowin
 	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
 	binary.BigEndian.PutUint16(data[childOffset+8:childOffset+10], 1)
 	offset := childOffset + 10
-	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(int32(-123456789)))
+	firstLongDelta := int32(-123456789)
+	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(firstLongDelta))
 	offset += 4
 	binary.BigEndian.PutUint16(data[offset:offset+2], uint16(int16(-2345)))
 	offset += 2
-	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(int32(987654321)))
+	secondLongDelta := int32(987654321)
+	binary.BigEndian.PutUint32(data[offset:offset+4], uint32(secondLongDelta))
 	offset += 4
 	// Only the first byte of the final int16 delta is present. The next byte
 	// would be the first byte owned by the sibling VariationRegionList.
