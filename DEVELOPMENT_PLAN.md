@@ -2094,3 +2094,21 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** ACCEPTED. The Stage 4598 regression was executed by the related ItemVariationStore command, and all 16 generated incomplete-row suffix cases passed across the four encodings. Formatting, related regressions, and the full local suite exited 0. The first focused command was the Stage 4596 adjacent permutation test, not Stage 4598; this command mismatch is explicitly retained in the record. Validation log blob SHA: `b260a65ca5ccbd0cd871235fc6186c96300c83ae`. Initial test commit: `b211c582b93453481b7d5bcf61759b524ec5226a`. Scope correction commits: `5ab6b61c7928f5d7a3c15cd3f7e6777b62cc903d`, `34eb481d151c895600a67172bcd26f0462c3e44f`, `cd99d24b993274beebf3b4baa7765e9d9240ad1f`, `885fcc3017a438ee58ada891013ccb2065851128`. CI results remain ignored.
 
 **Acceptance:** The three row-aware readers reject every incomplete final-row suffix for all four delta encodings, even when the following valid VariationRegionList occupies the missing bytes. The region-index preflight and region-list range probe retain their narrower contracts and are not required to parse delta rows.
+
+## Font Stage 4599 — reject truncated DeltaSetIndexMap entry payloads at every byte boundary (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add coverage for both DeltaSetIndexMap header formats (format 0 and format 1) and all four packed entry widths (1–4 bytes).
+- [x] For each format/width combination, reject every strict prefix of the encoded map through both `deltaSetIndexMapEncodedLength` and `parseOpenTypeDeltaSetIndexMap`.
+- [x] Verify complete maps are accepted, both readers report the same encoded extent, and trailing bytes are excluded from that extent.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused Stage 4599 test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix$' -count=1 -v -timeout=180s`.
+- [ ] Run related regressions: `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
+- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. Test commit: `9587826b8da21731212e13a3662ba47062dd3dfc`. CI results remain ignored.
+
+**Acceptance:** Both map readers reject every truncated prefix for both header formats and all four packed-entry widths, accept complete maps, and agree on the encoded extent without consuming trailing bytes.
+
