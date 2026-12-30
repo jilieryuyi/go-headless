@@ -69034,3 +69034,81 @@ func TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount(t *testing.T) 
 			ranges, childOffset, len(data))
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount verifies that
+// the maximum ItemVariationData row count remains valid when every row carries
+// one encoded signed-byte delta rather than an empty zero-width row.
+func TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount(t *testing.T) {
+	const (
+		itemCount       = 1<<16 - 1
+		headerEnd       = 12
+		regionStart     = headerEnd
+		childOffset     = regionStart + 10 // Four-byte list header plus one six-byte region.
+		childHeaderSize = 6
+		indexSize       = 2
+		deltaStart      = childOffset + childHeaderSize + indexSize
+	)
+	data := make([]byte, deltaStart+itemCount)
+
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionStart)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childOffset)
+	// One zero-axis region; its empty coordinate tuple is valid.
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 1)
+	// ItemVariationData: maximum row count, one byte-sized delta column.
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], itemCount)
+	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0)
+	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 1)
+	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
+	data[deltaStart] = 0x7f
+	data[deltaStart+1] = 0x80
+	data[deltaStart+2] = 0xff
+	data[deltaStart+itemCount/2] = 0x01
+	data[deltaStart+itemCount-1] = 0x80
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode maximum one-column item count: %v", err)
+	}
+	if len(store.Regions) != 1 || len(store.Data) != 1 {
+		t.Fatalf("decoded dimensions = regions:%d data:%d, want 1 and 1", len(store.Regions), len(store.Data))
+	}
+	if len(store.Data[0].RegionIndices) != 1 || store.Data[0].RegionIndices[0] != 0 {
+		t.Fatalf("decoded region indices = %v, want [0]", store.Data[0].RegionIndices)
+	}
+	rows := store.Data[0].Deltas
+	if len(rows) != itemCount {
+		t.Fatalf("decoded row count = %d, want %d", len(rows), itemCount)
+	}
+	for _, index := range []int{0, 1, 2, itemCount / 2, itemCount - 1} {
+		if len(rows[index]) != 1 {
+			t.Fatalf("row %d width = %d, want one", index, len(rows[index]))
+		}
+	}
+	if got := []int32{rows[0][0], rows[1][0], rows[2][0], rows[itemCount/2][0], rows[itemCount-1][0]}; !reflect.DeepEqual(got, []int32{127, -128, -1, 1, -128}) {
+		t.Fatalf("decoded boundary deltas = %v, want [127 -128 -1 1 -128]", got)
+	}
+
+	if length, err := itemVariationStoreEncodedLength(data); err != nil || length != len(data) {
+		t.Fatalf("encoded length = %d, error = %v; want %d and nil", length, err, len(data))
+	}
+	if err := validateItemVariationStoreRegionIndices(data); err != nil {
+		t.Fatalf("validate maximum one-column item count: %v", err)
+	}
+	if start, end, err := itemVariationStoreRegionListRange(data); err != nil ||
+		start != regionStart || end != childOffset {
+		t.Fatalf("region-list range = [%d,%d), error = %v; want [%d,%d)",
+			start, end, err, regionStart, childOffset)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe maximum one-column ItemVariationData range: %v", err)
+	}
+	if len(ranges) != 1 || ranges[0].start != childOffset || ranges[0].end != uint64(len(data)) {
+		t.Fatalf("ItemVariationData ranges = %#v; want one range [%d,%d)",
+			ranges, childOffset, len(data))
+	}
+}
