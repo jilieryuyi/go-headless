@@ -2080,7 +2080,10 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Cover ordinary word/byte, LONG_WORDS int32/int16, ordinary all-byte, and LONG_WORDS all-int16 row encodings.
 - [x] For each encoding, generate every incomplete final-row suffix from one missing byte through a fully missing row; keep the preceding row complete.
 - [x] Place a structurally valid VariationRegionList immediately after the truncated child so its bytes cannot be borrowed to complete the row.
-- [x] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to reject every truncated case.
+- [x] Scope truncation rejection to the three row-aware readers: full decoder, encoded-length preflight, and ItemVariationData range probe.
+- [x] Keep `validateItemVariationStoreRegionIndices` and `itemVariationStoreRegionListRange` outside this assertion: they deliberately validate region references / declared overlap boundaries without validating delta-row payload completeness. The first local run demonstrated this distinction; their acceptance is not a row-decoding defect.
+- [x] Reviewed root `debug.log` (blob SHA `4ca3442522c4c95994f564116f53bb03205f17d4`). `gofmt` exited 0; the focused command in the log targeted Stage 4596 rather than Stage 4598; related regression and full-suite commands exited 1 due the over-broad five-reader assertion. No build failure or panic was reported.
+- [x] Narrowed the test to the three readers that calculate/validate delta-row extents. Test correction commit: `5ab6b61c7928f5d7a3c15cd3f7e6777b62cc903d`.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused Stage 4598 test: `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows$' -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'ItemVariationStore|OpenTypeItemVariationStoreRejectsOverlappingSubtables' -count=1 -v -timeout=180s`.
@@ -2088,6 +2091,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** TEST COMMITTED; validation pending. Test commit: `b211c582b93453481b7d5bcf61759b524ec5226a`. CI results remain ignored.
+**Status:** TEST CORRECTED; validation pending. Initial test commit: `b211c582b93453481b7d5bcf61759b524ec5226a`. Scope correction: `5ab6b61c7928f5d7a3c15cd3f7e6777b62cc903d`. CI results remain ignored.
 
-**Acceptance:** Each of the five ItemVariationStore readers rejects every incomplete final-row suffix for all four delta encodings, including when the following valid VariationRegionList occupies the missing bytes; complete rows and existing adjacency cases remain unaffected.
+**Acceptance:** The three row-aware readers reject every incomplete final-row suffix for all four delta encodings, even when the following valid VariationRegionList occupies the missing bytes. The region-index preflight and region-list range probe retain their narrower contracts and are not required to parse delta rows.
