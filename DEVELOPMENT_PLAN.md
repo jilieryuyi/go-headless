@@ -6105,3 +6105,24 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** A composite GVAR tuple with scalar zero must still have valid axis metadata. Peak and coordinate axis counts must match; peak values and region bounds must be finite and in range; intermediate regions must have complete, valid bounds; and ordinary tuples must not carry intermediate-region coordinates.
 
+## Font Stage 4762 — validate inactive simple-outline GVAR tuple axis metadata (2026-12-31)
+
+- [x] Reuse the existing `TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates` in `font_test.go`; do not add a test file or change production code without a demonstrated defect.
+- [x] Add inactive simple-outline tuple cases for peak/coordinate axis-count mismatch, non-finite peak metadata, intermediate-region axis-count mismatch, invalid intermediate bounds, and ordinary tuples carrying intermediate coordinates.
+- [x] Give each case a valid all-points delta domain so the regression isolates axis metadata validation rather than point-domain validation.
+- [x] Assert each malformed tuple is rejected even when its normalized coordinate would otherwise make the tuple scalar zero.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates` and verify all five new subtests explicitly pass.
+- [ ] Run focused simple/composite inactive GVAR validation regressions together.
+- [ ] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect every root-level `debug*.log`, including `debug.log`, and verify the test runner checkout contains this commit.
+- [ ] Verify the full-suite JSONL has no fail/build-fail events and all package streams finish successfully. Ignore CI results.
+
+**Status:** IN PROGRESS. Five simple-outline integration regressions are committed; local validation is pending. The existing scalar evaluator already validates axis metadata before returning a zero scalar, so no production change is justified unless local execution exposes a defect.
+
+**Test commit:** `1d92091af639df1a446e455d01d9014fb8d73d40`.
+
+**Acceptance:** Simple-outline GVAR application rejects malformed tuple axis metadata even when the tuple is inactive at the requested coordinates. All-points deltas are otherwise structurally valid, ensuring each case specifically exercises scalar metadata validation.
+
