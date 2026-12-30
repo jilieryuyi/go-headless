@@ -67235,3 +67235,44 @@ func TestOpenTypeGDEFPropagatesItemVariationStoreDecodedBudget(t *testing.T) {
 		}
 	})
 }
+
+func TestItemVariationStoreReadersRejectChildrenOverlappingEmptyRegionList(t *testing.T) {
+	// The zero-dimensional VariationRegionList occupies [12,16). A valid
+	// empty ItemVariationData header at [14,20) overlaps its final two bytes.
+	// The child dimensions are all zero, so rejection must be based on
+	// physical structure overlap rather than malformed child contents.
+	data := []byte{
+		0, 1, 0, 0, 0, 12, 0, 1,
+		0, 0, 0, 14,
+		0, 0, 0, 0, // Empty VariationRegionList header at [12,16).
+		0, 0, 0, 0, 0, 0, // Empty ItemVariationData header at [14,20).
+	}
+	checks := map[string]func() error{
+		"decoder": func() error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func() error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"region-list range probe": func() error {
+			_, _, err := itemVariationStoreRegionListRange(data)
+			return err
+		},
+		"ItemVariationData range probe": func() error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err == nil {
+				t.Fatal("accepted overlapping ItemVariationData and VariationRegionList ranges")
+			}
+		})
+	}
+}
