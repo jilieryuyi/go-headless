@@ -35159,6 +35159,13 @@ gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageR
 - [x] Add nine disjoint ranges (362,880 unique permutations).
 - [x] Add a nine-range multiset with two duplicate map-alias pairs, a nested overlap, and a disjoint tail (90,720 unique permutations).
 - [x] Compare every unique ordering against the independent O(n²) oracle and verify input immutability; aggregate expected count is 524,160.
-- [ ] Run gofmt, focused oracle, related regressions, and full local JSONL suite; inspect the next root `debug*.log`.
+- [x] Root `debug.log` blob `09e724ed155a1a4e765628552d7565e847471232`: focused oracle, related regressions and full suite passed; 18,283 run, 18,287 pass, 7 skip, 0 fail. Baseline `a4db6f524` includes `e3f5d6274`.
 
-**Status:** IN PROGRESS. Test changes committed to `main` as `e3f5d6274ba39bda5fb9e99ee356b12af7229843`. Runtime validation is pending. No new test file or production code change.
+**Status:** COMPLETED.
+
+## Font Stage 4677 — translation invariance (2026-12-30)
+
+- [x] Add existing-file tests for translated valid and invalid storage ranges at five uint64 offsets, HVAR/VVAR, with input immutability.
+- [ ] Validate focused and full local suites using next root debug*.log; ignore CI.
+
+**Status:** IN PROGRESS. Commit `957a1265404b48e5a45a35d33cfcea32a3fc150a`.
