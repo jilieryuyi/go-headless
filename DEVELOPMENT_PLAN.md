@@ -2112,15 +2112,34 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 ## Font Stage 4600 — align avar DeltaSetIndexMap count preflight and decoder limits (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; no new test file.
-- [x] Confirm the generic HVAR/VVAR DeltaSetIndexMap preflight permits up to 65,536 entries, while avar's axis index map is constrained by `maxFvarAxes` (64); keep these distinct consuming-structure limits.
-- [x] Add a shared allocation-free count-limited extent helper. Keep `deltaSetIndexMapEncodedLength` on the generic 65,536-entry limit and apply the 64-axis limit to the avar parser.
-- [x] Add format 0 and format 1 boundary cases for 64, 65, and 65,536 entries; verify avar preflight and decoder agree, including format 1's nonzero high 16 bits.
-- [x] Preserve and explicitly test the generic HVAR/VVAR 65,536-entry format 1 map limit.
+- [x] Confirm generic HVAR/VVAR maps permit 65,536 entries while AVAR axis maps are bounded by `maxFvarAxes` (64).
+- [x] Add shared allocation-free count-limited extent validation; preserve the generic 65,536-entry limit.
+- [x] Cover format 0/1 boundary counts and verify preflight/decoder agreement, including format 1 high count bits.
+- [x] Explicitly test the generic HVAR/VVAR 65,536-entry format 1 map.
+- [x] User-local `gofmt -w font_test.go font_variations.go` passed (exit 0).
+- [x] Focused Stage 4600 test passed (exit 0); all format/count subtests passed.
+- [x] Related DeltaSetIndexMap/HVAR/VVAR/Avar regressions passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0).
+- [x] Reviewed root `debug.log` (Blob SHA `2ac86a56f4dfc2bd5089f41ede7c5d40c6256522`): all nine recorded commands exited 0; no test failures, build failures, or panics.
+- [x] Keep all changes on `main`; provide next test command after each code commit; ignore CI results.
+
+**Status:** COMPLETED. Production commit: `332bd2f2e055b9a1845fafeab263b9731d391887`; test commits: `09727ba2530f357a83915e88fe93ba5b8a81b7f4`, `d264174ffcbc39596f60753deb907674df26882e`. Validation log Blob SHA: `2ac86a56f4dfc2bd5089f41ede7c5d40c6256522`.
+
+**Acceptance:** AVAR preflight and decoder both enforce the 64-axis map bound while HVAR/VVAR retain the generic 65,536-entry glyph-map range.
+
+
+## Font Stage 4601 — reject partially encoded optional fvar instance PostScript name IDs (2026-12-30)
+
+- [x] Reuse the existing malformed-fvar table in `font_test.go`; no new test file.
+- [x] Inspect the fvar instance layout: the optional PostScript name ID occupies two bytes after the mandatory subfamily name ID, flags, and axis coordinates.
+- [x] Add a regression for an instance record with exactly one trailing byte after its mandatory fields.
+- [x] Reject the partial two-byte PostScript name ID while preserving the valid minimum-size record and complete/extended PostScript-name record cases.
 - [ ] Run `gofmt -w font_test.go font_variations.go`.
-- [ ] Run focused test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapCountLimitsMatchAvarDecoder$' -count=1 -v -timeout=180s`.
-- [ ] Run related regressions: `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
+- [ ] Run focused Stage 4601 test: `go test -p 1 ./... -run '^TestFontVariationAxesRejectMalformedFvarTables$' -count=1 -v -timeout=180s`.
+- [ ] Run related fvar/variation regressions: `go test -p 1 ./... -run 'Fvar|VariationAxes|VariationCoordinates|Avar' -count=1 -v -timeout=180s`.
 - [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
+- [ ] Review the next user-provided root `debug*.log`, record Blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. The AVAR parser now uses the same 64-axis bound as its allocation-free preflight, while generic HVAR/VVAR glyph maps retain their wider 65,536-entry limit. Production commit: `332bd2f2e055b9a1845fafeab263b9731d391887`; test commits: `09727ba2530f357a83915e88fe93ba5b8a81b7f4`, `d264174ffcbc39596f60753deb907674df26882e`. Plan update commit: `76d4ccb460bbf3f5770912d7d64eb682dde9bdc4`. CI results remain ignored.
+**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. The parser previously accepted an instance record with one byte of a two-byte optional PostScript name ID, silently treating the incomplete field as an extension. The new validation rejects that partial field without affecting exact-minimum records or complete optional IDs.
+
