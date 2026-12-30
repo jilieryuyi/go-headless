@@ -2393,3 +2393,10 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - Ignore all CI results.
 
 **Status:** IN PROGRESS. This stage continues the reader-parity audit after Stage 4616 established matching rejection behavior for missing region references, decoded-value-budget overflow, and overlapping structures. No implementation change is presumed until the remaining row-layout cases are inspected.
+
+#### Stage 4617 implementation update
+
+- Extended the existing `TestItemVariationStoreEncodedLengthRejectsTruncatedExtents` table in `font_test.go` so each malformed fixture is also passed to `parseOpenTypeItemVariationStore`; the full decoder must reject it as well.
+- Added explicit truncated compact byte-delta and LONG_WORDS delta-row fixtures. The compact fixture removes the complete required byte; the LONG_WORDS fixture retains only three of four required bytes. Both fixtures are structurally valid up to the intended row boundary.
+- Commits directly to `main`: `176d6f9e715a4fe8bfef66ff3a3d745f69a97f94` (reader parity assertions and cases), `f33a58dc5c6e0a98763bdeb720586176af5d5fc7` (tighten compact-row truncation fixture after checking the encoded layout).
+- Stage 4617 remains **IN PROGRESS** pending user-local gofmt, focused, related, and full test validation. CI results are ignored.
