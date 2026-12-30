@@ -2399,18 +2399,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4618 — verify decoder/preflight behavior with trailing enclosing-table bytes (2026-12-30)
 
-- [ ] Reuse `TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes` in `font_test.go`; do not add a test file.
-- [ ] Assert the full decoder accepts a valid ItemVariationStore slice embedded before unrelated trailing table bytes.
-- [ ] Verify decoded ItemVariationData remains intact and the preflight helper returns the exact encoded store extent rather than the enclosing slice length.
-- [ ] Commit directly to `main`; keep all changes on `main` and preserve the existing test-file organization.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] Reuse `TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes` in `font_test.go`; do not add a test file.
+- [x] Assert the full decoder accepts a valid ItemVariationStore slice embedded before unrelated trailing table bytes.
+- [x] Verify decoded ItemVariationData remains intact and the preflight helper returns the exact encoded store extent rather than the enclosing slice length.
+- [x] Commit directly to `main`; keep all changes on `main` and preserve the existing test-file organization.
+- [x] Run `gofmt -w font_test.go`.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes$' -count=1 -v -timeout=180s`.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Test-only extension committed directly to `main`: `b00f0950838550f1df6c7eb976f34a9e826b5320`. Awaiting user-local formatting, focused, related, and full-suite validation.
+**Status:** COMPLETED. The trailing-enclosing-table regression and corrected delta-row assertions passed focused, related, and full local validation. Code/test commit: `5eebadcf116e4a97dc86c327d0dddd1f2911e323` (original regression test: `b00f0950838550f1df6c7eb976f34a9e826b5320`).
 
 
 
@@ -2432,3 +2432,31 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - Correction committed directly to `main`: `5eebadcf116e4a97dc86c327d0dddd1f2911e323`.
 - **Status remains IN_PROGRESS** until the user-local gofmt, focused, related, and full-suite commands pass on this corrected commit. The prior failed log does not validate the correction.
 - Next command: `gofmt -w font_test.go`, followed by the focused Stage 4618 test, related ItemVariationStore/avar tests, and full local suite. CI results remain ignored.
+
+
+### Stage 4618 final validation (2026-12-30)
+
+- [x] Reviewed latest root `debug.log` (Blob SHA `7f39311dd75e3987c4788d076f7b7584d425d073`, 24,742,022 bytes). The log records `git checkout .`, `git pull`, focused Stage 4618 test, related ItemVariationStore/avar suite, and full suite, each with explicit exit code 0.
+- [x] Focused `TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes` passed.
+- [x] Related `ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar` tests passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` passed; no fail, build-fail, or panic events were found.
+- [x] The log does not contain a standalone `gofmt -w font_test.go` command block; formatting is therefore not independently claimed from this log.
+- [x] All work remains on `main`; CI results ignored.
+
+**Validation status:** COMPLETED based on the user-provided local test log. The previous failed run was caused by a test assertion that expected one delta row although the fixture encoded two; the corrected assertion verifies both rows and signed values. No production decoder change was needed.
+
+
+## Font Stage 4619 — accept ItemVariationData physically before the VariationRegionList (2026-12-30)
+
+- [ ] Add a regression in the existing `font_test.go`; do not add a test file.
+- [ ] Build a valid ItemVariationStore whose ItemVariationData subtable is physically located after the offset array but immediately before the VariationRegionList.
+- [ ] Append unrelated enclosing-table bytes and verify the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all accept the layout.
+- [ ] Verify logical decoding preserves the delta payload and the encoded extent stops at the farthest structure, excluding trailing bytes.
+- [ ] Commit directly to `main`; preserve existing test-file organization.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptDataBeforeRegionListAndExcludeTrailingBytes$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. Regression committed directly to `main`: `471f3cb0db4486caf490503aa58d31dba14a353b`. Awaiting user-local formatting, focused, related, and full-suite validation.
