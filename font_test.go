@@ -68879,3 +68879,95 @@ func TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices(t *testing.T
 		})
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptMaximumDataCount verifies the largest
+// uint16 ItemVariationData offset-table count while keeping every child empty.
+// The decoder and all structural readers must preserve logical order and agree
+// on the complete physical extent without exceeding the decoded-value budget.
+func TestItemVariationStoreReadersAcceptMaximumDataCount(t *testing.T) {
+	const dataCount = 1<<16 - 1
+	const childSize = 6
+	headerEnd := 8 + dataCount*4
+	regionStart := headerEnd
+	childrenStart := regionStart + 4 // Empty VariationRegionList.
+	data := make([]byte, childrenStart+dataCount*childSize)
+
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], uint32(regionStart))
+	binary.BigEndian.PutUint16(data[6:8], dataCount)
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 0)
+
+	for i := 0; i < dataCount; i++ {
+		childOffset := childrenStart + i*childSize
+		binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(childOffset))
+		// Every child has zero rows, zero wide deltas, and zero indices.
+	}
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil {
+				return err
+			}
+			if store.AxisCount != 0 || len(store.Regions) != 0 || len(store.Data) != dataCount {
+				return fmt.Errorf("decoded store = axes:%d regions:%d data:%d; want 0, 0, %d",
+					store.AxisCount, len(store.Regions), len(store.Data), dataCount)
+			}
+			if len(store.Data[0].RegionIndices) != 0 || len(store.Data[0].Deltas) != 0 ||
+				len(store.Data[dataCount-1].RegionIndices) != 0 || len(store.Data[dataCount-1].Deltas) != 0 {
+				return fmt.Errorf("boundary children are not empty")
+			}
+			return nil
+		},
+		"encoded-length preflight": func() error {
+			length, err := itemVariationStoreEncodedLength(data)
+			if err != nil {
+				return err
+			}
+			if length != len(data) {
+				return fmt.Errorf("encoded length = %d, want %d", length, len(data))
+			}
+			return nil
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"region-list range probe": func() error {
+			start, end, err := itemVariationStoreRegionListRange(data)
+			if err != nil {
+				return err
+			}
+			if start != uint64(regionStart) || end != uint64(childrenStart) {
+				return fmt.Errorf("region-list range = [%d,%d), want [%d,%d)",
+					start, end, regionStart, childrenStart)
+			}
+			return nil
+		},
+		"ItemVariationData range probe": func() error {
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil {
+				return err
+			}
+			if len(ranges) != dataCount {
+				return fmt.Errorf("physical range count = %d, want %d", len(ranges), dataCount)
+			}
+			if ranges[0].start != uint64(childrenStart) ||
+				ranges[0].end != uint64(childrenStart+childSize) ||
+				ranges[dataCount-1].start != uint64(childrenStart+(dataCount-1)*childSize) ||
+				ranges[dataCount-1].end != uint64(len(data)) {
+				return fmt.Errorf("boundary physical ranges = [%d,%d) ... [%d,%d), want first child and final child extents",
+					ranges[0].start, ranges[0].end, ranges[dataCount-1].start, ranges[dataCount-1].end)
+			}
+			return nil
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("rejected maximum ItemVariationData count: %v", err)
+			}
+		})
+	}
+}
