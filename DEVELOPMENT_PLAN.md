@@ -6670,10 +6670,26 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add a case where two valid tiny intermediate factors underflow the scalar, but a later zero-peak axis with a start below -1 is still rejected.
 - [x] Add a case where two valid tiny intermediate factors underflow the scalar, but a later zero-peak axis with an end above 1 is still rejected.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. Intermediate zero-peak region start/end bounds remain validated even after earlier valid factors underflow the accumulated scalar.
+
+**Test commit:** 244fb4afc5939b0e26c580cb00c4403ee8337ba9 (two cases added to the existing scalar table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The root tree contains exactly one matching file, `debug.log`, Blob SHA `915cf00e491edec27b1ea0e313b81b585b0a1f2c`, listed size 25,036,031 bytes and fetched text length 25,035,995 characters. The complete log parses into 103,979 JSON records and 908 non-JSON wrapper lines. The runner fast-forwarded `main` from `52615d729` to `5bc807473`, which contains test commit `244fb4afc5939b0e26c580cb00c4403ee8337ba9`. Seven commands—checkout, pull, gofmt, focused scalar test, eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`—all recorded explicit exit code 0. Both new zero-peak boundary cases explicitly passed. Full-suite JSONL spans 2026-12-31 06:07:12.1655776–06:07:45.2192717 +08:00 and contains 18,526 run, 18,530 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found. CI results ignored.
+
+## Font Stage 4793 — preserve the smallest positive subnormal GVAR scalar (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add an ordinary-tuple case proving that the smallest positive subnormal coordinate/peak ratio remains nonzero.
+- [x] Add an intermediate-tuple case proving that the smallest positive subnormal interpolated factor remains nonzero.
+- [x] Use exact equality for these two cases so the existing absolute tolerance cannot mask accidental flushing to zero.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Both boundary cases are committed to the existing GVAR scalar table; no production code or new test file was added.
+**Status:** IN PROGRESS. The two subnormal-preservation cases are added to the existing scalar table; no production code or new test file was added.
 
-**Test commit:** 244fb4afc5939b0e26c580cb00c4403ee8337ba9.
+**Test commit:** 8fa771127abb761e35899ce5d9476bdae335c1f2.
