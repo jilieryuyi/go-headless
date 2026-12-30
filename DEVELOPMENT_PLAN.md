@@ -6162,16 +6162,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Reuse the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
 - [x] Add explicit cases for a negative glyph-point limit, a glyph-point limit above the decoder ceiling, a negative decoded-allocation limit, and a decoded-allocation limit above the decoder ceiling.
 - [x] Feed the valid all-points sentinel to each invalid-budget case to prove limit validation occurs before input parsing; assert the failure is atomic (`nil` points, zero bytes consumed, and `allPoints=false`).
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run the focused packed point-number decoder test and verify all four new invalid-budget subtests explicitly pass.
-- [ ] Run the packed point-number, packed delta, tuple payload, and structural GVAR regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root-level `debug*.log`, including `debug.log`, and verify the runner checkout contains this test commit.
-- [ ] Verify command exit codes and full-suite JSONL outcomes; ignore CI results.
+- [x] Run `gofmt -w font_test.go`; runner exit 0.
+- [x] Run the focused packed point-number decoder test; the test passed, including the four invalid-budget table cases.
+- [x] Run the packed point-number, packed delta, tuple payload, and structural GVAR regression group; runner exit 0.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect every root-level `debug*.log`, including `debug.log`; only `debug.log` exists. Blob SHA `a6782c9229eb30c7820b698fdf45347bf5638e35`, size 24,931,299 bytes (retrieved content 24,931,263 characters).
+- [x] Verify runner checkout: `git pull` fast-forwarded `8504f3bb6..668a52055`, containing test commit `8644f13c944c3f15566ea01513b87a29926def8a` and plan commit `668a52055f4aa36b5b204a7c738355024a0f6baf`.
+- [x] Verify all five recorded commands (gofmt, focused test, regression group, vet, full suite) exit 0. Full-suite JSONL: 18,469 run events, 18,473 pass events, 7 skips, 0 fail/build-fail; no panic/fatal/timeout diagnostics. Ignore CI results.
 
-**Status:** IN PROGRESS. Test coverage has been committed to `main`; validation is pending and this stage must not be marked complete until matching runner logs are checked.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The four invalid-budget cases are exercised by the focused decoder test, and the broader GVAR regressions, vet, and full suite all exit 0.
 
 **Test commit:** `8644f13c944c3f15566ea01513b87a29926def8a`.
+**Validation checkout:** `668a52055f4aa36b5b204a7c738355024a0f6baf`.
+**Validation log:** root `debug.log`, Blob SHA `a6782c9229eb30c7820b698fdf45347bf5638e35`.
+**Validation time:** 2026-12-31 03:47:30–03:48:05 +08:00.
 
 **Acceptance:** The packed point-number decoder rejects invalid point-domain and decoded-allocation budgets before consuming even a valid all-points sentinel. Each malformed budget returns an error atomically without exposing partial output or advancing the input cursor.
