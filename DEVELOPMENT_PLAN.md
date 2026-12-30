@@ -2851,12 +2851,14 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
 - [x] Add a valid one-row, two-region ItemVariationStore fixture with one int16 delta followed by one int8 delta.
-- [x] Verify the complete fixture is accepted and truncating the trailing int8 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
-- [x] Commit the regression directly to `main`: `fa573454cd7bc0ef58b01765fa9b1c8cea98a6ab`.
-- [ ] Run `gofmt -w font_test.go`, the focused regression, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
+- [x] Add ordinary mixed-width (int16 prefix + int8 suffix) truncation cases and all remaining-byte truncation positions in the existing `font_test.go`; the related suite explicitly ran and passed all 16 truncation subtests in root `debug.log` SHA `b5ba4a7525b29f0499fa3c2ba86ce4960715ce2d`.
+- [x] Commit the initial regression directly to `main`: `fa573454cd7bc0ef58b01765fa9b1c8cea98a6ab`.
+- [x] Extend the regression to exercise `validateItemVariationStoreRegionIndices` as the fourth reader: `0fc348eb3f365db1ca0ba47c258b5873f5006c53`.
+- [x] Fix region-index preflight accepting truncated delta rows completed by bytes in the following VariationRegionList; require the computed row end to remain before the region list: `6102fe333c1181683e7a936d7845bd84acdf6254`.
+- [ ] Run `gofmt -w font_variations.go font_test.go`, the focused regression, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
 - [ ] Record the user's root `debug*.log`, exact command exits, and explicit subtest run/pass evidence before completion.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This stage extends the same cross-reader truncation invariant to the ordinary mixed-width encoding (int16 prefix plus int8 suffix), complementing Stage 4633's LONG_WORDS coverage.
+**Status:** IN PROGRESS. The first local batch passed the decoder, encoded-length, and ItemVariationData range probes for all 16 suffix-truncation cases. Review exposed a gap in the region-index preflight: it bounded delta rows by the enclosing byte slice but did not reject rows that crossed into the following VariationRegionList. The regression now covers that fourth reader, and the preflight has been corrected; validation of this correction is pending the next local test batch.
 
-**Acceptance:** All four readers accept the complete ordinary mixed-width fixture and consistently reject a fixture truncated within its trailing int8 delta.
+**Acceptance:** All four readers reject every truncated ordinary/LONG_WORDS delta-row suffix without borrowing bytes from the following VariationRegionList; complete fixtures remain accepted by the existing positive coverage.
