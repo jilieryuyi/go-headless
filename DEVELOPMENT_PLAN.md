@@ -2200,11 +2200,26 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add `TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMapsAndNullOffsets`: remove the segment-map records, set `axisSegmentMapCount` to zero, and set both optional Offset32 fields to zero.
 - [x] Verify normalization succeeds and preserves the raw normalized coordinate because neither segment mapping nor ItemVariationStore deltas are present.
 - [x] Commit regression directly to `main`: `2b948501aec91a742a1300716e286dfa358c174d`.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] Focused Stage 4606 test passed (exit 0); related `Avar|VariationCoordinates|VariationAxes|Fvar` suite passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0): 18,111 test pass events, 7 skip events, zero test/package failures; no build errors or panics.
+- [x] Reviewed root `debug.log` (Blob SHA `d216aca2988a4052bed2bbe8e70628dd269e07b5`); formatting, focused, related, and full-suite commands all exited 0. Full-suite JSON explicitly records Stage 4606 PASS.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** COMPLETED. With no segment maps and both optional offsets null, avar 2.0 parsing correctly leaves the base normalized coordinate unchanged. Test commit: `2b948501aec91a742a1300716e286dfa358c174d`. Validation log Blob SHA: `d216aca2988a4052bed2bbe8e70628dd269e07b5`. CI results remain ignored.
+
+---
+
+## Font Stage 4607 — zero segment maps with implicit axis-index map and active variation store (2026-12-30)
+
+- [ ] Reuse `font_test.go`; do not add a test file.
+- [ ] Add a regression using `makeAvar2Table(8192, false)`: remove the SegmentMaps record, preserve null `axisIndexMapOffset`, and relocate the non-null `varStoreOffset` to follow the fixed header.
+- [ ] Verify the implicit axis-index mapping still selects the default per-axis VariationIndex and applies the ItemVariationStore delta; expected coordinate is 0.375.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused Stage 4606 test: `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMapsAndNullOffsets$' -count=1 -v -timeout=180s`.
-- [ ] Run related avar/fvar regressions: `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Run focused Stage 4607 test.
+- [ ] Run related `Avar|VariationCoordinates|VariationAxes|Fvar` regressions.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** TEST COMMITTED; local formatting and runtime validation are pending. This combines two independently supported avar 2.0 layouts to guard the fixed-header/offset-cursor boundary when no segment maps or optional subtables are present. CI results remain ignored.
+**Status:** IN PROGRESS. This covers the implicit DeltaSetIndexMap path in the zero-SegmentMaps avar 2.0 layout while retaining a live ItemVariationStore. CI results remain ignored.
