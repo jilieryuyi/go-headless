@@ -70841,6 +70841,56 @@ func TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary
 	}
 }
 
+func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T) {
+	// Keep this deliberately simple O(n^2) oracle independent from the
+	// production sorted running-maximum implementation. Every overlapping
+	// pair is invalid except exact aliases between DeltaSetIndexMaps.
+	templates := []variationStorageRange{
+		{start: 0, end: 12, kind: variationRangeHeader},
+		{start: 8, end: 20, kind: variationRangeStore},
+		{start: 0, end: 12, kind: variationRangeMap},
+		{start: 0, end: 12, kind: variationRangeMap},
+		{start: 12, end: 20, kind: variationRangeMap},
+		{start: 20, end: 28, kind: variationRangeStore},
+		{start: 10, end: 14, kind: variationRangeMap},
+	}
+
+	wantValid := func(ranges []variationStorageRange) bool {
+		for i := range ranges {
+			for j := i + 1; j < len(ranges); j++ {
+				a, b := ranges[i], ranges[j]
+				if a.start >= b.end || b.start >= a.end {
+					continue
+				}
+				if a.start == b.start && a.end == b.end &&
+					a.kind == variationRangeMap && b.kind == variationRangeMap {
+					continue
+				}
+				return false
+			}
+		}
+		return true
+	}
+
+	// Exhaustively check all ordered four-range combinations. Enumerating
+	// ordered inputs also exercises every permutation of each range set and
+	// confirms that the production validator does not depend on caller order.
+	for a := range templates {
+		for b := range templates {
+			for c := range templates {
+				for d := range templates {
+					ranges := []variationStorageRange{templates[a], templates[b], templates[c], templates[d]}
+					wantOK := wantValid(ranges)
+					err := validateVariationStorageRanges("HVAR", ranges)
+					if gotOK := err == nil; gotOK != wantOK {
+						t.Fatalf("ranges %+v: validation success = %v, want %v (error %v)", ranges, gotOK, wantOK, err)
+					}
+				}
+			}
+		}
+	}
+}
+
 func TestValidateVariationStorageRangesUsesSortedRunningMaximum(t *testing.T) {
 	tests := []struct {
 		name    string

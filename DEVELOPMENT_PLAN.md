@@ -3302,13 +3302,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Validate the range-kind enum at the shared overlap-validation boundary.
 - [x] Reject unknown enum values rather than allowing an unclassified standalone interval to pass validation.
 - [x] Add a table-driven regression to the existing `TestValidateVariationStorageRangesUsesSortedRunningMaximum`.
-- [ ] Run `gofmt -w font_variations.go font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [x] Commit implementation, tests, and plan update directly to `main`: `7e18fbd5b555a6dd1c77d7bc4ac80705b1ec6199`.
+- [x] Run `gofmt -w font_variations.go font_test.go`; exit 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesUsesSortedRunningMaximum$' -count=1 -v -timeout=180s`; exit 0, including the unknown-kind subtest.
+- [x] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,278 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Review root `debug.log`; blob SHA `b2771f690f6a663434ab665ad953df83e00e8771`; all six logged command blocks exited 0.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The focused regression and its unknown-kind subtest passed; the related variation-storage suite and full local suite also passed. The full JSONL stream recorded 18,278 pass events, 7 skips, and no fail/build-fail/panic events. CI results are ignored.
+
+**Acceptance:** Only header, ItemVariationStore, and DeltaSetIndexMap range kinds are accepted. Unknown values fail with a table-specific error; valid range kinds retain their existing overlap semantics.
+
+---
+
+## Font Stage 4658 — differential-check variation-storage overlap validation (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a deliberately simple pairwise overlap oracle independent of the production sort-and-scan implementation.
+- [ ] Exhaustively compare the production validator against the oracle across ordered four-range combinations, including nested intervals, exact adjacency, cross-kind overlaps, and identical map aliases.
+- [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The range kind controls the only permitted overlap exception: identical map-to-map aliases. An unknown enum value must not silently be treated as a normal non-map range, particularly when it is disjoint and therefore never reaches the overlap branch.
+**Status:** IN PROGRESS. Stage 4657 is verified complete. This stage adds differential coverage to guard the optimized running-maximum validator against false acceptance/rejection and input-order-dependent behavior.
 
-**Acceptance:** Only header, ItemVariationStore, and DeltaSetIndexMap range kinds are accepted. Unknown values fail with a table-specific error; all valid range kinds retain their existing overlap semantics.
+**Acceptance:** For all enumerated four-range combinations, the optimized validator returns success if and only if every overlapping pair is an exact map-to-map alias; exact adjacency remains non-overlapping.
