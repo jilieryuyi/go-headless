@@ -336,6 +336,25 @@ func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
 		if offset < regionEnd && indicesStart+indexBytes > regionStart {
 			return 0, 0, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
 		}
+		itemCount := uint64(binary.BigEndian.Uint16(data[int(offset) : int(offset)+2]))
+		wordRaw := binary.BigEndian.Uint16(data[int(offset)+2 : int(offset)+4])
+		wordCount := uint64(wordRaw & 0x7fff)
+		if wordCount > indexCount {
+			return 0, 0, fmt.Errorf("goheadless: invalid ItemVariationData word count")
+		}
+		rowBytes := wordCount*2 + (indexCount - wordCount)
+		if wordRaw&0x8000 != 0 {
+			rowBytes = wordCount*4 + (indexCount-wordCount)*2
+		}
+		rowsStart := indicesStart + indexBytes
+		rowsLength := itemCount * rowBytes
+		if rowsLength > uint64(len(data))-rowsStart {
+			return 0, 0, fmt.Errorf("goheadless: truncated ItemVariationData rows")
+		}
+		rowsEnd := rowsStart + rowsLength
+		if offset < regionEnd && rowsEnd > regionStart {
+			return 0, 0, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
 	}
 	return regionStart, regionEnd, nil
 }

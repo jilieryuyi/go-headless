@@ -70616,3 +70616,51 @@ func TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromR
 		})
 	}
 }
+ 
+// TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFromRegionList
+// verifies that the overlap-only VariationRegionList probe still accounts for
+// the complete delta payload without decoding or allocating its rows.
+func TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFromRegionList(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		wordRaw       uint16
+		rowBytes      int
+	}{
+		{name: "ordinary mixed-width", wordRaw: 1, rowBytes: 3},
+		{name: "LONG_WORDS mixed-width", wordRaw: 0x8001, rowBytes: 6},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const (
+				childOffset = 12
+				itemCount   = 2
+				indexCount  = 2
+			)
+			const childHeaderSize = 6
+			const indexBytes = indexCount * 2
+			rowsStart := childOffset + childHeaderSize + indexBytes
+			// Leave the final encoded byte of the second row absent. The
+			// VariationRegionList starts exactly at that missing byte.
+			regionStart := rowsStart + itemCount*tc.rowBytes - 1
+			data := make([]byte, regionStart+4)
+
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], uint32(regionStart))
+			binary.BigEndian.PutUint16(data[6:8], 1)
+			binary.BigEndian.PutUint32(data[8:12], childOffset)
+			binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0) // axisCount
+			binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], indexCount)
+			binary.BigEndian.PutUint16(data[childOffset:childOffset+2], itemCount)
+			binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], tc.wordRaw)
+			binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], indexCount)
+			binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
+			binary.BigEndian.PutUint16(data[childOffset+8:childOffset+10], 1)
+			for i := rowsStart; i < regionStart; i++ {
+				data[i] = byte(i)
+			}
+
+			if start, end, err := itemVariationStoreRegionListRange(data); err == nil {
+				t.Fatalf("accepted truncated delta rows borrowing from VariationRegionList; returned range [%d,%d)", start, end)
+			}
+		})
+	}
+}

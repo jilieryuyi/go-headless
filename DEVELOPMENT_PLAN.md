@@ -3149,8 +3149,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a two-row ordinary ItemVariationData fixture with one int16 column followed by one int8 column; truncate the first row's final int8 delta so the VariationRegionList begins at the missing byte.
 - [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to reject the malformed fixture.
 - [x] Commit directly to `main`: `a8e33601f49ed657f463c377b8bc79e5afa0e027`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromRegionList$' -count=1 -v -timeout=180s`.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromRegionList
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0, JSONL: 18,260 pass, 7 skip, zero fail, zero build-fail. Ignore CI results.
+- [x] Review root `debug.log`; blob SHA `8a3c35ff2232c1f69dc97d3c7c15daa90d7133f2`; record the exact command statuses above.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. Formatting, the standalone focused test, the related ItemVariationStore/Avar/Fvar suite, and the full local suite all exited 0. The focused test explicitly passed the parent and all four reader/preflight subtests. The full JSONL stream contained 18,260 pass events, 7 skips, and no fail/build-fail events. CI results are ignored.
+
+**Acceptance:** All four readers reject a truncated first ordinary mixed-width row rather than borrowing its missing int8 byte from the sibling VariationRegionList.
+ -count=1 -v -timeout=180s`; exit 0, parent and all four reader subtests passed.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
@@ -3159,3 +3168,23 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** IN PROGRESS. This complements Stage 4646's truncated final ordinary mixed-width row and Stage 4648's truncated first LONG_WORDS mixed-width row. It verifies that all four readers enforce the ItemVariationData boundary even when the first ordinary row is incomplete. Validation is pending user-run local tests.
 
 **Acceptance:** All four readers reject a truncated first ordinary mixed-width row rather than borrowing its missing int8 byte from the sibling VariationRegionList.
+
+---
+
+## Font Stage 4650 — reject ItemVariationData delta rows intruding into VariationRegionList in the range-only probe (2026-12-30)
+
+- [x] Reuse `font_variations.go` and `font_test.go`; do not add a test file.
+- [x] Extend `itemVariationStoreRegionListRange` to validate the ItemVariationData row width and complete row extent after its fixed header and region-index array.
+- [x] Reject both ordinary mixed-width and LONG_WORDS mixed-width rows whose final encoded delta byte is owned by the following VariationRegionList.
+- [x] Add one table-driven regression test in the existing `font_test.go` for both encodings.
+- [x] Commit implementation, regression, and plan update together directly to `main`.
+- [ ] Run `gofmt -w font_variations.go font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFromRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. The range-only probe already validates the ItemVariationData header and index array, but does not yet account for the delta-row payload. This allows it to return a VariationRegionList range even when a truncated delta row borrows bytes from that sibling structure. The fix keeps the probe allocation-light and avoids validating unrelated region semantics.
+
+**Acceptance:** The range-only probe rejects incomplete ordinary and LONG_WORDS mixed-width delta rows that cross into the VariationRegionList, while continuing to accept valid adjacent child structures.
