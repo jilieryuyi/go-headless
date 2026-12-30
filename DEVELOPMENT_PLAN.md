@@ -5502,22 +5502,18 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file or production change.
 - [x] Add a two-entry word run whose zero deltas repeat point index 0.
 - [x] Assert the duplicate is rejected and the decoder returns no partial points, zero consumed bytes, and no all-points sentinel.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
-- [ ] Run focused packed point/delta and GVAR tuple/application/structural regressions.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log` file and tested checkout ancestry.
-- [ ] Ignore CI results.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run packed-point focused coverage as part of the combined GVAR regression command; `TestOpenTypeGvarPackedPointNumberDecoding` and `duplicate_word-run_point_indices_fail_atomically` both have explicit RUN/PASS records.
+- [x] Run focused packed point/delta and GVAR tuple/application/structural regressions; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,419 run events, 18,423 pass events, seven skips, zero fail events.
+- [x] Inspect every root `debug*.log`: only `debug.log` exists; no panic, fatal, timeout, fail, or build-fail diagnostics. Verify tested checkout: runner pulled `c493b2e92..608435288`, which includes test commit `32bfb06af14991157a8c13429b0b9d0346721ad4` and plan commit `6084352882431eb5524bbe90143fd65428cf43b6`. Ignore CI results.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only coverage; no production change or new test file.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Duplicate cumulative point indices encoded using a word run fail atomically, matching the byte-run behavior.
 
 **Code/test commit:** `32bfb06af14991157a8c13429b0b9d0346721ad4`.
 
-**Next focused local test command:**
-
-```sh
-go test ./... -run '^TestOpenTypeGvarPackedPointNumberDecoding' -count=1 -v -timeout=180s
-```
+**Validation log:** root `debug.log`, Blob SHA `4d25533d7e8f169e2d7336fa04feab9323a9adbc`.
 
 ---
 
