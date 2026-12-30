@@ -6316,3 +6316,16 @@ go test -p 1 ./... -json -timeout=300s
 **Correction commit:** `57802400d75f67f6b2cfd780437aa2e128a874c5` (complete the byte-run fixture).
 
 **Status:** IN PROGRESS — implementation and regression fixtures are committed; validation is pending. OpenType common variation formats explicitly allow repeated point indices in packed point-number data; each associated delta must be applied cumulatively. The decoder now preserves duplicate indices, sparse-domain validation accepts non-decreasing indices, and simple/composite expansion accumulates duplicate deltas.
+
+
+## Font Stage 4771 — verify GVAR IUP interpolation at full signed-delta range (2026-12-31)
+
+- [ ] Add boundary coverage to the existing `TestOpenTypeGvarIUPContourInterpolation` in `font_test.go`; do not add a test file.
+- [ ] Exercise interpolation between `math.MinInt32` and `math.MaxInt32` reference deltas across the full signed-int coordinate range, including the exact negative half-unit midpoint.
+- [ ] Confirm interpolation preserves both touched endpoints and rounds the midpoint consistently without signed integer overflow or loss of precision.
+- [ ] Run gofmt, the focused IUP test, the GVAR regression group, go vet, and the full suite.
+- [ ] Inspect every root `debug*.log`; verify checkout ancestry, each command exit code, and full-suite JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS — test-only boundary hardening. No production behavior change is intended unless the new regression exposes a concrete arithmetic defect. Stage 4770 remains IN PROGRESS pending validation of its corrected repeated-point fixture.
+
+**Acceptance:** Full-range signed coordinate and delta interpolation produces the mathematically rounded result, leaves reference deltas unchanged, and completes without integer overflow.
