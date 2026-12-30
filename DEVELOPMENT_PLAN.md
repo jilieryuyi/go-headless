@@ -2593,11 +2593,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Verify decoded child count and boundary entries, exact encoded length, empty VariationRegionList range, and all 65,535 physical child ranges.
 - [x] Exercise the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe.
 - [x] Commit directly to `main`; do not create a development branch.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumDataCount$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Record the user's local log and exact exit codes before marking validation complete.
+- [x] Run `gofmt -w font_test.go` (exit 0).
+- [x] Full-suite JSONL contains the explicit `run` and `pass` events for `TestItemVariationStoreReadersAcceptMaximumDataCount` (PASS, 0.01s); the focused command itself was not separately logged.
+- [x] Related variation suite exit 0.
+- [x] Full suite `go test -p 1 ./... -json -timeout=300s` exit 0; 18,169 run / 18,173 pass / 7 skip / 0 fail / 0 build-fail / 0 panic.
+- [x] User's `debug.log` SHA `513daca46120765e18e1a9e4cc614df53ef7f972`; `git checkout .`, `git pull`, `gofmt`, related suite, and full suite all exit 0. Log timestamp ends 2026-12-30 15:31:50 +08:00.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This stage extends the ItemVariationData count boundary independently of the already-covered maximum region-index count. The fixture stays within the store-wide decoded-value budget (`2 * 65,535` top-level child-header values), uses an empty zero-axis/zero-region list, and gives every child a non-overlapping six-byte extent. No production parser behavior is changed.
+**Status:** COMPLETED. This stage extends the ItemVariationData count boundary independently of the already-covered maximum region-index count. The fixture stays within the store-wide decoded-value budget (`2 * 65,535` top-level child-header values), uses an empty zero-axis/zero-region list, and gives every child a non-overlapping six-byte extent. No production parser behavior is changed.
