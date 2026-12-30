@@ -45304,6 +45304,61 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 }
 
 func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
+	t.Run("serialized input remains unchanged", func(t *testing.T) {
+		tests := []struct {
+			name       string
+			glyph      *gvarGlyphVariationData
+			pointCount int
+			wantErr    bool
+		}{
+			{
+				name: "shared explicit points",
+				glyph: &gvarGlyphVariationData{
+					sharedPointNumbers: true,
+					serializedData:     []byte{1, 0, 0, 5, 0x80},
+					tuples:             []gvarTupleVariationHeader{{dataSize: 3}},
+				},
+				pointCount: 1,
+			},
+			{
+				name: "private explicit points",
+				glyph: &gvarGlyphVariationData{
+					serializedData: []byte{1, 0, 0, 5, 0x80},
+					tuples:         []gvarTupleVariationHeader{{dataSize: 5, privatePointNumbers: true}},
+				},
+				pointCount: 1,
+			},
+			{
+				name: "implicit all points",
+				glyph: &gvarGlyphVariationData{
+					serializedData: []byte{0, 5, 0x80},
+					tuples:         []gvarTupleVariationHeader{{dataSize: 3}},
+				},
+				pointCount: 1,
+			},
+			{
+				name: "malformed shared point stream",
+				glyph: &gvarGlyphVariationData{
+					sharedPointNumbers: true,
+					serializedData:     []byte{1},
+				},
+				pointCount: 1,
+				wantErr:    true,
+			},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				originalInput := append([]byte(nil), tc.glyph.serializedData...)
+				_, err := tc.glyph.decodeTupleVariations(tc.pointCount)
+				if (err != nil) != tc.wantErr {
+					t.Fatalf("decode error = %v, wantErr %v", err, tc.wantErr)
+				}
+				if !reflect.DeepEqual(tc.glyph.serializedData, originalInput) {
+					t.Fatalf("decoder mutated serialized input: got %v, want %v", tc.glyph.serializedData, originalInput)
+				}
+			})
+		}
+	})
 	t.Run("empty point domain decodes empty X and Y streams", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: nil,
