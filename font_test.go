@@ -74340,3 +74340,48 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeGvarTuplePayloadPaddingBoundaries(t *testing.T) {
+	basePayload := []byte{0, 5, 0, 7} // one X delta (+5), then one Y delta (+7)
+	tests := []struct {
+		name                string
+		allowTrailingPadding bool
+		trailing            []byte
+		dataSize            uint16
+		wantErr             bool
+	}{
+		{name: "short offsets accept one zero alignment byte", allowTrailingPadding: true, trailing: []byte{0}, dataSize: 4},
+		{name: "long offsets reject one zero alignment byte", trailing: []byte{0}, dataSize: 4, wantErr: true},
+		{name: "short offsets reject nonzero trailing byte", allowTrailingPadding: true, trailing: []byte{1}, dataSize: 4, wantErr: true},
+		{name: "short offsets reject multiple trailing bytes", allowTrailingPadding: true, trailing: []byte{0, 0}, dataSize: 4, wantErr: true},
+		{name: "tuple data size truncating Y deltas", allowTrailingPadding: true, dataSize: 3, wantErr: true},
+		{name: "tuple data size including unused byte", allowTrailingPadding: true, trailing: []byte{0}, dataSize: 5, wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			serialized := append([]byte(nil), basePayload...)
+			serialized = append(serialized, tc.trailing...)
+			glyph := &gvarGlyphVariationData{
+				allowTrailingPadding: tc.allowTrailingPadding,
+				tuples: []gvarTupleVariationHeader{{dataSize: tc.dataSize}},
+				serializedData: serialized,
+			}
+			got, err := glyph.decodeTupleVariations(1)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("decodeTupleVariations unexpectedly succeeded: %#v", got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("decodeTupleVariations: %v", err)
+			}
+			if len(got) != 1 || !got[0].allPoints ||
+				!reflect.DeepEqual(got[0].xDeltas, []int16{5}) ||
+				!reflect.DeepEqual(got[0].yDeltas, []int16{7}) {
+				t.Fatalf("decoded tuple = %#v, want one all-points tuple with X=[5], Y=[7]", got)
+			}
+		})
+	}
+}
