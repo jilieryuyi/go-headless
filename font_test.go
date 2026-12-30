@@ -45268,7 +45268,6 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		}
 	})
 
-
 	t.Run("zero requested deltas preserve the entire following stream", func(t *testing.T) {
 		data := []byte{0x00, 0x2a, 0x7f}
 		got, consumed, err := decodeGvarPackedDeltas(data, 0)
