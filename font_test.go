@@ -45124,6 +45124,16 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum zero delta run exceeding declared count is rejected before reading", func(t *testing.T) {
+		deltas, consumed, err := decodeGvarPackedDeltas([]byte{0xbf}, 63)
+		if err == nil || !strings.Contains(err.Error(), "gvar packed delta run exceeds declared count") {
+			t.Fatalf("maximum zero-run count error = %v, want declared-count error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("zero-run count failure returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
 	t.Run("maximum byte delta run rejects a truncated payload atomically", func(t *testing.T) {
 		data := append([]byte{0x3f}, make([]byte, 63)...)
 		deltas, consumed, err := decodeGvarPackedDeltas(data, 64)
