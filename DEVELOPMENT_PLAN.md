@@ -2649,11 +2649,13 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Verify the row-width transition and signed boundaries at first, second, middle, and final rows.
 - [x] Verify decoded dimensions, ordered region indices, row count, encoded extent, region-index validation, RegionList range, and physical child range.
 - [x] Commit directly to `main`: `cbce73a2fe77c38df89a07bbe47b71bd6f98777b`.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumMixedWidthItemCount$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Record the user's local debug log and exact exit codes before marking validation complete.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumMixedWidthItemCount
+ -count=1 -v -timeout=180s` exited 0; the regression explicitly ran and passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,172 run / 18,176 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] Root `debug.log` SHA `ee2e21dc26806c5959031dec9a35fb463e64200d` (24,797,316 bytes) records `git checkout .`, `git pull`, gofmt, focused, related, and full test commands, each with exit code 0.
+- [x] The user's pull advanced local main from `95fb8a7ec` to `520e6f66e`, containing the Stage 4628 test and plan.
+- [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This checks the maximum 16-bit row count with a non-uniform two-column payload and crosses the ordinary word/byte encoding boundary on every row. It complements the existing one-row mixed-width tests and Stage 4627's maximum one-byte-column case. No production parser behavior is changed.
+**Status:** COMPLETED. The focused regression ran and passed independently; the related suite and full JSONL suite also exited 0. Full-suite JSONL summary: 18,172 run events, 18,176 pass events, 7 skips, zero fail/build-fail/panic events. The log's final command exit code is 0. No production parser behavior changed; CI results remain ignored.
