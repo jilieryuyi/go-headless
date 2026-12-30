@@ -1988,10 +1988,27 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Fix the region-index preflight and region-list range probe to validate the complete encoded region-index array.
 - [x] Review user-provided root `debug.log` (blob SHA `63cde7c15c3307176c348af74aecf7eea4a152b5`): formatting, Stage 4593 focused test, and ItemVariationStore suite passed (exit 0); the first full suite and final JSON full suite failed due four existing HVAR/VVAR embedded-map diagnostic regressions.
 - [x] Preserve early map-overlap classification by checking map aliases against the six-byte ItemVariationData header before the region-list range probe in both HVAR and VVAR parsers.
-- [ ] Re-run the four HVAR/VVAR header-alias regression cases, Stage 4593 focused coverage, ItemVariationStore regressions, and full suite.
+- [x] Re-run the HVAR/VVAR embedded-map header-alias regression cases: all valid-map and malformed-map cases passed in the user-local full suite (exit 0).
+- [x] Stage 4593 overlap coverage passed in the user-local full suite; the focused test output confirms both index-array overlap rejection and exact-adjacency acceptance across all five readers.
+- [x] ItemVariationStore regressions and full `go test -p 1 ./... -json -timeout=300s` passed (exit 0).
+- [x] Review user-provided root `debug.log` (blob SHA `1690fcebe078b0eb454580f9348568002384a0b0`) and record actual command exits; formatting and all recorded test commands exited 0.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** ACCEPTED. The initial full-suite log exposed four HVAR/VVAR embedded-map diagnostic regressions; the header-alias checks were moved ahead of the region-list range probe in HVAR commit `bf959d42c4f1aed7d37adad72ec0f59d87207165` and VVAR commit `92462d043fed085dbea3d428f46c7ea3a95e0fdc`. The latest user validation log `1690fcebe078b0eb454580f9348568002384a0b0` confirms formatting, ItemVariationStore tests, Stage 4593 overlap coverage, the HVAR/VVAR legacy regression cases, and the full local suite all passed (exit 0). Test commit: `a9930980893db1dfacd44bfe91b281cf474340ba`; index-array validation commit: `d38dcf996934bbcda2b8f0bed9650ca14da47ce4`. CI results remain ignored.
+
+**Acceptance:** All five ItemVariationStore readers reject a child whose region-index bytes overlap the VariationRegionList, and accept a child whose complete index array ends exactly at the list start; HVAR/VVAR map-in-header overlap tests continue to report early overlap errors.
+
+
+## Font Stage 4594 — preserve logical ItemVariationData order when physical child storage is reversed (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a new test file.
+- [x] Add two valid ItemVariationData children whose offset-table order is the reverse of their physical storage order, with different child lengths so decoded logical ordering is observable.
+- [x] Require the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe to accept the valid store.
+- [x] Verify decoded children retain offset-table order while physical range results remain sorted and exactly adjacent.
+- [ ] Run `gofmt -w font_test.go`, the focused Stage 4594 test, ItemVariationStore regressions, and the full suite.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** IMPLEMENTATION FIX COMMITTED; validation pending. Test commit: `a9930980893db1dfacd44bfe91b281cf474340ba`; index-array validation commit: `d38dcf996934bbcda2b8f0bed9650ca14da47ce4`. The user log showed all five readers correctly reject the index-array overlap and accept exact adjacency, but full tests exposed four HVAR/VVAR cases where a DeltaSetIndexMap embedded in the ItemVariationData fixed header corrupted the index count before overlap classification. The header-alias checks were moved ahead of the region-list range probe in HVAR commit `bf959d42c4f1aed7d37adad72ec0f59d87207165` and VVAR commit `92462d043fed085dbea3d428f46c7ea3a95e0fdc`. No acceptance until the focused legacy regression and full local suite pass. CI results remain ignored.
+**Status:** TEST COMMITTED; validation pending. Test commit: `f409eea39e14270257f772e9c1de6a7daa5b4d46`. No production change is planned unless the new test demonstrates a defect. CI results remain ignored.
 
-**Acceptance:** All five ItemVariationStore readers reject a child whose region-index bytes overlap the VariationRegionList, and accept a child whose complete index array ends exactly at the list start; HVAR/VVAR map-in-header overlap tests continue to report early overlap errors.
+**Acceptance:** All five readers accept physically reversed but logically valid child offsets; the decoder preserves offset-table order, and the allocation-free range probe reports the two exact, adjacent physical ranges in ascending address order.
