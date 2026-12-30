@@ -4870,7 +4870,7 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This adds exact semantic boundary coverage for shared tuple coordinates without changing parser behavior. Font Stage 4714 remains awaiting its own local validation; its stale log evidence is not reused here.
 
-**Code commit:** pending commit creation.
+**Code commit:** `07d7e42031f6286c04cc8b7fc7b360f2bbfa9b57`.
 
 **Focused local test command:**
 
