@@ -4289,7 +4289,7 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4701 — reject descending long GVAR glyph-data offsets (2026-12-30)
 
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
-- [x] Add malformed long-offset tables whose first and second interior offset entries each descend below their predecessor while remaining inside the glyph-data extent.
+- [x] Add malformed long-offset tables whose middle and final interior offset entries each descend below their predecessor while remaining inside the glyph-data extent.
 - [x] Require both malformed tables to fail specifically with the GVAR glyph-offset monotonicity error, rather than passing or being rejected for an unrelated out-of-range condition.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s`.
@@ -4301,7 +4301,7 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This adds parser regression coverage only; no production change is intended.
 
-**Code commit:** `8ea386576304d96aa2a61c66efde22658d808cab`.
+**Code commits:** initial test `8ea386576304d96aa2a61c66efde22658d808cab`; corrected descending-offset fixtures `b8605e7ed1067928ca77660f09b2ab3e69886b94`.
 
 **Focused local test command:**
 
