@@ -34037,6 +34037,31 @@ func TestNormalizeVariationCoordinatesAppliesAvar2CrossAxisDelta(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAvar2AllowsZeroSegmentMaps(t *testing.T) {
+	data := makeAvar2Table(8192, true)
+	// avar 2.0 permits axisSegmentMapCount == 0. In this layout the two
+	// Offset32 fields immediately follow the fixed eight-byte header.
+	const segmentMapBytes = 14 // one three-point SegmentMaps record
+	tailOffset := 8 + segmentMapBytes
+	if int(binary.BigEndian.Uint32(data[22:26])) < tailOffset ||
+		int(binary.BigEndian.Uint32(data[26:30])) < tailOffset {
+		t.Fatal("fixture offsets do not follow the segment map")
+	}
+	data = append(append([]byte(nil), data[:8]...), data[tailOffset:]...)
+	binary.BigEndian.PutUint16(data[6:8], 0)
+	binary.BigEndian.PutUint32(data[8:12], binary.BigEndian.Uint32(data[22:26])-segmentMapBytes)
+	binary.BigEndian.PutUint32(data[12:16], binary.BigEndian.Uint32(data[26:30])-segmentMapBytes)
+
+	font := buildAvarNormalizationTestFont(data)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 without axis segment maps: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("zero-segment-map avar 2.0 coordinate = %v, want 0.375", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2AllowsNullVariationStore(t *testing.T) {
 	data := makeAvar2Table(8192, false)
 	// avar 2.0 permits a null varStoreOffset; the per-axis segment maps
