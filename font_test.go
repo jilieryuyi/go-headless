@@ -68497,3 +68497,67 @@ func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows(t *testing.
 		}
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes checks
+// that a valid store with no regions and no ItemVariationData children has an
+// exact four-byte region-list extent, independent of enclosing-table padding.
+func TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes(t *testing.T) {
+	data := []byte{
+		0, 1, 0, 0, 0, 8, 0, 0, // Format 1, region list at 8, no data children.
+		0, 0, 0, 0, // Empty VariationRegionList: zero axes and zero regions.
+		0xde, 0xad, 0xbe, 0xef, // Unrelated enclosing-table bytes.
+	}
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil {
+				return err
+			}
+			if store.AxisCount != 0 || len(store.Regions) != 0 || len(store.Data) != 0 {
+				return fmt.Errorf("decoded empty store = axisCount %d, %d regions, %d data children",
+					store.AxisCount, len(store.Regions), len(store.Data))
+			}
+			return nil
+		},
+		"encoded-length preflight": func() error {
+			length, err := itemVariationStoreEncodedLength(data)
+			if err != nil {
+				return err
+			}
+			if length != 12 {
+				return fmt.Errorf("encoded length = %d, want 12", length)
+			}
+			return nil
+		},
+		"region-index preflight": validateItemVariationStoreRegionIndices,
+		"region-list range probe": func() error {
+			start, end, err := itemVariationStoreRegionListRange(data)
+			if err != nil {
+				return err
+			}
+			if start != 8 || end != 12 {
+				return fmt.Errorf("region-list range = [%d,%d), want [8,12)", start, end)
+			}
+			return nil
+		},
+		"ItemVariationData range probe": func() error {
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil {
+				return err
+			}
+			if len(ranges) != 0 {
+				return fmt.Errorf("ItemVariationData ranges = %v, want none", ranges)
+			}
+			return nil
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("rejected valid empty ItemVariationStore: %v", err)
+			}
+		})
+	}
+}
