@@ -6157,3 +6157,21 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** Simple-outline GVAR application must reject malformed sparse/all-points point domains even when the tuple scalar is zero. The five cases must fail specifically during point-domain validation, without being masked by scalar evaluation or unrelated malformed outline inputs.
 
+## Font Stage 4764 — reject invalid GVAR packed point-number decoder budgets (2026-12-31)
+
+- [x] Reuse the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
+- [x] Add explicit cases for a negative glyph-point limit, a glyph-point limit above the decoder ceiling, a negative decoded-allocation limit, and a decoded-allocation limit above the decoder ceiling.
+- [x] Feed the valid all-points sentinel to each invalid-budget case to prove limit validation occurs before input parsing; assert the failure is atomic (`nil` points, zero bytes consumed, and `allPoints=false`).
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused packed point-number decoder test and verify all four new invalid-budget subtests explicitly pass.
+- [ ] Run the packed point-number, packed delta, tuple payload, and structural GVAR regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect every root-level `debug*.log`, including `debug.log`, and verify the runner checkout contains this test commit.
+- [ ] Verify command exit codes and full-suite JSONL outcomes; ignore CI results.
+
+**Status:** IN PROGRESS. Test coverage has been committed to `main`; validation is pending and this stage must not be marked complete until matching runner logs are checked.
+
+**Test commit:** `8644f13c944c3f15566ea01513b87a29926def8a`.
+
+**Acceptance:** The packed point-number decoder rejects invalid point-domain and decoded-allocation budgets before consuming even a valid all-points sentinel. Each malformed budget returns an error atomically without exposing partial output or advancing the input cursor.
