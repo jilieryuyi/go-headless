@@ -69915,7 +69915,7 @@ func TestItemVariationStoreReadersAcceptMixedWidthDeltaRowEndingExactlyAtRegionL
 	binary.BigEndian.PutUint16(data[6:8], 1)
 	binary.BigEndian.PutUint32(data[8:12], childOffset)
 
-	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 1) // one delta row
+	binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 1)   // one delta row
 	binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 1) // one int16, then one int8
 	binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 2)
 	binary.BigEndian.PutUint16(data[childOffset+6:childOffset+8], 0)
