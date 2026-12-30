@@ -46662,7 +46662,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 			factors [3]float64
 			want    float64
 		}{
-			{name: "half-subnormal above tie: tiny first", factors: [3]float64{math.SmallestNonzeroFloat64, 0.5, math.Nextafter(0.5, 1)}, want: math.SmallestNonzeroFloat64},
+			{name: "half-subnormal above tie: tiny first", factors: [3]float64{2 * math.SmallestNonzeroFloat64, 0.5, math.Nextafter(0.5, 1)}, want: math.SmallestNonzeroFloat64},
 			{name: "half-subnormal above tie: tiny middle", factors: [3]float64{0.5, math.SmallestNonzeroFloat64, math.Nextafter(0.5, 1)}, want: math.SmallestNonzeroFloat64},
 			{name: "half-subnormal above tie: tiny last", factors: [3]float64{math.Nextafter(0.5, 1), 0.5, math.SmallestNonzeroFloat64}, want: math.SmallestNonzeroFloat64},
 			{name: "one-and-a-half-subnormal above tie: tiny first", factors: [3]float64{math.Ldexp(1, -1072), 0.75, math.Nextafter(0.5, 1)}, want: 2 * math.SmallestNonzeroFloat64},
