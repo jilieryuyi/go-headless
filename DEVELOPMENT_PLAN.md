@@ -2176,6 +2176,23 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 **Status:** COMPLETED. The zero-axis fvar regression now also carries a one-byte truncated `avar` table; normalization succeeds with an empty result, confirming variation-specific table data is ignored when `axisCount == 0`. Test commit: `846b9b9813800527efb1a29b0a3977c8a7a67051`; plan/test tracking commit: `de6b273867b69c1ad1deaf8568eebb7ea6087c04`. Validation log Blob SHA: `52bd2d5201f645f80f42fcfd0e10a5cec20e67af` (latest log also confirms the focused and related commands exited 0). CI results remain ignored.
 
+
+---
+
+## Font Stage 4605 — validate avar 2.0 with both optional offsets null (2026-12-30)
+
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Add `TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets`: set both `axisIndexMapOffset` and `varStoreOffset` to zero and verify ordinary segment-map normalization remains active with no cross-axis delta.
+- [x] Commit regression directly to `main`: `08c36525edb9eeb431b0d83d97a6486181f7409a`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused Stage 4605 test: `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AllowsBothNullOffsets$' -count=1 -v -timeout=180s`.
+- [ ] Run related avar/fvar regressions: `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record Blob SHA and actual exit statuses, then update this stage.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** TEST COMMITTED; local formatting and runtime validation are pending. This closes the combined-null-offset case independently of the existing tests for a null variation store and an implicit axis-index map. CI results remain ignored.
+
 ---
 
 ## Font Stage 4604 — support avar 2.0 tables with no axis segment maps (2026-12-30)
