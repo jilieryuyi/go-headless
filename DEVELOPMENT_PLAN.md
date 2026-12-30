@@ -5142,6 +5142,27 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 - [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
 - [x] Add acceptance coverage for the maximum representable 15-bit count (32,767), verifying every sequential decoded point and the consumed byte count.
 - [x] Add rejection coverage proving the maximum encoded count is rejected when the remaining allocation budget is one value too small, before allocating or consuming the packed run.
+- [x] Run `gofmt -w font_test.go`; user root `debug.log` records exit 0.
+- [x] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`; parent test and all subtests, including both new maximum-count cases, passed.
+- [x] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions; explicit JSONL RUN/PASS events are present.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. Root `debug.log` Blob SHA `0881b75d4b01d1f23854b2cd294383368f56e894`: 18,391 run events, 18,395 pass events, seven skips, zero fail events.
+- [x] Verify tested checkout provenance: runner pulled `501033d109cb89daac5d05ffac3509da8e946054`, which includes code/test commit `5501f0c59f30cc5cb13d17fe450aa9752ae8e918). Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Both maximum 15-bit point-count acceptance and allocation-budget rejection cases pass in the focused test and complete local suite.
+
+**Code/test commit:** `5501f0c59f30cc5cb13d17fe450aa9752ae8e918`.
+
+**Validation log:** root `debug.log`, Blob SHA `0881b75d4b01d1f23854b2cd294383368f56e894`.
+
+---
+
+## Font Stage 4725 — cover maximum packed GVAR point-run lengths (2026-12-31)
+
+- [x] Inspect the packed point-run decoder: the seven-bit run length field encodes 1–128 entries, and the high bit selects byte or word deltas.
+- [x] Reuse the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; no new test file.
+- [x] Add a maximum 128-entry byte-run case; verify all cumulative point IDs, exact consumed length, and non-sentinel result.
+- [x] Add a maximum 128-entry word-run case with the same complete output and consumption assertions.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarPackedPointNumberDecoding`.
 - [ ] Run related GVAR packed delta, tuple payload, tuple application, and structural parsing regressions.
@@ -5151,7 +5172,7 @@ go test ./... -run '^(TestAncestorFrameRemovalCancelsNestedInFlightNavigation|Te
 
 **Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL VALIDATION PENDING.
 
-**Code/test commit:** `5501f0c59f30cc5cb13d17fe450aa9752ae8e918`.
+**Code/test commit:** `8f482e415aae18db14540951e2b75e77d19fa39f`.
 
 **Next focused local test command:**
 
