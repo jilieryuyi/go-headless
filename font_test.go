@@ -71043,6 +71043,95 @@ func TestValidateVariationStorageRangesScalesAndPreservesOrder(t *testing.T) {
 	}
 }
 
+func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) {
+	// Cluster intervals around a shared coordinate so randomized cases
+	// regularly exercise overlap, nesting, adjacency, and exact map aliases.
+	var state uint64 = 0xd1b54a32d192ed03
+	next := func() uint64 {
+		state ^= state << 7
+		state ^= state >> 9
+		state ^= state << 8
+		return state
+	}
+	wantValid := func(ranges []variationStorageRange) bool {
+		for _, current := range ranges {
+			if current.start >= current.end {
+				return false
+			}
+			switch current.kind {
+			case variationRangeHeader, variationRangeStore, variationRangeMap:
+			default:
+				return false
+			}
+		}
+		for i := range ranges {
+			for j := i + 1; j < len(ranges); j++ {
+				a, b := ranges[i], ranges[j]
+				if a.start >= b.end || b.start >= a.end {
+					continue
+				}
+				if a.start == b.start && a.end == b.end &&
+					a.kind == variationRangeMap && b.kind == variationRangeMap {
+					continue
+				}
+				return false
+			}
+		}
+		return true
+	}
+
+	const cases = 4096
+	maxBase := ^uint64(0) - 256
+	for caseIndex := 0; caseIndex < cases; caseIndex++ {
+		base := next() % maxBase
+		count := 1 + int(next()%12)
+		ranges := make([]variationStorageRange, count)
+		for i := range ranges {
+			if i > 0 && next()%7 == 0 {
+				// Reuse an existing map extent to frequently hit the sole
+				// permitted overlap exception (and its invalid-kind variants).
+				ranges[i] = ranges[int(next()%uint64(i))]
+				if next()%4 == 0 {
+					ranges[i].kind = variationRangeStore
+				}
+				continue
+			}
+			start := base + next()%96
+			width := next() % 33
+			end := start + width
+			if width == 0 && next()%3 != 0 {
+				end++
+			}
+			kind := variationStorageRangeKind(next() % 4)
+			ranges[i] = variationStorageRange{start: start, end: end, kind: kind}
+		}
+
+		original := append([]variationStorageRange(nil), ranges...)
+		wantOK := wantValid(ranges)
+		if gotOK := validateVariationStorageRanges("VVAR", ranges) == nil; gotOK != wantOK {
+			t.Fatalf("case %d ranges %+v: validation success = %v, want %v", caseIndex, ranges, gotOK, wantOK)
+		}
+		for i := range ranges {
+			if ranges[i] != original[i] {
+				t.Fatalf("case %d mutated input at index %d", caseIndex, i)
+			}
+		}
+
+		reversed := append([]variationStorageRange(nil), original...)
+		for left, right := 0, len(reversed)-1; left < right; left, right = left+1, right-1 {
+			reversed[left], reversed[right] = reversed[right], reversed[left]
+		}
+		if gotOK := validateVariationStorageRanges("VVAR", reversed) == nil; gotOK != wantOK {
+			t.Fatalf("case %d reversed ranges %+v: validation success = %v, want %v", caseIndex, reversed, gotOK, wantOK)
+		}
+		for i := range reversed {
+			if reversed[i] != original[len(original)-1-i] {
+				t.Fatalf("case %d mutated reversed input at index %d", caseIndex, i)
+			}
+		}
+	}
+}
+
 func TestValidateVariationStorageRangesDeterministicRandomOracle(t *testing.T) {
 	// Exercise a broad uint64 coordinate space with a deterministic generator.
 	// The independent pairwise oracle makes this complementary to the finite

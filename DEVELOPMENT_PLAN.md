@@ -3458,15 +3458,34 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4667 — randomized uint64 interval-oracle and permutation coverage (2026-12-30)
 
+- [x] Reuse the existing `font_test.go`; do not add a new test file.
+- [x] Add deterministic randomized interval sets spanning the uint64 coordinate space, including empty/reversed ranges and unknown kinds.
+- [x] Compare every generated set against an independent O(n²) pairwise-overlap oracle.
+- [x] Reverse each generated input and verify acceptance/rejection is invariant under input order.
+- [x] Verify neither original nor reversed caller slices are mutated.
+- [x] Run focused, related variation-storage, and full local test commands; ignore CI results.
+- [x] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. Root `debug.log` blob SHA `6b6b897dadd3fbb82991159e84da65f75d48d551` confirms the randomized oracle test passed in the related variation-storage suite and full JSONL run; both command blocks exited 0. Full JSONL: 18,282 run, 18,286 pass, 7 skip, zero fail/build-fail/panic. The standalone focused command selected the exhaustive pairwise oracle rather than this new test; the randomized test itself is explicitly recorded as PASS in the related output and full JSONL. Pull baseline included `9f0e597`; current main contains the subsequent user log commit `954a9fb`.
+
+**Acceptance:** 4,096 deterministic range sets match an independent pairwise oracle, produce the same result when reversed, and preserve both caller slices. Verified in related and full local runs.
+
+
+---
+
+
+## Font Stage 4668 — collision-heavy randomized interval oracle coverage (2026-12-30)
+
 - [ ] Reuse the existing `font_test.go`; do not add a new test file.
-- [ ] Add deterministic randomized interval sets spanning the uint64 coordinate space, including empty/reversed ranges and unknown kinds.
-- [ ] Compare every generated set against an independent O(n²) pairwise-overlap oracle.
-- [ ] Reverse each generated input and verify acceptance/rejection is invariant under input order.
-- [ ] Verify neither original nor reversed caller slices are mutated.
+- [ ] Generate deterministic clustered uint64 intervals so overlaps, nesting, adjacency, and equal extents occur regularly.
+- [ ] Exercise exact DeltaSetIndexMap aliases alongside same-extent wrong-kind and partial-overlap cases.
+- [ ] Compare 4,096 generated sets against an independent O(n²) pairwise oracle.
+- [ ] Reverse each input and verify order-invariant results and caller-slice immutability.
 - [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. The existing exhaustive matrix covers a compact set of hand-selected coordinates; this stage extends differential validation across deterministic pseudo-random uint64 values and checks ordering invariance without introducing a new test file.
+**Status:** IN_PROGRESS. Stage 4667 spans the uint64 coordinate space but naturally produces few overlaps because random starts are widely distributed. This stage deliberately clusters intervals to stress the overlap and exact-alias branches rather than mostly testing disjoint ranges.
 
-**Acceptance:** 4,096 deterministic range sets match an independent pairwise oracle, produce the same result when reversed, and preserve both caller slices.
+**Acceptance:** 4,096 collision-heavy deterministic sets match the independent pairwise oracle, retain identical results when reversed, and leave both caller slices unchanged.
