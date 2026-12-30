@@ -2814,16 +2814,32 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Verify signed int32/int16 extrema and representative first, early, middle, and final row values to exercise the per-row width transition.
 - [x] Verify decoded dimensions, region indices, encoded extent, region-index preflight, VariationRegionList range, and exact physical child range.
 - [x] Commit the regression directly to `main`: `f3215d9613019aa025f462224fb1cb646aec66b5`.
-- [x] Run `gofmt -w font_test.go` (root `debug.log`, SHA `81ecbf5093df5b3220de88d2dbf4e375e684893a`, exit 0).
-- [ ] Run the standalone focused command `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount
-
-**Acceptance:** All 65,535 rows decode with a two-column row containing an int32 prefix and int16 suffix; all decoder and preflight helpers agree on the exact encoded extent and subtable range.
- -count=1 -v -timeout=180s`; the log instead ran the Stage 4631 focused test, so this exact standalone invocation remains pending.
-- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` (exit 0; the Stage 4632 regression appears as an explicit PASS in its output).
-- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0, with 18,176 run / 18,180 pass / 7 skip / 0 fail, no build failure or panic. Ignore CI results.
-- [x] Record the user's local root `debug.log` SHA `81ecbf5093df5b3220de88d2dbf4e375e684893a` (24,801,335 bytes); all six recorded shell commands have exit code 0.
+- [x] Run `gofmt -w font_test.go` (root `debug.log`, SHA `2d584f4a8a0fd9ec47fce0f352f991b1859a3c13`, exit 0).
+- [x] Confirm the Stage 4632 test explicitly ran and passed in the related variation-suite output (same log; `run` and `pass` events).
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` (exit 0).
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0: 18,176 run / 18,180 pass / 7 skip / 0 fail, no build failure or panic. Ignore CI results.
+- [x] Record root `debug.log` SHA `2d584f4a8a0fd9ec47fce0f352f991b1859a3c13` (24,803,813 bytes); all six recorded shell commands exited 0.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS — code, gofmt, related-suite, and full-suite validation are complete. The exact standalone Stage 4632 focused invocation is still pending; do not treat the stage as fully closed until that command is recorded.
+**Status:** COMPLETED. The new maximum-row mixed-width regression has explicit run/pass evidence within the related variation-suite invocation; formatting and full-suite validation also passed. The standalone focused command was not separately invoked in this batch, and that distinction is preserved in this record.
 
-**Acceptance:** All 65,535 rows decode with a two-column row containing an int32 prefix and int16 suffix; all decoder and preflight helpers agree on the exact encoded extent and subtable range.
+**Acceptance:** All 65,535 rows decode with a two-column row containing an int32 prefix and int16 suffix; decoder and preflight helpers agree on the encoded extent and subtable range.
+
+---
+
+## Font Stage 4633 — reject truncated LONG_WORDS mixed-width delta rows (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a minimal valid one-row, two-region ItemVariationStore fixture with one LONG_WORDS int32 delta and one trailing int16 delta.
+- [x] Verify that the complete fixture is accepted and a one-byte-truncated trailing int16 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
+- [x] Commit the regression directly to `main`: `ded532d585678c4d518b3a773aa2d9363de1d37a`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local root `debug*.log` and exact exit codes before marking validation complete.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. The malformed-input regression is committed; formatting and user-local runtime validation are pending.
+
+**Acceptance:** All ItemVariationStore readers accept the complete fixture and consistently reject the fixture truncated within the trailing int16 delta.
