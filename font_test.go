@@ -45134,6 +45134,36 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("truncated byte run after a decoded zero run fails atomically", func(t *testing.T) {
+		deltas, consumed, err := decodeGvarPackedDeltas([]byte{0x80, 0x00}, 2)
+		if err == nil || !strings.Contains(err.Error(), "truncated gvar packed byte deltas") {
+			t.Fatalf("later truncated byte-run error = %v, want byte-delta truncation error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("later byte-run failure returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
+	t.Run("truncated word run after a decoded zero run fails atomically", func(t *testing.T) {
+		deltas, consumed, err := decodeGvarPackedDeltas([]byte{0x80, 0x40}, 2)
+		if err == nil || !strings.Contains(err.Error(), "truncated gvar packed word deltas") {
+			t.Fatalf("later truncated word-run error = %v, want word-delta truncation error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("later word-run failure returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
+	t.Run("missing later run control after a decoded byte run fails atomically", func(t *testing.T) {
+		deltas, consumed, err := decodeGvarPackedDeltas([]byte{0x00, 0x7f}, 2)
+		if err == nil || !strings.Contains(err.Error(), "truncated gvar packed delta run") {
+			t.Fatalf("missing later run-control error = %v, want truncated-run error", err)
+		}
+		if deltas != nil || consumed != 0 {
+			t.Fatalf("later run-control failure returned deltas=%v consumed=%d; want nil and zero", deltas, consumed)
+		}
+	})
+
 	t.Run("maximum byte delta run rejects a truncated payload atomically", func(t *testing.T) {
 		data := append([]byte{0x3f}, make([]byte, 63)...)
 		deltas, consumed, err := decodeGvarPackedDeltas(data, 64)

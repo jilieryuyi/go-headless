@@ -5281,7 +5281,7 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
 - [ ] Ignore CI results.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only zero-run count-boundary coverage.
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test-only zero-run count-boundary coverage. The current root `debug.log` (Blob SHA `d4e7e0f4a3653e0f10d22aac3a23edb8382f7a44`) records a runner checkout at `7a0c4222bfeedb9849fb11d867f7881279ec6103`, which predates this stage's test commit `a08cdde107d9022a309796abb11a4c080879e2c4`; therefore that log cannot validate Stage 4730.
 
 **Code/test commit:** `a08cdde107d9022a309796abb11a4c080879e2c4`.
 
@@ -5290,3 +5290,23 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 ```sh
 go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=180s
 ```
+
+
+## Font Stage 4731 — preserve atomic failure after partially decoded GVAR delta runs (2026-12-31)
+
+- [x] Inspect `decodeGvarPackedDeltas`: failures in a later run return nil deltas and zero consumed bytes even when earlier runs have already populated the internal result slice.
+- [x] Reuse the existing `TestOpenTypeGvarPackedDeltaDecoding` in `font_test.go`; do not add a test file.
+- [x] Add a truncated byte-run case after a successfully decoded zero run.
+- [x] Add a truncated word-run case after a successfully decoded zero run.
+- [x] Add a missing subsequent run-control case after a successfully decoded byte run.
+- [x] Assert the specific error category and the atomic failure contract (nil deltas, zero consumed bytes) for all three cases.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarPackedDeltaDecoding` (includes pending Stage 4730 and new Stage 4731 cases).
+- [ ] Run related GVAR packed point-number, tuple payload, tuple application, and structural parsing regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, failures, and tested checkout ancestry.
+- [ ] Ignore CI results.
+
+**Status:** TESTS PREPARED; LOCAL VALIDATION PENDING. This is test-only hardening of the decoder's all-or-nothing failure contract; no production change or new test file.
+
+**Code/test commit:** pending.
