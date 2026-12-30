@@ -6422,10 +6422,24 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add an interior coordinate immediately above a negative intermediate region's lower endpoint and assert the expected linear support scalar.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. The negative region's interior coordinate `-0.875` produces the expected support scalar `0.25`, confirming linear interpolation from the lower endpoint.
+
+**Test commit:** `a7d5d9b5a4ea94987181d956a23fbac7214f7e5` (one interpolation case added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The only root-level `debug*.log` is `debug.log`, Blob SHA `9fb59251d412412041dc8d081766771d6c394171`, 24,988,086 bytes (retrieved text 24,988,050 characters). Runner `git pull` fast-forwarded from `17524e3b9` to `a0d39cf98`, including the Stage 4776 test commit `a7d5d9b5a4ea94987181d956a23fbac7214f7e5f`. The log records checkout, pull, `go vet ./...`, full `go test -p 1 ./... -json -timeout=300s`, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, and the eight-test GVAR regression group; all seven operations exited 0. Full-suite JSONL spans 2026-12-31 05:09:02–05:09:35 +08:00 and records 18,498 run, 18,502 pass, 7 skips, and zero fail events. No panic, fatal, or build-failure diagnostics were found. CI results ignored.
+
+## Font Stage 4777 — mirror lower-bound interior interpolation for positive GVAR regions (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a positive intermediate-region coordinate just inside its lower endpoint and assert the matching linear support scalar.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — focused negative-region interpolation boundary coverage; awaiting local validation.
+**Status:** IN PROGRESS — positive-region lower-bound interpolation symmetry; awaiting local validation.
 
-**Test commit:** `a7d5d9b5a4ea94987181d956a23fbac7214f7e5f` (one interpolation case added to the existing scalar test table; no production code or new test file).
+**Test commit:** `da8095a323139c6aa10e71c358f0c93404e6bd2a` (one interpolation case added to the existing scalar test table; no production code or new test file).
