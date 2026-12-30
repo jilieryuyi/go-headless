@@ -2322,3 +2322,16 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
 
 **Status:** COMPLETED. Both terminal avar table-boundary cases pass focused, related, and full local validation. An axis-index-map offset at EOF is rejected, and an incomplete map beginning at the final physical byte is rejected without an out-of-bounds read. Validation log Blob SHA: `7ab6e3e8f6280b71065b4f2c942fdc21694faeb1`. CI results remain ignored.
+
+
+## Font Stage 4614 — reject malformed avar 2.0 DeltaSetIndexMap headers (2026-12-30)
+
+- [ ] Extend the existing malformed avar 2.0 table-driven regression in `font_test.go`; do not add a test file.
+- [ ] Cover reserved `entryFormat` bits, an inner-index bit count wider than the encoded entry, and a zero entry count.
+- [ ] Cover a format-1 map whose uint32 count header is physically truncated when the optional variation-store offset is null.
+- [ ] Assert each malformed map is rejected without reading bytes beyond the avar table.
+- [ ] Commit tests directly to `main`; keep related cases in the existing test function.
+- [ ] Run `gofmt -w font_test.go`, focused malformed-avar test, related avar/variation suite, and full local suite; review the next user-provided root `debug*.log`.
+- [ ] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
+
+**Status:** PLANNED. This stage tightens malformed DeltaSetIndexMap header coverage for avar 2.0, complementing the completed offset-boundary and ItemVariationStore-overlap regressions.
