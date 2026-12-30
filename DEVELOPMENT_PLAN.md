@@ -3640,16 +3640,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Build valid HVAR (3 maps) and VVAR (4 maps) tables whose map subtables physically precede the ItemVariationStore.
 - [x] Enumerate every physical map ordering (3! HVAR and 4! VVAR) while keeping logical header slots fixed.
 - [x] Use distinct DeltaSetIndexMap entries to verify that physical ordering does not change logical slot selection.
-- [ ] Run `gofmt -w font_test.go` and the focused physical-order test.
-- [ ] Run related HVAR/VVAR, DeltaSetIndexMap, ItemVariationStore, and full local JSONL suites; inspect the next root `debug*.log`. Ignore CI.
+- [x] Run `gofmt -w font_test.go` and focused physical-order test; the first attempt exposed a malformed fixture payload (extra byte before packed index).
+- [ ] Re-run focused and related HVAR/VVAR, DeltaSetIndexMap, ItemVariationStore, and full local JSONL suites; inspect the next root `debug*.log`. Ignore CI.
 - [x] Keep the next local test command in the response after each code commit.
 
-**Status:** IMPLEMENTATION COMMITTED TO `main`; local validation pending. The fixture uses four distinct delta-set indices and exhaustively permutes map storage order. No production code or new test file was added.
+**Status:** FIXTURE CORRECTED AND COMMITTED TO `main`; validation pending. Latest root `debug.log` (blob `a0a4895a09a4782c9edaf2afc7e4733d16c3e255`) shows both HVAR and VVAR tests read the zero byte immediately after the DeltaSetIndexMap header because the fixture had one extra byte. The correction removes that byte; production parser code is unchanged. The fixture uses four distinct delta-set indices and exhaustively permutes map storage order. No production code or new test file was added.
 
-**Test commits:** `ac3344cb2f1526944331aaaf20d84a123987ede5` and `2314ca6a9124cf570292ee85e9fc72bc8feadb54`.
+**Test commits:** `ac3344cb2f1526944331aaaf20d84a123987ede5`, `2314ca6a9124cf570292ee85e9fc72bc8feadb54`, and the fixture correction.
 
 **Next local test command:**
 
 ```sh
-gofmt -w font_test.go && go test -p 1 ./... -run '^TestParseHVARVVARMapPhysicalOrderInvariance$' -count=1 -v -timeout=180s
+gofmt -w font_test.go && go test -p 1 ./... -run '^TestParseHVARVVARMapPhysicalOrderInvariance
+```
+ -count=1 -v -timeout=180s
 ```
