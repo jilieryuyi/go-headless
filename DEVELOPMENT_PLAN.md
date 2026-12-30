@@ -2629,6 +2629,7 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a valid single-child store with the maximum 65,535 rows and exactly one region-index column, exercising the non-empty delta matrix rather than the zero-width case.
 - [x] Verify signed byte-delta decoding at the first, middle, and final rows, one valid region index, all row widths, encoded extent, region-index validation, RegionList range, and physical child range.
 - [x] Commit directly to `main`: `af3e5165b41e3ad13756e32e6971b058f29c2b7f`.
+- [x] Correct the VariationRegionList extent for the zero-axis fixture (four-byte list header, no region coordinate payload) in code commit `c99aeda8d6d621bf0479381c0e4a0a2e3d6f507f`.
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
