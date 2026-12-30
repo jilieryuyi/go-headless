@@ -6752,11 +6752,26 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add ordinary and intermediate two-axis cases immediately below and above the half-smallest-subnormal threshold.
 - [x] Add ordinary and intermediate two-axis cases immediately below and above the 1.5-smallest-subnormal midpoint.
 - [x] Require exact equality to verify which adjacent float64 input rounds down or up.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. All eight adjacent-representable-value cases passed exactly for ordinary and intermediate tuple scalar evaluation.
+
+**Test commit:** 858f2d6a70bb812db9d2a60a30d11bc4487b58b2 (eight exact cases added to the existing scalar table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The root tree contains exactly one matching log, `debug.log`, Blob SHA `3d451e765b925eb439fa5a911ceb1e316999396e`, listed size 25,065,287 bytes (retrieved text length 25,065,251 characters). The complete log parses into 104,051 JSON records and 982 non-JSON runner/wrapper lines. The runner fast-forwarded `main` from `6873807cb` to `84a91feb6`; GitHub comparison confirms that checkout contains test commit `858f2d6a70bb812db9d2a60a30d11bc4487b58b2` (one subsequent plan commit, no divergence). All recorded steps—checkout, pull, `go vet`, gofmt, focused scalar test, eight-test GVAR regression group, and full `go test -p 1 ./... -json -timeout=300s`—have explicit exit code 0. All eight newly added adjacent-value subtests explicitly passed in the focused test output. Full-suite JSONL spans 2026-12-31 06:26:13.358–06:26:17.733 +08:00 and contains 18,544 run, 18,548 pass, 7 skip, and zero fail events. No panic, fatal, build-failure, undefined-symbol, or cannot-use diagnostics were found. CI results ignored.
+
+## Font Stage 4798 — test three-axis products around the half-subnormal threshold (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add ordinary and intermediate three-axis cases using a smallest-subnormal factor, a half factor, and a third factor immediately below or above one.
+- [x] Assert exact round-to-nearest behavior on both sides of the half-subnormal threshold.
+- [x] Keep production code unchanged unless the tests expose a real defect.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify the runner pulls a commit containing this test commit, all command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS. Eight adjacent-representable-value cases have been added to the existing scalar table. No production code or new test file was added.
+**Status:** IN PROGRESS. Four three-axis boundary cases are added to the existing scalar table. No production code or new test file was added.
 
-**Test commit:** 858f2d6a70bb812db9d2a60a30d11bc4487b58b2.
-
+**Test commit:** 6a7b8f... (pending commit SHA replacement).
