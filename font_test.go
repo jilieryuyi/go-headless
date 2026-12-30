@@ -70872,28 +70872,41 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 		return true
 	}
 
-	// Exhaustively check all ordered four-range combinations. Enumerating
-	// ordered inputs also exercises every permutation of each range set and
-	// confirms that the production validator does not depend on caller order.
-	for a := range templates {
-		for b := range templates {
-			for c := range templates {
-				for d := range templates {
-					ranges := []variationStorageRange{templates[a], templates[b], templates[c], templates[d]}
-					original := append([]variationStorageRange(nil), ranges...)
-					wantOK := wantValid(ranges)
-					err := validateVariationStorageRanges("HVAR", ranges)
-					if gotOK := err == nil; gotOK != wantOK {
-						t.Fatalf("ranges %+v: validation success = %v, want %v (error %v)", ranges, gotOK, wantOK, err)
-					}
-					for i := range ranges {
-						if ranges[i] != original[i] {
-							t.Fatalf("validator mutated input for combination [%d,%d,%d,%d] at index %d: got %+v want %+v", a, b, c, d, i, ranges[i], original[i])
-						}
-					}
-				}
+	check := func(indices []int) {
+		t.Helper()
+		ranges := make([]variationStorageRange, len(indices))
+		for i, index := range indices {
+			ranges[i] = templates[index]
+		}
+		original := append([]variationStorageRange(nil), ranges...)
+		wantOK := wantValid(ranges)
+		err := validateVariationStorageRanges("HVAR", ranges)
+		if gotOK := err == nil; gotOK != wantOK {
+			t.Fatalf("range template indices %v, ranges %+v: validation success = %v, want %v (error %v)", indices, ranges, gotOK, wantOK, err)
+		}
+		for i := range ranges {
+			if ranges[i] != original[i] {
+				t.Fatalf("validator mutated input for template indices %v at index %d: got %+v want %+v", indices, i, ranges[i], original[i])
 			}
 		}
+	}
+
+	// Check every ordered list from length zero through four. This includes
+	// empty and singleton inputs as well as every shorter permutation.
+	check(nil)
+	var enumerate func(indices []int, remaining int)
+	enumerate = func(indices []int, remaining int) {
+		if remaining == 0 {
+			check(indices)
+			return
+		}
+		for i := range templates {
+			next := append(append([]int(nil), indices...), i)
+			enumerate(next, remaining-1)
+		}
+	}
+	for length := 1; length <= 4; length++ {
+		enumerate(nil, length)
 	}
 }
 

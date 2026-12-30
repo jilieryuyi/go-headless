@@ -3316,11 +3316,31 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 ## Font Stage 4659 — verify variation-storage validation never mutates caller ranges (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Extend the exhaustive differential test to snapshot each ordered input and compare it after validation, for both accepted and rejected combinations.
+- [x] Extend the exhaustive differential test to snapshot each ordered input and compare it after validation, for both accepted and rejected combinations.
+- [x] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle
+ -count=1 -v -timeout=180s`; exit 0.
+- [x] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,279 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Review root `debug.log`; blob SHA `6a5ba4b875bab1d13a5ce1d75e3c92239334255a`; all six logged command blocks exited 0.
+- [x] Ignore CI results and provide the next local test command after every code commit.
+
+**Status:** COMPLETED. The differential oracle regression passed and verified that caller input remains unchanged for all 2,401 ordered four-range combinations, including both accepted and rejected inputs. The focused, related, and full local suites passed. The full JSONL stream recorded 18,279 pass events, 7 skips, and no fail/build-fail/panic events. CI results are ignored.
+
+**Acceptance:** Validation leaves every caller-provided range element and its order unchanged for all 2,401 enumerated combinations, regardless of whether validation succeeds or rejects an overlap.
+
+
+---
+
+## Font Stage 4660 — differential-check all variation-range list cardinalities (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Extend the independent pairwise overlap oracle to check ordered lists of every cardinality from zero through four, not only lists of exactly four ranges.
+- [ ] Preserve the caller-input immutability assertion for every accepted and rejected input.
+- [ ] Explicitly cover the empty list, singleton ranges, and shorter permutations through the same oracle helper.
 - [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The production validator sorts a private copy by design; this stage extends the exhaustive oracle test to enforce caller-slice immutability across every enumerated ordering and both validation outcomes.
+**Status:** IN PROGRESS. The existing exhaustive oracle compares all 2,401 ordered four-range combinations. This stage broadens that independent check to empty, singleton, pair, triple, and four-range inputs so the validator's behavior is checked consistently at every small cardinality.
 
-**Acceptance:** Validation leaves every caller-provided range element and its order unchanged for all 2,401 enumerated combinations, regardless of whether validation succeeds or rejects an overlap.
+**Acceptance:** For every ordered input list of length zero through four drawn from the seven range templates, production validation agrees with the independent pairwise oracle and leaves the original slice unchanged.
