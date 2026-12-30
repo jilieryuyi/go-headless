@@ -43848,6 +43848,29 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("long glyph-data offset crosses short-offset ceiling", func(t *testing.T) {
+		const glyphDataLength = int(^uint16(0))*2 + 2
+		glyphData := make([]byte, glyphDataLength)
+		data := makeGvarStructuralTestTable(1, 1, nil, true, [][]byte{glyphData})
+
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse long-offset gvar table beyond short-offset ceiling: %v", err)
+		}
+		if len(parsed.glyphDataOffsets) != 2 {
+			t.Fatalf("glyph offset count = %d, want 2", len(parsed.glyphDataOffsets))
+		}
+		if parsed.glyphDataOffsets[0] != 0 || parsed.glyphDataOffsets[1] != uint32(glyphDataLength) {
+			t.Fatalf("glyph data offsets = %v, want [0 %d]", parsed.glyphDataOffsets, glyphDataLength)
+		}
+		if parsed.glyphDataOffsets[1] <= uint32(^uint16(0))*2 {
+			t.Fatalf("terminal long glyph offset = %d, want greater than short-offset ceiling %d", parsed.glyphDataOffsets[1], uint32(^uint16(0))*2)
+		}
+		if parsed.glyphDataOffset+uint64(parsed.glyphDataOffsets[1]) != uint64(len(data)) {
+			t.Fatalf("terminal glyph data offset = %d, want table length %d", parsed.glyphDataOffset+uint64(parsed.glyphDataOffsets[1]), len(data))
+		}
+	})
+
 	t.Run("shared tuple allocation budget exact boundary", func(t *testing.T) {
 		const sharedTupleCount = maxGvarDecodedValues / maxFvarAxes
 		sharedTuples := make([][]int16, sharedTupleCount)
