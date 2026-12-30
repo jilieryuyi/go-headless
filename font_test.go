@@ -23246,8 +23246,11 @@ func TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes(t *testing.T)
 	if err != nil {
 		t.Fatalf("decode ItemVariationStore with trailing table bytes: %v", err)
 	}
-	if decoded == nil || len(decoded.Data) != 1 || len(decoded.Data[0].Deltas) != 1 || len(decoded.Data[0].Deltas[0]) != 1 {
-		t.Fatalf("decoded trailing-data ItemVariationStore = %#v, want one item with one delta", decoded)
+	if decoded == nil || len(decoded.Data) != 1 || len(decoded.Data[0].Deltas) != 2 || len(decoded.Data[0].Deltas[0]) != 1 || len(decoded.Data[0].Deltas[1]) != 1 {
+		t.Fatalf("decoded trailing-data ItemVariationStore = %#v, want one ItemVariationData record with two one-delta rows", decoded)
+	}
+	if got := []int32{decoded.Data[0].Deltas[0][0], decoded.Data[0].Deltas[1][0]}; got[0] != 100 || got[1] != -25 {
+		t.Fatalf("decoded trailing-data ItemVariationStore deltas = %v, want [100 -25]", got)
 	}
 	if got != want {
 		t.Fatalf("preflight extent = %d, decoder accepted enclosing table length %d; want encoded store length %d", got, len(withTrailingData), want)
