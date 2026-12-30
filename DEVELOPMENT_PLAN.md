@@ -2374,3 +2374,10 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
 
 **Status:** IN PROGRESS. The audit found an asymmetric test-coverage gap: the lightweight extent helper had explicit negative assertions for several malformed structures, while those same fixtures did not consistently assert rejection by the allocating decoder. The existing tests now enforce rejection by both paths. Local validation is pending; CI results remain ignored.
+
+#### Stage 4616 validation follow-up — complete ItemVariationStore budget fixture
+
+- The latest user-run log (debug.log, blob `92ae3dc6544a54a7b905d2718206451950a1ff0a`) showed that the full suite failed only in `TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget/reject_decoded_value_budget_before_materialization`: the full decoder correctly reported truncated delta rows because the fixture allocated only one byte per item despite declaring 65,535 region indices.
+- Corrected the fixture to use 65,535 items × 257 valid regions, a complete VariationRegionList, and a complete byte-delta matrix (about 16.8 MB). This still exceeds the decoded-value budget while allowing the full decoder to reach the intended budget guard.
+- Test-only correction committed directly to `main`: `bc43e4fbebdaeb45564ba450b4b9ec85dc34645c`.
+- Stage 4616 remains **IN PROGRESS** until the focused, related, and full local test commands pass. Continue to ignore CI results.
