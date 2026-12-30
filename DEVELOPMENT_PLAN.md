@@ -6451,10 +6451,25 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
 - [x] Add a three-axis intermediate-region case with mixed positive/negative peaks and distinct per-axis interpolation factors.
 - [x] Assert that the three support factors (0.75, 0.5, and 0.25) multiply to the exact expected scalar 0.09375.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
+
+**Status:** COMPLETED AND VALIDATED ON `main`. The three-axis intermediate case with mixed-sign peaks evaluates to `0.09375`, the product of its independent per-axis factors. The focused scalar test and GVAR regression group passed; no production change or new test file was needed.
+
+**Test commit:** `93199deb163b142d1a490d8c6627e03d2b07d1c5` (one case added to the existing scalar test table; no production code or new test file).
+
+**Validation feedback (2026-12-31):** The only root-level `debug*.log` is `debug.log`, Blob SHA `7d2aa840b143ba2fb2781b418704626a47d914a1`, 24,992,009 bytes (retrieved text 24,991,973 characters). Runner `git pull` fast-forwarded from `67a2ccf81` to `54b102511`, including Stage 4778 test commit `93199deb163b142d1a490d8c6627e03d2b07d1c5`. The log records checkout, pull, initial `go vet`, gofmt, focused `TestOpenTypeGvarTupleScalarEvaluation`, the eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`; all eight operations exited 0. Full-suite JSONL spans 2026-12-31 05:16:09–05:16:43 +08:00 and records 18,500 run, 18,504 pass, 7 skips, and zero fail events. No panic, fatal, or build-failure diagnostics were found. CI results ignored.
+
+## Font Stage 4779 — verify ordinary three-axis GVAR scalar multiplication (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table in `font_test.go`; do not add a test file.
+- [x] Add a three-axis ordinary-region case using mixed positive and negative peaks, with all axes contributing non-zero factors.
+- [x] Assert the product of the three ordinary support factors is `0.125`.
 - [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
 - [ ] Run `go vet ./...` and the complete local test suite.
 - [ ] Inspect every root `debug*.log`; verify checkout ancestry, command exit codes, and complete JSONL results. Ignore CI results.
 
-**Status:** IN PROGRESS — three-axis mixed-sign scalar product coverage; awaiting local validation.
+**Status:** IN PROGRESS — ordinary three-axis mixed-sign scalar product coverage; awaiting local validation.
 
-**Test commit:** `93199deb163b142d1a490d8c6627e03d2b07d1c5` (one case added to the existing scalar test table; no production code or new test file).
+**Test commit:** `46a2f601f47f2226c67acae0385f424c9d2f1bc3` (one case added to the existing scalar test table; no production code or new test file).
