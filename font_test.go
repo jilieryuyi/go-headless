@@ -24214,6 +24214,113 @@ func TestItemVariationStoreRejectsTruncatedDataOffsetTablePrefixes(t *testing.T)
 	}
 }
 
+// TestItemVariationStoreReadersRejectChildOffsetsAliasingHeader ensures every
+// lightweight and full reader rejects ItemVariationData offsets that point into
+// the fixed header or the top-level offset array.
+func TestItemVariationStoreReadersRejectChildOffsetsAliasingHeader(t *testing.T) {
+	checks := []struct {
+		name string
+		fn   func([]byte) error
+	}{
+		{
+			name: "decoder",
+			fn: func(b []byte) error {
+				_, err := parseOpenTypeItemVariationStore(b)
+				return err
+			},
+		},
+		{
+			name: "encoded-length preflight",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreEncodedLength(b)
+				return err
+			},
+		},
+		{name: "region-index preflight", fn: validateItemVariationStoreRegionIndices},
+		{
+			name: "region-list range probe",
+			fn: func(b []byte) error {
+				_, _, err := itemVariationStoreRegionListRange(b)
+				return err
+			},
+		},
+		{
+			name: "ItemVariationData range probe",
+			fn: func(b []byte) error {
+				_, err := itemVariationStoreItemDataRanges(b)
+				return err
+			},
+		},
+	}
+
+	cases := []struct {
+		name    string
+		offsets []uint32
+	}{
+		{name: "fixed header", offsets: []uint32{0}},
+		{name: "first offset-array byte", offsets: []uint32{8}},
+		{name: "last byte before one-entry header end", offsets: []uint32{11}},
+		{name: "multi-entry array first and final bytes", offsets: []uint32{8, 15}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			headerEnd := 8 + len(tc.offsets)*4
+			regionOffset := headerEnd + 8
+			data := make([]byte, regionOffset+4)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], uint32(regionOffset))
+			binary.BigEndian.PutUint16(data[6:8], uint16(len(tc.offsets)))
+			for i, offset := range tc.offsets {
+				binary.BigEndian.PutUint32(data[8+i*4:12+i*4], offset)
+			}
+			// A complete empty VariationRegionList follows the offset array.
+			binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+			binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 0)
+
+			for _, check := range checks {
+				t.Run(check.name, func(t *testing.T) {
+					if err := check.fn(data); err == nil {
+						t.Fatalf("accepted ItemVariationData offset(s) %v inside header ending at %d", tc.offsets, headerEnd)
+					}
+				})
+			}
+		})
+	}
+
+	t.Run("child begins exactly after complete offset array", func(t *testing.T) {
+		// The one-entry offset array ends at byte 12. The empty region list
+		// starts later, so a six-byte child at byte 12 is adjacent but disjoint.
+		const (
+			headerEnd    = 12
+			childOffset  = headerEnd
+			regionOffset = 20
+		)
+		data := make([]byte, regionOffset+4)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], regionOffset)
+		binary.BigEndian.PutUint16(data[6:8], 1)
+		binary.BigEndian.PutUint32(data[8:12], childOffset)
+		binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 0)
+		binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0)
+		binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 0)
+		binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+		binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 0)
+
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil || store == nil || len(store.Data) != 1 {
+			t.Fatalf("parse exact post-array child: store = %+v, error = %v; want one entry and nil", store, err)
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("encoded extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+		for _, check := range checks {
+			if err := check.fn(data); err != nil {
+				t.Errorf("%s rejected exact post-array child: %v", check.name, err)
+			}
+		}
+	})
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
