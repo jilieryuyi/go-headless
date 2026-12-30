@@ -67276,3 +67276,64 @@ func TestItemVariationStoreReadersRejectChildrenOverlappingEmptyRegionList(t *te
 		})
 	}
 }
+
+func TestItemVariationStoreReadersRejectChildIndicesOverlappingRegionList(t *testing.T) {
+	build := func(regionStart uint32) []byte {
+		data := make([]byte, int(regionStart)+4)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], regionStart)
+		binary.BigEndian.PutUint16(data[6:8], 1)
+		binary.BigEndian.PutUint32(data[8:12], 14)
+		// A zero-row ItemVariationData header with one region index occupies
+		// [14,22). The index is valid (zero); only its physical overlap with
+		// the VariationRegionList distinguishes the malformed fixture.
+		binary.BigEndian.PutUint16(data[18:20], 1)
+		binary.BigEndian.PutUint16(data[20:22], 0)
+		binary.BigEndian.PutUint16(data[int(regionStart):int(regionStart)+2], 0)
+		binary.BigEndian.PutUint16(data[int(regionStart)+2:int(regionStart)+4], 1)
+		return data
+	}
+
+	checks := map[string]func([]byte) error{
+		"decoder": func(data []byte) error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func(data []byte) error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": validateItemVariationStoreRegionIndices,
+		"region-list range probe": func(data []byte) error {
+			_, _, err := itemVariationStoreRegionListRange(data)
+			return err
+		},
+		"ItemVariationData range probe": func(data []byte) error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+
+	t.Run("child index bytes overlap region list", func(t *testing.T) {
+		data := build(20) // Child [14,22), VariationRegionList [20,24).
+		for name, check := range checks {
+			t.Run(name, func(t *testing.T) {
+				if err := check(data); err == nil {
+					t.Fatal("accepted ItemVariationData region-index bytes overlapping VariationRegionList")
+				}
+			})
+		}
+	})
+
+	t.Run("exact adjacency remains valid", func(t *testing.T) {
+		data := build(22) // Child [14,22), VariationRegionList [22,26).
+		for name, check := range checks {
+			t.Run(name, func(t *testing.T) {
+				if err := check(data); err != nil {
+					t.Fatalf("rejected exactly adjacent ItemVariationData and VariationRegionList: %v", err)
+				}
+			})
+		}
+	})
+}
+
