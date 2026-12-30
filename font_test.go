@@ -43791,6 +43791,56 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("shared tuple allocation budget exact boundary", func(t *testing.T) {
+		const sharedTupleCount = maxGvarDecodedValues / maxFvarAxes
+		sharedTuples := make([][]int16, sharedTupleCount)
+		for tupleIndex := range sharedTuples {
+			sharedTuples[tupleIndex] = make([]int16, maxFvarAxes)
+			for axis := range sharedTuples[tupleIndex] {
+				sharedTuples[tupleIndex][axis] = int16((tupleIndex + axis) % 3 - 1) * 16384
+			}
+		}
+
+		data := makeGvarStructuralTestTable(maxFvarAxes, 1, sharedTuples, false, [][]byte{nil})
+		parsed, err := parseGvarTable(data, maxFvarAxes, 1)
+		if err != nil {
+			t.Fatalf("parse shared tuples at exact decoded-value budget: %v", err)
+		}
+		if len(parsed.sharedTuples) != sharedTupleCount {
+			t.Fatalf("shared tuple count = %d, want %d", len(parsed.sharedTuples), sharedTupleCount)
+		}
+		for _, tupleIndex := range []int{0, sharedTupleCount / 2, sharedTupleCount - 1} {
+			tuple := parsed.sharedTuples[tupleIndex]
+			if len(tuple) != maxFvarAxes {
+				t.Fatalf("shared tuple %d axis count = %d, want %d", tupleIndex, len(tuple), maxFvarAxes)
+			}
+			for axis, coordinate := range tuple {
+				want := float64(int16((tupleIndex+axis)%3-1))
+				if coordinate != want {
+					t.Fatalf("shared tuple %d axis %d = %v, want %v", tupleIndex, axis, coordinate, want)
+				}
+			}
+		}
+	})
+
+	t.Run("shared tuple allocation budget rejects one over boundary", func(t *testing.T) {
+		const sharedTupleCount = maxGvarDecodedValues/maxFvarAxes + 1
+		const offsetsEnd = gvarHeaderSize + 2*2
+		data := make([]byte, offsetsEnd)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 0)
+		binary.BigEndian.PutUint16(data[4:], maxFvarAxes)
+		binary.BigEndian.PutUint16(data[6:], sharedTupleCount)
+		binary.BigEndian.PutUint32(data[8:], offsetsEnd)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint32(data[16:], offsetsEnd)
+
+		if _, err := parseGvarTable(data, maxFvarAxes, 1); err == nil ||
+			!strings.Contains(err.Error(), "shared tuple allocation budget") {
+			t.Fatalf("one-over shared tuple allocation error = %v, want allocation-budget error", err)
+		}
+	})
+
 	t.Run("maximum-axis embedded peak and intermediate region", func(t *testing.T) {
 		const coordinateBytes = maxFvarAxes * 2
 		const dataOffset = 8 + coordinateBytes*3
