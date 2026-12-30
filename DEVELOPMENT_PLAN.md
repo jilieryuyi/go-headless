@@ -5552,6 +5552,9 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 - [ ] Run `go vet ./...`.
 - [ ] Run the full local JSONL suite and inspect all root `debug*.log` files, including checkout ancestry and Blob SHA. Ignore CI results.
 
+- [ ] Validation evidence review: current root `debug.log` (Blob SHA `532beb703389e0c6b05aa4fa8644dc93d1b5741d`) is stale for this stage. Its runner checkout is `5e7e79b5d..7ded37fcb`, which predates code/test commit `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa`; it therefore cannot validate this regression. The log covers 2026-12-31 01:49:49.998–01:50:23.823 +08:00 and records 18,420 run / 18,424 pass / 7 skip / 0 fail events for the older baseline only.
+- [ ] Await a fresh root `debug.log` or `debug*.log` whose checkout includes `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa`; do not infer success from the older log.
+
 **Status:** IN_PROGRESS. Test-only regression committed to `main`; local validation is pending. No production-code change and no new test file.
 
 **Code/test commit:** `cbbaa703187dfdf0dd5f683d2cbde991fc76c5fa`.
