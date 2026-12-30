@@ -69035,7 +69035,6 @@ func TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount(t *testing.T) 
 	}
 }
 
-
 // TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount verifies that
 // the maximum ItemVariationData row count remains valid when every row carries
 // one encoded signed-byte delta rather than an empty zero-width row.
