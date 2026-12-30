@@ -44948,7 +44948,7 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 	})
 
 	t.Run("maximum byte point run length", func(t *testing.T) {
-		data := []byte{128, 0x7f} // 128 points, followed by the maximum 128-entry byte run.
+		data := []byte{0x80, 128, 0x7f} // Extended count 128, followed by the maximum byte run.
 		for i := 0; i < 128; i++ {
 			if i == 0 {
 				data = append(data, 0)
@@ -44972,7 +44972,7 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 	})
 
 	t.Run("maximum word point run length", func(t *testing.T) {
-		data := []byte{128, 0xff} // 128 points, followed by the maximum 128-entry word run.
+		data := []byte{0x80, 128, 0xff} // Extended count 128, followed by the maximum word run.
 		for i := 0; i < 128; i++ {
 			delta := uint16(1)
 			if i == 0 {
