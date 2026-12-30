@@ -44995,6 +44995,28 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("maximum byte point run rejects count overflow atomically", func(t *testing.T) {
+		data := []byte{0x80, 127, 0x7f} // Declared count 127, maximum byte run count 128.
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 128)
+		if err == nil || !strings.Contains(err.Error(), "gvar packed point run exceeds declared count") {
+			t.Fatalf("oversized maximum byte-run error = %v, want declared-count error", err)
+		}
+		if points != nil || consumed != 0 || allPoints {
+			t.Fatalf("oversized byte-run returned points=%v consumed=%d all=%v; want nil, 0, false", points, consumed, allPoints)
+		}
+	})
+
+	t.Run("maximum word point run rejects count overflow atomically", func(t *testing.T) {
+		data := []byte{0x80, 127, 0xff} // Declared count 127, maximum word run count 128.
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 128)
+		if err == nil || !strings.Contains(err.Error(), "gvar packed point run exceeds declared count") {
+			t.Fatalf("oversized maximum word-run error = %v, want declared-count error", err)
+		}
+		if points != nil || consumed != 0 || allPoints {
+			t.Fatalf("oversized word-run returned points=%v consumed=%d all=%v; want nil, 0, false", points, consumed, allPoints)
+		}
+	})
+
 	t.Run("maximum byte point run rejects a truncated payload atomically", func(t *testing.T) {
 		data := []byte{0x80, 128, 0x7f}
 		data = append(data, make([]byte, 127)...)
