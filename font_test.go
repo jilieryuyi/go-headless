@@ -44028,6 +44028,17 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("empty shared tuple offset immediately before offset-array end is rejected", func(t *testing.T) {
+		data := makeGvarStructuralTestTable(1, 1, nil, false, nil)
+		const offsetsEnd = gvarHeaderSize + 2*2
+		binary.BigEndian.PutUint32(data[8:12], offsetsEnd-1)
+
+		_, err := parseGvarTable(data, 1, 1)
+		if err == nil || err.Error() != "goheadless: invalid empty gvar shared tuple offset" {
+			t.Fatalf("parse table with empty shared tuple offset before offset-array end error = %v; want invalid empty gvar shared tuple offset", err)
+		}
+	})
+
 	t.Run("long glyph-data offsets reject descending entries", func(t *testing.T) {
 		glyphRecords := [][]byte{
 			{0x11, 0x22},
