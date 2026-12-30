@@ -70565,7 +70565,6 @@ func TestItemVariationStoreReadersRejectMultiRowLongWordsMixedWidthFirstRowBorro
 	}
 }
 
-
 // TestItemVariationStoreReadersRejectMultiRowMixedWidthFirstRowBorrowingFromRegionList
 // verifies that an ordinary mixed-width row cannot borrow its final int8
 // delta from the sibling VariationRegionList.
