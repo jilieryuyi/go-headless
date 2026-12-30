@@ -70797,3 +70797,47 @@ func TestItemVariationStoreItemDataRangesAcceptsAdjacentChildren(t *testing.T) {
 		t.Fatalf("unexpected adjacent child ranges: %#v", ranges)
 	}
 }
+
+
+func TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		regionOffset int
+		wantErr      bool
+	}{
+		{name: "reject one-byte index overlap", regionOffset: 27, wantErr: true},
+		{name: "accept exact adjacency", regionOffset: 28},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const childOffset = 16
+			data := make([]byte, tc.regionOffset+4)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], uint32(tc.regionOffset))
+			binary.BigEndian.PutUint16(data[6:8], 1)
+			binary.BigEndian.PutUint32(data[8:12], childOffset)
+
+			// A zero-row child has no delta payload; its physical extent is
+			// the six-byte header followed by these three region indices.
+			binary.BigEndian.PutUint16(data[childOffset:childOffset+2], 0)
+			binary.BigEndian.PutUint16(data[childOffset+2:childOffset+4], 0)
+			binary.BigEndian.PutUint16(data[childOffset+4:childOffset+6], 3)
+			// The VariationRegionList header is empty in both fixtures.
+			binary.BigEndian.PutUint16(data[tc.regionOffset:tc.regionOffset+2], 0)
+			binary.BigEndian.PutUint16(data[tc.regionOffset+2:tc.regionOffset+4], 0)
+
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("accepted zero-row index array overlapping VariationRegionList: %#v", ranges)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("rejected exactly adjacent zero-row index array: %v", err)
+			}
+			if len(ranges) != 1 || ranges[0].start != childOffset || ranges[0].end != uint64(tc.regionOffset) {
+				t.Fatalf("unexpected zero-row ItemVariationData range: %#v", ranges)
+			}
+		})
+	}
+}

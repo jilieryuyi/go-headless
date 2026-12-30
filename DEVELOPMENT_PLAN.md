@@ -3218,16 +3218,35 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 - [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
 - [x] Apply the running-maximum overlap check to `itemVariationStoreItemDataRanges`, which had the same adjacent-pair blind spot.
-- [x] Add a nested-child overlap regression with the nested headers located inside an earlier child's delta payload.
+- [x] Add a three-child regression where a later short child ends before a third child begins, while both are nested in the first long child.
 - [x] Add an exact-adjacency regression and verify the returned physical ranges.
-- [x] Commit directly to `main`: `5d7135081236e9a1458434578f3f9f9c20788e7d`.
-- [ ] Run `gofmt -w font_variations.go font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreItemDataRanges(RejectsNestedChildOverlap|AcceptsAdjacentChildren)$' -count=1 -v -timeout=180s`.
+- [x] Commit implementation, regressions, and plan update directly to `main`: `5d7135081236e9a1458434578f3f9f9c20788e7d`.
+- [x] Run `gofmt -w font_variations.go font_test.go`; exit 0.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0. Both Stage 4653 regression tests explicitly passed within this suite.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,268 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Review root `debug.log`; blob SHA `358d842abd579a5184f810e1b4190721be4bb959`. All seven logged command blocks exited 0. The log did not contain a standalone Stage 4653 focused command; coverage is recorded from the related suite rather than misreported as a separate focused run.
+- [x] Ignore CI results and provide the next local test command after every code commit.
+
+**Status:** COMPLETED. The shared ItemVariationData range collector now compares each child against the maximum end reached by all preceding children, preventing a short nested interval from hiding overlap with a later child. The dedicated nested-overlap and adjacency regressions both passed in the related suite, and the complete local suite passed. CI results are ignored.
+
+**Acceptance:** The shared range collector rejects any child whose start falls before the furthest end of a prior child, including three-level nested-overlap patterns, and continues to accept exact adjacency.
+
+---
+
+## Font Stage 4654 — enforce zero-row ItemVariationData index-array boundaries in the shared range collector (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a regression where a zero-row ItemVariationData index array intrudes one byte into the VariationRegionList; require rejection.
+- [ ] Add the exact-adjacency counterpart where the zero-row index array ends at the first byte of the VariationRegionList; require acceptance and the exact returned range.
+- [ ] Keep the fixture minimal and ensure the only difference between cases is the VariationRegionList offset.
+- [ ] Commit the regression and plan update directly to `main`; no development branch.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreItemDataRangesZeroRowIndicesRespectRegionListBoundary$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
-- [x] After every code commit, provide the exact next local test command in the response.
+- [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The shared ItemVariationData range collector used by the full ItemVariationStore decoder had the same adjacent-pair comparison previously fixed in the lightweight region-list probe. A long first child can contain a later child header, while a short intervening child ends before that later child begins; comparing only the immediately preceding end can miss the overlap. This stage applies the same running-maximum invariant to the shared collector.
+**Status:** IN PROGRESS. The shared range collector computes the complete ItemVariationData physical extent from the fixed header, region-index array, and delta rows. Zero-row children are an important edge case because their payload extent is entirely determined by the index array; an overlap regression and exact-adjacency counterpart will pin this boundary without adding another test file.
 
-**Acceptance:** The shared range collector rejects nested physical child overlap and continues to accept exact adjacency.
+**Acceptance:** A zero-row ItemVariationData child whose region-index array overlaps the VariationRegionList is rejected, while an index array ending exactly at the VariationRegionList start remains valid and reports the exact child range.
