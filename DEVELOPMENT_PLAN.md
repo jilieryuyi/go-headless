@@ -3214,34 +3214,13 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 **Acceptance:** Any child whose start is before the maximum end of an earlier child is rejected, including nested overlaps; exact adjacency remains valid.
 
-## Font Stage 4652 — detect nested ItemVariationData child overlaps in the region-list range probe (2026-12-30)
-
-- [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; do not add test files.
-- [x] Replace the adjacent-pair end check with a running maximum end offset so a later child nested inside an earlier long child cannot escape overlap detection.
-- [x] Add a regression with one long delta payload containing two mutually non-overlapping child headers; ensure the outer overlap is still detected.
-- [x] Add an exact-adjacency regression to ensure non-overlapping neighboring children remain accepted.
-- [x] Commit directly to `main`; ignore CI results.
-- [ ] Run `gofmt -w font_variations.go font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreRegionListRange(RejectsNestedItemVariationDataOverlap|AcceptsAdjacentItemVariationDataChildren)$' -count=1 -v -timeout=180s`.
-- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
-- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
-- [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, and update this stage.
-- [x] After every code commit, provide the exact next local test command in the response.
-
-**Status:** IN PROGRESS. Stage 4651's adjacent-pair comparison can miss a nested interval: after sorting, a short middle child may end before a later child begins even though both remain inside the first, much longer child. The running-maximum comparison preserves the furthest active end and detects this case. A separate adjacency fixture protects valid exact boundary contact.
-
-**Acceptance:** Any ItemVariationData child whose start lies before the maximum end of an earlier child is rejected, including nested overlaps; exact adjacency remains valid.
-
-
----
-
 ## Font Stage 4653 — detect nested ItemVariationData overlaps in the shared physical-range validator (2026-12-30)
 
 - [x] Reuse `font_variations.go`, `font_test.go`, and `DEVELOPMENT_PLAN.md`; no new test file.
 - [x] Apply the running-maximum overlap check to `itemVariationStoreItemDataRanges`, which had the same adjacent-pair blind spot.
 - [x] Add a nested-child overlap regression with the nested headers located inside an earlier child's delta payload.
 - [x] Add an exact-adjacency regression and verify the returned physical ranges.
-- [x] Commit directly to `main`; ignore CI results.
+- [x] Commit directly to `main`: `5d7135081236e9a1458434578f3f9f9c20788e7d`.
 - [ ] Run `gofmt -w font_variations.go font_test.go`.
 - [ ] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreItemDataRanges(RejectsNestedChildOverlap|AcceptsAdjacentChildren)$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
@@ -3249,6 +3228,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The shared ItemVariationData range collector used by the full ItemVariationStore decoder has the same adjacent-pair comparison previously fixed in the lightweight region-list probe. A long first child can contain a later child header, while a short intervening child ends before that later child begins; comparing only the immediately preceding end can miss the overlap. This stage applies the same running-maximum invariant to the shared collector.
+**Status:** IN PROGRESS. The shared ItemVariationData range collector used by the full ItemVariationStore decoder had the same adjacent-pair comparison previously fixed in the lightweight region-list probe. A long first child can contain a later child header, while a short intervening child ends before that later child begins; comparing only the immediately preceding end can miss the overlap. This stage applies the same running-maximum invariant to the shared collector.
 
 **Acceptance:** The shared range collector rejects nested physical child overlap and continues to accept exact adjacency.
