@@ -5983,6 +5983,8 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS. Regression test is committed directly to `main`; local validation is pending.
 
+**Test commit:** `c7c110795c21a61de70b814ca93fb99a86d3f99e` (the follow-up commit places the subtest inside the composite-application test so the focused composite command exercises it).
+
 **Acceptance:** Composite GVAR tuple application must treat shared decoded `peak`, `start`, and `end` axis metadata as immutable input when multiple tuples alias the same backing arrays.
 
 
