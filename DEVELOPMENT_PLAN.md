@@ -2272,3 +2272,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
 **Status:** IN PROGRESS — formatting, focused regression, and related avar validation passed; full-suite completion remains unverified because the log ends mid-stream. The regression now covers a map offset inside the VariationRegionList, complementing the existing fixed-header overlap and map-before-store extent tests.
+
+## Font Stage 4611 — reject avar axis-index maps inside ItemVariationData payloads (2026-12-30)
+
+- [x] Reuse the existing `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables` in `font_test.go`; do not add a new test file.
+- [x] Extend reverse-order overlap coverage into the ItemVariationData payload, complementing the fixed-header and VariationRegionList cases.
+- [x] Assert the map offset is rejected as overlapping the complete ItemVariationStore extent before aliased data bytes can be interpreted as a DeltaSetIndexMap.
+- [x] Commit directly to `main`: `46a78c3739bd4e3874c45856eb8ac9220792fb51`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses; ignore CI results.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** IN PROGRESS. This regression verifies that overlap detection covers the full ItemVariationStore extent, including ItemVariationData records and rows, not only the fixed header and VariationRegionList.
