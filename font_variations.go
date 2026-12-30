@@ -271,6 +271,13 @@ func validateItemVariationStoreRegionIndices(data []byte) error {
 		if rowBytesTotal > uint64(len(data))-rowsStart {
 			return fmt.Errorf("goheadless: truncated ItemVariationData rows")
 		}
+		// The enclosing table may contain a VariationRegionList immediately
+		// after this child. Do not let those bytes complete a truncated delta
+		// row: the ItemVariationData payload must end before the region list.
+		rowsEnd := rowsStart + rowBytesTotal
+		if offset < regionEnd && rowsEnd > regionStart {
+			return fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
 	}
 	return nil
 }
