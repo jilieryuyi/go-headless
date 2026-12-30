@@ -71080,6 +71080,13 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 		return true
 	}
 
+	type relationCoverage struct {
+		exactMapAlias, sameExtentWrongKind int
+		sameStart, sameEnd                 int
+		nested, partial, adjacent, disjoint int
+	}
+	var coverage relationCoverage
+
 	const cases = 4096
 	maxBase := ^uint64(0) - 256
 	for caseIndex := 0; caseIndex < cases; caseIndex++ {
@@ -71106,6 +71113,33 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 			ranges[i] = variationStorageRange{start: start, end: end, kind: kind}
 		}
 
+		// Count pair relationships independently of validation outcomes so
+		// this fixed-seed generator cannot silently lose a boundary class.
+		for i := range ranges {
+			for j := i + 1; j < len(ranges); j++ {
+				a, b := ranges[i], ranges[j]
+				if a.start == b.start && a.end == b.end {
+					if a.kind == variationRangeMap && b.kind == variationRangeMap {
+						coverage.exactMapAlias++
+					} else {
+						coverage.sameExtentWrongKind++
+					}
+				}
+				if a.start == b.start && a.end != b.end { coverage.sameStart++ }
+				if a.end == b.end && a.start != b.start { coverage.sameEnd++ }
+				if a.start >= a.end || b.start >= b.end { continue }
+				if a.start < b.end && b.start < a.end {
+					if (a.start < b.start && a.end > b.end) || (b.start < a.start && b.end > a.end) {
+						coverage.nested++
+					} else if a.start != b.start && a.end != b.end {
+						coverage.partial++
+					}
+				} else if a.end == b.start || b.end == a.start {
+					coverage.adjacent++
+				} else { coverage.disjoint++ }
+			}
+		}
+
 		original := append([]variationStorageRange(nil), ranges...)
 		wantOK := wantValid(ranges)
 		if gotOK := validateVariationStorageRanges("VVAR", ranges) == nil; gotOK != wantOK {
@@ -71129,6 +71163,13 @@ func TestValidateVariationStorageRangesCollisionHeavyRandomOracle(t *testing.T) 
 				t.Fatalf("case %d mutated reversed input at index %d", caseIndex, i)
 			}
 		}
+	}
+
+	if coverage.exactMapAlias < 100 || coverage.sameExtentWrongKind < 100 ||
+		coverage.sameStart < 100 || coverage.sameEnd < 100 ||
+		coverage.nested < 100 || coverage.partial < 100 ||
+		coverage.adjacent < 100 || coverage.disjoint < 100 {
+		t.Fatalf("collision-heavy generator did not meet relationship coverage minimums: %+v", coverage)
 	}
 }
 

@@ -3477,15 +3477,35 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4668 — collision-heavy randomized interval oracle coverage (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; do not add a new test file.
-- [ ] Generate deterministic clustered uint64 intervals so overlaps, nesting, adjacency, and equal extents occur regularly.
-- [ ] Exercise exact DeltaSetIndexMap aliases alongside same-extent wrong-kind and partial-overlap cases.
-- [ ] Compare 4,096 generated sets against an independent O(n²) pairwise oracle.
-- [ ] Reverse each input and verify order-invariant results and caller-slice immutability.
-- [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
-- [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
+- [x] Reuse the existing `font_test.go`; no new test file or production-code change.
+- [x] Generate 4,096 deterministic clustered uint64 interval sets to stress overlap, nesting, adjacency, and equal extents.
+- [x] Exercise exact DeltaSetIndexMap aliases alongside same-extent wrong-kind and partial-overlap cases.
+- [x] Compare every generated set against an independent O(n²) pairwise oracle.
+- [x] Reverse each input and verify order-invariant results and caller-slice immutability.
+- [x] User root `debug.log` blob SHA `6fb9ee678261e2310915f773335280c9e3e721ae`: related variation-storage/ItemVariationStore/HVAR/VVAR command exited 0; the Stage 4668 test explicitly passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0; JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic.
+- [x] Record command-selection discrepancy: the separately focused command ran the older `TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle`, not the Stage 4668 test; Stage 4668 nevertheless has explicit PASS records in both the related suite and full JSONL run.
+- [x] Ignore CI results; use only the user-provided local log.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN_PROGRESS. Stage 4667 spans the uint64 coordinate space but naturally produces few overlaps because random starts are widely distributed. This stage deliberately clusters intervals to stress the overlap and exact-alias branches rather than mostly testing disjoint ranges.
+**Status:** COMPLETED. User-local log blob SHA `6fb9ee678261e2310915f773335280c9e3e721ae` confirms the related suite and full suite passed, and the new randomized test has explicit PASS events. The focused invocation mismatch is documented rather than misreported.
 
 **Acceptance:** 4,096 collision-heavy deterministic sets match the independent pairwise oracle, retain identical results when reversed, and leave both caller slices unchanged.
+
+
+---
+
+## Font Stage 4669 — assert collision-heavy generator relationship coverage (2026-12-30)
+
+- [ ] Extend the existing `TestValidateVariationStorageRangesCollisionHeavyRandomOracle` in `font_test.go`; do not add a test file.
+- [ ] Count generated pair relationships independently of validation outcomes.
+- [ ] Require at least 100 observations each for exact map aliases, same-extent wrong-kind pairs, same-start pairs, same-end pairs, strict nesting, partial overlap, adjacency, and disjoint pairs.
+- [ ] Keep the independent O(n²) oracle, reversed-input equivalence, and caller-slice immutability assertions.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the exact focused Stage 4669 test, related VariationStorageRanges/ItemVariationStore/HVAR/VVAR regressions, and the full local suite; ignore CI results.
+- [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual command statuses, then update this stage.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN_PROGRESS. Stage 4668's deterministic clustered generator produces high collision density, but without explicit relationship counters a future seed or generator edit could silently stop exercising one of the intended overlap classes while the oracle still passes. This stage makes that test-data quality an executable invariant.
+
+**Acceptance:** The fixed-seed 4,096-case generator meets every relationship minimum, continues to match the independent oracle in forward and reversed order, and does not mutate caller-owned slices.
