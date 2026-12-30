@@ -821,7 +821,7 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	var axisIndices []variationIndex
 	var axisMapEnd uint64
 	axisMapParsed := false
-	if axisIndexMapOffset != 0 && (axisIndexMapOffset < tailEnd || axisIndexMapOffset > uint64(len(table)-4)) {
+	if axisIndexMapOffset != 0 && (axisIndexMapOffset < tailEnd || axisIndexMapOffset >= uint64(len(table))) {
 		return fmt.Errorf("goheadless: avar axis index map offset out of bounds")
 	}
 	if varStoreOffset != 0 && (varStoreOffset < tailEnd || varStoreOffset > uint64(len(table)-8)) {
