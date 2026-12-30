@@ -3581,6 +3581,31 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Review the next root `debug*.log`, record its blob SHA and actual command statuses; ignore CI.
 - [ ] After every code commit, provide the exact next local test command.
 
-**Status:** IN_PROGRESS. The first Stage 4674 test run exposed an extra comma after the fourth fixture and a stale aggregate assertion expecting 2,520. The current repair fixes both. Failed log SHA: `a73252a1513a58ef2328bd2b6cbf59c281ce5374`; no test pass is claimed for that run.
+**Status:** COMPLETED. Root `debug.log` blob SHA `e6f118e3d725c24eb1b632fd41e4885c261845e9` confirms `gofmt -w font_test.go`, the exact `TestValidateVariationStorageRangesCollisionHeavyRandomOracle` test, related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR regressions, and the full local JSONL suite all exited 0. The focused test explicitly passed. Full JSONL: 18,283 run, 18,287 pass, 7 skip, 0 fail, 0 build failure, 0 panic. The earlier syntax/count failure in log `a73252a1513a58ef2328bd2b6cbf59c281ce5374` is superseded by the successful rerun.
 
 **Acceptance:** Six fixtures enumerate exactly 10,080 unique orderings (720 + 360 + 720 + 720 + 5,040 + 2,520); every ordering matches the independent oracle and preserves caller-owned input.
+
+
+---
+
+## Font Stage 4675 — exhaustive eight-range storage permutation coverage (2026-12-30)
+
+- [x] Extend the existing collision-heavy variation-storage oracle test in `font_test.go`; do not add a test file.
+- [x] Add an eight-range all-disjoint fixture and enumerate all 40,320 unique orderings.
+- [x] Add an eight-range fixture with one exact duplicate map alias, a deeply nested invalid overlap, and a disjoint tail; enumerate all 20,160 unique multiset orderings.
+- [x] Compare every ordering against the independent pairwise oracle and assert the validator does not mutate caller-owned slices.
+- [x] Update the aggregate exhaustive-order count from 10,080 to 70,560.
+- [ ] Run `gofmt -w font_test.go` and the exact focused collision-heavy oracle test.
+- [ ] Run related VariationStorageRanges / ItemVariationStore / GDEF / HVAR / VVAR regressions and the full local `go test ./... -json -timeout=300s` suite. Ignore CI results.
+- [ ] Review the next root `debug*.log`; mark COMPLETED only after local validation succeeds.
+- [x] After this code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. The two eight-range fixtures and aggregate count assertion are committed to `main` in `c069f5fd8ca58f559838dc82e375fe4ae2368769`. Runtime validation is pending. The same existing `font_test.go` oracle is reused; no production code or new test file was added.
+
+**Acceptance:** All 70,560 unique orderings across the eight exhaustive fixtures match the independent O(n²) oracle and preserve caller input.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageRangesCollisionHeavyRandomOracle$' -count=1 -v -timeout=180s
+```
