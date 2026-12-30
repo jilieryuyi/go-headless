@@ -44667,7 +44667,7 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		glyphData[12] = 0xaa
 		glyphData[13] = 0xbb
 
-		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, true, [][]byte{glyphData})
 		parsed, err := parseGvarTable(data, 1, 1)
 		if err != nil {
 			t.Fatalf("parse table with aggregate tuple payloads at exact extent: %v", err)
@@ -44694,7 +44694,7 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		binary.BigEndian.PutUint16(glyphData[10:], 0)
 		glyphData[12] = 0xaa
 
-		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, false, [][]byte{glyphData})
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{16384}}, true, [][]byte{glyphData})
 		parsed, err := parseGvarTable(data, 1, 1)
 		if err != nil {
 			t.Fatalf("parse gvar directory before tuple payload validation: %v", err)
