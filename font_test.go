@@ -45410,7 +45410,7 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("decoded private point indices own storage independent of serialized input", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			serializedData: []byte{1, 0, 2, 1, 5, 1, 0xfd},
+			serializedData: []byte{1, 0, 2, 0, 5, 0, 0xfd},
 			tuples:         []gvarTupleVariationHeader{{dataSize: 7, privatePointNumbers: true}},
 		}
 		decoded, err := glyph.decodeTupleVariations(6)
