@@ -252,6 +252,25 @@ func validateItemVariationStoreRegionIndices(data []byte) error {
 				return fmt.Errorf("goheadless: ItemVariationData references missing region %d", index)
 			}
 		}
+
+		// This preflight validates the complete ItemVariationData payload,
+		// not only its region references. LONG_WORDS changes both the wide
+		// prefix and the narrow suffix to 32-bit and 16-bit values.
+		itemCount := uint64(binary.BigEndian.Uint16(data[int(offset):int(offset)+2]))
+		wordRaw := binary.BigEndian.Uint16(data[int(offset)+2:int(offset)+4])
+		wordCount := uint64(wordRaw & 0x7fff)
+		if wordCount > indexCount {
+			return fmt.Errorf("goheadless: invalid ItemVariationData word count")
+		}
+		rowBytes := wordCount*2 + (indexCount-wordCount)
+		if wordRaw&0x8000 != 0 {
+			rowBytes = wordCount*4 + (indexCount-wordCount)*2
+		}
+		rowsStart := indicesEnd
+		rowBytesTotal := itemCount * rowBytes
+		if rowBytesTotal > uint64(len(data))-rowsStart {
+			return fmt.Errorf("goheadless: truncated ItemVariationData rows")
+		}
 	}
 	return nil
 }
