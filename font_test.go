@@ -67997,7 +67997,7 @@ func TestItemVariationStoreReadersPreserveFourChildOffsetPermutations(t *testing
 			_, err := itemVariationStoreEncodedLength(data)
 			return err
 		},
-		"region-index preflight": func() error {
+		"region-index preflight": func(data []byte) error {
 			return validateItemVariationStoreRegionIndices(data)
 		},
 		"region-list range probe": func(data []byte) error {
@@ -68534,7 +68534,9 @@ func TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes(t *tes
 			}
 			return nil
 		},
-		"region-index preflight": validateItemVariationStoreRegionIndices,
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
 		"region-list range probe": func() error {
 			start, end, err := itemVariationStoreRegionListRange(data)
 			if err != nil {
