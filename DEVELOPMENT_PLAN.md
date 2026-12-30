@@ -3989,17 +3989,50 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4694 — GVAR shared-tuple allocation budget boundary (2026-12-30)
 
-- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
-- [x] Cover the exact shared-tuple decoded-value budget: `maxGvarDecodedValues / maxFvarAxes` tuples at the maximum supported axis count.
-- [x] Verify the first, middle, and final shared tuples retain every normalized axis coordinate.
-- [x] Cover one tuple above the allocation budget and require the parser's explicit shared-tuple allocation-budget error before attempting to read the unavailable tuple payload.
-- [ ] Run the focused GVAR structural parser regression and inspect every root-level `debug*.log` file.
-- [ ] Run the complete local Go test suite after the focused regression passes.
-- [ ] Confirm the validation log's checkout contains code commit `0c211802662d81957dcec0e5cae46faa3e46d903`.
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; no new test file.
+- [x] Cover the exact shared-tuple decoded-value budget at the maximum supported axis count, checking every coordinate in the first, middle, and final tuples.
+- [x] Cover one tuple above the allocation budget and require the explicit shared-tuple allocation-budget error before tuple payload access.
+- [x] Run the focused GVAR structural parser regression; both new allocation-boundary subtests passed.
+- [x] Run `go vet ./...` and `go test ./... -timeout=300s`; both exited 0.
+- [x] Run the complete serialized local suite with `go test -p 1 ./... -json -timeout=300s`; exit 0, six packages passed, zero fail events, no panic or fatal error.
+- [x] Inspect every root-level `debug*.log`; only `debug.log` exists and was read completely.
+- [x] Verify validation provenance: the test checkout fast-forwarded to `051913c81582bf05ed1307be95a7c685ef20346e`, which contains code commit `0c211802662d81957dcec0e5cae46faa3e46d903`. Current main's only difference from that tested baseline at review time was gofmt spacing in two expressions in `font_test.go`; no behavioral change.
+- [x] Record JSONL evidence: 103,395 valid events, 18,320 test run events, 18,324 pass events, zero fail events, seven skip events, six successful package results.
 
-**Status:** IMPLEMENTED; AWAITING LOCAL VALIDATION. This stage adds parser boundary tests only; no production behavior was changed. CI results are intentionally ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The exact-budget and one-over-budget GVAR shared-tuple cases passed, as did the full local suite. CI results are intentionally ignored.
 
 **Code commit:** `0c211802662d81957dcec0e5cae46faa3e46d903`.
+
+**Tested checkout baseline:** `051913c81582bf05ed1307be95a7c685ef20346e`.
+
+**Validation log:** root `debug.log`, blob SHA `9e54a5b7da657bbd8bfc62e3c95b498c8a6de262`, 24,783,495 bytes.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Full local test command:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+---
+
+## Font Stage 4695 — maximum representable GVAR shared-tuple count (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Exercise the maximum 16-bit shared tuple count (65,535) with the largest axis count that keeps the decoded coordinate count within the GVAR allocation budget (16 axes; 1,048,560 decoded values).
+- [x] Verify the parsed tuple count and all coordinates in the first, middle, and final shared tuples.
+- [ ] Run gofmt and the focused GVAR structural parser regression; inspect every root-level `debug*.log`.
+- [ ] Run the complete local Go test suite after the focused regression passes.
+- [ ] Confirm the local validation checkout contains code commit `73f5dca2b34a799ca6eca21326753c3c11123e15`.
+
+**Status:** TEST IMPLEMENTATION COMMITTED TO `main`; AWAITING LOCAL VALIDATION. This is parser boundary coverage only; no production behavior changed. CI results are intentionally ignored.
+
+**Code commit:** `73f5dca2b34a799ca6eca21326753c3c11123e15`.
 
 **Focused local test command:**
 
@@ -4012,4 +4045,3 @@ go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=18
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
-
