@@ -2885,11 +2885,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4636 — accept a complete delta row ending exactly at VariationRegionList (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Add a one-row, one-region ordinary int8 delta fixture whose final delta byte ends exactly at the VariationRegionList start.
-- [ ] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
-- [ ] Verify the decoded signed delta and exact child range; preserve the existing one-byte-overlap negative regression.
-- [ ] Commit directly to `main` and update this plan on `main`.
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a one-row, one-region ordinary int8 delta fixture whose final delta byte ends exactly at the VariationRegionList start.
+- [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
+- [x] Verify the decoded signed delta (`127`) and exact child range; preserve the existing one-byte-overlap negative regression.
+- [x] Commit directly to `main`: `e87a5f24de24b30b891171342125baa4a965e92e`; update this plan on `main`: `ba4096dfdb64b502c221e441fd172f20ce723bcb`.
 - [ ] Run gofmt, the focused Stage 4636 test, related variation suite, and full local Go suite; ignore CI results.
 - [ ] Record the user's root debug log SHA, exact command exits, and test evidence.
 - [ ] After every code commit, provide the exact next local test command in the response.
