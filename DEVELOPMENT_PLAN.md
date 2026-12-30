@@ -5309,4 +5309,10 @@ go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding$' -count=1 -v -timeout=
 
 **Status:** TESTS PREPARED; LOCAL VALIDATION PENDING. This is test-only hardening of the decoder's all-or-nothing failure contract; no production change or new test file.
 
-**Code/test commit:** pending.
+**Code/test commit:** `addb7a38acb9a6a171d36bfc527470438557742e`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarPackedDeltaDecoding -count=1 -v -timeout=180s
+```
