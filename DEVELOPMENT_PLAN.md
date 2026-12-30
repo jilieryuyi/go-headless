@@ -2833,8 +2833,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a minimal valid one-row, two-region ItemVariationStore fixture with one LONG_WORDS int32 delta and one trailing int16 delta.
 - [x] Verify that the complete fixture is accepted and a one-byte-truncated trailing int16 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
 - [x] Commit the regression directly to `main`: `ded532d585678c4d518b3a773aa2d9363de1d37a` (follow-up fixture constant-conversion correction: `aa7fe4b91c9a3c8684dad668487daaae71242d31`).
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow$' -count=1 -v -timeout=180s`.
+- [x] Read the user's root `debug.log` (SHA `2acb1a86e6f6e88d52fe4f32d6f47d659409e132`, 24,810,296 bytes): formatting exited 0; focused and related suites exited 1; full suite exited 1 (CI ignored).
+- [x] Identify the precise regression: `validateItemVariationStoreRegionIndices` checked ItemVariationData indices but did not validate encoded delta-row extent; `/region_indices` accepted a final truncated int16.
+- [x] Fix the validator to calculate the normal/LONG_WORDS row width and reject truncated row payloads; fix commit `e5f8e2085a7c5fbbb088231b483dbbad4febccd9`.
+- [ ] Run `gofmt -w font_variations.go font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. The malformed-input regression is committed; formatting and user-local runtime validation are pending.
+
+**Acceptance:** All ItemVariationStore readers accept the complete fixture and consistently reject the fixture truncated within the trailing int16 delta.
+ -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Record the user's local root `debug*.log` and exact exit codes before marking validation complete.
