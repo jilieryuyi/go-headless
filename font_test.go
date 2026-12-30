@@ -45969,6 +45969,24 @@ func TestParseHVARRetainsRightSideBearingMap(t *testing.T) {
 	if _, err := parseHVARTable(invalidData, 1); err == nil || !strings.Contains(err.Error(), "DeltaSetIndexMap 2") {
 		t.Fatalf("expected invalid RSB map reference to be rejected, got %v", err)
 	}
+
+	for mapIndex := 0; mapIndex < 3; mapIndex++ {
+		for _, tc := range []struct {
+			name    string
+			mapping []byte
+		}{
+			{name: "missing outer index", mapping: []byte{0, 0, 0, 1, 2}},
+			{name: "missing inner index", mapping: []byte{0, 7, 0, 1, 255}},
+		} {
+			t.Run(fmt.Sprintf("reject %s in HVAR map %d", tc.name, mapIndex), func(t *testing.T) {
+				var maps [3][]byte
+				maps[mapIndex] = tc.mapping
+				if _, err := parseHVARTable(makeHVARTableWithMaps(store, maps), 1); err == nil {
+					t.Fatalf("accepted HVAR map %d reference to a missing delta set", mapIndex)
+				}
+			})
+		}
+	}
 }
 
 func TestGlyphHorizontalRightSideBearingWithVariations(t *testing.T) {
