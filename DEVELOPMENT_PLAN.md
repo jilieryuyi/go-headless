@@ -6834,17 +6834,26 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` in `font_test.go`; do not add a test file.
 - [x] Exercise the half-subnormal-above-tie product with the smallest-subnormal factor first, middle, and last.
 - [x] Exercise the 1.5-subnormal-above-tie product with the subnormal-scale factor first, middle, and last.
-- [x] Run every permutation in both ordinary and intermediate tuple modes, requiring exact expected results.
-- [ ] Run gofmt, the focused scalar test, and the GVAR regression group.
-- [ ] Run `go vet ./...` and the complete local test suite.
-- [x] Inspect every root `debug*.log`; the initial fixture failure is diagnosed and corrected. Re-run all validation after the latest corrective commit and verify its checkout before completion.
+- [x] Run every representative axis position in both ordinary and intermediate tuple modes, requiring exact expected results.
+- [x] Run gofmt, the focused scalar test, and the GVAR regression group.
+- [x] Run `go vet ./...` and the complete local test suite.
+- [x] Inspect every root `debug*.log`; verify runner checkout, all command exit codes, complete JSONL, and all failure events. Ignore CI results.
 
-**Status:** IN PROGRESS. The first correction fixed the `tiny first` half-subnormal case, but the latest log showed `tiny middle` and `tiny last` still used only one smallest-subnormal unit. Their expected value was therefore invalid: multiplying that factor by 0.5 and a value just above 0.5 remains below the half-subnormal tie and correctly rounds to zero. Updated all three axis positions to use `2 * math.SmallestNonzeroFloat64`; this remains a test-fixture correction, not a production defect. No production code or new test file was added.
+**Status:** COMPLETED AND VALIDATED ON `main`. The corrected fixtures pass with the tiny factor in each axis position for both ordinary and intermediate tuple modes.
 
-**Initial test commit:** d5cc8d2c81042c6d790143f6c491006878fc44f0.
-**First fixture correction:** 5cc1bf337994b5bb3b1318aa92040590d0570837.
-**Latest fixture correction:** pending commit immediately following this plan update.
+**Test commit:** `0e0add8b68e861e0b77408b684622510eb626727`.
 
-**Validation feedback (2026-12-31):** Root contains exactly one matching log, `debug.log`, Blob SHA `d8c1d10cc07335df4d5b2fdeb142adcada755d30`, listed size 25,128,739 bytes and fetched text length 25,128,703 characters. It contains 104,187 valid JSON records and 1,122 non-JSON runner lines. The runner fast-forwarded `main` from `16ec9d1d1` to `4ddcc0fc0`, which includes first fixture correction `5cc1bf337994b5bb3b1318aa92040590d0570837`. `go vet ./...` and `gofmt -w font_test.go` exited 0; focused scalar test, eight-test GVAR regression group, and full suite exited 1. The focused failure output confirms four failing subtests (ordinary/intermediate × tiny middle/last), each returning zero instead of the expected smallest subnormal; tiny-first and all six 1.5-subnormal permutations passed. Full-suite JSONL contains 18,577 run, 18,574 pass events, 7 skip, and 7 fail events (four subtests plus parent/group/package failures). Window: 2026-12-31 06:54:45.4106249–06:55:19.5594768 +08:00. The full JSONL ends cleanly with a runner `exit 1`; the 1,122 non-JSON lines are wrapper/command output, not malformed JSON records. CI results ignored.
+**Validation feedback (2026-12-31):** Root contains exactly one matching file, `debug.log`, Blob SHA `c7c02ecca34a72b8e62b66601e91ea192599490c`, listed size 25,128,937 bytes and fetched text length 25,128,901 characters. Runner checkout fast-forwarded `main` from `853ed0391` to `00c9a8c84`, containing test correction commit `0e0add8b68e861e0b77408b684622510eb626727`. All five requested commands—gofmt, focused scalar test, eight-test GVAR regression group, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s`—recorded explicit exit code 0. Full-suite JSONL parsed into 104,183 valid JSON records plus 1,112 non-JSON wrapper lines; it contains 18,577 run events, 18,581 pass events (including package-level passes), 7 skips, and zero fail events. The JSONL stream ends cleanly with runner `exit 0`. Window: 2026-12-31 06:58:14.5467607–06:58:47.8793337 +08:00. No failure, panic, fatal, build, undefined-symbol, or cannot-use diagnostics found. CI results ignored.
 
-**Current test commit:** 0e0add8b68e861e0b77408b684622510eb626727.
+## Font Stage 4803 — verify exact GVAR scalar results across all axis permutations (2026-12-31)
+
+- [x] Expand the existing axis-order regression in `font_test.go` from representative rotations to all six permutations of each three-axis factor set.
+- [x] Cover both half-subnormal-above-tie and 1.5-subnormal-above-tie products with exact expected float64 results.
+- [x] Run each permutation in ordinary and intermediate tuple modes.
+- [ ] Run gofmt, focused scalar tests, the GVAR regression group, `go vet ./...`, and the complete local test suite.
+- [ ] Inspect every root `debug*.log` and verify the latest test commit is included in the runner checkout. Ignore CI results.
+
+**Status:** IN PROGRESS. This extends Stage 4802's representative axis-position checks to all six permutations, including swapping the two non-tiny factors while holding the tiny factor in each position. Test-only change in the existing `font_test.go`; no production code or new test file.
+
+**Test commit:** `858f307b765498e54eabb7a99446aae0cf1a2bfb`.
+
