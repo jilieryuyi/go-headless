@@ -6331,3 +6331,12 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS — test-only boundary hardening. The two new cases interpolate `MinInt32`/`MaxInt32` deltas at the midpoint across the full machine-int coordinate range, in both endpoint orientations. No production behavior change is intended unless the regression exposes a concrete arithmetic defect. Stage 4770 remains IN PROGRESS pending validation of its corrected repeated-point fixture.
 
 **Acceptance:** Full-range signed coordinate and delta interpolation produces the mathematically rounded result, leaves reference deltas unchanged, and completes without integer overflow.
+
+
+### Stage 4770/4771 test feedback — 2026-12-31
+
+- Root log inspected: `debug.log`, blob `a6d6754371299fd0490568b7229f21c84aae957e`, 24,924,768 bytes. Runner pulled `main` through `a5a4c78f747395c79f082d2272657bc989b3506a`; that revision is an ancestor of the current log-recording commit, so this feedback applies to the tested source.
+- Command results: checkout 0; pull 0; gofmt 0; focused IUP test 1; GVAR regression test 1; `go vet ./...` 0; full `go test -p 1 ./... -json -timeout=300s` 1. JSONL events: 18,485 run, 18,484 pass, 5 fail events (same root package failure with parent/package aggregation), 7 skip.
+- Root causes were test-fixture expectations, not production defects: the repeated-point byte-run payload `{2,1,0,0}` encodes cumulative indices `[0,0]`, not `[1,1]`; it is corrected to `{2,1,1,0}`. The reversed IUP endpoints `MaxInt32` and `MinInt32` have midpoint `-0.5`, so expected rounded delta is `-1`; a separate positive-half case now uses `MinInt32+1` as the second endpoint.
+- [x] Reconcile the observed failures and correct the two existing test fixtures in `font_test.go`; no new test file and no production change.
+- [ ] Re-run focused GVAR/IUP tests, `go vet ./...`, and the full suite against the corrected commit. Stage 4770 and 4771 remain IN PROGRESS until fresh logs validate them.
