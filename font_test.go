@@ -45306,6 +45306,32 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("empty shared all-points sentinel is consumed once across tuples", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData:     []byte{0}, // Shared all-points sentinel; no tuple payload bytes.
+			tuples: []gvarTupleVariationHeader{
+				{dataSize: 0, peak: []float64{1}},
+				{dataSize: 0, peak: []float64{0.5}},
+			},
+		}
+		got, err := glyph.decodeTupleVariations(0)
+		if err != nil {
+			t.Fatalf("decode empty shared-point tuples: %v", err)
+		}
+		if len(got) != 2 {
+			t.Fatalf("decoded %d tuples; want 2", len(got))
+		}
+		for i, tuple := range got {
+			if !tuple.allPoints || len(tuple.points) != 0 {
+				t.Fatalf("tuple %d point domain = %v (all=%v); want empty all-points domain", i, tuple.points, tuple.allPoints)
+			}
+			if tuple.xDeltas == nil || len(tuple.xDeltas) != 0 || tuple.yDeltas == nil || len(tuple.yDeltas) != 0 {
+				t.Fatalf("tuple %d empty deltas = X %#v Y %#v; want non-nil empty slices", i, tuple.xDeltas, tuple.yDeltas)
+			}
+		}
+	})
+
 	t.Run("shared points feed multiple tuples", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			sharedPointNumbers: true,
