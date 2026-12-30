@@ -2611,11 +2611,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add a valid single-child store with 65,535 rows and zero region-index columns, so the encoded delta matrix is empty while the decoder must still allocate and preserve every row slot.
 - [x] Verify first, middle, and final decoded row slots, zero row widths, empty region-index list, encoded extent, region-index validation, RegionList range, and physical child range.
 - [x] Commit directly to `main`; no development branch.
+- [x] User local `gofmt -w font_test.go` exited 0 (debug.log SHA `8485c9c7309c3108f48ac48d3e8b1cd0c68c7581`).
+- [x] Focused maximum zero-width row-count test passed; all five reader checks passed.
+- [x] Related ItemVariationStore/avar suite exited 0.
+- [x] Full JSONL suite exited 0: 18,170 run / 18,174 pass / 7 skip / 0 fail / 0 build-fail / 0 panic; ignore CI results.
+- [x] User `git pull`, `gofmt`, focused test, related suite, and full suite each exited 0; pull advanced from `19a007052` through Stage 4626 commit `acd05d1b8`.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `8485c9c7309c3108f48ac48d3e8b1cd0c68c7581`, 24,795,787 bytes) confirms `git checkout .`, `git pull`, `gofmt -w font_test.go`, the focused Stage 4626 command, the related ItemVariationStore/avar suite, and the full suite all exited 0. The focused regression explicitly ran and passed. Full JSONL summary: 18,170 run events, 18,174 pass events, 7 skips, zero fail/build-fail/panic events. The pull advanced from `19a007052` to `acd05d1b8`, which contains the Stage 4626 code and plan. No production parser behavior changed. CI results remain ignored.
+
+
+---
+
+## Font Stage 4627 — cover maximum one-column ItemVariationData item count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid single-child store with the maximum 65,535 rows and exactly one region-index column, exercising the non-empty delta matrix rather than the zero-width case.
+- [x] Verify signed byte-delta decoding at the first, middle, and final rows, one valid region index, all row widths, encoded extent, region-index validation, RegionList range, and physical child range.
+- [x] Commit directly to `main`: `af3e5165b41e3ad13756e32e6971b058f29c2b7f`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumZeroWidthItemCount$' -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumOneColumnItemCount$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Record the user's local debug log and exact exit codes before marking validation complete.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This covers a distinct allocation boundary from Stage 4625: the maximum per-child item count with zero-width rows. The fixture is only 22 bytes, but the decoded row-header allocation contains 65,535 entries; its charged decoded-value cost remains within the 1 Mi-value store budget. No production parser behavior is changed.
+**Status:** IN PROGRESS. This isolates the maximum 16-bit row count with a one-column signed-byte delta matrix. It complements Stage 4626's empty-row allocation case and stays comfortably within the existing decoded-value budget. No production parser behavior is changed.
