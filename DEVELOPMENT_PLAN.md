@@ -5631,24 +5631,53 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4745 — detach decoded GVAR tuple axis metadata from source headers (2026-12-31)
 
-- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not create a new test file.
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
 - [x] Add a regression that mutates decoded `peak`, `start`, and `end` vectors and verifies the source tuple headers remain unchanged.
 - [x] Mutate the source header vectors after decoding and verify the decoded metadata remains unchanged.
 - [x] Implement `cloneGvarAxisValues`, preserving nil versus non-nil empty slices.
 - [x] Copy tuple axis vectors when constructing each `decodedGvarTupleVariation`; keep the source header read-only.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; exit 0.
+- [x] Run focused `TestOpenTypeGvarTuplePayloadDecoding`; exit 0.
+- [x] Run the packed point/delta and GVAR tuple/application/structural regression group; exit 0.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `0c3773f78b2b7ec2368e1201a43d953bc1d3c2f2`, size 24,882,199 bytes; complete content read.
+- [x] Verify runner checkout: `git pull` fast-forwarded `76e2ec76e..eb6cba53a`, covering test commit `c71e29dfa2fcf8afae064a91d069f707e60e024e` and implementation commit `24e5318dc906b30b2dcc80f14f24a33a27cf3b69`.
+- [x] Verify all five test/analysis commands (gofmt, focused tuple test, GVAR regression group, vet, full suite) exited 0. JSONL timestamps: 2026-12-31 02:12:33.722 +08:00 through 02:13:07.478 +08:00.
+- [x] Verify full-suite JSONL: 18,429 run events, 18,433 pass events, seven skips, zero fail/build-fail events; 11 package streams. No panic, fatal, timeout, or build-error diagnostics. Ignore CI results.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Decoded `peak`, `start`, and `end` vectors no longer alias caller-owned tuple headers.
+
+**Test commit:** `c71e29dfa2fcf8afae064a91d069f707e60e024e`.
+
+**Implementation commit:** `24e5318dc906b30b2dcc80f14f24a33a27cf3b69`.
+
+**Tested checkout baseline:** `eb6cba53a2308ae230829e015b8548b782c15d07`.
+
+**Validation log:** root `debug.log`, Blob SHA `0c3773f78b2b7ec2368e1201a43d953bc1d3c2f2`.
+
+---
+
+## Font Stage 4746 — preserve GVAR axis-vector slice shape (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; do not add a test file.
+- [x] Add explicit coverage that `cloneGvarAxisValues(nil)` remains nil.
+- [x] Add explicit coverage that cloning a non-nil empty vector returns a non-nil empty vector.
+- [x] Verify populated vectors are copied by value and do not share mutable backing storage.
+- [x] Clarify the `decodedGvarTupleVariation` ownership contract in its existing type comment.
 - [ ] Run `gofmt -w font_gvar.go font_test.go`.
 - [ ] Run focused `TestOpenTypeGvarTuplePayloadDecoding`.
 - [ ] Run the packed point/delta and GVAR tuple/application/structural regression group.
 - [ ] Run `go vet ./...`.
 - [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect every root `debug*.log`, Blob SHA, runner checkout ancestry, command exit codes, and JSONL events. Ignore CI results.
 
-**Status:** IN PROGRESS. Test and implementation are committed directly to `main`; local validation is pending.
+**Status:** IN PROGRESS. Test and documentation changes are committed directly to `main`; local validation is pending.
 
-**Test commit:** `c71e29dfa2fcf8afae064a91d069f707e60e024e`.
+**Test commit:** `44caf2e93d2ed8a1399050376c6065ece7463911`.
 
-**Implementation commit:** `24e5318dc906b30b2dcc80f14f24a33a27cf3b69`.
+**Documentation commit:** `5d6288075ead67980c6dcb1155b9321dfff8251a`.
 
-**Acceptance:** Decoded tuple metadata owns independent axis-vector storage. Mutating the decoded result must not mutate source headers, and mutating source headers after decoding must not alter the decoded result. Nil and non-nil empty slice shape is preserved by the clone helper.
+**Acceptance:** The clone helper preserves nil versus non-nil empty slice shape while producing independent backing storage for populated vectors. The decoded tuple type documents that axis metadata is independent of its source header.
 
 **Next local test commands:**
 
