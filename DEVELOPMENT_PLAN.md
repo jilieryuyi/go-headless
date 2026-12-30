@@ -2890,10 +2890,30 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
 - [x] Verify the decoded signed delta (`127`) and exact child range; preserve the existing one-byte-overlap negative regression.
 - [x] Commit directly to `main`: `e87a5f24de24b30b891171342125baa4a965e92e`; update this plan on `main`: `ba4096dfdb64b502c221e441fd172f20ce723bcb`.
-- [ ] Run gofmt, the focused Stage 4636 test, related variation suite, and full local Go suite; ignore CI results.
+- [x] User `gofmt -w font_test.go font_variations.go` exited 0.
+- [x] Focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptDeltaRowEndingExactlyAtRegionList$' -count=1 -v -timeout=180s` exited 0; parent and all four reader subtests explicitly passed.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,191 run / 18,195 pass / 7 skips / 0 fail / 0 build-fail / 0 panic.
+- [x] Root `debug.log` SHA `33dcc2b45eb443e9d9410123871dfdc34589de20` (24,822,821 bytes) records gofmt, focused, related, and full local commands, all exiting 0. CI results are ignored.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. All four ItemVariationStore readers accept a complete nonempty int8 delta payload ending exactly at the RegionList boundary. The existing one-byte-overlap negative test remains passing. The focused regression ran independently and all local test batches passed.
+
+**Acceptance:** All four readers accept a complete nonempty delta payload ending exactly at the RegionList boundary, while the one-byte-overlap fixture remains rejected.
+
+---
+
+## Font Stage 4637 — accept a LONG_WORDS delta row ending exactly at VariationRegionList (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a one-row, one-region LONG_WORDS fixture with a single int32 delta whose final byte ends exactly at the VariationRegionList start.
+- [ ] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the fixture.
+- [ ] Verify the decoded signed int32 delta and exact child range; retain existing overlap and truncated LONG_WORDS regressions.
+- [ ] Commit directly to `main` and update this plan on `main`.
+- [ ] Run gofmt, the focused Stage 4637 test, related variation suite, and full local Go suite; ignore CI results.
 - [ ] Record the user's root debug log SHA, exact command exits, and test evidence.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Stage 4635 covered zero-row exact adjacency; this stage exercises a nonempty payload and ensures the final int8 delta is included in the boundary calculation without false overlap.
+**Status:** IN PROGRESS. Stage 4636 established nonempty ordinary int8 adjacency. This stage checks the wider LONG_WORDS int32 encoding at the same exact boundary so the preflight's width-dependent row extent is covered by a positive case.
 
-**Acceptance:** All four ItemVariationStore readers accept a complete nonempty delta payload ending exactly at the RegionList boundary, while the existing one-byte-overlap fixture remains rejected.
+**Acceptance:** All four ItemVariationStore readers accept a complete LONG_WORDS int32 delta payload ending exactly at the RegionList boundary; existing one-byte-overlap and truncated-row cases remain rejected.
