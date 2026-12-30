@@ -45359,6 +45359,52 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 			})
 		}
 	})
+	t.Run("tuple headers and axis vectors remain unchanged", func(t *testing.T) {
+		cloneHeaders := func(headers []gvarTupleVariationHeader) []gvarTupleVariationHeader {
+			cloned := append([]gvarTupleVariationHeader(nil), headers...)
+			for i := range cloned {
+				cloneFloats := func(values []float64) []float64 {
+					if values == nil {
+						return nil
+					}
+					return append([]float64{}, values...)
+				}
+				cloned[i].peak = cloneFloats(headers[i].peak)
+				cloned[i].start = cloneFloats(headers[i].start)
+				cloned[i].end = cloneFloats(headers[i].end)
+			}
+			return cloned
+		}
+
+		for _, tc := range []struct {
+			name           string
+			serializedData []byte
+			wantErr        bool
+		}{
+			{name: "successful decode"},
+			{name: "trailing data error", serializedData: []byte{1}, wantErr: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				glyph := &gvarGlyphVariationData{
+					serializedData: tc.serializedData,
+					tuples: []gvarTupleVariationHeader{{
+						peak:               []float64{0.5},
+						start:              []float64{0.25},
+						end:                []float64{0.75},
+						intermediateRegion: true,
+					}},
+				}
+				originalHeaders := cloneHeaders(glyph.tuples)
+				_, err := glyph.decodeTupleVariations(0)
+				if (err != nil) != tc.wantErr {
+					t.Fatalf("decode error = %v, wantErr %v", err, tc.wantErr)
+				}
+				if !reflect.DeepEqual(glyph.tuples, originalHeaders) {
+					t.Fatalf("decoder mutated tuple headers: got %+v, want %+v", glyph.tuples, originalHeaders)
+				}
+			})
+		}
+	})
 	t.Run("empty point domain decodes empty X and Y streams", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: nil,
