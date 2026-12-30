@@ -35370,12 +35370,18 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Preserve maximum uint16 point-index and malformed cumulative-index coverage.
 - [x] Inspect the fresh root `debug.log` from the Stage 4688 validation attempt.
 - [x] Correct the test fixture's point-domain bound: the stream decodes point indices 1 and 2, so its point domain must be 3 while the allocation budget remains 2.
-- [ ] Re-run the focused GVAR packed-point/tuple/composite-outline tests and full local suite. Ignore CI.
-- [ ] Inspect a fresh root `debug*.log` for the corrected Stage 4688 commit.
+- [x] Re-run the focused GVAR packed-point/tuple/composite-outline tests; the fresh root log records exit 0.
+- [x] Run the full local JSONL suite; the fresh root log records exit 0 with no test failures, build errors, or panic.
+- [x] Inspect the fresh root `debug.log`; blob SHA `0542172b040668fecd13760cb03f698f7ee0d6f8` records the corrected checkout's full-suite and focused-test runs.
+- [x] Confirm the log's validation run occurred after the corrected Stage 4688 test fixture was present on `main`.
 
-**Status:** FIXTURE CORRECTION COMMITTED TO `main`; validation pending. The initial focused run correctly exposed an out-of-domain test fixture (point index 2 with a domain size of 2); the decoder rejected it as designed. The under-budget rejection subtest passed. No production decoder change is indicated by this failure.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The initial focused run exposed an out-of-domain test fixture (point index 2 with a domain size of 2); the decoder rejected it as designed. The fixture was corrected to use a point domain of 3 while retaining an allocation budget of 2. The corrected focused GVAR tests and full local suite both exited 0. No production decoder change was needed.
 
 **Initial test commit:** `4101fabaf1cb00b7f92670db934171862508f1d8`.
+
+**Fixture correction commit:** `0e52967d7659fcb6cf174d2bfb201204d7e91e4c`.
+
+**Validation log:** root `debug.log`, blob SHA `0542172b040668fecd13760cb03f698f7ee0d6f8`.
 
 **Next local test command:**
 
