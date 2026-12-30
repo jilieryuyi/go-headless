@@ -23145,7 +23145,7 @@ func TestItemVariationStoreEncodedLengthRejectsTruncatedExtents(t *testing.T) {
 		{name: "truncated compact byte delta row", data: func() []byte {
 			data := append([]byte(nil), valid...)
 			binary.BigEndian.PutUint16(data[24:26], 0)
-			return data[:len(data)-1]
+			return data[:len(data)-2]
 		}(), want: "truncated ItemVariationData rows"},
 		{name: "truncated LONG_WORDS delta row", data: func() []byte {
 			data := append([]byte(nil), valid...)
