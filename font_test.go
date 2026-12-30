@@ -71606,7 +71606,6 @@ func TestValidateVariationStorageRangesTranslationInvariance(t *testing.T) {
 	}
 }
 
-
 func TestParseHVARVVARMapPhysicalOrderInvariance(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200, 300, 400)
 	for _, table := range []struct {
