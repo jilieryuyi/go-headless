@@ -45569,6 +45569,7 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		{name: "tuple data size exceeds serialized extent", glyph: &gvarGlyphVariationData{serializedData: []byte{0}, tuples: []gvarTupleVariationHeader{{dataSize: 1}}}, pointCount: 1},
 		{name: "non-zero record alignment byte", glyph: &gvarGlyphVariationData{serializedData: []byte{0, 9, 0x80, 1}, tuples: []gvarTupleVariationHeader{{dataSize: 3}}}, pointCount: 1},
 		{name: "multiple record alignment bytes", glyph: &gvarGlyphVariationData{serializedData: []byte{0, 9, 0x80, 0, 0}, tuples: []gvarTupleVariationHeader{{dataSize: 3}}}, pointCount: 1},
+		{name: "non-zero alignment byte after shared all-points sentinel", glyph: &gvarGlyphVariationData{sharedPointNumbers: true, serializedData: []byte{0, 1}, tuples: []gvarTupleVariationHeader{{dataSize: 0}}}, pointCount: 0},
 	} {
 		t.Run("malformed/"+tc.name, func(t *testing.T) {
 			if _, err := tc.glyph.decodeTupleVariations(tc.pointCount); err == nil {
