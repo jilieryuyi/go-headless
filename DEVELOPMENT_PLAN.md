@@ -2465,16 +2465,30 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 ## Font Stage 4620 — audit empty and zero-dimension ItemVariationStore boundary parity (2026-12-30)
 
 - [x] Inspect existing zero-row, empty-region-list, zero-data-child, and zero-axis coverage before adding assertions; avoid duplicate fixtures.
-- [x] Compare the full decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe for valid empty structures and malformed zero-dimension declarations.
+- [x] Compare the full decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe for the valid empty-store case.
 - [x] Add the missing valid empty-store regression to the existing `font_test.go`; no new test file.
-- [x] Verify the decoder returns zero axes, regions, and data children; the encoded-length preflight returns exactly 12 bytes; the region-list range is [8,12); both allocation-free probes accept the store; and four trailing enclosing-table bytes are excluded.
-- [x] Preserve intentional differences between semantic validation and overlap-only probes; no production behavior was changed.
-- [x] Commit directly to `main`: `d3db6c9bb44ea1047f094e419e9742e13ea40889`.
+- [x] Verify the decoder returns zero axes, regions, and data children; encoded length is exactly 12 bytes; region-list range is [8,12); both allocation-free probes accept the store; and four trailing enclosing-table bytes are excluded.
+- [x] Correct the table-driven callback signatures in the four affected tests; keep all changes test-only.
+- [x] Commit directly to `main`; preserve existing test-file organization.
+- [x] User local `gofmt -w font_test.go` exited 0.
+- [x] Focused `TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes` passed (all five reader checks).
+- [x] Related `ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar` suite exited 0.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0; JSONL contained 18,139 run events and 18,143 pass events, with no fail/build-fail events.
+- [x] Confirm the test log pulled the corrected code: `git pull` advanced from `f95c8a847` to `28e347de2`, including code fix `eaf3faee71609d37e5a12b823b87dcb726025510`.
+- [x] Keep work on `main`; after every code commit, provide the exact next local test command. Ignore CI results.
+
+**Status:** COMPLETED. User local validation log: root `debug.log`, Blob SHA `d3e2bfccced0c5c6a2f775060280cc4f22fc1f7e` (24,758,804 bytes). Checkout, pull, gofmt, focused, related, and full-suite command blocks each have explicit exit code 0. The focused regression passed for the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe. The full JSONL stream has no fail, build-fail, or panic events. CI results are ignored.
+
+## Font Stage 4621 — cover nonzero-axis VariationRegionList with zero regions (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a new test file.
+- [x] Add a valid ItemVariationStore fixture with two axes, zero regions, zero ItemVariationData children, and unrelated trailing enclosing-table bytes.
+- [x] Assert decoder axis count and empty collections, exact encoded length (12 bytes), region-list range [8,12), and acceptance by both allocation-free probes.
+- [x] Commit the regression directly to `main`: `663ad0084223412ad1071a84ef2dfc422877e160`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes
- -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptAxesWithoutRegions$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [x] After the code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. Coverage audit found the empty-store acceptance case was not explicitly tested across all five readers. The latest user-local root `debug.log` (Blob SHA `72a620f9e06570bccaf7ef40f2975f0db32153c`, 7,801,496 bytes) showed the previous callback correction had been applied to the wrong table-driven test: one map expects `func([]byte) error`, while the empty-store checks map expects `func() error`. This caused a closure-signature mismatch and an undefined `data` identifier in the four-child permutation test, while the empty-store map still held the incompatible direct function value. Corrected both map entries with the appropriate callback signatures; no production parser behavior changed. An initial follow-up edit matched similarly named callbacks in a different test function, so a second function-scoped correction was necessary. The targeted corrections are committed directly to `main`: `c8025fb8e2effbe06a3260d157921882f8e7b391` (after the initial, insufficient edit `42a8b07aa5edb7341c6b4799f77ab79d576a440f`). The next user-local root `debug.log` (Blob SHA `da82d19694ca32204de8dce2e74f7c0a82f1afdf`, 7,801,268 bytes) confirmed that the two earlier function-scoped edits still missed two additional similarly named table-driven tests: `TestItemVariationStoreReadersAcceptReversePhysicalChildOrder` (zero-argument callbacks) and `TestItemVariationStoreReadersPreservePermutationsBeforeRegionList` (byte-slice callbacks). The focused, related, and full-suite commands all exited 1 at compilation; `gofmt -w font_test.go` exited 0. Corrected those two exact functions in a new direct-to-main commit `eaf3faee71609d37e5a12b823b87dcb726025510`. No production code changed. Awaiting rerun on this latest commit.
+**Status:** IN_PROGRESS. This adds the complementary zero-region/nonzero-axis case; Stage 4620 covered only the all-zero axes/regions/data case. No production parsing behavior changed. Await user-local validation of this new fixture. CI results remain ignored.
