@@ -45252,6 +45252,16 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		t.Fatalf("base outline was mutated: %#v", base)
 	}
 
+	t.Run("maximum tuple count is accepted", func(t *testing.T) {
+		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
+		for i := range maximum {
+			maximum[i].peak = []float64{1}
+		}
+		if _, _, err := applyGvarTupleVariationsToOutline(GlyphOutline{}, maximum, []float64{0}); err != nil {
+			t.Fatalf("maximum in-range tuple count was rejected: %v", err)
+		}
+	})
+
 	t.Run("tuple count limit is enforced before scalar evaluation", func(t *testing.T) {
 		excessive := make([]decodedGvarTupleVariation, maxGvarTupleCount+1)
 		_, _, err := applyGvarTupleVariationsToOutline(GlyphOutline{}, excessive, nil)
