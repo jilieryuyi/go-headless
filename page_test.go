@@ -22672,7 +22672,7 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 				panic(http.ErrAbortHandler)
 			}
 		case "/descendant-candidate":
-			close(descendantStarted)
+			descendantStartedOnce.Do(func() { close(descendantStarted) })
 			select {
 			case <-releaseDescendant:
 			case <-r.Context().Done():
@@ -22758,8 +22758,10 @@ func TestAncestorScriptFailurePreservesCommittedDescendantRuntime(t *testing.T) 
 
 func TestFailedAncestorCandidatePreservesCommittedDescendantRuntime(t *testing.T) {
 	ancestorStarted := make(chan struct{})
+	var ancestorStartedOnce sync.Once
 	closeAncestor := make(chan struct{})
 	descendantStarted := make(chan struct{})
+	var descendantStartedOnce sync.Once
 	releaseDescendant := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -22768,7 +22770,7 @@ func TestFailedAncestorCandidatePreservesCommittedDescendantRuntime(t *testing.T
 		case "/outer":
 			_, _ = w.Write([]byte(`<html><body><iframe id="inner"></iframe></body></html>`))
 		case "/ancestor-failure":
-			close(ancestorStarted)
+			ancestorStartedOnce.Do(func() { close(ancestorStarted) })
 			select {
 			case <-closeAncestor:
 			case <-r.Context().Done():
