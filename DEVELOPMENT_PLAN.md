@@ -5034,3 +5034,26 @@ go test ./... -run '^TestOpenTypeGvarTupleScalarEvaluation$' -count=1 -v -timeou
 ```sh
 go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s
 ```
+
+## Font Stage 4720 — accept the maximum simple-outline GVAR tuple count (2026-12-31)
+
+- [x] Inspect the simple-outline tuple-count guard and confirm it rejects only counts greater than `maxGvarTupleCount`.
+- [x] Extend the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; do not add a test file.
+- [x] Add an exact-boundary acceptance case with `maxGvarTupleCount` tuples whose zero scalar avoids unrelated point expansion, and retain the existing over-limit rejection case.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarTupleApplicationToOutline`.
+- [ ] Run related GVAR scalar evaluation, structural parsing, and composite tuple application regressions.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`; inspect all root-level `debug*.log` files and verify the tested checkout contains the code commit.
+- [ ] Ignore CI results.
+- [ ] Record the next user-provided root log's blob SHA, actual command outcomes, test events, failures, and checkout provenance.
+
+**Status:** TEST-ONLY CHANGE COMMITTED TO `main`; LOCAL TEST VALIDATION PENDING. Stage 4718 and Stage 4719 Go test validation also remain unknown: the latest root `debug.log` (Blob SHA `f70ae26285cde09525c03b5efa35e0d52aa95643`) contains only `go vet ./...` and `gofmt -w font_test.go`, with no `go test` command or test events.
+
+**Code/test commit:** `290c9f7a46d76d9c1a7a9f19e0ad84bea7d2502b`.
+
+**Next focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s
+```
