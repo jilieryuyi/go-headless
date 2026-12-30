@@ -46584,6 +46584,8 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate inactive first axis still validates later region", peak: []float64{0.5, 0.5}, start: []float64{0.25, 0.75}, end: []float64{1, 0.25}, coordinates: []float64{0.1, 0.5}, intermediate: true, wantErr: true},
 		{name: "intermediate inactive middle axis preserves zero scalar", peak: []float64{0.5, 0.5, 0.5}, start: []float64{0.25, 0.25, 0.25}, end: []float64{1, 1, 1}, coordinates: []float64{0.5, 0, 0.5}, intermediate: true, want: 0},
 		{name: "intermediate inactive middle axis still validates later coordinate", peak: []float64{0.5, 0.5, 0.5}, start: []float64{0.25, 0.25, 0.25}, end: []float64{1, 1, 1}, coordinates: []float64{0.5, 0, math.NaN()}, intermediate: true, wantErr: true},
+		{name: "intermediate inactive middle axis still validates later peak", peak: []float64{0.5, 0.5, math.NaN()}, start: []float64{0.25, 0.25, 0.25}, end: []float64{1, 1, 1}, coordinates: []float64{0.5, 0, 0.5}, intermediate: true, wantErr: true},
+		{name: "intermediate inactive middle axis still validates later region", peak: []float64{0.5, 0.5, 0.5}, start: []float64{0.25, 0.25, 0.75}, end: []float64{1, 1, 0.25}, coordinates: []float64{0.5, 0, 0.5}, intermediate: true, wantErr: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
