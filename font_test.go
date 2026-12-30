@@ -34332,6 +34332,18 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 			data[30] = 1
 			binary.BigEndian.PutUint32(data[26:30], 0)
 		}},
+		{name: "variation store offset at table end", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[22:26], 0)
+			binary.BigEndian.PutUint32(data[26:30], uint32(len(data)))
+		}},
+		{name: "variation store fixed header truncated at table end", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[22:26], 0)
+			binary.BigEndian.PutUint32(data[26:30], uint32(len(data)-7))
+		}},
+		{name: "variation store at minimum fixed header boundary", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[22:26], 0)
+			binary.BigEndian.PutUint32(data[26:30], uint32(len(data)-8))
+		}},
 		{name: "axis map offset at table end", mutate: func(data []byte) {
 			binary.BigEndian.PutUint32(data[22:26], uint32(len(data)))
 			binary.BigEndian.PutUint32(data[26:30], 0)
@@ -34354,6 +34366,9 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 				"delta map inner index width exceeds entry size",
 				"delta map zero entry count",
 				"format-1 delta map count truncated",
+				"variation store offset at table end",
+				"variation store fixed header truncated at table end",
+				"variation store at minimum fixed header boundary",
 				"axis map offset at table end",
 				"axis map truncated at table end":
 				tc.mutate(data)
