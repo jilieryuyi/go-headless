@@ -68774,3 +68774,108 @@ func TestItemVariationStoreReadersAcceptEmptyRowsWithRegionIndices(t *testing.T)
 		})
 	}
 }
+
+
+// TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices verifies
+// that the maximum uint16 region-index count is retained when ItemVariationData
+// has no delta rows, and that every lightweight reader agrees on its extent.
+func TestItemVariationStoreReadersAcceptMaximumZeroRowRegionIndices(t *testing.T) {
+	const (
+		regionIndexCount = 1<<16 - 1
+		regionCount      = 1<<16 - 2
+		axisCount        = 1
+	)
+	const headerEnd = 12
+	const childStart = headerEnd
+	const indicesStart = childStart + 6
+	regionStart := indicesStart + regionIndexCount*2
+	regionEnd := regionStart + 4 + axisCount*regionCount*6
+	const trailingBytes = 4
+	data := make([]byte, regionEnd+trailingBytes)
+
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], uint32(regionStart))
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childStart)
+
+	// Zero delta rows, zero wide deltas, and the maximum uint16 region-index
+	// count. Use the highest valid region index in every slot.
+	binary.BigEndian.PutUint16(data[childStart:childStart+2], 0)
+	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], 0)
+	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], regionIndexCount)
+	for i := 0; i < regionIndexCount; i++ {
+		binary.BigEndian.PutUint16(data[indicesStart+i*2:indicesStart+i*2+2], regionCount-1)
+	}
+
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], axisCount)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], regionCount)
+	// The zero-filled axis triples are valid neutral regions.
+	for i := regionEnd; i < len(data); i++ {
+		data[i] = 0xde
+	}
+
+	checks := map[string]func() error{
+		"decoder": func() error {
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil {
+				return err
+			}
+			if store.AxisCount != axisCount || len(store.Regions) != regionCount || len(store.Data) != 1 {
+				return fmt.Errorf("decoded store = axisCount %d, %d regions, %d data children; want %d, %d, 1",
+					store.AxisCount, len(store.Regions), len(store.Data), axisCount, regionCount)
+			}
+			child := store.Data[0]
+			if len(child.RegionIndices) != regionIndexCount || len(child.Deltas) != 0 {
+				return fmt.Errorf("decoded zero-row child = %d region indices, %d delta rows; want %d, 0",
+					len(child.RegionIndices), len(child.Deltas), regionIndexCount)
+			}
+			if child.RegionIndices[0] != regionCount-1 || child.RegionIndices[len(child.RegionIndices)-1] != regionCount-1 {
+				return fmt.Errorf("boundary region indices = %d ... %d, want %d at both ends",
+					child.RegionIndices[0], child.RegionIndices[len(child.RegionIndices)-1], regionCount-1)
+			}
+			return nil
+		},
+		"encoded-length preflight": func() error {
+			length, err := itemVariationStoreEncodedLength(data)
+			if err != nil {
+				return err
+			}
+			if length != regionEnd {
+				return fmt.Errorf("encoded length = %d, want %d", length, regionEnd)
+			}
+			return nil
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(data)
+		},
+		"region-list range probe": func() error {
+			start, end, err := itemVariationStoreRegionListRange(data)
+			if err != nil {
+				return err
+			}
+			if start != uint64(regionStart) || end != uint64(regionEnd) {
+				return fmt.Errorf("region-list range = [%d,%d), want [%d,%d)",
+					start, end, regionStart, regionEnd)
+			}
+			return nil
+		},
+		"ItemVariationData range probe": func() error {
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil {
+				return err
+			}
+			if len(ranges) != 1 || ranges[0].start != childStart || ranges[0].end != regionStart {
+				return fmt.Errorf("ItemVariationData ranges = %v, want [{%d %d}]",
+					ranges, childStart, regionStart)
+			}
+			return nil
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("rejected maximum zero-row ItemVariationData region-index layout: %v", err)
+			}
+		})
+	}
+}
