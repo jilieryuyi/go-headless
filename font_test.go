@@ -23257,6 +23257,87 @@ func TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes(t *testing.T)
 	}
 }
 
+// TestItemVariationStoreReadersAcceptDataBeforeRegionListAndExcludeTrailingBytes
+// verifies that ItemVariationData may physically precede the VariationRegionList,
+// while every bounded reader still computes the farthest encoded extent.
+func TestItemVariationStoreReadersAcceptDataBeforeRegionListAndExcludeTrailingBytes(t *testing.T) {
+	const (
+		dataOffset   = 12
+		regionOffset = 22
+		regionEnd    = 32
+	)
+	data := make([]byte, regionEnd)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], dataOffset)
+
+	// One ItemVariationData record precedes the region list and ends exactly
+	// where the region list begins.
+	binary.BigEndian.PutUint16(data[dataOffset:dataOffset+2], 1)     // One delta row.
+	binary.BigEndian.PutUint16(data[dataOffset+2:dataOffset+4], 1)   // One word delta.
+	binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], 1)   // One region index.
+	binary.BigEndian.PutUint16(data[dataOffset+6:dataOffset+8], 0)   // Region zero.
+	binary.BigEndian.PutUint16(data[dataOffset+8:dataOffset+10], 100) // Delta 100.
+
+	// The region list follows the child subtable and contains one valid axis.
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 1)
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 1)
+	binary.BigEndian.PutUint16(data[regionOffset+4:regionOffset+6], 0)
+	binary.BigEndian.PutUint16(data[regionOffset+6:regionOffset+8], 16384)
+	binary.BigEndian.PutUint16(data[regionOffset+8:regionOffset+10], 16384)
+
+	withTrailing := append(append([]byte(nil), data...), 0xde, 0xad, 0xbe, 0xef)
+	checks := map[string]func() error{
+		"decoder": func() error {
+			store, err := parseOpenTypeItemVariationStore(withTrailing)
+			if err != nil {
+				return err
+			}
+			if store.AxisCount != 1 || len(store.Regions) != 1 || len(store.Data) != 1 ||
+				len(store.Data[0].Deltas) != 1 || len(store.Data[0].Deltas[0]) != 1 ||
+				store.Data[0].Deltas[0][0] != 100 {
+				return fmt.Errorf("decoded store = %#v, want one region and one delta row [100]", store)
+			}
+			return nil
+		},
+		"encoded-length preflight": func() error {
+			length, err := itemVariationStoreEncodedLength(withTrailing)
+			if err == nil && length != regionEnd {
+				return fmt.Errorf("encoded length = %d, want %d", length, regionEnd)
+			}
+			return err
+		},
+		"region-index preflight": func() error {
+			return validateItemVariationStoreRegionIndices(withTrailing)
+		},
+		"region-list range probe": func() error {
+			start, end, err := itemVariationStoreRegionListRange(withTrailing)
+			if err == nil && (start != regionOffset || end != regionEnd) {
+				return fmt.Errorf("region-list range = [%d,%d), want [%d,%d)", start, end, regionOffset, regionEnd)
+			}
+			return err
+		},
+		"ItemVariationData range probe": func() error {
+			ranges, err := itemVariationStoreItemDataRanges(withTrailing)
+			if err == nil && (len(ranges) != 1 || ranges[0].start != dataOffset || ranges[0].end != regionOffset) {
+				return fmt.Errorf("ItemVariationData ranges = %+v, want [{%d %d}]", ranges, dataOffset, regionOffset)
+			}
+			return err
+		},
+	}
+	for name, check := range checks {
+		t.Run(name, func(t *testing.T) {
+			if err := check(); err != nil {
+				t.Fatalf("reject valid reverse-order ItemVariationStore or compute wrong extent: %v", err)
+			}
+		})
+	}
+	if length, err := itemVariationStoreEncodedLength(withTrailing); err != nil || length != regionEnd {
+		t.Fatalf("encoded extent = %d, error = %v; want %d", length, err, regionEnd)
+	}
+}
+
 func TestOpenTypeItemVariationStoreParsing(t *testing.T) {
 	data := make([]byte, 36)
 	binary.BigEndian.PutUint16(data[0:], 1)  // format
