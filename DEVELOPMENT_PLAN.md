@@ -3951,3 +3951,31 @@ go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=18
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
+
+
+---
+
+## Font Stage 4693 — maximum-axis embedded GVAR coordinate vectors (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` in `font_test.go`; do not add a test file.
+- [x] Cover maximum-axis embedded peak coordinates together with maximum-axis intermediate start/end vectors.
+- [x] Verify every parsed axis retains the expected normalized start, peak, and end coordinates.
+- [x] Add truncation cases at the final coordinate of each maximum-axis vector: embedded peak, intermediate start, and intermediate end.
+- [ ] Run the focused GVAR structural parser regression and inspect every root-level `debug*.log` file on `main`.
+- [ ] Run the complete local test suite after the focused regression passes.
+
+**Status:** IMPLEMENTED; AWAITING LOCAL VALIDATION. No production parser behavior changed. CI results are intentionally ignored.
+
+**Code commit:** `702459e2755729e7a3fa533deeae5d3bb6b6a566`.
+
+**Focused local test command:**
+
+```sh
+go test ./... -run '^TestOpenTypeGvarStructuralParsing$' -count=1 -v -timeout=180s
+```
+
+**Full local test command after focused validation:**
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
