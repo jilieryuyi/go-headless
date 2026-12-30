@@ -6255,12 +6255,12 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4767 — verify composite GVAR sparse phantom-point accumulation and rounding (2026-12-31)
 
-- [ ] Extend the existing composite GVAR tuple-application test in `font_test.go`; do not add a test file.
-- [ ] Cover sparse component pseudo-point and all four phantom-point indices in one composite tuple.
-- [ ] Verify weighted composite deltas round positive and negative half-unit results away from zero, including phantom points.
-- [ ] Preserve existing active/inactive composite tuple behavior and decoded-input immutability.
-- [ ] Run gofmt, focused composite GVAR tests, the GVAR regression group, go vet, and the full test suite.
-- [ ] Inspect every root `debug*.log`; require the runner checkout to include the test commit and verify each command exit code and full-suite JSONL result. Ignore CI results.
+- [x] Extend the existing composite GVAR tuple-application test in `font_test.go`; do not add a test file.
+- [x] Cover sparse component pseudo-point and all four phantom-point indices in one composite tuple.
+- [x] Verify weighted composite deltas round positive and negative half-unit results away from zero, including phantom points.
+- [x] Preserve existing active/inactive composite tuple behavior and decoded-input immutability.
+- [x] Run gofmt, focused composite GVAR tests, the GVAR regression group, go vet, and the full test suite.
+- [x] Inspect every root `debug*.log`; require the runner checkout to include the test commit and verify each command exit code and full-suite JSONL result. Ignore CI results.
 
 **Status:** COMPLETED AND VALIDATED ON `main`. The sparse tuple leaves component pseudo-point 1 unencoded, maps the remaining component and all four phantom-point deltas to their exact indices, and verifies positive and negative half-unit weighted results round away from zero. Existing active/inactive behavior and decoded-input immutability regressions remain passing.
 
@@ -6271,3 +6271,21 @@ go test -p 1 ./... -json -timeout=300s
 **Acceptance:** Met. Sparse deltas map to the exact component-plus-phantom indices, and positive/negative half-unit weighted deltas round away from zero consistently for both component pseudo-points and phantom points.
 
 **Post-correction log reconciliation (2026-12-31 04:15 +08:00):** The only root-level matching log is `debug.log`, Blob SHA `74adcd987d0d83b93e1b8fcf5ca2df2639736860` (24,890,091 bytes). Its JSONL contains 18,477 run events, 18,478 pass events, 3 fail events, and 7 skip events; the failing Stage 4768 case is the pre-correction fixture run at 04:12:53. The runner checkout recorded in that log is `71520b78f16b99adad2004a1bd67bf47377b998a`, which predates corrected test commit `285755d055674e57f30a3a4d2867b67c73b78b11` and plan commit `93bd4b64b745904d3a2270926f3a70da5186ac83`. The corrected fixture commit is present on current `main` (HEAD `93bd4b64b745904d3a2270926f3a70da5186ac83`), but no root log yet validates it. Keep Stage 4768 **IN_PROGRESS**; do not infer success from the stale log. Re-run formatting, the focused tuple-payload test, the GVAR regression group, `go vet ./...`, and the full suite against current `main`. No CI results are considered.
+
+
+## Font Stage 4769 — enforce GVAR record padding rules by offset format (2026-12-31)
+
+- [x] Review the OpenType GVAR and common tuple-variation format requirements for glyph-record offsets and alignment.
+- [x] Track whether the parsed GVAR table uses short or long glyph-data offsets.
+- [x] Permit a single zero alignment byte only for short-offset glyph records; reject the same redundant byte for long-offset records.
+- [x] Preserve direct decoder tests for legitimate short-record alignment by making their padding mode explicit.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run focused `TestOpenTypeGvarStructuralParsing` and `TestOpenTypeGvarTuplePayloadDecoding`.
+- [ ] Run the GVAR packed point/delta, tuple payload/application, composite application, and structural regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect every root `debug*.log`; require runner checkout to contain the final implementation and test commits, and verify command exit codes and full-suite JSONL results. Ignore CI results.
+
+**Status:** IN PROGRESS. The parser previously accepted a trailing zero byte unconditionally. OpenType's short-offset writer pads glyph records to a two-byte boundary, while long-offset records are not padded this way. The implementation now carries the offset format into each parsed glyph record and applies the alignment exception only to short-offset records.
+
+**Acceptance:** Short-offset records with their required zero alignment byte continue to decode. Long-offset records without padding decode, while a long-offset record with an otherwise-unused trailing zero byte is rejected. Existing direct decoder tests explicitly opt into short-record padding.
