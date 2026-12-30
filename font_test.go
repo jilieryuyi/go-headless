@@ -45359,6 +45359,24 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("shared explicit point stream accepts trailing zero alignment", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData:     []byte{1, 0, 0, 0x80, 0x80, 0}, // Point 0, zero X/Y deltas, then one alignment byte.
+			tuples:             []gvarTupleVariationHeader{{dataSize: 2, peak: []float64{1}}},
+		}
+		got, err := glyph.decodeTupleVariations(2)
+		if err != nil {
+			t.Fatalf("decode shared explicit-point tuple with zero alignment: %v", err)
+		}
+		if len(got) != 1 || got[0].allPoints ||
+			!reflect.DeepEqual(got[0].points, []uint16{0}) ||
+			!reflect.DeepEqual(got[0].xDeltas, []int16{0}) ||
+			!reflect.DeepEqual(got[0].yDeltas, []int16{0}) {
+			t.Fatalf("decoded shared explicit-point tuple = %+v; want point 0 with zero X/Y deltas", got)
+		}
+	})
+
 	t.Run("shared points feed multiple tuples", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			sharedPointNumbers: true,
