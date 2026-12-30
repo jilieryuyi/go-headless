@@ -69597,14 +69597,13 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount(t *te
 	}
 }
 
-
 // TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow verifies that every ItemVariationStore extent reader rejects a
 // LONG_WORDS row whose trailing int16 value is truncated.
 func TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow(t *testing.T) {
 	const (
 		regionStart = 12
-		childStart = 16
-		deltaStart = childStart + 6 + 2*2
+		childStart  = 16
+		deltaStart  = childStart + 6 + 2*2
 	)
 	data := make([]byte, deltaStart+4+2)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
@@ -69625,7 +69624,7 @@ func TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow(t *testin
 
 	truncated := data[:len(data)-1]
 	checks := []struct {
-		name string
+		name  string
 		check func([]byte) error
 	}{
 		{name: "decode", check: func(b []byte) error { _, err := parseOpenTypeItemVariationStore(b); return err }},
