@@ -369,9 +369,6 @@ func decodeGvarPackedPointNumbersWithBudget(data []byte, maxPointCount, maxDecod
 				delta = uint32(data[consumed])
 				consumed++
 			}
-			if decoded > 0 && delta == 0 {
-				return nil, 0, false, errors.New("goheadless: duplicate gvar packed point number")
-			}
 			if current+delta > uint32(^uint16(0)) || current+delta >= uint32(maxPointCount) {
 				return nil, 0, false, errors.New("goheadless: gvar packed point number is out of range")
 			}
@@ -731,8 +728,8 @@ func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariati
 	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
 		return errors.New("goheadless: sparse gvar tuple point and delta counts differ")
 	}
-	for i, point := range tuple.points {
-		if int(point) >= pointCount || (i > 0 && point <= tuple.points[i-1]) {
+ 	for i, point := range tuple.points {
+		if int(point) >= pointCount || (i > 0 && point < tuple.points[i-1]) {
 			return errors.New("goheadless: invalid sparse gvar tuple point index order or range")
 		}
 	}
@@ -768,10 +765,11 @@ func expandGvarCompositeTupleDeltas(componentCount int, tuple *decodedGvarTupleV
 	}
 	for i, point := range tuple.points {
 		index := int(point)
-		if index >= pointCount || (i > 0 && point <= tuple.points[i-1]) {
+		if index >= pointCount || (i > 0 && point < tuple.points[i-1]) {
 			return nil, errors.New("goheadless: invalid sparse composite gvar point index order or range")
 		}
-		deltas[index] = GlyphPoint{X: int(tuple.xDeltas[i]), Y: int(tuple.yDeltas[i])}
+		deltas[index].X += int(tuple.xDeltas[i])
+		deltas[index].Y += int(tuple.yDeltas[i])
 	}
 	return deltas, nil
 }
@@ -868,11 +866,12 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		touched := make([]bool, pointCount)
 		for i, point := range tuple.points {
 			index := int(point)
-			if index >= pointCount || (i > 0 && point <= tuple.points[i-1]) {
+			if index >= pointCount || (i > 0 && point < tuple.points[i-1]) {
 				return nil, errors.New("goheadless: invalid sparse gvar point index order or range")
 			}
 			touched[index] = true
-			x[index], y[index] = int32(tuple.xDeltas[i]), int32(tuple.yDeltas[i])
+			x[index] += int32(tuple.xDeltas[i])
+			y[index] += int32(tuple.yDeltas[i])
 		}
 		start := 0
 		for _, end := range contourEnds {
