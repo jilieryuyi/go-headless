@@ -2112,22 +2112,15 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 ## Font Stage 4600 — align avar DeltaSetIndexMap count preflight and decoder limits (2026-12-30)
 
 - [x] Reuse the existing `font_test.go`; no new test file.
-- [x] Confirm the generic HVAR/VVAR DeltaSetIndexMap preflight permits up to 65,536 entries, while avar's axis index map is constrained by `maxFvarAxes` (64); these are distinct consuming-structure limits and must not be collapsed into one global cap.
+- [x] Confirm the generic HVAR/VVAR DeltaSetIndexMap preflight permits up to 65,536 entries, while avar's axis index map is constrained by `maxFvarAxes` (64); keep these distinct consuming-structure limits.
 - [x] Add a shared allocation-free count-limited extent helper. Keep `deltaSetIndexMapEncodedLength` on the generic 65,536-entry limit and apply the 64-axis limit to the avar parser.
-- [x] Add format 0 and format 1 boundary cases for 64, 65, and 65,536 entries; verify the avar preflight and decoder agree and reject nonzero high 16 bits rather than narrowing the format 1 count.
-- [x] Preserve and explicitly test the generic HVAR/VVAR 65,536-entry format 1 map limit while enforcing avar's 64-axis limit.
+- [x] Add format 0 and format 1 boundary cases for 64, 65, and 65,536 entries; verify avar preflight and decoder agree, including format 1's nonzero high 16 bits.
+- [x] Preserve and explicitly test the generic HVAR/VVAR 65,536-entry format 1 map limit.
 - [ ] Run `gofmt -w font_test.go font_variations.go`.
-- [ ] Run focused Stage 4600 test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapCountLimitsMatchAvarDecoder$' -count=1 -v -timeout=180s`.
+- [ ] Run focused test: `go test -p 1 ./... -run '^TestDeltaSetIndexMapCountLimitsMatchAvarDecoder$' -count=1 -v -timeout=180s`.
 - [ ] Run related regressions: `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
 - [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. The preflight now shares the AVAR-specific 64-axis count boundary with its decoder without restricting HVAR/VVAR glyph maps.
- -count=1 -v -timeout=180s`.
-- [ ] Run related regressions: `go test -p 1 ./... -run 'DeltaSetIndexMap|HVAR|VVAR|Avar' -count=1 -v -timeout=180s`.
-- [ ] Run full local suite: `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Review the next user-provided root `debug*.log`, record blob SHA and actual exit statuses, then update this stage.
-- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
-
-**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. The preflight now shares the AVAR-specific 64-axis count boundary with its decoder without restricting HVAR/VVAR glyph maps.
+**Status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation are pending. The AVAR parser now uses the same 64-axis bound as its allocation-free preflight, while generic HVAR/VVAR glyph maps retain their wider 65,536-entry limit. Production commit: `332bd2f2e055b9a1845fafeab263b9731d391887`; test commits: `09727ba2530f357a83915e88fe93ba5b8a81b7f4`, `d264174ffcbc39596f60753deb907674df26882e`. Plan update commit: `76d4ccb460bbf3f5770912d7d64eb682dde9bdc4`. CI results remain ignored.
