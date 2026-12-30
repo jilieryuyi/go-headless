@@ -44238,6 +44238,28 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("decoded allocation budget exact boundary", func(t *testing.T) {
+		data := []byte{2, 0x01, 1, 1} // Two byte deltas, with cumulative point indices 1 and 2.
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbersWithBudget(data, 2, 2)
+		if err != nil {
+			t.Fatalf("decode at exact allocation budget: %v", err)
+		}
+		if consumed != len(data) || allPoints || !reflect.DeepEqual(points, []uint16{1, 2}) {
+			t.Fatalf("decoded points = %v, consumed=%d, all=%v; want [1 2], %d, false", points, consumed, allPoints, len(data))
+		}
+	})
+
+	t.Run("decoded allocation budget rejects before allocation", func(t *testing.T) {
+		data := []byte{2, 0x01, 1, 1}
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbersWithBudget(data, 2, 1)
+		if err == nil || !strings.Contains(err.Error(), "allocation limit") {
+			t.Fatalf("allocation-limited decode error = %v, want allocation-limit error", err)
+		}
+		if points != nil || consumed != 0 || allPoints {
+			t.Fatalf("failed allocation-limited decode returned points=%v consumed=%d all=%v", points, consumed, allPoints)
+		}
+	})
 }
 
 func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {

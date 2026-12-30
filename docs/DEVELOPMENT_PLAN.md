@@ -35351,17 +35351,36 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover the maximum representable format-0 entry count (65,535), whose 16-bit count field cannot encode 65,536.
 - [x] Verify glyph ID 65,535 uses the final encoded entry via the OpenType last-entry fallback rule.
 - [x] Keep the format-1 65,536-entry maximum-width packed-index test as complementary coverage.
-- [ ] Run gofmt, focused DeltaSetIndexMap/HVAR/VVAR parser tests, then the full local JSONL suite. Ignore CI.
-- [ ] Inspect a fresh root `debug*.log` whose checkout includes code commit `7c94b3bde75071673ee3cb391283dd02ceb65113`.
+- [x] Run gofmt and the focused DeltaSetIndexMap/HVAR/VVAR parser regressions; the refreshed root `debug.log` records exit 0.
+- [x] Run the full local JSONL suite; the refreshed root `debug.log` records exit 0 with no failed tests, build errors, or panic.
+- [x] Inspect the refreshed root `debug.log`; its checkout fast-forwarded through code commit `7c94b3bde75071673ee3cb391283dd02ceb65113`.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Both the focused command and full `go test -p 1 ./... -json -timeout=300s` exited 0. CI results are ignored.
+
+**Code commit:** `7c94b3bde75071673ee3cb391283dd02ceb65113`.
+
+**Validation log:** root `debug.log`, refreshed blob `9930703ac5e6a5a37b89266681a1468181d601c4`.
+
+---
+
+## Font Stage 4688 — GVAR packed-point allocation budget boundary (2026-12-30)
+
+- [x] Extend the existing `TestOpenTypeGvarPackedPointNumberDecoding` in `font_test.go`; do not add a test file.
+- [x] Verify a packed point stream succeeds when its decoded point count exactly equals the caller-supplied allocation budget.
+- [x] Verify the same stream is rejected when the allocation budget is one value too small, before any partial point slice or consumed-byte result is returned.
+- [x] Preserve the existing maximum uint16 point-index and malformed cumulative-index coverage.
+- [ ] Run gofmt, the focused GVAR packed-point/tuple/composite-outline regressions, and the full local JSONL suite. Ignore CI.
+- [ ] Inspect a fresh root `debug*.log` whose checkout includes the Stage 4688 code commit.
 
 **Status:** TEST IMPLEMENTATION COMMITTED TO `main`; local validation pending.
 
-**Code commit:** `7c94b3bde75071673ee3cb391283dd02ceb65113`.
+**Code commit:** PENDING.
 
 **Next local test command:**
 
 ```sh
-gofmt -w font_test.go && go test -p 1 ./... -run '^(TestDeltaSetIndexMapCountLimitsMatchAvarDecoder|TestParseDeltaSetIndexMapFormatsAndFallback|TestDeltaSetIndexMapEncodedLengthPreflight|TestParseOpenTypeDeltaSetIndexMapFormats|TestParseHVARRetainsRightSideBearingMap|TestParseVVARTableAllowsMetricMapsToShareStorage|TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID)$' -count=1 -v -timeout=180s
+gofmt -w font_test.go && go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain|TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain)
+ -count=1 -v -timeout=180s
 ```
 
 **Full local suite after focused tests:**
