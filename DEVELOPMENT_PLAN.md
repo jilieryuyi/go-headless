@@ -2216,11 +2216,27 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Add `TestNormalizeVariationCoordinatesAvar2ZeroSegmentMapsUsesImplicitAxisIndexMap` using `makeAvar2Table(8192, false)`: remove the SegmentMaps record, preserve null `axisIndexMapOffset`, and relocate the non-null `varStoreOffset` to follow the fixed header.
 - [x] Verify the implicit axis-index mapping selects the default per-axis VariationIndex and applies the ItemVariationStore delta; expected coordinate is 0.375.
 - [x] Commit regression directly to `main`: `634bf82b5f460cee3c1938e085b0c1facc0586fb`.
+- [x] User-local `gofmt -w font_test.go` passed (exit 0).
+- [x] The related `Avar|VariationCoordinates|VariationAxes|Fvar` command executed the Stage 4607 test and passed (exit 0).
+- [x] Full local `go test -p 1 ./... -json -timeout=300s` passed (exit 0): 18,112 test PASS events, 2 SKIP events, zero test FAIL events, and 6 package PASS events; no build errors or panics.
+- [x] Reviewed root `debug.log` (Blob SHA `b0cddf6d6b7595062fa654b2963e961ef9866fb8`); formatting, related regression suite, and full-suite commands all exited 0. The standalone focused Stage 4607 command was absent and is not claimed as run.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
+
+**Status:** COMPLETED. The zero-SegmentMaps avar 2.0 layout correctly uses the implicit axis-index map with a live ItemVariationStore and applies the expected 0.375 normalized coordinate. Validation log Blob SHA: `b0cddf6d6b7595062fa654b2963e961ef9866fb8`. CI results remain ignored.
+
+---
+
+## Font Stage 4608 — exercise format-1 avar 2.0 axis-index maps end to end (2026-12-30)
+
+- [x] Reuse `font_test.go`; do not add a new test file.
+- [x] Add `TestNormalizeVariationCoordinatesAvar2AcceptsFormat1AxisIndexMap`: replace the fixture's format-0 axis-index map with a one-entry format-1 map whose uint32 count is one, and relocate the following ItemVariationStore to preserve a valid adjacent layout.
+- [x] Verify normalization consumes the format-1 map, selects VariationIndex (0,0), evaluates the live ItemVariationStore, and produces the expected coordinate 0.375.
+- [x] Commit the regression directly to `main`: `ac9726ac4798018cb09195b88550b4b809ffe286`.
 - [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused Stage 4607 test.
-- [ ] Run related `Avar|VariationCoordinates|VariationAxes|Fvar` regressions.
+- [ ] Run focused `go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AcceptsFormat1AxisIndexMap$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
 - [ ] Review the next user-provided root `debug*.log`, record its Blob SHA and actual exit statuses, then update this stage.
 - [x] Keep all changes on `main`; after each code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This covers the implicit DeltaSetIndexMap path in the zero-SegmentMaps avar 2.0 layout while retaining a live ItemVariationStore. CI results remain ignored.
+**Status:** IN PROGRESS. This adds end-to-end coverage for the alternate uint32-count DeltaSetIndexMap encoding in avar 2.0, rather than testing only the format-0 map in coordinate normalization. CI results remain ignored.
