@@ -70905,7 +70905,7 @@ func TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle(t *testing.T
 			enumerate(next, remaining-1)
 		}
 	}
-	for length := 1; length <= 4; length++ {
+	for length := 1; length <= 5; length++ {
 		enumerate(nil, length)
 	}
 }

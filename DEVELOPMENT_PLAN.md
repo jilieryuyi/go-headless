@@ -3333,14 +3333,33 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4660 — differential-check all variation-range list cardinalities (2026-12-30)
 
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Extend the independent pairwise overlap oracle to check every ordered list length from zero through four (2,801 combinations across seven templates).
+- [x] Preserve the caller-input immutability assertion for every accepted and rejected input.
+- [x] Cover empty, singleton, pair, triple, and four-range inputs through the same oracle helper.
+- [x] Run focused `go test -p 1 ./... -run '^TestValidateVariationStorageRangesMatchesPairwiseOverlapOracle
+ -count=1 -v -timeout=180s`; exit 0.
+- [x] Run related `go test -p 1 ./... -run 'VariationStorageRanges|ItemVariationStore|HVAR|VVAR' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL: 18,279 pass, 7 skip, zero fail, zero build-fail, zero panic.
+- [x] Review root `debug.log`; blob SHA `6cc7663fb65cdcbf174e5c1d945d62bdc918638f`; all six logged command blocks exited 0.
+- [x] Ignore CI results and provide the next local test command after every code commit.
+
+**Status:** COMPLETED. The focused oracle regression, related variation-storage suite, and full local suite passed. The oracle checked all 2,801 ordered lists from zero through four entries and verified caller-slice immutability for accepted and rejected inputs. Full JSONL: 18,279 pass, 7 skip, zero fail/build-fail/panic. All six logged command blocks exited 0. CI results are ignored.
+
+**Acceptance:** For every ordered input list of length zero through four drawn from the seven range templates, production validation agrees with the independent pairwise oracle and leaves the original slice unchanged.
+
+
+---
+
+## Font Stage 4661 — extend the variation-range oracle to five-entry lists (2026-12-30)
+
 - [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Extend the independent pairwise overlap oracle to check ordered lists of every cardinality from zero through four, not only lists of exactly four ranges.
-- [ ] Preserve the caller-input immutability assertion for every accepted and rejected input.
-- [ ] Explicitly cover the empty list, singleton ranges, and shorter permutations through the same oracle helper.
+- [ ] Extend the exhaustive independent pairwise oracle to include every ordered five-range list drawn from the seven existing templates (16,807 combinations).
+- [ ] Keep validation-result equivalence and caller-slice immutability checks for every generated list.
 - [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
 - [ ] Review the next root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The existing exhaustive oracle compares all 2,401 ordered four-range combinations. This stage broadens that independent check to empty, singleton, pair, triple, and four-range inputs so the validator's behavior is checked consistently at every small cardinality.
+**Status:** IN PROGRESS. Stage 4660 established exhaustive oracle coverage for lengths zero through four. This stage adds length-five lists to increase the number of simultaneous intervals and test the running-maximum overlap rule against the independent pairwise oracle under denser combinations.
 
-**Acceptance:** For every ordered input list of length zero through four drawn from the seven range templates, production validation agrees with the independent pairwise oracle and leaves the original slice unchanged.
+**Acceptance:** All 16,807 ordered five-entry inputs agree with the independent pairwise oracle, and validation leaves each caller slice unchanged.
