@@ -24037,6 +24037,71 @@ func TestItemVariationStoreMixedDeltaWidthPartitionsKeepExactExtents(t *testing.
 	}
 }
 
+// TestItemVariationStoreZeroRowDeltaPartitionsKeepExactExtents covers
+// ItemVariationData subtables that declare region columns but contain no rows.
+// Their extent ends immediately after the region-index array, regardless of
+// the selected ordinary or LONG_WORDS column partition.
+func TestItemVariationStoreZeroRowDeltaPartitionsKeepExactExtents(t *testing.T) {
+	for _, longWords := range []bool{false, true} {
+		for _, regionIndexCount := range []int{0, 3} {
+			wideCounts := []int{0}
+			if regionIndexCount != 0 {
+				wideCounts = []int{0, 1, 2, 3}
+			}
+			for _, wideCount := range wideCounts {
+				name := fmt.Sprintf("long_words_%t/region_indices_%d/wide_columns_%d", longWords, regionIndexCount, wideCount)
+				t.Run(name, func(t *testing.T) {
+					const (
+						regionOffset = 12
+						dataOffset   = 16
+						regionCount  = 3
+					)
+					wordRaw := uint16(wideCount)
+					if longWords {
+						wordRaw |= 0x8000
+					}
+					dataEnd := dataOffset + 6 + regionIndexCount*2
+					data := make([]byte, dataEnd)
+					binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+					binary.BigEndian.PutUint32(data[2:6], regionOffset)
+					binary.BigEndian.PutUint16(data[6:8], 1)
+					binary.BigEndian.PutUint32(data[8:12], dataOffset)
+					binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0)
+					binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], regionCount)
+					binary.BigEndian.PutUint16(data[dataOffset:dataOffset+2], 0)
+					binary.BigEndian.PutUint16(data[dataOffset+2:dataOffset+4], wordRaw)
+					binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], uint16(regionIndexCount))
+					wantIndices := make([]uint16, regionIndexCount)
+					for i := range wantIndices {
+						wantIndices[i] = uint16(i)
+						binary.BigEndian.PutUint16(data[dataOffset+6+i*2:dataOffset+8+i*2], uint16(i))
+					}
+
+					store, err := parseOpenTypeItemVariationStore(data)
+					if err != nil {
+						t.Fatalf("parse zero-row ItemVariationData: %v", err)
+					}
+					if len(store.Data) != 1 || !reflect.DeepEqual(store.Data[0].RegionIndices, wantIndices) || len(store.Data[0].Deltas) != 0 {
+						t.Fatalf("decoded zero-row data = %+v, want indices %v and no rows", store.Data, wantIndices)
+					}
+					extent, err := itemVariationStoreEncodedLength(data)
+					if err != nil || extent != len(data) {
+						t.Fatalf("encoded length = %d, error = %v; want %d", extent, err, len(data))
+					}
+					ranges, err := itemVariationStoreItemDataRanges(data)
+					if err != nil {
+						t.Fatalf("probe zero-row ItemVariationData range: %v", err)
+					}
+					wantRanges := []variationStorageRange{{start: dataOffset, end: uint64(dataEnd), kind: variationRangeStore}}
+					if !reflect.DeepEqual(ranges, wantRanges) {
+						t.Fatalf("physical ranges = %+v, want %+v", ranges, wantRanges)
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestItemVariationStoreRejectsOutOfRangeUint32RegionListOffsets(t *testing.T) {
 	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
