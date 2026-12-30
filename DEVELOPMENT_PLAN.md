@@ -3961,12 +3961,17 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover maximum-axis embedded peak coordinates together with maximum-axis intermediate start/end vectors.
 - [x] Verify every parsed axis retains the expected normalized start, peak, and end coordinates.
 - [x] Add truncation cases at the final coordinate of each maximum-axis vector: embedded peak, intermediate start, and intermediate end.
-- [ ] Run the focused GVAR structural parser regression and inspect every root-level `debug*.log` file on `main`.
-- [ ] Run the complete local test suite after the focused regression passes.
+- [x] Execute the new maximum-axis embedded-peak/intermediate-region case and all three truncated-vector rejection subtests; each has an explicit JSONL `pass` event.
+- [x] Execute the complete local package test run; all six test-bearing packages passed and no package or test failure event was recorded.
+- [x] Inspect every root-level `debug*.log` file on `main`; the root contains only `debug.log`.
 
-**Status:** IMPLEMENTED; AWAITING LOCAL VALIDATION. No production parser behavior changed. CI results are intentionally ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. The JSONL log records 18,318 test run events, 18,322 pass events, and zero fail events. Six packages reported package-level pass; five packages without test files reported skip. The standalone focused command is not separately identifiable in the log, but the focused GVAR parent test and every new subtest passed in the full package run. No production parser behavior changed. CI results are intentionally ignored.
 
 **Code commit:** `702459e2755729e7a3fa533deeae5d3bb6b6a566`.
+
+**Validation-log commit:** `72cbdd88ba1cdcd17417f8eec2d3033698072606` (parent `0bfdffe8ca89fc712f21717d6ce6154d1b79dc4f), which contains the Stage 4693 code commit in its ancestry).
+
+**Validation log:** `debug.log`, blob `6a9ec095bcb4ca63c05bc8faa98869afad543728`, 24,782,415 bytes; 103,387 valid JSONL events and 140 non-JSON lines; log time range 2026-12-30 21:49:27–21:50:01 (+08:00).
 
 **Focused local test command:**
 
