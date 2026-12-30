@@ -45288,6 +45288,24 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 }
 
 func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
+	t.Run("empty point domain decodes empty X and Y streams", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			serializedData: nil,
+			tuples:         []gvarTupleVariationHeader{{dataSize: 0}},
+		}
+		got, err := glyph.decodeTupleVariations(0)
+		if err != nil {
+			t.Fatalf("decode empty point-domain tuple: %v", err)
+		}
+		if len(got) != 1 || !got[0].allPoints {
+			t.Fatalf("decoded tuples = %+v; want one all-points tuple", got)
+		}
+		if got[0].xDeltas == nil || len(got[0].xDeltas) != 0 ||
+			got[0].yDeltas == nil || len(got[0].yDeltas) != 0 {
+			t.Fatalf("empty point-domain deltas = X %#v Y %#v; want non-nil empty slices", got[0].xDeltas, got[0].yDeltas)
+		}
+	})
+
 	t.Run("shared points feed multiple tuples", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			sharedPointNumbers: true,
