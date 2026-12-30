@@ -45103,7 +45103,11 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			originalInput := append([]byte(nil), tc.data...)
 			got, used, err := decodeGvarPackedDeltas(tc.data, tc.count)
+			if !reflect.DeepEqual(tc.data, originalInput) {
+				t.Fatalf("decoder mutated input: got %v, want %v", tc.data, originalInput)
+			}
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("decode deltas error = %v, wantErr %v", err, tc.wantErr)
 			}
