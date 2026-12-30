@@ -5696,7 +5696,7 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS. The regression test is committed directly to `main`; validation is pending.
 
-**Test commit:** pending.
+**Test commit:** `93248852bfb694fcac80e513c0f880618f88b034`.
 
 **Acceptance:** A glyph tuple header's copied peak vector remains independent from the parsed shared tuple vector in both mutation directions. The parser's established ownership boundary is explicit and regression-protected.
 
