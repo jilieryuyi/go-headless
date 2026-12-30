@@ -44903,6 +44903,50 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		})
 	}
 
+	t.Run("maximum representable packed point count is accepted", func(t *testing.T) {
+		const count = (1 << 15) - 1
+		data := []byte{0xff, 0xff} // Extended packed count: 32,767 points.
+		for decoded := 0; decoded < count; {
+			runCount := count - decoded
+			if runCount > 128 {
+				runCount = 128
+			}
+			data = append(data, byte(runCount-1))
+			for i := 0; i < runCount; i++ {
+				if decoded == 0 && i == 0 {
+					data = append(data, 0)
+				} else {
+					data = append(data, 1)
+				}
+			}
+			decoded += runCount
+		}
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbers(data, 1<<16)
+		if err != nil {
+			t.Fatalf("decode maximum representable packed point count: %v", err)
+		}
+		if len(points) != count || consumed != len(data) || allPoints {
+			t.Fatalf("decoded %d points, consumed %d bytes, all=%v; want %d, %d, false",
+				len(points), consumed, allPoints, count, len(data))
+		}
+		for i, point := range points {
+			if point != uint16(i) {
+				t.Fatalf("point %d = %d, want %d", i, point, i)
+			}
+		}
+	})
+
+	t.Run("maximum packed point count respects a smaller allocation budget", func(t *testing.T) {
+		const count = (1 << 15) - 1
+		points, consumed, allPoints, err := decodeGvarPackedPointNumbersWithBudget([]byte{0xff, 0xff}, 1<<16, count-1)
+		if err == nil || !strings.Contains(err.Error(), "allocation limit") {
+			t.Fatalf("maximum-count allocation error = %v, want allocation-limit error", err)
+		}
+		if points != nil || consumed != 0 || allPoints {
+			t.Fatalf("allocation-limited decode returned points=%v consumed=%d all=%v", points, consumed, allPoints)
+		}
+	})
+
 	t.Run("decoded allocation budget exact boundary", func(t *testing.T) {
 		data := []byte{2, 0x01, 1, 1} // Two byte deltas, with cumulative point indices 1 and 2.
 		points, consumed, allPoints, err := decodeGvarPackedPointNumbersWithBudget(data, 3, 2)
