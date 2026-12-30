@@ -6006,12 +6006,18 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Expand the same sparse decoded composite tuple twice and verify both calls return the expected component-plus-phantom delta domain.
 - [x] Mutate one expanded result and verify the other result remains unchanged.
 - [x] Verify neither expanded result aliases or mutates the tuple's shared decoded point-index or X/Y delta slices.
-- [ ] Run gofmt, focused composite delta/application tests, the GVAR regression group, `go vet ./...`, and the full local test suite.
-- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+- [x] Run gofmt, focused composite delta/application tests, the GVAR regression group, `go vet ./...`, and the full local test suite; all runner command blocks exited 0.
+- [x] Inspect the only root `debug*.log`: `debug.log`, Blob SHA `3f52ca119ca2e25fd83c5d98517260b640647aec`, 24,896,262 bytes and 104,174 lines; complete content fetched.
+- [x] Verify runner checkout: `git pull` fast-forwarded `7e8e0b9c9..c6ae8965c`, covering the original test commit and plan commit.
+- [x] Verify log JSONL: 18,442 run events, 18,446 pass events, seven skips, zero fail/build-fail events; timestamps 2026-12-31 03:10:20.2842269 +08:00 through 03:10:54.3274699 +08:00.
+- [ ] Re-run validation after correcting the test placement. The previous focused and full-suite runs did **not** execute the new subtest: inspection showed it had been inserted into `TestOpenTypeGvarTupleApplicationToOutline`, not this stage's composite test. Do not accept the previous green run as Stage 4758 validation.
 
-**Status:** IN PROGRESS. Regression test committed directly to `main`; local validation is pending.
+**Status:** IN PROGRESS. The misplaced regression subtest has been moved into the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` function and committed directly to `main`; validation is pending.
 
-**Test commit:** `d97c1d3bf16311678255956a80c0e9fb6bf15936`.
+**Original test commit:** `d97c1d3bf16311678255956a80c0e9fb6bf15936`.
+**Placement correction commit:** `1fd834386055ecfe15105d2954ff6b3108464392`.
+**Previous runner baseline:** `c6ae8965c4ff6500d3f4c152846959a1a3e4c39d`.
+**Previous validation log:** `debug.log`, Blob SHA `3f52ca119ca2e25fd83c5d98517260b640647aec`.
 
 **Acceptance:** Each call to `expandGvarCompositeTupleDeltas` returns a fresh component-plus-phantom delta buffer, independent of the decoded tuple's source slices and every other expansion result.
 
