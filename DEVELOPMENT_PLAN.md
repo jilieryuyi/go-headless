@@ -4956,17 +4956,21 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover valid normalized endpoints for an intermediate-region start and end.
 - [x] Cover peak values immediately outside both normalized endpoints.
 - [x] Cover intermediate start/end values immediately outside the normalized range and signed int16 extremes.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run focused GVAR structural parsing tests.
-- [ ] Run related GVAR tuple decoding/application and intermediate-region regressions.
-- [x] Run `go vet ./...`: exit 0, confirmed in root `debug.log` (Blob SHA `a40dcdcea235b7e4350ac9284d4a632b17f20e3f`, 224 bytes).
-- [ ] Run the full local test suite: no test command or test events appear in the available log; result remains unknown.
-- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; it contains checkout/pull and vet output only. Checkout is up to date with code commit `5571f0da91b055e972720eda91cb56c95c9b3614`, but no explicit run/pass evidence exists for the new subtests.
+- [ ] Run `gofmt -w font_test.go`: this command is not present in the captured runner log; formatting step is not independently evidenced.
+- [x] Run focused GVAR structural parsing tests: exit 0; parent test and all eight new `intermediate_region_coordinate_boundaries` subtests have explicit verbose RUN/PASS evidence.
+- [x] Run related GVAR tuple decoding/application and intermediate-region regressions: exit 0.
+- [x] Run `go vet ./...`: exit 0.
+- [x] Run the full local test suite: exit 0; 18,374 JSONL run events, 18,378 pass events, seven skip events, zero fail events, zero build-fail events.
+- [x] Inspect every root-level `debug*.log`: only `debug.log` exists; Blob SHA `169b317f863c8082b6242415df98fe94fd60669a`, 24,901,036 bytes. All eight new boundary subtests have explicit JSONL run/pass events. Commands are timestamped between `2026-12-31T00:00:04.7072057+08:00` and `2026-12-31T00:00:38.4512003+08:00`.
+- [x] Verify test command outcomes: `go vet ./...`, `go test -timeout=60s`, focused structural parsing, related GVAR regressions, and `go test -p 1 ./... -json -timeout=300s` all report runner exit code 0.
+- [x] Verify code provenance: runner `git pull` reported `Already up to date`; GitHub ancestry confirms tested main HEAD `77936f2372ed3f0431f28a02b8c752f450cc3778` descends from code commit `5571f0da91b055e972720eda91cb56c95c9b3614`. The log does not print a local `git rev-parse HEAD`, so the exact local checkout SHA is not independently emitted.
 - [x] Ignore CI results.
 
-**Status:** IMPLEMENTATION AND `go vet` COMPLETE; GVAR TEST VALIDATION PENDING. Production parsing already applies the normalized-range check to every coordinate vector; this stage adds explicit boundary regression coverage.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. All eight normalized intermediate-region coordinate boundary cases pass. The full test run also contains 30 recovered `net/http` handler panic diagnostics (`close of closed channel`); the test command itself exited 0 and reported no failing test/build events. These diagnostics are recorded rather than misclassified as Go test failures.
 
 **Code commit:** `5571f0da91b055e972720eda91cb56c95c9b3614`.
+
+**Validation log:** root `debug.log`, Blob SHA `169b317f863c8082b6242415df98fe94fd60669a`, 24,901,036 bytes.
 
 **Focused local test command:**
 
