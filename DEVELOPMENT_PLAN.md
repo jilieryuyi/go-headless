@@ -2849,11 +2849,11 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4634 — reject truncated non-LONG_WORDS mixed-width delta rows (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; do not add a test file.
-- [ ] Add a valid one-row, two-region ItemVariationStore fixture with one int16 delta followed by one int8 delta.
-- [ ] Verify the complete fixture is accepted and truncating the trailing int8 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
-- [ ] Commit the regression directly to `main`.
-- [ ] Run gofmt, the focused regression, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid one-row, two-region ItemVariationStore fixture with one int16 delta followed by one int8 delta.
+- [x] Verify the complete fixture is accepted and truncating the trailing int8 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
+- [x] Commit the regression directly to `main`: `fa573454cd7bc0ef58b01765fa9b1c8cea98a6ab`.
+- [ ] Run `gofmt -w font_test.go`, the focused regression, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
 - [ ] Record the user's root `debug*.log`, exact command exits, and explicit subtest run/pass evidence before completion.
 - [ ] After every code commit, provide the exact next local test command in the response.
 
