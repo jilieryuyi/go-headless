@@ -45497,6 +45497,44 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("decoded X and Y deltas are independent across tuples", func(t *testing.T) {
+		payload := []byte{0, 5, 0, 0xfd}
+		glyph := &gvarGlyphVariationData{
+			serializedData: append(append([]byte(nil), payload...), payload...),
+			tuples: []gvarTupleVariationHeader{
+				{dataSize: uint16(len(payload))},
+				{dataSize: uint16(len(payload))},
+			},
+		}
+		decoded, err := glyph.decodeTupleVariations(1)
+		if err != nil {
+			t.Fatalf("decode tuples with independent delta streams: %v", err)
+		}
+		if len(decoded) != 2 {
+			t.Fatalf("decoded %d tuples; want 2", len(decoded))
+		}
+		for i := range decoded {
+			if !reflect.DeepEqual(decoded[i].xDeltas, []int16{5}) ||
+				!reflect.DeepEqual(decoded[i].yDeltas, []int16{-3}) {
+				t.Fatalf("tuple %d deltas = X %v Y %v; want X [5], Y [-3]",
+					i, decoded[i].xDeltas, decoded[i].yDeltas)
+			}
+		}
+
+		decoded[0].xDeltas[0] = 7
+		decoded[0].yDeltas[0] = 8
+		if decoded[1].xDeltas[0] != 5 || decoded[1].yDeltas[0] != -3 {
+			t.Fatalf("mutating tuple 0 deltas changed tuple 1: X %v Y %v",
+				decoded[1].xDeltas, decoded[1].yDeltas)
+		}
+		decoded[1].xDeltas[0] = 9
+		decoded[1].yDeltas[0] = 10
+		if decoded[0].xDeltas[0] != 7 || decoded[0].yDeltas[0] != 8 {
+			t.Fatalf("mutating tuple 1 deltas changed tuple 0: X %v Y %v",
+				decoded[0].xDeltas, decoded[0].yDeltas)
+		}
+	})
+
 	t.Run("tuple headers and axis vectors remain unchanged", func(t *testing.T) {
 		cloneHeaders := func(headers []gvarTupleVariationHeader) []gvarTupleVariationHeader {
 			cloned := append([]gvarTupleVariationHeader(nil), headers...)
