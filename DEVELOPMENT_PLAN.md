@@ -3629,5 +3629,6 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ```sh
 gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageRangesCollisionHeavyRandomOracle
+```
  -count=1 -v -timeout=180s
 ```
