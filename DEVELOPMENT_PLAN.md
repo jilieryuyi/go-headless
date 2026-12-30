@@ -6196,9 +6196,10 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IN PROGRESS. The exact-extent and one-byte-over-extent regression fixtures are committed to `main`; validation is pending.
 
-**Test commit:** `3e0efd7480091594df0718e5592c95829d4846db`.
+**Initial test commit:** `3e0efd7480091594df0718e5592c95829d4846db`.
+**Corrected fixture commit:** `e3d5968fb76aa4d887948a10b2e5b49dabea3c27`.
 
 **Acceptance:** The GVAR glyph parser must account for the sum of all tuple `dataSize` fields, accepting an aggregate payload exactly equal to the available serialized extent and rejecting an aggregate that exceeds it even when each individual tuple size is small and plausible.
 
 
-**Fixture correction (2026-12-31):** The first validation run exposed a test-fixture issue, not a confirmed parser defect: the shared helper pads odd-length glyph records when short offsets are used. That padding supplied the byte the truncated case intended to omit. Both paired aggregate-extent fixtures now use long offsets so the serialized extent is exact and the one-byte-short case remains genuinely truncated. Re-run the complete Stage 4765 validation against the corrected test commit before changing this stage to COMPLETED.
+**Fixture correction (2026-12-31):** The first validation run exposed a test-fixture issue, not a confirmed parser defect: the shared helper pads odd-length glyph records when short offsets are used. That padding supplied the byte the truncated case intended to omit. Both paired aggregate-extent fixtures now use long offsets so the serialized extent is exact and the one-byte-short case remains genuinely truncated. The initial validation evidence is root `debug.log` (Blob SHA `fd27392ed920c36d383d3b2c248c931c6665c4bf`, 24,950,883 bytes; 2026-12-31 03:52:02–03:52:37 +08:00); runner checkout was `a68101d459b3bcc999dc51c685924160e547876c`. `go vet ./...` and `gofmt -w font_test.go` exited 0, but focused, regression-group, and full-suite commands each exited 1 because of the fixture issue above. Full-suite JSONL contained 18,471 run actions, 18,472 pass actions, 7 skips, 3 fail actions, and 0 build failures. Re-run the complete Stage 4765 validation against the corrected test commit before changing this stage to COMPLETED.
