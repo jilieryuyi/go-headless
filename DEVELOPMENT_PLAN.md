@@ -2832,7 +2832,7 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Reuse the existing `font_test.go`; do not add a test file.
 - [x] Add a minimal valid one-row, two-region ItemVariationStore fixture with one LONG_WORDS int32 delta and one trailing int16 delta.
 - [x] Verify that the complete fixture is accepted and a one-byte-truncated trailing int16 is rejected by the decoder, encoded-length reader, region-index validator, and ItemVariationData range reader.
-- [x] Commit the regression directly to `main`: `ded532d585678c4d518b3a773aa2d9363de1d37a`.
+- [x] Commit the regression directly to `main`: `ded532d585678c4d518b3a773aa2d9363de1d37a` (follow-up fixture constant-conversion correction: `aa7fe4b91c9a3c8684dad668487daaae71242d31`).
 - [ ] Run `gofmt -w font_test.go`.
 - [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
