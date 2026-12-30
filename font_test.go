@@ -46656,12 +46656,11 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		})
 	}
 
-
 	t.Run("exact scalar product is independent of axis order", func(t *testing.T) {
 		tests := []struct {
-			name      string
-			factors   [3]float64
-			want      float64
+			name    string
+			factors [3]float64
+			want    float64
 		}{
 			{name: "half-subnormal above tie: tiny first", factors: [3]float64{math.SmallestNonzeroFloat64, 0.5, math.Nextafter(0.5, 1)}, want: math.SmallestNonzeroFloat64},
 			{name: "half-subnormal above tie: tiny middle", factors: [3]float64{0.5, math.SmallestNonzeroFloat64, math.Nextafter(0.5, 1)}, want: math.SmallestNonzeroFloat64},
