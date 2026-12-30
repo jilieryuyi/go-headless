@@ -5808,3 +5808,28 @@ go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTyp
 go vet ./...
 go test -p 1 ./... -json -timeout=300s
 ```
+
+
+## Font Stage 4752 — keep decoded GVAR delta slices tuple-local (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarTuplePayloadDecoding` in `font_test.go`; no new test file.
+- [x] Add two tuples with identical but separately serialized X/Y delta streams.
+- [x] Assert decoded signed X/Y values and bidirectional mutation isolation between tuples.
+- [ ] Run gofmt, focused tuple decoding, the GVAR regression group, `go vet ./...`, and the full local test suite.
+- [ ] Inspect every root `debug*.log`; verify complete content, Blob SHA, runner checkout ancestry, command exit codes, timestamps, and JSONL events. Ignore CI results.
+
+**Status:** IN PROGRESS. Regression test committed directly to `main`; local validation is pending.
+
+**Test commit:** `b8bdc3d187cd50310211ff29ff779fe71a61455b`.
+
+**Acceptance:** Each tuple's decoded X/Y delta slices must own storage independent of serialized input and of every other tuple's decoded delta slices.
+
+**Next local test commands:**
+
+```sh
+gofmt -w font_test.go
+go test -p 1 ./... -run '^TestOpenTypeGvarTuplePayloadDecoding$' -count=1 -v -timeout=180s
+go test -p 1 ./... -run '^(TestOpenTypeGvarPackedPointNumberDecoding|TestOpenTypeGvarPackedDeltaDecoding|TestOpenTypeGvarTuplePayloadDecoding|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarStructuralParsing)$' -count=1 -v -timeout=300s
+go vet ./...
+go test -p 1 ./... -json -timeout=300s
+```
