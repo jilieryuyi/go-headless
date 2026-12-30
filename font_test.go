@@ -46071,6 +46071,32 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		t.Fatalf("base outline was mutated: %#v", base)
 	}
 
+	t.Run("shared decoded point indices remain read-only during application", func(t *testing.T) {
+		sharedPoints := []uint16{0, 2, 3, 6}
+		tuples := []decodedGvarTupleVariation{
+			{
+				peak: []float64{1}, points: sharedPoints,
+				xDeltas: []int16{1, 2, 3, 4}, yDeltas: []int16{4, 3, 2, 1},
+			},
+			{
+				peak: []float64{0.5}, points: sharedPoints,
+				xDeltas: []int16{5, 6, 7, 8}, yDeltas: []int16{8, 7, 6, 5},
+			},
+		}
+		wantPoints := []uint16{0, 2, 3, 6}
+		if _, _, err := applyGvarTupleVariationsToOutline(base, tuples, []float64{0.5}); err != nil {
+			t.Fatalf("apply tuples with shared point indices: %v", err)
+		}
+		if !reflect.DeepEqual(sharedPoints, wantPoints) {
+			t.Fatalf("shared point indices were mutated: got %v, want %v", sharedPoints, wantPoints)
+		}
+		for i := range tuples {
+			if !reflect.DeepEqual(tuples[i].points, wantPoints) {
+				t.Fatalf("tuple %d shared point indices were mutated: %v", i, tuples[i].points)
+			}
+		}
+	})
+
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
 		for i := range maximum {
