@@ -69596,3 +69596,49 @@ func TestItemVariationStoreReadersAcceptMaximumLongWordMixedWidthItemCount(t *te
 			ranges, childStart, wantEnd)
 	}
 }
+
+
+// TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow verifies that every ItemVariationStore extent reader rejects a
+// LONG_WORDS row whose trailing int16 value is truncated.
+func TestItemVariationStoreReadersRejectTruncatedLongWordMixedWidthRow(t *testing.T) {
+	const (
+		regionStart = 12
+		childStart = 16
+		deltaStart = childStart + 6 + 2*2
+	)
+	data := make([]byte, deltaStart+4+2)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionStart)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], childStart)
+	binary.BigEndian.PutUint16(data[regionStart:regionStart+2], 0)
+	binary.BigEndian.PutUint16(data[regionStart+2:regionStart+4], 2)
+	binary.BigEndian.PutUint16(data[childStart:childStart+2], 1)
+	binary.BigEndian.PutUint16(data[childStart+2:childStart+4], 0x8001) // LONG_WORDS, one int32 column.
+	binary.BigEndian.PutUint16(data[childStart+4:childStart+6], 2)
+	binary.BigEndian.PutUint16(data[childStart+6:childStart+8], 0)
+	binary.BigEndian.PutUint16(data[childStart+8:childStart+10], 1)
+	binary.BigEndian.PutUint32(data[deltaStart:deltaStart+4], uint32(-123456789))
+	binary.BigEndian.PutUint16(data[deltaStart+4:deltaStart+6], uint16(-2345))
+
+	truncated := data[:len(data)-1]
+	checks := []struct {
+		name string
+		check func([]byte) error
+	}{
+		{name: "decode", check: func(b []byte) error { _, err := parseOpenTypeItemVariationStore(b); return err }},
+		{name: "encoded length", check: func(b []byte) error { _, err := itemVariationStoreEncodedLength(b); return err }},
+		{name: "region indices", check: validateItemVariationStoreRegionIndices},
+		{name: "ItemVariationData ranges", check: func(b []byte) error { _, err := itemVariationStoreItemDataRanges(b); return err }},
+	}
+	for _, check := range checks {
+		t.Run(check.name, func(t *testing.T) {
+			if err := check.check(data); err != nil {
+				t.Fatalf("valid mixed-width LONG_WORDS store rejected: %v", err)
+			}
+			if err := check.check(truncated); err == nil {
+				t.Fatal("truncated trailing int16 delta unexpectedly accepted")
+			}
+		})
+	}
+}
