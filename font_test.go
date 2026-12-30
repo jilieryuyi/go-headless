@@ -23274,10 +23274,10 @@ func TestItemVariationStoreReadersAcceptDataBeforeRegionListAndExcludeTrailingBy
 
 	// One ItemVariationData record precedes the region list and ends exactly
 	// where the region list begins.
-	binary.BigEndian.PutUint16(data[dataOffset:dataOffset+2], 1)     // One delta row.
-	binary.BigEndian.PutUint16(data[dataOffset+2:dataOffset+4], 1)   // One word delta.
-	binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], 1)   // One region index.
-	binary.BigEndian.PutUint16(data[dataOffset+6:dataOffset+8], 0)   // Region zero.
+	binary.BigEndian.PutUint16(data[dataOffset:dataOffset+2], 1)      // One delta row.
+	binary.BigEndian.PutUint16(data[dataOffset+2:dataOffset+4], 1)    // One word delta.
+	binary.BigEndian.PutUint16(data[dataOffset+4:dataOffset+6], 1)    // One region index.
+	binary.BigEndian.PutUint16(data[dataOffset+6:dataOffset+8], 0)    // Region zero.
 	binary.BigEndian.PutUint16(data[dataOffset+8:dataOffset+10], 100) // Delta 100.
 
 	// The region list follows the child subtable and contains one valid axis.
@@ -68497,7 +68497,6 @@ func TestItemVariationStoreReadersRejectTruncatedMixedWidthDeltaRows(t *testing.
 		}
 	}
 }
-
 
 // TestItemVariationStoreReadersAcceptEmptyStoreAndExcludeTrailingBytes checks
 // that a valid store with no regions and no ItemVariationData children has an
