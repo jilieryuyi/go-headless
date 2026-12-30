@@ -2360,13 +2360,17 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4616 — audit ItemVariationStore extent preflight against the full decoder (2026-12-30)
 
-- [ ] Compare `itemVariationStoreEncodedLength` and `parseOpenTypeItemVariationStore` acceptance rules for ItemVariationData headers, region indices, short-word rows, long-word rows, and zero-length rows.
-- [ ] Add focused regression cases to the existing ItemVariationStore font tests in `font_test.go`; do not add a test file.
-- [ ] Ensure the lightweight extent pass never reports a valid extent for bytes the full decoder rejects, and never computes a truncated/overlapping sibling extent as valid.
-- [ ] Preserve bounded reads and decoded-value budgets; do not weaken parser validation or add allocations to the preflight path.
-- [ ] Commit implementation and tests directly to `main`.
-- [ ] After the code commit, provide the exact next local test command in the response.
-- [ ] Run gofmt, focused ItemVariationStore tests, related avar/variation tests, and the full local suite; review the user-provided root `debug*.log` and record its Blob SHA and actual exit statuses.
-- [ ] Ignore CI results and keep tests grouped in the existing font test module.
+- [x] Compare `itemVariationStoreEncodedLength` and `parseOpenTypeItemVariationStore` acceptance rules for ItemVariationData headers, region indices, short-word rows, long-word rows, and zero-length rows.
+- [x] Extend the existing ItemVariationStore extent regression tests in `font_test.go`; no new test file.
+- [x] Require both readers to reject missing region references and decoded-value-budget overflow, in addition to the existing extent-only assertions.
+- [x] Require the full decoder to reject each malformed overlapping-structure fixture already covered by the extent helper (unsupported format, region-list/header alias, data/header alias, data/region alias, and child/child overlap).
+- [x] Preserve bounded reads and decoded-value budgets; no parser acceptance rule was weakened and no allocation was added to the preflight path.
+- [x] Commit regression coverage directly to `main`: `131d768e26122be900fa8a806fb5af4be2c5a215`.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run 'TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget|TestItemVariationStoreEncodedLengthRejectsOverlappingStructures' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full local `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Review the next user-provided root `debug*.log`; record the Blob SHA and actual exit statuses.
+- [x] Keep all changes on `main`; after every code commit, provide the next local test command. Ignore CI results.
 
-**Status:** IN PROGRESS. This stage audits the duplicated lightweight extent scanner against the full ItemVariationStore decoder, focusing on semantic parity and safe physical extent calculation.
+**Status:** IN PROGRESS. The audit found an asymmetric test-coverage gap: the lightweight extent helper had explicit negative assertions for several malformed structures, while those same fixtures did not consistently assert rejection by the allocating decoder. The existing tests now enforce rejection by both paths. Local validation is pending; CI results remain ignored.
