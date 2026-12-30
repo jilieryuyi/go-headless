@@ -46289,6 +46289,86 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+
+	t.Run("shared point allocation plus earlier tuple deltas exhaust budget atomically", func(t *testing.T) {
+		const (
+			pointCount = 129
+			tupleCount = 4064
+		)
+		sharedPoints := []byte{0x80, 0x81}
+		sharedPoints = append(sharedPoints, 0x3f)
+		sharedPoints = append(sharedPoints, 0)
+		sharedPoints = append(sharedPoints, make([]byte, 63)...)
+		for i := 2; i < 65; i++ {
+			sharedPoints[4+i-1] = 1
+		}
+		sharedPoints = append(sharedPoints, 0x3f)
+		sharedPoints = append(sharedPoints, bytes.Repeat([]byte{1}, 64)...)
+		sharedPoints = append(sharedPoints, 0x00, 1)
+
+		tuplePayload := []byte{0xbf, 0xbf, 0x80, 0xbf, 0xbf, 0x80}
+		serialized := append([]byte(nil), sharedPoints...)
+		headers := make([]gvarTupleVariationHeader, tupleCount)
+		for i := range headers {
+			headers[i].dataSize = uint16(len(tuplePayload))
+			serialized = append(serialized, tuplePayload...)
+		}
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData:     serialized,
+			tuples:             headers,
+		}
+		before := append([]byte(nil), glyph.serializedData...)
+
+		decoded, err := glyph.decodeTupleVariations(pointCount)
+		if err == nil || !strings.Contains(err.Error(), "gvar decoded-value budget exceeded") {
+			t.Fatalf("shared-point plus tuple-delta budget error = %v, want budget rejection", err)
+		}
+		if decoded != nil {
+			t.Fatalf("over-budget decode returned %d partial tuples; want nil", len(decoded))
+		}
+		if !bytes.Equal(glyph.serializedData, before) {
+			t.Fatal("budget rejection mutated serialized glyph variation data")
+		}
+	})
+
+	t.Run("private point list cannot consume exhausted tuple delta budget", func(t *testing.T) {
+		const pointCount = 1 << 16
+		const fullTupleCount = maxGvarDecodedValues / (pointCount * 2)
+		zeroDeltas := make([]byte, pointCount/64)
+		for i := range zeroDeltas {
+			zeroDeltas[i] = 0xbf
+		}
+		fullPayload := make([]byte, 0, len(zeroDeltas)*2)
+		fullPayload = append(fullPayload, zeroDeltas...)
+		fullPayload = append(fullPayload, zeroDeltas...)
+		serialized := make([]byte, 0, fullTupleCount*len(fullPayload)+5)
+		headers := make([]gvarTupleVariationHeader, fullTupleCount+1)
+		for i := 0; i < fullTupleCount; i++ {
+			headers[i].dataSize = uint16(len(fullPayload))
+			serialized = append(serialized, fullPayload...)
+		}
+		privatePayload := []byte{1, 0, 0, 0x80, 0x80}
+		headers[fullTupleCount] = gvarTupleVariationHeader{
+			dataSize:           uint16(len(privatePayload)),
+			privatePointNumbers: true,
+		}
+		serialized = append(serialized, privatePayload...)
+		glyph := &gvarGlyphVariationData{serializedData: serialized, tuples: headers}
+		before := append([]byte(nil), glyph.serializedData...)
+
+		decoded, err := glyph.decodeTupleVariations(pointCount)
+		if err == nil || !strings.Contains(err.Error(), "gvar tuple 8 private point numbers") {
+			t.Fatalf("private point list budget error = %v, want tuple 8 private point rejection", err)
+		}
+		if decoded != nil {
+			t.Fatalf("over-budget private-point decode returned %d partial tuples; want nil", len(decoded))
+		}
+		if !bytes.Equal(glyph.serializedData, before) {
+			t.Fatal("private point budget rejection mutated serialized glyph variation data")
+		}
+	})
+
 }
 
 func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
