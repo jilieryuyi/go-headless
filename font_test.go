@@ -46607,6 +46607,8 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate underflowed scalar still validates later zero-peak end above normalized maximum", peak: []float64{1, 1, 0}, start: []float64{0, 0, 0}, end: []float64{1, 1, 1.0001}, coordinates: []float64{1e-200, 1e-200, 0}, intermediate: true, wantErr: true},
 		{name: "ordinary tuple preserves smallest positive subnormal scalar", peak: []float64{1}, coordinates: []float64{math.SmallestNonzeroFloat64}, want: math.SmallestNonzeroFloat64, exact: true},
 		{name: "intermediate tuple preserves smallest positive subnormal scalar", peak: []float64{1}, start: []float64{0}, end: []float64{1}, coordinates: []float64{math.SmallestNonzeroFloat64}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
+		{name: "ordinary negative-axis tuple preserves smallest positive subnormal scalar", peak: []float64{-1}, coordinates: []float64{-math.SmallestNonzeroFloat64}, want: math.SmallestNonzeroFloat64, exact: true},
+		{name: "intermediate negative-axis tuple preserves smallest positive subnormal scalar", peak: []float64{-1}, start: []float64{-1}, end: []float64{0}, coordinates: []float64{-math.SmallestNonzeroFloat64}, intermediate: true, want: math.SmallestNonzeroFloat64, exact: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
