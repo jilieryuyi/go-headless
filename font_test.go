@@ -67747,7 +67747,6 @@ func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testin
 	}
 }
 
-
 // TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutations
 // exercises ordinary and LONG_WORDS row encodings in every physical child
 // arrangement while the VariationRegionList follows the child payloads.
@@ -67770,7 +67769,7 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 		if spec.longWords {
 			rowBytes = spec.wordCount*4 + (len(spec.indices)-spec.wordCount)*2
 		} else {
-			rowBytes = spec.wordCount*2 + len(spec.indices)-spec.wordCount
+			rowBytes = spec.wordCount*2 + len(spec.indices) - spec.wordCount
 		}
 		lengths[i] = 6 + len(spec.indices)*2 + len(spec.rows)*rowBytes
 	}
@@ -67778,10 +67777,10 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 	const headerEnd = 8 + childCount*4
 	const regionListBytes = 4 + childCount*6
 	checks := map[string]func([]byte) error{
-		"decoder": func(data []byte) error { _, err := parseOpenTypeItemVariationStore(data); return err },
-		"encoded-length preflight": func(data []byte) error { _, err := itemVariationStoreEncodedLength(data); return err },
-		"region-index preflight": validateItemVariationStoreRegionIndices,
-		"region-list range probe": func(data []byte) error { _, _, err := itemVariationStoreRegionListRange(data); return err },
+		"decoder":                       func(data []byte) error { _, err := parseOpenTypeItemVariationStore(data); return err },
+		"encoded-length preflight":      func(data []byte) error { _, err := itemVariationStoreEncodedLength(data); return err },
+		"region-index preflight":        validateItemVariationStoreRegionIndices,
+		"region-list range probe":       func(data []byte) error { _, _, err := itemVariationStoreRegionListRange(data); return err },
 		"ItemVariationData range probe": func(data []byte) error { _, err := itemVariationStoreItemDataRanges(data); return err },
 	}
 	permutation := make([]int, childCount)
@@ -67791,7 +67790,9 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 	visit = func(depth int) {
 		if depth != childCount {
 			for logical := 0; logical < childCount; logical++ {
-				if used[logical] { continue }
+				if used[logical] {
+					continue
+				}
 				used[logical] = true
 				permutation[depth] = logical
 				visit(depth + 1)
@@ -67803,7 +67804,9 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 		name := fmt.Sprintf("physical_order_%d_%d_%d_%d", permutation[0], permutation[1], permutation[2], permutation[3])
 		t.Run(name, func(t *testing.T) {
 			total := 0
-			for _, logical := range permutation { total += lengths[logical] }
+			for _, logical := range permutation {
+				total += lengths[logical]
+			}
 			regionStart := headerEnd + total
 			data := make([]byte, regionStart+regionListBytes)
 			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
@@ -67816,7 +67819,9 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 				offsets[logical] = uint32(cursor)
 				binary.BigEndian.PutUint16(data[cursor:cursor+2], uint16(len(spec.rows)))
 				wordRaw := uint16(spec.wordCount)
-				if spec.longWords { wordRaw |= 0x8000 }
+				if spec.longWords {
+					wordRaw |= 0x8000
+				}
 				binary.BigEndian.PutUint16(data[cursor+2:cursor+4], wordRaw)
 				binary.BigEndian.PutUint16(data[cursor+4:cursor+6], uint16(len(spec.indices)))
 				pos := cursor + 6
@@ -67864,8 +67869,12 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 				}
 			}
 			store, err := parseOpenTypeItemVariationStore(data)
-			if err != nil { t.Fatalf("decode mixed-width permutation %v: %v", permutation, err) }
-			if len(store.Data) != childCount { t.Fatalf("decoded child count = %d, want %d", len(store.Data), childCount) }
+			if err != nil {
+				t.Fatalf("decode mixed-width permutation %v: %v", permutation, err)
+			}
+			if len(store.Data) != childCount {
+				t.Fatalf("decoded child count = %d, want %d", len(store.Data), childCount)
+			}
 			for logical, spec := range specs {
 				got := store.Data[logical]
 				if !reflect.DeepEqual(got.RegionIndices, spec.indices) {
@@ -67876,7 +67885,9 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 				}
 			}
 			ranges, err := itemVariationStoreItemDataRanges(data)
-			if err != nil { t.Fatalf("probe physical ranges: %v", err) }
+			if err != nil {
+				t.Fatalf("probe physical ranges: %v", err)
+			}
 			cursor = headerEnd
 			for physical, logical := range permutation {
 				wantEnd := cursor + lengths[logical]
@@ -67885,9 +67896,13 @@ func TestItemVariationStoreReadersPreserveMixedDeltaRowsAcrossPhysicalPermutatio
 				}
 				cursor = wantEnd
 			}
-			if cursor != regionStart { t.Errorf("last child end = %d, region list starts at %d", cursor, regionStart) }
+			if cursor != regionStart {
+				t.Errorf("last child end = %d, region list starts at %d", cursor, regionStart)
+			}
 		})
 	}
 	visit(0)
-	if permutationCount != 24 { t.Fatalf("tested %d permutations, want 24", permutationCount) }
+	if permutationCount != 24 {
+		t.Fatalf("tested %d permutations, want 24", permutationCount)
+	}
 }
