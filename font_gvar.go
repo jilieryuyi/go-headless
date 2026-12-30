@@ -30,6 +30,7 @@ type gvarTable struct {
 	sharedTuples     [][]float64
 	glyphDataOffset  uint64
 	glyphDataOffsets []uint32
+	longOffsets      bool
 }
 
 // gvarTupleVariationHeader describes one tuple's variation region and the
@@ -49,8 +50,9 @@ type gvarTupleVariationHeader struct {
 // point numbers and delta runs remain encoded in serializedData; a later
 // processing stage will decode and apply them to outline points.
 type gvarGlyphVariationData struct {
-	sharedPointNumbers bool
-	tuples             []gvarTupleVariationHeader
+	sharedPointNumbers    bool
+	allowTrailingPadding bool
+	tuples                []gvarTupleVariationHeader
 	serializedData     []byte
 }
 
@@ -121,6 +123,7 @@ func parseGvarTable(data []byte, expectedAxisCount, expectedGlyphCount int) (*gv
 		axisCount:        axisCount,
 		glyphDataOffset:  glyphDataOffset,
 		glyphDataOffsets: make([]uint32, offsetCount),
+		longOffsets:      flags&gvarFlagLongOffsets != 0,
 	}
 	if sharedTupleCount > 0 {
 		table.sharedTuples = make([][]float64, sharedTupleCount)
@@ -196,8 +199,9 @@ func (g *gvarTable) glyphVariationData(glyph uint16) (*gvarGlyphVariationData, e
 	}
 
 	result := &gvarGlyphVariationData{
-		sharedPointNumbers: packedCount&gvarSharedPointNumbers != 0,
-		tuples:             make([]gvarTupleVariationHeader, tupleCount),
+		sharedPointNumbers:    packedCount&gvarSharedPointNumbers != 0,
+		allowTrailingPadding: !g.longOffsets,
+		tuples:                make([]gvarTupleVariationHeader, tupleCount),
 	}
 	pos := 4
 	var serializedBytes uint64
@@ -554,7 +558,7 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 		trailing := g.serializedData[dataPos:]
 		// Glyph variation data records may be padded to the next two-byte
 		// boundary; no tuple payload may consume or hide arbitrary trailing data.
-		if len(trailing) != 1 || trailing[0] != 0 {
+		if !g.allowTrailingPadding || len(trailing) != 1 || trailing[0] != 0 {
 			return nil, fmt.Errorf("goheadless: gvar glyph variation data has %d trailing serialized bytes", len(trailing))
 		}
 	}
