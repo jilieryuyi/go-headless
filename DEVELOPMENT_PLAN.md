@@ -3621,3 +3621,18 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 **Status:** COMPLETED.
 
+
+## Font Stage 4677 — storage range translation invariance (2026-12-30)
+
+- [x] Add translation-invariance test to existing font_test.go for adjacent ranges, exact map aliases, nested overlaps and cross-kind aliases.
+- [x] Exercise HVAR and VVAR at offsets 0, 1, 2^32, 2^63 and near uint64 maximum without overflow; verify input immutability.
+- [ ] Run gofmt, focused test, related regressions and full local suite; inspect next root debug*.log. Ignore CI.
+- [x] Provide next test command after code commit.
+
+**Status:** IN PROGRESS. Code commit `957a1265404b48e5a45a35d33cfcea32a3fc150a`; local validation pending.
+
+**Next local test command:**
+
+```sh
+gofmt -w font_test.go && go test -p 1 ./... -run '^TestValidateVariationStorageRangesTranslationInvariance$' -count=1 -v -timeout=180s
+```
