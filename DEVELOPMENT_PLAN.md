@@ -1967,16 +1967,29 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 
 ## Font Stage 4592 — reject ItemVariationData children overlapping the VariationRegionList in every preflight reader (2026-12-30)
 
-- [ ] Reuse the existing `font_test.go`; no new test file.
-- [ ] Add a minimal structurally valid empty child whose six-byte ItemVariationData header begins inside a zero-axis/zero-region VariationRegionList; verify the overlap is rejected by all five readers.
-- [ ] Confirm the case isolates physical overlap rather than malformed dimensions, truncation, invalid region references, or header aliasing.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Add a minimal structurally valid empty child whose six-byte ItemVariationData header begins inside a zero-axis/zero-region VariationRegionList; verify the overlap is rejected by all five readers.
+- [x] Confirm the case isolates physical overlap rather than malformed dimensions, truncation, invalid region references, or header aliasing.
+- [x] Fix the two preflight readers demonstrated by the focused test to accept the overlap.
+- [x] User-local `gofmt -w font_test.go`, focused Stage 4592 test, ItemVariationStore regressions, and full `go test ./... -json -timeout=300s` all passed (exit 0); ignore CI results.
+- [x] Reviewed user-provided root `debug.log` (blob SHA `5787b163af2f6677b5b3f2ef79dd3e109a52d73c`) and recorded actual exit statuses.
+- [x] Keep all changes on `main`; after each code commit, provide the next local test command.
+
+**Status:** ACCEPTED. The initial log `cdabb29a0663b4e8d9be2f2631b5cf50d4b7b42e` exposed the two missing checks in `validateItemVariationStoreRegionIndices` and `itemVariationStoreRegionListRange`; both were fixed in `ace9c5fa7215d848dec6784fe2f25eaaf34cba5e`. The latest validation log `5787b163af2f6677b5b3f2ef79dd3e109a52d73c` confirms the focused Stage 4592 test, all ItemVariationStore regressions, and the full local suite passed (exit 0). Test commit: `3f298ac189afba140674c19d216825331980d162`.
+
+**Acceptance:** The decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject ItemVariationData children that overlap the VariationRegionList, while existing exact-adjacency cases remain accepted.
+
+## Font Stage 4593 — reject ItemVariationData region-index arrays overlapping the VariationRegionList (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a zero-row ItemVariationData child whose complete six-byte header ends exactly at the VariationRegionList start but whose region-index array crosses into the list.
+- [ ] Use a valid region index and a structurally valid zero-axis/one-region list so rejection isolates the index-array physical overlap, not invalid references or malformed dimensions.
+- [ ] Require all five readers to reject the overlap and accept the exact-adjacency control where the child index array ends exactly at the region-list start.
 - [ ] Fix only readers demonstrated by the focused test to accept the overlap.
-- [ ] Run `gofmt -w font_variations.go font_test.go` and focused Stage 4592 coverage.
-- [ ] Run related ItemVariationStore child-overlap, region-list range, offset-alias, and exact-adjacency regressions.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Run `gofmt -w font_variations.go font_test.go`, focused Stage 4593 coverage, related ItemVariationStore overlap/adjacency/offset regressions, and `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and actual exit statuses, then update this stage.
 - [ ] Keep all changes on `main`; after each code commit, provide the next local test command.
 
-**Status:** FIX COMMITTED; local validation pending. Test commit: `3f298ac189afba140674c19d216825331980d162`; implementation fix commit: `ace9c5fa7215d848dec6784fe2f25eaaf34cba5e`. User-local log blob SHA `cdabb29a0663b4e8d9be2f2631b5cf50d4b7b42e` showed exactly two accepting readers: `validateItemVariationStoreRegionIndices` and `itemVariationStoreRegionListRange`. Both now validate each child's complete six-byte fixed header against the computed VariationRegionList range before interpreting child dimensions. Decoder, encoded-length preflight, and ItemVariationData range probe already rejected the fixture. Re-run focused and full regression checks before acceptance.
+**Status:** TEST AND FIX COMMITTED; local validation pending. Test commit: `a9930980893db1dfacd44bfe91b281cf474340ba`; implementation fix commit: `d38dcf996934bbcda2b8f0bed9650ca14da47ce4`. The region-index preflight and region-list range probe now validate the complete encoded region-index array against the VariationRegionList range, not only the six-byte child header.
 
-**Acceptance:** The decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe all reject ItemVariationData children that overlap the VariationRegionList, while existing exact-adjacency cases remain accepted.
+**Acceptance:** All five readers reject a child whose region-index bytes overlap the VariationRegionList, and all five accept a child whose complete index array ends exactly at the list start.
