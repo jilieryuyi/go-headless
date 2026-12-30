@@ -2582,3 +2582,22 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [ ] Record the user's local log and exact exit codes before marking validation complete.
 
 **Status:** IN_PROGRESS. The user-provided root `debug.log` (Blob SHA `9c3f4fd7b54dba98ca35ea6dd1ee2959cb901cde`, 7,800,881 bytes) records a successful pull to plan commit `e51c30d27`, then `gofmt -w font_test.go` exited 0. The focused Stage 4624 command, related ItemVariationStore/avar command, and full suite all failed at build time because the new assertion compared `uint64` (`ranges[0].end`) with `int` (`regionStart`). The type mismatch is corrected in code commit `5a9fd203d2cbff4c43af0feffa6dbc09cac4bf64`. The subsequent user log (Blob SHA `3673aafcfc51ab62fdf89a848e13ef5fd55a2ada`, 24,793,301 bytes) confirms formatting exited 0, but Stage 4624 failed because the fixture used 65,534 regions, exceeding the repository's explicit `maxVariationRegions` safety bound; the decoder and encoded-length/range readers correctly rejected that input. The regression has been corrected in code commit `904ed4a10c443d541a0ca381cf77ed06b854dfad` to retain the maximum 65,535 region-index count while using `maxVariationRegions - 1` valid regions and repeating the highest valid region index. This keeps the boundary test within the parser's intentional allocation limit rather than weakening production safeguards. The same log also exposed the Stage 4623 fixture defect: its offset array pointed to child byte 16, but the byte literal placed the child payload immediately at byte 12. Readers therefore interpreted the tail of the payload/region header as the child and correctly rejected an overlap. Four explicit padding bytes have now been inserted so the encoded child actually begins at byte 16, matching the stored offset and expected `[16,24)` range; this is corrected in code commit `24712dbd4b4ecd8863e541d671584432e7177c95`. This is a test-fixture correction, not a production parser change. Both Stage 4623 and Stage 4624 require fresh focused and related validation. The focused Stage 4624, related suite, and full suite all exited 1; full JSONL reported 11 fail events and no build-fail or panic events. The Stage 4624 region-count correction and Stage 4623 offset/padding correction are not yet validated. No production parser code was changed. CI results remain ignored.
+
+
+---
+
+## Font Stage 4625 — cover maximum ItemVariationData offset-table count (2026-12-30)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Add a valid store with the maximum 65,535 ItemVariationData children, each represented by a zero-row, zero-index six-byte child.
+- [x] Verify decoded child count and boundary entries, exact encoded length, empty VariationRegionList range, and all 65,535 physical child ranges.
+- [x] Exercise the decoder, encoded-length preflight, region-index preflight, region-list range probe, and ItemVariationData range probe.
+- [x] Commit directly to `main`; do not create a development branch.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreReadersAcceptMaximumDataCount$' -count=1 -v -timeout=180s`.
+- [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
+- [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
+- [ ] Record the user's local log and exact exit codes before marking validation complete.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. This stage extends the ItemVariationData count boundary independently of the already-covered maximum region-index count. The fixture stays within the store-wide decoded-value budget (`2 * 65,535` top-level child-header values), uses an empty zero-axis/zero-region list, and gives every child a non-overlapping six-byte extent. No production parser behavior is changed.
