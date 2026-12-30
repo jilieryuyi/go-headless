@@ -3396,3 +3396,19 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 **Status:** IN_PROGRESS. The previous differential oracle used only valid ranges, while separate examples covered malformed extents and kinds. This stage brings those malformed categories into the independent oracle's exhaustive combinations, including mixed lists where malformed values coexist with overlap patterns.
 
 **Acceptance:** Every enumerated list of zero through six entries agrees with an independent model that first validates extent and kind constraints and then applies pairwise overlap rules; caller input remains unchanged for both accepted and rejected lists.
+
+
+---
+
+## Font Stage 4664 — extend malformed-range differential enumeration to seven-entry lists (2026-12-30)
+
+- [ ] Reuse the existing font_test.go; do not add a new test file.
+- [ ] Extend the exhaustive independent pairwise oracle to every ordered seven-range list drawn from all ten valid and malformed templates (10,000,000 combinations).
+- [ ] Preserve independent extent/kind validation, pairwise overlap rules, and caller-slice immutability checks for every generated list.
+- [ ] Run focused, related variation-storage, and full local test commands; ignore CI results.
+- [ ] Review the next root debug*.log, record its blob SHA and exact command statuses, then update this stage.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN_PROGRESS. Stage 4663 established exhaustive coverage through six-entry lists using ten templates, including three malformed categories. This stage adds seven-entry lists to probe denser combinations and interactions between malformed entries and overlap exceptions.
+
+**Acceptance:** All 10,000,000 ordered seven-entry inputs agree with the independent reference model and leave caller slices unchanged.
