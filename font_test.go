@@ -70664,3 +70664,29 @@ func TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFrom
 		})
 	}
 }
+
+func TestItemVariationStoreRegionListRangeRejectsOverlappingItemVariationDataChildren(t *testing.T) {
+	const (
+		regionOffset = 32
+		firstOffset  = 16
+		secondOffset = 20 // The second six-byte child header overlaps the first by two bytes.
+	)
+	data := make([]byte, regionOffset+4)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], regionOffset)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], firstOffset)
+	binary.BigEndian.PutUint32(data[12:16], secondOffset)
+
+	// Both child headers are individually readable and describe empty rows
+	// and empty region-index arrays. Their physical six-byte headers overlap.
+	binary.BigEndian.PutUint16(data[firstOffset:firstOffset+2], 0)
+	binary.BigEndian.PutUint16(data[firstOffset+2:firstOffset+4], 0)
+	binary.BigEndian.PutUint16(data[firstOffset+4:firstOffset+6], 0)
+	binary.BigEndian.PutUint16(data[regionOffset:regionOffset+2], 0) // axisCount
+	binary.BigEndian.PutUint16(data[regionOffset+2:regionOffset+4], 0)
+
+	if start, end, err := itemVariationStoreRegionListRange(data); err == nil {
+		t.Fatalf("accepted overlapping ItemVariationData child headers; returned region range [%d,%d)", start, end)
+	}
+}

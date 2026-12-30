@@ -319,6 +319,7 @@ func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
 	if regionEnd > uint64(len(data)) {
 		return 0, 0, fmt.Errorf("goheadless: truncated VariationRegionList")
 	}
+	childRanges := make([]variationStorageRange, 0, int(dataCount))
 	for i := uint64(0); i < dataCount; i++ {
 		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
 		if offset < headerEnd || offset > uint64(len(data))-6 {
@@ -354,6 +355,18 @@ func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
 		rowsEnd := rowsStart + rowsLength
 		if offset < regionEnd && rowsEnd > regionStart {
 			return 0, 0, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
+		childRanges = append(childRanges, variationStorageRange{start: offset, end: rowsEnd, kind: variationRangeStore})
+	}
+	sort.Slice(childRanges, func(i, j int) bool {
+		if childRanges[i].start == childRanges[j].start {
+			return childRanges[i].end < childRanges[j].end
+		}
+		return childRanges[i].start < childRanges[j].start
+	})
+	for i := 1; i < len(childRanges); i++ {
+		if childRanges[i].start < childRanges[i-1].end {
+			return 0, 0, fmt.Errorf("goheadless: overlapping ItemVariationData subtables")
 		}
 	}
 	return regionStart, regionEnd, nil

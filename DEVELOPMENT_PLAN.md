@@ -3166,14 +3166,35 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Extend `itemVariationStoreRegionListRange` to validate the ItemVariationData row width and complete row extent after its fixed header and region-index array.
 - [x] Reject both ordinary mixed-width and LONG_WORDS mixed-width rows whose final encoded delta byte is owned by the following VariationRegionList.
 - [x] Add one table-driven regression test in the existing `font_test.go` for both encodings.
-- [x] Commit implementation, regression, and plan update together directly to `main`.
+- [x] Commit implementation, regression, and plan update together directly to `main`: `c5f806f7fa73ca5026c76d1be74c4e95705206e4`.
+- [x] Run `gofmt -w font_variations.go font_test.go`; exit 0.
+- [x] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFromRegionList$' -count=1 -v -timeout=180s`; exit 0, both ordinary and LONG_WORDS subtests passed.
+- [x] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`; exit 0.
+- [x] Run full `go test -p 1 ./... -json -timeout=300s`; exit 0, JSONL: 18,263 pass, 7 skip, zero fail, zero build-fail. Ignore CI results.
+- [x] Review root `debug.log`; blob SHA `ddc630d059e896a0f35b5ee874de406a28a651a2`; all requested commands exited 0.
+- [x] After every code commit, provide the exact next local test command in the response.
+
+**Status:** COMPLETED. The focused test passed both ordinary and LONG_WORDS mixed-width cases. The related suite and full suite exited 0; the full JSONL stream contained 18,263 pass events, 7 skips, and no fail/build-fail events. CI results are ignored.
+
+**Acceptance:** The range-only probe rejects incomplete ordinary and LONG_WORDS mixed-width delta rows that cross into the VariationRegionList, while continuing to accept valid adjacent child structures.
+
+
+---
+
+## Font Stage 4651 — reject overlapping ItemVariationData child ranges in the region-list range probe (2026-12-30)
+
+- [x] Reuse `font_variations.go` and `font_test.go`; do not add a test file.
+- [x] Collect each ItemVariationData child range from its offset through the complete encoded delta payload.
+- [x] Sort the child ranges and reject partial or exact sibling overlap, including overlap limited to fixed child headers.
+- [x] Add a regression fixture with two individually readable but overlapping six-byte child headers.
+- [x] Commit implementation, regression, and plan update directly to `main`.
 - [ ] Run `gofmt -w font_variations.go font_test.go`.
-- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreRegionListRangeRejectsTruncatedDeltaRowsBorrowingFromRegionList$' -count=1 -v -timeout=180s`.
+- [ ] Run focused `go test -p 1 ./... -run '^TestItemVariationStoreRegionListRangeRejectsOverlappingItemVariationDataChildren$' -count=1 -v -timeout=180s`.
 - [ ] Run related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s`.
 - [ ] Run full `go test -p 1 ./... -json -timeout=300s`; ignore CI results.
 - [ ] Review the next user-provided root `debug*.log`, record its blob SHA and exact command statuses, then update this stage.
 - [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. The range-only probe now validates the encoded row width and complete payload extent after checking the fixed header and index array. The new regression covers both ordinary and LONG_WORDS mixed-width rows whose final byte would otherwise be borrowed from the following VariationRegionList. Local formatting and test validation are pending.
+**Status:** IN PROGRESS. The dedicated range probe now verifies every child's header, index array, delta-row payload, and overlap with the VariationRegionList. Unlike `itemVariationStoreItemDataRanges`, it still does not compare child ranges against one another. Consequently, two ItemVariationData offsets can point into overlapping sibling bytes while the range probe reports the VariationRegionList as valid. The next fix makes this lightweight probe enforce child-to-child physical isolation as well.
 
-**Acceptance:** The range-only probe rejects incomplete ordinary and LONG_WORDS mixed-width delta rows that cross into the VariationRegionList, while continuing to accept valid adjacent child structures.
+**Acceptance:** The range-only probe rejects overlapping ItemVariationData children, including partial overlap confined to child headers, without rejecting exactly adjacent complete children.
