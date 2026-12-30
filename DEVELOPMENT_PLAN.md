@@ -6033,24 +6033,47 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Apply the same sparse decoded tuple twice through `applyGvarCompositeTupleVariations` and assert the expected accumulated component-plus-phantom domain on both calls.
 - [x] Mutate the first returned result and assert the second result remains unchanged.
 - [x] Assert the application path leaves shared peak metadata, sparse point indices, and X/Y delta vectors unchanged.
-- [x] Inspect the first validation log. It confirms `gofmt`, `go vet ./...`, the focused GVAR composite test, the six-test GVAR regression group, and the full suite all exited 0. Full suite: 18,443 run events, 18,447 pass events, seven skips, zero fail/build-fail events.
-- [x] Confirm the runner fast-forwarded from `8da805b9c` to `5429a61da`, covering the original test commit `b9d0db9ec9eacdb8c53ee0c6120d0ae02e10d254` and plan commit `5429a61daa62dacb4e69564103c6f9870003d179`.
-- [x] Identify and record the test-placement defect: the new subtest ran under `TestOpenTypeGvarTupleApplicationToOutline`, not the intended composite application test. Therefore, despite the green full-suite run, Stage 4759 was not eligible for acceptance.
-- [x] Move `composite application results own independent storage` into `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms`; verify it occurs exactly once and is inside that function.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run the focused composite tuple application test and verify the new subtest explicitly passes under the intended parent test.
-- [ ] Run the six-test GVAR regression group.
-- [ ] Run `go vet ./...`.
-- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
-- [ ] Inspect every root `debug*.log` and verify the runner fast-forwarded through the placement correction and plan commits.
-- [ ] Verify all required local test commands exit 0 and the full-suite JSONL has no fail/build-fail events.
+- [x] Correct the subtest placement: it occurs exactly once inside `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms`, and not inside `TestOpenTypeGvarTupleApplicationToOutline`.
+- [x] Run `gofmt -w font_test.go`; runner exit 0.
+- [x] Run the focused composite tuple application test; the new `composite_application_results_own_independent_storage` subtest explicitly reports PASS under the intended parent.
+- [x] Run the six-test GVAR regression group; runner exit 0.
+- [x] Run `go vet ./...`; runner exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; runner exit 0.
+- [x] Inspect every root `debug*.log`; only `debug.log` exists. Blob SHA `19e2f1bf05bebf235f3df26d77e54de8a3108fc7`; complete content fetched and parsed.
+- [x] Verify runner checkout: `git pull` fast-forwarded `039b2d8bc..9640ab29a`, covering the placement correction commit `9fe1a7183be951bef87aa4d98e091d8965368c83` and plan commit `9640ab29acf65ad2e8c6fef935b9268989b236fa`.
+- [x] Verify full-suite JSONL: 18,443 run events, 18,447 pass events, seven skips, zero fail/build-fail events. All five command sections (`git pull`, `go vet`, `gofmt`, focused test, GVAR regression group, full suite) report exit 0. No panic, fatal, timeout diagnostic, or build error. Ignore CI results.
 
-**Status:** IN PROGRESS. The original regression test was misplaced in commit `b9d0db9ec9eacdb8c53ee0c6120d0ae02e10d254`; placement was corrected directly on `main` in commit `9fe1a7183be951bef87aa4d98e091d8965368c83`. The earlier green run is recorded as broad regression evidence only and is not accepted as validation of this stage's target subtest.
+**Status:** COMPLETED AND LOCALLY VALIDATED ON `main`. Composite GVAR application results are independent across repeated calls, preserve decoded input storage, and the regression executes under the intended parent test.
 
 **Original test commit:** `b9d0db9ec9eacdb8c53ee0c6120d0ae02e10d254`.
 **Placement correction commit:** `9fe1a7183be951bef87aa4d98e091d8965368c83`.
-**Previous tested checkout baseline:** `5429a61daa62dacb4e69564103c6f9870003d179`.
-**Previous validation log:** root `debug.log`, Blob SHA `c4084a8cb700c052c8499dbc7602bad5dc46151a`, 24,897,115 bytes.
+**Validation checkout baseline:** `9640ab29acf65ad2e8c6fef935b9268989b236fa`.
+**Validation log:** root `debug.log`, Blob SHA `19e2f1bf05bebf235f3df26d77e54de8a3108fc7`.
 
-**Acceptance:** Repeated calls to `applyGvarCompositeTupleVariations` must return independent result buffers and must not mutate shared decoded tuple inputs. Mutating one returned composite variation result must not affect another result or the decoded tuple's peak, point-index, or delta storage. The new subtest must execute under the composite application parent test.
+**Acceptance:** Repeated calls to `applyGvarCompositeTupleVariations` return independent result buffers and do not mutate shared decoded tuple inputs. Mutating one returned composite variation result does not affect another result or the decoded tuple's peak, point-index, or delta storage. The regression subtest must execute under the composite application parent test.
+
+---
+
+## Font Stage 4760 — validate inactive composite GVAR tuple domains (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains` in `font_test.go`; do not add a test file.
+- [x] Cover inactive tuples with an out-of-domain sparse point.
+- [x] Cover inactive tuples with duplicate sparse point indices.
+- [x] Cover inactive tuples whose point-index and X/Y delta lengths disagree.
+- [x] Cover inactive all-points tuples that also carry sparse indices.
+- [x] Cover inactive all-points tuples with mismatched X/Y delta domain lengths.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused invalid composite tuple domain test and verify all five new subtests explicitly pass.
+- [ ] Run the composite GVAR application and invalid-domain regression tests together.
+- [ ] Run the six-test GVAR regression group.
+- [ ] Run `go vet ./...`.
+- [ ] Run `go test -p 1 ./... -json -timeout=300s`.
+- [ ] Inspect every root `debug*.log` and verify the runner fast-forwarded through the Stage 4760 test and plan commits.
+- [ ] Verify all required local test commands exit 0 and the full-suite JSONL has no fail/build-fail events.
+
+**Status:** IN PROGRESS. Five inactive-tuple validation cases have been committed directly to `main`; local validation is pending.
+
+**Test commit:** `d3a01e6391a80c1f1e01d8d68413eba17a0310b0`.
+
+**Acceptance:** A composite GVAR tuple with scalar zero must still be structurally validated before being skipped. Invalid sparse point domains, duplicate or unordered indices, mismatched sparse delta lengths, sparse indices on all-points tuples, and all-points delta-domain mismatches must all return errors rather than silently bypass validation.
 
