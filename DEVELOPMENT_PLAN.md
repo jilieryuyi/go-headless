@@ -2872,10 +2872,28 @@ Font Stage 4558 — enforce exact versioned GDEF header lengths (2026-12-30)
 - [x] Extend `TestItemVariationStoreChildPayloadCannotOverlapFollowingRegionList` to require `validateItemVariationStoreRegionIndices` to accept a child ending exactly at the VariationRegionList boundary.
 - [x] Extend the same test to require region-index preflight to reject a delta payload intruding into the following VariationRegionList.
 - [x] Commit directly to `main`: `e150c3a1c3546b74775a34c69e3783c81ed907e8`.
-- [ ] Run gofmt, the focused adjacency test, the related ItemVariationStore/variation suite, and the full local Go suite; ignore CI results.
-- [ ] Record the root `debug*.log` SHA, command exits, and focused/related/full evidence.
-- [ ] After every code commit, provide the exact next local test command in the response.
+- [x] Related `go test -p 1 ./... -run 'ItemVariationStore|Avar|VariationCoordinates|VariationAxes|Fvar' -count=1 -v -timeout=180s` exited 0; both adjacency subtests explicitly ran and passed.
+- [x] Full `go test -p 1 ./... -json -timeout=300s` exited 0: 18,186 run / 18,190 pass / 7 skips / 0 fail; no build failures or panics.
+- [x] Root `debug.log` SHA `4b75a5874ababed172ab41f6680213a91b8da69d` (24,815,435 bytes); gofmt, related, and full commands exited 0. The standalone focused command in this log targeted Stage 4633, not Stage 4635; Stage 4635 has explicit run/pass evidence in the related suite.
+- [x] After every code commit, provide the exact next local test command in the response.
 
-**Status:** IN PROGRESS. This stage closes the positive/negative boundary pair for the region-index preflight itself: exact adjacency must remain valid, while a row crossing into the region list must be rejected.
+**Status:** COMPLETED. The region-index validator accepts exact adjacency and rejects a one-byte delta-row overlap. Related and full local test batches passed; focused evidence is from the related batch, not a standalone invocation. CI results are ignored.
 
 **Acceptance:** `validateItemVariationStoreRegionIndices` agrees with the decoder, encoded-length reader, and physical range probe for both exact adjacency and one-byte overlap.
+
+---
+
+## Font Stage 4636 — accept a complete delta row ending exactly at VariationRegionList (2026-12-30)
+
+- [ ] Reuse the existing `font_test.go`; do not add a test file.
+- [ ] Add a one-row, one-region ordinary int8 delta fixture whose final delta byte ends exactly at the VariationRegionList start.
+- [ ] Require decoder, encoded-length preflight, region-index preflight, and ItemVariationData range probe to accept the same fixture.
+- [ ] Verify the decoded signed delta and exact child range; preserve the existing one-byte-overlap negative regression.
+- [ ] Commit directly to `main` and update this plan on `main`.
+- [ ] Run gofmt, the focused Stage 4636 test, related variation suite, and full local Go suite; ignore CI results.
+- [ ] Record the user's root debug log SHA, exact command exits, and test evidence.
+- [ ] After every code commit, provide the exact next local test command in the response.
+
+**Status:** IN PROGRESS. Stage 4635 covered zero-row exact adjacency; this stage exercises a nonempty payload and ensures the final int8 delta is included in the boundary calculation without false overlap.
+
+**Acceptance:** All four ItemVariationStore readers accept a complete nonempty delta payload ending exactly at the RegionList boundary, while the existing one-byte-overlap fixture remains rejected.
