@@ -71794,6 +71794,15 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		}
 	})
 
+	t.Run("HVAR missing final implicit delta row", func(t *testing.T) {
+		shortStore := makeHVARItemVariationStore(100, 200)
+		font := buildHVARMetricsTestFont(makeHVARTable(shortStore, nil))
+		setMetricDomain(font, "hmtx", "hhea", 500, 10)
+		if _, _, err := font.GlyphHorizontalMetricsWithVariations(glyph, map[string]float64{"wght": 200}); err == nil || !strings.Contains(err.Error(), "HVAR advance width delta") {
+			t.Fatalf("maximum-glyph HVAR missing implicit delta row error = %v, want missing-row error", err)
+		}
+	})
+
 	t.Run("VVAR", func(t *testing.T) {
 		font := buildVVARMetricsTestFont(makeVVARTable(store, [4][]byte{nil, nil, nil, nil}))
 		setMetricDomain(font, "vmtx", "vhea", 900, 30)
@@ -71807,6 +71816,15 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 		}
 		if advance, bearing, err := font.GlyphVerticalMetricsWithVariations(uint16(glyphCount), map[string]float64{"wght": 200}); err == nil {
 			t.Fatalf("out-of-range VVAR glyph %d unexpectedly returned metrics (%v, %v)", glyphCount, advance, bearing)
+		}
+	})
+
+	t.Run("VVAR missing final implicit delta row", func(t *testing.T) {
+		shortStore := makeHVARItemVariationStore(100, 200)
+		font := buildVVARMetricsTestFont(makeVVARTable(shortStore, [4][]byte{nil, nil, nil, nil}))
+		setMetricDomain(font, "vmtx", "vhea", 900, 30)
+		if _, _, err := font.GlyphVerticalMetricsWithVariations(glyph, map[string]float64{"wght": 200}); err == nil || !strings.Contains(err.Error(), "VVAR advance height delta") {
+			t.Fatalf("maximum-glyph VVAR missing implicit delta row error = %v, want missing-row error", err)
 		}
 	})
 }
