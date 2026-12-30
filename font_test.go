@@ -67597,3 +67597,153 @@ func TestItemVariationStoreReadersPreserveFourChildOffsetPermutations(t *testing
 		t.Fatalf("tested %d physical permutations, want 24", permutationCount)
 	}
 }
+
+
+func TestItemVariationStoreReadersPreservePermutationsBeforeRegionList(t *testing.T) {
+	const childCount = 4
+	const headerEnd = 8 + childCount*4
+	const childStart = headerEnd
+	const regionListBytes = 4 + 4*6
+	childLengths := [childCount]int{6, 8, 10, 12}
+
+	checks := map[string]func([]byte) error{
+		"decoder": func(data []byte) error {
+			_, err := parseOpenTypeItemVariationStore(data)
+			return err
+		},
+		"encoded-length preflight": func(data []byte) error {
+			_, err := itemVariationStoreEncodedLength(data)
+			return err
+		},
+		"region-index preflight": validateItemVariationStoreRegionIndices,
+		"region-list range probe": func(data []byte) error {
+			_, _, err := itemVariationStoreRegionListRange(data)
+			return err
+		},
+		"ItemVariationData range probe": func(data []byte) error {
+			_, err := itemVariationStoreItemDataRanges(data)
+			return err
+		},
+	}
+
+	permutation := make([]int, childCount)
+	used := make([]bool, childCount)
+	permutationCount := 0
+	var visit func(int)
+	visit = func(depth int) {
+		if depth != childCount {
+			for logicalChild := 0; logicalChild < childCount; logicalChild++ {
+				if used[logicalChild] {
+					continue
+				}
+				used[logicalChild] = true
+				permutation[depth] = logicalChild
+				visit(depth + 1)
+				used[logicalChild] = false
+			}
+			return
+		}
+
+		permutationCount++
+		name := fmt.Sprintf("physical_order_%d_%d_%d_%d",
+			permutation[0], permutation[1], permutation[2], permutation[3])
+		t.Run(name, func(t *testing.T) {
+			totalChildBytes := 0
+			for _, logicalChild := range permutation {
+				totalChildBytes += childLengths[logicalChild]
+			}
+			regionListStart := childStart + totalChildBytes
+			data := make([]byte, regionListStart+regionListBytes)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], uint32(regionListStart))
+			binary.BigEndian.PutUint16(data[6:8], childCount)
+
+			physicalOffsets := make([]uint32, childCount)
+			cursor := childStart
+			for _, logicalChild := range permutation {
+				physicalOffsets[logicalChild] = uint32(cursor)
+				binary.BigEndian.PutUint16(data[cursor:cursor+2], 0) // Zero delta rows.
+				binary.BigEndian.PutUint16(data[cursor+2:cursor+4], 0) // Zero wide deltas.
+				binary.BigEndian.PutUint16(data[cursor+4:cursor+6], uint16(logicalChild))
+				for index := 0; index < logicalChild; index++ {
+					binary.BigEndian.PutUint16(data[cursor+6+index*2:cursor+8+index*2], uint16(index))
+				}
+				cursor += childLengths[logicalChild]
+			}
+			for logicalChild, offset := range physicalOffsets {
+				binary.BigEndian.PutUint32(data[8+logicalChild*4:12+logicalChild*4], offset)
+			}
+
+			// A valid one-axis, four-region list follows all ItemVariationData
+			// children. Every region spans the normalized axis range [-1, 1].
+			binary.BigEndian.PutUint16(data[regionListStart:regionListStart+2], 1)
+			binary.BigEndian.PutUint16(data[regionListStart+2:regionListStart+4], childCount)
+			for region := 0; region < childCount; region++ {
+				record := regionListStart + 4 + region*6
+				binary.BigEndian.PutUint16(data[record:record+2], uint16(int16(-16384)))
+				binary.BigEndian.PutUint16(data[record+2:record+4], 0)
+				binary.BigEndian.PutUint16(data[record+4:record+6], uint16(16384))
+			}
+
+			for readerName, check := range checks {
+				if err := check(data); err != nil {
+					t.Errorf("%s rejected valid pre-region-list permutation %v: %v", readerName, permutation, err)
+				}
+			}
+
+			store, err := parseOpenTypeItemVariationStore(data)
+			if err != nil {
+				t.Fatalf("decode pre-region-list permutation %v: %v", permutation, err)
+			}
+			if len(store.Regions) != childCount {
+				t.Fatalf("decoded region count = %d, want %d", len(store.Regions), childCount)
+			}
+			for regionIndex, region := range store.Regions {
+				if len(region) != 1 {
+					t.Errorf("region %d axis count = %d, want 1", regionIndex, len(region))
+					continue
+				}
+				got := region[0]
+				if got.Start != -1 || got.Peak != 0 || got.End != 1 {
+					t.Errorf("region %d axis coordinates = %+v, want [-1, 0, 1]", regionIndex, got)
+				}
+			}
+			if len(store.Data) != childCount {
+				t.Fatalf("decoded child count = %d, want %d", len(store.Data), childCount)
+			}
+			for logicalChild, child := range store.Data {
+				if got := len(child.RegionIndices); got != logicalChild {
+					t.Errorf("logical child %d has %d region indices, want %d (physical order %v)", logicalChild, got, logicalChild, permutation)
+				}
+				for index, got := range child.RegionIndices {
+					if got != uint16(index) {
+						t.Errorf("logical child %d region index %d = %d, want %d", logicalChild, index, got, index)
+					}
+				}
+			}
+
+			ranges, err := itemVariationStoreItemDataRanges(data)
+			if err != nil {
+				t.Fatalf("probe child ranges for permutation %v: %v", permutation, err)
+			}
+			if len(ranges) != childCount {
+				t.Fatalf("physical range count = %d, want %d", len(ranges), childCount)
+			}
+			cursor = childStart
+			for physicalSlot, logicalChild := range permutation {
+				wantEnd := cursor + childLengths[logicalChild]
+				if got := ranges[physicalSlot]; got.start != uint64(cursor) || got.end != uint64(wantEnd) {
+					t.Errorf("physical range %d = %+v, want [%d,%d) for logical child %d", physicalSlot, got, cursor, wantEnd, logicalChild)
+				}
+				cursor = wantEnd
+			}
+			if cursor != regionListStart {
+				t.Fatalf("last child ends at %d, want region-list start %d", cursor, regionListStart)
+			}
+		})
+	}
+	visit(0)
+	if permutationCount != 24 {
+		t.Fatalf("tested %d physical permutations, want 24", permutationCount)
+	}
+}
