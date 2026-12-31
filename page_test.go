@@ -50323,3 +50323,78 @@ func TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation(t *
 		cancel()
 	}
 }
+
+
+// TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState verifies
+// that a callback running on one Page cannot suppress another Page's close
+// teardown barrier.
+func TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState(t *testing.T) {
+	callbackPage := &Page{}
+	callbackStarted := make(chan struct{})
+	releaseCallback := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseCallback) }) }
+	defer release()
+
+	callbackPage.OnLifecycleEvent(func(PageLifecycleEvent) {
+		close(callbackStarted)
+		<-releaseCallback
+	})
+	dispatchDone := make(chan struct{})
+	go func() {
+		callbackPage.emitPageLifecycleEvent(PageLifecycleEvent{
+			Type: PageLifecycleNavigationStarted, NavigationID: 1,
+		})
+		close(dispatchDone)
+	}()
+	select {
+	case <-callbackStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("lifecycle callback did not start")
+	}
+
+	closingPage := &Page{}
+	closingPage.jsMu.Lock()
+	var unlockOnce sync.Once
+	unlock := func() { unlockOnce.Do(closingPage.jsMu.Unlock) }
+	defer unlock()
+
+	firstCloseDone := make(chan error, 1)
+	go func() { firstCloseDone <- closingPage.Close() }()
+	deadline := time.After(2 * time.Second)
+	for {
+		closingPage.navigation.mu.Lock()
+		closed := closingPage.closed
+		closingPage.navigation.mu.Unlock()
+		if closed {
+			break
+		}
+		select {
+		case <-deadline:
+			t.Fatal("first Close did not publish the closed state")
+		case <-time.After(time.Millisecond):
+		}
+	}
+
+	secondCloseDone := make(chan error, 1)
+	go func() { secondCloseDone <- closingPage.Close() }()
+	select {
+	case err := <-secondCloseDone:
+		t.Fatalf("second Close returned before its teardown barrier: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	unlock()
+	if err := <-firstCloseDone; err != nil {
+		t.Fatalf("first Close: %v", err)
+	}
+	if err := <-secondCloseDone; err != nil {
+		t.Fatalf("second Close: %v", err)
+	}
+	release()
+	select {
+	case <-dispatchDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("lifecycle dispatch did not finish after callback release")
+	}
+}

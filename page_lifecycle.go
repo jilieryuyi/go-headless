@@ -88,6 +88,7 @@ type pageLifecycleController struct {
 	dispatching         bool
 	pendingDispatches   []pageLifecycleDispatch
 	pendingDispatchHead int
+	activeCallbacks     atomic.Int32
 }
 
 const (
@@ -95,12 +96,6 @@ const (
 	pageLifecycleDOMReady
 	pageLifecycleNavigationTerminal
 )
-
-var activePageLifecycleCallbacks atomic.Int32
-
-func pageLifecycleCallbacksActive() bool {
-	return activePageLifecycleCallbacks.Load() > 0
-}
 
 // Context returns the lifetime context owned by this Page. It is stable for
 // the Page's lifetime and is canceled as soon as Close begins shutdown. Use it
@@ -357,9 +352,9 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 				continue
 			}
 			func() {
-				activePageLifecycleCallbacks.Add(1)
+				p.lifecycle.activeCallbacks.Add(1)
 				defer func() {
-					activePageLifecycleCallbacks.Add(-1)
+					p.lifecycle.activeCallbacks.Add(-1)
 					_ = recover()
 				}()
 				observer.callback(dispatch.event)

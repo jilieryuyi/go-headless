@@ -4605,7 +4605,7 @@ func (p *Page) Close() error {
 	if p.closed {
 		teardownDone := p.closeTeardownDone
 		p.navigation.mu.Unlock()
-		if pageLifecycleCallbacksActive() {
+		if p.lifecycle.activeCallbacks.Load() > 0 {
 			return nil
 		}
 		if teardownDone != nil {

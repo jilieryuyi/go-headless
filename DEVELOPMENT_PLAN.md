@@ -40157,3 +40157,24 @@ go test -p 1 . -run '^(TestPageLifecycle.*|TestPageClose.*Lifecycle.*|TestPage.*
 ```bash
 go test -p 1 . -run '^(TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation|TestPageLifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Lifecycle wait arbitration — verified; Page-scoped Close barrier — implemented — 2027-01-01
+
+- [x] Read every root `debug*.log` file after the lifecycle wait arbitration run; only `debug.log` exists (Blob SHA `b82b1f7c59fff18c14c33307b02db3c3da133c45`).
+- [x] Confirm the local checkout pulled source commit `e6b60aa03c5445555900c749831c808a888ede89` before formatting and running the focused lifecycle suite.
+- [x] Confirm the new 64-iteration event-wins-cancellation regression and the matched Page lifecycle observer, event-order, reentrant-dispatch, navigation terminal-event, and wait tests all passed; command exited with code 0.
+- [x] Close the lifecycle wait cancellation-arbitration validation stage.
+- [x] Replace the process-global active lifecycle callback count with a per-Page counter. A callback running on Page A no longer changes the repeated-Close waiting behavior of Page B.
+- [x] Add a deterministic regression to the existing `page_test.go`: hold Page B's synchronous teardown at its Runtime mutex while a callback on Page A is active, then verify Page B's repeated Close still waits for its own teardown barrier.
+- [ ] Run the targeted Page-scoped Close regression and existing Page Close/lifecycle callback tests; inspect all root `debug*.log` files and correlate them with the exact source commit.
+- [ ] Ignore CI results; do not run the full repository suite or `go vet`.
+
+**Status:** IMPLEMENTED; local validation pending.
+
+**Next focused command:**
+
+```bash
+gofmt -w page.go page_lifecycle.go page_test.go
+go test -p 1 . -run '^(TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestPageClose.*|TestPageLifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
+```
