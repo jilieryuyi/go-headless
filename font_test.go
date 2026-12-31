@@ -76283,3 +76283,55 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 			got, math.Float64bits(got), math.SmallestNonzeroFloat64, math.Float64bits(math.SmallestNonzeroFloat64))
 	}
 }
+
+
+func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
+	const baseSlots = 65534
+	const maxDelta = int32(1<<31 - 1)
+	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
+	regionIndices := make([]uint16, baseSlots+1)
+	deltas := make([]int32, baseSlots+1)
+	for i := 0; i < baseSlots; i++ {
+		regionIndices[i] = 0
+		deltas[i] = maxDelta
+	}
+	regionIndices[baseSlots] = 0
+	deltas[baseSlots] = 5
+
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions:   []variationRegion{region},
+		Data: []itemVariationData{{
+			RegionIndices: regionIndices,
+			Deltas:        [][]int32{deltas},
+		}},
+	}
+	coordinate := 1.0 / 640.0
+	scalar, err := variationRegionScalar(region, []float64{coordinate})
+	if err != nil {
+		t.Fatalf("evaluate product-residual region scalar: %v", err)
+	}
+	product := float64(5) * scalar
+	productResidual := math.FMA(5, scalar, -product)
+	if productResidual <= 0 {
+		t.Fatalf("fixture product residual = %.17g, want positive residual above the halfway point", productResidual)
+	}
+
+	base := float64(baseSlots) * float64(maxDelta)
+	if math.Float64bits(base) & 1 != 0 {
+		t.Fatalf("fixture base %016x must have an even significand for ties-to-even", math.Float64bits(base))
+	}
+	if product != 1.0/128.0 {
+		t.Fatalf("rounded product = %.17g, want exact halfway contribution %.17g", product, 1.0/128.0)
+	}
+
+	got, err := store.evaluateDelta(0, 0, []float64{coordinate})
+	if err != nil {
+		t.Fatalf("evaluate ItemVariationStore product residual: %v", err)
+	}
+	want := math.Nextafter(base, math.Inf(1))
+	if got != want {
+		t.Fatalf("variation delta = %.17g (%016x), want next float above midpoint base %.17g (%016x); product residual %.17g",
+			got, math.Float64bits(got), want, math.Float64bits(want), productResidual)
+	}
+}
