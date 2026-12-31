@@ -26674,7 +26674,7 @@ func TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses(t *te
 	var order []int
 	firstUnregister, err := page.RegisterResourceProcessor(ResourceKindStylesheet, ResourceProcessorFunc(func(_ context.Context, response *ResourceResponse) error {
 		order = append(order, 1)
-		if string(response.Body) != "body" || response.Request.URL == nil || response.Request.URL.String() != requestURL.String() {
+		if string(response.Body) != "resource" || response.Request.URL == nil || response.Request.URL.String() != requestURL.String() {
 			t.Fatalf("processor response = %#v", response)
 		}
 		response.Body[0] = 'X'
@@ -26687,7 +26687,7 @@ func TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses(t *te
 	defer firstUnregister()
 	secondUnregister, err := page.RegisterResourceProcessor(ResourceKindStylesheet, ResourceProcessorFunc(func(_ context.Context, response *ResourceResponse) error {
 		order = append(order, 2)
-		if string(response.Body) != "body" || response.Request.URL.Path != "/assets/theme.css" {
+		if string(response.Body) != "resource" || response.Request.URL.Path != "/assets/theme.css" {
 			t.Fatalf("first processor mutation leaked: %#v", response)
 		}
 		return nil
