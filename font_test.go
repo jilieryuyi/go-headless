@@ -48275,6 +48275,15 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		if got := gvarSparseActiveContourCapacity(tuples[:2], 12, 4); got != 1 {
 			t.Fatalf("capacity before larger sparse tuple = %d, want 1", got)
 		}
+		// Once a tuple establishes a larger unique-anchor bound, later
+		// shorter streams cannot improve it, even if every entry is unique.
+		upperBoundFirst := []decodedGvarTupleVariation{
+			{points: []uint16{0, 2, 4, 6}},
+			{points: []uint16{1, 3, 5}},
+		}
+		if got := gvarSparseActiveContourCapacity(upperBoundFirst, 12, 8); got != 4 {
+			t.Fatalf("capacity after a dominating tuple = %d, want 4", got)
+		}
 		if got := gvarSparseActiveContourCapacity(tuples, 12, 0); got != 0 {
 			t.Fatalf("capacity without contours = %d, want 0", got)
 		}
