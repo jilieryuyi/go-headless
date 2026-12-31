@@ -7102,9 +7102,9 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Reuse the existing two-axis avar 2.0 fixture and existing `font_test.go`; do not add a test file.
 - [x] Add a regression where the first axis receives a delta and the second axis's region scalar depends on that first axis.
 - [x] Assert both deltas use the original common intermediate coordinate vector, rather than allowing the first axis's mapped result to affect the second axis's scalar.
-- [ ] Run formatting, the exact new regression, the related avar 2.0/cross-axis tests, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
+- [x] Run formatting, the exact new regression, the related avar 2.0/cross-axis tests, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — regression committed directly to `main` as `7ebdeab27c92b665ab5e89c27917daff6e8130bf`; local verification is pending.
+**Status:** COMPLETE — current root `debug.log` (Blob SHA `0cec90ec9ab0f89955c7c4ee81c925fde72094a2`, 25,112,659 bytes) records runner fast-forward from `be52c3544` to `fced5ad87`, which includes the Stage 4820 regression. Formatting, the exact shared-intermediate-vector regression, Avar2/Avar/DeltaSetIndexMap tests, related variation-coordinate tests, `go vet ./...`, and the full `go test -p 1 ./... -json -timeout=300s` suite all exited 0. JSONL contains 18,637 run events, 18,641 pass events, 7 skips, and zero fail events; run window 08:30:00.670–08:30:33.504 +08:00. The 468 non-JSON framing lines are runner command separators and plain-text preamble, not malformed test events. No panic, fatal, or compile diagnostic was found. CI results are ignored.
 
 **Acceptance:** With both input coordinates at 0.25, the first axis's delta must not change the region scalar used for the second axis. Both output coordinates must be 0.375; a sequentially mutated scalar input would incorrectly produce 0.4375 for the second axis.
 
@@ -7116,6 +7116,46 @@ gofmt -w font_test.go
 
 ```sh
 go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2EvaluatesEveryAxisAgainstOneIntermediateVector$' -count=1 -v -timeout=300s
+```
+
+```sh
+go test -p 1 ./... -run 'Avar2|Avar|DeltaSetIndexMap' -count=1 -v -timeout=300s
+```
+
+```sh
+go test -p 1 ./... -run 'NormalizeVariationCoordinates|VariationCoordinates|VariationRegionScalar' -count=1 -v -timeout=300s
+```
+
+```sh
+go vet ./...
+```
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
+
+
+## Font Stage 4821 — honor the no-variation sentinel in avar 2.0 axis index maps (2026-12-31)
+
+- [x] Review the OpenType DeltaSetIndexMap convention: the pair `0xFFFF/0xFFFF` means that the indexed item has no variation data.
+- [x] In avar 2.0 axis mapping, treat that exact pair as a zero delta and retain the axis's intermediate coordinate instead of passing the sentinel to ItemVariationStore bounds checks.
+- [x] Add a regression to the existing `font_test.go` using a two-axis avar 2.0 font: the first axis maps normally and the second axis uses the no-variation sentinel.
+- [ ] Run formatting, the exact sentinel regression, the avar 2.0/index-map groups, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — production fix committed directly to `main` as `6217fe751859d8265117fff8403712372e38fdfc`; regression committed as `33dfa5b95790d253ce99c9a40d63d39db93cd5f4`; local verification is pending.
+
+**Acceptance:** A `0xFFFF/0xFFFF` axis index must not produce an out-of-range ItemVariationStore error. The mapped axis still receives its delta, while the sentinel-mapped axis remains at its intermediate coordinate. Other invalid VariationIndex pairs must continue to fail normally.
+
+**Specification references:** OpenType Common Table Formats assigns `0xFFFF/0xFFFF` the meaning “no variation data” for a delta-set index (https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats). The avar 2.0 proposal defines `axisIndexMap` as a DeltaSetIndexMap mapping fvar axis indices to ItemVariationStore delta sets (https://github.com/harfbuzz/boring-expansion-spec/blob/main/avar2.md).
+
+**Next local test commands (run independently, one command per line):**
+
+```sh
+gofmt -w font_variations.go font_test.go
+```
+
+```sh
+go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2AxisIndexMapNoVariationSentinel$' -count=1 -v -timeout=300s
 ```
 
 ```sh
