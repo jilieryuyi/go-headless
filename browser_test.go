@@ -827,3 +827,86 @@ func TestPageDonePublishesAfterLifecycleObserversFinish(t *testing.T) {
 		t.Fatalf("Browser.Close: %v", err)
 	}
 }
+
+
+// TestPageDoneWaitsForQueuedPageClosedDispatch verifies that Page.Close cannot
+// publish completion while a different lifecycle dispatch still owns the queue.
+func TestPageDoneWaitsForQueuedPageClosedDispatch(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	done := page.Done()
+	started := make(chan struct{})
+	release := make(chan struct{})
+	closedEvent := make(chan struct{})
+	var startedOnce sync.Once
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		switch event.Type {
+		case PageLifecycleNavigationStarted:
+			startedOnce.Do(func() {
+				close(started)
+				<-release
+			})
+		case PageLifecyclePageClosed:
+			close(closedEvent)
+		}
+	})
+
+	dispatchReturned := make(chan struct{})
+	go func() {
+		page.emitPageLifecycleEvent(PageLifecycleEvent{
+			Type: PageLifecycleNavigationStarted,
+			NavigationID: 1,
+			URL: "https://example.test/",
+		})
+		close(dispatchReturned)
+	}()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("navigation lifecycle observer did not start")
+	}
+
+	closeReturned := make(chan error, 1)
+	go func() { closeReturned <- page.Close() }()
+	select {
+	case err := <-closeReturned:
+		if err != nil {
+			t.Fatalf("Page.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Page.Close blocked behind an unrelated active lifecycle observer")
+	}
+	select {
+	case <-done:
+		t.Fatal("Page.Done closed before the queued PageClosed event was dispatched")
+	case <-closedEvent:
+		t.Fatal("PageClosed observer ran before the active dispatch was released")
+	default:
+	}
+
+	close(release)
+	select {
+	case <-dispatchReturned:
+	case <-time.After(2 * time.Second):
+		t.Fatal("active lifecycle dispatcher did not drain")
+	}
+	select {
+	case <-closedEvent:
+	case <-time.After(2 * time.Second):
+		t.Fatal("queued PageClosed observer was not delivered")
+	}
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Page.Done did not close after queued PageClosed dispatch")
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
+}
