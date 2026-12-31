@@ -38942,6 +38942,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Initialize Browser and BrowserContext completion channels at construction so callers can subscribe before shutdown begins.
 - [x] Add public `Done() <-chan struct{}` methods with nil-receiver safety and stable channel identity.
 - [x] Preserve non-blocking repeated/reentrant Close semantics; the Done channel provides an explicit wait point for callers that need teardown completion.
+- [x] Ensure Browser.Close reuses each context's pre-published Done channel instead of replacing it when claiming context shutdown; extend the Browser close regression to verify the default context's channel identity and completion.
 - [x] Add focused coverage to the existing `browser_test.go` for pre-close availability, observer-time open state, post-close publication, and channel identity.
 - [ ] Run the focused Done-channel and close-reentrancy regressions against this commit; inspect all root-level `debug*.log`. Ignore CI.
 
