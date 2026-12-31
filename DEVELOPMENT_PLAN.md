@@ -7846,8 +7846,19 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4878 — extend subnormal tie parity coverage (2026-12-31)
 
 - [x] Extend the existing `font_test.go` subnormal ties-to-even matrix from 0.5/1.5/2.5 to include 3.5/4.5/5.5 minimum-subnormal units, covering both even and odd retained significands.
-- [ ] Run gofmt, the focused Stage 4878 regression, Stage 4859–4877 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused Stage 4878 regression, Stage 4859–4877 exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. The related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual paths were included in the full suite; no separate focused residual command was recorded.
+- [x] Inspect all root `debug*.log` files and correlate results with the tested commit. Only `debug.log` existed (Blob SHA `a8161041156b779ecdc12cec0c05c3e85d0cd417`, 25,715,212 bytes), in debug commit `23915d1ae73b55d7037ab6a4d4f05a89b1fbccf3`. Its `git pull` fast-forwarded from `dd09b47e5` to `37e0da9d0`, which includes Stage 4878 code commit `5da9c063ee2a46091ee2d14e3259de28d963c35e`. Gofmt, `go vet ./...`, focused Stage 4878, combined Stage 4859–4877 regressions, and full `go test -p 1 ./... -json -timeout=300s` all exited 0. JSONL recorded 19,101 run events, 19,105 pass events, 7 skips, 0 failures, and no malformed records. All 48 Stage 4878 leaf subtests ran and passed (49 events including the parent). CI ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `5da9c063ee2a46091ee2d14e3259de28d963c35e`. The existing test now covers 48 leaf combinations (6 tie points × 2 signs × 4 input modes). No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED. Test commit: `5da9c063ee2a46091ee2d14e3259de28d963c35e`; validation log commit: `23915d1ae73b55d7037ab6a4d4f05a89b1fbccf3`. No production behavior change, new test file, or dependency was added.
 
-**Acceptance:** Additional exact subnormal ties round to the nearest even representable subnormal for both signs, independently of input rounding-mode metadata.
+**Acceptance:** Additional exact subnormal halfway values select the nearest even representable subnormal for both signs, independently of input rounding-mode metadata.
+
+
+## Font Stage 4879 — cover large subnormal tie significands (2026-12-31)
+
+- [x] Extend the existing `font_test.go` ties-to-even matrix with two exactly representable large subnormal halfway values: one whose lower candidate has an even significand and rounds down, and one whose lower candidate has an odd significand and rounds up.
+- [ ] Run gofmt, the focused Stage 4879 regression, Stage 4859–4878 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commits: `ffc55e9dc15ed34db0d1d4688884c6d50b0a8289` (initial fixture addition) and `c2b4b7865bfd3a06c362d6a9acf6a41e6bbdb31e` (exact halfway fixture correction). The matrix now covers 8 tie points × 2 signs × 4 input modes = 64 leaf combinations. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Large subnormal significands preserve ties-to-even parity at magnitudes beyond the small-integer cases, for both signs and all input rounding modes.
