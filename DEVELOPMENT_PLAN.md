@@ -40527,7 +40527,7 @@ go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)
 - [x] Implement the existing `TextShaper`, `TextRasterizer`, and `ShapedTextRasterizer` contracts using the first candidate font that covers each complete text fragment.
 - [x] Keep shaping and rasterization font selection deterministic and identical; shaped rasterization consumes the exact clusters produced during layout.
 - [x] Add regression coverage to the existing `font_test.go`: empty/nil candidate rejection, discovery of a Unicode scalar covered only by the fallback font, exact second-font shaping equivalence, shaped rasterization, and first-font priority.
-- [x] Commit production implementation and regression directly to `main` (implementation commits `e72a24a997d492cab5e256957f400b039473f45d`, `eafb014c331b73cdf2b8b58ecbf222457d912798`; test commit `f864bc1cee854ddad62ef6be93008b0c3f0f7617`).
+- [x] Commit production implementation and regression directly to `main` (implementation commits `e72a24a997d492cab5e256957f400b039473f45d`, `eafb014c331b73cdf2b8b58ecbf222457d912798`; test commits `f864bc1cee854ddad62ef6be93008b0c3f0f7617`, `7a9a8b5d127220642c1efd571f36285ac0623ee8`).
 - [ ] Run gofmt and the focused SFNT font-set regression locally.
 - [ ] Inspect all root `debug.log` and `debug*.log` files after local validation and correlate the log with the exact source commit. Ignore CI results.
 
