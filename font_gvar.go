@@ -2215,6 +2215,22 @@ func newGvarSparseActiveContourSummaryBuffers(capacity int) ([]int, []int) {
 	return storage[:capacity:capacity], storage[capacity : 2*capacity : 2*capacity]
 }
 
+// newGvarSparseActiveContourWorkspaceBuffers places the alternating contour
+// lists and their IUP summaries in four disjoint windows of one allocation.
+// The lists swap roles between tuples, while the summary windows are rewritten
+// during each expansion, so all four windows can safely share this backing
+// storage without overlapping.
+func newGvarSparseActiveContourWorkspaceBuffers(capacity int) (touched, previous, firstTouched, touchedCounts []int) {
+	if capacity <= 0 {
+		return nil, nil, nil, nil
+	}
+	storage := make([]int, 4*capacity)
+	return storage[:0:capacity],
+		storage[capacity:capacity : 2*capacity],
+		storage[2*capacity : 2*capacity : 3*capacity],
+		storage[3*capacity : 4*capacity : 4*capacity]
+}
+
 // gvarTuplesCanUseCompactPhantomAccumulator reports whether every tuple
 // stays outside the outline point domain. Empty sparse tuples are harmless:
 // their validated point stream cannot contribute or require IUP workspaces.
@@ -2433,8 +2449,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			// entries. Avoid reserving one slot per glyph contour for a
 			// tuple that touches only a small subset.
 			contourCapacity := gvarSparseActiveContourCapacity(tuples[tupleIndex:], ends)
-			sparseTouchedContours, sparsePreviousContours = newGvarSparseActiveContourBuffers(contourCapacity)
-			sparseFirstTouched, sparseTouchedCounts = newGvarSparseActiveContourSummaryBuffers(contourCapacity)
+			sparseTouchedContours, sparsePreviousContours, sparseFirstTouched, sparseTouchedCounts = newGvarSparseActiveContourWorkspaceBuffers(contourCapacity)
 		}
 		// Expand sparse deltas and discover active contours in one pass.
 		// The contour-index slice is reused across tuples.
