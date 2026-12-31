@@ -4154,8 +4154,39 @@ func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
 				}
 				break
 			}
+			if t.pending > 0 {
+				t.pending--
+			}
+			close(t.changed)
+			t.changed = make(chan struct{})
 			t.mu.Unlock()
 		})
+	}
+}
+
+func (t *resourceTaskTracker) waitIdle(ctx context.Context) error {
+	if ctx == nil {
+		return errors.New("goheadless: resource task wait context must not be nil")
+	}
+	if t == nil {
+		return ctx.Err()
+	}
+	for {
+		t.mu.Lock()
+		if t.pending == 0 {
+			t.mu.Unlock()
+			return ctx.Err()
+		}
+		if t.changed == nil {
+			t.changed = make(chan struct{})
+		}
+		changed := t.changed
+		t.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-changed:
+		}
 	}
 }
 
