@@ -6,20 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   dbf16dd41..5ef653aa7  main       -> origin/main
-Updating dbf16dd41..5ef653aa7
+   021f428a9..71fda7742  main       -> origin/main
+Updating 021f428a9..71fda7742
 Fast-forward
- DEVELOPMENT_PLAN.md   | 12 ++++++++
- page.go               |  4 +++
- page_pipeline_test.go | 76 +++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 92 insertions(+)
+ DEVELOPMENT_PLAN.md   | 12 +++++++
+ page.go               | 32 +++++++++++++-----
+ page_pipeline_test.go | 89 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 125 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleStopEmitsSingleCancellationEvent$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
---- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.01s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleSupersededNavigationEmitsTerminalEvent$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageLifecycleSupersededNavigationEmitsTerminalEvent
+--- PASS: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.161s
+ok  	github.com/jilieryuyi/go-headless	0.085s
 
 ===== exit 0 =====
