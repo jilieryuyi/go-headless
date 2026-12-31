@@ -177,6 +177,7 @@ func New(options ...Option) (*Browser, error) {
 		client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig,
 		unhandledPromiseRejectionHandler: cfg.unhandledPromiseRejectionHandler,
 		pages: make(map[*Page]struct{}), contexts: make(map[*BrowserContext]struct{}),
+		closeDone: make(chan struct{}),
 	}
 	defaultContext, err := newBrowserContext(b)
 	if err != nil {
@@ -185,6 +186,19 @@ func New(options ...Option) (*Browser, error) {
 	b.defaultContext = defaultContext
 	b.contexts[defaultContext] = struct{}{}
 	return b, nil
+}
+
+// Done returns a stable channel that is closed when Browser shutdown finishes.
+// The channel is available before Close is called, so callers can safely wait
+// for shutdown even when a repeated or reentrant Close returns immediately.
+func (b *Browser) Done() <-chan struct{} {
+	if b == nil {
+		return nil
+	}
+	b.mu.Lock()
+	done := b.closeDone
+	b.mu.Unlock()
+	return done
 }
 
 // NewPage creates a page in the browser's default context.
@@ -230,6 +244,7 @@ func newBrowserContext(browser *Browser) (*BrowserContext, error) {
 		browser: browser,
 		client: &client,
 		cookieJar: jar,
+		closeDone: make(chan struct{}),
 		localStorage: make(map[string]*Storage),
 		pages: make(map[*Page]struct{}),
 	}, nil
@@ -245,6 +260,18 @@ func (c *BrowserContext) CookieJar() http.CookieJar {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.cookieJar
+}
+
+// Done returns a stable channel that is closed when the context has closed all
+// of its Pages and completed removal from the owning Browser registry.
+func (c *BrowserContext) Done() <-chan struct{} {
+	if c == nil {
+		return nil
+	}
+	c.mu.Lock()
+	done := c.closeDone
+	c.mu.Unlock()
+	return done
 }
 
 // NewContext creates an independently closable browsing context.
@@ -324,7 +351,6 @@ func (c *BrowserContext) Close() error {
 		return nil
 	}
 	c.closed = true
-	c.closeDone = make(chan struct{})
 	closeDone := c.closeDone
 	pages := make([]*Page, 0, len(c.pages))
 	for p := range c.pages {
@@ -372,7 +398,6 @@ func (b *Browser) Close() error {
 		return nil
 	}
 	b.closed = true
-	b.closeDone = make(chan struct{})
 	closeDone := b.closeDone
 	pages := make([]*Page, 0, len(b.pages))
 	for page := range b.pages {
