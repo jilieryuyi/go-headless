@@ -2232,7 +2232,10 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		for range contour {
 			point := flat[pointIndex]
 			var dx, dy float64
-			if accumX != nil {
+			if accumX != nil && len(accumX) != len(phantom) {
+				// Compact phantom-only accumulators have no outline-point
+				// entries; never interpret their first four slots as outline
+				// deltas when the glyph itself has contours.
 				dx = roundGvarTupleDelta(accumX[pointIndex], compensationX[pointIndex], gvarCorrectionAt(exactCorrectionX.values, pointIndex))
 				dy = roundGvarTupleDelta(accumY[pointIndex], compensationY[pointIndex], gvarCorrectionAt(exactCorrectionY.values, pointIndex))
 			}
