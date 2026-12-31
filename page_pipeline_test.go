@@ -26642,8 +26642,11 @@ func TestResourceTaskTrackerWaitsUntilAllTasksFinish(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("waitIdle did not return after all tasks finished")
 	}
-	if got := tracker.pending; got != 0 {
-		t.Fatalf("pending task count = %d, want 0", got)
+	tracker.mu.Lock()
+	pending := tracker.pending
+	tracker.mu.Unlock()
+	if pending != 0 {
+		t.Fatalf("pending task count = %d, want 0", pending)
 	}
 }
 
