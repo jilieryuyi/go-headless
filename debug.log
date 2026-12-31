@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   21d920a0e..2f4106383  main       -> origin/main
-Updating 21d920a0e..2f4106383
+   df8da2b6b..b6a4723af  main       -> origin/main
+Updating df8da2b6b..b6a4723af
 Fast-forward
- DEVELOPMENT_PLAN.md | 13 +++++++++++++
- font_gvar.go        | 24 ++++++++++++++++++------
- font_test.go        | 40 +++++++++++++++++++++++++++++++++++++---
- 3 files changed, 68 insertions(+), 9 deletions(-)
+ DEVELOPMENT_PLAN.md | 3 +++
+ font_test.go        | 6 +++---
+ 2 files changed, 6 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -35,7 +34,6 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/adjacent_previous_contours_share_one_reset_range
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/contiguous_previous_anchors_clear_touched_flags_as_a_range
-    font_test.go:48731: deltas after contiguous reset = X:[9 9 9 9 9 9] Y:[7 7 7 7 7 7]
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/phantom-only_previous_tuple_skips_outline_reset_work
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor
@@ -48,7 +46,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain
---- FAIL: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
+--- PASS: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_anchors_seek_directly_to_a_late_active_contour (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage (0.00s)
@@ -57,7 +55,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/adjacent_previous_contours_share_one_reset_range (0.00s)
-    --- FAIL: TestOpenTypeGvarTupleDeltaExpansion/contiguous_previous_anchors_clear_touched_flags_as_a_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/contiguous_previous_anchors_clear_touched_flags_as_a_range (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/phantom-only_previous_tuple_skips_outline_reset_work (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor (0.00s)
@@ -70,8 +68,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.072s
-FAIL
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.078s
 
-===== exit 1 =====
+===== exit 0 =====
