@@ -7045,4 +7045,17 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Fix the demonstrated compatibility regression by removing the incorrect `maxFvarAxes` map-count restriction and applying the shared bounded DeltaSetIndexMap entry limit (`1 << 16`).
 - [ ] Run focused avar 2.0 tests, related fvar/avar normalization tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — the implementation and regression are committed on `main`; local verification is pending. The avar 2.0 processing algorithm calls `axisIndexMap.map(i)` only for each actual coordinate index, so trailing map entries beyond `fvar.axisCount` are unused. The common DeltaSetIndexMap fallback applies only when a requested index exceeds a shorter map. Therefore an unused trailing entry's packed value must be structurally decodable, but its store reference is not evaluated.
+**Status:** COMPLETE — the user-provided root `debug.log` (blob SHA `5af82c8548404822716e2db60ad66aa59c5cba3d`, 25,100,037 bytes) confirms the runner fast-forwarded to `fc01a7c3`, containing the implementation, regression, and plan commits. The full local JSONL suite exited 0 (18,631 run, 18,635 pass, 7 skip, zero fail/build-fail); `go vet ./...` exited 0; both avar-focused selectors exited 0. The new 65-entry unused-tail regression and the map-count boundary test both emitted explicit run/pass events. No malformed JSONL, panic, fatal, or compile error was found. The run window was 08:02:16.653–08:02:54.406 +08:00. No additional root `debug*.log` files were present.
+
+**Acceptance:** avar 2.0 axis-index maps may carry bounded trailing entries beyond `fvar.axisCount`; the parser structurally decodes the entries, while VariationStore references are validated only for indices actually consumed by the coordinate loop. Short-map last-entry fallback and implicit mapping remain covered.
+
+## Font Stage 4816 — audit fvar minor-version instance-record extensions (2026-12-31)
+
+- [ ] Verify the fvar 1.0 InstanceRecord base sizes: coordinate payload plus four-byte header, with an optional two-byte PostScriptNameID.
+- [ ] Verify the minor-version compatibility rule for extension bytes appended after the known InstanceRecord fields.
+- [ ] Check the ambiguous `minimumInstanceRecordSize + 1` case: reject a partial PostScriptNameID in fvar 1.0, but determine whether a later minor version can use that byte as a compatible extension when the optional PostScriptNameID is absent.
+- [ ] Add regression coverage to the existing `font_test.go`; do not create a new test file.
+- [ ] Change production behavior only if the specification-backed compatibility case is currently rejected.
+- [ ] Run focused fvar tests, related variation normalization tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — source inspection shows the parser accepts future minor versions and skips declared record extensions, but unconditionally rejects instance record sizes exactly one byte larger than the coordinate-plus-header minimum. Verify whether that conflicts with the specification's forward-compatible extension rule before modifying the parser.
