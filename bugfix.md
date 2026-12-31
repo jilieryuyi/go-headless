@@ -7011,3 +7011,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression:** Add `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` to the existing `font_test.go`; axis 0 is outside support while axis 1 has invalid support ordering. No new test file.
 - **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2160 — reject extended fvar record sizes in version 1.0
+
+- **Symptom:** VariationAxes accepted oversized VariationAxisRecord and InstanceRecord entries in an fvar 1.0 table when the extra bytes were present.
+- **Root cause:** The parser used declared record sizes to skip extension bytes for every minor version, although the fvar 1.0 specification defines an exact 20-byte axis record and only two legal instance record sizes.
+- **Fix:** For minor version 0, require axisSize == 20 and instanceSize == 4 + axisCount*4 or 6 + axisCount*4. Continue accepting compatible declared extensions for later minor versions.
+- **Coverage:** Extend TestFontVariationAxesRejectMalformedFvarTables in font_test.go with oversized-but-complete fvar 1.0 axis and instance records. Existing TestFontVariationAxesAcceptsExtendedRecords continues to cover later-minor extensions. No new test file.
+- **Specification:** https://learn.microsoft.com/en-us/typography/opentype/spec/fvar.
+- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution.
+- **CI:** Ignored completely.

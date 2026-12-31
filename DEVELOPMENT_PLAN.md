@@ -7258,3 +7258,15 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS — the first validation pass checks support tuples and normalized coordinates before scalar evaluation. Add explicit NaN and out-of-range later-axis cases while an earlier axis is outside support, keeping coverage in font_test.go.
 
 **Acceptance:** A valid first-axis out-of-support result must not hide NaN or out-of-range normalized coordinates on subsequent axes.
+
+## Font Stage 4828 — enforce fvar 1.0 record-size constraints (2026-12-31)
+
+- [x] Compare fvar record-size parsing with the OpenType 1.9.1 table definition.
+- [x] Require VariationAxisRecord size 20 and InstanceRecord size exactly 4 + axisCount*4 or 6 + axisCount*4 for minor version 0.
+- [x] Preserve compatible extended axis and instance records for later minor versions.
+- [x] Add malformed fvar 1.0 regressions to the existing font_test.go; do not add a new test file.
+- [ ] Run formatting, focused malformed-fvar tests, related variation tests, go vet ./..., and the full local JSONL suite; inspect every root debug*.log. Ignore CI results.
+
+**Status:** IN PROGRESS — the parser currently accepts oversized fvar 1.0 axis and instance records when the declared extension bytes are present, although those sizes are only defined for later minor-version extensions. Production validation and regression coverage have been added; local verification is pending.
+
+**Acceptance:** fvar 1.0 accepts only its specified record sizes, while future-minor extension compatibility remains intact.

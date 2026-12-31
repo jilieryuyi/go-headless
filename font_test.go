@@ -13997,6 +13997,19 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 		{name: "invalid reserved field", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[6:], 0); return data }},
 		{name: "too many axes", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[8:], 65); return data }},
 		{name: "invalid axis record size", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[10:], 19); return data }},
+		{name: "extended axis record in fvar 1.0", mutate: func(data []byte) []byte {
+			data = append(data, 0)
+			binary.BigEndian.PutUint16(data[10:], 21)
+			return data
+		}},
+		{name: "extended instance record in fvar 1.0", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 13)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 13)
+			binary.BigEndian.PutUint16(data[36:], 2)
+			binary.BigEndian.PutUint32(data[40:], uint32(int32(400*65536)))
+			return data
+		}},
 		{name: "axes offset overlaps header", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[4:], 12); return data }},
 		{name: "truncated axis record", mutate: func(data []byte) []byte { return data[:35] }},
 		{name: "invalid axis range", mutate: func(data []byte) []byte { binary.BigEndian.PutUint32(data[20:], uint32(int32(500*65536))); return data }},

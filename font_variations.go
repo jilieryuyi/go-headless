@@ -601,6 +601,9 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	if axisSize < fvarAxisSize {
 		return nil, fmt.Errorf("goheadless: invalid fvar axis record size %d", axisSize)
 	}
+	if minor == 0 && axisSize != fvarAxisSize {
+		return nil, fmt.Errorf("goheadless: invalid fvar 1.0 axis record size %d", axisSize)
+	}
 	if axesOffset < fvarHeaderSize || axesOffset > len(table) {
 		return nil, fmt.Errorf("goheadless: invalid fvar axes offset")
 	}
@@ -613,12 +616,13 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 		if instanceSize < minimumInstanceRecordSize {
 			return nil, fmt.Errorf("goheadless: invalid fvar instance record size %d", instanceSize)
 		}
-		// In fvar 1.0, the only legal sizes are the coordinate payload
-		// plus the four-byte header, optionally followed by a two-byte
-		// PostScriptNameID. A later minor version may append compatible
-		// extension bytes even when that optional field is absent.
-		if instanceSize == minimumInstanceRecordSize+1 && minor == 0 {
-			return nil, fmt.Errorf("goheadless: truncated fvar instance PostScript name ID")
+		// fvar 1.0 permits exactly the coordinate payload plus its
+		// four-byte header, optionally followed by a two-byte
+		// PostScriptNameID. Compatible extension bytes are only defined
+		// by later minor versions.
+		if minor == 0 && instanceSize != minimumInstanceRecordSize &&
+			instanceSize != minimumInstanceRecordSize+2 {
+			return nil, fmt.Errorf("goheadless: invalid fvar 1.0 instance record size %d", instanceSize)
 		}
 		if instanceCount > (len(table)-axesEnd)/instanceSize {
 			return nil, fmt.Errorf("goheadless: truncated fvar instance records")
