@@ -1449,9 +1449,10 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	return exactFloat64Sum(result, compensation, &compensationCompensation), nil
 }
 
-// exactFloat64Sum rounds the exact sum of three finite float64 values once.
-// 2200 bits cover the full binary exponent span of float64 (including
-// subnormals), plus the carry bits required when adding three values.
+// exactFloat64Sum rounds the exact sum of two float64 accumulators and
+// the exact multi-term second-level correction accumulator once. The
+// precision covers 65,535 float64 terms across the full exponent span,
+// including subnormals, plus the carry bits required by their sum.
 const exactFloat64SumPrecision = 2200
 
 func exactFloat64Sum(a, b float64, correction *big.Float) float64 {
