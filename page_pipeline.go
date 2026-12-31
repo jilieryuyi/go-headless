@@ -859,8 +859,9 @@ func closeResourceFetchResults(results []resourceFetchResult) {
 // fetchResource gives custom fetchers an isolated request and response boundary.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	var taskErr error
-	finishTask := resourceTaskTrackerFromContext(ctx).start(request)
-	defer func() { finishTask(taskErr) }()
+	var taskResponse *ResourceResponse
+	finishTask := resourceTaskTrackerFromContext(ctx).startWithResponse(request)
+	defer func() { finishTask(taskResponse, taskErr) }()
 	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
 	if response != nil {
 		// Fetch transfers ownership of its response body when it returns a
@@ -876,6 +877,7 @@ func fetchResource(ctx context.Context, fetcher ResourceFetcher, request Resourc
 		return nil, taskErr
 	}
 	retained := cloneResourceResponse(response)
+	taskResponse = retained
 	if tracker := resourceTaskTrackerFromContext(ctx); tracker != nil && tracker.page != nil {
 		if processErr := tracker.page.processResourceResponse(ctx, retained); processErr != nil {
 			taskErr = redactResourceFetchError(processErr)
@@ -4425,21 +4427,29 @@ func (state resourceTaskState) String() string {
 }
 
 type resourceTaskSnapshot struct {
-	ID      uint64
-	Request ResourceRequest
-	State   resourceTaskState
-	Err     string
+	ID           uint64
+	Request      ResourceRequest
+	State        resourceTaskState
+	Err          string
+	FinalURL     *url.URL
+	StatusCode   int
+	ContentType  string
+	BytesReceived int64
 }
 
 // ResourceTaskSnapshot is an immutable view of one resource fetch in the most
 // recently started Page navigation. Request URL and headers are copied; parser
 // node references are intentionally omitted.
 type ResourceTaskSnapshot struct {
-	NavigationID uint64
-	ID           uint64
-	Request      ResourceRequest
-	State        string
-	Err          string
+	NavigationID  uint64
+	ID            uint64
+	Request       ResourceRequest
+	State         string
+	Err           string
+	FinalURL      *url.URL
+	StatusCode    int
+	ContentType   string
+	BytesReceived int64
 }
 
 // ResourceTasks returns an isolated snapshot of resource fetches registered by
@@ -4485,7 +4495,9 @@ func resourceTaskSnapshotForPublic(navigationID uint64, internal resourceTaskSna
 	return ResourceTaskSnapshot{
 		NavigationID: navigationID, ID: internal.ID,
 		Request: cloneResourceTaskRequest(internal.Request),
-		State:   internal.State.String(), Err: internal.Err,
+		State: internal.State.String(), Err: internal.Err,
+		FinalURL: cloneURL(internal.FinalURL), StatusCode: internal.StatusCode,
+		ContentType: internal.ContentType, BytesReceived: internal.BytesReceived,
 	}
 }
 
@@ -4509,8 +4521,15 @@ type resourceTaskTracker struct {
 type resourceTaskTrackerContextKey struct{}
 
 func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
+	finish := t.startWithResponse(request)
+	return func(err error) { finish(nil, err) }
+}
+
+// startWithResponse records transport metadata alongside the terminal task state.
+// The response is read-only here; only scalar metadata and a copied URL are retained.
+func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*ResourceResponse, error) {
 	if t == nil {
-		return func(error) {}
+		return func(*ResourceResponse, error) {}
 	}
 	t.mu.Lock()
 	if t.changed == nil {
@@ -4527,13 +4546,19 @@ func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
 		page.dispatchResourceTaskEvent(ResourceTaskEvent{Type: ResourceTaskEventStarted, Task: resourceTaskSnapshotForPublic(navigationID, started)})
 	}
 	var once sync.Once
-	return func(err error) {
+	return func(response *ResourceResponse, err error) {
 		once.Do(func() {
 			t.mu.Lock()
 			var terminal resourceTaskSnapshot
 			for i := range t.tasks {
 				if t.tasks[i].ID != id {
 					continue
+				}
+				if response != nil {
+					t.tasks[i].FinalURL = cloneURL(response.FinalURL)
+					t.tasks[i].StatusCode = response.StatusCode
+					t.tasks[i].ContentType = response.Header.Get("Content-Type")
+					t.tasks[i].BytesReceived = int64(len(response.Body))
 				}
 				switch {
 				case err == nil:
@@ -4603,6 +4628,7 @@ func (t *resourceTaskTracker) snapshot() []resourceTaskSnapshot {
 	copy(result, t.tasks)
 	for i := range result {
 		result[i].Request = cloneResourceRequest(result[i].Request)
+		result[i].FinalURL = cloneURL(result[i].FinalURL)
 	}
 	return result
 }

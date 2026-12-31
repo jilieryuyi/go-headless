@@ -39245,3 +39245,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — production correction committed; local verification pending. The failure revealed duplicate parser calls caused by parsing once in the caller and again during import discovery. The fix reuses those parsed models while preserving the expanded-root reparse only when imported source is inserted.
 
 **Acceptance:** Each stylesheet source is parsed once for import discovery at each recursion level; canceled imports are not parsed, and the expanded root is reparsed only when imported source has actually been inserted.
+
+
+## Resource Loading Stage 2AJ — attach response metadata to resource task snapshots (2027-01-01)
+
+- [x] Verify Stage 2AI against source commit 5fed3a2da91fcdd7018ba79d22536e7f50ec250f using root debug.log Blob SHA 2615b48494c0ac32d154ef3d8cd0678a0a02835f (1,837 bytes): gofmt succeeded and all six focused CSS parser/import/cancellation tests passed.
+- [x] Extend public and internal resource task snapshots with final response URL, HTTP status, Content-Type, and received body byte count.
+- [x] Capture response metadata at the fetch task's terminal transition, preserving metadata for a downloaded response even when a post-download processor fails.
+- [x] Keep response metadata detached: clone final URLs into internal/public snapshots and never retain response bodies or mutable headers.
+- [x] Preserve the existing start(error) tracker helper for direct tracker callers while fetchResource uses the response-aware completion path.
+- [ ] Run gofmt and focused resource-task snapshot/event/fetch/processor/lifecycle regressions against this source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+
+**Status:** IN_PROGRESS — response metadata is now connected to the resource task lifecycle; local verification pending.
+
+**Acceptance:** Completed or processor-failed fetch tasks expose final URL, HTTP status, Content-Type, and received bytes through isolated snapshots/events; failed-before-response and canceled-before-response tasks keep zero-value response metadata.

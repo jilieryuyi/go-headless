@@ -26715,6 +26715,15 @@ func TestFetchResourceTracksNavigationTaskOutcomes(t *testing.T) {
 		tasks[0].Request.Order != 3 {
 		t.Fatalf("tracked request metadata = %#v, want original stylesheet request", tasks[0].Request)
 	}
+	if tasks[0].BytesReceived != int64(len(response.Body)) {
+		t.Fatalf("tracked bytes = %d, want %d", tasks[0].BytesReceived, len(response.Body))
+	}
+	if tasks[0].FinalURL == nil || tasks[0].FinalURL.String() != response.FinalURL.String() {
+		t.Fatalf("tracked final URL = %v, want %v", tasks[0].FinalURL, response.FinalURL)
+	}
+	if tasks[0].StatusCode != response.StatusCode || tasks[0].ContentType != response.Header.Get("Content-Type") {
+		t.Fatalf("tracked response metadata = status %d content-type %q, want status %d content-type %q", tasks[0].StatusCode, tasks[0].ContentType, response.StatusCode, response.Header.Get("Content-Type"))
+	}
 }
 
 func TestFetchResourceMarksCanceledNavigationTask(t *testing.T) {
