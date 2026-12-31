@@ -8763,13 +8763,13 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4936 — fill single-anchor int64 IUP ranges directly (2026-12-31)
 
-- [ ] Apply the unique touched-index prefix/suffix fill to the int64 IUP helper used by sparse tuple expansion.
-- [ ] Remove per-point touched-bitmap reads from this single-anchor hot path while preserving the anchor delta.
-- [ ] Keep zero-anchor, two-anchor, and multi-anchor interpolation behavior unchanged; allocate no scratch storage.
-- [ ] Run `gofmt -w font_gvar.go`.
-- [ ] Run focused GVAR IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
-- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+- [x] Apply the unique touched-index prefix/suffix fill to the int64 IUP helper used by sparse tuple expansion.
+- [x] Remove per-point touched-bitmap reads from this single-anchor hot path while preserving the anchor delta.
+- [x] Keep zero-anchor, two-anchor, and multi-anchor interpolation behavior unchanged; allocate no scratch storage.
+- [x] Run `gofmt -w font_gvar.go`.
+- [x] Run focused GVAR IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [x] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The int64 helper now fills the prefix and suffix around the sole touched point directly, matching the already-validated int32 path and avoiding redundant bitmap reads during sparse tuple IUP.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `293ca0d0571ba7b85ec60636ddc79555e8291e84`) pulled through `5298e8fb0`, including production commit `a24542b7b07d907afa44bbf030c7c39be551543f`; gofmt and all five focused selectors exited 0. The int64 helper now fills the ranges around its sole touched anchor directly, avoiding redundant touched-bitmap reads in sparse tuple IUP.
 
 **Acceptance:** The sole explicit int64 delta is propagated to every other contour point, the anchor remains unchanged, and focused GVAR regressions pass without additional allocations.
