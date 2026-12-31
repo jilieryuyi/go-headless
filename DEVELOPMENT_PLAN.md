@@ -8576,6 +8576,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Initial contour-index workspace now scales with the first sparse tuple's entry count rather than the full glyph contour count, without restricting later slice growth.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `a1e53cf20f91cc8391bfa7fc10d92da5ad29aaf0`) pulled through `09fc534ed`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Initial active-contour index capacity now scales with the smaller of contour count and first sparse tuple entry count.
 
 **Acceptance:** Sparse tuples touching few contours avoid reserving O(C) index capacity; tuples touching many contours still grow correctly; active contour ordering, IUP, phantom deltas, and reusable-allocation behavior remain unchanged.
+
+
+## Font Stage 4924 — stop contour discovery at the phantom-point suffix (2026-12-31)
+
+- [x] Validate Stage 4923 from root `debug.log` (Blob SHA `a1e53cf20f91cc8391bfa7fc10d92da5ad29aaf0`); it pulled through `09fc534ed` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Confirm the active-contour scratch capacity reduction preserves tuple-to-tuple reuse and all focused allocation/application regressions.
+- [x] Identify avoidable discovery work: sparse point indices are validated as nondecreasing, so phantom point indices can only appear after all outline point indices.
+- [x] Stop contour discovery immediately at the first phantom point instead of iterating the remaining phantom suffix.
+- [x] Leave phantom delta expansion and accumulation unchanged; malformed ordering/ranges continue to be rejected by sparse tuple validation.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active-contour discovery now exits at the first phantom index, avoiding work proportional to the phantom suffix while preserving explicit phantom delta processing.
+
+**Acceptance:** Outline contour discovery is identical for valid sorted sparse tuples; phantom deltas are still accumulated; malformed point ordering and out-of-range indices still return errors; focused application, IUP, and allocation tests pass.
