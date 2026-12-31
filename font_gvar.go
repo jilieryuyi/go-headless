@@ -998,6 +998,17 @@ func summarizeGvarSparseContourAnchorsFrom(points []uint16, pointIndex, start, e
 	for pointIndex < len(points) && int(points[pointIndex]) < start {
 		pointIndex++
 	}
+	return summarizeGvarSparseContourAnchorsFromCursor(points, pointIndex, start, end)
+}
+
+// summarizeGvarSparseContourAnchorsFromCursor consumes an already positioned
+// cursor. The sparse expansion loop maintains this invariant between active
+// contours, so it can avoid repeating the defensive seek loop for every
+// contour. points[pointIndex] is either at/after start or the stream is done.
+func summarizeGvarSparseContourAnchorsFromCursor(points []uint16, pointIndex, start, end int) (firstTouched, touchedCount, nextPointIndex int) {
+	if pointIndex < 0 {
+		pointIndex = 0
+	}
 	firstTouched = -1
 	previous := -1
 	for pointIndex < len(points) {
@@ -1724,7 +1735,7 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		end := contourEnds[contourIndex]
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
-		firstTouched, touchedCount, nextSparseAnchorIndex := summarizeGvarSparseContourAnchorsFrom(tuple.points, sparseAnchorIndex, start, end)
+		firstTouched, touchedCount, nextSparseAnchorIndex := summarizeGvarSparseContourAnchorsFromCursor(tuple.points, sparseAnchorIndex, start, end)
 		sparseAnchorIndex = nextSparseAnchorIndex
 		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(
 			contourPoints,
