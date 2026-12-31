@@ -39697,3 +39697,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** A late successful document response from a superseded child-frame candidate must be released before returning the supersession result; the replacement child document remains authoritative.
+
+
+## Navigation Stage 19 — release late successful child-frame stylesheet responses (2027-01-01)
+
+- [x] Inspect the child-frame external stylesheet fetch completion path and identify that the Frame-generation guard ran before ownership transfer into `childResources`.
+- [x] Close a successful stylesheet response immediately when the owning Frame generation has already been superseded after Fetch returns.
+- [x] Extend the existing child document fetch test double and `page_test.go` with a deterministic late-success child stylesheet regression; verify supersession classification and preservation of the replacement child Document and URL.
+- [ ] Run gofmt and the focused late-success child stylesheet regression with the late-success/late-error child document and serial child CSS import supersession regressions. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A successful external stylesheet response returned after its child Frame navigation is superseded must be released before the stale candidate returns; it must not be parsed, observed, or committed, and the replacement child document remains authoritative.

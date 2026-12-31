@@ -1193,6 +1193,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		loaded, fetchErr := fetchResource(navigationCtx, page.pipeline.fetcher, request, stylesheetLimit, budget)
 		if err := checkFrameNavigation(); err != nil {
+			// A successful late response has not entered childResources yet.
+			// Release it before returning the supersession result.
+			closeResourceResponseBody(loaded)
 			return err
 		}
 		if fetchErr != nil {
