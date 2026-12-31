@@ -24770,4 +24770,25 @@ func TestPageNetworkEventsReportFetchFailures(t *testing.T) {
 	if !reflect.DeepEqual(observed, []NetworkEventType{NetworkEventRequestStarted, NetworkEventRequestFailed}) {
 		t.Fatalf("network event sequence = %v, want request-started then request-failed", observed)
 	}
+
+	panicPage := &Page{}
+	var hookFailure error
+	panicPage.OnNetworkEvent(func(event NetworkEvent) {
+		if event.Type == NetworkEventRequestStarted {
+			panic("synthetic network hook panic")
+		}
+		if event.Type == NetworkEventRequestFailed {
+			hookFailure = event.Err
+		}
+	})
+	panicFetcher := &pageNetworkHookFetcher{page: panicPage, next: networkHookFailureFetcher{}}
+	_, panicErr := panicFetcher.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet, Initiator: "link",
+	}, 1024, NewResourceBudget(2048))
+	if panicErr == nil || !strings.Contains(panicErr.Error(), "synthetic network hook panic") {
+		t.Fatalf("network hook panic error = %v, want contained hook panic", panicErr)
+	}
+	if hookFailure == nil || !strings.Contains(hookFailure.Error(), "synthetic network hook panic") {
+		t.Fatalf("terminal failure event error = %v, want the request hook panic", hookFailure)
+	}
 }
