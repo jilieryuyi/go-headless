@@ -6,24 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1c5bd08fb..dda4490d4  main       -> origin/main
-Updating 1c5bd08fb..dda4490d4
+   3675ebc69..96f5d8c64  main       -> origin/main
+Updating 3675ebc69..96f5d8c64
 Fast-forward
- DEVELOPMENT_PLAN.md | 34 +++++++++++++++++++-----
- page.go             | 13 +++++++++
- page_test.go        | 76 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 117 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md | 10 ++++++++++
+ page.go             | 26 +++++++++++++++++++++-----
+ page_test.go        |  5 +++--
+ 3 files changed, 34 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus|TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing|TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus)$' -count=1 -v -timeout=180s =====
 === RUN   TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing
-    page_test.go:27023: old child navigation error = <nil>, want superseded navigation error
---- FAIL: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.01s)
+--- PASS: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.01s)
 === RUN   TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus
 --- PASS: TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.081s
-FAIL
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.164s
 
-===== exit 1 =====
+===== exit 0 =====
