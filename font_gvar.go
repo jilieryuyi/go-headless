@@ -1246,7 +1246,6 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	return result, nil
 }
 
-
 func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool) error {
 	pointCount := len(outlinePoints) + 4
 	if tuple == nil || tuple.allPoints {

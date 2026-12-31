@@ -77579,7 +77579,6 @@ func TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage(t *testin
 	}
 }
 
-
 func TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage(t *testing.T) {
 	outline := GlyphOutline{Contours: [][]GlyphPoint{{
 		{X: 0, Y: 0, OnCurve: true},
@@ -77589,8 +77588,8 @@ func TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage(t *testing.T
 		tuples := make([]decodedGvarTupleVariation, count)
 		for i := range tuples {
 			tuples[i] = decodedGvarTupleVariation{
-				peak: []float64{1},
-				points: []uint16{0, 1, 2},
+				peak:    []float64{1},
+				points:  []uint16{0, 1, 2},
 				xDeltas: []int16{2, 4, 6},
 				yDeltas: []int16{-2, -4, -6},
 			}

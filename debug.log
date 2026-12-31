@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   dada6efa0..3a1ea0ef3  main       -> origin/main
-Updating dada6efa0..3a1ea0ef3
+   416e1c5c0..bb76b88c0  main       -> origin/main
+Updating 416e1c5c0..bb76b88c0
 Fast-forward
- DEVELOPMENT_PLAN.md | 18 +++++++++++++++++-
- font_gvar.go        | 13 +++++++++++++
- font_test.go        | 46 ++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 76 insertions(+), 1 deletion(-)
+ DEVELOPMENT_PLAN.md | 16 ++++++++++++++
+ font_gvar.go        | 63 ++++++++++++++++++++++++++++++++++++++++++++++++-----
+ font_test.go        | 48 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 122 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,53 +21,26 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget|TestOpenTypeGvarTupleApplicationToOutline)$' -count=1 -v -timeout=180s =====
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
-=== RUN   TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget
---- PASS: TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.112s
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\font_gvar.go:1089:6: declared and not used: sparseX
+.\font_gvar.go:1089:15: declared and not used: sparseY
+.\font_gvar.go:1090:6: declared and not used: sparseTouched
+.\font_gvar.go:1444:6: undefined: sparseX
+.\font_gvar.go:1445:4: undefined: sparseX
+.\font_gvar.go:1446:4: undefined: sparseY
+.\font_gvar.go:1447:4: undefined: sparseTouched
+.\font_gvar.go:1449:64: undefined: sparseX
+.\font_gvar.go:1449:73: undefined: sparseY
+.\font_gvar.go:1449:82: undefined: sparseTouched
+.\font_gvar.go:1449:82: too many errors
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+# github.com/jilieryuyi/go-headless
+# [github.com/jilieryuyi/go-headless]
+vet.exe: .\font_gvar.go:1089:6: declared and not used: sparseX
 
-===== exit 0 =====
+===== exit 1 =====
