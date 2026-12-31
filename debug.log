@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   2bbb3c3f3..2e10c2486  main       -> origin/main
-Updating 2bbb3c3f3..2e10c2486
+   d950290d7..a0b23b3a4  main       -> origin/main
+Updating d950290d7..a0b23b3a4
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 ++++++++++++++++----
- font_gvar.go        |  9 ++++++---
- font_test.go        | 27 +++++++++++++++++++++++++++
- 3 files changed, 49 insertions(+), 7 deletions(-)
+ DEVELOPMENT_PLAN.md | 15 +++++++++++++++
+ font_gvar.go        | 51 +++++++++++++++++++++++++++++++++++++++------------
+ font_test.go        |  2 ++
+ 3 files changed, 56 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
@@ -53,6 +53,8 @@ Fast-forward
 --- PASS: TestOpenTypeGvarTupleApplicationPreservesProductResidualAcrossCancellation (0.00s)
 === RUN   TestOpenTypeGvarTupleScalarEvaluation
 === RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_factor_retains_exact_quotient_before_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_factor_retains_exact_quotient_before_product
 === RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_mixed-sign_product
 === RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_with_exact_peak_factor
 === RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_within_peak_range
@@ -198,8 +200,10 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
 === RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
 === RUN   TestOpenTypeGvarTupleScalarEvaluation/decoded_tuple_uses_stored_region_metadata
---- PASS: TestOpenTypeGvarTupleScalarEvaluation (0.00s)
+--- PASS: TestOpenTypeGvarTupleScalarEvaluation (0.01s)
     --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_factor_retains_exact_quotient_before_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_factor_retains_exact_quotient_before_product (0.00s)
     --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_mixed-sign_product (0.00s)
     --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_with_exact_peak_factor (0.00s)
     --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_within_peak_range (0.00s)
@@ -350,6 +354,6 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero
 --- PASS: TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.886s
+ok  	github.com/jilieryuyi/go-headless	2.292s
 
 ===== exit 0 =====
