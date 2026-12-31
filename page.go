@@ -24,6 +24,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	headlessjs "github.com/jilieryuyi/go-headless/js"
@@ -67,7 +68,7 @@ type Page struct {
 	onChange     []func(*Document)
 	onRequest      []func(*http.Request, *http.Response)
 	onRequestError []func(*http.Request, error)
-	onNetworkEvent []func(NetworkEvent)
+	onNetworkEvent []*pageNetworkObserver
 }
 
 // navigationController owns the sequencing and cancellation state for a
@@ -4486,9 +4487,50 @@ func (p *Page) OnNetworkEvent(callback func(NetworkEvent)) {
 	if p == nil || callback == nil {
 		return
 	}
+	observer := &pageNetworkObserver{callback: callback}
+	observer.active.Store(true)
 	p.jsMu.Lock()
-	p.onNetworkEvent = append(p.onNetworkEvent, callback)
+	p.onNetworkEvent = append(p.onNetworkEvent, observer)
 	p.jsMu.Unlock()
+}
+
+// OnNetworkEventContext registers a network observer until ctx is canceled.
+// The returned unregister function is idempotent. Cancellation deactivates the
+// observer before removing it, so a callback captured by an in-flight dispatch
+// snapshot is skipped unless it has already passed its active check.
+func (p *Page) OnNetworkEventContext(ctx context.Context, callback func(NetworkEvent)) func() {
+	if p == nil || ctx == nil || callback == nil || ctx.Err() != nil {
+		return func() {}
+	}
+	observer := &pageNetworkObserver{callback: callback}
+	observer.active.Store(true)
+	p.jsMu.Lock()
+	p.onNetworkEvent = append(p.onNetworkEvent, observer)
+	p.jsMu.Unlock()
+
+	var once sync.Once
+	remove := func() {
+		once.Do(func() {
+			observer.active.Store(false)
+			p.jsMu.Lock()
+			for i, registered := range p.onNetworkEvent {
+				if registered == observer {
+					p.onNetworkEvent = append(p.onNetworkEvent[:i], p.onNetworkEvent[i+1:]...)
+					break
+				}
+			}
+			p.jsMu.Unlock()
+		})
+	}
+	stop := context.AfterFunc(ctx, remove)
+	unregister := func() {
+		stop()
+		remove()
+	}
+	if ctx.Err() != nil {
+		unregister()
+	}
+	return unregister
 }
 
 // OnRequestError registers a handler for panics raised by OnRequest callbacks.
