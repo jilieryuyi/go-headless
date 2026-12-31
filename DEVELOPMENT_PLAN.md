@@ -8253,3 +8253,19 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active all-points simple-glyph tuples no longer allocate an intermediate expanded `[]GlyphPoint`; the shared accumulation buffers are reused across the entire tuple loop. Production commit: `ce28cbee415cc3c04fac8d25f60b4e2ef84819c9`; allocation regression commit: `761af6a77093b6b746857f1a2eafa84cabecbc1d`; expected-value correction commit: `c0e8c7af9f75e4ba65d53982a8ca9a41cc5e8e96`.
 
 **Acceptance:** Applying additional all-points tuples does not add per-tuple point-domain result allocations, and exact accumulated outline/phantom deltas remain unchanged.
+
+
+## Font Stage 4906 — reuse sparse simple-glyph GVAR tuple work buffers (2026-12-31)
+
+- [x] Add a sparse tuple expansion helper that fills caller-owned X/Y/touched buffers and performs IUP without allocating a per-tuple result slice.
+- [x] Lazily allocate the sparse work buffers once per outline application and clear/reuse them across active sparse tuples.
+- [x] Preserve the phantom-only fixed-size path and the all-points direct accumulation path.
+- [x] Add a one-versus-eight sparse tuple allocation regression and exact outline/phantom checks in the existing `font_test.go`.
+- [x] Keep implementation and regression in existing font files; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the sparse allocation/application regression and focused tuple/IUP tests.
+- [ ] Inspect fresh root-level `debug*.log` output and correlate the test run with the production/test commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Stage 4905 remains LOCAL VALIDATION PENDING because the available log did not execute its new allocation regression. Stage 4906 reuses three point-domain scratch buffers across sparse tuples and accumulates their interpolated deltas directly into the compensated accumulators. Production, regression-test, and plan commits will be recorded after the sequential updates complete.
+
+**Acceptance:** Active sparse tuple count no longer increases point-domain scratch/result allocations, while sparse duplicate accumulation, IUP interpolation, phantom deltas, tuple order, and existing rounding behavior remain intact.
