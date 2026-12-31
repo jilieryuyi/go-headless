@@ -788,20 +788,24 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 	if pointCount == 0 {
 		return nil
 	}
-	refs := make([]int, 0, pointCount)
+	firstTouched, touchedCount := -1, 0
 	for i, isTouched := range touched {
-		if isTouched {
-			refs = append(refs, i)
+		if !isTouched {
+			continue
 		}
+		if firstTouched < 0 {
+			firstTouched = i
+		}
+		touchedCount++
 	}
-	switch len(refs) {
+	switch touchedCount {
 	case 0:
 		for i := range deltas {
 			deltas[i] = 0
 		}
 		return nil
 	case 1:
-		value := deltas[refs[0]]
+		value := deltas[firstTouched]
 		for i := range deltas {
 			if !touched[i] {
 				deltas[i] = value
@@ -810,17 +814,22 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 		return nil
 	}
 
-	// Interpolate each cyclic interval between consecutive touched points.
-	// This naturally handles contours whose first or last point is untouched.
-	for refIndex, start := range refs {
-		end := refs[(refIndex+1)%len(refs)]
-		x1, x2 := coordinates[start], coordinates[end]
-		d1, d2 := deltas[start], deltas[end]
+	// Walk the contour once from the first touched point. Processing the
+	// first point again closes the final cyclic interval without allocating
+	// a temporary list of touched-point indices.
+	previous := firstTouched
+	for step := 1; step <= pointCount; step++ {
+		end := (firstTouched + step) % pointCount
+		if !touched[end] {
+			continue
+		}
+		x1, x2 := coordinates[previous], coordinates[end]
+		d1, d2 := deltas[previous], deltas[end]
 		if x1 > x2 {
 			x1, x2 = x2, x1
 			d1, d2 = d2, d1
 		}
-		for point := (start + 1) % pointCount; point != end; point = (point + 1) % pointCount {
+		for point := (previous + 1) % pointCount; point != end; point = (point + 1) % pointCount {
 			if touched[point] {
 				continue
 			}
@@ -842,6 +851,7 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 				deltas[point] = interpolateGvarIUPDelta(x1, x2, x, d1, d2)
 			}
 		}
+		previous = end
 	}
 	return nil
 }
