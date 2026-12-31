@@ -1506,7 +1506,10 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched); err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
-		for point := range sparseX {
+		for point, isTouched := range sparseTouched {
+			if !isTouched {
+				continue
+			}
 			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
 			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, sparseY[point], scalar)
 		}
