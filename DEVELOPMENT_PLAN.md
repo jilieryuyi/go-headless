@@ -39000,8 +39000,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** IMPLEMENTED; focused local verification pending. The API returns an idempotent unregister function, and cancellation automatically removes the observer using the existing registration contract. The implementation does not spawn a dedicated goroutine per observer. No external dependency was added.
 
-**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters
- -count=1 -v -timeout=180s`.
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters$' -count=1 -v -timeout=180s`.
 
 ### Stage 2P feedback correction — remove obsolete Close local (2027-01-01)
 
