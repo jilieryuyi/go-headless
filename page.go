@@ -3549,6 +3549,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		}
 		return err
 	}
+	if err := candidate.waitForResourceTasks(navigationCtx); err != nil {
+		return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+	}
 	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil {
 		return err
 	}
