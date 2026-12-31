@@ -39540,3 +39540,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** A custom embedded stylesheet processor that returns an ordinary error after its child Frame generation has been superseded must produce the standard superseded-navigation outcome; the replacement document remains committed.
+
+
+## Navigation Stage 7 — stop main-frame stylesheet processing after re-entrant observer supersession (2027-01-01)
+
+- [x] Inspect the main-frame stylesheet response path and identify that it checked only context cancellation after OnRequest; a synchronous observer can publish a replacement navigation generation before the old context cancellation is observed.
+- [x] Check the Page navigation sequence immediately after stylesheet request observers and after both initial and expanded stylesheet parser calls, before stale status or parser results can escape.
+- [x] Add a focused regression in the existing page_test.go where an OnRequest callback synchronously navigates to a replacement document while handling the old stylesheet response.
+- [ ] Run gofmt and the focused re-entrant observer supersession test plus adjacent main-frame navigation observer/cancellation tests. Inspect all root debug*.log files and correlate log Blob SHA/time with the tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** Once a main-frame resource observer starts a replacement navigation, the superseded candidate stops before stylesheet status handling, parsing, import expansion, or commit; the replacement document remains authoritative.

@@ -3276,6 +3276,12 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 			response.Request = request
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			p.navigation.mu.Lock()
+			requestSuperseded := navigationSeq != p.navigation.sequence
+			p.navigation.mu.Unlock()
+			if requestSuperseded {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
@@ -3288,6 +3294,15 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			}
 			source := string(loaded.Body)
 			model, parseErr := processor.ParseStylesheet(navigationCtx, source, finalStylesheetURL)
+			p.navigation.mu.Lock()
+			parseSuperseded := navigationSeq != p.navigation.sequence
+			p.navigation.mu.Unlock()
+			if parseSuperseded {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
+			}
+			if err := navigationCtx.Err(); err != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+			}
 			if parseErr != nil {
 				return fmt.Errorf("goheadless: parse stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr)
 			}
@@ -3301,6 +3316,15 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			}
 			if expandedSource != source {
 				model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalStylesheetURL)
+				p.navigation.mu.Lock()
+				expandedParseSuperseded := navigationSeq != p.navigation.sequence
+				p.navigation.mu.Unlock()
+				if expandedParseSuperseded {
+					return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
+				}
+				if err := navigationCtx.Err(); err != nil {
+					return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
+				}
 				if parseErr != nil {
 					return fmt.Errorf("goheadless: parse expanded stylesheet %s: %w", finalStylesheetURL.Redacted(), parseErr)
 				}
