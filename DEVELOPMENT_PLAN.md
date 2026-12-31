@@ -40519,3 +40519,25 @@ go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)
 - [ ] Run gofmt and focused display-list/SFNT screenshot tests locally; inspect every root debug*.log and correlate it with the exact pulled commit. Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending. Generic legacy rasterizers remain source-compatible and continue to receive text-only fallback calls; exact shaped-cluster consumption is available through ShapedTextRasterizer.
+
+
+## SFNT ordered font fallback set — 2027-01-01
+
+- [x] Add immutable `SFNTFontSet` and `NewSFNTFontSet(...*FontContainer)` with constructor-time validation and defensive copying of the ordered font list.
+- [x] Implement the existing `TextShaper`, `TextRasterizer`, and `ShapedTextRasterizer` contracts using the first candidate font that covers each complete text fragment.
+- [x] Keep shaping and rasterization font selection deterministic and identical; shaped rasterization consumes the exact clusters produced during layout.
+- [x] Add regression coverage to the existing `font_test.go`: empty/nil candidate rejection, discovery of a Unicode scalar covered only by the fallback font, exact second-font shaping equivalence, shaped rasterization, and first-font priority.
+- [x] Commit production implementation and regression directly to `main` (implementation commits `e72a24a997d492cab5e256957f400b039473f45d`, `eafb014c331b73cdf2b8b58ecbf222457d912798`; test commit `f864bc1cee854ddad62ef6be93008b0c3f0f7617`).
+- [ ] Run gofmt and the focused SFNT font-set regression locally.
+- [ ] Inspect all root `debug.log` and `debug*.log` files after local validation and correlate the log with the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. The repository currently exposes only root `debug.log` (blob `0e1d798f95077bc876c81e670fc5d9fd74780def`), whose recorded focused rasterizer test run was executed against older commit `1867e42209d0ca8ca3116971f19d1539f98c105c`; it does not validate this font-set change. No CI result is used.
+
+**Scope:** This provides per-fragment fallback for separate text runs. It intentionally does not claim mixed-script fallback inside a single shaping fragment, CSS `@font-face` loading, font-family cascade parsing, or browser-grade font matching.
+
+**Next focused command:**
+
+```bash
+gofmt -w font_raster.go font_test.go
+go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1 -v -timeout=180s
+```
