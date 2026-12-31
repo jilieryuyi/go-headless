@@ -7761,3 +7761,13 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `b047c07da17733ab72721f9e09912220d6534a12`. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** For values exactly representable at each tested `big.Float` precision, `roundExactFloat64Sum` returns the same correctly rounded float64 bits regardless of the caller's rounding mode or precision metadata.
+
+## Font Stage 4871 — verify normal float64 midpoint rounding across signs and modes (2026-12-31)
+
+- [x] Add regression coverage in the existing `font_test.go` for values immediately below, exactly at, and immediately above even- and odd-significand float64 midpoints near 1.0.
+- [x] Exercise positive and negative inputs across nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity caller modes; assert explicit float64 bit patterns.
+- [ ] Run gofmt, the focused midpoint regression, Stage 4859–4870 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `f245c0e4a3c038ccaae3dacd43b9af2706642c88`. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Normal-range float64 midpoint rounding is ties-to-even for both signs and is independent of the input `big.Float` rounding-mode metadata.
