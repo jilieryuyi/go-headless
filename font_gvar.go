@@ -1086,8 +1086,6 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 	compensationX := make([]float64, pointCount)
 	compensationY := make([]float64, pointCount)
 	var exactCorrectionX, exactCorrectionY []big.Float
-	var sparseX, sparseY []int64
-	var sparseTouched []bool
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
 		scalar, err := tuple.scalarAt(coordinates)
@@ -1403,6 +1401,8 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	compensationX := make([]float64, len(flat)+4)
 	compensationY := make([]float64, len(flat)+4)
 	var exactCorrectionX, exactCorrectionY []big.Float
+	var sparseX, sparseY []int64
+	var sparseTouched []bool
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
 		scalar, err := tuple.scalarAt(coordinates)
