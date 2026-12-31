@@ -25052,7 +25052,6 @@ func TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn(
 			}
 		})
 	}
-}
 
 	// Ignoring a cross-zero first axis must not bypass validation of later
 	// coordinates or support tuples in the same region.
@@ -25077,6 +25076,7 @@ func TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn(
 			t.Fatalf("variationRegionScalar error = %v, want later-axis support validation after cross-zero axis", err)
 		}
 	})
+}
 
 func TestOpenTypeVariationRegionScalarRejectsMalformedSupportRegions(t *testing.T) {
 	for _, tc := range []struct {
