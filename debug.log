@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ee6a55a28..86d6cd6fe  main       -> origin/main
-Updating ee6a55a28..86d6cd6fe
+   8f8a88d34..1011d2b2d  main       -> origin/main
+Updating 8f8a88d34..1011d2b2d
 Fast-forward
- DEVELOPMENT_PLAN.md |  4 ++--
- page_lifecycle.go   | 12 ++++++++++--
- 2 files changed, 12 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md   | 13 +++++++++++++
+ page_lifecycle.go     | 27 ++++++++++++++++++++-------
+ page_pipeline_test.go | 43 +++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 76 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,6 +20,16 @@ Fast-forward
 === RUN   TestPageLifecycleReentrantEventsPreserveObserverOrder
 --- PASS: TestPageLifecycleReentrantEventsPreserveObserverOrder (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.116s
+ok  	github.com/jilieryuyi/go-headless	0.215s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts|TestPageLifecycleReentrantEventsPreserveObserverOrder)$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts
+--- PASS: TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts (0.00s)
+=== RUN   TestPageLifecycleReentrantEventsPreserveObserverOrder
+--- PASS: TestPageLifecycleReentrantEventsPreserveObserverOrder (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.109s
 
 ===== exit 0 =====
