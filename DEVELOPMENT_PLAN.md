@@ -8288,4 +8288,6 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Re-run the focused all-points/sparse allocation regressions and related GVAR tuple/IUP tests.
 - [ ] Inspect a fresh root-level `debug*.log`, verify the tested commit includes this correction, and only then update Stage 4905/4906 validation status. Ignore CI.
 
+
+- [x] Correct the simple-glyph correction-buffer length to `len(flat)+4` (the composite path uses its local `pointCount`); this follow-up is included in commit `b5e9305f00664e386378d302b69bd5725a38511d`.
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Correction commit: `18022c49a9ff9c460ecf0b71e653bf1d8de887a8`. The preceding log confirms the earlier scope fix compiled but exposed per-tuple allocation growth; no validation claim is made for this correction.
