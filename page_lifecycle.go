@@ -77,6 +77,7 @@ type pageLifecycleController struct {
 	observers []pageLifecycleObserver
 	dispatching bool
 	pendingDispatches []pageLifecycleDispatch
+	pendingDispatchHead int
 }
 
 const (
@@ -234,9 +235,9 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 	// The first dispatch is already in the queue. Remove it before delivery;
 	// otherwise it would be delivered once from the local variable and again
 	// when the queue is drained after the observer fan-out.
-	dispatch = p.lifecycle.pendingDispatches[0]
-	p.lifecycle.pendingDispatches[0] = pageLifecycleDispatch{}
-	p.lifecycle.pendingDispatches = p.lifecycle.pendingDispatches[1:]
+	dispatch = p.lifecycle.pendingDispatches[p.lifecycle.pendingDispatchHead]
+	p.lifecycle.pendingDispatches[p.lifecycle.pendingDispatchHead] = pageLifecycleDispatch{}
+	p.lifecycle.pendingDispatchHead++
 	p.lifecycle.mu.Unlock()
 
 	for {
@@ -247,14 +248,26 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 			}()
 		}
 		p.lifecycle.mu.Lock()
-		if len(p.lifecycle.pendingDispatches) == 0 {
+		if p.lifecycle.pendingDispatchHead >= len(p.lifecycle.pendingDispatches) {
+			p.lifecycle.pendingDispatches = nil
+			p.lifecycle.pendingDispatchHead = 0
 			p.lifecycle.dispatching = false
 			p.lifecycle.mu.Unlock()
 			return
 		}
-		dispatch = p.lifecycle.pendingDispatches[0]
-		p.lifecycle.pendingDispatches[0] = pageLifecycleDispatch{}
-		p.lifecycle.pendingDispatches = p.lifecycle.pendingDispatches[1:]
+		dispatch = p.lifecycle.pendingDispatches[p.lifecycle.pendingDispatchHead]
+		p.lifecycle.pendingDispatches[p.lifecycle.pendingDispatchHead] = pageLifecycleDispatch{}
+		p.lifecycle.pendingDispatchHead++
+		// Advance the queue head in O(1). Compact only after a substantial
+		// consumed prefix so bursts of reentrant events do not repeatedly copy
+		// the remaining dispatch queue.
+		if p.lifecycle.pendingDispatchHead >= 64 &&
+			p.lifecycle.pendingDispatchHead*2 >= len(p.lifecycle.pendingDispatches) {
+			remaining := copy(p.lifecycle.pendingDispatches, p.lifecycle.pendingDispatches[p.lifecycle.pendingDispatchHead:])
+			clear(p.lifecycle.pendingDispatches[remaining:])
+			p.lifecycle.pendingDispatches = p.lifecycle.pendingDispatches[:remaining]
+			p.lifecycle.pendingDispatchHead = 0
+		}
 		p.lifecycle.mu.Unlock()
 	}
 }
