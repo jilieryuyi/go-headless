@@ -999,18 +999,25 @@ func iupInterpolateGlyphContourDeltasInt64WithSummary(points []GlyphPoint, xAxis
 		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, second, firstTouched)
 		return nil
 	}
-	previous := firstTouched
-	for step := 1; step <= pointCount; step++ {
-		end := (firstTouched + step) % pointCount
-		if !touched[end] {
+	// Walk the two contiguous suffix/prefix ranges in cyclic order. This
+	// avoids a modulo operation for every candidate anchor index.
+	previous := interpolateGvarIUPAnchorRange(points, xAxis, deltas, touched, firstTouched+1, pointCount, firstTouched)
+	previous = interpolateGvarIUPAnchorRange(points, xAxis, deltas, touched, 0, firstTouched, previous)
+	interpolateGvarIUPAnchorInterval(points, xAxis, deltas, previous, firstTouched)
+	return nil
+}
+
+func interpolateGvarIUPAnchorRange(points []GlyphPoint, xAxis bool, deltas []int64, touched []bool, start, end, previous int) int {
+	for point := start; point < end; point++ {
+		if !touched[point] {
 			continue
 		}
-		// end is the next explicitly touched point in cyclic order, so
-		// every point in this open interval is known to be untouched.
-		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, previous, end)
-		previous = end
+		// point is the next explicitly touched anchor, so the open interval
+		// from previous to point contains only untouched points.
+		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, previous, point)
+		previous = point
 	}
-	return nil
+	return previous
 }
 
 func interpolateGvarIUPAnchorInterval(points []GlyphPoint, xAxis bool, deltas []int64, previous, end int) {
