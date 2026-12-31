@@ -7397,8 +7397,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; do not add a test file.
 - [x] Add the reverse-order counterpart to Stage 4838: an active region contributes first, followed by a valid zero-contribution region.
 - [x] Assert the later zero-contribution region leaves the earlier accumulated delta unchanged.
-- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+- [x] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — test-only regression initially committed as `d8d608ae653f00d19f89d9ed1252549eea034755`; the first local run exposed a misplaced closing brace at `font_test.go:25429` (the new subtest was outside its parent test function). Root `debug.log` Blob SHA `955cea0b764330448de2786a62632bea841a231d` records checkout through plan commit `940d23ad0708e0e4042bf27f8010d4d9d8df76aa`. `go vet`, gofmt, the focused test, related tests, and the full suite were blocked by the same compile error; the JSONL run had one package build failure, 1,851 run events, 1,854 pass events from other packages, 7 skips, and 73 non-JSON command/log lines. The source placement is corrected in follow-up commit `b5ef8bce1115084fafc1305224ee1c08caff2a04`; local validation of the corrected commit remains pending. No production code, dependencies, or new test files were added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `1c647c9c709e631a946a7f263f0c4a01b03e0b71`, 25,527,028 bytes). The log records fast-forward checkout from `ce78fe59b` to `43e062f51`, which includes the corrected source placement in `b5ef8bce1115084fafc1305224ee1c08caff2a04`. Gofmt, the focused invalid-region regression, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, both vet invocations, and the full local JSONL suite all exited 0. The reverse-order subtest `later_zero_contribution_preserves_an_earlier_active_region` passed. Full JSONL suite: 18,697 run events, 18,701 pass events (including six package PASS events), 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 10:15:24.206–10:15:58.425 +08:00. No production code, dependencies, or new test files were added; CI ignored.
 
 **Acceptance:** ItemVariationStore delta accumulation is order-safe for zero-contribution regions: a later zero scalar must not erase or otherwise alter the contribution already accumulated from earlier active regions.
+
+
+## Font Stage 4840 — preserve active delta accumulation around an interleaved zero region (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; keep all related tests in the existing file.
+- [x] Add an active → zero-contribution → active region sequence in one ItemVariationData delta row.
+- [x] Assert the zero middle region neither clears the first contribution nor suppresses the final active contribution; expected accumulated delta is 16.
+- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — regression added to existing `font_test.go` in code commit `220de4e9e1275484c2926431d609006c5486c962`. The new case evaluates region indices `[1, 0, 1]` with deltas `[12, 8, 4]`; the zero middle region must leave the total at 16. No production code or new test file was added. Local validation pending.
+
+**Acceptance:** A zero-scalar region between two active regions contributes nothing and cannot reset or interrupt accumulation; all active region contributions remain additive in their original order.
