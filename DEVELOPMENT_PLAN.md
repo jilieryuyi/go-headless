@@ -8608,6 +8608,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse point/delta expansion now builds the active contour list in the same pass that populates sparse work buffers, removing the separate discovery traversal.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `57e03d7a9a50b7e0867d48fd22586a9394bc832d`) pulled through `0acbe92cc`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Sparse expansion and active-contour discovery now share one traversal.
 
 **Acceptance:** Valid sorted sparse tuples produce the same deltas and ordered active contour set; duplicate point deltas still accumulate; phantom deltas remain applied without IUP; validation errors occur before workspace mutation; focused application, IUP, and allocation tests pass.
+
+
+## Font Stage 4926 — fast-path adjacent contour transitions (2026-12-31)
+
+- [x] Validate Stage 4925 from root `debug.log` (Blob SHA `57e03d7a9a50b7e0867d48fd22586a9394bc832d`); it pulled through `0acbe92cc` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Confirm sparse point/delta expansion and active-contour discovery now share one ordered traversal.
+- [x] Identify the common contour transition: consecutive sparse outline points frequently advance from the current contour directly to its immediate successor.
+- [x] Resolve a one-contour transition with a direct boundary comparison; preserve exponential bracketing plus binary search for larger sparse jumps.
+- [x] Preserve sorted point semantics, duplicate handling, active-contour order, IUP, and phantom-point processing.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Adjacent contour transitions now avoid exponential bracketing and binary search; non-adjacent jumps retain the existing bounded search path.
+
+**Acceptance:** Adjacent and sparse-jump point streams discover the same contour indices in order; duplicate sparse points and phantom deltas remain correct; focused application, IUP, and allocation tests pass.
