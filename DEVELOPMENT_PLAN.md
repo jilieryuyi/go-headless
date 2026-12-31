@@ -8827,10 +8827,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Specialize the existing single-axis range fill so the equal-coordinate decision is made once per interval rather than once per interpolated point.
 - [x] Reuse the distinct-coordinate interpolation helper for non-coincident axes; preserve clamping, wide-delta rounding, cyclic ranges, and allocation behavior.
 - [x] Keep all changes in `font_gvar.go`; reuse the existing `TestOpenTypeGvarIUPContourInterpolation` regression coverage without adding test files.
-- [ ] Run `gofmt -w font_gvar.go`.
-- [ ] Run the focused GVAR IUP interpolation and tuple/application regression selectors.
-- [ ] Inspect the next root-level `debug*.log`, verify the pulled production/test/plan commits and command exit statuses. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go`; exit 0 in root `debug.log` (Blob SHA `2525db50a6360606dfadce6b6f453d6fd378e7c1`).
+- [x] Run focused GVAR IUP interpolation and tuple/application regression selectors; all selected parent tests and subtests pass, exit 0.
+- [x] Inspect root `debug.log`; it confirms local pull through `280ab5f7a`, formatting and focused tests exit 0. Only `debug.log` exists at repository root. Ignore CI.
 
-**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The combined-axis point loop now selects one of four specialized paths before iterating points, avoiding repeated endpoint-equality checks for either axis. The single-axis interval loop also handles coincident endpoints in a dedicated range fill. Existing endpoint tie behavior and the distinct-coordinate interpolation routine are preserved.
+**Status:** COMPLETED. The user-local log (Blob SHA `2525db50a6360606dfadce6b6f453d6fd378e7c1`) verifies formatting, combined-vs-independent cyclic interpolation, malformed summary rejection, coincident-reference tie behavior, tuple application, and shared-IUP regressions. The focused command exits 0.
 
 **Acceptance:** All four combinations of coincident/distinct X/Y endpoints preserve the independent-axis IUP results; coincident-axis comparisons are hoisted out of the per-point loop; no temporary allocations are introduced.
+
+
+## Font Stage 4941 — use shared-axis IUP in allocating sparse tuple expansion (2026-12-31)
+
+- [x] Replace the allocating sparse tuple expansion's separate X and Y contour interpolation calls with the combined int64 IUP helper.
+- [x] Summarize the contour's touched bitmap once and pass the same first-anchor/count metadata to the combined X/Y interpolation path.
+- [x] Preserve the existing sparse point accumulation, phantom-point handling, validation order, and returned result layout.
+- [x] Keep the change in `font_gvar.go`; reuse the existing contour equivalence and tuple application regression tests.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run the focused GVAR IUP interpolation and tuple expansion/application selectors.
+- [ ] Inspect the next root-level `debug*.log`, correlate its pulled commit, and verify command exit statuses. Ignore CI.
+
+**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The allocating sparse expansion path previously called the single-axis helper twice for every contour, repeating the touched-anchor summary scan and cyclic anchor traversal. It now computes the summary once and invokes the combined X/Y helper, aligning it with the reusable-workspace sparse expansion path.
+
+**Acceptance:** Allocating and reusable sparse tuple expansion both share the touched-anchor scan and contour interval traversal across axes; interpolation values, validation behavior, phantom points, and allocation ownership remain unchanged.
