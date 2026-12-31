@@ -1395,7 +1395,9 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	if err := validateNormalizedVariationCoordinates(store.AxisCount, coordinates); err != nil {
 		return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d coordinates: %w", outerIndex, innerIndex, err)
 	}
-	var result, compensation, compensationCompensation float64
+	var result, compensation float64
+	var compensationCompensation, compensationTerm big.Float
+	compensationCompensationInitialized := false
 	if len(data.Deltas[innerIndex]) != len(data.RegionIndices) {
 		return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d delta row has %d values for %d region indices", outerIndex, innerIndex, len(data.Deltas[innerIndex]), len(data.RegionIndices))
 	}
@@ -1416,31 +1418,48 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 			correction = (contribution - next) + result
 		}
 		nextCompensation := compensation + correction
+		var compensationCorrection float64
 		if math.Abs(compensation) >= math.Abs(correction) {
-			compensationCompensation += (compensation - nextCompensation) + correction
+			compensationCorrection = (compensation - nextCompensation) + correction
 		} else {
-			compensationCompensation += (correction - nextCompensation) + compensation
+			compensationCorrection = (correction - nextCompensation) + compensation
+		}
+		if compensationCorrection != 0 {
+			// A float64 accumulator can lose a low-order residual when later
+			// correction terms cancel its rounded high part. Accumulate these
+			// rare residuals exactly; 2200 bits cover 65,535 float64 terms
+			// across the complete normal/subnormal exponent range.
+			if !compensationCompensationInitialized {
+				compensationCompensation.SetPrec(exactFloat64SumPrecision).
+					SetMode(big.ToNearestEven).
+					SetFloat64(compensationCorrection)
+				compensationTerm.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+				compensationCompensationInitialized = true
+			} else {
+				compensationTerm.SetFloat64(compensationCorrection)
+				compensationCompensation.Add(&compensationCompensation, &compensationTerm)
+			}
 		}
 		compensation = nextCompensation
 		result = next
 	}
-	if compensationCompensation == 0 {
+	if !compensationCompensationInitialized || compensationCompensation.Sign() == 0 {
 		return result + compensation, nil
 	}
-	return exactFloat64Sum(result, compensation, compensationCompensation), nil
+	return exactFloat64Sum(result, compensation, &compensationCompensation), nil
 }
 
 // exactFloat64Sum rounds the exact sum of three finite float64 values once.
 // 2200 bits cover the full binary exponent span of float64 (including
 // subnormals), plus the carry bits required when adding three values.
-func exactFloat64Sum(a, b, c float64) float64 {
-	const precision = 2200
+const exactFloat64SumPrecision = 2200
+
+func exactFloat64Sum(a, b float64, correction *big.Float) float64 {
 	var sum, term big.Float
-	sum.SetPrec(precision).SetMode(big.ToNearestEven).SetFloat64(a)
-	term.SetPrec(precision).SetMode(big.ToNearestEven).SetFloat64(b)
+	sum.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(a)
+	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(b)
 	sum.Add(&sum, &term)
-	term.SetFloat64(c)
-	sum.Add(&sum, &term)
+	sum.Add(&sum, correction)
 	result, _ := sum.Float64()
 	return result
 }
