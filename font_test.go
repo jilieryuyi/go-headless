@@ -76284,6 +76284,34 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	}
 }
 
+func TestExactFloat64SumRoundsSubnormalTiesToEven(t *testing.T) {
+	for _, sign := range []int64{1, -1} {
+		for _, tc := range []struct {
+			name       string
+			magnitude  float64
+			wantUnits  int64
+		}{
+			{name: "halfway to zero", magnitude: 0.5, wantUnits: 0},
+			{name: "halfway to two units", magnitude: 1.5, wantUnits: 2},
+			{name: "halfway to two from two", magnitude: 2.5, wantUnits: 2},
+		} {
+			t.Run(fmt.Sprintf("sign_%d/%s", sign, tc.name), func(t *testing.T) {
+				fraction := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(tc.magnitude / 2)
+				fraction.SetMantExp(fraction, -1074)
+				if sign < 0 {
+					fraction.Neg(fraction)
+				}
+				got := exactFloat64Sum(0, 0, fraction)
+				want := math.Copysign(float64(tc.wantUnits)*math.SmallestNonzeroFloat64, float64(sign))
+				if got != want || got == 0 && math.Signbit(got) != (sign < 0) {
+					t.Fatalf("subnormal tie result = %.17g (%016x), want %.17g (%016x)",
+						got, math.Float64bits(got), want, math.Float64bits(want))
+				}
+			})
+		}
+	}
+}
+
 func TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms(t *testing.T) {
 	// Each of 65,535 ItemVariationData slots can contribute one product
 	// residual and one summation residual. Exercise the full 131,070-term
