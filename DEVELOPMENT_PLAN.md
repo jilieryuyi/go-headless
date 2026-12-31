@@ -7076,13 +7076,22 @@ go test -p 1 ./... -json -timeout=300s
 
 **Verification commits:** `ee108634121d1a916427d23ce13c1c03ff680fa1` (empty-map parser/normalizer panic correction); `d6479ead00aa6104993f5737d0a79188854317c2` (plan status and feedback audit).
 
-## Font Stage 4818 — audit avar 2.0 F2DOT14 delta precision and coordinate updates (2026-12-31)
+## Font Stage 4818 — audit avar 2.0 delta rounding and axis update order (2026-12-31)
 
-- [x] Compare the avar 2.0 processing algorithm with the F2DOT14 representation used by normalized coordinates and ItemVariationStore deltas.
-- [x] Verify that all axis deltas are evaluated against the same intermediate coordinate vector, rather than coordinates partially modified by earlier axis iterations.
-- [x] Identify that the interpolated delta must be rounded to the nearest F2DOT14 unit before being added to an axis coordinate; retaining sub-unit precision can produce values the fixed-point representation cannot encode.
-- [x] Add positive and negative half-unit rounding regressions to the existing `font_test.go`; do not create a new test file.
-- [x] Round the interpolated avar 2.0 delta with `math.Round` before converting it from F2DOT14 units and adding it to the normalized coordinate.
-- [ ] Run the focused rounding regression, the avar 2.0 and variation-coordinate groups, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Compare avar 2.0 processing with F2DOT14 variation deltas and verify that every axis delta is evaluated against the same intermediate coordinate vector.
+- [x] Add positive and negative half-unit regression cases to the existing `font_test.go`.
+- [x] Add an initial fixed-point rounding implementation and regression; the follow-up precision audit in Stage 4819 refines its target precision to match the 16.16 runtime path.
+- [x] Run the focused rounding regression, avar 2.0 and variation-coordinate groups, `go vet ./...`, and the full local JSONL suite.
 
-**Status:** IN PROGRESS — implementation and regression are committed directly to `main`; verification is pending. The processing reference is the HarfBuzz avar 2.0 proposal, whose algorithm rounds the interpolated delta in F2DOT14 integer space before adding it to the coordinate (https://github.com/harfbuzz/boring-expansion-spec/blob/main/avar2.md).
+**Status:** COMPLETE — the only root-level matching file was `debug.log` (blob SHA `3c72609bf9962f839927701dea54e811fa18195d`, 25,105,672 bytes). Runner fast-forwarded from `7a57a4355` to `321c9329f`. Formatting, `go vet ./...`, the exact half-unit rounding regression, the avar/DeltaSetIndexMap group, the related normalization group, and the complete `go test -p 1 ./... -json -timeout=300s` suite all exited 0. The full suite contains 18,635 run events, 18,639 pass events, 7 skips, and zero fail/build-fail events. The JSONL stream has 104,415 valid records, no malformed JSONL, and no panic/fatal/compile diagnostics. The log run window is 08:20:56–08:21:30 +08:00. CI results are ignored.
+
+## Font Stage 4819 — align avar 2.0 intermediate and delta precision with the 16.16 runtime path (2026-12-31)
+
+- [x] Compare the avar 2.0 proposal's F2DOT14 algorithm with HarfBuzz's current `map_coords_16_16` runtime implementation.
+- [x] Establish the two distinct precision domains: intermediate coordinates are retained in 16.16, converted/rounded to F2DOT14 only for VariationRegion scalar evaluation, and interpolated deltas are converted back to 16.16 before being added to the 16.16 intermediate coordinate.
+- [x] Identify that rounding the interpolated delta to a whole F2DOT14 unit discards valid precision; use `round(delta * 4) / 65536` instead.
+- [x] Quantize the common intermediate coordinate vector to 16.16 and its VariationRegion evaluation copy to F2DOT14 before evaluating any axis delta.
+- [x] Add a regression where using an unquantized region coordinate changes the final rounded delta, and update positive/negative half-unit expectations to the 16.16 result in the existing `font_test.go`.
+- [ ] Run formatting, the focused avar2 precision tests, related variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — production code and regressions are committed directly to `main`; local verification is pending. Reference: HarfBuzz `map_coords_16_16` first rounds avar v1 results to 16.16, converts the vector to F2DOT14 for ItemVariationStore scalar evaluation, then converts the interpolated delta back to 16.16 and rounds before addition (https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz/+/703e2d14419c3b4f3df091024611adfeded8c792/src/hb-ot-var-avar-table.hh, lines 509–556). The proposal text is also retained for algorithm context (https://github.com/harfbuzz/boring-expansion-spec/blob/main/avar2.md).
