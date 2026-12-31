@@ -8815,6 +8815,6 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Re-run focused GVAR IUP summary, tuple/application, shared/per-contour IUP, and sparse allocation regressions.
 - [ ] Inspect the next root-level `debug*.log` files and correlate their pulled commit. Ignore CI.
 
-**Status:** IN_PROGRESS. Production code now processes X and Y deltas together for each point in an IUP interval, removing the second full point-range traversal previously performed for every anchor pair. A follow-up source review caught and corrected the prefix-range multi-anchor call so it also uses the combined traversal. The regression compares the combined path against the established independent-axis implementation; local formatting and targeted validation are pending.
+**Status:** IN_PROGRESS. Production code now processes X and Y deltas together for each point in an IUP interval, removing the second full point-range traversal previously performed for every anchor pair. A follow-up source review caught and removed the remaining duplicate X-only prefix traversal, leaving exactly one combined X/Y traversal for each interval. The regression compares the combined path against the established independent-axis implementation; local formatting and targeted validation are pending.
 
 **Acceptance:** Combined X/Y results remain identical to independent interpolation for cyclic two-anchor and multi-anchor contours, including descending and coincident coordinates; the combined path visits each interval point once and introduces no scratch allocations.
