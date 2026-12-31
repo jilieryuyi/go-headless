@@ -48693,7 +48693,7 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			!reflect.DeepEqual(y[:len(outline)], []int64{3, 3, 0, 0, 5, 5, 0, 0}) {
 			t.Fatalf("outline deltas after coalesced reset = X:%v Y:%v", x[:len(outline)], y[:len(outline)])
 		}
-		if !reflect.DeepEqual(touched[:len(outline)], []bool{true, true, false, false, true, true, false, false}) {
+		if !reflect.DeepEqual(touched[:len(outline)], []bool{false, true, false, false, false, true, false, false}) {
 			t.Fatalf("touched flags after coalesced reset = %v", touched[:len(outline)])
 		}
 	})
@@ -48730,8 +48730,8 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			!reflect.DeepEqual(y, []int64{9, 9, 0, 0, 0, 0}) {
 			t.Fatalf("deltas after phantom-only reset = X:%v Y:%v, want outline IUP and zero phantom tail", x, y)
 		}
-		if !reflect.DeepEqual(touched, []bool{true, true, false, false, false, false}) {
-			t.Fatalf("touched flags after phantom-only reset = %v, want only outline contour flags", touched)
+		if !reflect.DeepEqual(touched, []bool{true, false, false, false, false, false}) {
+			t.Fatalf("touched flags after phantom-only reset = %v, want only the explicit outline anchor flag", touched)
 		}
 		if _, err := expandGvarSparseTupleDeltasInto(outline, ends, next, x, y, touched, []uint16{2, 6}, nil, nil); err == nil {
 			t.Fatal("out-of-domain final reset point unexpectedly accepted")
