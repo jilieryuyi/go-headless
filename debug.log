@@ -6,32 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ac539b50e..8589a7a60  main       -> origin/main
-Updating ac539b50e..8589a7a60
+   d7d51a7f8..3023a4ce5  main       -> origin/main
+Updating d7d51a7f8..3023a4ce5
 Fast-forward
- DEVELOPMENT_PLAN.md |  30 ++++++++++-
- browser_test.go     | 147 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- page.go             |   1 -
- page_lifecycle.go   |  36 +++++++++++++
- 4 files changed, 211 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md | 13 ++++++++++++-
+ page.go             |  3 +--
+ 2 files changed, 13 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_lifecycle.go browser_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run TestPageLifecycleObserverContextCancellationUnregisters -count=1 -v -timeout=180s =====
+=== RUN   TestPageLifecycleObserverContextCancellationUnregisters
+--- PASS: TestPageLifecycleObserverContextCancellationUnregisters (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.086s
 
 ===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\page.go:4105:2: declared and not used: closeDone
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
-# github.com/jilieryuyi/go-headless
-# [github.com/jilieryuyi/go-headless]
-vet.exe: .\page.go:4105:2: declared and not used: closeDone
-
-===== exit 1 =====
