@@ -5,14 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   ed0f8c72b..f29fe3a5d  main       -> origin/main
-Updating ed0f8c72b..f29fe3a5d
-Fast-forward
- DEVELOPMENT_PLAN.md | 21 ++++++++++++++++++---
- font_gvar.go        | 29 ++++++++++++++++++++---------
- font_test.go        | 17 ++++++++++++++---
- 3 files changed, 52 insertions(+), 15 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -104,7 +97,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.107s
+ok  	github.com/jilieryuyi/go-headless	0.103s
 
 ===== exit 0 =====
 
