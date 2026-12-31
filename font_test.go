@@ -76284,7 +76284,6 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	}
 }
 
-
 func TestExactFloat64SumRoundsAdjacentToZeroSubnormalTie(t *testing.T) {
 	modes := []struct {
 		name string
@@ -76297,9 +76296,9 @@ func TestExactFloat64SumRoundsAdjacentToZeroSubnormalTie(t *testing.T) {
 	}
 	for _, sign := range []int64{1, -1} {
 		for _, tc := range []struct {
-			name string
+			name         string
 			quarterUnits int64
-			wantUnits uint64
+			wantUnits    uint64
 		}{
 			{name: "below half minimum subnormal", quarterUnits: 1, wantUnits: 0},
 			{name: "above half minimum subnormal", quarterUnits: 3, wantUnits: 1},
