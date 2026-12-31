@@ -324,6 +324,7 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 		document:     doc,
 		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
 		pipeline:     newPagePipeline(c.client, b.userAgent),
+		closeDone:    make(chan struct{}),
 	}
 	page.pipeline.fetcher = &pageNetworkHookFetcher{page: page, next: page.pipeline.fetcher}
 	doc.onChange = func() { page.notifyChange(doc) }
