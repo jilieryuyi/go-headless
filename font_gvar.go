@@ -991,9 +991,11 @@ func iupInterpolateGlyphContourDeltasInt64WithSummary(points []GlyphPoint, xAxis
 	// Two-anchor contours need no general anchor-discovery pass: locate the
 	// second anchor once, then interpolate the two cyclic open intervals.
 	if touchedCount == 2 {
-		second := (firstTouched + 1) % pointCount
+		// firstTouched is the lowest touched index, so the other anchor
+		// must occur later in the same linear slice.
+		second := firstTouched + 1
 		for !touched[second] {
-			second = (second + 1) % pointCount
+			second++
 		}
 		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, firstTouched, second)
 		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, second, firstTouched)
