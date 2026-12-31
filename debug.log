@@ -97,7 +97,7 @@ Already up to date.
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.088s
+ok  	github.com/jilieryuyi/go-headless	0.086s
 
 ===== exit 0 =====
 
