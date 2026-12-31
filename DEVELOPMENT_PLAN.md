@@ -40452,3 +40452,20 @@ go test -p 1 . -run '^(TestWithSFNTFontConfiguresMatchedTextBackends|TestSFNTSha
 gofmt -w font_raster.go font_test.go
 go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Correct the SFNT rasterizer shaper-propagation regression fixture — 2027-01-01
+
+- [x] Read the user's latest root `debug.log` (blob `aaff4b1baf163135c22dfe30e8ec9173ef565f50`); the focused test failed at `font_test.go:4099` because the test used the four-byte printable tag `bad!`, which is syntactically valid under the OpenType tag contract.
+- [x] Correct the fixture to use the invalid three-byte tag `bad`, which must be rejected by the existing exact-four-byte validation.
+- [ ] Re-run the focused SFNT rasterizer and shaper tests locally.
+- [ ] Inspect every root `debug.log` and `debug*.log` generated after this commit; ignore CI results.
+
+**Status:** TEST FIX COMMITTED; local validation pending. The production API behavior was not changed in this correction.
+
+**Next focused command:**
+
+```bash
+gofmt -w font_test.go
+go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
+```
