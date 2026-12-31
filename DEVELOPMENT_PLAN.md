@@ -9051,10 +9051,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Assign each result contour a three-index slice whose capacity is clipped at its own end, preventing append operations from crossing into the next contour.
 - [x] Preserve independent element mutation across disjoint contour ranges.
 - [x] Add a multi-contour regression that verifies clipped capacities and confirms mutation of one contour does not affect the next; keep it in `font_test.go`.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run focused GVAR tuple application and shared-IUP tests.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with main commits before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` Blob SHA `72971527fefb365114507fc47321ac3657aa954c` records exit 0.
+- [x] Run focused GVAR tuple application and shared-IUP tests; the requested command and all selected subtests pass, package result `ok github.com/jilieryuyi/go-headless 0.091s`, exit 0.
+- [x] Inspect all root-level `debug*.log`; `debug.log` is the only match. Its pull record includes Stage 4955 commits through `6ec1baf962086a2746c28c407773d18dba7ad893`. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit: `9647dc7857798deb4e9a956198809c16f5e2e99f`; regression commits: `a07b590d768b64df2c5cdf37b11e4d9430422745` and `71b000b20092726b94eb00934209a76bbdfd3ccc`. The result outline now owns a single point backing allocation while each contour's capacity is bounded to its own length.
+**Status:** COMPLETED. Root `debug.log` confirms formatting and focused tuple application/expansion/shared-IUP tests passed. Log Blob SHA: `72971527fefb365114507fc47321ac3657aa954c`. Production commit: `9647dc7857798deb4e9a956198809c16f5e2e99f`; regression commits: `a07b590d768b64df2c5cdf37b11e4d9430422745` and `71b000b20092726b94eb00934209a76bbdfd3ccc`.
 
 **Acceptance:** Returned contours retain the same point values and order, remain independently mutable, and cannot append into neighboring contour storage. Allocation count no longer grows with the number of contours for point storage.
+
+
+## Font Stage 4956 — share GVAR tuple accumulator backing storage (2026-12-31)
+
+- [x] Add a bounded helper that allocates one `[]float64` backing array and partitions it into four exact-capacity, non-overlapping slices for X/Y sums and X/Y compensation.
+- [x] Reuse the helper in both simple-outline and composite GVAR tuple accumulation paths; preserve all accumulator indexing and compensation semantics.
+- [x] Return nil buffers for a zero point domain without allocating.
+- [x] Add focused coverage for all four slices' lengths, capacities, storage isolation, and zero-domain behavior in the existing `font_test.go`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run focused simple/composite GVAR tuple accumulation and outline application tests.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with main commits before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit: `d44f5ea0e9d6f66facbc2410c51e9571951af807`; regression commit: `8e0bd46854929d3c65b6898fb803532d0e82936b`. Four independent accumulator allocations are replaced by one contiguous allocation while the four logical buffers remain disjoint and exact-capacity.
+
+**Acceptance:** Simple and composite tuple paths retain identical numerical accumulation and rounding behavior; each logical buffer cannot overlap another; zero-point domains remain allocation-free.
