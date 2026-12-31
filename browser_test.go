@@ -584,6 +584,107 @@ func TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic(t *testing.T) {
 // TestBrowserAndContextDoneChannelsPublishShutdownCompletion verifies the
 // stable Done channels are available before Close and close only after each
 // owner's synchronous teardown, including lifecycle observer callbacks.
+// TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch verifies owner
+// completion is not published while a pre-existing lifecycle dispatcher still
+// has the PageClosing/PageClosed notifications queued behind an active callback.
+func TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch(t *testing.T) {
+	for _, ownerKind := range []string{"context", "browser"} {
+		t.Run(ownerKind, func(t *testing.T) {
+			browser, err := New()
+			if err != nil {
+				t.Fatal(err)
+			}
+			browserContext := browser.defaultContext
+			page, err := browserContext.NewPage()
+			if err != nil {
+				t.Fatal(err)
+				}
+			pageDone := page.Done()
+			contextDone := browserContext.Done()
+			browserDone := browser.Done()
+			entered := make(chan struct{})
+			release := make(chan struct{})
+			var releaseOnce sync.Once
+			defer releaseOnce.Do(func() { close(release) })
+			page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+				if event.Type == PageLifecycleNavigationStarted {
+					close(entered)
+					<-release
+				}
+			})
+			dispatchDone := make(chan struct{})
+			go func() {
+				page.emitPageLifecycleEvent(PageLifecycleEvent{
+					Type: PageLifecycleNavigationStarted, NavigationID: 1,
+				})
+				close(dispatchDone)
+			}()
+			select {
+			case <-entered:
+			case <-time.After(2 * time.Second):
+				t.Fatal("lifecycle dispatcher did not enter the blocking observer")
+			}
+
+			closeDone := make(chan error, 1)
+			if ownerKind == "context" {
+				go func() { closeDone <- browserContext.Close() }()
+			} else {
+				go func() { closeDone <- browser.Close() }()
+			}
+			select {
+			case err := <-closeDone:
+				if err != nil {
+					t.Fatalf("%s.Close: %v", ownerKind, err)
+				}
+			case <-time.After(2 * time.Second):
+				t.Fatalf("%s.Close blocked behind a queued lifecycle callback", ownerKind)
+			}
+			select {
+			case <-pageDone:
+				t.Fatal("Page.Done closed before queued terminal lifecycle events were dispatched")
+			default:
+			}
+			select {
+			case <-contextDone:
+				if ownerKind == "context" {
+					t.Fatal("BrowserContext.Done closed before Page.Done")
+				}
+			case <-browserDone:
+				if ownerKind == "browser" {
+					t.Fatal("Browser.Done closed before Page.Done")
+				}
+			default:
+			}
+
+			releaseOnce.Do(func() { close(release) })
+			select {
+			case <-dispatchDone:
+			case <-time.After(2 * time.Second):
+				t.Fatal("lifecycle dispatcher did not drain queued terminal events")
+			}
+			select {
+			case <-pageDone:
+			case <-time.After(2 * time.Second):
+				t.Fatal("Page.Done was not published after terminal dispatch")
+			}
+			ownerDone := contextDone
+			if ownerKind == "browser" {
+				ownerDone = browserDone
+			}
+			select {
+			case <-ownerDone:
+			case <-time.After(2 * time.Second):
+				t.Fatalf("%s.Done was not published after Page.Done", ownerKind)
+			}
+			if ownerKind == "context" {
+				if err := browser.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
 func TestBrowserAndContextDoneChannelsPublishShutdownCompletion(t *testing.T) {
 	t.Run("context", func(t *testing.T) {
 		browser, err := New()

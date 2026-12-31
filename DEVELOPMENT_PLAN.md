@@ -40235,3 +40235,23 @@ go test -p 1 . -run '^(TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic
 gofmt -w browser.go page_lifecycle.go browser_test.go
 go test -p 1 . -run '^(TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier)$' -count=1 -v -timeout=180s
 ```
+
+## Browser and BrowserContext completion waits for queued Page lifecycle dispatch — 2027-01-01
+
+- [x] Inspect every root `debug*.log` from the prior owner-counter validation; only `debug.log` exists (Blob SHA `d77829277907611c002022320b45f5a688c35c59`). It pulled source commit `929d1c26ffd832462235432766a085f7e969021d` and ran the exact focused owner-counter, Page/Browser/BrowserContext reentrant-close, and Done-barrier command; all selected tests passed.
+- [x] Identify a remaining completion-ordering gap: Page.Close can enqueue PageClosing/PageClosed behind an already-running lifecycle dispatcher and return before Page.Done is published. BrowserContext.Close and Browser.Close previously closed their Done channels immediately after Page.Close returned, allowing owner completion to overtake queued terminal Page events.
+- [x] Add a shared asynchronous completion publisher. It publishes the owner Done channel only after every owned Page.Done channel closes; if all Pages are already complete, publication remains synchronous. Asynchronous waiting preserves reentrant Close safety and does not block a lifecycle dispatcher on itself.
+- [x] Add a deterministic regression to the existing `browser_test.go` for both BrowserContext and Browser, holding a NavigationStarted observer while Close queues terminal events and verifying owner Done remains open until Page.Done.
+- [ ] Run gofmt and the focused queued-dispatch completion tests together with the existing reentrant-close and owner-counter tests.
+- [ ] Inspect all root `debug*.log` files after local validation and correlate their Blob SHA, pull target, and test command with this commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending.
+
+**Acceptance:** BrowserContext.Done and Browser.Done must not publish completion before the terminal lifecycle dispatch and Page.Done publication for every Page owned by that teardown. Reentrant Close must return without waiting on the callback that invoked it.
+
+**Next focused commands:**
+
+```bash
+gofmt -w browser.go browser_test.go
+go test -p 1 . -run '^(TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose)$' -count=1 -v -timeout=180s
+```

@@ -220,6 +220,33 @@ func (b *Browser) NewPage() (*Page, error) {
 	return ctx.NewPage()
 }
 
+// publishAfterPageDone delays an owner's completion signal until every
+// Page has published its terminal lifecycle event. Page.Close may return while
+// an existing lifecycle dispatcher is still draining queued terminal events;
+// waiting asynchronously keeps reentrant Close calls from blocking that
+// dispatcher while preserving Done as the owner's completion barrier.
+func publishAfterPageDone(pages []*Page, publish func()) {
+	for _, page := range pages {
+		if page == nil {
+			continue
+		}
+		select {
+		case <-page.Done():
+		default:
+			go func() {
+				for _, pending := range pages {
+					if pending != nil {
+						<-pending.Done()
+					}
+				}
+				publish()
+			}()
+			return
+		}
+	}
+	publish()
+}
+
 // BrowserContext owns a group of pages with a shared lifecycle boundary.
 // Context-local cookies, storage, permissions, and network policy are added
 // by later browser-framework stages; this initial contract owns page creation
@@ -389,12 +416,14 @@ func (c *BrowserContext) Close() error {
 	for _, p := range pages {
 		_ = p.Close()
 	}
-	if c.browser != nil {
-		c.browser.mu.Lock()
-		delete(c.browser.contexts, c)
-		c.browser.mu.Unlock()
-	}
-	close(closeDone)
+	publishAfterPageDone(pages, func() {
+		if c.browser != nil {
+			c.browser.mu.Lock()
+			delete(c.browser.contexts, c)
+			c.browser.mu.Unlock()
+		}
+		close(closeDone)
+	})
 	return nil
 }
 
@@ -467,9 +496,11 @@ func (b *Browser) Close() error {
 	if transport, ok := b.client.Transport.(*http.Transport); ok {
 		transport.CloseIdleConnections()
 	}
-	for _, contextDone := range contextCloseDoneToPublish {
-		close(contextDone)
-	}
-	close(closeDone)
+	publishAfterPageDone(pages, func() {
+		for _, contextDone := range contextCloseDoneToPublish {
+			close(contextDone)
+		}
+		close(closeDone)
+	})
 	return nil
 }
