@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"strings"
 	"math"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -83,15 +85,10 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 	if len(shaped.Clusters) == 0 {
 		return nil, nil
 	}
-	m, err := font.Metrics()
-	if err != nil {
-		return nil, err
-	}
 	size, ok := layoutLengthValue(style.FontSize)
 	if !ok {
 		return nil, errors.New("goheadless: invalid font size")
 	}
-	scale := size / float64(m.UnitsPerEm)
 	var edges []outlineEdge
 	minX, minY, maxX, maxY := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
 	pen := 0.0
@@ -112,6 +109,15 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 		return nil
 	}
 	for _, cl := range shaped.Clusters {
+		clusterFont := cl.Font
+		if clusterFont == nil {
+			clusterFont = font
+		}
+		clusterMetrics, metricsErr := clusterFont.Metrics()
+		if metricsErr != nil {
+			return nil, metricsErr
+		}
+		scale := size / float64(clusterMetrics.UnitsPerEm)
 		// The shaper owns Unicode-to-glyph resolution (including cmap format 14,
 		// substitutions and kerning). Re-resolving source text here could draw a
 		// different glyph from the one whose advance was used for placement.
@@ -121,9 +127,9 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 		}
 		var outline GlyphOutline
 		if coordinates != nil {
-			outline, err = font.GlyphOutlineAtVariation(cl.GlyphID, coordinates)
+			outline, err = clusterFont.GlyphOutlineAtVariation(cl.GlyphID, coordinates)
 		} else {
-			outline, err = font.GlyphOutline(cl.GlyphID)
+			outline, err = clusterFont.GlyphOutline(cl.GlyphID)
 		}
 		if err != nil {
 			return nil, err
@@ -240,11 +246,11 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 	return mask, nil
 }
 
-// SFNTFontSet is an immutable ordered collection of SFNT fonts that selects
-// the first font capable of shaping each complete text fragment. It can be
-// supplied as both the TextShaper and TextRasterizer to WithTextRenderer.
-// Selection is per fragment; mixed-script fallback within a single shaping
-// fragment and CSS @font-face loading are not implemented.
+// SFNTFontSet is an immutable ordered collection of SFNT fonts. It selects
+// one face per extended grapheme cluster, then shapes contiguous same-face
+// runs so kerning and OpenType substitutions remain available within a run.
+// It can be supplied as both TextShaper and TextRasterizer to WithTextRenderer.
+// CSS @font-face loading and full UAX #29 grapheme segmentation are not implemented.
 type SFNTFontSet struct {
 	fonts []*FontContainer
 }
@@ -277,32 +283,111 @@ func (s *SFNTFontSet) fontForText(text string) (*FontContainer, error) {
 	return SelectSFNTFont(text, s.fonts)
 }
 
-// ShapeText implements TextShaper using the first font that covers the
-// complete text fragment.
+// ShapeText implements TextShaper with ordered per-grapheme fallback.
 func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error) {
-	font, err := s.fontForText(text)
-	if err != nil {
+	if s == nil || len(s.fonts) == 0 {
+		return ShapedText{}, errors.New("goheadless: SFNT font set is not initialized")
+	}
+	if !utf8.ValidString(text) {
+		return ShapedText{}, errors.New("goheadless: invalid UTF-8 text")
+	}
+	if text == "" {
+		return (SFNTShaper{Font: s.fonts[0]}).ShapeText(text, style)
+	}
+	graphemes := splitSFNTGraphemeClusters(text)
+	type fontRun struct {
+		font *FontContainer
+		text strings.Builder
+	}
+	runs := make([]fontRun, 0, len(graphemes))
+	for _, grapheme := range graphemes {
+		font, err := SelectSFNTFont(grapheme, s.fonts)
+		if err != nil {
+			return ShapedText{}, fmt.Errorf("goheadless: select font for grapheme %q: %w", grapheme, err)
+		}
+		if len(runs) == 0 || runs[len(runs)-1].font != font {
+			runs = append(runs, fontRun{font: font})
+		}
+		runs[len(runs)-1].text.WriteString(grapheme)
+	}
+	var result ShapedText
+	for _, run := range runs {
+		shaped, err := (SFNTShaper{Font: run.font}).ShapeText(run.text.String(), style)
+		if err != nil {
+			return ShapedText{}, err
+		}
+		result.Ascent = math.Max(result.Ascent, shaped.Ascent)
+		result.Descent = math.Max(result.Descent, shaped.Descent)
+		result.LineGap = math.Max(result.LineGap, shaped.LineGap)
+		for i := range shaped.Clusters {
+			shaped.Clusters[i].Font = run.font
+		}
+		result.Clusters = append(result.Clusters, shaped.Clusters...)
+	}
+	if err := ValidateShapedText(text, result); err != nil {
 		return ShapedText{}, err
 	}
-	return (SFNTShaper{Font: font}).ShapeText(text, style)
+	return result, nil
 }
 
-// RasterizeText implements TextRasterizer and uses the same ordered font
-// selection policy as ShapeText.
+// splitSFNTGraphemeClusters keeps common combining sequences, variation
+// selectors, emoji modifiers, ZWJ sequences, CRLF pairs and flag pairs intact.
+// It deliberately implements the subset needed by fallback selection rather
+// than claiming complete Unicode grapheme-break conformance.
+func splitSFNTGraphemeClusters(text string) []string {
+	runes := []rune(text)
+	if len(runes) == 0 {
+		return nil
+	}
+	clusters := make([]string, 0, len(runes))
+	start := 0
+	regionalCount := 0
+	joinNext := false
+	for i := 1; i < len(runes); i++ {
+		prev, current := runes[i-1], runes[i]
+		attach := joinNext || prev == '\u200d' || current == '\u200d' ||
+			(prev == '\r' && current == '\n') ||
+			unicode.Is(unicode.Mn, current) || unicode.Is(unicode.Mc, current) ||
+			unicode.Is(unicode.Me, current) || isUnicodeVariationSelector(current) ||
+			current >= 0x1f3fb && current <= 0x1f3ff
+		if isRegionalIndicator(current) {
+			if isRegionalIndicator(prev) && regionalCount%2 == 1 {
+				attach = true
+			}
+			regionalCount++
+		} else if !isUnicodeVariationSelector(current) && current != '\u200d' &&
+			!unicode.Is(unicode.Mn, current) && !unicode.Is(unicode.Mc, current) &&
+			!unicode.Is(unicode.Me, current) {
+			regionalCount = 0
+		}
+		if !attach {
+			clusters = append(clusters, string(runes[start:i]))
+			start = i
+		}
+		joinNext = current == '\u200d'
+	}
+	clusters = append(clusters, string(runes[start:]))
+	return clusters
+}
+
+func isRegionalIndicator(r rune) bool {
+	return r >= 0x1f1e6 && r <= 0x1f1ff
+}
+
+// RasterizeText implements TextRasterizer and uses the same ordered fallback
+// policy as ShapeText.
 func (s *SFNTFontSet) RasterizeText(text string, style TextStyle) (*image.Alpha, error) {
-	font, err := s.fontForText(text)
+	shaped, err := s.ShapeText(text, style)
 	if err != nil {
 		return nil, err
 	}
-	return (SFNTRasterizer{Font: font}).RasterizeText(text, style)
+	return s.RasterizeShapedText(text, style, shaped)
 }
 
-// RasterizeShapedText implements ShapedTextRasterizer. It selects the same
-// font from the original source fragment and paints the exact layout clusters.
+// RasterizeShapedText paints each cluster with the exact face that shaped it.
 func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped ShapedText) (*image.Alpha, error) {
-	font, err := s.fontForText(text)
-	if err != nil {
-		return nil, err
+	if s == nil || len(s.fonts) == 0 {
+		return nil, errors.New("goheadless: SFNT font set is not initialized")
 	}
-	return (SFNTRasterizer{Font: font}).RasterizeShapedText(text, style, shaped)
+	return (SFNTRasterizer{Font: s.fonts[0]}).RasterizeShapedText(text, style, shaped)
 }
