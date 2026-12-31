@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   24857a842..4891fc486  main       -> origin/main
-Updating 24857a842..4891fc486
+   65e2d96ed..e3f973b12  main       -> origin/main
+Updating 65e2d96ed..e3f973b12
 Fast-forward
- DEVELOPMENT_PLAN.md | 24 ++++++++++++++++++------
- font_gvar.go        | 29 +++++++++++++++++++----------
- font_test.go        | 23 +++++++++++++++++++++++
- 3 files changed, 60 insertions(+), 16 deletions(-)
+ DEVELOPMENT_PLAN.md | 22 +++++++++++++++++-----
+ font_gvar.go        | 34 +++++++++++++++++++++++++++-------
+ font_test.go        | 37 ++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 80 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
@@ -36,9 +36,13 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_before_phantom
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_after_phantom
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/outline_tuple
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/zero_outline_anchors_before_phantom
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/zero_outline-only_tuple
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/nonzero_outline_tuple
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/malformed_sparse_tuple
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/all-points_tuple
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_sequence
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/zero_outline_anchors_retain_compact_phantom_accumulation
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/all-points_first
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/phantom-only_first
@@ -68,7 +72,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.01s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only (0.00s)
@@ -79,9 +83,13 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_before_phantom (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_after_phantom (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/outline_tuple (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/zero_outline_anchors_before_phantom (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/zero_outline-only_tuple (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/nonzero_outline_tuple (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/malformed_sparse_tuple (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/all-points_tuple (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_sequence (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/zero_outline_anchors_retain_compact_phantom_accumulation (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/all-points_first (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/phantom-only_first (0.00s)
@@ -112,7 +120,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.080s
+ok  	github.com/jilieryuyi/go-headless	4.750s
 
 ===== exit 0 =====
 
