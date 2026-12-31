@@ -200,6 +200,110 @@ func (p *navigationProgress) current() NavigationPhase {
 	return p.phase
 }
 
+
+// NetworkEventType identifies a lifecycle event emitted by the page resource
+// network boundary. Completion is emitted after the response body is buffered.
+type NetworkEventType uint8
+
+const (
+	NetworkEventRequestStarted NetworkEventType = iota
+	NetworkEventRequestCompleted
+	NetworkEventRequestFailed
+)
+
+func (t NetworkEventType) String() string {
+	switch t {
+	case NetworkEventRequestStarted:
+		return "request-started"
+	case NetworkEventRequestCompleted:
+		return "request-completed"
+	case NetworkEventRequestFailed:
+		return "request-failed"
+	default:
+		return "unknown"
+	}
+}
+
+// NetworkEvent is an isolated snapshot of one resource-fetch lifecycle event.
+// Response is present for completed requests; Err is present for failed
+// requests. Hooks may run concurrently when the fetcher supports parallel I/O.
+type NetworkEvent struct {
+	Type NetworkEventType
+	Request ResourceRequest
+	Response *ResourceResponse
+	Err error
+}
+
+type pageNetworkHookFetcher struct {
+	page *Page
+	next ResourceFetcher
+}
+
+func (f *pageNetworkHookFetcher) SupportsConcurrentFetch() bool {
+	if f == nil || f.next == nil {
+		return false
+	}
+	concurrent, ok := f.next.(ConcurrentResourceFetcher)
+	return ok && concurrent.SupportsConcurrentFetch()
+}
+
+func (f *pageNetworkHookFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	if f == nil || f.page == nil || f.next == nil {
+		return nil, errors.New("goheadless: page network fetcher is not initialized")
+	}
+	if err := f.page.dispatchNetworkEvent(NetworkEvent{Type: NetworkEventRequestStarted, Request: request}); err != nil {
+		return nil, fmt.Errorf("goheadless: network request hook: %w", err)
+	}
+	response, fetchErr := f.next.Fetch(ctx, request, maxBytes, budget)
+	if fetchErr != nil {
+		hookErr := f.page.dispatchNetworkEvent(NetworkEvent{
+			Type: NetworkEventRequestFailed, Request: request, Err: redactResourceFetchError(fetchErr),
+		})
+		return response, errors.Join(fetchErr, hookErr)
+	}
+	if response == nil {
+		fetchErr = errResourceFetcherEmptyResponse
+		hookErr := f.page.dispatchNetworkEvent(NetworkEvent{
+			Type: NetworkEventRequestFailed, Request: request, Err: fetchErr,
+		})
+		return nil, errors.Join(fetchErr, hookErr)
+	}
+	if hookErr := f.page.dispatchNetworkEvent(NetworkEvent{
+		Type: NetworkEventRequestCompleted, Request: request, Response: cloneResourceResponse(response),
+	}); hookErr != nil {
+		closeResourceResponseBody(response)
+		return nil, fmt.Errorf("goheadless: network completion hook: %w", hookErr)
+	}
+	return response, nil
+}
+
+func (p *Page) dispatchNetworkEvent(event NetworkEvent) error {
+	if p == nil {
+		return nil
+	}
+	p.jsMu.Lock()
+	callbacks := append([]func(NetworkEvent){}, p.onNetworkEvent...)
+	p.jsMu.Unlock()
+	var callbackErrors []error
+	for _, callback := range callbacks {
+		if callback == nil {
+			continue
+		}
+		callbackEvent := event
+		callbackEvent.Request = cloneResourceRequest(event.Request)
+		callbackEvent.Response = cloneResourceResponse(event.Response)
+		func() {
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					callbackErrors = append(callbackErrors, fmt.Errorf("network hook panicked: %v", recovered))
+				}
+			}()
+			callback(callbackEvent)
+		}()
+	}
+	return errors.Join(callbackErrors...)
+}
+
 // ResourceKind classifies a fetchable subresource.
 type ResourceKind uint8
 
