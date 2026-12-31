@@ -48081,6 +48081,44 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("sparse contour anchor summary for final contour = (%d, %d), want (2, 1)", first, count)
 		}
 	})
+	t.Run("reusable sparse reset clears only previous explicit touched flags", func(t *testing.T) {
+		outline := []GlyphPoint{
+			{X: 0, Y: 0}, {X: 10, Y: 10}, {X: 20, Y: 20}, {X: 30, Y: 30},
+		}
+		ends := []int{len(outline)}
+		first := &decodedGvarTupleVariation{
+			points:  []uint16{0, 3},
+			xDeltas: []int16{4, 12},
+			yDeltas: []int16{-2, 6},
+		}
+		second := &decodedGvarTupleVariation{
+			points:  []uint16{1},
+			xDeltas: []int16{9},
+			yDeltas: []int16{5},
+		}
+		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
+		touched := make([]bool, len(outline)+4)
+		previousContours, err := expandGvarSparseTupleDeltasInto(outline, ends, first, x, y, touched, nil, nil, nil)
+		if err != nil {
+			t.Fatalf("first sparse expansion: %v", err)
+		}
+		if !reflect.DeepEqual(previousContours, []int{0}) {
+			t.Fatalf("first active contours = %v, want [0]", previousContours)
+		}
+		activeContours, err := expandGvarSparseTupleDeltasInto(outline, ends, second, x, y, touched, first.points, previousContours, nil)
+		if err != nil {
+			t.Fatalf("second sparse expansion: %v", err)
+		}
+		if !reflect.DeepEqual(activeContours, []int{0}) {
+			t.Fatalf("second active contours = %v, want [0]", activeContours)
+		}
+		if touched[0] || !touched[1] || touched[3] {
+			t.Fatalf("touched flags after reset = %v, want only point 1 set", touched[:len(outline)])
+		}
+		if x[0] != 0 || y[0] != 0 || x[1] != 9 || y[1] != 5 || x[3] != 0 || y[3] != 0 {
+			t.Fatalf("deltas after reset = X:%v Y:%v, want only point 1 to retain (9, 5)", x[:len(outline)], y[:len(outline)])
+		}
+	})
 	t.Run("reusable sparse expansion matches allocating path with duplicate anchors", func(t *testing.T) {
 		outline := []GlyphPoint{
 			{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10},
@@ -48099,7 +48137,7 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		}
 		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
 		touched := make([]bool, len(outline)+4)
-		active, err := expandGvarSparseTupleDeltasInto(outline, ends, tuple, x, y, touched, nil, nil)
+		active, err := expandGvarSparseTupleDeltasInto(outline, ends, tuple, x, y, touched, nil, nil, nil)
 		if err != nil {
 			t.Fatalf("reusable sparse expansion: %v", err)
 		}
@@ -48147,7 +48185,7 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		}
 		x, y := make([]int64, contourCount+4), make([]int64, contourCount+4)
 		touched := make([]bool, contourCount+4)
-		active, err := expandGvarSparseTupleDeltasInto(outline, ends, tuple, x, y, touched, nil, nil)
+		active, err := expandGvarSparseTupleDeltasInto(outline, ends, tuple, x, y, touched, nil, nil, nil)
 		if err != nil {
 			t.Fatalf("reusable sparse expansion across contour gap: %v", err)
 		}
