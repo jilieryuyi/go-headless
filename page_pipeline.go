@@ -4631,7 +4631,8 @@ func isSensitiveResourceTaskHeader(name string) bool {
 		strings.Contains(name, "secret") ||
 		strings.Contains(name, "credential") ||
 		strings.Contains(name, "signature") ||
-		strings.Contains(name, "api-key")
+		strings.Contains(name, "api-key") ||
+		strings.Contains(name, "cookie")
 }
 
 type resourceTaskTracker struct {
