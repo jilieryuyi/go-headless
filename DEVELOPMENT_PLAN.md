@@ -7477,11 +7477,24 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4846 — preserve fractional precision across signed region contributions (2026-12-31)
 
-- [ ] Add a regression to the existing ItemVariationStore evaluation test in `font_test.go`; do not add a test file.
-- [ ] Use two regions with distinct fractional scalars and signed deltas, and assert the combined result remains fractional rather than being rounded per slot.
-- [ ] Assert the expected result is 0.5 for scalar contributions (6 × 0.25) and (-2 × 0.5).
-- [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+- [x] Add a regression to the existing ItemVariationStore evaluation test in `font_test.go`; do not add a test file.
+- [x] Use two regions with distinct fractional scalars and signed deltas, and assert the combined result remains fractional rather than being rounded per slot.
+- [x] Assert the expected result is 0.5 for scalar contributions (6 × 0.25) and (-2 × 0.5).
+- [x] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — regression added to the existing test function in code commit `e107a1e4b3174ee8510bdb0351e348b9719ff0c4`. Local validation pending. No production code or new test file was added; CI ignored.
+**Status:** VERIFIED — the only root `debug*.log` file was `debug.log` (Blob SHA `843ff7ebfea7af7757d21da33745e791039dce19`, 25,541,742 bytes). The log records a fast-forward to tested commit `c0a87928086b0aeb0ed0e4d82234ad542e92c43c`, which includes regression code commit `e107a1e4b3174ee8510bdb0351e348b9719ff0c4`. The focused ItemVariationStore test explicitly passed `fractional_region_contributions_retain_signed_precision`; related variation tests, `go vet ./...`, and the complete local JSONL suite all exited 0. Full suite: 18,704 run events, 18,708 pass events, 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 10:44:11.586–10:44:46.004 +08:00. CI results are ignored.
 
-**Acceptance:** Each signed delta is multiplied by its own region scalar at full floating-point precision, and fractional contributions are accumulated without per-slot integer rounding.
+**Acceptance:** Each signed delta is multiplied by its own region scalar at full floating-point precision, and fractional contributions are accumulated without per-slot integer rounding. No production code or new test file was added.
+
+
+## Font Stage 4847 — preserve small fractional contributions through large signed cancellation (2026-12-31)
+
+- [ ] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
+- [ ] Add a bounded cancellation-heavy row with 32,767 maximum positive deltas, one small fractional contribution, and 32,767 matching negative deltas.
+- [ ] Use distinct valid variation regions so the large contributions have scalar 1 and the small contribution has scalar 1/16,384; assert the final result remains exactly 1/16,384.
+- [ ] Use compensated summation in `itemVariationStore.evaluateDelta` so a small contribution is not discarded while a large partial sum is present.
+- [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — numerical-stability regression and compensated accumulation implementation prepared for direct `main` commit. No new test file or dependency; CI ignored.
+
+**Acceptance:** The evaluation result retains a small representable fractional contribution even when it is surrounded by large opposite-signed region contributions that cancel exactly.
