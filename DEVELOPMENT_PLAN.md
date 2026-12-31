@@ -38970,8 +38970,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Align Page repeated-Close semantics with Browser and BrowserContext: an already-claimed shutdown returns immediately; callers that need completion wait on Done.
 - [x] Publish Page.Done only after PageClosing and PageClosed observer dispatch completes, so the barrier covers the synchronous lifecycle callback phase.
 - [x] Add a regression to the existing `browser_test.go` covering pre-close channel stability, callback-time reentrant Close, concurrent repeated Close, and completion publication; do not add a new test file.
-- [ ] Run the focused Page completion-barrier regression together with the Browser/Context completion and reentrancy regressions against this commit; inspect every root-level `debug*.log`. Ignore CI.
+- [x] Run the focused Page completion-barrier regression together with the Browser/Context completion and reentrancy regressions against the Stage 2N commit; inspect every root-level `debug*.log`. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. Page teardown now has the same explicit split as Browser and BrowserContext: Close claims/performs teardown once and repeated calls never wait on a callback owned by the first caller; Done is the stable completion barrier. Unlike the earlier internal close marker, the public Page.Done channel closes after both terminal lifecycle notifications have drained. No new test file was added.
+**Status:** ACCEPTED. The root `debug.log` (2658 bytes, Blob SHA `0015c4d44836af5ad57f891d6009c66652bff277`) records the focused Stage 2N command passing all selected tests and subtests with exit code 0. Its pull target is `c1d14e8b`; the current `main` head `ac539b50` differs only by the updated `debug.log`, so the tested production and test sources are unchanged. The log does not record an exact test start time. Ignore CI.
 
 **Next focused command:** `go test -p 1 . -run '^(TestPageDonePublishesAfterLifecycleObserversFinish|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
+
+
+## Page Lifecycle Stage 2O — publish Page.Done after queued terminal dispatch (2027-01-01)
+
+- [x] Move Page.Done publication from Page.Close's event-emission call site into the lifecycle dispatcher after the PageClosed observer snapshot has completed.
+- [x] Preserve non-blocking Page.Close when another lifecycle dispatcher is active; PageClosing and PageClosed remain FIFO queued events.
+- [x] Add a regression in the existing `browser_test.go` that blocks a NavigationStarted observer, closes the Page concurrently, verifies Close returns while Done remains open, then releases the dispatcher and verifies PageClosed delivery precedes Done publication.
+- [x] Keep PageClosed as the terminal accepted lifecycle event; late navigation notifications remain suppressed by the existing state guard.
+- [ ] Run the focused queued-dispatch completion test together with the Page/Browser/Context close completion regressions against this commit; inspect every root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The previous Page.Done implementation could close from Page.Close immediately after enqueueing PageClosed when another event already owned the dispatcher. Completion is now published by the dispatcher after PageClosed observers return, so Done remains a true observer-delivery barrier even under concurrent/reentrant queueing. No new test file was added.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageDoneWaitsForQueuedPageClosedDispatch|TestPageDonePublishesAfterLifecycleObserversFinish|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
