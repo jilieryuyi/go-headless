@@ -7971,6 +7971,6 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run the focused multi-axis underflow regression and the directly related ItemVariationStore residual tests; record the root debug log and tested commit.
 - [ ] Mark complete only after user-local validation evidence confirms the fix commit.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production/test commit: pending. No new test file or dependency was added. CI ignored.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production/test commit: `731f489a42a404b995c5fb11a3c971fc128696c2`. The only root debug log is stale relative to this commit: `debug.log` Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500` records the pre-fix duplicate-test compile failure and contains no post-fix validation. No new test file or dependency was added. CI ignored.
 
 **Acceptance:** A nonzero ItemVariationStore delta contribution remains correctly rounded when the product of its per-axis scalar factors underflows in float64 but multiplication by the encoded int32 delta yields a representable float64 result.
