@@ -2053,6 +2053,18 @@ func gvarTuplesCanUseCompactPhantomAccumulator(tuples []decodedGvarTupleVariatio
 	return true
 }
 
+func gvarSparseTupleHasNonzeroOutlineDelta(tuple *decodedGvarTupleVariation, outlinePointCount int) bool {
+	if tuple == nil || tuple.allPoints || len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+		return true
+	}
+	for i, point := range tuple.points {
+		if int(point) < outlinePointCount && (tuple.xDeltas[i] != 0 || tuple.yDeltas[i] != 0) {
+			return true
+		}
+	}
+	return false
+}
+
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
 	if len(tuples) > maxGvarTupleCount {
@@ -2152,11 +2164,10 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
-		if len(flat) == 0 || (len(tuple.points) > 0 && int(tuple.points[0]) >= len(flat)) {
-			// A sparse tuple whose sorted point stream starts in the phantom
-			// domain cannot touch the outline or trigger IUP. The complete point
-			// stream was validated and duplicate sums range-checked above, so
-			// combine each run directly without allocating glyph-sized workspaces.
+		if !gvarSparseTupleHasNonzeroOutlineDelta(tuple, len(flat)) {
+			// Sparse outline entries with zero deltas cannot affect IUP. When
+			// every outline entry is zero, combine the phantom runs directly
+			// without allocating glyph-sized contour workspaces.
 			for i := 0; i < len(tuple.points); {
 				point := int(tuple.points[i])
 				var dx, dy int64
