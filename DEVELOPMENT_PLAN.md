@@ -9343,9 +9343,24 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Set the touched flag once per unique point and perform contour discovery once per unique outline point.
 - [x] Preserve duplicate sums, phantom deltas, contour ordering, IUP inputs, and tuple reset semantics.
 - [x] Reuse existing duplicate-anchor equivalence and reusable-workspace tests in `font_test.go`; do not add a test file.
-- [ ] Run gofmt and focused sparse expansion/application/contribution tests.
-- [ ] Inspect all root-level `debug*.log` and correlate the test run with implementation commit `4950bbc56de4d392a77723b40170a65d2923f188`; ignore CI.
+- [x] Run gofmt and focused sparse expansion/application/contribution tests; root `debug.log` (Blob SHA `d34b3615b7bae89875c4a2988378b90bd8ce71d3`) records formatting exit 0 and all five selected test selectors passing.
+- [x] Inspect the complete root listing for `debug*.log`; `debug.log` is the only match. Its pull record confirms implementation commit `4950bbc56de4d392a77723b40170a65d2923f188` via plan commit `88ac0506`; ignore CI.
 
-**Status:** IN PROGRESS. The validated sparse expansion now processes duplicate point indices as runs, reducing repeated touched writes, accumulator updates, and contour checks. Existing regression coverage compares reusable expansion with the allocating reference for duplicate anchors.
+**Status:** COMPLETED. The correlated local formatting and focused GVAR test batch passed. Duplicate sparse anchors are aggregated once per unique index, while phantom points remain excluded from contour discovery.
 
 **Acceptance:** Duplicate sparse anchors produce identical X/Y deltas and IUP results while each unique point incurs one workspace update and one contour-discovery step; phantom-only points remain excluded from contour processing.
+
+---
+
+## Font Stage 4977 — size reusable sparse contour buffers by unique outline anchors (2026-12-31)
+
+- [x] Replace raw sparse-entry count with the maximum number of unique outline-point indices in any remaining sparse tuple as the active-contour capacity upper bound.
+- [x] Exclude the four phantom-point indices from the contour-capacity bound.
+- [x] Preserve a conservative bound for malformed/non-monotonic future tuples: repeated non-adjacent indices may overestimate, but must never underestimate capacity.
+- [x] Extend the existing `TestOpenTypeGvarTupleDeltaExpansion` capacity cases for duplicate-heavy and phantom-only tuples; do not add a test file.
+- [ ] Run gofmt and the focused GVAR tuple-expansion and sparse tuple-application tests.
+- [ ] Inspect all root-level `debug*.log` and correlate the test run with the implementation commit before marking complete; ignore CI.
+
+**Status:** IN PROGRESS. Capacity planning now counts unique outline anchors rather than raw encoded entries, avoiding oversized reusable contour-index buffers for duplicate-heavy sparse tuples and phantom-only entries.
+
+**Acceptance:** For validated sorted sparse tuples, reusable active-contour capacity is bounded by the largest number of distinct outline anchors in any remaining tuple, capped by the number of contours. Phantom indices do not consume contour slots; malformed future tuples still fail normal validation before expansion.
