@@ -7355,3 +7355,15 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS — strengthens Stage 4833's outside-support rule when more than one cross-zero axis is ignored. Test-only change; no new test file.
 
 **Acceptance:** An ordinary axis outside its support forces the complete region scalar and delta contribution to zero regardless of whether it appears before or after multiple ignored cross-zero axes.
+
+## Font Stage 4836 — validate later axes after multiple cross-zero omissions (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` in `font_test.go`; do not add a test file.
+- [x] Verify two independently ignored cross-zero axes cannot hide a NaN normalized coordinate on a subsequent axis.
+- [x] Verify two independently ignored cross-zero axes cannot hide malformed support coordinates on a subsequent axis.
+- [ ] Run gofmt, the focused VariationRegion scalar validation test, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — extends Stage 4832's complete-axis-validation guarantee to regions containing multiple ignored cross-zero axes. Test-only change; no new test file.
+
+**Acceptance:** Ignoring multiple cross-zero axes affects only scalar contribution; it must not bypass validation of any later normalized coordinate or support tuple.
+

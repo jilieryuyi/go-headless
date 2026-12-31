@@ -25177,6 +25177,32 @@ func TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn(
 			t.Fatalf("variationRegionScalar error = %v, want later-axis support validation after cross-zero axis", err)
 		}
 	})
+
+	// Multiple ignored cross-zero axes must not hide invalid data in a later
+	// axis; validation still covers the complete region before scalar work.
+	t.Run("multiple cross-zero axes do not hide later invalid coordinate", func(t *testing.T) {
+		region := variationRegion{Axes: []variationRegionAxis{
+			{Start: -1, Peak: 0.5, End: 1},
+			{Start: -1, Peak: -0.5, End: 1},
+			{Start: 0, Peak: 0.5, End: 1},
+		}}
+		_, err := variationRegionScalar(region, []float64{-1, 1, math.NaN()})
+		if err == nil || !strings.Contains(err.Error(), "invalid normalized variation coordinate at axis 2") {
+			t.Fatalf("variationRegionScalar error = %v, want axis 2 coordinate validation after two cross-zero axes", err)
+		}
+	})
+
+	t.Run("multiple cross-zero axes do not hide later invalid support", func(t *testing.T) {
+		region := variationRegion{Axes: []variationRegionAxis{
+			{Start: -1, Peak: 0.5, End: 1},
+			{Start: -1, Peak: -0.5, End: 1},
+			{Start: 0.5, Peak: 0, End: 1},
+		}}
+		_, err := variationRegionScalar(region, []float64{-1, 1, 0.75})
+		if err == nil || !strings.Contains(err.Error(), "invalid variation support coordinates at axis 2") {
+			t.Fatalf("variationRegionScalar error = %v, want axis 2 support validation after two cross-zero axes", err)
+		}
+	})
 }
 
 func TestOpenTypeVariationRegionScalarRejectsMalformedSupportRegions(t *testing.T) {
