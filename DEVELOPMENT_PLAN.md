@@ -9630,7 +9630,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add regression coverage in the existing `font_test.go` for duplicate anchors and independent summaries across multiple contours.
 - [ ] Run gofmt and the focused `TestOpenTypeGvarTupleDeltaExpansion` test; inspect every root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. The only root-level `debug.log` currently available has Blob SHA `632cf80b0e76cec61725305c955c93c729c0fb24` and tests commit `70bbedac4820d8a009bb713245f23e2ec6dd57e7`, before any Stage 4995 changes; it cannot validate this stage. Production commits `d3230aae340ba50baaa1e611f6ee0d9a265dfb77` and `1d9f631b68180c54481fd6e3d98656a3c2be405e` add reusable per-active-contour summary buffers and collect summary data while each unique sparse anchor is already being accumulated. Follow-up production commit `537c8015cc32fdc58dd006b94d3a715bf47ea6d4` rejects an undersized summary workspace before writing, preserving a clear error path instead of risking an out-of-range slice access. The IUP pass now consumes these summaries directly, avoiding a second scan of `tuple.points`; callers using the original helper retain the cursor-based fallback. Regression commits `dd2a5bcdf45083f2bdb8ed5b5c54ec3b570a42fe` and `9605d8ec71a41e63f2df01ffc4a2571ebd08c57b` add and correct first-anchor offsets, unique-anchor counts, and cyclic IUP expectations for multiple contours with duplicate point indices. Formatting and focused verification are pending.
+**Status:** COMPLETED. Production commits `d3230aae340ba50baaa1e611f6ee0d9a265dfb77`, `1d9f631b68180c54481fd6e3d98656a3c2be405e`, and `537c8015cc32fdc58dd006b94d3a715bf47ea6d4` add reusable summary buffers, collect summaries during sorted sparse expansion, and validate workspace capacity. Regression commits `dd2a5bcdf45083f2bdb8ed5b5c54ec3b570a42fe` and `9605d8ec71a41e63f2df01ffc4a2571ebd08c57b` cover duplicate anchors, multiple contours, and IUP expectations. Root `debug.log` Blob SHA `560198246a2bd8fb64c58a897a186866d04e41c0` pulled `main` through `e9eb0febe4776f4db04b775ec6a257f422041bcf`, ran gofmt successfully, and passed the exact `TestOpenTypeGvarTupleDeltaExpansion` selector including all 22 subtests. Ignore CI.
 
 **Acceptance:** The reusable GVAR path derives IUP's first-anchor offset and unique-anchor count from the original sparse expansion traversal, with no second traversal of the tuple point list; duplicate anchors count once, contour-local offsets remain correct, and standalone helper behavior remains unchanged.
 
@@ -9642,6 +9642,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve the standalone no-summary path and its single forward-moving sparse-point cursor.
 - [ ] Run gofmt and the focused sparse GVAR expansion regression; inspect every root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `bbe2ecfc28bd5fa5a6c354f1719def08ceb5bcb7` moves the summary-workspace decision outside the active-contour loop. The reusable GVAR path now reads its precomputed per-contour summaries directly; only standalone callers without summary buffers enter the cursor-fallback loop. Stage 4995 remains pending local validation because the available root `debug.log` predates its code and test commits.
+**Status:** COMPLETED. Production commit `bbe2ecfc28bd5fa5a6c354f1719def08ceb5bcb7` moves the summary-workspace decision outside the active-contour IUP loop. The same root `debug.log` Blob SHA `560198246a2bd8fb64c58a897a186866d04e41c0` pulled through `e9eb0febe4776f4db04b775ec6a257f422041bcf` and passed `TestOpenTypeGvarTupleDeltaExpansion` with all 22 subtests, validating the reusable summary path and its standalone expansion regressions. Ignore CI.
 
 **Acceptance:** The reusable IUP loop has no per-contour workspace-mode branch or sparse-anchor cursor updates, while callers without summary buffers preserve the existing positioned-cursor behavior and interpolation results.
+
+
+## Font Stage 4997 — split reusable sparse GVAR summary traversal from standalone fallback (2026-12-31)
+
+- [x] Separate summary-workspace and no-summary sparse-point traversal so the reusable per-anchor hot loop contains no workspace-mode branch.
+- [x] Keep the reusable path's per-contour first-anchor and unique-anchor summary writes direct; preserve the standalone path's ordered contour discovery without summary writes.
+- [ ] Run gofmt and the focused sparse GVAR cursor/expansion tests; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `167ec46e1a6fee7c737be93970ab60886dcbc07d` splits the sorted sparse-point traversal into two paths selected once before iteration. The reusable path no longer checks summary-workspace mode for each unique anchor; the standalone fallback retains the same sorted contour cursor and does not perform summary bookkeeping. Focused formatting and regression verification are pending.
+
+**Acceptance:** Reusable summary-enabled expansion performs no per-anchor workspace-mode branch while preserving identical duplicate folding, point accumulation, active-contour order, and summary values; standalone callers without summary buffers preserve the prior cursor-based contour discovery and IUP fallback.
