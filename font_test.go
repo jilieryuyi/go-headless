@@ -48697,6 +48697,40 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("touched flags after coalesced reset = %v", touched[:len(outline)])
 		}
 	})
+	t.Run("contiguous previous anchors clear touched flags as a range", func(t *testing.T) {
+		outline := make([]GlyphPoint, 6)
+		ends := []int{len(outline)}
+		first := &decodedGvarTupleVariation{
+			points:  []uint16{0, 1, 1, 2, 3},
+			xDeltas: []int16{1, 2, 3, 4, 5},
+			yDeltas: []int16{-1, -2, -3, -4, -5},
+		}
+		second := &decodedGvarTupleVariation{
+			points:  []uint16{5},
+			xDeltas: []int16{9},
+			yDeltas: []int16{7},
+		}
+		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
+		touched := make([]bool, len(outline)+4)
+		previousContours, err := expandGvarSparseTupleDeltasInto(outline, ends, first, x, y, touched, nil, nil, nil)
+		if err != nil {
+			t.Fatalf("first sparse expansion: %v", err)
+		}
+		active, err := expandGvarSparseTupleDeltasInto(outline, ends, second, x, y, touched, first.points, previousContours, nil)
+		if err != nil {
+			t.Fatalf("second sparse expansion: %v", err)
+		}
+		if !reflect.DeepEqual(active, []int{0}) {
+			t.Fatalf("active contours = %v, want [0]", active)
+		}
+		if !reflect.DeepEqual(touched[:len(outline)], []bool{false, false, false, false, false, true}) {
+			t.Fatalf("touched flags after contiguous reset = %v", touched[:len(outline)])
+		}
+		if !reflect.DeepEqual(x[:len(outline)], []int64{0, 0, 0, 0, 9, 9}) ||
+			!reflect.DeepEqual(y[:len(outline)], []int64{0, 0, 0, 0, 7, 7}) {
+			t.Fatalf("deltas after contiguous reset = X:%v Y:%v", x[:len(outline)], y[:len(outline)])
+		}
+	})
 	t.Run("phantom-only previous tuple skips outline reset work", func(t *testing.T) {
 		outline := []GlyphPoint{{X: 0, Y: 0}, {X: 10, Y: 10}}
 		ends := []int{len(outline)}
