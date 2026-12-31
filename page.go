@@ -3110,6 +3110,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	// replacement navigation has already committed. Prefer the owning
 	// generation's supersession result over that stale fetch error.
 	if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+		// fetchResource transfers the retained response to this caller. The
+		// superseded candidate will never append it to its owned resources.
+		closeResourceResponseBody(resource)
 		return supersededErr
 	}
 	if err != nil {

@@ -39668,8 +39668,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect the main-frame initial document fetch completion path and compare it with the already guarded child-frame document fetch path.
 - [x] Check the owning Page navigation candidate generation immediately after the initial document fetch returns, before interpreting a late fetch error or empty response.
 - [x] Add a deterministic regression in the existing `page_test.go`: use a non-cooperative main-frame ResourceFetcher, commit a replacement document while the old fetch is blocked, then release the stale fetch with an ordinary error.
-- [ ] Run gofmt and the focused late main-frame document fetch regression together with the child-frame late document fetch and main-frame navigation supersession regressions. Inspect all root `debug*.log` files and correlate their timestamps/blob SHAs with the tested source commit. Ignore CI.
+- [x] Run gofmt and the focused late main-frame document fetch regression together with the child-frame late document fetch and main-frame navigation supersession regressions. Root `debug.log` Blob SHA `a189d2593c68730a4ccbfbeed00715be7d72c7fd` records pull target `a66b62df203c0dcae52ef08f5366719615d420fc`, gofmt exit 0, and all four selected tests passing. Ignore CI.
+
+**Status:** VERIFIED against `a66b62df203c0dcae52ef08f5366719615d420fc`.
+
+**Acceptance:** A main-frame ResourceFetcher that returns an ordinary error after its navigation candidate has been superseded must not leak that stale error; the replacement Document and URL remain authoritative.
+
+
+## Navigation Stage 17 — release late successful main-frame document responses (2027-01-01)
+
+- [x] Inspect ownership transfer from `fetchResource` into the navigation candidate and identify that a successful response returned after generation supersession bypassed candidate resource cleanup.
+- [x] Close the retained response body before returning the supersession error, because the stale response has not yet been appended to `candidate.loadedResources`.
+- [x] Add a deterministic non-cooperative fetcher regression that returns a successful stale document response after the replacement document commits; verify the stale result is rejected and the replacement Document and URL remain authoritative.
+- [ ] Run gofmt and the focused late-success response regression with the late-error main/child document fetch regressions and adjacent main-frame navigation supersession tests. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Acceptance:** A main-frame ResourceFetcher that returns an ordinary error after its navigation candidate has been superseded must not leak that stale error; the replacement Document and URL remain authoritative.
+**Acceptance:** A late successful document response from a superseded main-frame candidate must be released rather than leaked or committed; the replacement navigation remains authoritative.
