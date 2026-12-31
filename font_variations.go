@@ -821,8 +821,6 @@ func parseOpenTypeDeltaSetIndexMap(data []byte) ([]variationIndex, int, error) {
 
 // applyAvarSegmentMaps applies avar segment maps and, for version 2.0,
 // cross-axis variation deltas. Fonts without avar retain identity coordinates.
-// applyAvarSegmentMaps applies avar segment maps and, for version 2.0,
-// cross-axis variation deltas. Fonts without avar retain identity coordinates.
 func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes []FontVariationAxis) error {
 	table, ok := f.Table("avar")
 	if !ok {
@@ -1039,6 +1037,12 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 				mapIndex = len(axisIndices) - 1
 			}
 			index = axisIndices[mapIndex]
+		}
+		// DeltaSetIndexMap uses 0xFFFF/0xFFFF to indicate that an
+		// item has no variation data. For avar 2.0 this axis therefore
+		// keeps its intermediate coordinate unchanged.
+		if index.outer == 0xffff && index.inner == 0xffff {
+			continue
 		}
 		delta, err := store.evaluateDelta(index.outer, index.inner, variationCoordinates)
 		if err != nil {
