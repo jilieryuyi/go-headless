@@ -4427,13 +4427,13 @@ func (state resourceTaskState) String() string {
 }
 
 type resourceTaskSnapshot struct {
-	ID           uint64
-	Request      ResourceRequest
-	State        resourceTaskState
-	Err          string
-	FinalURL     *url.URL
-	StatusCode   int
-	ContentType  string
+	ID            uint64
+	Request       ResourceRequest
+	State         resourceTaskState
+	Err           string
+	FinalURL      *url.URL
+	StatusCode    int
+	ContentType   string
 	BytesReceived int64
 }
 
@@ -4495,7 +4495,7 @@ func resourceTaskSnapshotForPublic(navigationID uint64, internal resourceTaskSna
 	return ResourceTaskSnapshot{
 		NavigationID: navigationID, ID: internal.ID,
 		Request: cloneResourceTaskRequest(internal.Request),
-		State: internal.State.String(), Err: internal.Err,
+		State:   internal.State.String(), Err: internal.Err,
 		FinalURL: cloneURL(internal.FinalURL), StatusCode: internal.StatusCode,
 		ContentType: internal.ContentType, BytesReceived: internal.BytesReceived,
 	}
