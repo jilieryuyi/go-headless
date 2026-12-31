@@ -24972,7 +24972,7 @@ func TestPageLifecycleSupersededNavigationEmitsTerminalEvent(t *testing.T) {
 			close(firstStarted)
 			<-r.Context().Done()
 		case "/replacement":
-			_, _ = io.WriteString(w, "<!doctype html><html><body>replacement</body></html>")
+			_, _ = io.WriteString(w, "<!doctype html><html><head><title>replacement</title></head><body>replacement</body></html>")
 		default:
 			http.NotFound(w, r)
 		}
@@ -25047,7 +25047,7 @@ func TestPageLifecycleSupersededNavigationEmitsTerminalEvent(t *testing.T) {
 	if len(completedIDs) != 1 || completedIDs[0] != startedIDs[1] {
 		t.Fatalf("completed navigation IDs = %v, want replacement navigation %v", completedIDs, startedIDs[1])
 	}
-	if got := page.Document(); got == nil || !strings.Contains(got.TextContent(), "replacement") {
-		t.Fatalf("committed replacement document = %v, want replacement content", got)
+	if got := page.Document(); got == nil || got.Title() != "replacement" {
+		t.Fatalf("committed replacement document title = %v, want replacement", got)
 	}
 }
