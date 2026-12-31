@@ -8291,3 +8291,13 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Correct the simple-glyph correction-buffer length to `len(flat)+4` (the composite path uses its local `pointCount`); this follow-up is included in commit `b5e9305f00664e386378d302b69bd5725a38511d`.
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Correction commit: `18022c49a9ff9c460ecf0b71e653bf1d8de887a8`. The preceding log confirms the earlier scope fix compiled but exposed per-tuple allocation growth; no validation claim is made for this correction.
+
+
+### Stage 4905/4906 correctness regression rollback
+
+- [x] Inspect fresh root `debug.log` Blob SHA `b7ad496ea791a10308428a59b5a3657d41a61fa8`; it pulled `bc3173d8` and the focused GVAR run failed with unchanged simple/composite outlines and phantom metrics.
+- [x] Revert the exact-correction slice-signature/buffer refactor to the prior pointer-based accumulation implementation, preserving the sparse-buffer scope fix and all-points/sparse tuple direct-accumulation paths. Rollback commit: `62203b5550d49df230e9698d57661a09df6b63e6`.
+- [ ] Re-run focused correctness tests first; do not assess allocation counts until tuple and phantom outputs are correct.
+- [ ] Revisit allocation growth with a design that does not alter accumulator semantics.
+
+**Status:** ROLLED BACK; LOCAL VALIDATION PENDING. CI ignored. The latest log does not validate the rollback commit.
