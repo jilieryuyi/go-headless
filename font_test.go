@@ -76535,7 +76535,7 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 }
 
 func TestRoundExactFloat64SumDoesNotMutateInput(t *testing.T) {
-	for _, tc := range []struct {
+	values := []struct {
 		name string
 		set  func(*big.Float)
 	}{
@@ -76549,25 +76549,41 @@ func TestRoundExactFloat64SumDoesNotMutateInput(t *testing.T) {
 		{name: "negative zero", set: func(value *big.Float) { value.SetFloat64(math.Copysign(0, -1)) }},
 		{name: "positive infinity", set: func(value *big.Float) { value.SetInf(false) }},
 		{name: "negative infinity", set: func(value *big.Float) { value.SetInf(true) }},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			input := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
-			tc.set(input)
-			before := new(big.Float).Copy(input)
-			beforeAccuracy := input.Acc()
+	}
+	precisions := []uint{24, 53, 127}
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
 
-			_ = roundExactFloat64Sum(input)
+	for _, valueCase := range values {
+		for _, precision := range precisions {
+			for _, mode := range modes {
+				t.Run(fmt.Sprintf("%s/precision_%d/%s", valueCase.name, precision, mode.name), func(t *testing.T) {
+					input := new(big.Float).SetPrec(precision).SetMode(mode.mode)
+					valueCase.set(input)
+					before := new(big.Float).Copy(input)
+					beforeAccuracy := input.Acc()
 
-			if input.Cmp(before) != 0 ||
-				input.Signbit() != before.Signbit() ||
-				input.Prec() != before.Prec() ||
-				input.Mode() != before.Mode() ||
-				input.Acc() != beforeAccuracy {
-				t.Fatalf("roundExactFloat64Sum mutated input: got %s (prec=%d mode=%v accuracy=%v), want %s (prec=%d mode=%v accuracy=%v)",
-					input.Text('p', 0), input.Prec(), input.Mode(), input.Acc(),
-					before.Text('p', 0), before.Prec(), before.Mode(), beforeAccuracy)
+					_ = roundExactFloat64Sum(input)
+
+					if input.Cmp(before) != 0 ||
+						input.Signbit() != before.Signbit() ||
+						input.Prec() != before.Prec() ||
+						input.Mode() != before.Mode() ||
+						input.Acc() != beforeAccuracy {
+						t.Fatalf("roundExactFloat64Sum mutated input: got %s (prec=%d mode=%v accuracy=%v), want %s (prec=%d mode=%v accuracy=%v)",
+							input.Text('p', 0), input.Prec(), input.Mode(), input.Acc(),
+							before.Text('p', 0), before.Prec(), before.Mode(), beforeAccuracy)
+					}
+				})
 			}
-		})
+		}
 	}
 }
 
