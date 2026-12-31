@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e5fda2b11..209de5932  main       -> origin/main
-Updating e5fda2b11..209de5932
+   89263f696..f3e5a4852  main       -> origin/main
+Updating 89263f696..f3e5a4852
 Fast-forward
- DEVELOPMENT_PLAN.md | 2 +-
- font_gvar.go        | 8 ++++++--
- 2 files changed, 7 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md |  2 +-
+ font_gvar.go        | 10 ++++++++--
+ 2 files changed, 9 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,30 +22,11 @@ Fast-forward
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$/^non-empty outline phantom-only sparse tuples avoid contour workspaces$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarTupleApplicationToOutline
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces
+    font_test.go:47723: phantom-only sparse tuple changed outline: got goheadless.GlyphOutline{Contours:[][]goheadless.GlyphPoint{[]goheadless.GlyphPoint{goheadless.GlyphPoint{X:17, Y:17, OnCurve:true}, goheadless.GlyphPoint{X:30, Y:40, OnCurve:false}}}}, want goheadless.GlyphOutline{Contours:[][]goheadless.GlyphPoint{[]goheadless.GlyphPoint{goheadless.GlyphPoint{X:10, Y:20, OnCurve:true}, goheadless.GlyphPoint{X:30, Y:40, OnCurve:false}}}}
 --- FAIL: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
     --- FAIL: TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces (0.00s)
-panic: runtime error: index out of range [4] with length 4 [recovered, repanicked]
-
-goroutine 8 [running]:
-testing.tRunner.func1.2({0x7ff6c388a840, 0xd20fd872750})
-	C:/Program Files/Go/src/testing/testing.go:1974 +0x239
-testing.tRunner.func1()
-	C:/Program Files/Go/src/testing/testing.go:1977 +0x349
-panic({0x7ff6c388a840?, 0xd20fd872750?})
-	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.applyGvarTupleVariationsToOutline({{0xd20fd8425d0?, 0x0?, 0x0?}}, {0xd20fdb1fea0, 0x1, 0x1}, {0xd20fdb1e5e0, 0x1, 0x1})
-	D:/github/go-headless/font_gvar.go:2256 +0x173b
-github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5.1()
-	D:/github/go-headless/font_test.go:47714 +0x85
-testing.AllocsPerRun(0x64, 0xd20fdb1fe40)
-	C:/Program Files/Go/src/testing/allocs.go:27 +0xaa
-github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5(0xd20fd83a600)
-	D:/github/go-headless/font_test.go:47712 +0x270
-testing.tRunner(0xd20fd83a600, 0x7ff6c3b63228)
-	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-created by testing.(*T).Run in goroutine 7
-	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-headless	0.070s
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.077s
 FAIL
 
 ===== exit 1 =====
