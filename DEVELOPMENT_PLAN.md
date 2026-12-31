@@ -39932,3 +39932,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Next focused command:**
 `go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=10 -v -timeout=180s`
+
+
+## Eval cancellation — owner interrupt watcher readiness handshake — 2027-01-01
+
+- [x] Inspect the latest root `debug.log` (Blob SHA `71211ff497de03bfbcd1ebdb3b3edcc907fa21bc`). It pulled through plan commit `7105b1727c07e5bdabf7b1aa0ab0f1ea21454431` and ran the corrected overlap test 10 times; all 10 failed after approximately 5.03 seconds with `context deadline exceeded` instead of `context.Canceled`.
+- [x] Trace the owner request path and identify that the owner launched the interruption goroutine and immediately entered the callback without an explicit readiness handshake.
+- [x] Add an interrupt-watcher readiness channel. The watcher resolves all cancellation channels, publishes readiness, and only then enters its select; the owner waits for readiness before executing the callback. This closes the watcher-startup scheduling window for every Runtime owner request.
+- [ ] Re-run the focused Eval/navigation overlap regression and the Runtime owner cancellation regressions. If the 5-second deadline still wins, inspect the goroutine dump and instrument the VM interrupt delivery boundary rather than adding more context error-precedence logic.
+- [ ] Inspect all root `debug*.log` files available in the next report; this repository listing currently exposes only `debug.log`.
+
+**Status:** IN_PROGRESS. The production owner now has an explicit interrupt-listener readiness barrier before entering a request callback. Local verification is pending.
+
+**Next focused command:**
+`go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
