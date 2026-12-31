@@ -8773,3 +8773,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** COMPLETED. Root `debug.log` (Blob SHA `293ca0d0571ba7b85ec60636ddc79555e8291e84`) pulled through `5298e8fb0`, including production commit `a24542b7b07d907afa44bbf030c7c39be551543f`; gofmt and all five focused selectors exited 0. The int64 helper now fills the ranges around its sole touched anchor directly, avoiding redundant touched-bitmap reads in sparse tuple IUP.
 
 **Acceptance:** The sole explicit int64 delta is propagated to every other contour point, the anchor remains unchanged, and focused GVAR regressions pass without additional allocations.
+
+
+## Font Stage 4937 — share sparse IUP anchor traversal across axes (2026-12-31)
+
+- [ ] Add a combined int64 IUP path that applies X and Y deltas while discovering each touched anchor only once.
+- [ ] Preserve the zero-, one-, two-, and multi-anchor semantics, including cyclic contour closure and per-axis interpolation rules.
+- [ ] Route sparse tuple expansion through the combined path while retaining the single-axis helper for existing callers and focused coverage.
+- [ ] Avoid new scratch allocations and keep the shared touched bitmap read-only during interpolation.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused GVAR IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse tuple expansion now uses one cyclic touched-anchor traversal for both axes; each discovered interval is applied to X and Y before advancing to the next anchor.
+
+**Acceptance:** X/Y results remain equivalent to the established single-axis interpolation path for all anchor counts and cyclic layouts, with one anchor-discovery pass and no additional scratch allocation.
