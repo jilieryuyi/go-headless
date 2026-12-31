@@ -1943,7 +1943,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		flatOffset += copy(flat[flatOffset:], contour)
 		ends[contourIndex] = flatOffset
 	}
-	accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(len(flat) + 4)
+	var accumX, accumY, compensationX, compensationY []float64
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
@@ -1970,6 +1970,9 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
 			continue
+		}
+		if accumX == nil {
+			accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
 		}
 		if tuple.allPoints {
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
@@ -2044,7 +2047,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		// cannot overwrite the next contour in the shared backing array.
 		result.Contours[contourIndex] = resultPoints[pointIndex:contourEnd:contourEnd]
 		for i, point := range contour {
-			dx, dy := roundGvarTupleDelta(accumX[pointIndex], compensationX[pointIndex], gvarCorrectionAt(exactCorrectionX.values, pointIndex)), roundGvarTupleDelta(accumY[pointIndex], compensationY[pointIndex], gvarCorrectionAt(exactCorrectionY.values, pointIndex))
+			var dx, dy float64
+			if accumX != nil {
+				dx = roundGvarTupleDelta(accumX[pointIndex], compensationX[pointIndex], gvarCorrectionAt(exactCorrectionX.values, pointIndex))
+				dy = roundGvarTupleDelta(accumY[pointIndex], compensationY[pointIndex], gvarCorrectionAt(exactCorrectionY.values, pointIndex))
+			}
 			if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
 				dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
 				return GlyphOutline{}, phantom, errors.New("goheadless: accumulated gvar outline delta exceeds safe range")
@@ -2060,7 +2067,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	}
 	for i := range phantom {
 		index := len(flat) + i
-		dx, dy := roundGvarTupleDelta(accumX[index], compensationX[index], gvarCorrectionAt(exactCorrectionX.values, index)), roundGvarTupleDelta(accumY[index], compensationY[index], gvarCorrectionAt(exactCorrectionY.values, index))
+		var dx, dy float64
+		if accumX != nil {
+			dx = roundGvarTupleDelta(accumX[index], compensationX[index], gvarCorrectionAt(exactCorrectionX.values, index))
+			dy = roundGvarTupleDelta(accumY[index], compensationY[index], gvarCorrectionAt(exactCorrectionY.values, index))
+		}
 		if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
 			dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
 			return GlyphOutline{}, phantom, errors.New("goheadless: accumulated gvar phantom delta exceeds safe range")

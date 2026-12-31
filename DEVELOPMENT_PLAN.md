@@ -9111,10 +9111,26 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Defer the shared accumulator backing allocation until after scalar evaluation and tuple-domain validation establish that a tuple contributes.
 - [x] Return the correctly sized zero-valued component-plus-phantom domain when every tuple is inactive, without allocating accumulator or exact-correction workspaces.
 - [x] Add an inactive-tuple regression to the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms`; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run the focused composite tuple application selector, including empty, inactive, active, and cancellation cases.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the commit SHA before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` Blob SHA `f5fc933617bb812b08044758f6becbd833ad38eb` records exit 0.
+- [x] Run the focused composite tuple application selector; empty, inactive, active, and cancellation subtests all pass, package exit 0.
+- [x] Inspect all root-level `debug*.log`; `debug.log` is the only match. Its pull record includes commit `75f09f1096f6b01821e53be57725b504d8c809d5`. Ignore CI.
 
-**Status:** IN PROGRESS. Production allocation is now lazy: glyphs whose composite tuples all evaluate to zero avoid the four point-domain accumulator buffers while retaining tuple validation and the zero result domain.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `f5fc933617bb812b08044758f6becbd833ad38eb` confirms formatting and the focused composite tuple application test pass. Composite tuple accumulation buffers are now allocated only after a validated tuple has a nonzero scalar.
 
 **Acceptance:** Empty and all-inactive tuple sets return identical zero-valued component/phantom results without accumulator allocation; active tuples preserve the existing compensated accumulation, exact residual, validation, and rounding behavior.
+
+
+## Font Stage 4960 — defer simple-outline GVAR accumulator allocation until an active tuple (2026-12-31)
+
+- [x] Identify that simple-outline tuple application allocates four point-domain float buffers before evaluating tuple scalars, even when every tuple is inactive.
+- [x] Defer the shared accumulator backing allocation until after a nonzero scalar and successful point-domain validation.
+- [x] Preserve output ownership and contour layout by still constructing the varied outline; use zero deltas when no tuple contributes.
+- [x] Preserve phantom-point zero results and all existing compensated accumulation/exact residual behavior for active tuples.
+- [ ] Add focused all-inactive tuple regression to the existing GVAR tuple-application test in `font_test.go`; no new test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run the focused simple-outline tuple application and shared-IUP regressions, plus composite tuple application regression.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the commit SHA before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. The simple-outline path now lazily creates its shared four-domain accumulator only when an active tuple contributes. If all tuples are inactive, the existing independent output-outline allocation is retained and all varied/phantom deltas remain zero.
+
+**Acceptance:** All-inactive simple-outline tuples return an independently owned outline identical in coordinates and contour partitioning to the input, with zero phantom deltas and no point-domain float accumulator allocation; active tuple arithmetic and validation remain unchanged.
