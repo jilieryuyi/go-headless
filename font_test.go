@@ -47771,6 +47771,27 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		{X: 10, Y: 10},
 		{X: 20, Y: 0, OnCurve: true},
 	}}}
+	t.Run("all-inactive tuples preserve independently owned outline and zero phantom deltas", func(t *testing.T) {
+		inactive := []decodedGvarTupleVariation{{
+			peak: []float64{0.5}, allPoints: true,
+			xDeltas: []int16{1, 2, 3, 4, 5, 6, 7},
+			yDeltas: []int16{-1, -2, -3, -4, -5, -6, -7},
+		}}
+		got, phantom, err := applyGvarTupleVariationsToOutline(base, inactive, []float64{0})
+		if err != nil {
+			t.Fatalf("apply inactive simple-outline tuple: %v", err)
+		}
+		if !reflect.DeepEqual(got, base) {
+			t.Fatalf("inactive varied outline = %#v, want unchanged %#v", got, base)
+		}
+		if phantom != ([4]GlyphPoint{}) {
+			t.Fatalf("inactive phantom deltas = %#v, want zero", phantom)
+		}
+		got.Contours[0][0].X++
+		if base.Contours[0][0].X != 0 {
+			t.Fatalf("inactive result shares mutable storage with input outline: %#v", base)
+		}
+	})
 	tuples := []decodedGvarTupleVariation{
 		{
 			peak: []float64{1}, allPoints: true,

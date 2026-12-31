@@ -9126,7 +9126,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Defer the shared accumulator backing allocation until after a nonzero scalar and successful point-domain validation.
 - [x] Preserve output ownership and contour layout by still constructing the varied outline; use zero deltas when no tuple contributes.
 - [x] Preserve phantom-point zero results and all existing compensated accumulation/exact residual behavior for active tuples.
-- [ ] Add focused all-inactive tuple regression to the existing GVAR tuple-application test in `font_test.go`; no new test file.
+- [x] Add focused all-inactive tuple regression to the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; no new test file.
 - [ ] Run `gofmt -w font_gvar.go font_test.go`.
 - [ ] Run the focused simple-outline tuple application and shared-IUP regressions, plus composite tuple application regression.
 - [ ] Inspect every root-level `debug*.log` and correlate the test batch with the commit SHA before marking complete. Ignore CI.
