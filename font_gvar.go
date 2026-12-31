@@ -1574,51 +1574,39 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		// contour before expansion so the previous tuple's touched ranges
 		// can be reset without clearing the entire glyph point domain.
 		sparseTouchedContours = sparseTouchedContours[:0]
-		// For dense sparse-point lists, a monotonic contour cursor avoids
-		// paying a binary-search cost for every point. Keep binary search for
-		// genuinely sparse lists so large gaps still cost logarithmic work.
-		useContourCursor := len(tuple.points) >= len(ends)
+		// Sparse point indices are monotonic. Reuse the current contour
+		// for points within it, then use exponential bracketing followed by
+		// binary search when a point crosses a contour boundary. This keeps
+		// dense runs cheap without walking large gaps between touched contours.
+		contourSearchStart := 0
 		previousContour := -1
 		previousPoint := -1
-		if useContourCursor {
-			contourIndex := 0
-			for _, point := range tuple.points {
-				pointIndex := int(point)
-				if pointIndex >= len(flat) {
-					continue
-				}
-				if pointIndex == previousPoint {
-					continue
-				}
-				previousPoint = pointIndex
-				for contourIndex < len(ends) && pointIndex >= ends[contourIndex] {
-					contourIndex++
-				}
-				if contourIndex < len(ends) && contourIndex != previousContour {
-					sparseTouchedContours = append(sparseTouchedContours, contourIndex)
-					previousContour = contourIndex
-				}
+		for _, point := range tuple.points {
+			pointIndex := int(point)
+			if pointIndex >= len(flat) {
+				continue
 			}
-		} else {
-			contourSearchStart := 0
-			for _, point := range tuple.points {
-				pointIndex := int(point)
-				if pointIndex >= len(flat) {
-					continue
+			// Duplicate indices still contribute deltas during expansion,
+			// but cannot add another active contour.
+			if pointIndex == previousPoint {
+				continue
+			}
+			previousPoint = pointIndex
+
+			contourIndex := contourSearchStart
+			if contourIndex < len(ends) && pointIndex >= ends[contourIndex] {
+				low := contourIndex + 1
+				probe := low
+				step := 1
+				for probe < len(ends) && pointIndex >= ends[probe] {
+					low = probe + 1
+					step *= 2
+					probe = contourSearchStart + step
 				}
-				// Duplicate indices still contribute deltas during expansion,
-				// but cannot add another active contour.
-				if pointIndex == previousPoint {
-					continue
+				high := probe + 1
+				if high > len(ends) {
+					high = len(ends)
 				}
-				previousPoint = pointIndex
-				// Once a point has resolved the current search suffix,
-				// later increasing points below that contour's end are
-				// guaranteed to belong to the same contour.
-				if contourSearchStart < len(ends) && pointIndex < ends[contourSearchStart] {
-					continue
-				}
-				low, high := contourSearchStart, len(ends)
 				for low < high {
 					mid := low + (high-low)/2
 					if pointIndex < ends[mid] {
@@ -1627,13 +1615,13 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 						low = mid + 1
 					}
 				}
-				contourIndex := low
-				if contourIndex < len(ends) {
-					contourSearchStart = contourIndex
-					if contourIndex != previousContour {
-						sparseTouchedContours = append(sparseTouchedContours, contourIndex)
-						previousContour = contourIndex
-					}
+				contourIndex = low
+			}
+			if contourIndex < len(ends) {
+				contourSearchStart = contourIndex
+				if contourIndex != previousContour {
+					sparseTouchedContours = append(sparseTouchedContours, contourIndex)
+					previousContour = contourIndex
 				}
 			}
 		}
