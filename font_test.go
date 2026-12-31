@@ -34736,6 +34736,45 @@ func TestNormalizeVariationCoordinatesAvar2RepeatsLastAxisIndexMapEntry(t *testi
 // TestNormalizeVariationCoordinatesAvar2EvaluatesEveryAxisAgainstOneIntermediateVector
 // verifies an earlier axis delta cannot affect the region scalar used by a later
 // axis in the same avar 2.0 mapping pass.
+func TestNormalizeVariationCoordinatesAvar2AxisIndexMapNoVariationSentinel(t *testing.T) {
+	font := buildTwoAxisAvar2TestFont()
+	avarOffset := int(font.tables["avar"].Offset)
+	oldAvar := font.data[avarOffset : avarOffset+int(font.tables["avar"].Length)]
+	axisMapOffset := int(binary.BigEndian.Uint32(oldAvar[36:40]))
+	storeOffset := int(binary.BigEndian.Uint32(oldAvar[40:44]))
+
+	// Format 0, four-byte entries, sixteen inner-index bits. The first
+	// axis maps to (0,0); the second uses the defined no-variation sentinel.
+	axisMap := []byte{
+		0, 0x3f, 0, 2,
+		0, 0, 0, 0,
+		0xff, 0xff, 0xff, 0xff,
+	}
+	newStoreOffset := axisMapOffset + len(axisMap)
+	avar := make([]byte, newStoreOffset+len(oldAvar)-storeOffset)
+	copy(avar[:axisMapOffset], oldAvar[:axisMapOffset])
+	copy(avar[axisMapOffset:newStoreOffset], axisMap)
+	copy(avar[newStoreOffset:], oldAvar[storeOffset:])
+	binary.BigEndian.PutUint32(avar[36:40], uint32(axisMapOffset))
+	binary.BigEndian.PutUint32(avar[40:44], uint32(newStoreOffset))
+
+	font.data = append(append([]byte(nil), font.data[:avarOffset]...), avar...)
+	font.tables["avar"] = FontTable{Offset: uint32(avarOffset), Length: uint32(len(avar))}
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{
+		"wght": 125,
+		"wdth": 125,
+	})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 with no-variation axis index: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("mapped wght coordinate = %v, want 0.375", got)
+	}
+	if got := coordinates["wdth"]; math.Abs(got-0.25) > 1e-9 {
+		t.Fatalf("unmapped wdth coordinate = %v, want unchanged intermediate value 0.25", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2EvaluatesEveryAxisAgainstOneIntermediateVector(t *testing.T) {
 	font := buildTwoAxisAvar2TestFont()
 	avarOffset := int(font.tables["avar"].Offset)
