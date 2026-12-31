@@ -39789,3 +39789,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Next focused command:**
 `go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
+
+
+## Eval cancellation result precedence — 2027-01-01
+
+- [x] Reproduce and inspect the latest root `debug.log`: `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` returned the internal five-second `context deadline exceeded` even though its caller context had been canceled; log Blob SHA `14bad33b11b06f89ab3bef780d7e6a7c6e53d88b`, associated with tested source commit `5d300e3bbdac739b60dee4ce2d01c0532bd21ba2`.
+- [x] Update `Page.Eval` to give an already-observable caller-context error precedence over the internal per-script deadline when the Runtime owner publishes its result. This preserves the public API's caller cancellation contract and does not change Runtime ownership or interrupt cleanup.
+- [ ] Run the focused overlapping navigation/Eval regression and adjacent Runtime-owner interruption/cancellation tests against code commit `d4a33302eaaa0ff2fb4f06597a2ed55b1ddfd1d3`.
+- [ ] Inspect the next root `debug.log` and every available `debug*.log`; correlate log Blob SHA, execution timestamp, and tested source commit before accepting this change.
+- [ ] Continue root-cause investigation if the regression still takes the full internal script deadline to release the Runtime. Result precedence is a compatibility guard, not evidence that prompt interrupt delivery is fixed.
+
+**Status:** IN_PROGRESS. Production change committed to `main`; local verification is pending. The earlier failing log is not evidence for the new commit.
+
+**Next focused command:**
+`go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
