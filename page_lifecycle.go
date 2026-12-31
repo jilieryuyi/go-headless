@@ -114,6 +114,13 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 		return func() {}
 	}
 	p.lifecycle.mu.Lock()
+	if p.lifecycle.state == PageLifecycleClosed {
+		// PageClosed is terminal. A subscription created after the terminal
+		// event has been accepted cannot observe any future lifecycle event,
+		// so do not retain an unreachable callback on the closed Page.
+		p.lifecycle.mu.Unlock()
+		return func() {}
+	}
 	p.lifecycle.nextObserverID++
 	id := p.lifecycle.nextObserverID
 	p.lifecycle.observers = append(p.lifecycle.observers, pageLifecycleObserver{id: id, callback: callback})
