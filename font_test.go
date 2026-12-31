@@ -74968,6 +74968,79 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 	})
 }
 
+
+func TestHVARVVARDeltaSetIndexMapMaximumGlyphDomain(t *testing.T) {
+	const maximumGlyph = uint16(0xffff)
+	store := makeHVARItemVariationStore(123, 234)
+
+	makeMap := func(format byte, count uint32) []byte {
+		headerSize := 4
+		if format == 1 {
+			headerSize = 6
+		}
+		data := make([]byte, headerSize+int(count)*2)
+		data[0] = format
+		data[1] = 0x1f // two-byte entries with a 16-bit inner index
+		if format == 0 {
+			binary.BigEndian.PutUint16(data[2:4], uint16(count))
+		} else {
+			binary.BigEndian.PutUint32(data[2:6], count)
+		}
+		// All glyphs map to row zero except the final entry, which maps
+		// to row one. This makes the maximum-glyph lookup observable.
+		binary.BigEndian.PutUint16(data[len(data)-2:], 1)
+		return data
+	}
+
+	for _, tc := range []struct {
+		name   string
+		format byte
+		count  uint32
+	}{
+		{name: "format 0 maximum mapCount", format: 0, count: 0xffff},
+		{name: "format 1 full 16-bit glyph domain", format: 1, count: 1 << 16},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mappingData := makeMap(tc.format, tc.count)
+
+			t.Run("HVAR", func(t *testing.T) {
+				parsed, err := parseHVARTable(makeHVARTableWithMaps(store, [3][]byte{
+					mappingData, mappingData, mappingData,
+				}), 1)
+				if err != nil {
+					t.Fatalf("parse maximum-domain HVAR maps: %v", err)
+				}
+				maps := []*deltaSetIndexMap{parsed.advanceMap, parsed.lsbMap, parsed.rsbMap}
+				for slot, mapping := range maps {
+					if got, want := mapping.index(maximumGlyph), (deltaSetIndex{outer: 0, inner: 1}); got != want {
+						t.Fatalf("HVAR map slot %d maximum glyph index = %#v, want %#v", slot, got, want)
+					}
+					if got, err := mapping.delta(parsed.store, maximumGlyph, []float64{1}); err != nil || got != 234 {
+						t.Fatalf("HVAR map slot %d maximum glyph delta = %v, %v; want 234", slot, got, err)
+					}
+				}
+			})
+
+			t.Run("VVAR", func(t *testing.T) {
+				parsed, err := parseVVARTable(makeVVARTable(store, [4][]byte{
+					mappingData, mappingData, mappingData, mappingData,
+				}), 1)
+				if err != nil {
+					t.Fatalf("parse maximum-domain VVAR maps: %v", err)
+				}
+				for slot, mapping := range parsed.maps {
+					if got, want := mapping.index(maximumGlyph), (deltaSetIndex{outer: 0, inner: 1}); got != want {
+						t.Fatalf("VVAR map slot %d maximum glyph index = %#v, want %#v", slot, got, want)
+					}
+					if got, err := mapping.delta(parsed.store, maximumGlyph, []float64{1}); err != nil || got != 234 {
+						t.Fatalf("VVAR map slot %d maximum glyph delta = %v, %v; want 234", slot, got, err)
+					}
+				}
+			})
+		})
+	}
+}
+
 func TestOpenTypeGvarTuplePayloadPaddingBoundaries(t *testing.T) {
 	basePayload := []byte{0, 5, 0, 7} // one X delta (+5), then one Y delta (+7)
 	tests := []struct {

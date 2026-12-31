@@ -7207,8 +7207,22 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Allow the sentinel during HVAR/VVAR map-to-store validation while continuing to reject other out-of-range VariationIndex pairs.
 - [x] Return a zero delta for sentinel mappings across HVAR advance, left-side-bearing, and right-side-bearing paths and VVAR's four metric-map paths.
 - [x] Add regressions to the existing font_test.go for every HVAR/VVAR map slot and both near-sentinel pairs; do not add test files.
-- [ ] Run formatting, targeted sentinel and near-sentinel regressions, existing HVAR/VVAR variation metric groups, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+- [x] Run formatting, targeted sentinel and near-sentinel regressions, existing HVAR/VVAR variation metric groups, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — implementation, regressions, and this plan entry committed directly to main; local verification is pending.
+**Status:** VERIFIED — root debug.log (Blob SHA 7050a9ea63ea4ff4481b4c03841d9324d8a21a89, 25,154,054 bytes) records checkout update to ec278ed656574f237abeb52d7adebd8c55fa793a, including the implementation and regression commits. Formatting, both sentinel regressions, HVAR/VVAR metric groups, DeltaSetIndexMap/variation-coordinate groups, go vet ./..., and the full go test -p 1 ./... -json -timeout=300s suite exited 0. The full JSONL stream contains 18,654 run events, 18,658 pass events, 7 skips, and zero failures; all six packages with tests passed. Test window: 2026-12-31 08:47:13.731–08:47:44.734 +08:00. CI results are ignored.
 
 **Acceptance:** Only the exact (0xFFFF, 0xFFFF) pair is a valid no-variation mapping. It contributes zero to the relevant metric, while near-sentinel pairs remain rejected as missing delta-set references.
+
+
+## Font Stage 4824 — cover the maximum HVAR/VVAR explicit glyph-map domain (2026-12-31)
+
+- [ ] Reuse the existing HVAR/VVAR table builders and font_test.go; do not add a test file.
+- [ ] Exercise format 0 at its maximum mapCount (65,535) and format 1 at 65,536 entries, covering the complete uint16 glyph-ID domain.
+- [ ] Verify glyph 0xFFFF resolves to the final logical map entry and produces the expected delta in all three HVAR and all four VVAR map slots.
+- [ ] Run formatting, the exact maximum-domain regression, related HVAR/VVAR/DeltaSetIndexMap boundary groups, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+
+**Status:** IN PROGRESS — regression committed directly to main; local verification is pending.
+
+**Acceptance:** Format 0's maximum representable map count and format 1's full 65,536-entry map both resolve the maximum uint16 glyph ID without overflow, out-of-range access, or accidental use of a non-final entry.
+
+**Specification reference:** OpenType DeltaSetIndexMap defines a 16-bit count for format 0, a 32-bit count for format 1, and requires indices beyond the map count to use the final logical entry: https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats.
