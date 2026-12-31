@@ -7037,12 +7037,12 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4815 — audit avar 2.0 axis-index-map cardinality and VariationIndex validation (2026-12-31)
 
-- [ ] Verify the avar 2.0 AxisIndexMap count semantics against the fvar axis count, including shorter, exact, and longer maps.
-- [ ] Verify every encoded map entry's outer/inner VariationIndex reference, including entries not consumed by the current axis loop.
-- [ ] Confirm implicit mapping and last-entry fallback behavior for valid shorter maps.
-- [ ] Check map/store ordering, overlap, null-offset combinations, and malformed map precedence remain intact.
-- [ ] Add only specification-backed missing regressions to existing `font_test.go`; do not create a new test file.
-- [ ] Fix only demonstrated invalid acceptance or compatibility regressions.
+- [x] Verify the avar 2.0 AxisIndexMap count semantics against the fvar axis count, including shorter, exact, and longer maps.
+- [x] Verify packed outer/inner VariationIndex fields are structurally decoded for every encoded entry, while ItemVariationStore references are evaluated only for entries selected by actual fvar-axis indices.
+- [x] Confirm implicit mapping and last-entry fallback behavior for valid shorter maps.
+- [x] Check map/store ordering, overlap, null-offset combinations, and malformed map precedence remain intact.
+- [x] Add a specification-backed two-axis regression with 65 map entries and an invalid unused trailing VariationIndex to existing `font_test.go`; do not create a new test file.
+- [x] Fix the demonstrated compatibility regression by removing the incorrect `maxFvarAxes` map-count restriction and applying the shared bounded DeltaSetIndexMap entry limit (`1 << 16`).
 - [ ] Run focused avar 2.0 tests, related fvar/avar normalization tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — source review identified a boundary worth verifying: avar 2.0 decodes the full axis-index map but currently validates VariationIndex references only when an entry is consumed for an existing fvar axis. Confirm the specification's cardinality and unused-entry rules before changing behavior.
+**Status:** IN PROGRESS — the implementation and regression are committed on `main`; local verification is pending. The avar 2.0 processing algorithm calls `axisIndexMap.map(i)` only for each actual coordinate index, so trailing map entries beyond `fvar.axisCount` are unused. The common DeltaSetIndexMap fallback applies only when a requested index exceeds a shorter map. Therefore an unused trailing entry's packed value must be structurally decodable, but its store reference is not evaluated.
