@@ -8195,4 +8195,16 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Run focused tuple expansion and IUP tests, including sparse tuple regressions.
 - [ ] Inspect fresh root-level `debug*.log` and correlate tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The all-points fast path now performs one result allocation instead of allocating two wide-delta buffers, a touched bitmap, and the result.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PASSED. Production commit: `ee758999703c7196ef6d94ee490db0184602d287`; regression-test commit: `212bea5e71bd2ec96e190c20b4054158a8575ede`. Verified by root `debug.log` Blob SHA `d7f5c150232c2e7436f60c30c7d0a9c26458f786`; the log pulled through `f581a9e` and ran the focused tuple/IUP selector successfully, including `all-points expansion allocates only its result` and all existing sparse GVAR/IUP cases. The output ended with `PASS` and `exit 0`. The all-points fast path performs one result allocation instead of allocating two wide-delta buffers, a touched bitmap, and the result.
+
+
+## Font Stage 4902 — phantom-only sparse GVAR expansion fast path (2026-12-31)
+
+- [x] Detect zero-outline-point glyphs after validating the tuple domain.
+- [x] Accumulate sparse phantom-point deltas in fixed-size `[4]int64` locals, preserving duplicate-index accumulation and sorted/range validation.
+- [x] Convert directly into the returned four-point slice with platform-int checks; avoid allocating X/Y work arrays and the touched bitmap.
+- [x] Add an exact one-result-allocation regression to the existing `font_test.go`, including duplicate sparse phantom indices.
+- [ ] Run gofmt and the focused GVAR tuple/IUP tests.
+- [ ] Inspect fresh root-level `debug*.log` output and correlate the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The no-contour sparse path uses fixed-size stack accumulators and only allocates its returned phantom-point slice.
