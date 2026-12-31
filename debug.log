@@ -6,24 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   359f5896a..153a78754  main       -> origin/main
-Updating 359f5896a..153a78754
+   dbf16dd41..5ef653aa7  main       -> origin/main
+Updating dbf16dd41..5ef653aa7
 Fast-forward
- DEVELOPMENT_PLAN.md   | 16 +++++++++++
- page_lifecycle.go     | 78 +++++++++++++++++++++++++++++++++++++++++++--------
- page_pipeline_test.go | 27 +++++++++++++++++-
- 3 files changed, 109 insertions(+), 12 deletions(-)
+ DEVELOPMENT_PLAN.md   | 12 ++++++++
+ page.go               |  4 +++
+ page_pipeline_test.go | 76 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 92 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleEventsExposeNavigationAndShutdownMilestones$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageLifecycleEventsExposeNavigationAndShutdownMilestones
---- PASS: TestPageLifecycleEventsExposeNavigationAndShutdownMilestones (0.01s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleStopEmitsSingleCancellationEvent$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
+--- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.154s
+ok  	github.com/jilieryuyi/go-headless	0.161s
 
 ===== exit 0 =====
