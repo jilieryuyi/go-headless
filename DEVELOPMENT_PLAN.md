@@ -9021,10 +9021,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Clear each previous explicit outline anchor's touched flag at most once, skipping repeated indices without allocating a deduplication buffer.
 - [x] Preserve repeated-index delta accumulation, phantom-point handling, out-of-domain validation, and the existing reusable workspace lifecycle.
 - [x] Extend the existing Stage 4952 two-tuple reset regression so the previous tuple contains duplicate explicit anchors; keep tests in `font_test.go`.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run the focused GVAR tuple expansion, tuple application, and shared-IUP selectors.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the main-branch commits before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` (Blob SHA `6d86ce807f5c2898e42511c795899f6d1b2a5074`) records exit 0.
+- [x] Run the focused GVAR tuple expansion, tuple application, and shared-IUP selectors; every selected test/subtest passes, exit 0.
+- [x] Inspect the complete root listing: `debug.log` is the only root-level `debug*.log`. The log pulls through `976e1875871bff0e80147be56c1fa13ba5b5c167`, including Stage 4953 production and regression commits. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit: `e8662902b93ee809b7b51e2561800c342f0e4a5c`; regression commit: `d8d0fb7de1feff6a84138587e86aec6baba914a4`. The previous tuple point stream is already validated as nondecreasing, so duplicate detection is constant-work per repeated entry and requires no additional allocation.
+**Status:** COMPLETED. The local root `debug.log` confirms formatting and all focused GVAR tuple expansion/application/shared-IUP tests exited 0. Its pull record includes production commit `e8662902b93ee809b7b51e2561800c342f0e4a5c` and regression commit `d8d0fb7de1feff6a84138587e86aec6baba914a4`. Log Blob SHA: `6d86ce807f5c2898e42511c795899f6d1b2a5074`. CI results are ignored.
 
 **Acceptance:** Resetting the prior tuple clears every explicit outline anchor exactly once, while preserving the same touched bitmap and expanded X/Y deltas for duplicate sparse indices; phantom points remain excluded from outline touched-flag clearing.
+
+
+## Font Stage 4954 — preallocate flattened GVAR outline storage (2026-12-31)
+
+- [x] Validate contour emptiness and total outline point budget before allocating flattening storage.
+- [x] Allocate the flattened `GlyphPoint` slice at its exact final length and the contour-end index slice at its exact contour count.
+- [x] Copy contours into the single point allocation while recording unchanged contour boundaries.
+- [x] Add a multi-contour GVAR application regression covering flattened point order, contour partitioning, and phantom deltas in the existing `font_test.go`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run the focused GVAR application, tuple expansion, and shared-IUP selectors.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the main-branch commits before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit: `680413a5a5493472789fda29f31e773d0b6620c1`; regression commits: `89fdf31251e7d878de38f015c1c96c951681b6c2` and fixture correction `ae9e1486b18b283f4b0fff3ca4c252f65ad2086f`. The flattening pass now determines the bounded point domain before allocating, eliminating repeated growth/copying of the flattened slice and avoiding append growth for contour ends.
+
+**Acceptance:** Flattened points preserve original contour order and exact contour-end offsets; empty contours and point-domain limits still fail before large scratch allocations; GVAR tuple and phantom results remain unchanged.
