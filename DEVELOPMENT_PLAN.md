@@ -8207,7 +8207,7 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Run gofmt and the focused GVAR tuple/IUP tests.
 - [ ] Inspect fresh root-level `debug*.log` output and correlate the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The no-contour sparse path uses fixed-size stack accumulators and only allocates its returned phantom-point slice.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PASSED. Verified by root `debug.log` Blob SHA `4227c0aa00585d2220cd1864726349900adb67c9`: the focused `TestOpenTypeGvarTupleApplicationToOutline` run includes `phantom-only sparse expansion allocates only its result` and passed. The log pulled through `e1321c629` and the command exited 0.
 
 
 ## Font Stage 4903 — bound sparse GVAR tuple expansion work (2026-12-31)
@@ -8219,6 +8219,21 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Run the focused sparse tuple budget and GVAR tuple/IUP tests.
 - [ ] Inspect fresh root-level `debug.log` and all `debug*.log` files, including Blob SHAs, and correlate the run with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `5801eb8ba8ac90916d3767df2c43063967e846e9`; regression test commit: `14b3a1ffb78c58049c2857e70ce05927b40a034b`. The guard rejects oversized sparse tuple input before the phantom-only fixed-size accumulator path or the ordinary outline-sized work buffers can be reached. The new regression is in the existing `font_test.go`. No local test result is claimed yet.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PASSED. Production commit: `5801eb8ba8ac90916d3767df2c43063967e846e9`; regression test commit: `14b3a1ffb78c58049c2857e70ce05927b40a034b`. Verified by root `debug.log` Blob SHA `4227c0aa00585d2220cd1864726349900adb67c9`: `TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget` passed, with `gofmt` and the focused GVAR tuple application selector also exiting 0. The log pulled through `e1321c629`.
 
 **Acceptance:** Sparse GVAR expansion rejects an input point list above the shared decoded-value budget before performing work proportional to that invalid input, while valid sparse and all-points tuples retain their existing behavior.
+
+
+## Font Stage 4904 — validate sparse GVAR metadata before allocating outline work buffers (2026-12-31)
+
+- [x] Move sparse point/delta cardinality validation ahead of all sparse expansion branches.
+- [x] Preflight every sparse point index for ordering and glyph-domain range before allocating outline-sized X/Y/touched work buffers.
+- [x] Preserve the phantom-only fixed-size accumulator and the existing duplicate-index accumulation behavior.
+- [x] Add direct malformed sparse tuple regressions to the existing `font_test.go`; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused sparse metadata, tuple expansion/application, and IUP tests.
+- [ ] Inspect fresh root-level `debug.log` and all `debug*.log` files; correlate the test run with this stage's production/test commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The sparse expansion path now rejects cardinality, ordering, and range errors before allocating buffers sized to the full glyph point domain.
+
+**Acceptance:** Malformed sparse tuples cannot trigger outline-sized temporary allocations before rejection; valid sparse tuples preserve exact expansion, IUP, duplicate-index, and phantom-point behavior.
