@@ -76808,6 +76808,52 @@ func TestRoundExactFloat64SumRoundsNonzeroSubnormalUnderflow(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumSubnormalHalfwayAdjacentValuesAcrossModes(t *testing.T) {
+	// Work in units of the smallest subnormal. The exact halfway point
+	// between zero and the minimum subnormal is 1/2; use a 2^-128
+	// rational step so both inputs are immediately adjacent at that scale.
+	denominator := new(big.Int).Lsh(big.NewInt(1), 128)
+	halfwayNumerator := new(big.Int).Rsh(new(big.Int).Set(denominator), 1)
+	values := []struct {
+		name      string
+		numerator *big.Int
+		wantBits  uint64
+	}{
+		{name: "immediately below half minimum subnormal rounds to zero", numerator: new(big.Int).Sub(new(big.Int).Set(halfwayNumerator), big.NewInt(1)), wantBits: 0},
+		{name: "immediately above half minimum subnormal rounds to minimum subnormal", numerator: new(big.Int).Add(new(big.Int).Set(halfwayNumerator), big.NewInt(1)), wantBits: 1},
+	}
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
+
+	for _, valueCase := range values {
+		for _, sign := range []int64{1, -1} {
+			for _, mode := range modes {
+				t.Run(fmt.Sprintf("%s/sign_%d/%s", valueCase.name, sign, mode.name), func(t *testing.T) {
+					numerator := new(big.Int).Set(valueCase.numerator)
+					wantBits := valueCase.wantBits
+					if sign < 0 {
+						numerator.Neg(numerator)
+						wantBits |= uint64(1) << 63
+					}
+					exact := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(mode.mode)
+					exact.SetRat(new(big.Rat).SetFrac(numerator, denominator))
+					exact.SetMantExp(exact, -1074)
+					if gotBits := math.Float64bits(roundExactFloat64Sum(exact)); gotBits != wantBits {
+						t.Fatalf("subnormal half-way adjacent result = %016x, want %016x (input=%s)", gotBits, wantBits, exact.Text('p', 0))
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestRoundExactFloat64SumPreservesInfinity(t *testing.T) {
 	for _, tc := range []struct {
 		name string
