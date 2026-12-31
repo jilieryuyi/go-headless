@@ -38747,3 +38747,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
   - Next local command: `go test -p 1 . -run '^(TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples)$' -count=1 -v -timeout=180s`.
 
 **Status:** IN PROGRESS pending focused local regression feedback. Initial validation log `f061feb3c7ba715f84569bbba8039a726235da5c` pulled tested HEAD `24280482a73001a3b193ade5397f51352d5c10c7`, but both full and focused test commands failed to compile because two legacy `font_test.go` assertions still referenced the removed whole-sequence eligibility helper. Test compatibility commit `ccc8469a6ae9cf8737ffaa2fd7816a6ef9d3636a` replaces those assertions with application-level phantom-only, malformed-input, and all-points-promotion checks. Production commit `e668a4247acfab9e071f916c4c6f5690ea80dbb0` removes the all-tuples compact eligibility scan. A phantom-only prefix now starts with four accumulator slots; the first later all-points or nonzero-outline tuple promotes accumulated sums, compensation, and exact corrections into glyph-wide point indices. Test commits `a21a247da2b2b73ccb208d6c57842d1b6f378d0b` and `c22ab31054798ae1ab956a8cc26ddf9bbccef6a7` cover mixed tuple ordering and independent exact-correction storage. Preserve duplicate summation, overflow rejection, and validation-before-accumulator-mutation semantics. Ignore CI.
+
+## Page Resource Stage 1 — unified network lifecycle hooks (2026-12-31)
+
+- [x] Route every Page-owned ResourceFetcher call through a Page-scoped network hook adapter without changing the underlying HTTP/custom fetcher contract.
+- [x] Expose typed request-started, request-completed, and request-failed events with detached request/response snapshots.
+- [x] Preserve bounded concurrent loading; document that hooks may be called concurrently and isolate callback panics so they become fetch errors instead of process panics.
+- [x] Add focused coverage for document, external CSS and CSS @import, image, classic JavaScript, media, text-track, and transport-failure events in the existing `page_pipeline_test.go`.
+- [ ] Run only the focused network-hook tests and inspect every root-level `debug*.log`; correlate the exact tested commit and exit code. Ignore CI.
+
+**Status:** IN PROGRESS pending local focused regression feedback. The Page installs a wrapper around its configured ResourceFetcher so main-frame navigation, child-frame navigation, CSS imports, and discovered subresources share one lifecycle event stream. `OnRequest` remains backward-compatible and continues to report successful response snapshots through its existing callback path. The new `OnNetworkEvent` reports the start and terminal outcome for every fetch, including transport failures and custom ResourceFetcher implementations. Parsing remains behind the existing stylesheet/script processor interfaces; this stage does not expand CSS, image, or JavaScript parsing scope. Ignore CI.
+
+**Next local command:** `go test -p 1 . -run '^(TestPageNetworkEventsCoverDocumentAndReferencedResources|TestPageNetworkEventsReportFetchFailures)$' -count=1 -v -timeout=180s`.
