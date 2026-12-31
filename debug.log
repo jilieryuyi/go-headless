@@ -6,13 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   adea20d00..91c2907f0  main       -> origin/main
-Updating adea20d00..91c2907f0
+   4df58bb72..9330bfc5f  main       -> origin/main
+Updating 4df58bb72..9330bfc5f
 Fast-forward
- DEVELOPMENT_PLAN.md | 30 +++++++++++++++++--
- font_gvar.go        | 52 ++++++++++++++++++++++-----------
- font_test.go        | 83 ++++++++++++++++++++++++++++++++++++++++++++++++++---
- 3 files changed, 142 insertions(+), 23 deletions(-)
+ DEVELOPMENT_PLAN.md | 16 ++++++++++++++--
+ font_gvar.go        | 11 +++++++++++
+ font_test.go        | 23 +++++++++++++++++++++++
+ 3 files changed, 48 insertions(+), 2 deletions(-)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
 ===== exit 0 =====
 
@@ -39,6 +43,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/malformed_sparse_tuple
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/all-points_tuple
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_sequence
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom_suffix_is_excluded_from_outline_classification
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/zero_outline_anchors_retain_compact_phantom_accumulation
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/cancelled_duplicate_outline_anchors_retain_compact_phantom_accumulation
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_sequences_classify_cancelled_duplicate_outline_anchors_as_phantom-only
@@ -89,6 +94,7 @@ Fast-forward
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/malformed_sparse_tuple (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/all-points_tuple (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_sparse_tuples_preserve_compact_phantom_eligibility/empty_sequence (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom_suffix_is_excluded_from_outline_classification (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/zero_outline_anchors_retain_compact_phantom_accumulation (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/cancelled_duplicate_outline_anchors_retain_compact_phantom_accumulation (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_sequences_classify_cancelled_duplicate_outline_anchors_as_phantom-only (0.00s)
@@ -123,9 +129,5 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
 PASS
 ok  	github.com/jilieryuyi/go-headless	0.083s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
 ===== exit 0 =====
