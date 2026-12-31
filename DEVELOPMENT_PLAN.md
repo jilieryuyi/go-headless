@@ -38944,8 +38944,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve non-blocking repeated/reentrant Close semantics; the Done channel provides an explicit wait point for callers that need teardown completion.
 - [x] Ensure Browser.Close reuses each context's pre-published Done channel instead of replacing it when claiming context shutdown; extend the Browser close regression to verify the default context's channel identity and completion.
 - [x] Add focused coverage to the existing `browser_test.go` for pre-close availability, observer-time open state, post-close publication, and channel identity.
-- [ ] Run the focused Done-channel and close-reentrancy regressions against this commit; inspect all root-level `debug*.log`. Ignore CI.
+- [x] Run the focused Done-channel and close-reentrancy regressions against commit `14f0abfb0a1a43efed3ba1167fcfc7042231b9ce`; root `debug.log` (1934 bytes, Blob SHA `bd280a470f3cf85edd9b5abd535355e1fffb50de`) records all five tests/subtests passing, exit 0. The log's pull target is exactly `14f0abfb`; it does not cover later commits. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. This separates two contracts: Close claims/initiates teardown and remains safe to re-enter from synchronous lifecycle callbacks; Done is the stable completion barrier callers can wait on without changing Close's deadlock-safe behavior.
+**Status:** ACCEPTED. Stable Browser and BrowserContext completion channels are available from construction, retain identity through Browser.Close, and publish completion after the owning teardown. This separates two contracts: Close claims/initiates teardown and remains safe to re-enter from synchronous lifecycle callbacks; Done is the stable completion barrier callers can wait on without changing Close's deadlock-safe behavior.
 
 **Next focused command:** `go test -p 1 . -run '^(TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
+
+
+## Page Lifecycle Stage 2M — specify and test concurrent repeated Close completion (2027-01-01)
+
+- [x] Clarify Browser.Close and BrowserContext.Close first-caller ownership: repeated/reentrant calls return immediately rather than waiting on a teardown that may be executing their callback.
+- [x] Clarify Browser.Done's scope: it signals completion of Browser.Close's own work and does not wait for a BrowserContext whose Close was already independently in progress; that context exposes its own Done barrier.
+- [x] Add a regression to the existing `browser_test.go` that blocks the first Browser/Context close inside PageClosing, proves a concurrent repeated Close returns while Done remains open, then releases the callback and verifies Done closes.
+- [ ] Run the focused Stage 2M completion-barrier test together with Stage 2L and Stage 2J/2K regressions against this commit; inspect all root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. No new test file was added.
+
+**Next focused command:** `go test -p 1 . -run '^(TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
