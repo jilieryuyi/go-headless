@@ -26738,6 +26738,7 @@ func TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult(t *testi
 
 func TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses(t *testing.T) {
 	page := &Page{}
+	page.navigation.sequence = 7
 	tracker := &resourceTaskTracker{page: page, navigationID: 7}
 	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
 	requestURL, err := url.Parse("https://example.test/assets/theme.css")
