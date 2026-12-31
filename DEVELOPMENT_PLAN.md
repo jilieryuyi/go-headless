@@ -9279,9 +9279,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Continue scanning after finding a nonzero run so malformed later indices and duplicate-sum overflow cannot be hidden by an early positive result.
 - [x] Preserve duplicate aggregation order, platform-int overflow rejection, and the zero-contribution fast path that avoids IUP workspace allocation.
 - [x] Add focused coverage for duplicate cancellation, active duplicate runs, malformed later indices, descending indices, and mismatched delta lengths to the existing `font_test.go`.
-- [ ] Run gofmt and the focused sparse GVAR contribution/application/expansion tests.
-- [ ] Inspect root `debug.log` and every available root `debug*.log`; correlate the new test run with the implementation commit. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` (Blob SHA `dbd65a98555a957f66cb8151d4fbaf7b221e13e1`) records exit 0.
+- [x] Run the four focused sparse GVAR contribution/application/expansion selectors; all tests and subtests pass, package exit 0.
+- [x] Inspect the root listing for `debug*.log`; only `debug.log` exists. Its pull record confirms commit `8e525bd6276ae225fd6d8a240afba7053e35085d`, which contains Stage 4971. Ignore CI.
 
-**Status:** IN PROGRESS. Active sparse simple-outline tuples now combine structural validation, ordered-index validation, duplicate aggregation, platform-int checks, and contribution detection in one traversal, removing the former separate point-domain validation pass. Local verification is pending.
+**Status:** COMPLETED. The correlated root test log confirms formatting and all four focused selectors passed, including the five new contribution-scan regressions.
 
 **Acceptance:** The sparse contribution scan validates the complete tuple even after detecting a contribution, returns the same zero/nonzero classification for valid tuples, and preserves malformed metadata and overflow errors without allocating IUP workspaces.
+
+## Font Stage 4972 — skip zero-axis GVAR accumulator arithmetic (2026-12-31)
+
+- [x] Avoid calling compensated/exact X accumulation for zero X deltas and Y accumulation for zero Y deltas.
+- [x] Apply the independent-axis fast path to all-points, phantom-only, sparse contour, and sparse phantom contributions.
+- [ ] Add or extend focused tests for X-only and Y-only tuple contributions in the existing GVAR application tests.
+- [ ] Run gofmt and focused GVAR tuple application/composite application tests.
+- [ ] Inspect all root-level `debug*.log` and correlate the run with the implementation commit. Ignore CI.
+
+**Status:** IN PROGRESS. The simple-outline GVAR hot path now skips compensated summation and exact-residual handling independently for each zero axis, rather than invoking both axis accumulators whenever either axis is nonzero. Local verification is pending.
+
+**Acceptance:** X-only and Y-only contributions produce the same rounded outline and phantom results as before while avoiding arithmetic work on the zero axis; mixed-axis contributions retain tuple order and exact accumulation behavior.
