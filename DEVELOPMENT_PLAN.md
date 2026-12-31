@@ -8512,6 +8512,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Repeated sparse point indices no longer trigger redundant lower-bound searches. The tuple payload remains untouched, so duplicate deltas continue to sum exactly as before.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `ab2d89f45189eadf58ba05eeebd81853a7b86050`) pulled through `34dd256bf`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Duplicate point indices now skip redundant lower-bound searches. The tuple payload remains untouched, so duplicate deltas continue to sum exactly as before.
 
 **Acceptance:** Duplicate point indices produce the same accumulated deltas and active contour set, with one contour lookup per distinct sparse outline point; focused correctness and allocation tests pass.
+
+
+## Font Stage 4920 — select contour discovery strategy by sparse-point density (2026-12-31)
+
+- [x] Validate Stage 4919 from root `debug.log` (Blob SHA `ab2d89f45189eadf58ba05eeebd81853a7b86050`); it pulled through `34dd256bf` and records gofmt plus all focused sparse GVAR/IUP/allocation tests passing.
+- [x] Mark Stage 4919 complete after confirming duplicate indices are skipped only during contour discovery; expansion still consumes every original point/delta pair.
+- [x] Identify the dense-list tradeoff: repeated lower-bound searches cost O(P log C), while a monotonic cursor costs O(P + C) and is bounded by the number of contours.
+- [x] Select a monotonic cursor when the sparse point-list length is at least the contour count; retain suffix binary search for shorter sparse lists.
+- [x] Preserve duplicate-index suppression, ordered contour output, phantom-point exclusion, and allocation-free workspace reuse.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active-contour discovery now chooses between a monotonic cursor for dense lists and suffix lower-bound search for sparse lists. The selection is deterministic and adds no scratch allocation.
+
+**Acceptance:** Both sparse and dense point distributions discover the same ordered contour set; duplicate deltas, IUP output, reset isolation, phantom deltas, and allocation stability remain unchanged.
