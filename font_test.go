@@ -50177,6 +50177,28 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 			t.Fatalf("composite duplicate sum error = %v, want platform-int range error", err)
 		}
 	})
+	t.Run("active sparse point domains are validated during accumulation", func(t *testing.T) {
+		for _, tc := range []struct {
+			name  string
+			points []uint16
+			xDeltas []int16
+			yDeltas []int16
+		}{
+			{name: "out-of-domain point", points: []uint16{5}, xDeltas: []int16{1}, yDeltas: []int16{1}},
+			{name: "descending point indices", points: []uint16{1, 0}, xDeltas: []int16{1, 1}, yDeltas: []int16{1, 1}},
+			{name: "point and delta count mismatch", points: []uint16{0}, xDeltas: []int16{1, 1}, yDeltas: []int16{1}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				tuple := decodedGvarTupleVariation{
+					peak: []float64{0.5}, points: tc.points,
+					xDeltas: tc.xDeltas, yDeltas: tc.yDeltas,
+				}
+				if _, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tuple}, []float64{0.25}); err == nil {
+					t.Fatal("active composite tuple with invalid sparse point metadata was accepted")
+				}
+			})
+		}
+	})
 	t.Run("inactive tuples return zero point domain without accumulation", func(t *testing.T) {
 		tuples := []decodedGvarTupleVariation{{
 			peak: []float64{0.5}, allPoints: true,
