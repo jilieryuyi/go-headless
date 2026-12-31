@@ -60,6 +60,20 @@ func (m *deltaSetIndexMap) index(glyph uint16) deltaSetIndex {
 	return m.entries[i]
 }
 
+func (index deltaSetIndex) hasNoVariationData() bool {
+	return index.outer == 0xffff && index.inner == 0xffff
+}
+
+// delta evaluates the glyph's mapped delta set. The DeltaSetIndexMap
+// no-variation sentinel is a valid zero-delta mapping, not a store reference.
+func (m *deltaSetIndexMap) delta(store *itemVariationStore, glyph uint16, coordinates []float64) (float64, error) {
+	index := m.index(glyph)
+	if index.hasNoVariationData() {
+		return 0, nil
+	}
+	return store.evaluateDelta(index.outer, index.inner, coordinates)
+}
+
 type hvarTable struct {
 	store *itemVariationStore
 	advanceMap *deltaSetIndexMap
@@ -217,6 +231,9 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			continue
 		}
 		for entryIndex, index := range mapping.entries {
+			if index.hasNoVariationData() {
+				continue
+			}
 			if int(index.outer) >= len(store.Data) || int(index.inner) >= len(store.Data[index.outer].Deltas) {
 				return nil, fmt.Errorf("goheadless: HVAR DeltaSetIndexMap %d entry %d references missing delta set (%d, %d)", mapIndex, entryIndex, index.outer, index.inner)
 			}
@@ -263,8 +280,7 @@ func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overr
 	if err != nil {
 		return 0, 0, err
 	}
-	index := parsed.advanceMap.index(glyph)
-	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
+	delta, err := parsed.advanceMap.delta(parsed.store, glyph, coordinates)
 	if err != nil {
 		return 0, 0, fmt.Errorf("goheadless: HVAR advance width delta: %w", err)
 	}
@@ -341,8 +357,7 @@ func (f *FontContainer) GlyphHorizontalRightSideBearingWithVariations(glyph uint
 	if parsed.rsbMap == nil {
 		return result, nil
 	}
-	index := parsed.rsbMap.index(glyph)
-	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
+	delta, err := parsed.rsbMap.delta(parsed.store, glyph, coordinates)
 	if err != nil {
 		return 0, fmt.Errorf("goheadless: HVAR right side bearing delta: %w", err)
 	}
@@ -385,8 +400,7 @@ func (f *FontContainer) GlyphHorizontalSideBearingWithVariations(glyph uint16, o
 	if parsed.lsbMap == nil {
 		return float64(bearing), nil
 	}
-	index := parsed.lsbMap.index(glyph)
-	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
+	delta, err := parsed.lsbMap.delta(parsed.store, glyph, coordinates)
 	if err != nil {
 		return 0, fmt.Errorf("goheadless: HVAR left side bearing delta: %w", err)
 	}

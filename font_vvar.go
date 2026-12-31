@@ -168,6 +168,9 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 			continue
 		}
 		for entryIndex, index := range mapping.entries {
+			if index.hasNoVariationData() {
+				continue
+			}
 			if int(index.outer) >= len(store.Data) || int(index.inner) >= len(store.Data[index.outer].Deltas) {
 				return nil, fmt.Errorf("goheadless: VVAR DeltaSetIndexMap %d entry %d references missing delta set (%d, %d)", mapIndex, entryIndex, index.outer, index.inner)
 			}
@@ -187,8 +190,7 @@ func (v *vvarTable) delta(mapIndex int, glyph uint16, coordinates []float64) (fl
 	if v.maps[mapIndex] == nil && mapIndex != 0 {
 		return 0, nil
 	}
-	index := v.maps[mapIndex].index(glyph)
-	return v.store.evaluateDelta(index.outer, index.inner, coordinates)
+	return v.maps[mapIndex].delta(v.store, glyph, coordinates)
 }
 
 func (f *FontContainer) parsedVVAR(overrides map[string]float64) (*vvarTable, []float64, error) {

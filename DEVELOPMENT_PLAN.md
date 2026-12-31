@@ -7199,3 +7199,16 @@ go test -p 1 ./... -json -timeout=300s
 - `go vet ./...`: exit 0.
 - Full `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,641 run events, 18,639 pass events, 2 skip events, 0 fail events, 0 panic events. All six packages with tests reported package-level PASS.
 - CI was not used as evidence.
+
+
+## Font Stage 4823 — honor the DeltaSetIndexMap no-variation sentinel in HVAR/VVAR (2026-12-31)
+
+- [x] Share exact (0xFFFF, 0xFFFF) sentinel recognition across HVAR and VVAR metric maps.
+- [x] Allow the sentinel during HVAR/VVAR map-to-store validation while continuing to reject other out-of-range VariationIndex pairs.
+- [x] Return a zero delta for sentinel mappings across HVAR advance, left-side-bearing, and right-side-bearing paths and VVAR's four metric-map paths.
+- [x] Add regressions to the existing font_test.go for every HVAR/VVAR map slot and both near-sentinel pairs; do not add test files.
+- [ ] Run formatting, targeted sentinel and near-sentinel regressions, existing HVAR/VVAR variation metric groups, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+
+**Status:** IN PROGRESS — implementation, regressions, and this plan entry committed directly to main; local verification is pending.
+
+**Acceptance:** Only the exact (0xFFFF, 0xFFFF) pair is a valid no-variation mapping. It contributes zero to the relevant metric, while near-sentinel pairs remain rejected as missing delta-set references.

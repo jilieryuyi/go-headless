@@ -49488,6 +49488,86 @@ func TestFontContainerParsedGvarRejectsFvarAxisCountMismatch(t *testing.T) {
 	}
 }
 
+func TestHVARVVARDeltaSetIndexMapNoVariationSentinel(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	sentinel := []byte{0, 0x3f, 0, 1, 0xff, 0xff, 0xff, 0xff}
+
+	t.Run("HVAR", func(t *testing.T) {
+		for mapIndex := 0; mapIndex < 3; mapIndex++ {
+			t.Run(fmt.Sprintf("map %d", mapIndex), func(t *testing.T) {
+				var maps [3][]byte
+				maps[mapIndex] = sentinel
+				parsed, err := parseHVARTable(makeHVARTableWithMaps(store, maps), 1)
+				if err != nil {
+					t.Fatalf("parse HVAR no-variation sentinel in map %d: %v", mapIndex, err)
+				}
+				var mapping *deltaSetIndexMap
+				switch mapIndex {
+				case 0:
+					mapping = parsed.advanceMap
+				case 1:
+					mapping = parsed.lsbMap
+				case 2:
+					mapping = parsed.rsbMap
+				}
+				got, err := mapping.delta(parsed.store, 1, []float64{1})
+				if err != nil || got != 0 {
+					t.Fatalf("HVAR map %d sentinel delta = %v, %v; want zero delta without error", mapIndex, got, err)
+				}
+			})
+		}
+	})
+
+	t.Run("VVAR", func(t *testing.T) {
+		for mapIndex := 0; mapIndex < 4; mapIndex++ {
+			t.Run(fmt.Sprintf("map %d", mapIndex), func(t *testing.T) {
+				var maps [4][]byte
+				maps[mapIndex] = sentinel
+				parsed, err := parseVVARTable(makeVVARTable(store, maps), 1)
+				if err != nil {
+					t.Fatalf("parse VVAR no-variation sentinel in map %d: %v", mapIndex, err)
+				}
+				got, err := parsed.delta(mapIndex, 1, []float64{1})
+				if err != nil || got != 0 {
+					t.Fatalf("VVAR map %d sentinel delta = %v, %v; want zero delta without error", mapIndex, got, err)
+				}
+			})
+		}
+	})
+}
+
+func TestHVARVVARDeltaSetIndexMapRejectsNearSentinelPairs(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	cases := []struct {
+		name  string
+		outer uint16
+		inner uint16
+	}{
+		{name: "maximum outer only", outer: 0xffff, inner: 0xfffe},
+		{name: "maximum inner only", outer: 0xfffe, inner: 0xffff},
+	}
+	for _, tc := range cases {
+		packed := uint32(tc.outer)<<16 | uint32(tc.inner)
+		mapping := []byte{0, 0x3f, 0, 1, byte(packed >> 24), byte(packed >> 16), byte(packed >> 8), byte(packed)}
+		t.Run(tc.name, func(t *testing.T) {
+			for mapIndex := 0; mapIndex < 3; mapIndex++ {
+				var maps [3][]byte
+				maps[mapIndex] = mapping
+				if _, err := parseHVARTable(makeHVARTableWithMaps(store, maps), 1); err == nil {
+					t.Fatalf("HVAR map %d accepted near-sentinel VariationIndex (%d, %d)", mapIndex, tc.outer, tc.inner)
+				}
+			}
+			for mapIndex := 0; mapIndex < 4; mapIndex++ {
+				var maps [4][]byte
+				maps[mapIndex] = mapping
+				if _, err := parseVVARTable(makeVVARTable(store, maps), 1); err == nil {
+					t.Fatalf("VVAR map %d accepted near-sentinel VariationIndex (%d, %d)", mapIndex, tc.outer, tc.inner)
+				}
+			}
+		})
+	}
+}
+
 func TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows(t *testing.T) {
 	// Keep the ItemVariationStore structurally valid but expose only one
 	// delta row. Glyph 1 is valid in the font fixture, yet its implicit
