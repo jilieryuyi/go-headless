@@ -39730,9 +39730,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Ensure the deferred cleanup observes the final result slice, including serial child-frame batches appended after defer registration; this preserves cleanup on recursive parse errors, cancellation, and supersession without double-closing candidate-owned bodies.
 - [x] Run the focused child-frame supersession tests; inspect the CSS import regression output and identify the second-pass response lookup that still read the intentionally cleared result slots.
 - [x] Preserve indexed response snapshots separately from the cleanup slots so expansion can continue after ownership transfer. The local cleanup slots are cleared only after the candidate takes ownership; the expansion pass reads `loadedResponses`.
-- [ ] Re-run the CSS import recursion suite and child-frame supersession tests. Inspect all root `debug*.log` files and correlate their tested source commit. Ignore CI.
+- [x] Re-run the CSS import recursion suite and child-frame supersession tests. Root `debug.log` Blob SHA `7c6988fbc76bb5a274971e63af5d8c52357b0f2d` records `go test -p 1 . -run 'CSSImport|StylesheetImport' -count=1 -v -timeout=180s`, exit 0, with recursive import, cache, redirect, cycle, depth/count, and child-frame supersession cases passing. The test pulled through plan commit `ea090f562`; production code under test remains `8b32490773411442b6d7b32be0d8127874ed28d3`. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** VERIFIED against `8b32490773411442b6d7b32be0d8127874ed28d3`.
 
 **Acceptance:** At every CSS import recursion depth, each fetched response has exactly one cleanup owner: the local expansion until transfer, then the navigation candidate. Early returns must close locally owned responses and must not close candidate-owned responses prematurely.
 
@@ -39741,10 +39741,10 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Fix the Stage 21 regression: the expansion pass previously reread `results[requestIndex].response` after the observer pass had cleared that slot to transfer ownership, causing successful imports to appear empty.
 - [x] Retain an indexed `loadedResponses` view for the second expansion pass while keeping `results` as the local cleanup ledger. Candidate-owned responses are therefore available for parsing/cache expansion without being closed by the recursive local defer.
-- [ ] Run focused nested/import-cache/cycle/depth/count tests and the child-frame supersession tests; inspect root `debug*.log` files. Ignore CI.
+- [x] Run focused nested/import-cache/cycle/depth/count tests and the child-frame supersession tests. Root `debug.log` Blob SHA `7c6988fbc76bb5a274971e63af5d8c52357b0f2d` records the correctly matched `CSSImport|StylesheetImport` suite, exit 0; all emitted target tests passed. Tested production code commit: `8b32490773411442b6d7b32be0d8127874ed28d3`; plan pull target: `ea090f562`. Ignore CI.
 - [x] Inspect the next root `debug.log` (Blob SHA `2a885dcbd18d45940ef42b508a30fe4dc39d0470`): it pulled through plan commit `3b579f8db`, but again executed the stale single-dot selector (`TestNavigate.CSSImport.` etc.) and ran only the two `TestBrowserCloseFromCSSImportObserver...` cases. Both passed; no import recursion/cache/cycle/depth/count cases ran. This is not Stage 22 acceptance.
 - [x] Inspect the latest root `debug.log` (Blob SHA `5f6854e8af4f627d5995da07aee691299766851e`): `git pull` was already up to date, but the recorded `-run` expression used single regex dots in `TestNavigate.CSSImport.` / `TestChildFrame.CSSImport.` / `TestPage.StylesheetImport.`. It matched only the two `TestBrowserCloseFromCSSImportObserver...` tests, both passing; it did not execute the import recursion/cache/cycle/depth/count coverage. Treat this as selector-only partial evidence, not Stage 22 acceptance.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** VERIFIED against `8b32490773411442b6d7b32be0d8127874ed28d3`.
 
 **Acceptance:** Every successful import response remains available to the expansion pass after ownership transfer, while each response body is still closed by exactly one owner.
