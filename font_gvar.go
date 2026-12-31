@@ -643,6 +643,11 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 			if p == -1 {
 				return -coord, nil
 			}
+			// A one-axis ordinary tuple has a single support factor. IEEE-754
+			// division rounds the exact coordinate/peak quotient directly to
+			// float64, matching the rational fallback's final conversion while
+			// avoiding its per-tuple big.Rat allocations.
+			return coord / p, nil
 		}
 	}
 
