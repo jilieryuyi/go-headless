@@ -76287,55 +76287,64 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	const baseSlots = 65534
 	const maxDelta = int32(1<<31 - 1)
-	// Keep the large base contributions at scalar 1.0, and use a
-	// separate region whose scalar is 1/640 for the final halfway product.
 	regions := []variationRegion{
 		{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}},
 		{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
 	}
-	regionIndices := make([]uint16, baseSlots+1)
-	deltas := make([]int32, baseSlots+1)
-	for i := 0; i < baseSlots; i++ {
-		regionIndices[i] = 0
-		deltas[i] = maxDelta
-	}
-	regionIndices[baseSlots] = 1
-	deltas[baseSlots] = 5
+	for _, tc := range []struct {
+		name string
+		sign int32
+	}{
+		{name: "positive product residual", sign: 1},
+		{name: "negative product residual", sign: -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			regionIndices := make([]uint16, baseSlots+1)
+			deltas := make([]int32, baseSlots+1)
+			for i := 0; i < baseSlots; i++ {
+				regionIndices[i] = 0
+				deltas[i] = maxDelta * tc.sign
+			}
+			regionIndices[baseSlots] = 1
+			deltas[baseSlots] = 5 * tc.sign
 
-	store := &itemVariationStore{
-		AxisCount: 1,
-		Regions:   regions,
-		Data: []itemVariationData{{
-			RegionIndices: regionIndices,
-			Deltas:        [][]int32{deltas},
-		}},
-	}
-	coordinate := 1.0 / 640.0
-	scalar, err := variationRegionScalar(regions[1], []float64{coordinate})
-	if err != nil {
-		t.Fatalf("evaluate product-residual region scalar: %v", err)
-	}
-	product := float64(5) * scalar
-	productResidual := math.FMA(5, scalar, -product)
-	if productResidual <= 0 {
-		t.Fatalf("fixture product residual = %.17g, want positive residual above the halfway point", productResidual)
-	}
+			store := &itemVariationStore{
+				AxisCount: 1,
+				Regions:   regions,
+				Data: []itemVariationData{{
+					RegionIndices: regionIndices,
+					Deltas:        [][]int32{deltas},
+				}},
+			}
+			coordinate := 1.0 / 640.0
+			scalar, err := variationRegionScalar(regions[1], []float64{coordinate})
+			if err != nil {
+				t.Fatalf("evaluate product-residual region scalar: %v", err)
+			}
+			product := float64(deltas[baseSlots]) * scalar
+			productResidual := math.FMA(float64(deltas[baseSlots]), scalar, -product)
+			if tc.sign > 0 && productResidual <= 0 || tc.sign < 0 && productResidual >= 0 {
+				t.Fatalf("fixture product residual = %.17g, want sign %d", productResidual, tc.sign)
+			}
 
-	base := float64(baseSlots) * float64(maxDelta)
-	if math.Float64bits(base)&1 != 0 {
-		t.Fatalf("fixture base %016x must have an even significand for ties-to-even", math.Float64bits(base))
-	}
-	if product != 1.0/128.0 {
-		t.Fatalf("rounded product = %.17g, want exact halfway contribution %.17g", product, 1.0/128.0)
-	}
+			base := float64(baseSlots) * float64(maxDelta) * float64(tc.sign)
+			if math.Float64bits(base)&1 != 0 {
+				t.Fatalf("fixture base %016x must have an even significand for ties-to-even", math.Float64bits(base))
+			}
+			wantProduct := float64(tc.sign) / 128.0
+			if product != wantProduct {
+				t.Fatalf("rounded product = %.17g, want exact halfway contribution %.17g", product, wantProduct)
+			}
 
-	got, err := store.evaluateDelta(0, 0, []float64{coordinate})
-	if err != nil {
-		t.Fatalf("evaluate ItemVariationStore product residual: %v", err)
-	}
-	want := math.Nextafter(base, math.Inf(1))
-	if got != want {
-		t.Fatalf("variation delta = %.17g (%016x), want next float above midpoint base %.17g (%016x); product residual %.17g",
-			got, math.Float64bits(got), want, math.Float64bits(want), productResidual)
+			got, err := store.evaluateDelta(0, 0, []float64{coordinate})
+			if err != nil {
+				t.Fatalf("evaluate ItemVariationStore product residual: %v", err)
+			}
+			want := math.Nextafter(base, math.Copysign(math.Inf(1), float64(tc.sign)))
+			if got != want {
+				t.Fatalf("variation delta = %.17g (%016x), want adjacent float %.17g (%016x); product residual %.17g",
+					got, math.Float64bits(got), want, math.Float64bits(want), productResidual)
+			}
+		})
 	}
 }
