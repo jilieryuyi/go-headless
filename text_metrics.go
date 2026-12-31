@@ -21,6 +21,10 @@ type ShapedCluster struct {
 	// different glyph while retaining the same source cluster.
 	GlyphID  uint16
 	HasGlyph bool
+	// Font identifies the SFNT face that produced this glyph. It is nil for
+	// shapers that do not expose font identity; SFNT fallback runs set it so
+	// shaped glyphs are rasterized with the same face used for shaping.
+	Font *FontContainer
 	// LigatureComponents preserves source-cluster text for each GSUB ligature component.
 	LigatureComponents []string
 	// LigatureSpanContinuation marks a cluster retained inside the source span
