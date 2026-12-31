@@ -76514,6 +76514,26 @@ func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		value float64
+		want  uint64
+	}{
+		{name: "positive zero", value: 0, want: 0},
+		{name: "negative zero", value: math.Copysign(0, -1), want: uint64(1) << 63},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			exact := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+			exact.SetFloat64(tc.value)
+			got := roundExactFloat64Sum(exact)
+			if bits := math.Float64bits(got); bits != tc.want {
+				t.Fatalf("exact zero result = %016x, want %016x", bits, tc.want)
+			}
+		})
+	}
+}
+
 func TestRoundExactFloat64SumAtOverflowBoundary(t *testing.T) {
 	maximum := new(big.Rat).SetFloat64(math.MaxFloat64)
 	halfULP := new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), 970))
