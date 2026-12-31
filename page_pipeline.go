@@ -4621,6 +4621,7 @@ func isSensitiveResourceTaskQueryParameter(name string) bool {
 
 func isSensitiveResourceTaskHeader(name string) bool {
 	name = strings.ToLower(strings.TrimSpace(name))
+	name = strings.ReplaceAll(name, "_", "-")
 	switch name {
 	case "authorization", "proxy-authorization", "cookie", "cookie2":
 		return true
@@ -4629,6 +4630,7 @@ func isSensitiveResourceTaskHeader(name string) bool {
 		strings.Contains(name, "token") ||
 		strings.Contains(name, "secret") ||
 		strings.Contains(name, "credential") ||
+		strings.Contains(name, "signature") ||
 		strings.Contains(name, "api-key")
 }
 

@@ -27080,6 +27080,7 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 			"Cookie":          []string{"session=private-cookie"},
 			"X-Api-Key":       []string{"private-api-key"},
 			"X-Refresh-Token": []string{"private-refresh-token"},
+			"X-Signature":     []string{"private-header-signature"},
 		},
 	}
 	var events []ResourceTaskEvent
@@ -27106,7 +27107,7 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 		if got := query.Get("theme"); got != "dark" {
 			t.Fatalf("%s non-sensitive query parameter theme = %q, want dark", label, got)
 		}
-		for _, name := range []string{"Authorization", "Cookie", "X-Api-Key", "X-Refresh-Token"} {
+		for _, name := range []string{"Authorization", "Cookie", "X-Api-Key", "X-Refresh-Token", "X-Signature"} {
 			for _, value := range snapshot.Request.Header.Values(name) {
 				if value != "[REDACTED]" {
 					t.Fatalf("%s %s = %q, want redacted", label, name, value)
@@ -27153,6 +27154,15 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 		internal.FinalURL.Query().Get("refresh_token") != "private-refresh" {
 		t.Fatalf("internal final URL was unexpectedly redacted: %v", internal.FinalURL)
 	}
+	for _, name := range []string{"X_API_KEY", "X-Amz-Signature", "X-Refresh-Token"} {
+		if !isSensitiveResourceTaskHeader(name) {
+			t.Errorf("sensitive header %q was not classified for redaction", name)
+		}
+	}
+	if isSensitiveResourceTaskHeader("X-Client-Version") {
+		t.Error("non-sensitive header was classified for redaction")
+	}
+
 }
 
 func TestPageResourceTaskEventsReportFailureAndCancellation(t *testing.T) {

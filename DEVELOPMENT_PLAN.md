@@ -39364,9 +39364,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Redact response FinalURL passwords as well as request URL passwords.
 - [x] Apply the same sanitized-copy boundary to task event observer snapshots while preserving the original internal request and response URL metadata for the fetch pipeline.
 - [x] Add a regression to page_pipeline_test.go covering URL userinfo, Authorization, Cookie, API-key, refresh-token headers, preserved non-sensitive headers, redacted FinalURL, and unchanged internal tracker metadata.
-- [ ] Run gofmt and focused public task snapshot/event/credential-redaction/wait tests against this source commit; inspect all root debug*.log and correlate the log Blob SHA and tested source commit. Ignore CI.
+- [x] Verify formatting and all seven focused public snapshot/event/credential-redaction/wait regressions against source commit `890fed0443cbbd7213273196c14cf1ed59674a8f`; root `debug.log` Blob SHA `16f6931452f1cab7f7700de961a85e8a37b280cb` (2,236 bytes) records gofmt exit 0 and all seven tests passing.
 
-**Status:** IN PROGRESS — public task observation now uses credential-redacted copies of request and final URLs and common credential-bearing headers; local verification pending.
+**Status:** VERIFIED — public task snapshots and events redact URL userinfo passwords and credential-bearing request headers while retaining non-sensitive metadata; the local log confirms all seven focused regressions passed.
 
 **Acceptance:** Page.ResourceTasks, WaitForResourceTasks, and ResourceTaskEvent observers do not expose URL passwords or common credential-bearing request headers; internal fetch metadata remains unchanged.
 
@@ -39377,9 +39377,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Extend the existing public resource-task snapshot regression to cover request and redirect-final URL query credentials, event snapshots, preserved non-sensitive parameters, and unchanged internal tracker metadata.
 - [x] Apply the same query-credential redaction to nested transport/cancellation URL errors retained in task diagnostics, preserving non-sensitive query parameters.
 - [x] Extend the existing cancellation task-event regression to assert query-token redaction in error diagnostics.
-- [ ] Run gofmt and the focused public task credential-redaction, task event/snapshot, and public wait regressions against the resulting source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact tested commit. Ignore CI.
+- [x] Verify the corrected URL username/password handling and query-credential redaction against source commit `890fed0443cbbd7213273196c14cf1ed59674a8f`; root `debug.log` Blob SHA `16f6931452f1cab7f7700de961a85e8a37b280cb` (2,236 bytes) records gofmt exit 0 and all seven focused tests passing.
 
-**Status:** IN_PROGRESS — production query-credential redaction and grouped regression coverage are committed; local verification is pending.
+**Status:** VERIFIED — request/final URL query credentials and nested cancellation URL diagnostics are redacted, usernames and unrelated query parameters are preserved, and all seven focused regressions passed.
 
 **Acceptance:** Public Page.ResourceTasks, WaitForResourceTasks, and ResourceTaskEvent snapshots do not expose common credentials embedded in request or redirect-final URL query strings, while retaining non-sensitive query parameters and leaving internal fetch URLs unchanged.
 
@@ -39394,3 +39394,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — root debug.log exposed a username/password accessor mix-up; production code corrected, verification pending.
 
 **Acceptance:** Public URLs retain the original username, replace only URL passwords with `xxxxx`, redact credential-bearing query values, and leave internal fetch metadata untouched.
+
+
+## Resource Loading Stage 2AS — broaden sensitive request-header redaction (2027-01-01)
+
+- [x] Normalize underscores in request header names to hyphens before classification so API-key variants such as `X_API_KEY` receive the same treatment as `X-Api-Key`.
+- [x] Redact signature-bearing request headers in addition to authorization, cookie, token, secret, credential, and API-key headers.
+- [x] Extend the existing `page_pipeline_test.go` public task snapshot regression with an `X-Signature` secret and direct classification checks for underscore API-key, signature, token, and ordinary non-sensitive headers.
+- [ ] Run gofmt and focused task snapshot/event/credential-redaction/wait regressions against this source commit; inspect all root `debug*.log` and correlate Blob SHA/time with the exact tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** Public resource-task snapshots and events redact signature-bearing and underscore-form API-key request headers without redacting unrelated headers; internal request headers remain unchanged.
