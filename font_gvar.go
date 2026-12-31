@@ -1765,15 +1765,28 @@ func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contou
 	// interpolated values. Reset their X/Y ranges, but clear touched flags only
 	// at the preceding tuple's explicit anchors instead of scanning every
 	// point in each active contour.
-	for _, contourIndex := range resetContours {
-		if contourIndex < 0 || contourIndex >= len(contourEnds) {
+	for i := 0; i < len(resetContours); {
+		firstContour := resetContours[i]
+		if firstContour < 0 || firstContour >= len(contourEnds) {
 			return activeContours, errors.New("goheadless: invalid sparse gvar reset contour")
 		}
 		start := 0
-		if contourIndex > 0 {
-			start = contourEnds[contourIndex-1]
+		if firstContour > 0 {
+			start = contourEnds[firstContour-1]
 		}
-		end := contourEnds[contourIndex]
+		end := contourEnds[firstContour]
+		i++
+		// Active contours are normally ordered. Coalesce adjacent contours
+		// into one clear range to reduce repeated slice setup and clear calls
+		// when a sparse tuple touches a contiguous run of contours.
+		for i < len(resetContours) && resetContours[i] == resetContours[i-1]+1 {
+			contourIndex := resetContours[i]
+			if contourIndex < 0 || contourIndex >= len(contourEnds) {
+				return activeContours, errors.New("goheadless: invalid sparse gvar reset contour")
+			}
+			end = contourEnds[contourIndex]
+			i++
+		}
 		clear(x[start:end])
 		clear(y[start:end])
 	}
