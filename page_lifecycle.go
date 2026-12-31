@@ -71,7 +71,7 @@ type pageLifecycleObserver struct {
 
 type pageLifecycleDispatch struct {
 	event     PageLifecycleEvent
-	observers []pageLifecycleObserver
+	observers []*pageLifecycleObserver
 }
 
 type pageLifecycleController struct {
