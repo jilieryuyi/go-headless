@@ -76199,3 +76199,61 @@ func TestOpenTypeGvarTuplePayloadExtentPreservesSource(t *testing.T) {
 		}
 	})
 }
+
+
+func TestItemVariationStorePreservesSecondLevelResidualAcrossCancellation(t *testing.T) {
+	const baseSlots = 32769
+	const maxDelta = int32(1<<31 - 1)
+
+	regions := []variationRegion{
+		{Axes: []variationRegionAxis{{}, {}, {}, {}}},
+		{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}, {}, {}, {}}},
+		{Axes: []variationRegionAxis{{}, {Start: 0, Peak: 1, End: 1}, {}, {}}},
+		{Axes: []variationRegionAxis{{}, {}, {Start: 0, Peak: 1, End: 1}, {Start: 0, Peak: 1, End: 1}}},
+	}
+	regionIndices := make([]uint16, 0, baseSlots+8)
+	deltas := make([]int32, 0, baseSlots+8)
+	for i := 0; i < baseSlots; i++ {
+		regionIndices = append(regionIndices, 0)
+		deltas = append(deltas, maxDelta)
+	}
+	appendContribution := func(region uint16, delta int32, count int) {
+		for i := 0; i < count; i++ {
+			regionIndices = append(regionIndices, region)
+			deltas = append(deltas, delta)
+		}
+	}
+	// The base sum is above 2^46 with an even significand. Three half-ULP
+	// contributions leave 3*2^-7 in the primary compensation accumulator.
+	appendContribution(1, 1, 3)
+	// These second-level residuals are +2^-59, +2^-112, and -2^-59.
+	// Ordinary float64 accumulation loses the middle term at the midpoint.
+	appendContribution(2, 1, 1)
+	appendContribution(3, 1, 1)
+	appendContribution(2, -1, 1)
+	appendContribution(1, -1, 2)
+
+	store := &itemVariationStore{
+		AxisCount: 4,
+		Regions:   regions,
+		Data: []itemVariationData{{
+			RegionIndices: regionIndices,
+			Deltas:        [][]int32{deltas},
+		}},
+	}
+	coordinates := []float64{
+		math.Ldexp(1, -7),
+		math.Ldexp(1, -59),
+		math.Ldexp(1, -56),
+		math.Ldexp(1, -56),
+	}
+	got, err := store.evaluateDelta(0, 0, coordinates)
+	if err != nil {
+		t.Fatalf("evaluate bounded ItemVariationStore residual sequence: %v", err)
+	}
+	base := float64(int64(baseSlots) * int64(maxDelta))
+	want := math.Nextafter(base, math.Inf(1))
+	if got != want {
+		t.Fatalf("second-level residual result = %.17g (%016x), want next float %.17g (%016x)", got, math.Float64bits(got), want, math.Float64bits(want))
+	}
+}
