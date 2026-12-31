@@ -909,26 +909,27 @@ func expandGvarCompositeTupleDeltas(componentCount int, tuple *decodedGvarTupleV
 	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
 		return nil, errors.New("goheadless: sparse composite gvar tuple point and delta counts differ")
 	}
-	// Keep duplicate-index sums wide until the final platform-int conversion.
-	// A decoded sparse tuple can contain many repeated uint16 point numbers,
-	// so even individually valid int16 deltas can overflow a 32-bit int.
-	xSums := make([]int64, pointCount)
-	ySums := make([]int64, pointCount)
-	for i, point := range tuple.points {
+	// Sparse points are sorted, so combine each duplicate-index run directly
+	// into the result. Keep each run wide until the platform-int check; this
+	// avoids two point-domain-sized temporary accumulator slices.
+	maxInt := int64(^uint(0) >> 1)
+	minInt := -maxInt - 1
+	for i := 0; i < len(tuple.points); {
+		point := tuple.points[i]
 		index := int(point)
 		if index >= pointCount || (i > 0 && point < tuple.points[i-1]) {
 			return nil, errors.New("goheadless: invalid sparse composite gvar point index order or range")
 		}
-		xSums[index] += int64(tuple.xDeltas[i])
-		ySums[index] += int64(tuple.yDeltas[i])
-	}
-	maxInt := int64(^uint(0) >> 1)
-	minInt := -maxInt - 1
-	for i := range deltas {
-		if xSums[i] < minInt || xSums[i] > maxInt || ySums[i] < minInt || ySums[i] > maxInt {
+		var deltaX, deltaY int64
+		for i < len(tuple.points) && tuple.points[i] == point {
+			deltaX += int64(tuple.xDeltas[i])
+			deltaY += int64(tuple.yDeltas[i])
+			i++
+		}
+		if deltaX < minInt || deltaX > maxInt || deltaY < minInt || deltaY > maxInt {
 			return nil, errors.New("goheadless: composite gvar duplicate delta sum exceeds platform int range")
 		}
-		deltas[i] = GlyphPoint{X: int(xSums[i]), Y: int(ySums[i])}
+		deltas[index] = GlyphPoint{X: int(deltaX), Y: int(deltaY)}
 	}
 	return deltas, nil
 }
