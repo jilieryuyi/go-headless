@@ -7315,8 +7315,19 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` in `font_test.go`; do not add a test file.
 - [x] Verify a cross-zero first axis cannot hide a NaN normalized coordinate on a later axis.
 - [x] Verify a cross-zero first axis cannot hide malformed support coordinates on a later axis.
-- [ ] Run gofmt, the focused VariationRegion scalar validation tests, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
+- [x] Run gofmt, the focused VariationRegion scalar validation tests, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
 
-**Status:** IN PROGRESS — the evaluator performs a full validation pass before scalar calculation. These regressions protect that invariant when the first axis is skipped by the cross-zero rule. Test-only change; no new test file.
+**Status:** VERIFIED — root `debug.log` Blob SHA `d2b128a8d7faf0ae851b4a426369745c9c336460` records the checkout from `71ced6c0e735b1ce84703ae905ab74a7bf1259a9` to tested source commit `91d33fe5b07b8207524db072784cde58f4372fae`, followed by gofmt, the focused validation test, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Both cross-zero-first-axis regressions passed: later-axis NaN coordinate and later-axis malformed support. All seven command boundaries recorded `exit 0`; the full suite had 18,685 run events, 18,683 pass events, 7 skip events, 0 failures, six package-level PASS events, and no malformed JSONL records. Test window: 2026-12-31 09:42:36.821–09:43:11.186 +08:00. The following `9ceddca17a94a2e983cdaf18f80bf88a2535931d` commit changes only root `debug.log`; tested source is unchanged. Only root `debug.log` was present; CI ignored.
 
 **Acceptance:** A cross-zero axis is ignored only for scalar contribution. It must not suppress validation errors in later axes, including non-finite/out-of-range normalized coordinates or malformed support tuples.
+
+## Font Stage 4833 — preserve outside-support zeroing beside cross-zero axes (2026-12-31)
+
+- [x] Extend the existing multi-axis VariationRegion/ItemVariationStore regression in `font_test.go`; do not add a test file.
+- [x] Verify an ignored cross-zero first axis does not prevent a later ordinary axis outside its support from zeroing the region scalar.
+- [x] Verify an ignored cross-zero second axis does not prevent an earlier ordinary axis outside its support from zeroing the region scalar.
+- [ ] Run gofmt, the focused VariationRegion scalar/delta regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
+
+**Status:** IN PROGRESS — adds complementary zero-contribution cases to the existing axis-order tests. The active axis must retain normal support gating even when a different axis is ignored by the cross-zero exception. Test-only change; no new test file.
+
+**Acceptance:** Cross-zero omission is axis-local. Any other axis whose coordinate lies outside its support still forces the complete VariationRegion scalar and corresponding ItemVariationStore delta contribution to zero.

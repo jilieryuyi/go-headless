@@ -24929,6 +24929,22 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 			}},
 			coordinates: []float64{-0.75, 1}, wantScalar: 0.5,
 		},
+		{
+			name: "cross-zero first axis ignored while second axis is outside support",
+			region: variationRegion{Axes: []variationRegionAxis{
+				{Start: -1, Peak: 0.5, End: 1},
+				{Start: 0, Peak: 0.5, End: 1},
+			}},
+			coordinates: []float64{-1, -0.1}, wantScalar: 0,
+		},
+		{
+			name: "cross-zero second axis ignored while first axis is outside support",
+			region: variationRegion{Axes: []variationRegionAxis{
+				{Start: 0, Peak: 0.5, End: 1},
+				{Start: -1, Peak: 0.5, End: 1},
+			}},
+			coordinates: []float64{-0.1, -1}, wantScalar: 0,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			gotScalar, err := variationRegionScalar(tc.region, tc.coordinates)
