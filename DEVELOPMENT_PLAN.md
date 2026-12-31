@@ -9519,8 +9519,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Update the per-tuple outline-delta classifier to combine sorted duplicate point-index runs before deciding whether a sparse tuple requires contour/IUP workspaces.
 - [x] Preserve conservative handling for nil tuples, all-points tuples, and malformed point/delta lengths.
 - [x] Add mixed-sequence regression coverage in the existing `font_test.go`: an all-points tuple keeps glyph-wide accumulation while a later sparse tuple whose duplicate outline anchors cancel is processed as phantom-only.
-- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
 
-**Status:** IN_PROGRESS. Production commit `360c9a73097cf9d2086015dc173c2b5f9d160301` updates `gvarSparseTupleHasNonzeroOutlineDelta` to combine duplicate X/Y deltas before classifying outline contributions, avoiding unnecessary sparse contour/IUP workspaces for cancelling duplicate anchors in mixed sequences. Regression commit `f1cb45cf34cd014fd7cf051f1a48c61ee15c89fd` covers the mixed all-points/phantom-only sequence in the existing `font_test.go`. Local formatting and focused test validation are pending.
+**Status:** COMPLETED. Production commit `360c9a73097cf9d2086015dc173c2b5f9d160301` updates `gvarSparseTupleHasNonzeroOutlineDelta` to combine duplicate X/Y deltas before classifying outline contributions, avoiding unnecessary sparse contour/IUP workspaces for cancelling duplicate anchors in mixed sequences. Regression commit `f1cb45cf34cd014fd7cf051f1a48c61ee15c89fd` covers the mixed all-points/phantom-only sequence in the existing `font_test.go`. Root `debug.log` Blob SHA `5175c694a3b04fd959ad9480e6dbde3e2500bf0f` records `gofmt -w font_gvar.go font_test.go` and the focused `TestOpenTypeGvarTupleApplicationToOutline` run both exiting 0 after pulling through the exact production, test, and plan commits at `91c2907f037bd589d860d4e873ba73a7e306d2c0`. The mixed-sequence cancellation regression and all parent/subtests passed. The root listing contains only `debug.log`; no other root-level `debug*.log` files were present. The log was subsequently committed as `4df58bb72f56f3bd2e75f8cb83023c0e112181d2`. Ignore CI.
 
 **Acceptance:** In mixed tuple sequences that require glyph-wide accumulators, a sparse tuple with duplicate outline anchors whose combined X/Y deltas are zero follows the direct phantom-only path; nonzero combined outline deltas still use contour/IUP processing, and the final outline and phantom deltas remain unchanged.
+
+
+## Font Stage 4988 — stop GVAR outline classification at the phantom suffix (2026-12-31)
+
+- [x] Use sorted sparse point indices to stop per-tuple outline-contribution classification at the first phantom point; do not aggregate phantom deltas when deciding whether IUP is required.
+- [x] Apply the same outline-domain boundary to whole-sequence compact phantom-accumulator eligibility, avoiding scans of phantom-only suffix entries.
+- [x] Add a large repeated-phantom-suffix regression to the existing `TestOpenTypeGvarTupleApplicationToOutline`; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `663ea4ad4877e059f4d4effd6b206d3254605fae` makes both sparse outline classifiers terminate at the first phantom point, exploiting the validated sorted-index invariant. Regression commit `4dc219e4974278515618b69e8587ae7be04643c8` covers a 1,024-entry phantom suffix in the existing `font_test.go`. Formatting and focused local verification are pending.
+
+**Acceptance:** Classification examines only the outline-domain prefix of each sorted sparse tuple. Phantom suffix entries cannot affect IUP or compact-accumulator eligibility and are not traversed unnecessarily; actual nonzero outline contributions still select IUP processing.
