@@ -38898,3 +38898,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. This change preserves FIFO ordering and per-event observer snapshots while making queue consumption amortized O(1). Callback execution remains outside the lifecycle mutex. The queue is reset when drained, and consumed observer snapshots are cleared promptly.
 
 **Next focused command:** `go test -p 1 . -run '^(TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts|TestPageLifecycleReentrantEventsPreserveObserverOrder)$' -count=1 -v -timeout=180s`. Ignore CI.
+
+
+## Page Lifecycle Stage 2I — suppress late navigation terminals after PageClosed (2027-01-01)
+
+- [x] Preserve navigation failure/cancellation/supersession terminal events while the Page is Closing, so an in-flight navigation can report its shutdown outcome.
+- [x] Reject navigation terminal notifications once PageClosed has been published, preventing a delayed Navigate unwind from emitting events after the Page's terminal lifecycle event.
+- [x] Add a focused regression to the existing `page_pipeline_test.go` covering cancellation during Closing and failure/supersession after Closed.
+- [ ] Run the focused terminal-after-close regression and the existing closing-barrier regression against this commit; inspect all root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The terminal guard is deliberately limited to the Closed state: Closing still accepts the active navigation's terminal cancellation, while the final Closed state is an absolute notification barrier.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed|TestPageLifecycleRejectsLateMilestonesAfterClosingBegins)$' -count=1 -v -timeout=180s`. Ignore CI.
