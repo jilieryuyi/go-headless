@@ -3174,10 +3174,15 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		}
 		doc.ensureStylesheetResources()
 		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL, navigationSeq)
+		if parserExecution != nil {
+			candidate.runtimeOwner = parserExecution.owner
+		}
+		if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+			return supersededErr
+		}
 		if err != nil {
 			return fmt.Errorf("goheadless: initialize parser JavaScript session: %w", err)
 		}
-		candidate.runtimeOwner = parserExecution.owner
 		processor := p.pipeline.stylesheetProcessor
 		if processor == nil {
 			processor = cssStylesheetProcessor{}
@@ -3212,10 +3217,15 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	}
 	if parserExecution == nil {
 		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL, navigationSeq)
+		if parserExecution != nil {
+			candidate.runtimeOwner = parserExecution.owner
+		}
+		if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+			return supersededErr
+		}
 		if err != nil {
 			return fmt.Errorf("goheadless: initialize JavaScript session: %w", err)
 		}
-		candidate.runtimeOwner = parserExecution.owner
 	}
 
 	candidate.document = doc
