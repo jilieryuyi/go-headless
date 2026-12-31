@@ -1815,6 +1815,28 @@ func roundGvarTupleDelta(sum, compensation float64, exactCorrection *big.Float) 
 	return rounded
 }
 
+// gvarSparseActiveContourCapacity reserves enough reusable contour slots for
+// the largest sparse tuple in the remaining sequence, bounded by the number
+// of contours that can actually become active.
+func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contourCount int) int {
+	if contourCount <= 0 {
+		return 0
+	}
+	maxSparsePoints := 0
+	for i := range tuples {
+		if tuples[i].allPoints {
+			continue
+		}
+		if len(tuples[i].points) > maxSparsePoints {
+			maxSparsePoints = len(tuples[i].points)
+			if maxSparsePoints >= contourCount {
+				return contourCount
+			}
+		}
+	}
+	return maxSparsePoints
+}
+
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
 	if len(tuples) > maxGvarTupleCount {
@@ -1898,10 +1920,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			// A tuple cannot activate more contours than it has point
 			// entries. Avoid reserving one slot per glyph contour for a
 			// tuple that touches only a small subset.
-			contourCapacity := len(tuple.points)
-			if contourCapacity > len(ends) {
-				contourCapacity = len(ends)
-			}
+			contourCapacity := gvarSparseActiveContourCapacity(tuples[tupleIndex:], len(ends))
 			sparseTouchedContours = make([]int, 0, contourCapacity)
 			sparsePreviousContours = make([]int, 0, contourCapacity)
 		}
