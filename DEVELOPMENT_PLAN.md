@@ -9513,3 +9513,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. Production commit `ec98b7bf1ef2294bf5da2ead24a141384aa5c0a7` validates the maximum reset index in constant time and skips scanning reset points when no outline contour was active; when contours were active, sorted phantom suffix entries terminate the outline touched-flag scan early. Regression commit `271a398e681ab394075d8d7f69e3b8bfc7230636` adds phantom-only-to-outline tuple reuse coverage; follow-up test commit `fd7ec60fd2e604e145ff220e2b6eb57b99b21d01` also covers an active-outline tuple with a phantom suffix, verifies all phantom touched flags reset, and preserves rejection of an out-of-domain final reset point. Formatting and focused verification are pending.
 
 **Acceptance:** Reset work touches only the previous tuple's active outline anchors; phantom-only previous tuples avoid the outline reset scan, while phantom state is fully cleared and invalid out-of-domain reset indices remain rejected.
+
+## Font Stage 4987 — classify duplicate sparse anchors by their combined deltas in mixed GVAR sequences (2026-12-31)
+
+- [x] Update the per-tuple outline-delta classifier to combine sorted duplicate point-index runs before deciding whether a sparse tuple requires contour/IUP workspaces.
+- [x] Preserve conservative handling for nil tuples, all-points tuples, and malformed point/delta lengths.
+- [x] Add mixed-sequence regression coverage in the existing `font_test.go`: an all-points tuple keeps glyph-wide accumulation while a later sparse tuple whose duplicate outline anchors cancel is processed as phantom-only.
+- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+
+**Status:** IN_PROGRESS. Production commit `360c9a73097cf9d2086015dc173c2b5f9d160301` updates `gvarSparseTupleHasNonzeroOutlineDelta` to combine duplicate X/Y deltas before classifying outline contributions, avoiding unnecessary sparse contour/IUP workspaces for cancelling duplicate anchors in mixed sequences. Regression commit `f1cb45cf34cd014fd7cf051f1a48c61ee15c89fd` covers the mixed all-points/phantom-only sequence in the existing `font_test.go`. Local formatting and focused test validation are pending.
+
+**Acceptance:** In mixed tuple sequences that require glyph-wide accumulators, a sparse tuple with duplicate outline anchors whose combined X/Y deltas are zero follows the direct phantom-only path; nonzero combined outline deltas still use contour/IUP processing, and the final outline and phantom deltas remain unchanged.
