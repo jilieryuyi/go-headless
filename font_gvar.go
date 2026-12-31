@@ -929,6 +929,11 @@ func iupInterpolateGlyphContourDeltasInt64(points []GlyphPoint, xAxis bool, delt
 		}
 		touchedCount++
 	}
+	// When every point is explicitly supplied, IUP has no values to
+	// interpolate. Avoid the cyclic contour walk for fully specified tuples.
+	if touchedCount == pointCount {
+		return nil
+	}
 	switch touchedCount {
 	case 0:
 		for i := range deltas {
