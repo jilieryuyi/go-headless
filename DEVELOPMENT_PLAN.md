@@ -7217,12 +7217,18 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4824 — cover the maximum HVAR/VVAR explicit glyph-map domain (2026-12-31)
 
 - [ ] Reuse the existing HVAR/VVAR table builders and font_test.go; do not add a test file.
-- [ ] Exercise format 0 at its maximum mapCount (65,535) and format 1 at 65,536 entries, covering the complete uint16 glyph-ID domain.
-- [ ] Verify glyph 0xFFFF resolves to the final logical map entry and produces the expected delta in all three HVAR and all four VVAR map slots.
+- [ ] Exercise format 0 at its maximum mapCount (65,535); verify glyph 0xFFFF reuses the final logical entry in all three HVAR and all four VVAR map slots.
+- [ ] Reject format 1 explicitly in both HVAR and VVAR, as required by their table-specific specifications.
 - [ ] Run formatting, the exact maximum-domain regression, related HVAR/VVAR/DeltaSetIndexMap boundary groups, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — regression committed directly to main; local verification is pending.
+**Status:** IN PROGRESS — initial user log exposed an invalid test assumption: format 1 is defined generically but is not permitted in HVAR or VVAR. The test now checks the format-0 maximum-count fallback and format-1 rejection; HVAR parser validation is being aligned with VVAR.
 
-**Acceptance:** Format 0's maximum representable map count and format 1's full 65,536-entry map both resolve the maximum uint16 glyph ID without overflow, out-of-range access, or accidental use of a non-final entry.
+**Acceptance:** HVAR and VVAR accept format 0 only. At mapCount 65,535, glyph ID 0xFFFF resolves to the final logical map entry; format 1 is rejected by both parsers.
 
 **Specification reference:** OpenType DeltaSetIndexMap defines a 16-bit count for format 0, a 32-bit count for format 1, and requires indices beyond the map count to use the final logical entry: https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats.
+
+
+### Stage 4824 test correction
+
+- Root `debug.log` Blob SHA `f2fb5ebe50af2591eab9bccc478ee5c6b6cb5179` showed `go vet ./...` passed, while the full suite and both targeted test commands failed only in `TestHVARVVARDeltaSetIndexMapMaximumGlyphDomain/format_1_full_16-bit_glyph_domain/VVAR` because VVAR correctly rejects format 1.
+- The current OpenType 1.9.1 HVAR and VVAR specifications both limit their mapping subtables to format 0. The corrected regression tests format 0's maximum count and verifies the last-entry fallback for glyph 0xFFFF; it also asserts both parsers reject format 1. HVAR's missing format check is being fixed. CI is ignored.

@@ -74985,59 +74985,70 @@ func TestHVARVVARDeltaSetIndexMapMaximumGlyphDomain(t *testing.T) {
 		} else {
 			binary.BigEndian.PutUint32(data[2:6], count)
 		}
-		// All glyphs map to row zero except the final entry, which maps
-		// to row one. This makes the maximum-glyph lookup observable.
+		// The final logical entry maps to row one. Glyph 0xFFFF is
+		// beyond mapCount and must reuse this final entry.
 		binary.BigEndian.PutUint16(data[len(data)-2:], 1)
 		return data
 	}
 
-	for _, tc := range []struct {
-		name   string
-		format byte
-		count  uint32
-	}{
-		{name: "format 0 maximum mapCount", format: 0, count: 0xffff},
-		{name: "format 1 full 16-bit glyph domain", format: 1, count: 1 << 16},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			mappingData := makeMap(tc.format, tc.count)
+	t.Run("format 0 maximum mapCount uses final entry for maximum glyph", func(t *testing.T) {
+		mappingData := makeMap(0, 0xffff)
 
-			t.Run("HVAR", func(t *testing.T) {
-				parsed, err := parseHVARTable(makeHVARTableWithMaps(store, [3][]byte{
-					mappingData, mappingData, mappingData,
-				}), 1)
-				if err != nil {
-					t.Fatalf("parse maximum-domain HVAR maps: %v", err)
+		t.Run("HVAR", func(t *testing.T) {
+			parsed, err := parseHVARTable(makeHVARTableWithMaps(store, [3][]byte{
+				mappingData, mappingData, mappingData,
+			}), 1)
+			if err != nil {
+				t.Fatalf("parse maximum-domain HVAR maps: %v", err)
+			}
+			maps := []*deltaSetIndexMap{parsed.advanceMap, parsed.lsbMap, parsed.rsbMap}
+			for slot, mapping := range maps {
+				if got, want := mapping.index(maximumGlyph), (deltaSetIndex{outer: 0, inner: 1}); got != want {
+					t.Fatalf("HVAR map slot %d maximum glyph index = %#v, want %#v", slot, got, want)
 				}
-				maps := []*deltaSetIndexMap{parsed.advanceMap, parsed.lsbMap, parsed.rsbMap}
-				for slot, mapping := range maps {
-					if got, want := mapping.index(maximumGlyph), (deltaSetIndex{outer: 0, inner: 1}); got != want {
-						t.Fatalf("HVAR map slot %d maximum glyph index = %#v, want %#v", slot, got, want)
-					}
-					if got, err := mapping.delta(parsed.store, maximumGlyph, []float64{1}); err != nil || got != 234 {
-						t.Fatalf("HVAR map slot %d maximum glyph delta = %v, %v; want 234", slot, got, err)
-					}
+				if got, err := mapping.delta(parsed.store, maximumGlyph, []float64{1}); err != nil || got != 234 {
+					t.Fatalf("HVAR map slot %d maximum glyph delta = %v, %v; want 234", slot, got, err)
 				}
-			})
-
-			t.Run("VVAR", func(t *testing.T) {
-				parsed, err := parseVVARTable(makeVVARTable(store, [4][]byte{
-					mappingData, mappingData, mappingData, mappingData,
-				}), 1)
-				if err != nil {
-					t.Fatalf("parse maximum-domain VVAR maps: %v", err)
-				}
-				for slot, mapping := range parsed.maps {
-					if got, want := mapping.index(maximumGlyph), (deltaSetIndex{outer: 0, inner: 1}); got != want {
-						t.Fatalf("VVAR map slot %d maximum glyph index = %#v, want %#v", slot, got, want)
-					}
-					if got, err := mapping.delta(parsed.store, maximumGlyph, []float64{1}); err != nil || got != 234 {
-						t.Fatalf("VVAR map slot %d maximum glyph delta = %v, %v; want 234", slot, got, err)
-					}
-				}
-			})
+			}
 		})
-	}
+
+		t.Run("VVAR", func(t *testing.T) {
+			parsed, err := parseVVARTable(makeVVARTable(store, [4][]byte{
+				mappingData, mappingData, mappingData, mappingData,
+			}), 1)
+			if err != nil {
+				t.Fatalf("parse maximum-domain VVAR maps: %v", err)
+			}
+			for slot, mapping := range parsed.maps {
+				if got, want := mapping.index(maximumGlyph), (deltaSetIndex{outer: 0, inner: 1}); got != want {
+					t.Fatalf("VVAR map slot %d maximum glyph index = %#v, want %#v", slot, got, want)
+				}
+				if got, err := mapping.delta(parsed.store, maximumGlyph, []float64{1}); err != nil || got != 234 {
+					t.Fatalf("VVAR map slot %d maximum glyph delta = %v, %v; want 234", slot, got, err)
+				}
+			}
+		})
+	})
+
+	t.Run("format 1 is rejected by HVAR and VVAR", func(t *testing.T) {
+		mappingData := makeMap(1, 1<<16)
+		t.Run("HVAR", func(t *testing.T) {
+			_, err := parseHVARTable(makeHVARTableWithMaps(store, [3][]byte{
+				mappingData, mappingData, mappingData,
+			}), 1)
+			if err == nil {
+				t.Fatal("HVAR unexpectedly accepted DeltaSetIndexMap format 1")
+			}
+		})
+		t.Run("VVAR", func(t *testing.T) {
+			_, err := parseVVARTable(makeVVARTable(store, [4][]byte{
+				mappingData, mappingData, mappingData, mappingData,
+			}), 1)
+			if err == nil {
+				t.Fatal("VVAR unexpectedly accepted DeltaSetIndexMap format 1")
+			}
+		})
+	})
 }
 
 func TestOpenTypeGvarTuplePayloadPaddingBoundaries(t *testing.T) {

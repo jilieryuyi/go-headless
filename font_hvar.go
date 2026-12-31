@@ -128,6 +128,9 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 		if offset < 20 || offset > uint64(len(data)-4) {
 			return nil, fmt.Errorf("goheadless: invalid HVAR DeltaSetIndexMap %d offset", i)
 		}
+		if data[int(offset)] != 0 {
+			return nil, fmt.Errorf("goheadless: unsupported HVAR DeltaSetIndexMap %d format", i)
+		}
 		mapping, size, mapErr := parseDeltaSetIndexMap(data[int(offset):])
 		if mapErr != nil {
 			return nil, fmt.Errorf("goheadless: invalid HVAR DeltaSetIndexMap %d: %w", i, mapErr)
@@ -187,6 +190,9 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			maps[i] = cached.mapping
 			ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(cached.size), kind: variationRangeMap})
 			continue
+		}
+		if data[int(offset)] != 0 {
+			return nil, fmt.Errorf("goheadless: unsupported HVAR DeltaSetIndexMap %d format", i)
 		}
 		mapping, size, mapErr := parseDeltaSetIndexMap(data[int(offset):])
 		if mapErr != nil {

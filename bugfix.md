@@ -6990,3 +6990,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** Regression guard committed directly to main; focused and full local validation pending user execution. No production behavior was changed.
 - **CI:** Ignored completely.
 - **Commit:** 30d2db323d4c2809ed246b6b5d01f1a7134c7c6b.
+
+
+## Bugfix 2158 — HVAR must reject DeltaSetIndexMap format 1
+
+- **Symptom:** HVAR accepted DeltaSetIndexMap format 1, while the HVAR 1.9.1 specification permits format 0 only. The Stage 4824 boundary test initially assumed format 1 was valid in both HVAR and VVAR; VVAR correctly rejected it.
+- **Root cause:** `parseHVARTable` delegated both pre-store and post-store map decoding to the generic parser without enforcing the HVAR-specific format restriction.
+- **Fix:** Reject any nonzero map format in both HVAR map decoding paths, matching the existing VVAR table-specific validation.
+- **Regression:** Extend the existing `TestHVARVVARDeltaSetIndexMapMaximumGlyphDomain` in `font_test.go`: format 0 at `mapCount=65535` must map glyph `0xFFFF` to the final entry across all HVAR/VVAR slots; both parsers must reject format 1. No new test file.
+- **Specification:** https://learn.microsoft.com/en-us/typography/opentype/spec/hvar and https://learn.microsoft.com/en-us/typography/opentype/spec/vvar.
+- **Status:** Production fix and regression committed directly to main; local verification pending.
+- **CI:** Ignored completely.
