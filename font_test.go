@@ -25004,6 +25004,59 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		t.Fatalf("ItemVariationStore delta with multiple cross-zero axes = %v, want 4", tripleDelta)
 	}
 
+	// An out-of-support ordinary axis must still zero the complete region
+	// when multiple cross-zero axes are independently ignored.
+	for _, tc := range []struct {
+		name        string
+		axes        []variationRegionAxis
+		coordinates []float64
+	}{
+		{
+			name: "outside-support first axis before two cross-zero axes",
+			axes: []variationRegionAxis{
+				{Start: 0, Peak: 0.5, End: 1},
+				{Start: -1, Peak: 0.5, End: 1},
+				{Start: -1, Peak: -0.5, End: 1},
+			},
+			coordinates: []float64{-0.1, -1, 1},
+		},
+		{
+			name: "outside-support last axis after two cross-zero axes",
+			axes: []variationRegionAxis{
+				{Start: -1, Peak: 0.5, End: 1},
+				{Start: -1, Peak: -0.5, End: 1},
+				{Start: 0, Peak: 0.5, End: 1},
+			},
+			coordinates: []float64{-1, 1, -0.1},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			region := variationRegion{Axes: tc.axes}
+			gotScalar, err := variationRegionScalar(region, tc.coordinates)
+			if err != nil {
+				t.Fatalf("evaluate VariationRegion with multiple cross-zero axes: %v", err)
+			}
+			if gotScalar != 0 {
+				t.Fatalf("VariationRegion scalar with outside-support axis = %v, want 0", gotScalar)
+			}
+			store := &itemVariationStore{
+				AxisCount: 3,
+				Regions:   []variationRegion{region},
+				Data: []itemVariationData{{
+					RegionIndices: []uint16{0},
+					Deltas:        [][]int32{{8}},
+				}},
+			}
+			gotDelta, err := store.evaluateDelta(0, 0, tc.coordinates)
+			if err != nil {
+				t.Fatalf("evaluate ItemVariationStore delta with multiple cross-zero axes: %v", err)
+			}
+			if gotDelta != 0 {
+				t.Fatalf("ItemVariationStore delta with outside-support axis = %v, want 0", gotDelta)
+			}
+		})
+	}
+
 	multiStore := &itemVariationStore{
 		AxisCount: 2,
 		Regions: []variationRegion{
