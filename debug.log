@@ -5,12 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   98f851fb7..d0fe0d3de  main       -> origin/main
-Updating 98f851fb7..d0fe0d3de
-Fast-forward
- DEVELOPMENT_PLAN.md | 14 +++++++++++++-
- 1 file changed, 13 insertions(+), 1 deletion(-)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -68,7 +63,7 @@ Fast-forward
 === RUN   TestGvarSparseContourAnchorCursor
 --- PASS: TestGvarSparseContourAnchorCursor (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.072s
+ok  	github.com/jilieryuyi/go-headless	0.074s
 
 ===== exit 0 =====
 
