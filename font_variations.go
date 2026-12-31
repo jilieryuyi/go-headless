@@ -1367,6 +1367,62 @@ func variationRegionScalar(region variationRegion, coordinates []float64) (float
 	return scalar, nil
 }
 
+// variationRegionScalarExact recomputes a scalar whose float64 product
+// underflowed. Keeping the product in big.Float matters because a later
+// int32 delta can scale that otherwise-unrepresentable scalar back into the
+// float64 subnormal range.
+func variationRegionScalarExact(region variationRegion, coordinates []float64) (*big.Float, error) {
+	zero := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+	if len(coordinates) != len(region.Axes) {
+		return nil, fmt.Errorf("goheadless: variation coordinate count %d does not match region axis count %d", len(coordinates), len(region.Axes))
+	}
+	for i, axis := range region.Axes {
+		coordinate := coordinates[i]
+		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
+			return nil, fmt.Errorf("goheadless: invalid normalized variation coordinate at axis %d", i)
+		}
+		if math.IsNaN(axis.Start) || math.IsInf(axis.Start, 0) ||
+			math.IsNaN(axis.Peak) || math.IsInf(axis.Peak, 0) ||
+			math.IsNaN(axis.End) || math.IsInf(axis.End, 0) ||
+			axis.Start < -1 || axis.Start > 1 ||
+			axis.Peak < -1 || axis.Peak > 1 ||
+			axis.End < -1 || axis.End > 1 ||
+			axis.Start > axis.Peak || axis.Peak > axis.End {
+			return nil, fmt.Errorf("goheadless: invalid variation support coordinates at axis %d", i)
+		}
+	}
+
+	scalar := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(1)
+	for i, axis := range region.Axes {
+		coordinate := coordinates[i]
+		if axis.Peak == 0 || axis.Start < 0 && axis.End > 0 {
+			continue
+		}
+		if coordinate < axis.Start || coordinate > axis.End {
+			return zero, nil
+		}
+		axisScalar := 1.0
+		if coordinate < axis.Peak {
+			if axis.Peak == axis.Start {
+				return zero, nil
+			}
+			axisScalar = (coordinate - axis.Start) / (axis.Peak - axis.Start)
+		} else if coordinate > axis.Peak {
+			if axis.End == axis.Peak {
+				return zero, nil
+			}
+			axisScalar = (axis.End - coordinate) / (axis.End - axis.Peak)
+		}
+		if axisScalar <= 0 {
+			return zero, nil
+		}
+		var factor big.Float
+		factor.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(axisScalar)
+		scalar.Mul(scalar, &factor)
+	}
+	return scalar, nil
+}
+
 // evaluateDelta returns the interpolated design-unit delta identified by an
 // ItemVariationStore outer/inner index pair.
 func validateNormalizedVariationCoordinates(axisCount uint16, coordinates []float64) error {
@@ -1410,6 +1466,28 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 			return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d region index %d slot %d: %w", outerIndex, innerIndex, regionIndex, i, err)
 		}
 		delta := float64(data.Deltas[innerIndex][i])
+		if scalar == 0 && delta != 0 {
+			// A multi-axis scalar can underflow before multiplication by the
+			// int32 delta, even when the final contribution is representable.
+			// Recover that contribution directly into the exact residual sum.
+			exactScalar, err := variationRegionScalarExact(store.Regions[regionIndex], coordinates)
+			if err != nil {
+				return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d region index %d slot %d: %w", outerIndex, innerIndex, regionIndex, i, err)
+			}
+			if exactScalar.Sign() != 0 {
+				var exactContribution big.Float
+				exactContribution.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetInt64(int64(data.Deltas[innerIndex][i]))
+				exactContribution.Mul(&exactContribution, exactScalar)
+				if !compensationCompensationInitialized {
+					compensationCompensation.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).Set(&exactContribution)
+					compensationTerm.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+					compensationCompensationInitialized = true
+				} else {
+					compensationCompensation.Add(&compensationCompensation, &exactContribution)
+				}
+				continue
+			}
+		}
 		contribution := delta * scalar
 		productCorrection := math.FMA(delta, scalar, -contribution)
 		if productCorrection != 0 {

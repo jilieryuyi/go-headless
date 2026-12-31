@@ -76603,6 +76603,51 @@ func TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms(t *testing
 	}
 }
 
+func TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows(t *testing.T) {
+	const axisCount = 64
+	const coordinate = 1.0 / 131072
+	const delta = int32(1<<31 - 1)
+
+	region := variationRegion{Axes: make([]variationRegionAxis, axisCount)}
+	coordinates := make([]float64, axisCount)
+	for i := range region.Axes {
+		region.Axes[i] = variationRegionAxis{Start: 0, Peak: 1, End: 1}
+		coordinates[i] = coordinate
+	}
+	if scalar, err := variationRegionScalar(region, coordinates); err != nil {
+		t.Fatalf("evaluate underflowing region scalar: %v", err)
+	} else if scalar != 0 {
+		t.Fatalf("float64 region scalar = %.17g, want underflowed zero", scalar)
+	}
+
+	store := &itemVariationStore{
+		AxisCount: axisCount,
+		Regions:   []variationRegion{region},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{delta}},
+		}},
+	}
+	want := math.Ldexp(float64(delta), -17*axisCount)
+	for _, sign := range []int32{1, -1} {
+		t.Run(fmt.Sprintf("sign_%d", sign), func(t *testing.T) {
+			store.Data[0].Deltas[0][0] = delta * sign
+			got, err := store.evaluateDelta(0, 0, coordinates)
+			if err != nil {
+				t.Fatalf("evaluate underflowed multi-axis contribution: %v", err)
+			}
+			expected := want
+			if sign < 0 {
+				expected = -expected
+			}
+			if math.Float64bits(got) != math.Float64bits(expected) {
+				t.Fatalf("variation delta = %.17g (%016x), want %.17g (%016x)",
+					got, math.Float64bits(got), expected, math.Float64bits(expected))
+			}
+		})
+	}
+}
+
 func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	const baseSlots = 65534
 	const maxDelta = int32(1<<31 - 1)

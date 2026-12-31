@@ -7960,3 +7960,17 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION BLOCKED BY DUPLICATE TEST DECLARATION, FIX COMMITTED; RE-VALIDATION PENDING. Initial test commit: `8dfc4cd0b504580ffdf12643b254caff5a941939`. Duplicate-removal fix commit: `21667fb10524921ee4d916decfea2c889b6ed3c7`. The local log proves the compile failure and does not validate the regression. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** The retained single test exercises the full 131,070-term correction budget and proves both smallest-subnormal residuals survive exact cancellation. The fix commit must be validated by a fresh local test log before acceptance.
+
+
+## Font Stage 4886 — preserve representable deltas when multi-axis region scalars underflow (2026-12-31)
+
+- [x] Identify the precision loss: multiplying up to 64 positive per-axis interpolation factors in float64 can underflow the region scalar to zero before the int32 delta is applied.
+- [x] Add an exact-precision scalar recomputation used only when the ordinary float64 scalar underflows.
+- [x] Accumulate the recovered delta contribution directly into the existing exact residual accumulator, preserving the fast path for ordinary scalars.
+- [x] Add positive- and negative-delta regression cases to the existing `font_test.go`; the fixture uses 64 axes with a per-axis scalar of 2^-17, so the scalar itself underflows while the scaled delta remains representable.
+- [ ] Run the focused multi-axis underflow regression and the directly related ItemVariationStore residual tests; record the root debug log and tested commit.
+- [ ] Mark complete only after user-local validation evidence confirms the fix commit.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production/test commit: pending. No new test file or dependency was added. CI ignored.
+
+**Acceptance:** A nonzero ItemVariationStore delta contribution remains correctly rounded when the product of its per-axis scalar factors underflows in float64 but multiplication by the encoded int32 delta yields a representable float64 result.
