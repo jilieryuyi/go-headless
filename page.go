@@ -4119,6 +4119,10 @@ func (p *Page) Close() error {
 	}
 	p.navigation.mu.Unlock()
 
+	// Publish the lifecycle shutdown barrier immediately after releasing the
+	// navigation lock. Late DOM/load milestones from the canceled candidate
+	// are now rejected while teardown proceeds.
+	p.beginPageLifecycleClosing()
 	if cancelNavigation != nil {
 		cancelNavigation()
 	}

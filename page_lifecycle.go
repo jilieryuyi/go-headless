@@ -112,6 +112,20 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 	}
 }
 
+// beginPageLifecycleClosing publishes the shutdown barrier before Page
+// teardown starts. The PageClosing notification itself is delivered after
+// teardown so observers cannot deadlock Close by re-entering Close.
+func (p *Page) beginPageLifecycleClosing() {
+	if p == nil {
+		return
+	}
+	p.lifecycle.mu.Lock()
+	if p.lifecycle.state < PageLifecycleClosing {
+		p.lifecycle.state = PageLifecycleClosing
+	}
+	p.lifecycle.mu.Unlock()
+}
+
 func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 	if p == nil {
 		return
@@ -143,7 +157,8 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 		p.lifecycle.state = PageLifecycleNavigating
 	case PageLifecycleDOMContentLoaded:
 		flags := p.lifecycle.navigationEvents[event.NavigationID]
-		if event.NavigationID != p.lifecycle.activeNavigation ||
+		if p.lifecycle.state >= PageLifecycleClosing ||
+			event.NavigationID != p.lifecycle.activeNavigation ||
 			flags&pageLifecycleStarted == 0 ||
 			flags&pageLifecycleDOMReady != 0 ||
 			flags&pageLifecycleNavigationTerminal != 0 {
@@ -153,7 +168,8 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 		p.lifecycle.navigationEvents[event.NavigationID] = flags | pageLifecycleDOMReady
 	case PageLifecycleLoadCompleted:
 		flags := p.lifecycle.navigationEvents[event.NavigationID]
-		if event.NavigationID != p.lifecycle.activeNavigation ||
+		if p.lifecycle.state >= PageLifecycleClosing ||
+			event.NavigationID != p.lifecycle.activeNavigation ||
 			flags&pageLifecycleStarted == 0 ||
 			flags&pageLifecycleDOMReady == 0 ||
 			flags&pageLifecycleNavigationTerminal != 0 {

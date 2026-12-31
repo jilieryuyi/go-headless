@@ -25051,3 +25051,40 @@ func TestPageLifecycleSupersededNavigationEmitsTerminalEvent(t *testing.T) {
 		t.Fatalf("committed replacement document title = %v, want replacement", got)
 	}
 }
+
+
+func TestPageLifecycleRejectsLateMilestonesAfterClosingBegins(t *testing.T) {
+	page := &Page{}
+	var events []PageLifecycleEventType
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		events = append(events, event.Type)
+	})
+
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationStarted, NavigationID: 1, URL: "https://example.test/",
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleDOMContentLoaded, NavigationID: 1, URL: "https://example.test/",
+	})
+	page.beginPageLifecycleClosing()
+	if got := page.LifecycleState(); got != PageLifecycleClosing {
+		t.Fatalf("lifecycle state after closing barrier = %s, want closing", got)
+	}
+
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleDOMContentLoaded, NavigationID: 1, URL: "https://example.test/",
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleLoadCompleted, NavigationID: 1, URL: "https://example.test/",
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationStarted, NavigationID: 2, URL: "https://example.test/next",
+	})
+	want := []PageLifecycleEventType{
+		PageLifecycleNavigationStarted,
+		PageLifecycleDOMContentLoaded,
+	}
+	if !reflect.DeepEqual(events, want) {
+		t.Fatalf("events after closing barrier = %v, want %v", events, want)
+	}
+}

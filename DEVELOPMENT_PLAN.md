@@ -38861,3 +38861,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. Terminal reason selection is now linearized against navigation-intent changes. A superseded candidate cannot be misreported as a caller cancellation or ordinary failure due to an interleaving new navigation. The integration regression reuses `page_pipeline_test.go`.
 
 **Next focused command:** `go test -p 1 . -run '^TestPageLifecycleSupersededNavigationEmitsTerminalEvent$' -count=1 -v -timeout=180s`.
+
+
+## Page Lifecycle Stage 2F — closing barrier and late milestone suppression (2027-01-01)
+
+- [x] Publish the Page lifecycle Closing state immediately after the Page close operation claims shutdown and releases the navigation mutex.
+- [x] Reject late DOMContentLoaded and LoadCompleted milestones once shutdown begins, preventing an in-flight canceled navigation from advancing a closing Page back toward Ready.
+- [x] Add a focused regression in the existing `page_pipeline_test.go` for late milestone suppression and navigation-start rejection after the closing barrier.
+- [ ] Run the focused closing-barrier lifecycle regression against this exact commit and inspect all root-level `debug*.log`; ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The PageClosing observer notification remains delivered after teardown to preserve the existing reentrant-Close safety contract, while the observable lifecycle state transitions to Closing at the beginning of teardown.
+ 
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleRejectsLateMilestonesAfterClosingBegins$' -count=1 -v -timeout=180s`.
