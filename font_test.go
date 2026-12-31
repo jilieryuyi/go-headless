@@ -48640,8 +48640,8 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 				t.Fatalf("buffer %d first value = %d, want %d", i, got, want)
 			}
 		}
-		zero := newGvarSparseActiveContourWorkspaceBuffers(0)
-		for i, buffer := range [][]int{zero[0], zero[1], zero[2], zero[3]} {
+		zeroTouched, zeroPrevious, zeroFirstTouched, zeroTouchedCounts := newGvarSparseActiveContourWorkspaceBuffers(0)
+		for i, buffer := range [][]int{zeroTouched, zeroPrevious, zeroFirstTouched, zeroTouchedCounts} {
 			if len(buffer) != 0 || cap(buffer) != 0 {
 				t.Fatalf("zero-capacity buffer %d = %v/%d, want nil/0", i, buffer, cap(buffer))
 			}
