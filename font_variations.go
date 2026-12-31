@@ -1478,6 +1478,37 @@ func exactFloat64Sum(a, b float64, correction *big.Float) float64 {
 	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(b)
 	sum.Add(&sum, &term)
 	sum.Add(&sum, correction)
+	return roundExactFloat64Sum(&sum)
+}
+
+// roundExactFloat64Sum converts an exact sum to float64. math/big.Float's
+// Float64 conversion does not correctly round every subnormal midpoint, so
+// handle that narrow exponent range as an integer number of 2^-1074 units.
+func roundExactFloat64Sum(sum *big.Float) float64 {
+	if sum.Sign() == 0 {
+		return 0
+	}
+	var mantissa big.Float
+	if exponent := sum.MantExp(&mantissa); exponent <= -1022 {
+		rational, _ := sum.Rat(nil)
+		negative := rational.Sign() < 0
+		numerator := new(big.Int).Abs(rational.Num())
+		numerator.Lsh(numerator, 1074)
+
+		units, remainder := new(big.Int), new(big.Int)
+		units.QuoRem(numerator, rational.Denom(), remainder)
+		twiceRemainder := new(big.Int).Lsh(remainder, 1)
+		comparison := twiceRemainder.Cmp(rational.Denom())
+		if comparison > 0 || comparison == 0 && units.Bit(0) == 1 {
+			units.Add(units, big.NewInt(1))
+		}
+
+		bits := units.Uint64()
+		if negative {
+			bits |= uint64(1) << 63
+		}
+		return math.Float64frombits(bits)
+	}
 	result, _ := sum.Float64()
 	return result
 }
