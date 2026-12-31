@@ -76258,7 +76258,6 @@ func TestItemVariationStorePreservesSecondLevelResidualAcrossCancellation(t *tes
 	}
 }
 
-
 func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	// Each correction term is bounded by the int32 ItemVariationData delta
 	// domain. Exercise the maximum 65,535 slots while preserving one
