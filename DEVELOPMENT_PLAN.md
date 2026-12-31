@@ -8208,3 +8208,17 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Inspect fresh root-level `debug*.log` output and correlate the tested commit. Ignore CI.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The no-contour sparse path uses fixed-size stack accumulators and only allocates its returned phantom-point slice.
+
+
+## Font Stage 4903 — bound sparse GVAR tuple expansion work (2026-12-31)
+
+- [x] Reject sparse tuple point lists larger than `maxGvarDecodedValues` before allocating point-domain work buffers or iterating attacker-controlled entries.
+- [x] Preserve the existing all-points fast path and normal sparse duplicate-index accumulation semantics.
+- [x] Add a regression to the existing `font_test.go` for a sparse tuple exceeding the decoded-value budget; do not create a new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused sparse tuple budget and GVAR tuple/IUP tests.
+- [ ] Inspect fresh root-level `debug.log` and all `debug*.log` files, including Blob SHAs, and correlate the run with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `5801eb8ba8ac90916d3767df2c43063967e846e9`; regression test commit: `14b3a1ffb78c58049c2857e70ce05927b40a034b`. The guard rejects oversized sparse tuple input before the phantom-only fixed-size accumulator path or the ordinary outline-sized work buffers can be reached. The new regression is in the existing `font_test.go`. No local test result is claimed yet.
+
+**Acceptance:** Sparse GVAR expansion rejects an input point list above the shared decoded-value budget before performing work proportional to that invalid input, while valid sparse and all-points tuples retain their existing behavior.
