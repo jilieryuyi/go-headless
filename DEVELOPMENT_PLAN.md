@@ -38873,3 +38873,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. The PageClosing observer notification remains delivered after teardown to preserve the existing reentrant-Close safety contract, while the observable lifecycle state transitions to Closing at the beginning of teardown.
  
 **Next focused command:** `go test -p 1 . -run '^TestPageLifecycleRejectsLateMilestonesAfterClosingBegins$' -count=1 -v -timeout=180s`.
+
+
+## Page Lifecycle Stage 2G — serialized reentrant observer dispatch (2027-01-01)
+
+- [x] Queue lifecycle notifications emitted reentrantly or concurrently while another notification is being delivered.
+- [x] Preserve per-event observer snapshot semantics and callback panic isolation without holding lifecycle locks during user callbacks.
+- [x] Add a regression proving a nested DOMContentLoaded event is delivered to every observer only after all observers receive NavigationStarted.
+- [ ] Run the focused reentrant-dispatch lifecycle regression against this exact commit and inspect all root-level `debug*.log`; ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Lifecycle state transitions remain synchronous at emission time, while observer delivery is serialized through a per-Page queue. Reentrant callbacks append notifications instead of recursively interleaving the current observer fan-out.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleReentrantEventsPreserveObserverOrder$' -count=1 -v -timeout=180s`.

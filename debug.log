@@ -6,21 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3a2d2917e..5f78087fa  main       -> origin/main
-Updating 3a2d2917e..5f78087fa
+   021f428a9..71fda7742  main       -> origin/main
+Updating 021f428a9..71fda7742
 Fast-forward
- DEVELOPMENT_PLAN.md   | 12 ++++++++++++
- page.go               |  4 ++++
- page_lifecycle.go     | 20 ++++++++++++++++++--
- page_pipeline_test.go | 37 +++++++++++++++++++++++++++++++++++++
- 4 files changed, 71 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md   | 12 +++++++
+ page.go               | 32 +++++++++++++-----
+ page_pipeline_test.go | 89 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 125 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleRejectsLateMilestonesAfterClosingBegins$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageLifecycleRejectsLateMilestonesAfterClosingBegins
---- PASS: TestPageLifecycleRejectsLateMilestonesAfterClosingBegins (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleSupersededNavigationEmitsTerminalEvent$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageLifecycleSupersededNavigationEmitsTerminalEvent
+--- PASS: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.142s
+ok  	github.com/jilieryuyi/go-headless	0.085s
 
 ===== exit 0 =====

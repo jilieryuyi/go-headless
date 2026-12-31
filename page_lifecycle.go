@@ -60,6 +60,11 @@ type pageLifecycleObserver struct {
 	callback func(PageLifecycleEvent)
 }
 
+type pageLifecycleDispatch struct {
+	event PageLifecycleEvent
+	observers []pageLifecycleObserver
+}
+
 type pageLifecycleController struct {
 	mu sync.RWMutex
 	state PageLifecycleState
@@ -70,6 +75,8 @@ type pageLifecycleController struct {
 	pageClosedEmitted bool
 	nextObserverID uint64
 	observers []pageLifecycleObserver
+	dispatching bool
+	pendingDispatches []pageLifecycleDispatch
 }
 
 const (
@@ -209,12 +216,37 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 		p.lifecycle.state = PageLifecycleClosed
 	}
 	event.State = p.lifecycle.state
-	observers := append([]pageLifecycleObserver(nil), p.lifecycle.observers...)
+	dispatch := pageLifecycleDispatch{
+		event: event,
+		observers: append([]pageLifecycleObserver(nil), p.lifecycle.observers...),
+	}
+	p.lifecycle.pendingDispatches = append(p.lifecycle.pendingDispatches, dispatch)
+	if p.lifecycle.dispatching {
+		// Reentrant and concurrent lifecycle emissions are queued behind the
+		// event currently being delivered. This preserves observer order
+		// without holding lifecycle locks while user callbacks execute.
+		p.lifecycle.mu.Unlock()
+		return
+	}
+	p.lifecycle.dispatching = true
 	p.lifecycle.mu.Unlock()
-	for _, observer := range observers {
-		func() {
-			defer func() { _ = recover() }()
-			observer.callback(event)
-		}()
+
+	for {
+		for _, observer := range dispatch.observers {
+			func() {
+				defer func() { _ = recover() }()
+				observer.callback(dispatch.event)
+			}()
+		}
+		p.lifecycle.mu.Lock()
+		if len(p.lifecycle.pendingDispatches) == 0 {
+			p.lifecycle.dispatching = false
+			p.lifecycle.mu.Unlock()
+			return
+		}
+		dispatch = p.lifecycle.pendingDispatches[0]
+		p.lifecycle.pendingDispatches[0] = pageLifecycleDispatch{}
+		p.lifecycle.pendingDispatches = p.lifecycle.pendingDispatches[1:]
+		p.lifecycle.mu.Unlock()
 	}
 }

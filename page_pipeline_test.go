@@ -25088,3 +25088,41 @@ func TestPageLifecycleRejectsLateMilestonesAfterClosingBegins(t *testing.T) {
 		t.Fatalf("events after closing barrier = %v, want %v", events, want)
 	}
 }
+
+
+func TestPageLifecycleReentrantEventsPreserveObserverOrder(t *testing.T) {
+	page := &Page{}
+	var mu sync.Mutex
+	var calls []string
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		mu.Lock()
+		calls = append(calls, "first:"+string(event.Type))
+		mu.Unlock()
+		if event.Type == PageLifecycleNavigationStarted {
+			page.emitPageLifecycleEvent(PageLifecycleEvent{
+				Type: PageLifecycleDOMContentLoaded, NavigationID: event.NavigationID, URL: event.URL,
+			})
+		}
+	})
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		mu.Lock()
+		calls = append(calls, "second:"+string(event.Type))
+		mu.Unlock()
+	})
+
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationStarted, NavigationID: 1, URL: "https://example.test/",
+	})
+
+	mu.Lock()
+	defer mu.Unlock()
+	want := []string{
+		"first:navigation-started",
+		"second:navigation-started",
+		"first:dom-content-loaded",
+		"second:dom-content-loaded",
+	}
+	if !reflect.DeepEqual(calls, want) {
+		t.Fatalf("lifecycle callback order = %v, want %v", calls, want)
+	}
+}
