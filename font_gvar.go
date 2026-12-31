@@ -972,6 +972,12 @@ func iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points []GlyphPoin
 		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
 	}
 	pointCount := len(points)
+	if touchedCount < 0 || touchedCount > pointCount {
+		return errors.New("goheadless: invalid gvar IUP touched-point summary")
+	}
+	if touchedCount > 0 && (firstTouched < 0 || firstTouched >= pointCount || !touched[firstTouched]) {
+		return errors.New("goheadless: invalid gvar IUP first touched point")
+	}
 	if pointCount == 0 || touchedCount == pointCount {
 		return nil
 	}
@@ -991,8 +997,11 @@ func iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points []GlyphPoin
 		return nil
 	case 2:
 		second := firstTouched + 1
-		for !touched[second] {
+		for second < pointCount && !touched[second] {
 			second++
+		}
+		if second == pointCount {
+			return errors.New("goheadless: incomplete gvar IUP two-anchor summary")
 		}
 		interpolateGvarIUPAnchorInterval(points, true, xDeltas, firstTouched, second)
 		interpolateGvarIUPAnchorInterval(points, true, xDeltas, second, firstTouched)
