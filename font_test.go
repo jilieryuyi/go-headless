@@ -48575,6 +48575,33 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			}
 		}
 	})
+	t.Run("sparse expansion skips zero-axis accumulator writes", func(t *testing.T) {
+		outline := []GlyphPoint{{X: 0, Y: 0}, {X: 10, Y: 10}}
+		tuple := &decodedGvarTupleVariation{
+			points:  []uint16{0, 1},
+			xDeltas: []int16{0, 5},
+			yDeltas: []int16{7, 0},
+		}
+		x := []int64{11, 13, 0, 0, 0, 0}
+		y := []int64{17, 19, 0, 0, 0, 0}
+		touched := make([]bool, len(x))
+		active, err := expandGvarSparseTupleDeltasInto(outline, []int{2}, tuple, x, y, touched, nil, nil, nil)
+		if err != nil {
+			t.Fatalf("expand sparse tuple with zero-axis deltas: %v", err)
+		}
+		if !reflect.DeepEqual(active, []int{0}) {
+			t.Fatalf("active contours = %v, want [0]", active)
+		}
+		if !reflect.DeepEqual(x, []int64{11, 18, 0, 0, 0, 0}) {
+			t.Fatalf("X accumulators = %v, want [11 18 0 0 0 0]", x)
+		}
+		if !reflect.DeepEqual(y, []int64{24, 19, 0, 0, 0, 0}) {
+			t.Fatalf("Y accumulators = %v, want [24 19 0 0 0 0]", y)
+		}
+		if !reflect.DeepEqual(touched, []bool{true, true, false, false, false, false}) {
+			t.Fatalf("touched flags = %v, want only the two explicit anchors set", touched)
+		}
+	})
 	t.Run("reusable active contour buffers use disjoint shared storage", func(t *testing.T) {
 		touched, previous := newGvarSparseActiveContourBuffers(3)
 		if cap(touched) != 3 || cap(previous) != 3 {
