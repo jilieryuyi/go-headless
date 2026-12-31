@@ -25395,6 +25395,35 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			t.Fatalf("evaluateDelta with outside-support axis = %v, want 0", got)
 		}
 	})
+
+	t.Run("zero contribution does not suppress a later active region", func(t *testing.T) {
+		store := &itemVariationStore{
+			AxisCount: 3,
+			Regions: []variationRegion{
+				{Axes: []variationRegionAxis{
+					{Start: -1, Peak: 0.5, End: 1},
+					{Start: -1, Peak: -0.5, End: 1},
+					{Start: 0, Peak: 0.5, End: 1},
+				}},
+				{Axes: []variationRegionAxis{
+					{Start: -1, Peak: -1, End: 0},
+					{Start: 0, Peak: 1, End: 1},
+					{Start: -1, Peak: -0.1, End: 0},
+				}},
+			},
+			Data: []itemVariationData{{
+				RegionIndices: []uint16{0, 1},
+				Deltas:        [][]int32{{8, 12}},
+			}},
+		}
+		got, err := store.evaluateDelta(0, 0, []float64{-1, 1, -0.1})
+		if err != nil {
+			t.Fatalf("evaluateDelta with a zero region followed by an active region: %v", err)
+		}
+		if got != 12 {
+			t.Fatalf("evaluateDelta with a zero region followed by an active region = %v, want 12", got)
+		}
+	})
 }
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
