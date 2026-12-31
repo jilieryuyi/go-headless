@@ -49629,3 +49629,89 @@ func TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure(t *te
 		t.Fatal("late document fetch failure replaced the newer child Document")
 	}
 }
+
+
+func TestNavigationClassifiesLateDocumentParserErrorAfterSupersession(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body><p>stable</p></body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><body><p>candidate</p></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("navigate stable document: %v", err)
+	}
+	stableDocument := page.Document()
+
+	parseErr := errors.New("late document parser failure")
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseParser := func() { releaseOnce.Do(func() { close(release) }) }
+	defer releaseParser()
+	var parseCalls atomic.Int32
+	page.pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
+		if parseCalls.Add(1) == 1 {
+			close(entered)
+			<-release
+			return nil, parseErr
+		}
+		return (html5DocumentParser{}).Parse(ctx, reader)
+	})
+
+	oldResult := make(chan error, 1)
+	go func() {
+		oldResult <- page.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-entered:
+	case <-time.After(5 * time.Second):
+		releaseParser()
+		t.Fatal("candidate navigation did not enter the document parser")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		releaseParser()
+		t.Fatalf("replacement navigation: %v", err)
+	}
+	replacementDocument := page.Document()
+	if replacementDocument == nil || replacementDocument == stableDocument ||
+		replacementDocument.QuerySelector("p") == nil ||
+		replacementDocument.QuerySelector("p").TextContent() != "replacement" {
+		releaseParser()
+		t.Fatal("replacement document was not committed")
+	}
+
+	releaseParser()
+	select {
+	case err := <-oldResult:
+		if err == nil || !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+			t.Fatalf("old navigation error = %v, want superseded classification", err)
+		}
+		if strings.Contains(err.Error(), parseErr.Error()) {
+			t.Fatalf("old navigation leaked late document parser error: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("old navigation did not return after releasing the document parser")
+	}
+	if page.Document() != replacementDocument {
+		t.Fatal("late document parser failure replaced the newer Document")
+	}
+}
