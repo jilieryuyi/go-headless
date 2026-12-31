@@ -8355,3 +8355,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Inspect fresh root-level `debug*.log` and correlate with commit `ea914b0`; ignore CI.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `ea914b0e66e43d39f15739182266a593d9fa1622`. This optimization reduces accumulator work to the sparse touched domain; it is not claimed to fix the separate all-points allocation regression.
+
+**Validation result:** The fresh root `debug.log` (Blob SHA `e791517b97673c3ddcabc3894a65d3296595f4e8`) pulled through `a05b8ba`. The focused run passed tuple expansion and IUP helper tests, but failed `TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples` and both allocation regressions (all-points 7 → 11; sparse 10 → 14). Root cause: the touched bitmap marks only explicitly serialized sparse points, while IUP writes interpolated deltas to other points; accumulating only bitmap-marked points dropped valid interpolated deltas. Stage 4910 remains unvalidated and its sparse-only accumulation optimization is superseded by Stage 4911's contour-aware accumulation.
+
+
+## Font Stage 4911 — preserve IUP-generated points in sparse GVAR accumulation (2026-12-31)
+
+- [x] Inspect fresh root `debug.log` (Blob SHA `e791517b97673c3ddcabc3894a65d3296595f4e8`) and correlate it with commit `a05b8ba`.
+- [x] Trace both simple-outline IUP regressions to the sparse touched-point accumulation loop: IUP fills untouched contour points, but the loop previously accumulated only explicitly serialized indices.
+- [x] Accumulate every point in a contour when that contour has at least one explicit sparse reference point; continue accumulating only explicitly touched phantom points.
+- [x] Preserve the sparse touched bitmap as an explicit-reference marker, rather than incorrectly treating it as a complete list of IUP output points.
+- [ ] Run gofmt on `font_gvar.go`.
+- [ ] Run the focused shared-point IUP, per-contour IUP, sparse tuple application, and GVAR allocation regressions.
+- [ ] Inspect a fresh root-level `debug*.log` and correlate the test output with this production commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `f86453bf18abc74ffe65c4663e0b70a633a663c1`. This correction restores IUP-generated contour deltas lost by Stage 4910's touched-only accumulation. The separate all-points/sparse allocation growth remains under investigation; no allocation improvement is claimed.
+
+**Acceptance:** Sparse tuple application must preserve interpolated deltas for all points in each touched contour, keep contours isolated, retain explicitly supplied phantom deltas, and pass existing GVAR tuple/IUP correctness tests.
