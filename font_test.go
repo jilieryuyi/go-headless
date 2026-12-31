@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image/png"
 	"math"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -76254,5 +76255,32 @@ func TestItemVariationStorePreservesSecondLevelResidualAcrossCancellation(t *tes
 	want := math.Nextafter(base, math.Inf(1))
 	if got != want {
 		t.Fatalf("second-level residual result = %.17g (%016x), want next float %.17g (%016x)", got, math.Float64bits(got), want, math.Float64bits(want))
+	}
+}
+
+
+func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
+	// Each correction term is bounded by the int32 ItemVariationData delta
+	// domain. Exercise the maximum 65,535 slots while preserving one
+	// smallest-subnormal term between equal large positive and negative sums.
+	var sum, term big.Float
+	sum.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+
+	large := float64(int64(1) << 31)
+	for i := 0; i < 32767; i++ {
+		term.SetFloat64(large)
+		sum.Add(&sum, &term)
+	}
+	term.SetFloat64(math.SmallestNonzeroFloat64)
+	sum.Add(&sum, &term)
+	for i := 0; i < 32767; i++ {
+		term.SetFloat64(-large)
+		sum.Add(&sum, &term)
+	}
+
+	if got := exactFloat64Sum(0, 0, &sum); got != math.SmallestNonzeroFloat64 {
+		t.Fatalf("maximum-slot exact correction sum = %.17g (%016x), want smallest subnormal %.17g (%016x)",
+			got, math.Float64bits(got), math.SmallestNonzeroFloat64, math.Float64bits(math.SmallestNonzeroFloat64))
 	}
 }
