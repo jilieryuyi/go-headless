@@ -9476,7 +9476,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Keep the existing GVAR application regression tests in `font_test.go`; do not add a test file.
 - [ ] Run gofmt and the focused `TestOpenTypeGvarTupleApplicationToOutline` selector; inspect all root-level `debug*.log` and record Blob SHAs plus the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Stage 4982 is accepted from root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0`, which records formatting and all focused GVAR tuple-application subtests passing after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`. Stage 4983 will remove redundant per-tuple sparse-domain scanning when the initial whole-sequence pre-scan has already proven every tuple phantom-only.
+**Status:** IN PROGRESS. Stage 4982 is accepted from root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0`, which records formatting and all focused GVAR tuple-application subtests passing after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`. Production commit `9aeffcf3f432c82d78bfa8b480b0a8af59483b1a` reuses the precomputed whole-sequence eligibility result for compact-eligible sequences, avoiding the second sparse-point scan; mixed sequences still classify each tuple independently. Existing all-phantom, zero-outline, and mixed all-points/phantom regressions in `font_test.go` remain the targeted correctness coverage. Formatting and focused local verification are pending.
 
 **Acceptance:** Compact-eligible tuple sequences are scanned once for outline eligibility before application; mixed sequences retain correct per-tuple handling and glyph-wide accumulation semantics.
 
