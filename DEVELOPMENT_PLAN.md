@@ -9548,3 +9548,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. Production commit `6a4f52449dd3e12cf1f49cd85d4c91c658db35fd` changes `gvarSparseActiveContourCapacity` from a unique-anchor upper bound to an exact distinct-contour count using the already-built contour-end offsets. Regression commit `9c80cae36faac22dd485d8c6078b0c5eb1d2ae5b` covers concentrated anchors, multiple active contours, duplicate anchors, and phantom-only tuples. Formatting and focused verification are pending.
 
 **Acceptance:** The reusable active-contour buffers reserve no more slots than the maximum number of distinct contours touched by any remaining sparse tuple, while preserving correct contour traversal and tuple reset behavior.
+
+## Font Stage 4990 — seek directly to the first active sparse GVAR contour (2026-12-31)
+
+- [x] Use a binary search to position the contour cursor at the first outline anchor of each sorted sparse tuple before processing the remaining anchors linearly.
+- [x] Apply the same initial-cursor optimization to the active-contour capacity estimator, skipping phantom-only tuples without scanning contour boundaries.
+- [x] Add a focused regression in the existing `font_test.go` proving a tuple that touches only a late contour discovers that contour and leaves all preceding point workspaces untouched.
+- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `fd9197256d4722969a8aad1d8516d6688f9d588a` seeds both sparse contour scans with binary search instead of walking from contour zero; test commit `a066cd290278d2ae6a0891e62a13b90ac4f2be3f` adds the late-contour regression. Formatting and focused verification are pending.
+
+**Acceptance:** For a sparse tuple whose first outline anchor lies in a late contour, initial contour positioning is logarithmic in the contour count, subsequent ordered anchors advance the cursor monotonically, and the resulting active-contour set and expanded deltas remain unchanged.
