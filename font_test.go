@@ -76514,7 +76514,6 @@ func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	}
 }
 
-
 func TestRoundExactFloat64SumAtOverflowBoundary(t *testing.T) {
 	maximum := new(big.Rat).SetFloat64(math.MaxFloat64)
 	halfULP := new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), 970))
