@@ -1164,3 +1164,31 @@ func TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose(t *testing
 		}
 	})
 }
+
+
+func TestPageWaitForLifecycleEventRejectsInvalidInputs(t *testing.T) {
+	var nilPage *Page
+	if _, err := nilPage.WaitForLifecycleEvent(context.Background(), PageLifecycleLoadCompleted); !errors.Is(err, ErrPageLifecycleClosed) {
+		t.Fatalf("nil Page error = %v, want ErrPageLifecycleClosed", err)
+	}
+
+	page := &Page{}
+	if _, err := page.WaitForLifecycleEvent(nil, PageLifecycleLoadCompleted); !errors.Is(err, ErrNilPageLifecycleContext) {
+		t.Fatalf("nil context error = %v, want ErrNilPageLifecycleContext", err)
+	}
+	if _, err := page.WaitForLifecycleEvent(context.Background(), PageLifecycleEventType("not-a-lifecycle-event")); !errors.Is(err, ErrInvalidPageLifecycleEvent) {
+		t.Fatalf("invalid event error = %v, want ErrInvalidPageLifecycleEvent", err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := page.WaitForLifecycleEvent(ctx, PageLifecycleLoadCompleted); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled context error = %v, want context.Canceled", err)
+	}
+	page.lifecycle.mu.RLock()
+	observers := len(page.lifecycle.observers)
+	page.lifecycle.mu.RUnlock()
+	if observers != 0 {
+		t.Fatalf("observers after rejected inputs = %d, want 0", observers)
+	}
+}
