@@ -7551,10 +7551,12 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4852 — audit precision limits of the Neumaier correction accumulator (2026-12-31)
 
-- [ ] Analyze whether the secondary `compensation` accumulator in `itemVariationStore.evaluateDelta` can itself lose representable residuals when correction terms have substantially different magnitudes.
-- [ ] Derive a deterministic ItemVariationStore input using valid normalized coordinates, region supports, and int32 deltas; do not add a speculative regression.
-- [ ] If a reproducible loss is found, add the smallest counterexample to the existing `font_test.go` ItemVariationStore test and implement a numerically justified fix without changing valid OpenType semantics.
-- [ ] If no counterexample is established, document the numerical bound and move to the next concrete accumulation boundary rather than changing the summation algorithm without evidence.
+- [x] Analyze whether the secondary `compensation` accumulator in `itemVariationStore.evaluateDelta` can itself lose representable residuals when correction terms have substantially different magnitudes.
+- [x] Derive a deterministic ItemVariationStore input using valid normalized coordinates, region supports, and int32 deltas; do not add a speculative regression.
+- [x] Add the 65,535-slot regression to the existing ItemVariationStore test in `font_test.go`; use 32,767 positive and 32,767 matching negative large contributions with one smallest-subnormal contribution between them.
+- [x] Add a second Neumaier compensation level for the correction terms and return the primary sum, first correction sum, and second correction residual in that order.
 - [ ] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
 
-**Status:** IN PROGRESS — investigation planned. The current Neumaier implementation compensates rounding in the primary sum, but the correction terms themselves are accumulated with ordinary float64 addition. Stage 4852 will establish whether that secondary accumulation has an observable failure within OpenType's bounded region-slot and delta domains before changing production code.
+**Status:** IN PROGRESS — implementation and regression committed on `main`; local validation is pending. The reproducible case uses two axes: one region contributes `math.MaxInt32 * 0.1` for each large slot, while a second region contributes `math.SmallestNonzeroFloat64` once. Ordinary accumulation of the first-level Neumaier corrections loses the subnormal while those corrections later cancel. A second compensated accumulator retains that residual. No new test file or dependency was added.
+
+**Acceptance:** The 65,535-slot evaluation returns exactly the smallest positive subnormal after large signed contributions and their first-level correction terms cancel.
