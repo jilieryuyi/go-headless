@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e3e8d6b06..e9eb0febe  main       -> origin/main
-Updating e3e8d6b06..e9eb0febe
+   598fe72a4..4ed67b2fc  main       -> origin/main
+Updating 598fe72a4..4ed67b2fc
 Fast-forward
- DEVELOPMENT_PLAN.md |  29 ++++++++++++---
- font_gvar.go        | 100 ++++++++++++++++++++++++++++++++++++++++++----------
- font_test.go        |  29 +++++++++++++++
- 3 files changed, 135 insertions(+), 23 deletions(-)
+ DEVELOPMENT_PLAN.md |  15 +++++++-
+ font_gvar.go        | 106 +++++++++++++++++++++++++++++++---------------------
+ 2 files changed, 77 insertions(+), 44 deletions(-)
 
 ===== exit 0 =====
 
@@ -72,6 +71,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.070s
+ok  	github.com/jilieryuyi/go-headless	0.071s
 
 ===== exit 0 =====
