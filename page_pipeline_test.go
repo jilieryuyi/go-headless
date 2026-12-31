@@ -27197,7 +27197,6 @@ func TestPageResourceTaskTrackerRejectsSupersededNavigation(t *testing.T) {
 	}
 }
 
-
 func TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{}

@@ -4435,13 +4435,13 @@ func (state resourceTaskState) String() string {
 }
 
 type resourceTaskSnapshot struct {
-	ID            uint64
-	Request       ResourceRequest
-	State         resourceTaskState
-	Err           string
-	FinalURL      *url.URL
-	StatusCode    int
-	ContentType   string
+	ID              uint64
+	Request         ResourceRequest
+	State           resourceTaskState
+	Err             string
+	FinalURL        *url.URL
+	StatusCode      int
+	ContentType     string
 	BytesReceived   int64
 	ProcessingState string
 	ProcessorsRun   int
@@ -4451,14 +4451,14 @@ type resourceTaskSnapshot struct {
 // recently started Page navigation. Request URL and headers are copied; parser
 // node references are intentionally omitted.
 type ResourceTaskSnapshot struct {
-	NavigationID  uint64
-	ID            uint64
-	Request       ResourceRequest
-	State         string
-	Err           string
-	FinalURL      *url.URL
-	StatusCode    int
-	ContentType   string
+	NavigationID    uint64
+	ID              uint64
+	Request         ResourceRequest
+	State           string
+	Err             string
+	FinalURL        *url.URL
+	StatusCode      int
+	ContentType     string
 	BytesReceived   int64
 	ProcessingState string
 	ProcessorsRun   int

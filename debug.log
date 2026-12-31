@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   7b8bc9eca..dc15f0286  main       -> origin/main
-Updating 7b8bc9eca..dc15f0286
+   6600b5a93..cf7c5b978  main       -> origin/main
+Updating 6600b5a93..cf7c5b978
 Fast-forward
- DEVELOPMENT_PLAN.md   | 43 ++++++++++++++++++++++++++++++----------
- page_pipeline.go      | 54 ++++++++++++++++++++++++++++++++++++++-------------
- page_pipeline_test.go | 39 +++++++++++++++++++++++++++++++++++--
- 3 files changed, 110 insertions(+), 26 deletions(-)
+ DEVELOPMENT_PLAN.md   | 33 ++++++++++++++++++--
+ page_pipeline.go      | 83 ++++++++++++++++++++++++++++++++++++++++----------
+ page_pipeline_test.go | 84 +++++++++++++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 180 insertions(+), 20 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,40 +20,28 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestResourceTaskTrackerWaitsUntilAllTasksFinish|TestResourceTaskTrackerWaitIdleHonorsContextCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageResourceTasksRetainsSnapshotAfterPageClose|TestPageResourceTaskTrackerRejectsSupersededNavigation|TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation|TestPageCloseCancelsInFlightResourceProcessor|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult|TestPageCloseCancelsAndJoinsInFlightResourceFetch)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageCloseCancelsAndJoinsInFlightResourceFetch
---- PASS: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.01s)
-=== RUN   TestFetchResourceTracksNavigationTaskOutcomes
---- PASS: TestFetchResourceTracksNavigationTaskOutcomes (0.00s)
-=== RUN   TestFetchResourceMarksCanceledNavigationTask
---- PASS: TestFetchResourceMarksCanceledNavigationTask (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot|TestResourceTaskTrackerWaitsUntilAllTasksFinish|TestResourceTaskTrackerWaitIdleHonorsContextCancellation|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageResourceTasksRetainsSnapshotAfterPageClose|TestPageResourceTaskTrackerRejectsSupersededNavigation)$' -count=1 -v -timeout=180s =====
 === RUN   TestResourceTaskTrackerWaitsUntilAllTasksFinish
 --- PASS: TestResourceTaskTrackerWaitsUntilAllTasksFinish (0.04s)
 === RUN   TestResourceTaskTrackerWaitIdleHonorsContextCancellation
 --- PASS: TestResourceTaskTrackerWaitIdleHonorsContextCancellation (0.00s)
-=== RUN   TestPageCloseCancelsInFlightResourceProcessor
---- PASS: TestPageCloseCancelsInFlightResourceProcessor (0.00s)
-=== RUN   TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult
---- PASS: TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult (0.00s)
-=== RUN   TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses
---- PASS: TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses (0.00s)
-=== RUN   TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors
---- PASS: TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors (0.00s)
-=== RUN   TestPageResourceProcessorStopsOnContextCancellation
---- PASS: TestPageResourceProcessorStopsOnContextCancellation (0.00s)
-=== RUN   TestPageResourceTaskEventsReportStartedAndCompletedSnapshots
---- PASS: TestPageResourceTaskEventsReportStartedAndCompletedSnapshots (0.00s)
-=== RUN   TestPageResourceTaskEventsReportFailureAndCancellation
---- PASS: TestPageResourceTaskEventsReportFailureAndCancellation (0.00s)
-=== RUN   TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated
---- PASS: TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated (0.00s)
 === RUN   TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot
 --- PASS: TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot (0.00s)
 === RUN   TestPageResourceTasksRetainsSnapshotAfterPageClose
 --- PASS: TestPageResourceTasksRetainsSnapshotAfterPageClose (0.00s)
 === RUN   TestPageResourceTaskTrackerRejectsSupersededNavigation
 --- PASS: TestPageResourceTaskTrackerRejectsSupersededNavigation (0.00s)
+=== RUN   TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot
+--- PASS: TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot (0.02s)
+=== RUN   TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation
+--- PASS: TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation (0.00s)
+=== RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
+--- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.126s
+ok  	github.com/jilieryuyi/go-headless	0.128s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
