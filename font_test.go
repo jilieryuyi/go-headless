@@ -47675,6 +47675,49 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("phantom-only accumulated deltas = %#v, want %#v", gotPhantom, want)
 		}
 	})
+	t.Run("mixed all-points and phantom-only sparse tuples keep the glyph-wide accumulator", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 10, Y: 20, OnCurve: true},
+			{X: 30, Y: 40},
+		}}}
+		allPoints := decodedGvarTupleVariation{
+			peak: []float64{1}, allPoints: true,
+			xDeltas: []int16{1, 2, 5, 6, 7, 8},
+			yDeltas: []int16{3, 4, 9, 10, 11, 12},
+		}
+		phantomOnly := decodedGvarTupleVariation{
+			peak: []float64{1}, points: []uint16{2, 4, 5},
+			xDeltas: []int16{10, 20, -5},
+			yDeltas: []int16{-10, 30, 6},
+		}
+		for _, tc := range []struct {
+			name   string
+			tuples []decodedGvarTupleVariation
+		}{
+			{name: "all-points first", tuples: []decodedGvarTupleVariation{allPoints, phantomOnly}},
+			{name: "phantom-only first", tuples: []decodedGvarTupleVariation{phantomOnly, allPoints}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				got, phantom, err := applyGvarTupleVariationsToOutline(outline, tc.tuples, []float64{1})
+				if err != nil {
+					t.Fatalf("apply mixed GVAR tuples: %v", err)
+				}
+				wantOutline := GlyphOutline{Contours: [][]GlyphPoint{{
+					{X: 11, Y: 23, OnCurve: true},
+					{X: 32, Y: 44},
+				}}}
+				if !reflect.DeepEqual(got, wantOutline) {
+					t.Fatalf("mixed tuple outline = %#v, want %#v", got, wantOutline)
+				}
+				wantPhantom := [4]GlyphPoint{
+					{X: 15, Y: -1}, {X: 6, Y: 10}, {X: 27, Y: 41}, {X: 3, Y: 18},
+				}
+				if phantom != wantPhantom {
+					t.Fatalf("mixed tuple phantom deltas = %#v, want %#v", phantom, wantPhantom)
+				}
+			})
+		}
+	})
 	t.Run("phantom-only sparse expansion allocates only its result", func(t *testing.T) {
 		tuple := &decodedGvarTupleVariation{
 			points:  []uint16{0, 0, 2},
