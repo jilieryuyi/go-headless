@@ -40541,3 +40541,22 @@ go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)
 gofmt -w font_raster.go font_test.go
 go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1 -v -timeout=180s
 ```
+
+
+## Mixed-script SFNT fallback runs — 2027-01-01
+
+- [x] Extend shaped clusters with the producing SFNT face identity so rasterization does not resolve glyphs against the wrong font.
+- [x] Add bounded grapheme grouping for combining marks, variation selectors, emoji modifiers, ZWJ sequences, CRLF and regional-indicator pairs.
+- [x] Select an ordered fallback face per grapheme and shape contiguous same-face runs, preserving same-font GSUB/GPOS shaping and source cluster order.
+- [x] Rasterize each positioned cluster using its producing font and that font's units-per-em scale.
+- [x] Add mixed-font shaping/rasterization and grapheme-boundary regressions to existing font_test.go.
+- [ ] Run gofmt and focused SFNT font-set, shaper and rasterizer tests locally; inspect all root debug logs and correlate them with the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. The grapheme splitter is intentionally a bounded subset, not full UAX #29. Font-family CSS cascade, @font-face loading, script itemization and cross-font shaping are not claimed.
+
+**Next focused commands:**
+
+```bash
+gofmt -w font_raster.go font_test.go text_metrics.go
+go test -p 1 . -run '^(TestSFNTFontSet|TestSFNTGrapheme|TestSFNTShaper|TestSFNTRasterizer)' -count=1 -v -timeout=180s
+```
