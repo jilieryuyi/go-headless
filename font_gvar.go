@@ -1327,7 +1327,7 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	return result, nil
 }
 
-func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool) error {
+func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetContours []int) error {
 	pointCount := len(outlinePoints) + 4
 	if tuple == nil || tuple.allPoints {
 		return errors.New("goheadless: invalid sparse gvar tuple workspace request")
@@ -1338,9 +1338,32 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 	if err := validateGvarTuplePointDomain(pointCount, tuple); err != nil {
 		return err
 	}
-	clear(x)
-	clear(y)
-	clear(touched)
+	// Only contours touched by the preceding tuple can contain stale
+	// interpolated values. Reset those ranges and the fixed phantom domain
+	// instead of clearing every point in the glyph for every sparse tuple.
+	start := 0
+	for _, contourIndex := range resetContours {
+		if contourIndex < 0 || contourIndex >= len(contourEnds) {
+			return errors.New("goheadless: invalid sparse gvar reset contour")
+		}
+		end := contourEnds[contourIndex]
+		clear(x[start:end])
+		clear(y[start:end])
+		clear(touched[start:end])
+		start = end
+	}
+	if len(contourEnds) > 0 && len(resetContours) > 0 {
+		last := resetContours[len(resetContours)-1]
+		if last+1 < len(contourEnds) {
+			start = contourEnds[last]
+		} else {
+			start = len(outlinePoints)
+		}
+	}
+	_ = start
+	clear(x[len(outlinePoints):])
+	clear(y[len(outlinePoints):])
+	clear(touched[len(outlinePoints):])
 	for i, point := range tuple.points {
 		index := int(point)
 		touched[index] = true
@@ -1490,7 +1513,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
-	var sparseTouchedContours []int
+	var sparseTouchedContours, sparsePreviousContours []int
 	var previousScalarTuple *decodedGvarTupleVariation
 	var previousScalar float64
 	previousScalarValid := false
@@ -1544,15 +1567,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			sparseY = make([]int64, len(flat)+4)
 			sparseTouched = make([]bool, len(flat)+4)
 			sparseTouchedContours = make([]int, 0, len(ends))
-		}
-		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched); err != nil {
-			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
+			sparsePreviousContours = make([]int, 0, len(ends))
 		}
 		// The decoded sparse point list is monotonic. Record each touched
-		// contour once while walking that list; this avoids clearing a
-		// contour-sized bitmap and scanning every contour for every tuple.
-		// IUP may fill other points in a touched contour, so accumulation
-		// still visits the complete contour.
+		// contour before expansion so the previous tuple's touched ranges
+		// can be reset without clearing the entire glyph point domain.
 		sparseTouchedContours = sparseTouchedContours[:0]
 		contourIndex := 0
 		previousContour := -1
@@ -1568,6 +1587,9 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				sparseTouchedContours = append(sparseTouchedContours, contourIndex)
 				previousContour = contourIndex
 			}
+		}
+		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousContours); err != nil {
+			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
 		for _, touchedContour := range sparseTouchedContours {
 			start := 0
@@ -1588,6 +1610,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
 			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, sparseY[point], scalar)
 		}
+		sparsePreviousContours, sparseTouchedContours = sparseTouchedContours, sparsePreviousContours
 	}
 	result := GlyphOutline{Contours: make([][]GlyphPoint, len(outline.Contours))}
 	pointIndex := 0
