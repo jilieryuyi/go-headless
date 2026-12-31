@@ -49280,3 +49280,51 @@ func TestNavigationStopsAfterImageObserverStartsReplacement(t *testing.T) {
 		t.Fatalf("replacement resource errors = %v, want none from stale image request", errs)
 	}
 }
+
+
+// TestNavigationStopsAfterCSSImportObserverStartsReplacement verifies that
+// a re-entrant import observer cannot let a stale candidate parse a failed
+// imported stylesheet or publish its resource error after replacement.
+func TestNavigationStopsAfterCSSImportObserverStartsReplacement(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/old":
+			_, _ = io.WriteString(w, "<html><head><link rel=\"stylesheet\" href=\"/root.css\"></head><body>old</body></html>")
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css")
+			_, _ = io.WriteString(w, `@import url("/old-import.css");`)
+		case "/old-import.css":
+			http.Error(w, "stale import failure", http.StatusBadGateway)
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	var replacementErr error
+	var replaced atomic.Bool
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request == nil || request.URL == nil || request.URL.Path != "/old-import.css" || !replaced.CompareAndSwap(false, true) { return }
+		replacementErr = page.Navigate(context.Background(), server.URL+"/replacement")
+	})
+	oldErr := page.Navigate(context.Background(), server.URL+"/old")
+	if replacementErr != nil { t.Fatalf("replacement navigation from CSS import observer: %v", replacementErr) }
+	if oldErr == nil || !strings.Contains(oldErr.Error(), "superseded by a newer navigation") {
+		t.Fatalf("old navigation error = %v, want superseded classification", oldErr)
+	}
+	if !replaced.Load() { t.Fatal("CSS import request observer did not start replacement navigation") }
+	if doc := page.Document(); doc == nil {
+		t.Fatal("replacement document is nil")
+	} else if marker := doc.QuerySelector("p"); marker == nil || marker.TextContent() != "replacement" {
+		t.Fatal("replacement document was not committed")
+	}
+	if errs := page.ResourceErrors(); len(errs) != 0 {
+		t.Fatalf("replacement resource errors = %v, want none from stale CSS import", errs)
+	}
+}

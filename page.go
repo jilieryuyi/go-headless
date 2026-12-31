@@ -3829,6 +3829,9 @@ func (p *Page) handleParserBlockingCheckpoint(
 			return fmt.Errorf("goheadless: load blocking stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted())
 		}
 		p.notifyLoadedResource(loaded, stylesheet.URL, headers, navigationSeq)
+		if err := p.navigationCandidateSupersededError(candidate); err != nil {
+			return err
+		}
 		if err := ctx.Err(); err != nil {
 			return p.navigationCancellationError(navigationSeq, session.baseURL.Redacted(), err)
 		}
@@ -3841,6 +3844,9 @@ func (p *Page) handleParserBlockingCheckpoint(
 		}
 		source := string(loaded.Body)
 		model, err := processor.ParseStylesheet(ctx, source, finalURL)
+		if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+			return supersededErr
+		}
 		if err != nil {
 			return fmt.Errorf("goheadless: parse blocking stylesheet %s: %w", finalURL.Redacted(), err)
 		}
@@ -3854,6 +3860,9 @@ func (p *Page) handleParserBlockingCheckpoint(
 		}
 		if expanded != source {
 			model, err = processor.ParseStylesheet(ctx, expanded, finalURL)
+			if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+				return supersededErr
+			}
 			if err != nil {
 				return fmt.Errorf("goheadless: parse expanded blocking stylesheet %s: %w", finalURL.Redacted(), err)
 			}
@@ -4260,6 +4269,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		} else {
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
 		}
+		if err := p.navigationCandidateSupersededError(candidate); err != nil {
+			return "", err
+		}
 		if err := ctx.Err(); err != nil {
 			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 		}
@@ -4269,6 +4281,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	for _, plan := range plans {
 		if plan.skip {
 			continue
+		}
+		if err := p.navigationCandidateSupersededError(candidate); err != nil {
+			return "", err
 		}
 		if err := ctx.Err(); err != nil {
 			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
@@ -4324,6 +4339,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			continue
 		}
 		model, parseErr := processor.ParseStylesheet(ctx, string(loaded.Body), finalURL)
+		if err := p.navigationCandidateSupersededError(candidate); err != nil {
+			return "", err
+		}
 		if parseErr != nil {
 			if ctx.Err() != nil {
 				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), ctx.Err())
@@ -4360,14 +4378,23 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 }
 
 func (p *Page) navigationCandidateSupersededError(candidate *navigationCandidate) error {
-	if candidate == nil || candidate.observerFrame == nil {
+	if candidate == nil {
 		return nil
 	}
-	candidate.observerFrame.navigation.mu.Lock()
-	superseded := candidate.observerSequence != candidate.observerFrame.navigation.sequence
-	candidate.observerFrame.navigation.mu.Unlock()
+	if candidate.observerFrame != nil {
+		candidate.observerFrame.navigation.mu.Lock()
+		superseded := candidate.observerSequence != candidate.observerFrame.navigation.sequence
+		candidate.observerFrame.navigation.mu.Unlock()
+		if superseded {
+			return errors.New("goheadless: frame navigation superseded by a newer navigation")
+		}
+		return nil
+	}
+	p.navigation.mu.Lock()
+	superseded := candidate.sequence != p.navigation.sequence && !p.closed
+	p.navigation.mu.Unlock()
 	if superseded {
-		return errors.New("goheadless: frame navigation superseded by a newer navigation")
+		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
 	return nil
 }

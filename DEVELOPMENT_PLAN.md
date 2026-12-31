@@ -39564,3 +39564,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** Once an image or passive-resource observer starts a replacement main-frame navigation, the stale candidate must stop before interpreting the old response or committing.
+
+
+## Navigation Stage 9 — generation-first CSS import observer and parser handling (2027-01-01)
+
+- [x] Extend navigation-candidate supersession checks to cover both main Page candidates and child Frame candidates, using the candidate's own generation owner.
+- [x] Recheck the candidate generation immediately after CSS import request observers and before interpreting fetched import results or custom parser output.
+- [x] Apply the same generation-first guard to parser-blocking stylesheet observers and both initial/expanded stylesheet parser returns.
+- [x] Add a focused main-frame CSS @import observer re-entry regression in the existing page_test.go.
+- [ ] Run gofmt and focused CSS-import observer supersession plus adjacent main-frame stylesheet/image observer regressions. Inspect all root debug*.log files and correlate Blob SHA/time with the tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A synchronous OnRequest replacement navigation during an imported stylesheet request must terminate the stale candidate before HTTP-status handling, parser execution/results, diagnostics, or commit. Child-frame generation checks remain scoped to the owning Frame.
