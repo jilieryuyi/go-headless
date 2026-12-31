@@ -8108,3 +8108,18 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `36817cf492865992c971c8bef1119ed6dfb43628`; test commit: `fcb709ba69ba34c44061374950ab296c0d6fc647`. No new test file or dependency.
 
 **Acceptance:** Both direct composite tuple application and the retained expansion helper avoid architecture-dependent overflow when summing repeated sparse int16 deltas. The helper either returns the exact platform-representable result or a deterministic range error.
+
+
+## Font Stage 4897 — coalesce sparse composite GVAR expansion without temporary point arrays (2026-12-31)
+
+- [x] Use the sorted sparse point stream to combine each duplicate-index run directly into the returned `GlyphPoint` slice.
+- [x] Preserve int64 run accumulation and platform-int range validation introduced in Stage 4896.
+- [x] Remove the two point-domain-sized int64 temporary slices from the sparse expansion path; retain the single required result allocation.
+- [x] Reuse the Stage 4896 repeated-index regression in the existing `font_test.go`; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused composite expansion/application tests, including `TestOpenTypeGvarTupleApplicationToOutline` (the Stage 4896 expansion overflow subtest is nested there), plus the direct composite tuple domain tests.
+- [ ] Inspect all root-level `debug*.log` files and confirm both Stage 4894 wide-accumulation and Stage 4896 expansion-overflow subtests are present in fresh output. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `19c59cf12783cf5d9b137446a4e973d1ae874f57`. No new test file or dependency.
+
+**Acceptance:** Sparse composite expansion performs O(encoded sparse entries) work and allocates only its required result slice, while preserving sorted-index validation, exact duplicate sums, and architecture-safe conversion.
