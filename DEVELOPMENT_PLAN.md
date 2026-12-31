@@ -9493,8 +9493,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Use the sorted sparse point-index invariant to stop counting active outline contours as soon as the first phantom-point index is reached.
 - [x] Preserve duplicate-anchor counting, the contour-count upper bound, all-outline sparse tuples, and phantom-only tuple capacity results.
 - [x] Extend the existing `TestOpenTypeGvarTupleDeltaExpansion` capacity regression with an outline-anchor prefix followed by a phantom-only suffix; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go` and the focused `go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion$' -count=1 -v -timeout=180s`; inspect all root-level `debug*.log` and correlate the log with the exact production/test commits. Ignore CI.
+- [x] Confirm `gofmt -w font_gvar.go font_test.go` exited 0 in root `debug.log` blob `48408834c2d27aaf1c6411b520b6a3cf96806386`.
+- [x] Run focused `go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion
+ -count=1 -v -timeout=180s`; root `debug.log` blob `1dffea687d1630088bfafd1e09ddef674a8f8928` records the exact selector, parent test and all 17 subtests passing, and exit 0 after pull reported Already up to date at `adea20d00a65c60d25acb34ca180a38e01c5817e`. The root listing contained only `debug.log`. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `4d92fe239a1c04fde2a8ff351d6fc3fbe2226c00` breaks out of `gvarSparseActiveContourCapacity` at the first phantom point, avoiding traversal of the remaining sorted phantom suffix when estimating reusable contour-list capacity. Regression commit `4dd77e852100530cfd402be99053c55a968ec792` covers a mixed outline/phantom point stream in the existing `font_test.go`. Local formatting and focused verification are pending.
+**Status:** COMPLETED. Production commit `4d92fe239a1c04fde2a8ff351d6fc3fbe2226c00` breaks out of `gvarSparseActiveContourCapacity` at the first phantom point, avoiding traversal of the remaining sorted phantom suffix when estimating reusable contour-list capacity. Regression commit `4dd77e852100530cfd402be99053c55a968ec792` covers a mixed outline/phantom point stream in the existing `font_test.go`. The final focused local run is recorded in root `debug.log` blob `1dffea687d1630088bfafd1e09ddef674a8f8928` and passed with exit 0 on a checkout containing both commits. Ignore CI.
 
 **Acceptance:** Capacity estimation examines only the outline-domain prefix of a sorted sparse point stream; phantom suffix entries cannot increase active-contour capacity and are not needlessly traversed.
+
+
+## Font Stage 4986 — skip redundant sparse GVAR reset work for phantom-only tuples (2026-12-31)
+
+- [x] Use the validated sorted reset-point domain to validate the final reset index once, then avoid walking phantom suffix entries during outline touched-flag reset.
+- [x] Skip the outline reset-point scan entirely when the preceding sparse tuple activated no outline contours; phantom X/Y/touched state is still cleared by the existing four-point tail reset.
+- [x] Extend the existing `TestOpenTypeGvarTupleDeltaExpansion` coverage for a phantom-only tuple followed by an outline tuple, checking outline IUP results and complete phantom-tail reset; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion
+ -count=1 -v -timeout=180s`; inspect all root-level `debug*.log` and correlate the log with the exact production/test commits. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `ec98b7bf1ef2294bf5da2ead24a141384aa5c0a7` validates the maximum reset index in constant time and skips scanning reset points when no outline contour was active; when contours were active, sorted phantom suffix entries terminate the outline touched-flag scan early. Regression commit `271a398e681ab394075d8d7f69e3b8bfc7230636` adds phantom-only-to-outline tuple reuse coverage in the existing `font_test.go`. Formatting and focused verification are pending.
+
+**Acceptance:** Reset work touches only the previous tuple's active outline anchors; phantom-only previous tuples avoid the outline reset scan, while phantom state is fully cleared and invalid out-of-domain reset indices remain rejected.
