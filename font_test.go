@@ -48567,6 +48567,43 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("deltas after reset = X:%v Y:%v, want fresh two-anchor IUP values", x[:len(outline)], y[:len(outline)])
 		}
 	})
+	t.Run("phantom-only previous tuple skips outline reset work", func(t *testing.T) {
+		outline := []GlyphPoint{{X: 0, Y: 0}, {X: 10, Y: 10}}
+		ends := []int{len(outline)}
+		phantomOnly := &decodedGvarTupleVariation{
+			points:  []uint16{2, 3, 4, 5},
+			xDeltas: []int16{1, 2, 3, 4},
+			yDeltas: []int16{-1, -2, -3, -4},
+		}
+		next := &decodedGvarTupleVariation{
+			points:  []uint16{0},
+			xDeltas: []int16{7},
+			yDeltas: []int16{9},
+		}
+		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
+		touched := make([]bool, len(outline)+4)
+		previousContours, err := expandGvarSparseTupleDeltasInto(outline, ends, phantomOnly, x, y, touched, nil, nil, nil)
+		if err != nil {
+			t.Fatalf("phantom-only sparse expansion: %v", err)
+		}
+		if len(previousContours) != 0 {
+			t.Fatalf("phantom-only active contours = %v, want none", previousContours)
+		}
+		activeContours, err := expandGvarSparseTupleDeltasInto(outline, ends, next, x, y, touched, phantomOnly.points, previousContours, nil)
+		if err != nil {
+			t.Fatalf("outline sparse expansion after phantom-only tuple: %v", err)
+		}
+		if !reflect.DeepEqual(activeContours, []int{0}) {
+			t.Fatalf("active contours after phantom-only reset = %v, want [0]", activeContours)
+		}
+		if !reflect.DeepEqual(x, []int64{7, 7, 0, 0, 0, 0}) ||
+			!reflect.DeepEqual(y, []int64{9, 9, 0, 0, 0, 0}) {
+			t.Fatalf("deltas after phantom-only reset = X:%v Y:%v, want outline IUP and zero phantom tail", x, y)
+		}
+		if !reflect.DeepEqual(touched, []bool{true, true, false, false, false, false}) {
+			t.Fatalf("touched flags after phantom-only reset = %v, want only outline contour flags", touched)
+		}
+	})
 	t.Run("reusable sparse expansion matches allocating path with duplicate anchors", func(t *testing.T) {
 		outline := []GlyphPoint{
 			{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10},
