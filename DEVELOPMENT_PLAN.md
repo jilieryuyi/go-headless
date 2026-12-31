@@ -7977,6 +7977,19 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** COMPLETED. Production/test commit: `14f67401929f4ce431b06d9ee1c1fc7dbe2f506c`. Local validation log commit: `2bbb3c3f3cc83a0a26e50eeaf331e138d4beddab`.
 
+## Font Stage 4889 — preserve exact rational tuple-axis factors before cross-axis multiplication (2026-12-31)
+
+- [x] Compute ordinary and intermediate gvar axis factors from exact rational representations of their float64 inputs, including exact numerator and denominator differences.
+- [x] Keep the complete multi-axis scalar product rational until the single final float64 conversion.
+- [x] Add a one-ULP regression in the existing font_test.go where rounding an individual axis quotient first changes the final two-axis scalar.
+- [ ] Run gofmt on font_gvar.go and font_test.go.
+- [ ] Run the focused gvar scalar evaluation test and adjacent tuple application regressions.
+- [ ] Inspect every root-level debug*.log file and correlate local validation with the production commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. No new test file or dependency.
+
+**Acceptance:** Ordinary and intermediate gvar support scalars are computed from exact rational axis factors and rounded only once after multiplying all active axes.
+
 ## Font Stage 4888 — preserve composite gvar tuple product and summation residuals (2026-12-31)
 
 - [x] Reuse the per-point compensation and exact residual helpers for composite component pseudo-points and phantom points.

@@ -563,6 +563,25 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 	return decoded, nil
 }
 
+// exactGvarRatio computes (numeratorLeft-numeratorRight)/(denominatorLeft-denominatorRight)
+// from the exact binary values of its float64 inputs. Computing either
+// subtraction or the quotient in float64 first can move a multi-axis tuple
+// scalar by one ULP before the exact cross-axis product is formed.
+func exactGvarRatio(numeratorLeft, numeratorRight, denominatorLeft, denominatorRight float64) (*big.Rat, error) {
+	numerator := new(big.Rat).Sub(
+		new(big.Rat).SetFloat64(numeratorLeft),
+		new(big.Rat).SetFloat64(numeratorRight),
+	)
+	denominator := new(big.Rat).Sub(
+		new(big.Rat).SetFloat64(denominatorLeft),
+		new(big.Rat).SetFloat64(denominatorRight),
+	)
+	if denominator.Sign() == 0 {
+		return nil, errors.New("goheadless: zero denominator in gvar tuple factor")
+	}
+	return new(big.Rat).Quo(numerator, denominator), nil
+}
+
 // evaluateGvarTupleScalar computes the support scalar for one tuple at the
 // font's normalized axis coordinates. For ordinary tuples, each nonzero peak
 // axis contributes a same-sign linear factor capped at one. Intermediate
@@ -603,7 +622,7 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 			continue
 		}
 
-		factor := 1.0
+		var factorRat *big.Rat
 		if intermediate {
 			lo, hi := start[axis], end[axis]
 			if coord < lo || coord > hi {
@@ -615,11 +634,17 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 				// At the peak, this axis contributes a factor of one.
 			case coord < p:
 				if p != lo {
-					factor = (coord - lo) / (p - lo)
+					factorRat, err = exactGvarRatio(coord, lo, p, lo)
+					if err != nil {
+						return 0, fmt.Errorf("goheadless: invalid lower gvar tuple factor on axis %d: %w", axis, err)
+					}
 				}
 			default:
 				if hi != p {
-					factor = (hi - coord) / (hi - p)
+					factorRat, err = exactGvarRatio(hi, coord, hi, p)
+					if err != nil {
+						return 0, fmt.Errorf("goheadless: invalid upper gvar tuple factor on axis %d: %w", axis, err)
+					}
 				}
 			}
 		} else {
@@ -630,16 +655,17 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 				scalarProduct.SetInt64(0)
 				continue
 			}
-			factor = coord / p
-		}
-		if factor == 0 {
-			scalarProduct.SetInt64(0)
-		} else if factor != 1 {
-			factorRat := new(big.Rat)
-			if factorRat.SetFloat64(factor) == nil {
-				return 0, errors.New("goheadless: invalid computed gvar tuple factor")
+			factorRat, err = exactGvarRatio(coord, 0, p, 0)
+			if err != nil {
+				return 0, fmt.Errorf("goheadless: invalid ordinary gvar tuple factor on axis %d: %w", axis, err)
 			}
-			scalarProduct.Mul(scalarProduct, factorRat)
+		}
+		if factorRat != nil {
+			if factorRat.Sign() == 0 {
+				scalarProduct.SetInt64(0)
+			} else if factorRat.Cmp(big.NewRat(1, 1)) != 0 {
+				scalarProduct.Mul(scalarProduct, factorRat)
+			}
 		}
 	}
 	scalar, _ := scalarProduct.Float64()
