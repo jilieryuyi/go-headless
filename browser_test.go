@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -1190,5 +1191,43 @@ func TestPageWaitForLifecycleEventRejectsInvalidInputs(t *testing.T) {
 	page.lifecycle.mu.RUnlock()
 	if observers != 0 {
 		t.Fatalf("observers after rejected inputs = %d, want 0", observers)
+	}
+}
+
+
+// TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing verifies
+// shutdown atomically prevents impossible navigation waits while still
+// allowing callers to subscribe to the pending PageClosing notification.
+func TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing(t *testing.T) {
+	page := &Page{}
+	page.beginPageLifecycleClosing()
+
+	page.lifecycle.mu.RLock()
+	observersBefore := len(page.lifecycle.observers)
+	page.lifecycle.mu.RUnlock()
+	if _, err := page.WaitForLifecycleEvent(context.Background(), PageLifecycleNavigationStarted); !errors.Is(err, ErrPageLifecycleClosing) {
+		t.Fatalf("navigation wait after closing error = %v, want ErrPageLifecycleClosing", err)
+	}
+	page.lifecycle.mu.RLock()
+	observersAfter := len(page.lifecycle.observers)
+	page.lifecycle.mu.RUnlock()
+	if observersAfter != observersBefore {
+		t.Fatalf("navigation wait retained observer during shutdown: before=%d after=%d", observersBefore, observersAfter)
+	}
+
+	waitResult := make(chan error, 1)
+	go func() {
+		_, err := page.WaitForLifecycleEvent(context.Background(), PageLifecyclePageClosing)
+		waitResult <- err
+	}()
+	waitForObserver(page)
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
+	select {
+	case err := <-waitResult:
+		if err != nil {
+			t.Fatalf("PageClosing wait error = %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("PageClosing wait did not receive the pending shutdown event")
 	}
 }
