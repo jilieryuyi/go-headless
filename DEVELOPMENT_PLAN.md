@@ -38720,8 +38720,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Cache the encoded uint16 point index once per duplicate run in the compact phantom-only accumulator path.
 - [x] Compare duplicate entries in their native uint16 representation, converting to int only for the accumulator index.
 - [x] Add a long-run regression in the existing `font_test.go` covering adjacent phantom anchors, independent X/Y sums, and three duplicate-run lengths.
-- [ ] Run the focused GVAR tuple-application regression and inspect all root-level `debug*.log` files; correlate the result with the exact tested commit. Ignore CI.
+- [x] Run the focused GVAR tuple-application regression and inspect all root-level `debug*.log` files; correlate the result with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `f97eeccf7a33da35ec1677444807790da65577a5` changes compact phantom-only aggregation to compare duplicate entries using a cached uint16 anchor, avoiding one conversion per inner-loop entry. Regression commit `fdbf2e952d411faab0baaf0f54c92140e13b7dc7` adds 224 entries across three adjacent phantom-anchor runs in the existing `font_test.go`. Root `debug.log` Blob SHA `4c966d159c496b4a2e8636da2aa8328bf41e03d5` includes both commits but ran only the tuple-expansion/cursor selector; it did not execute `TestOpenTypeGvarTupleApplicationToOutline`. Focused application verification remains pending. Ignore CI.
+**Status:** COMPLETED. Production commit `f97eeccf7a33da35ec1677444807790da65577a5` changes compact phantom-only aggregation to compare duplicate entries using a cached uint16 anchor, avoiding one conversion per inner-loop entry. Regression commit `fdbf2e952d411faab0baaf0f54c92140e13b7dc7` adds 224 entries across three adjacent phantom-anchor runs in the existing `font_test.go`. Root `debug.log` Blob SHA `4c966d159c496b4a2e8636da2aa8328bf41e03d5` includes both commits but ran only the tuple-expansion/cursor selector; it did not execute `TestOpenTypeGvarTupleApplicationToOutline`. Focused application verification remains pending. Ignore CI.
 
 **Acceptance:** Compact phantom accumulation converts each encoded anchor once per run, preserves input-order duplicate summation, keeps adjacent point indices in distinct runs, and returns unchanged phantom deltas.
+
+
+## Font Stage 5003 — classify sparse outline contribution during validation (2026-12-31)
+
+- [x] Combine sparse duplicate-run validation, platform-int overflow checking, nonzero-contribution detection, and outline-versus-phantom classification in one traversal.
+- [x] Reuse the outline classification when selecting direct phantom accumulation, eliminating a second scan of the sparse outline prefix for mixed tuple sequences.
+- [ ] Run focused GVAR tuple-application and tuple-expansion regressions; inspect all root-level `debug*.log` files and correlate results with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production change consolidates sparse tuple validation and outline classification into `gvarTupleSparseDeltaSummary`. This removes the separate `gvarSparseTupleHasNonzeroOutlineDelta` traversal while preserving the existing duplicate-run sum and platform-int overflow checks. Stage 5002 was verified by root `debug.log` Blob SHA `92733332163c8b49b2a1b4d125b25d13d481ea3b`; the log pulled current `main` and passed `TestOpenTypeGvarTupleApplicationToOutline`, including the 224-entry phantom duplicate-run regression. Ignore CI.
+
+**Acceptance:** Each active sparse tuple is validated and classified in one pass; mixed sequences do not rescan the outline prefix to decide whether the tuple can use direct phantom accumulation; output deltas and error behavior remain unchanged.
