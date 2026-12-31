@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   07d60b940..33c0f7376  main       -> origin/main
-Updating 07d60b940..33c0f7376
+   1dcdfd16a..7105b1727  main       -> origin/main
+Updating 1dcdfd16a..7105b1727
 Fast-forward
- DEVELOPMENT_PLAN.md | 16 ++++++++++++++++
- page_test.go        | 20 ++++++++++++++++----
- 2 files changed, 32 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md | 14 ++++++++++++++
+ page_test.go        | 12 ++++++------
+ 2 files changed, 20 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
@@ -47,7 +47,7 @@ Fast-forward
     page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
 --- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	50.366s
+FAIL	github.com/jilieryuyi/go-headless	50.365s
 FAIL
 
 ===== exit 1 =====
