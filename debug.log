@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   a731f0d9d..43c8e76b8  main       -> origin/main
-Updating a731f0d9d..43c8e76b8
+   284dc3a8c..42161261a  main       -> origin/main
+Updating 284dc3a8c..42161261a
 Fast-forward
- DEVELOPMENT_PLAN.md | 17 ++++++++++++++++-
- font_gvar.go        | 25 ++++++++++++++++---------
- 2 files changed, 32 insertions(+), 10 deletions(-)
+ DEVELOPMENT_PLAN.md | 16 +++++++++++++++-
+ font_gvar.go        |  6 ++++--
+ 2 files changed, 19 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -117,6 +117,6 @@ Fast-forward
 === RUN   TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage
 --- PASS: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.114s
+ok  	github.com/jilieryuyi/go-headless	0.107s
 
 ===== exit 0 =====
