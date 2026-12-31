@@ -7600,6 +7600,8 @@ go test -p 1 ./... -json -timeout=300s
 
 
 ## Font Stage 4856 — account for multiplication rounding in variation contributions (2026-12-31)
+**Status:** IN PROGRESS — regression committed as `c818b79ff91919b5c2b16705a79e2b2070f3e168`; production FMA-residual preservation committed as `38592fe5407e9ff6152cc8df32e24ca7bfe8acca`; implementation comments clarified in `9d31cebd79c3a1ba64a90f86e9a6f07bf34b491e` and `57176838b45bb27af432cee6d4d3b2a548f7d537`. Local validation is pending.
+
 
 - [x] Audit the rounding error introduced by `float64(delta) * regionScalar` before compensated summation. The rounded product can sit exactly on a final-sum midpoint while its FMA residual decides the correct side.
 - [x] Derive an OpenType-valid deterministic case: 65,534 maximum int32 deltas establish an even-significand base; a final delta of 5 and scalar 1/640 produce a rounded 1/128 halfway contribution with a positive FMA residual, so the exact result must round to the next float64.
