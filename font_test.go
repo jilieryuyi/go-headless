@@ -78251,7 +78251,6 @@ func TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget(t *testing.T) {
 	}
 }
 
-
 func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
@@ -78262,7 +78261,7 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 		{
 			name: "duplicate runs cancel",
 			tuple: decodedGvarTupleVariation{
-				points: []uint16{1, 1, 3, 3},
+				points:  []uint16{1, 1, 3, 3},
 				xDeltas: []int16{7, -7, -9, 9},
 				yDeltas: []int16{4, -4, 2, -2},
 			},
@@ -78270,7 +78269,7 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 		{
 			name: "nonzero duplicate run contributes",
 			tuple: decodedGvarTupleVariation{
-				points: []uint16{1, 1, 3},
+				points:  []uint16{1, 1, 3},
 				xDeltas: []int16{7, -2, 0},
 				yDeltas: []int16{4, 1, 0},
 			},
@@ -78279,7 +78278,7 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 		{
 			name: "out-of-domain point after contribution is rejected",
 			tuple: decodedGvarTupleVariation{
-				points: []uint16{1, 4},
+				points:  []uint16{1, 4},
 				xDeltas: []int16{1, 1},
 				yDeltas: []int16{0, 0},
 			},
@@ -78288,7 +78287,7 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 		{
 			name: "descending point indices are rejected",
 			tuple: decodedGvarTupleVariation{
-				points: []uint16{2, 1},
+				points:  []uint16{2, 1},
 				xDeltas: []int16{1, 1},
 				yDeltas: []int16{0, 0},
 			},
@@ -78297,7 +78296,7 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 		{
 			name: "point and delta count mismatch is rejected",
 			tuple: decodedGvarTupleVariation{
-				points: []uint16{1},
+				points:  []uint16{1},
 				xDeltas: []int16{1, 1},
 				yDeltas: []int16{0},
 			},
