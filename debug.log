@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   8fdda0458..82f0869cf  main       -> origin/main
-Updating 8fdda0458..82f0869cf
+   9a8e6a2db..1a7c79cbf  main       -> origin/main
+Updating 9a8e6a2db..1a7c79cbf
 Fast-forward
- DEVELOPMENT_PLAN.md | 15 +++++++++++++--
- page.go             | 38 ++++++++++++++++++++++++++++++++++++--
- 2 files changed, 49 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md |  4 ++--
+ page.go             | 33 +++++++++++++++++++++------------
+ 2 files changed, 23 insertions(+), 14 deletions(-)
 
 ===== exit 0 =====
 
@@ -29,16 +29,14 @@ Fast-forward
 === RUN   TestPageContextIsCanceledWhenPageCloses
 --- PASS: TestPageContextIsCanceledWhenPageCloses (0.00s)
 === RUN   TestPageCloseCancelsAndJoinsInFlightResourceFetch
-    page_pipeline_test.go:26151: Page lifecycle state = closing, want closed
---- FAIL: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.01s)
+--- PASS: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.01s)
 === RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
 --- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.00s)
 === RUN   TestPageLifecycleSupersededNavigationEmitsTerminalEvent
 --- PASS: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.01s)
 === RUN   TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed
 --- PASS: TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.116s
-FAIL
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.128s
 
-===== exit 1 =====
+===== exit 0 =====
