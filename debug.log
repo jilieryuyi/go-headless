@@ -6,49 +6,37 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c9ca2834c..82d75ad92  main       -> origin/main
-Updating c9ca2834c..82d75ad92
+   4224d6762..519edaeb4  main       -> origin/main
+Updating 4224d6762..519edaeb4
 Fast-forward
- DEVELOPMENT_PLAN.md   | 18 +++++++++++--
- page.go               |  8 ++++++
- page_pipeline.go      | 48 ++++++++++++++++++++++++++++++++-
- page_pipeline_test.go | 74 +++++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 145 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md   |  30 +++++++++++-
+ page.go               |  22 ++++++++-
+ page_pipeline.go      |  32 ++++++++++++
+ page_pipeline_test.go | 133 ++++++++++++++++++++++++++++++++++++++++++++++++--
+ 4 files changed, 211 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_pipeline.go page_pipeline_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_pipeline_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageCloseCancelsInFlightResourceProcessor|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult|TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageLifecycleSupersededNavigationEmitsTerminalEvent|TestPageLifecycleStopEmitsSingleCancellationEvent)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageCloseCancelsAndJoinsInFlightResourceFetch
---- PASS: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.01s)
-=== RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
---- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.00s)
-=== RUN   TestPageLifecycleSupersededNavigationEmitsTerminalEvent
---- PASS: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.01s)
-=== RUN   TestFetchResourceTracksNavigationTaskOutcomes
---- PASS: TestFetchResourceTracksNavigationTaskOutcomes (0.00s)
-=== RUN   TestFetchResourceMarksCanceledNavigationTask
---- PASS: TestFetchResourceMarksCanceledNavigationTask (0.00s)
-=== RUN   TestPageCloseCancelsInFlightResourceProcessor
---- PASS: TestPageCloseCancelsInFlightResourceProcessor (0.00s)
-=== RUN   TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult
---- PASS: TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult (0.00s)
-=== RUN   TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses
---- PASS: TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses (0.00s)
-=== RUN   TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors
---- PASS: TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors (0.00s)
-=== RUN   TestPageResourceProcessorStopsOnContextCancellation
---- PASS: TestPageResourceProcessorStopsOnContextCancellation (0.00s)
-=== RUN   TestPageResourceTaskEventsReportStartedAndCompletedSnapshots
---- PASS: TestPageResourceTaskEventsReportStartedAndCompletedSnapshots (0.00s)
-=== RUN   TestPageResourceTaskEventsReportFailureAndCancellation
---- PASS: TestPageResourceTaskEventsReportFailureAndCancellation (0.00s)
-=== RUN   TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated
---- PASS: TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.096s
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageSetStylesheetProcessorControlsImportDiscovery|TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing|TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages|TestCSSStylesheetProcessorExtractsImportPrelude|TestNavigateLoadsNestedCSSImports|TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing)$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing
+--- PASS: TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing (0.01s)
+=== RUN   TestPageSetStylesheetProcessorControlsImportDiscovery
+--- PASS: TestPageSetStylesheetProcessorControlsImportDiscovery (0.00s)
+=== RUN   TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages
+--- PASS: TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages (0.00s)
+=== RUN   TestCSSStylesheetProcessorExtractsImportPrelude
+--- PASS: TestCSSStylesheetProcessorExtractsImportPrelude (0.00s)
+=== RUN   TestNavigateLoadsNestedCSSImports
+--- PASS: TestNavigateLoadsNestedCSSImports (0.00s)
+=== RUN   TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing
+    page_pipeline_test.go:19062: stylesheet parse URLs = [/main.css /main.css], want only [/main.css]; canceled /theme.css must not be parsed
+--- FAIL: TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.090s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
