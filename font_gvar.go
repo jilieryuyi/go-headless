@@ -1837,6 +1837,18 @@ func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contour
 	return maxSparsePoints
 }
 
+// newGvarSparseActiveContourBuffers gives the alternating active-contour
+// lists separate capacity windows over one backing allocation. The lists
+// must remain disjoint because one is read to reset the previous tuple while
+// the other is populated for the current tuple.
+func newGvarSparseActiveContourBuffers(capacity int) ([]int, []int) {
+	if capacity <= 0 {
+		return nil, nil
+	}
+	storage := make([]int, 2*capacity)
+	return storage[:0:capacity], storage[capacity:capacity:2*capacity]
+}
+
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
 	if len(tuples) > maxGvarTupleCount {
@@ -1921,8 +1933,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			// entries. Avoid reserving one slot per glyph contour for a
 			// tuple that touches only a small subset.
 			contourCapacity := gvarSparseActiveContourCapacity(tuples[tupleIndex:], len(ends))
-			sparseTouchedContours = make([]int, 0, contourCapacity)
-			sparsePreviousContours = make([]int, 0, contourCapacity)
+			sparseTouchedContours, sparsePreviousContours = newGvarSparseActiveContourBuffers(contourCapacity)
 		}
 		// Expand sparse deltas and discover active contours in one pass.
 		// The contour-index slice is reused across tuples.
