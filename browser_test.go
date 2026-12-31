@@ -1246,6 +1246,38 @@ func TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing(t *testing.T
 
 // TestPageContextIsCanceledWhenPageCloses verifies caller-owned background work
 // can share the Page lifetime without depending on a navigation being active.
+// TestPageTaskContextIsCanceledWhenPageCloses verifies navigation and frame
+// work can combine caller cancellation with the owning Page lifetime.
+func TestPageTaskContextIsCanceledWhenPageCloses(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	taskCtx, cancelTask := page.newTaskContext(context.Background())
+	defer cancelTask()
+	if err := taskCtx.Err(); err != nil {
+		t.Fatalf("Page task context canceled before Close: %v", err)
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	select {
+	case <-taskCtx.Done():
+	case <-time.After(time.Second):
+		t.Fatal("Page.Close did not cancel the Page-owned task context")
+	}
+	if !errors.Is(taskCtx.Err(), context.Canceled) {
+		t.Fatalf("Page task context error = %v, want context.Canceled", taskCtx.Err())
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
+}
+
 func TestPageContextIsCanceledWhenPageCloses(t *testing.T) {
 	browser, err := New()
 	if err != nil {
