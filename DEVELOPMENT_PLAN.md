@@ -39623,4 +39623,6 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** IMPLEMENTED; local verification pending.
 
+**Code commits:** production guard `74b4a9ce22ec15825e409cf5ca74bfa9283e9ee3`; regression `971de892909b13b7e4036f488dc43ba5e81f01d8`; regression cleanup `0a26cee2a9683b6b89c701372771941d7258ca6b`; plan introduction `4aeba4cdac57af5b50e0c848b47274fb4a21bfa3`.
+
 **Acceptance:** A child navigation must consult its owning Frame generation at fetch/observer/parser completion boundaries before surfacing stale errors or continuing work. A superseded candidate cannot replace or pollute the replacement Document.
