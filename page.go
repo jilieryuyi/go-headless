@@ -4543,7 +4543,7 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	p.changeMu.Lock()
 	p.evalActive = true
 	p.changeMu.Unlock()
-	value, err := owner.doForGeneration(evalCtx, generation, func(runtime *headlessjs.Runtime) (any, error) {
+	value, err := owner.doForGenerationWithInterruptContext(evalCtx, ctx, generation, func(runtime *headlessjs.Runtime) (any, error) {
 		value, err := runPageJavaScriptValue(evalCtx, runtime, source)
 		if value == nil {
 			return nil, err
