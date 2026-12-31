@@ -49229,3 +49229,54 @@ func TestNavigationStopsAfterStylesheetObserverStartsReplacement(t *testing.T) {
 		t.Fatalf("committed document content = %q, want replacement", got)
 	}
 }
+
+
+// TestNavigationStopsAfterImageObserverStartsReplacement verifies that a
+// re-entrant image request observer cannot let a stale navigation record a
+// resource error or commit after a replacement navigation succeeds.
+func TestNavigationStopsAfterImageObserverStartsReplacement(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/old":
+			_, _ = io.WriteString(w, "<html><body><img src=\"/old.png\">old</body></html>")
+		case "/old.png":
+			http.Error(w, "stale image failure", http.StatusBadGateway)
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+
+	var replacementErr error
+	var replaced atomic.Bool
+	page.OnRequest(func(request *http.Request, _ *http.Response) {
+		if request == nil || request.URL == nil || request.URL.Path != "/old.png" || !replaced.CompareAndSwap(false, true) {
+			return
+		}
+		replacementErr = page.Navigate(context.Background(), server.URL+"/replacement")
+	})
+	oldErr := page.Navigate(context.Background(), server.URL+"/old")
+	if replacementErr != nil {
+		t.Fatalf("replacement navigation from image observer: %v", replacementErr)
+	}
+	if oldErr == nil || !strings.Contains(oldErr.Error(), "superseded by a newer navigation") {
+		t.Fatalf("old navigation error = %v, want superseded classification", oldErr)
+	}
+	if !replaced.Load() {
+		t.Fatal("image request observer did not start replacement navigation")
+	}
+	if got := page.Document().QuerySelector("p").TextContent(); got != "replacement" {
+		t.Fatalf("committed document content = %q, want replacement", got)
+	}
+	if errs := page.ResourceErrors(); len(errs) != 0 {
+		t.Fatalf("replacement resource errors = %v, want none from stale image request", errs)
+	}
+}

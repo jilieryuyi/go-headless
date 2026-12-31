@@ -3457,6 +3457,12 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 			response.Request = request
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			p.navigation.mu.Lock()
+			imageRequestSuperseded := navigationSeq != p.navigation.sequence
+			p.navigation.mu.Unlock()
+			if imageRequestSuperseded {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
@@ -3558,6 +3564,12 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 			response.Request = request
 			p.notifyRequest(request, response, loaded.Body, navigationSeq)
+			p.navigation.mu.Lock()
+			passiveRequestSuperseded := navigationSeq != p.navigation.sequence
+			p.navigation.mu.Unlock()
+			if passiveRequestSuperseded {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), context.Canceled)
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}

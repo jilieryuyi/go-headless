@@ -39547,8 +39547,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect the main-frame stylesheet response path and identify that it checked only context cancellation after OnRequest; a synchronous observer can publish a replacement navigation generation before the old context cancellation is observed.
 - [x] Check the Page navigation sequence immediately after stylesheet request observers and after both initial and expanded stylesheet parser calls, before stale status or parser results can escape.
 - [x] Add a focused regression in the existing page_test.go where an OnRequest callback synchronously navigates to a replacement document while handling the old stylesheet response.
-- [ ] Run gofmt and the focused re-entrant observer supersession test plus adjacent main-frame navigation observer/cancellation tests. Inspect all root debug*.log files and correlate log Blob SHA/time with the tested source commit. Ignore CI.
+- [x] Run the focused re-entrant observer supersession test plus adjacent main-frame navigation observer/cancellation tests; root debug.log Blob SHA `7114e56e378b2ba026f83c5c56e0eb8b0bb8dd4f` records a pull from `8d326d1d` to `99ba6b1c` and all five tests passing. Ignore CI.
+
+**Status:** VERIFIED against `99ba6b1c9397f4917a2dee3a6b9ca6adedb612a6`.
+
+**Acceptance:** Once a main-frame resource observer starts a replacement navigation, the superseded candidate stops before stylesheet status handling, parsing, import expansion, or commit; the replacement document remains authoritative.
+
+
+## Navigation Stage 8 — stop stale image/passive-resource processing after observer re-entry (2027-01-01)
+
+- [x] Inspect image and passive-resource response observer paths; both previously relied only on context cancellation after OnRequest callbacks.
+- [x] Check the main-frame navigation sequence immediately after image and passive-resource observers, before stale HTTP status handling, image decoding, diagnostics, or further candidate processing.
+- [x] Add a focused existing-file regression where an image OnRequest observer synchronously commits a replacement navigation while the old image response is an HTTP failure.
+- [ ] Run gofmt and the image observer supersession regression plus adjacent main-frame navigation resource/observer tests. Inspect all root debug*.log files and correlate log Blob SHA/time with the tested source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Acceptance:** Once a main-frame resource observer starts a replacement navigation, the superseded candidate stops before stylesheet status handling, parsing, import expansion, or commit; the replacement document remains authoritative.
+**Acceptance:** Once an image or passive-resource observer starts a replacement main-frame navigation, the stale candidate must stop before interpreting the old response or committing.
