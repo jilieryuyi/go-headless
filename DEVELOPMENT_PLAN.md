@@ -9002,10 +9002,12 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve duplicate anchor safety, contour reset ordering, sparse tuple validation, and the existing reusable workspace interface semantics.
 - [x] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` that applies two sparse tuples and verifies prior anchors are cleared while current anchors and deltas remain intact.
 - [x] Update direct helper test calls in the existing test file; do not add a new test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run only the focused GVAR tuple expansion and tuple-application tests.
-- [ ] Inspect all root-level `debug*.log` files and correlate the local test batch with the code commit before marking complete. Ignore CI results.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` (Blob SHA `68e313b14984b61e548213d65fe0eebd7e4a5cd5`) records exit 0.
+- [x] Run the focused GVAR tuple expansion and tuple-application tests; tuple application passed, but tuple expansion exposed an incorrect assertion in the new one-anchor IUP regression (exit 1).
+- [x] Inspect the complete root listing: `debug.log` is the only root-level `debug*.log`; the local pull is through `15f05cc838c03979fb772af9a912f3f6dcb06fca`, covering the production and test commits. Ignore CI results.
+- [x] Correct the regression to use two explicit anchors and assert the resulting cyclic IUP values, rather than incorrectly expecting a one-anchor tuple to leave other contour deltas zero.
+- [ ] Rerun formatting and the focused GVAR tuple expansion/application tests against the corrected test commit.
 
-**Status:** IN_PROGRESS. Production implementation and focused regression are committed to `main`; local formatting and runtime validation are pending. Production commit: `d5d6ba46e8f4f6ed8d92eee53c9d5b8f0e753873`. Test commit: `60569f685724e65ec327ef0614335eb4f4003e7c`.
+**Status:** IN_PROGRESS. The first local run identified a test-expectation error, not a production failure: a single explicit IUP anchor correctly propagates its delta to every point in the contour. The test now uses two anchors to distinguish fresh interpolation values from stale prior-tuple values. Production commit: `d5d6ba46e8f4f6ed8d92eee53c9d5b8f0e753873`; corrected regression commit: `4d664eb089dbed78da9fcce1dce386b529d2da4b`.
 
-**Acceptance:** Reset work remains proportional to previous active contour X/Y ranges plus the number of explicit sparse anchors, rather than additionally scanning every touched flag in those contour ranges. The next tuple sees a clean touched set, correct zeroed prior interpolation values, unchanged phantom handling, and identical expanded deltas.
+**Acceptance:** Reset work remains proportional to previous active contour X/Y ranges plus the number of explicit sparse anchors, rather than additionally scanning every touched flag in those contour ranges. The next tuple sees a clean touched set, correct fresh IUP values, unchanged phantom handling, and identical expanded deltas.
