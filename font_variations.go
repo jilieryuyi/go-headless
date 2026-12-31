@@ -856,7 +856,10 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		}
 		pointCount := int(binary.BigEndian.Uint16(table[cursor : cursor+2]))
 		cursor += 2
-		if pointCount < 3 || pointCount > 4096 {
+		// An empty map means identity normalization for this axis. If a
+		// map contains any records, OpenType requires the three identity
+		// anchors (-1,-1), (0,0), and (1,1).
+		if pointCount > 4096 || (pointCount != 0 && pointCount < 3) {
 			return fmt.Errorf("goheadless: invalid avar segment map point count %d for axis %q", pointCount, axis.Tag)
 		}
 		if pointCount > (len(table)-cursor)/4 {
@@ -906,6 +909,9 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 				return fmt.Errorf("goheadless: missing normalized coordinate for avar axis %q", axis.Tag)
 			}
 			points := maps[axisIndex]
+			if len(points) == 0 {
+				continue
+			}
 			mapped := points[len(points)-1].to
 			for i := 1; i < len(points); i++ {
 				if coordinate <= points[i].from {
