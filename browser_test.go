@@ -1038,3 +1038,102 @@ func TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks(t *testing.T) 
 		t.Fatalf("remaining lifecycle observers = %d, want 1", observerCount)
 	}
 }
+
+
+// TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose verifies
+// matching event delivery, context cancellation, and terminal Page closure.
+func TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose(t *testing.T) {
+	waitForObserver := func(page *Page) {
+		t.Helper()
+		deadline := time.Now().Add(time.Second)
+		for time.Now().Before(deadline) {
+			page.lifecycle.mu.RLock()
+			count := len(page.lifecycle.observers)
+			page.lifecycle.mu.RUnlock()
+			if count != 0 {
+				return
+			}
+			time.Sleep(time.Millisecond)
+		}
+		t.Fatal("lifecycle wait did not register an observer")
+	}
+
+	t.Run("matching event", func(t *testing.T) {
+		page := &Page{}
+		type outcome struct {
+			event PageLifecycleEvent
+			err   error
+		}
+		done := make(chan outcome, 1)
+		go func() {
+			event, err := page.WaitForLifecycleEvent(context.Background(), PageLifecycleDOMContentLoaded)
+			done <- outcome{event: event, err: err}
+		}()
+		waitForObserver(page)
+		page.emitPageLifecycleEvent(PageLifecycleEvent{
+			Type:         PageLifecycleNavigationStarted,
+			NavigationID: 7,
+		})
+		page.emitPageLifecycleEvent(PageLifecycleEvent{
+			Type:         PageLifecycleDOMContentLoaded,
+			NavigationID: 7,
+			URL:          "https://example.test/wait",
+		})
+		select {
+		case got := <-done:
+			if got.err != nil {
+				t.Fatalf("WaitForLifecycleEvent error = %v", got.err)
+			}
+			if got.event.Type != PageLifecycleDOMContentLoaded || got.event.NavigationID != 7 {
+				t.Fatalf("WaitForLifecycleEvent event = %+v", got.event)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("WaitForLifecycleEvent did not return after matching event")
+		}
+		page.lifecycle.mu.RLock()
+		remaining := len(page.lifecycle.observers)
+		page.lifecycle.mu.RUnlock()
+		if remaining != 0 {
+			t.Fatalf("observers after successful wait = %d, want 0", remaining)
+		}
+	})
+
+	t.Run("context cancellation", func(t *testing.T) {
+		page := &Page{}
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan error, 1)
+		go func() {
+			_, err := page.WaitForLifecycleEvent(ctx, PageLifecycleLoadCompleted)
+			done <- err
+		}()
+		waitForObserver(page)
+		cancel()
+		select {
+		case err := <-done:
+			if err != context.Canceled {
+				t.Fatalf("WaitForLifecycleEvent error = %v, want context.Canceled", err)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("WaitForLifecycleEvent did not return after context cancellation")
+		}
+	})
+
+	t.Run("PageClosed", func(t *testing.T) {
+		page := &Page{}
+		done := make(chan error, 1)
+		go func() {
+			_, err := page.WaitForLifecycleEvent(context.Background(), PageLifecycleLoadCompleted)
+			done <- err
+		}()
+		waitForObserver(page)
+		page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+		select {
+		case err := <-done:
+			if err != ErrPageLifecycleClosed {
+				t.Fatalf("WaitForLifecycleEvent error = %v, want ErrPageLifecycleClosed", err)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("WaitForLifecycleEvent did not return after PageClosed")
+		}
+	})
+}
