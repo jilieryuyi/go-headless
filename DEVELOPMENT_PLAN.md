@@ -7231,9 +7231,9 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4825 — keep the no-variation sentinel scoped to DeltaSetIndexMap (2026-12-31)
 
 - [x] Audit the ItemVariationStore evaluator and MVAR ValueRecord handling against HVAR/VVAR DeltaSetIndexMap sentinel behavior.
-- [ ] Add boundary regressions proving raw MVAR VariationIndex pairs and direct ItemVariationStore lookups reject (0xFFFF, 0xFFFF) and adjacent near-sentinel pairs; retain the existing HVAR/VVAR map tests proving the exact map sentinel contributes zero.
+- [x] Add boundary regressions proving raw MVAR VariationIndex pairs and direct ItemVariationStore lookups reject (0xFFFF, 0xFFFF) and adjacent near-sentinel pairs; retain the existing HVAR/VVAR map tests proving the exact map sentinel contributes zero.
 - [ ] Run formatting, the focused sentinel-scope regression, related MVAR/ItemVariationStore/HVAR/VVAR tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — the no-variation sentinel is decoded by DeltaSetIndexMap consumers, while MVAR ValueRecords and direct ItemVariationStore evaluation use raw VariationIndex pairs. The new regression is being added to existing font_test.go; no production behavior should change unless the test exposes a defect.
+**Status:** IN PROGRESS — the no-variation sentinel is decoded by DeltaSetIndexMap consumers, while MVAR ValueRecords and direct ItemVariationStore evaluation use raw VariationIndex pairs. The regression has been committed to existing font_test.go; no production behavior changed because the inspected raw-index paths already reject these out-of-range pairs.
 
 **Acceptance:** Only DeltaSetIndexMap entries may interpret the exact (0xFFFF, 0xFFFF) pair as “no variation data”. MVAR and direct ItemVariationStore lookups must continue to reject out-of-range raw VariationIndex pairs, including exact and near-sentinel boundaries. No new test file.
