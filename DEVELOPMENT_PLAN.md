@@ -39422,6 +39422,8 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 
 ## Lifecycle Stage 1 — make concurrent Close callers observe teardown completion (2027-01-01)
+- [x] Separate Page's synchronous teardown barrier (`closeTeardownDone`) from `Done()`'s terminal lifecycle barrier (`closeDone`): concurrent Close callers now join resource/runtime/registry teardown without waiting for a blocked in-flight navigation fetcher to unwind.
+- [ ] Verify `TestPageCloseIsConcurrentAndRejectsLateNavigationResponse` and the complete Page/Browser/BrowserContext close regression set against the corrective source commit; keep Done pending until the final navigation transaction publishes PageClosed.
 
 - [x] Inspect the root `debug.log` Blob SHA `f04f262fcf275f45fbe62c5c65942fb8ed9d112f` (4,470 bytes): the eight focused resource-task tests passed after source commit `15e12d3e238aa9f4113b6ff7fa8a4921c93e2a8d`; the broad package run separately reported 11 lifecycle/navigation concurrency failures.
 - [x] Change repeated Page.Close calls to wait for the first teardown's completion signal rather than returning as soon as `closed` is published.
