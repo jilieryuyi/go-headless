@@ -8849,3 +8849,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The allocating sparse expansion path previously called the single-axis helper twice for every contour, repeating the touched-anchor summary scan and cyclic anchor traversal. It now computes the summary once and invokes the combined X/Y helper, aligning it with the reusable-workspace sparse expansion path.
 
 **Acceptance:** Allocating and reusable sparse tuple expansion both share the touched-anchor scan and contour interval traversal across axes; interpolation values, validation behavior, phantom points, and allocation ownership remain unchanged.
+
+
+## Font Stage 4942 — skip untouched contours during allocating sparse tuple expansion (2026-12-31)
+
+- [x] Use the ordered sparse point stream to identify contours that contain explicit outline deltas.
+- [x] Run touched-anchor summarization and combined X/Y IUP only for active contours; skip untouched contour ranges entirely.
+- [x] Preserve sparse duplicate accumulation, phantom-point handling, contour ordering, and the existing validation sequence.
+- [x] Add a regression case with untouched contours before and after one active contour to the existing `TestOpenTypeGvarTupleDeltaExpansion`; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run focused GVAR tuple expansion, tuple application, IUP interpolation, and shared-IUP selectors.
+- [ ] Inspect the next root-level `debug*.log`, correlate its pulled commit, and verify command exit statuses. Ignore CI.
+
+**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The allocating sparse expansion path now uses the sorted sparse point stream to locate each active contour once and avoids scanning the touched bitmap or invoking IUP for contours with no explicit deltas.
+
+**Acceptance:** Sparse tuple expansion produces identical X/Y interpolation for active contours, leaves untouched contours at zero, avoids per-contour summary scans for inactive contours, and preserves phantom-point and malformed-input behavior.
