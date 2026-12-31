@@ -988,39 +988,55 @@ func iupInterpolateGlyphContourDeltasInt64WithSummary(points []GlyphPoint, xAxis
 		}
 		return nil
 	}
+	// Two-anchor contours need no general anchor-discovery pass: locate the
+	// second anchor once, then interpolate the two cyclic open intervals.
+	if touchedCount == 2 {
+		second := (firstTouched + 1) % pointCount
+		for !touched[second] {
+			second = (second + 1) % pointCount
+		}
+		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, firstTouched, second)
+		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, second, firstTouched)
+		return nil
+	}
 	previous := firstTouched
 	for step := 1; step <= pointCount; step++ {
 		end := (firstTouched + step) % pointCount
 		if !touched[end] {
 			continue
 		}
-		x1, x2 := gvarPointCoordinate(points[previous], xAxis), gvarPointCoordinate(points[end], xAxis)
-		d1, d2 := deltas[previous], deltas[end]
-		if x1 > x2 {
-			x1, x2, d1, d2 = x2, x1, d2, d1
-		}
 		// end is the next explicitly touched point in cyclic order, so
 		// every point in this open interval is known to be untouched.
-		for point := (previous + 1) % pointCount; point != end; point = (point + 1) % pointCount {
-			x := gvarPointCoordinate(points[point], xAxis)
-			switch {
-			case x1 == x2:
-				if x <= x1 {
-					deltas[point] = d1
-				} else {
-					deltas[point] = d2
-				}
-			case x <= x1:
-				deltas[point] = d1
-			case x >= x2:
-				deltas[point] = d2
-			default:
-				deltas[point] = interpolateGvarIUPDeltaWide(x1, x2, x, d1, d2)
-			}
-		}
+		interpolateGvarIUPAnchorInterval(points, xAxis, deltas, previous, end)
 		previous = end
 	}
 	return nil
+}
+
+func interpolateGvarIUPAnchorInterval(points []GlyphPoint, xAxis bool, deltas []int64, previous, end int) {
+	pointCount := len(points)
+	x1, x2 := gvarPointCoordinate(points[previous], xAxis), gvarPointCoordinate(points[end], xAxis)
+	d1, d2 := deltas[previous], deltas[end]
+	if x1 > x2 {
+		x1, x2, d1, d2 = x2, x1, d2, d1
+	}
+	for point := (previous + 1) % pointCount; point != end; point = (point + 1) % pointCount {
+		x := gvarPointCoordinate(points[point], xAxis)
+		switch {
+		case x1 == x2:
+			if x <= x1 {
+				deltas[point] = d1
+			} else {
+				deltas[point] = d2
+			}
+		case x <= x1:
+			deltas[point] = d1
+		case x >= x2:
+			deltas[point] = d2
+		default:
+			deltas[point] = interpolateGvarIUPDeltaWide(x1, x2, x, d1, d2)
+		}
+	}
 }
 
 func interpolateGvarIUPDeltaWide(x1, x2, x int, d1, d2 int64) int64 {
