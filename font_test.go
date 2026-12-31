@@ -47717,6 +47717,33 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
+	t.Run("sparse duplicate sums reject platform int overflow", func(t *testing.T) {
+		const duplicateCount = 70000
+		points := make([]uint16, duplicateCount)
+		xDeltas := make([]int16, duplicateCount)
+		yDeltas := make([]int16, duplicateCount)
+		for i := range points {
+			xDeltas[i] = 32767
+			yDeltas[i] = -32768
+		}
+		tuple := decodedGvarTupleVariation{points: points, xDeltas: xDeltas, yDeltas: yDeltas}
+		got, err := expandGvarCompositeTupleDeltas(1, &tuple)
+		maxInt := int64(^uint(0) >> 1)
+		if maxInt == 1<<63-1 {
+			want := []GlyphPoint{{X: int(70000 * 32767), Y: int(-70000 * 32768)}, {}, {}, {}, {}}
+			if err != nil {
+				t.Fatalf("expand wide duplicate sums on 64-bit platform: %v", err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("expanded wide duplicate sums = %#v, want %#v", got, want)
+			}
+			return
+		}
+		if err == nil || !strings.Contains(err.Error(), "exceeds platform int range") {
+			t.Fatalf("expand sums beyond 32-bit int range error = %v, want platform-int range error", err)
+		}
+	})
+
 	t.Run("sparse duplicate indices are combined before scalar multiplication", func(t *testing.T) {
 		tuple := decodedGvarTupleVariation{
 			peak:    []float64{0.5},
