@@ -963,6 +963,65 @@ func summarizeGvarIUPTouchedPoints(touched []bool) (firstTouched, touchedCount i
 	return firstTouched, touchedCount
 }
 
+// iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary applies IUP to
+// both coordinate axes while discovering touched anchors only once. Sparse
+// tuple expansion shares the touched bitmap and contour metadata across axes,
+// so a combined walk avoids repeating the anchor scan for X and Y.
+func iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points []GlyphPoint, xDeltas, yDeltas []int64, touched []bool, firstTouched, touchedCount int) error {
+	if len(points) != len(xDeltas) || len(points) != len(yDeltas) || len(points) != len(touched) {
+		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
+	}
+	pointCount := len(points)
+	if pointCount == 0 || touchedCount == pointCount {
+		return nil
+	}
+	switch touchedCount {
+	case 0:
+		clear(xDeltas)
+		clear(yDeltas)
+		return nil
+	case 1:
+		xValue, yValue := xDeltas[firstTouched], yDeltas[firstTouched]
+		for point := 0; point < firstTouched; point++ {
+			xDeltas[point], yDeltas[point] = xValue, yValue
+		}
+		for point := firstTouched + 1; point < pointCount; point++ {
+			xDeltas[point], yDeltas[point] = xValue, yValue
+		}
+		return nil
+	case 2:
+		second := firstTouched + 1
+		for !touched[second] {
+			second++
+		}
+		interpolateGvarIUPAnchorInterval(points, true, xDeltas, firstTouched, second)
+		interpolateGvarIUPAnchorInterval(points, true, xDeltas, second, firstTouched)
+		interpolateGvarIUPAnchorInterval(points, false, yDeltas, firstTouched, second)
+		interpolateGvarIUPAnchorInterval(points, false, yDeltas, second, firstTouched)
+		return nil
+	}
+	previous := firstTouched
+	for point := firstTouched + 1; point < pointCount; point++ {
+		if !touched[point] {
+			continue
+		}
+		interpolateGvarIUPAnchorInterval(points, true, xDeltas, previous, point)
+		interpolateGvarIUPAnchorInterval(points, false, yDeltas, previous, point)
+		previous = point
+	}
+	for point := 0; point < firstTouched; point++ {
+		if !touched[point] {
+			continue
+		}
+		interpolateGvarIUPAnchorInterval(points, true, xDeltas, previous, point)
+		interpolateGvarIUPAnchorInterval(points, false, yDeltas, previous, point)
+		previous = point
+	}
+	interpolateGvarIUPAnchorInterval(points, true, xDeltas, previous, firstTouched)
+	interpolateGvarIUPAnchorInterval(points, false, yDeltas, previous, firstTouched)
+	return nil
+}
+
 func iupInterpolateGlyphContourDeltasInt64WithSummary(points []GlyphPoint, xAxis bool, deltas []int64, touched []bool, firstTouched, touchedCount int) error {
 	if len(points) != len(deltas) || len(deltas) != len(touched) {
 		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
@@ -1498,10 +1557,7 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
 		firstTouched, touchedCount := summarizeGvarIUPTouchedPoints(contourTouched)
-		if err := iupInterpolateGlyphContourDeltasInt64WithSummary(contourPoints, true, x[start:end], contourTouched, firstTouched, touchedCount); err != nil {
-			return activeContours, err
-		}
-		if err := iupInterpolateGlyphContourDeltasInt64WithSummary(contourPoints, false, y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
+		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(contourPoints, x[start:end], y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
 			return activeContours, err
 		}
 	}
