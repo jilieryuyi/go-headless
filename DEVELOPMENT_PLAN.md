@@ -9656,3 +9656,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. Production commit `167ec46e1a6fee7c737be93970ab60886dcbc07d` splits the sorted sparse-point traversal into two paths selected once before iteration. The reusable path no longer checks summary-workspace mode for each unique anchor; the standalone fallback retains the same sorted contour cursor and does not perform summary bookkeeping. Focused formatting and regression verification are pending.
 
 **Acceptance:** Reusable summary-enabled expansion performs no per-anchor workspace-mode branch while preserving identical duplicate folding, point accumulation, active-contour order, and summary values; standalone callers without summary buffers preserve the prior cursor-based contour discovery and IUP fallback.
+
+
+## Font Stage 4998 — avoid zero-value writes in sparse GVAR axis accumulators (2026-12-31)
+
+- [x] Keep explicit-anchor touched flags intact while skipping X accumulator writes when the folded X delta is zero.
+- [x] Skip Y accumulator writes when the folded Y delta is zero, independently of the X axis.
+- [x] Apply the optimization to both summary-enabled reusable traversal and the standalone no-summary fallback.
+- [x] Add regression coverage in the existing `font_test.go` for mixed zero/nonzero axes, preserved prior accumulator values, active contours, and touched flags.
+- [ ] Run gofmt and the focused sparse GVAR cursor/expansion tests; inspect every root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `173030b354d328d0f4009b381d51863fc43cb106` skips redundant X/Y accumulator writes independently when a folded sparse anchor delta for that axis is zero. Both traversal modes retain the explicit touched-flag write, so a zero-delta anchor still participates in IUP as required. Regression commit `f2b22abd970fb3936de166d10b9d052c2d6b722a` adds a focused mixed-axis test in the existing `font_test.go`. Formatting and local focused verification are pending.
+
+**Acceptance:** For each unique sparse anchor, a zero folded axis delta leaves that axis's existing accumulator value untouched, a nonzero axis accumulates normally, and the anchor remains marked touched; summary-enabled and standalone paths retain identical contour discovery and IUP semantics.
