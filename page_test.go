@@ -49775,10 +49775,11 @@ func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *t
 		t.Fatalf("replacement navigation: %v", err)
 	}
 	replacementDocument := page.Document()
-	replacementSession := page.parserSession
-	if replacementDocument == nil || replacementDocument == stableDocument ||
-		replacementSession == nil || page.runtimeCancel == nil {
-		t.Fatal("replacement Document and Runtime were not committed")
+	page.ownerMu.Lock()
+	replacementOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if replacementDocument == nil || replacementDocument == stableDocument || replacementOwner == nil {
+		t.Fatal("replacement Document and Runtime owner were not committed")
 	}
 
 	close(releaseScript)
@@ -49802,8 +49803,11 @@ func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *t
 	if page.Document() != replacementDocument || page.URL() != server.URL+"/replacement" {
 		t.Fatal("late stale parser executor error replaced the newer Document or URL")
 	}
-	if page.parserSession != replacementSession || page.runtimeCancel == nil {
-		t.Fatal("late stale parser executor error replaced the newer Runtime")
+	page.ownerMu.Lock()
+	activeOwner := page.jsOwner
+	page.ownerMu.Unlock()
+	if activeOwner != replacementOwner {
+		t.Fatal("late stale parser executor error replaced the newer Runtime owner")
 	}
 	if got := page.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" {
 		t.Fatal("newer replacement Document was mutated by the stale candidate")
