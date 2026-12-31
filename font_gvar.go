@@ -1024,6 +1024,11 @@ func interpolateGvarIUPAnchorRange(points []GlyphPoint, xAxis bool, deltas []int
 
 func interpolateGvarIUPAnchorInterval(points []GlyphPoint, xAxis bool, deltas []int64, previous, end int) {
 	pointCount := len(points)
+	// Adjacent anchors have no open interval to interpolate. Return before
+	// loading coordinates or entering the contiguous-range helper.
+	if previous+1 == end || (previous == pointCount-1 && end == 0) {
+		return
+	}
 	x1, x2 := gvarPointCoordinate(points[previous], xAxis), gvarPointCoordinate(points[end], xAxis)
 	d1, d2 := deltas[previous], deltas[end]
 	if x1 > x2 {
