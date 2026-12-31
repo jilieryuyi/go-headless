@@ -5,7 +5,12 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-headless
+   2b175a60c..3b579f8db  main       -> origin/main
+Updating 2b175a60c..3b579f8db
+Fast-forward
+ DEVELOPMENT_PLAN.md | 1 +
+ 1 file changed, 1 insertion(+)
 
 ===== exit 0 =====
 
@@ -13,8 +18,8 @@ Already up to date.
 === RUN   TestBrowserCloseFromCSSImportObserverStopsCandidate
 --- PASS: TestBrowserCloseFromCSSImportObserverStopsCandidate (0.01s)
 === RUN   TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing
---- PASS: TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing (0.01s)
+--- PASS: TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.120s
+ok  	github.com/jilieryuyi/go-headless	0.084s
 
 ===== exit 0 =====
