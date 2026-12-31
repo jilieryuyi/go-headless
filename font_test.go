@@ -76329,6 +76329,65 @@ func TestExactFloat64SumRoundsSubnormalTiesToEven(t *testing.T) {
 	}
 }
 
+
+func TestExactFloat64SumRoundsAdjacentToLargeSubnormalTies(t *testing.T) {
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
+	// Express values in minimum-subnormal units. The quarter-unit offsets
+	// remain exact at these large significands and distinguish both sides
+	// of each halfway point without relying on float64 fixture arithmetic.
+	for _, sign := range []int64{1, -1} {
+		for _, tie := range []struct {
+			name      string
+			lower     int64
+			wantBelow int64
+			wantAbove int64
+		}{
+			{name: "even lower significand", lower: 2251799813685248, wantBelow: 2251799813685248, wantAbove: 2251799813685249},
+			{name: "odd lower significand", lower: 2251799813685249, wantBelow: 2251799813685249, wantAbove: 2251799813685250},
+		} {
+			for _, side := range []struct {
+				name string
+				quarterNumerator int64
+				wantUnits int64
+			}{
+				{name: "below midpoint", quarterNumerator: 1, wantUnits: tie.wantBelow},
+				{name: "above midpoint", quarterNumerator: 3, wantUnits: tie.wantAbove},
+			} {
+				for _, mode := range modes {
+					t.Run(fmt.Sprintf("sign_%d/%s/%s/%s", sign, tie.name, side.name, mode.name), func(t *testing.T) {
+						unitsNumerator := new(big.Int).Mul(big.NewInt(tie.lower), big.NewInt(4))
+						unitsNumerator.Add(unitsNumerator, big.NewInt(side.quarterNumerator))
+						if sign < 0 {
+							unitsNumerator.Neg(unitsNumerator)
+						}
+						exact := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(mode.mode)
+						exact.SetRat(new(big.Rat).SetFrac(unitsNumerator, big.NewInt(4)))
+						exact.SetMantExp(exact, -1074)
+
+						wantBits := uint64(side.wantUnits)
+						if sign < 0 {
+							wantBits |= uint64(1) << 63
+						}
+						got := exactFloat64Sum(0, 0, exact)
+						if gotBits := math.Float64bits(got); gotBits != wantBits {
+							t.Fatalf("large subnormal adjacent value = %016x, want %016x (input=%s)",
+								gotBits, wantBits, exact.Text('p', 0))
+						}
+					})
+				}
+			}
+		}
+	}
+}
+
 func TestExactFloat64SumRoundsAtSubnormalNormalBoundary(t *testing.T) {
 	const minNormalBits = uint64(1) << 52
 	const maxSubnormalBits = minNormalBits - 1
