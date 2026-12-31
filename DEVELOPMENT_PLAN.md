@@ -7788,8 +7788,19 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add regression coverage in the existing `font_test.go` for values immediately below, at, and immediately above the lower and upper float64 midpoints adjacent to 2.0.
 - [x] Exercise positive and negative inputs across nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity caller modes; assert exact IEEE-754 result bits.
-- [ ] Run gofmt, the focused Stage 4873 regression, Stage 4859–4872 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused Stage 4873 regression, Stage 4859–4872 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `8f30fb639fee1a341523f061ebb9ae10e842c286`. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED. Test commit: `8f30fb639fee1a341523f061ebb9ae10e842c286`; plan commit: `13b2a77f6d97cc598dc9e1262f73b6f6b35de6c0`. Root contained only `debug.log` (Blob SHA `b0e72a3130edb2c2166f70f5510268d6f7d28b3d`, 25,566,966 bytes), committed as `b00c67bcd79b7254055ed555a38256d00d7b40e5`. The log's `git pull` fast-forwarded to `13b2a77f6` before testing. The focused Stage 4873 command, combined Stage 4859–4873 regression command, `go vet ./...`, and full `go test -p 1 ./... -json -timeout=300s` all exited 0. All 48 Stage 4873 subtests passed; full suite recorded 19,008 run events, 19,012 pass events, 7 skips, and 0 failures. CI ignored. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Ties immediately below and above the 2.0 binade boundary select the even-significand result, while values immediately on either side select the correct adjacent float64 value, symmetrically for both signs and independently of caller rounding-mode metadata.
+
+
+## Font Stage 4874 — verify float64 overflow-midpoint rounding across signs and caller modes (2026-12-31)
+
+- [x] Extend the existing overflow-boundary regression in `font_test.go` to cover values below, exactly at, and above the overflow midpoint for both signs.
+- [x] Exercise nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity caller modes, asserting exact float64 result bits.
+- [ ] Run gofmt, the focused Stage 4874 regression, Stage 4859–4873 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `af22ce9a828be2a1deb3170e54dba87b54890752`. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Overflow midpoint rounding produces maximum finite values immediately below the threshold and signed infinity at and above the threshold, consistently for both signs and independently of caller rounding-mode metadata.
