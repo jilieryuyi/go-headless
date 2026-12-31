@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   12f121064..976e18758  main       -> origin/main
-Updating 12f121064..976e18758
+   fe7e3871b..23e42f43c  main       -> origin/main
+Updating fe7e3871b..23e42f43c
 Fast-forward
- DEVELOPMENT_PLAN.md | 21 +++++++++++++++++++--
- font_gvar.go        |  8 ++++++++
- font_test.go        |  8 +++++---
- 3 files changed, 32 insertions(+), 5 deletions(-)
+ DEVELOPMENT_PLAN.md | 21 ++++++++++++++++++---
+ font_gvar.go        | 19 +++++++++++++------
+ font_test.go        | 25 +++++++++++++++++++++++++
+ 3 files changed, 56 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -23,6 +23,7 @@ Fast-forward
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarTupleApplicationToOutline|TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples)$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarTupleApplicationToOutline
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch
@@ -43,6 +44,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
 --- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch (0.00s)
@@ -98,6 +100,6 @@ Fast-forward
 === RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.082s
+ok  	github.com/jilieryuyi/go-headless	0.087s
 
 ===== exit 0 =====
