@@ -314,6 +314,7 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 		return nil, errors.New("goheadless: browser context is closed")
 	}
 	doc := newDocument()
+	lifetimeCtx, cancelLifetime := context.WithCancel(context.Background())
 	page := &Page{
 		browser:      b,
 		browserContext: c,
@@ -325,6 +326,8 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
 		pipeline:     newPagePipeline(c.client, b.userAgent),
 		closeDone:    make(chan struct{}),
+		lifetimeCtx: lifetimeCtx,
+		cancelLifetime: cancelLifetime,
 	}
 	page.pipeline.fetcher = &pageNetworkHookFetcher{page: page, next: page.pipeline.fetcher}
 	doc.onChange = func() { page.notifyChange(doc) }
