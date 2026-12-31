@@ -39767,3 +39767,12 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Next focused command:**
 `go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s`
 
+## Toolchain and formatting diagnostics — 2027-01-01
+
+- [x] Inspect root `debug.log` at HEAD `f3b8735b2bd342afc00c50dfebbc436f6a1ac855`, Blob SHA `19f62bbec5dbe9d91b404ce7d6ee671d9e794993` (29,154 bytes). It contains `go vet ./...` exit 0, `gofmt -d browser.go` exit 1 with a whole-file diff, `gofmt -d page_test.go` exit 0, and `go version` = `go1.26.5 windows/amd64`.
+- [x] Confirm the logged `gofmt -w` command had no filename, failed with `cannot use -w with standard input`, and changed no source files.
+- [ ] The log does not contain `git config --get core.autocrlf`, `git ls-files --eol page.go browser.go page_test.go`, or the requested isolated Eval/navigation test. The Eval cancellation issue therefore remains unverified by this round's log. Obtain these exact outputs before attributing the whole-file diff to line endings or changing formatting.
+- [ ] Continue investigating why the existing Runtime-owner request watcher does not return promptly when the Eval request context is canceled. Keep the cancellation behavior fix in production code, not merely an error-wrapper normalization.
+
+**Status:** Diagnostic-only round; no production code change. `go vet` passed; formatting cause and Eval cancellation remain open.
+
