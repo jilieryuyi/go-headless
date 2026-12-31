@@ -8881,14 +8881,28 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4944 — reuse sparse IUP anchor summaries in workspace expansion (2026-12-31)
 
-- [ ] Derive active contour first-anchor/count metadata from the sorted sparse point stream in `expandGvarSparseTupleDeltasInto`.
-- [ ] Remove the reusable workspace path's full-contour touched-bitmap summary scan while retaining the bitmap for actual IUP interpolation.
-- [ ] Preserve duplicate-index accumulation, active-contour ordering, reset-contour lifecycle, phantom-point handling, and zero-allocation workspace behavior.
-- [ ] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` comparing allocating and reusable expansion for duplicate sparse anchors across multiple active contours.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run only the focused tuple expansion/application and shared-IUP regression selectors.
-- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+- [x] Derive active contour first-anchor/count metadata from the sorted sparse point stream in `expandGvarSparseTupleDeltasInto`.
+- [x] Remove the reusable workspace path's full-contour touched-bitmap summary scan while retaining the bitmap for actual IUP interpolation.
+- [x] Preserve duplicate-index accumulation, active-contour ordering, reset-contour lifecycle, phantom-point handling, and zero-allocation workspace behavior.
+- [x] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` comparing allocating and reusable expansion for duplicate sparse anchors across multiple active contours.
+- [x] Run `gofmt -w font_gvar.go font_test.go`.
+- [x] Run only the focused tuple expansion/application and shared-IUP regression selectors.
+- [x] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. The reusable workspace path now calls `summarizeGvarSparseContourAnchors` for each active contour, and a same-test regression compares its full point-domain output and active-contour list against the allocating path. User-local formatting and focused test results are pending.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `29d2ab3607595833f6e4ac40bfec64175f785c6e`) confirms the local pull through `10040af`, formatting and `go vet ./...` exit 0, and the focused GVAR tuple-expansion/application/IUP/shared-IUP selectors exit 0. The new reusable-versus-allocating regression with duplicate anchors across multiple active contours passes.
 
 **Acceptance:** Allocating and reusable sparse expansion produce identical point deltas for duplicate indices and multiple active contours; workspace interpolation no longer scans the full touched bitmap to count anchors, and existing reset/phantom semantics remain intact.
+
+## Font Stage 4945 — summarize ordered sparse contours with one forward cursor (2026-12-31)
+
+- [ ] Add a cursor-based sparse anchor summary helper that advances monotonically through the ordered tuple point stream and collapses repeated point indices.
+- [ ] Use one shared cursor across active contours in both allocating and reusable sparse expansion, eliminating a separate binary lower-bound search per active contour.
+- [ ] Preserve contour-local anchor offsets, sparse duplicate accumulation, skipped inactive contours, phantom-point exclusion from IUP, and active-contour ordering.
+- [ ] Add focused cursor progression coverage (including duplicate indices, gaps between contours, and the final active contour) to the existing `TestOpenTypeGvarTupleDeltaExpansion`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
+- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Both sparse expansion paths now pass a monotonically advancing sparse-point cursor through active contour summaries; a regression covers duplicate anchors and cursor progression across separated contour ranges. User-local formatting and focused tests are pending.
+
+**Acceptance:** Every active contour summary is derived in one forward pass over the sparse point stream, without repeated lower-bound searches; summary values match the bitmap-derived semantics and allocating/reusable expansion remain equivalent.
