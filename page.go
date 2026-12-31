@@ -4214,10 +4214,10 @@ func (p *Page) Close() error {
 		p.sessionStorage = nil
 	}
 	p.navigation.mu.Unlock()
-	// Publish removal from both owner registries and closeDone as one
-	// Browser->Context critical section. Browser.Close uses the same lock
-	// order, so it cannot miss a Page after the Browser registry removal but
-	// before the Page's Context registry removal and completion publication.
+	// Publish removal from both owner registries as one Browser->Context
+	// critical section. Browser.Close uses the same lock order, so it cannot
+	// miss a Page between the two registry removals. Done is published only
+	// after the terminal lifecycle observers below have returned.
 	if p.browser != nil {
 		p.browser.mu.Lock()
 	}
@@ -4230,7 +4230,6 @@ func (p *Page) Close() error {
 	if p.browserContext != nil {
 		delete(p.browserContext.pages, p)
 	}
-	close(closeDone)
 	if p.browserContext != nil {
 		p.browserContext.mu.Unlock()
 	}
