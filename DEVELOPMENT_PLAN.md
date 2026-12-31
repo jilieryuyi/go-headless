@@ -8045,3 +8045,20 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `18cd3d03d24a59e3bec75bedf7b902edd443ce4e`; regression-test commit: `87151e27d527ef683cfbca2039bb89dadfc7af2c`. No new test file or dependency.
 
 **Acceptance:** IUP interpolation no longer allocates a temporary touched-point index slice per contour. Existing interpolation semantics, including cyclic wraparound, coincident coordinates, zero/one touched points, exact integer rounding, and overflow fallback, remain covered by the existing module test. The allocation regression verifies zero allocations when caller-owned slices are reused.
+
+
+## Font Stage 4893 — accumulate sparse composite gvar tuples without expansion allocations (2026-12-31)
+
+- [x] Replace per-tuple composite sparse-delta expansion with direct accumulation into the existing component/phantom point accumulators.
+- [x] Preserve all-points tuple behavior and validate both active and inactive tuple point domains before application.
+- [x] Coalesce consecutive duplicate sparse point indices before scalar multiplication, preserving the previous expansion semantics and exact residual-aware accumulation order.
+- [x] Reuse the existing composite tuple application test in `font_test.go`; add component and phantom duplicate-index coverage without creating a new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run only `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms` and adjacent composite tuple domain/application regressions.
+- [ ] Inspect all root-level `debug*.log` files and correlate the local result with the production and test commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `609ac62eeacea8bc0bd4789a14864f1dd81bf189`; regression-test commit: `8e7c0b632d97d1f4b3ef8f494c74d23f48e9f7d8`. No new test file or dependency.
+
+**Acceptance:** Composite sparse tuples are accumulated in O(encoded sparse entries) rather than allocating and scanning a full component-plus-phantom delta slice per tuple. Duplicate point indices are summed before scalar multiplication, preserving the established composite tuple semantics and residual-preserving accumulator.
+
+**Log audit (2026-12-31):** The repository tree contains only one root-level `debug*.log`, `debug.log` (Blob SHA `32fb504dcc53bc1fd705f1b96e500e00942cdcbf`). Its recorded pull/test sequence predates Stage 4892 and Stage 4893 and does not validate either current commit. Local validation remains pending. CI ignored.
