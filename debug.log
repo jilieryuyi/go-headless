@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   978062444..1ff160184  main       -> origin/main
-Updating 978062444..1ff160184
+   1b63598a6..390fbe3aa  main       -> origin/main
+Updating 1b63598a6..390fbe3aa
 Fast-forward
- DEVELOPMENT_PLAN.md | 19 +++++++++++++++++++
- browser.go          |  7 +++++--
- page_lifecycle.go   | 12 ++++++++++++
- 3 files changed, 36 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 20 +++++++++++++++
+ browser_test.go     | 73 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ page_lifecycle.go   | 41 ++++++++++++++++++++----------
+ 3 files changed, 120 insertions(+), 14 deletions(-)
 
 ===== exit 0 =====
 
@@ -24,6 +24,6 @@ Fast-forward
 === RUN   TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState
 --- PASS: TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState (0.02s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.096s
+ok  	github.com/jilieryuyi/go-headless	0.103s
 
 ===== exit 0 =====
