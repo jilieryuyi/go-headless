@@ -8719,13 +8719,28 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4933 — skip empty adjacent-anchor intervals (2026-12-31)
 
-- [ ] Detect adjacent anchors before reading their coordinates or invoking the interval-range helper.
+- [x] Detect adjacent anchors before reading their coordinates or invoking the interval-range helper.
 - [ ] Handle both ordinary adjacency and the contour's last-to-first wraparound adjacency.
 - [ ] Preserve interpolation for every non-empty open interval and keep all fast paths allocation-free.
 - [ ] Run gofmt -w font_gvar.go.
 - [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
 - [ ] Inspect the next root-level debug*.log and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Empty open intervals between adjacent touched anchors now return before coordinate reads and interpolation helper dispatch.
+**Status:** COMPLETED. Root debug.log (Blob SHA `3b70936deda14813f8f2231c38e208762552025d`) pulled through `aa47208ee`; gofmt and all five focused IUP/tuple/application/allocation selectors exited 0. Empty open intervals between adjacent touched anchors now return before coordinate reads and interpolation helper dispatch.
 
 **Acceptance:** Adjacent anchors remain unchanged, including last-to-first adjacency; non-empty and wraparound intervals retain exact interpolation results; focused GVAR regressions pass.
+
+
+## Font Stage 4934 — hoist coincident-anchor branch out of IUP point loop (2026-12-31)
+
+- [ ] Move the `x1 == x2` decision outside the per-point interpolation loop.
+- [ ] Keep the coincident-coordinate tie rule (`x <= x1` selects the first anchor) unchanged.
+- [ ] Keep the non-coincident clamp and wide-delta interpolation path unchanged.
+- [ ] Avoid extra allocations and preserve contiguous-range processing.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The equal-coordinate case now uses a dedicated loop, so non-coincident intervals no longer evaluate that condition for every interpolated point.
+
+**Acceptance:** Coincident-coordinate selection and tie behavior remain exact; non-coincident clamping/interpolation is unchanged; focused GVAR regressions pass.
