@@ -380,15 +380,12 @@ func (b *Browser) Close() error {
 	}
 	b.pages = nil
 	var contextCloseDone []chan struct{}
-	var contextCloseWait []chan struct{}
 	for ctx := range b.contexts {
 		ctx.mu.Lock()
 		if !ctx.closed {
 			ctx.closed = true
 			ctx.closeDone = make(chan struct{})
 			contextCloseDone = append(contextCloseDone, ctx.closeDone)
-		} else if ctx.closeDone != nil {
-			contextCloseWait = append(contextCloseWait, ctx.closeDone)
 		}
 		ctx.pages = nil
 		ctx.client = nil
@@ -407,9 +404,6 @@ func (b *Browser) Close() error {
 	}
 	for _, contextDone := range contextCloseDone {
 		close(contextDone)
-	}
-	for _, contextDone := range contextCloseWait {
-		<-contextDone
 	}
 	close(closeDone)
 	return nil
