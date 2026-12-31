@@ -1040,7 +1040,10 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		if err != nil {
 			return fmt.Errorf("goheadless: avar axis %q variation delta: %w", axis.Tag, err)
 		}
-		mapped := normalized[axis.Tag] + delta/16384
+		// avar 2.0 coordinates and deltas are F2DOT14 values. Round the
+		// interpolated delta to the nearest F2DOT14 unit before adding it,
+		// rather than retaining sub-unit precision that cannot be represented.
+		mapped := normalized[axis.Tag] + math.Round(delta)/16384
 		if mapped < -1 {
 			mapped = -1
 		} else if mapped > 1 {
