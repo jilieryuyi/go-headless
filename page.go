@@ -1068,6 +1068,18 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
 	}
+	checkFrameNavigation := func() error {
+		f.navigation.mu.Lock()
+		superseded := f.navigation.sequence != sequence
+		f.navigation.mu.Unlock()
+		if superseded {
+			return frameNavigationCancellationError(context.Canceled)
+		}
+		if err := navigationCtx.Err(); err != nil {
+			return frameNavigationCancellationError(err)
+		}
+		return nil
+	}
 	defer func() {
 		f.navigation.mu.Lock()
 		if f.navigation.sequence == sequence {
@@ -1180,10 +1192,11 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		// Track ownership immediately: parsing, import expansion, or observer
 		// callbacks below may fail before this stylesheet becomes usable.
 		childResources = append(childResources, loaded)
-		// fetchResource can finish its response snapshot just as navigation is
-		// canceled. Cancellation takes precedence over a stale HTTP status.
-		if err := navigationCtx.Err(); err != nil {
-			return frameNavigationCancellationError(err)
+		// A replacement publishes its Frame generation before the previous
+		// navigation context is necessarily observed as canceled. Reject that
+		// stale response before status handling or parser work as well.
+		if err := checkFrameNavigation(); err != nil {
+			return err
 		}
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return fmt.Errorf("goheadless: load child frame stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
@@ -1200,11 +1213,14 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
 		}
-		if err := navigationCtx.Err(); err != nil {
-			return frameNavigationCancellationError(err)
+		if err := checkFrameNavigation(); err != nil {
+			return err
 		}
 		if model == nil {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
+		}
+		if err := checkFrameNavigation(); err != nil {
+			return err
 		}
 		page.notifyLoadedFrameResource(loaded, stylesheet.URL, request.Header, f, sequence)
 		if err := navigationCtx.Err(); err != nil {

@@ -39500,3 +39500,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run gofmt and the embedded/external import plus late-response cancellation regressions against this follow-up commit; inspect every root `debug*.log` and correlate the tested source SHA. Ignore CI.
 
 **Status:** IMPLEMENTED; follow-up verification pending.
+
+### Navigation Stage 5 — generation-first child stylesheet response processing (2027-01-01)
+
+- [x] Inspect the child-frame external stylesheet fetch/parse path and compare its generation checks with the embedded stylesheet import path.
+- [x] Add a Frame-sequence check immediately after stylesheet response ownership is established, before HTTP status handling or parser work.
+- [x] Recheck the Frame sequence after stylesheet parsing and immediately before resource observer notification, closing the window where replacement generation publication precedes context cancellation delivery.
+- [ ] Run gofmt and focused child-frame navigation cancellation/import tests; add or refine a regression for supersession during a custom stylesheet parse if the focused suite does not already exercise the transition. Inspect all root debug*.log files and correlate the tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A superseded child-frame candidate must not process a late stylesheet response, report its stale HTTP status, continue stylesheet parsing, or notify resource observers after the replacement Frame generation has been published.
