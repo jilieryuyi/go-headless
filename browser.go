@@ -415,10 +415,14 @@ func (b *Browser) Close() error {
 	}
 	b.pages = nil
 	var contextCloseDone []chan struct{}
+	var contextCloseDoneToPublish []chan struct{}
 	for ctx := range b.contexts {
 		ctx.mu.Lock()
 		if !ctx.closed {
 			ctx.closed = true
+			contextCloseDoneToPublish = append(contextCloseDoneToPublish, ctx.closeDone)
+		}
+		if ctx.closeDone != nil {
 			contextCloseDone = append(contextCloseDone, ctx.closeDone)
 		}
 		ctx.pages = nil
@@ -436,8 +440,11 @@ func (b *Browser) Close() error {
 	if transport, ok := b.client.Transport.(*http.Transport); ok {
 		transport.CloseIdleConnections()
 	}
-	for _, contextDone := range contextCloseDone {
+	for _, contextDone := range contextCloseDoneToPublish {
 		close(contextDone)
+	}
+	for _, contextDone := range contextCloseDone {
+		<-contextDone
 	}
 	close(closeDone)
 	return nil
