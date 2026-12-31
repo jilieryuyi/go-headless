@@ -9036,10 +9036,10 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Allocate the flattened `GlyphPoint` slice at its exact final length and the contour-end index slice at its exact contour count.
 - [x] Copy contours into the single point allocation while recording unchanged contour boundaries.
 - [x] Add a multi-contour GVAR application regression covering flattened point order, contour partitioning, and phantom deltas in the existing `font_test.go`.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run the focused GVAR application, tuple expansion, and shared-IUP selectors.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the main-branch commits before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` Blob SHA `70e30b782acc0ef4a5a6a31d066c78b88167624d` records exit 0.
+- [x] Run the focused GVAR application, tuple expansion, and shared-IUP selectors; all tests/subtests pass, final package result `ok github.com/jilieryuyi/go-headless 0.087s`, exit 0.
+- [x] Inspect all root-level `debug*.log`; `debug.log` is the only match. Its pull record advances main through `23e42f43c692474420d43b20071957e3eb5f60c0`, including Stage 4954 production and regression changes. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit: `680413a5a5493472789fda29f31e773d0b6620c1`; regression commits: `89fdf31251e7d878de38f015c1c96c951681b6c2` and fixture correction `ae9e1486b18b283f4b0fff3ca4c252f65ad2086f`. The flattening pass now determines the bounded point domain before allocating, eliminating repeated growth/copying of the flattened slice and avoiding append growth for contour ends.
+**Status:** COMPLETED. Root `debug.log` confirms formatting and the complete focused selector set passed. Log Blob SHA: `70e30b782acc0ef4a5a6a31d066c78b88167624d`. Production commit: `680413a5a5493472789fda29f31e773d0b6620c1`; regression commits: `89fdf31251e7d878de38f015c1c96c951681b6c2`, `ae9e1486b18b283f4b0fff3ca4c252f65ad2086f`, and `23e42f43c692474420d43b20071957e3eb5f60c0`.
 
 **Acceptance:** Flattened points preserve original contour order and exact contour-end offsets; empty contours and point-domain limits still fail before large scratch allocations; GVAR tuple and phantom results remain unchanged.
