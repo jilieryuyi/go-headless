@@ -1920,7 +1920,10 @@ func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contou
 		end := contourEnds[contourIndex]
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
-		firstTouched, touchedCount, nextSparseAnchorIndex := summarizeGvarSparseContourAnchorsFrom(tuple.points, sparseAnchorIndex, start, end)
+		// The active contour list is strictly increasing, and the previous summary
+		// leaves the cursor at the first point not consumed by the preceding
+		// contour. Reuse that positioned cursor instead of seeking from start.
+		firstTouched, touchedCount, nextSparseAnchorIndex := summarizeGvarSparseContourAnchorsFromCursor(tuple.points, sparseAnchorIndex, start, end)
 		sparseAnchorIndex = nextSparseAnchorIndex
 		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(contourPoints, x[start:end], y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
 			return activeContours, err
