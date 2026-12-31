@@ -7594,6 +7594,6 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run gofmt, the focused maximum-slot test, the focused Stage 4854 integration regression, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
 - [ ] Review the exact-sum precision bound against the maximum possible term count and contribution magnitude; document the derivation and any remaining assumptions.
 
-**Status:** IN PROGRESS — boundary regression committed in `font_test.go` as `628d4c135154bfe21001343a0b1258bb7a353a19`. Local validation is pending.
+**Status:** IN PROGRESS — boundary regression committed in `font_test.go` as `628d4c135154bfe21001343a0b1258bb7a353a19`; follow-up commit `8415305e3f5c7e15e961925b9caab8e6cf76b10d` tightened each large term to the exact `int32` maximum. Local validation is pending.
 
 **Acceptance:** An exact accumulator configured with the documented precision preserves the smallest positive subnormal after all 65,535 valid-domain correction terms have been accumulated, including the maximum positive/negative cancellation pattern.
