@@ -39050,8 +39050,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Make each lifecycle wait complete at most once, even if multiple matching/terminal notifications race before the waiting goroutine is scheduled.
 - [x] Atomically claim the first matching event or PageClosed outcome before publishing it; keep dispatcher delivery non-blocking.
 - [x] Add a first-matching-event regression to the existing `browser_test.go` without creating another test file.
-- [ ] Run the focused wait and observer regression tests locally; inspect all root-level `debug*.log`. Ignore CI.
+- [x] Focused local verification passed: all four wait subtests, including `first_matching_event_wins`, passed with exit code 0. Feedback log `debug.log` (1631 bytes, Blob SHA `d7f95a4ae00f0ce7d4b2564656b09d44a29f5ea2`) records pull target `1c77597e321f59408161e1fab565844c5c3e0612`, matching the tested implementation. CI ignored.
 
-**Status:** IMPLEMENTED; focused local verification pending. The wait callback uses an atomic one-shot gate, so later or concurrent notifications cannot replace its first accepted outcome.
+**Status:** VERIFIED. The wait callback uses an atomic one-shot gate, so later or concurrent notifications cannot replace its first accepted outcome.
 
-**Next focused command:** `go test -p 1 . -run TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose -count=1 -v -timeout=180s`.
+## Page Lifecycle Stage 2U — explicit lifecycle wait input errors (2027-01-01)
+
+- [x] Expose `ErrNilPageLifecycleContext` so callers can reliably identify nil-context misuse with `errors.Is`.
+- [x] Return the sentinel from `WaitForLifecycleEvent` instead of constructing a new error on each call.
+- [x] Add focused coverage for nil Page, nil context, invalid event type, and an already-canceled context; assert rejected inputs do not retain observers.
+- [ ] Run the focused input-validation regression locally; inspect all root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The nil-context error is now a stable exported sentinel consistent with the existing invalid-event and closed-Page errors.
+
+**Next focused command:** `go test -p 1 . -run TestPageWaitForLifecycleEventRejectsInvalidInputs -count=1 -v -timeout=180s`.
