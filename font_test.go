@@ -25642,6 +25642,41 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 		}
 	})
 
+	t.Run("final compensated reduction rounds a sub-ulp tail on the correct side of a midpoint", func(t *testing.T) {
+		unit := func(activeAxis int) variationRegion {
+			axes := make([]variationRegionAxis, 3)
+			for axis := range axes {
+				if axis == activeAxis {
+					axes[axis] = variationRegionAxis{Start: 0, Peak: 1, End: 1}
+				} else {
+					axes[axis] = variationRegionAxis{Start: 0, Peak: 0, End: 0}
+				}
+			}
+			return variationRegion{Axes: axes}
+		}
+		store := &itemVariationStore{
+			AxisCount: 3,
+			Regions: []variationRegion{
+				unit(0),
+				unit(1),
+				unit(2),
+			},
+			Data: []itemVariationData{{
+				RegionIndices: []uint16{0, 1, 2},
+				Deltas:        [][]int32{{1, 1, 1}},
+			}},
+		}
+		coordinates := []float64{1, math.Ldexp(1, -53), math.Ldexp(1, -106)}
+		got, err := store.evaluateDelta(0, 0, coordinates)
+		if err != nil {
+			t.Fatalf("evaluateDelta with a three-component midpoint tail: %v", err)
+		}
+		want := math.Nextafter(1, math.Inf(1))
+		if got != want {
+			t.Fatalf("evaluateDelta final compensated reduction = %.17g, want %.17g", got, want)
+		}
+	})
+
 	t.Run("secondary compensation preserves a subnormal residual across large correction cancellation", func(t *testing.T) {
 		const largeCount = 32767
 		regionIndices := make([]uint16, 0, largeCount*2+1)
