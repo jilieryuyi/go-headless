@@ -40316,3 +40316,22 @@ go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLo
 gofmt -w browser_test.go
 go test -p 1 . -run '^(TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose)$' -count=1 -v -timeout=180s
 ```
+
+
+## HTTP header helper duplicate declaration — 2027-01-01
+
+- [x] Reproduce the focused header-test build failure: `cloneHTTPHeader` was declared in both `page.go` and `page_pipeline.go`.
+- [x] Keep the existing deep-copy helper in `page.go` as the single shared implementation; remove the redundant `page_pipeline.go` declaration so configured and request-specific headers use the same copy semantics.
+- [x] Verify the current `main` version of `browser_test.go` already uses assignment (`ownerDone = contextDone`) at the reported line; the local duplicate-`:=` diagnostic therefore also requires pulling the latest `main` test fix.
+- [ ] Pull the latest `main`, format the touched files, and rerun the focused custom/default-header tests.
+- [ ] Inspect all root `debug*.log` files after local validation and correlate them with the exact pulled source commit. Ignore CI results.
+
+**Status:** Duplicate production helper removed; local validation pending. No new test file added.
+
+**Next focused command:**
+
+```bash
+git pull
+gofmt -w page_pipeline.go browser_test.go
+go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
+```
