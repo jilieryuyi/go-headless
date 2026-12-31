@@ -2164,10 +2164,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
-		if !gvarSparseTupleHasNonzeroOutlineDelta(tuple, len(flat)) {
-			// Sparse outline entries with zero deltas cannot affect IUP. When
-			// every outline entry is zero, combine the phantom runs directly
-			// without allocating glyph-sized contour workspaces.
+		if compactPhantomOnly || !gvarSparseTupleHasNonzeroOutlineDelta(tuple, len(flat)) {
+			// The whole-sequence pre-scan already proves that compact-eligible
+			// tuples have no nonzero outline deltas. Reuse that result instead
+			// of scanning every sparse tuple a second time. In mixed sequences,
+			// retain this per-tuple check to keep phantom-only tuples direct.
 			for i := 0; i < len(tuple.points); {
 				point := int(tuple.points[i])
 				var dx, dy int64
