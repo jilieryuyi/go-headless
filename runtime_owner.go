@@ -13,10 +13,10 @@ import (
 )
 
 var (
-	errPageRuntimeOwnerClosed = errors.New("goheadless: page Runtime owner is closed")
-	errPageRuntimeOwnerStaleGeneration = errors.New("goheadless: page Runtime owner request has a stale generation")
-	errPageRuntimeOwnerCompletionQueueFull = errors.New("goheadless: page Runtime owner completion queue is full")
-	errPageRuntimeOwnerInvalidCompletion = errors.New("goheadless: invalid page Runtime owner completion")
+	errPageRuntimeOwnerClosed                      = errors.New("goheadless: page Runtime owner is closed")
+	errPageRuntimeOwnerStaleGeneration             = errors.New("goheadless: page Runtime owner request has a stale generation")
+	errPageRuntimeOwnerCompletionQueueFull         = errors.New("goheadless: page Runtime owner completion queue is full")
+	errPageRuntimeOwnerInvalidCompletion           = errors.New("goheadless: invalid page Runtime owner completion")
 	errPageRuntimeOwnerCompletionSequenceExhausted = errors.New("goheadless: page Runtime owner completion sequence exhausted")
 )
 
@@ -41,39 +41,39 @@ type pageRuntimeHostCompletion struct {
 }
 
 type pageRuntimeOwnerRequest struct {
-	ctx           context.Context
-	interruptCtx  context.Context
-	generation    uint64
-	run        func(*headlessjs.Runtime) (any, error)
-	result     chan pageRuntimeOwnerResult
+	ctx          context.Context
+	interruptCtx context.Context
+	generation   uint64
+	run          func(*headlessjs.Runtime) (any, error)
+	result       chan pageRuntimeOwnerResult
 }
 
 // pageRuntimeOwner is the sole owner of one Page JavaScript Runtime. It creates
 // the Runtime on its goroutine, serializes requests, and never exposes
 // Runtime-bound values to callers.
 type pageRuntimeOwner struct {
-	ctx context.Context
-	generation uint64
-	wakeHandler func(*headlessjs.Runtime)
-	cleanupHandler func(*headlessjs.Runtime)
-	requests   chan pageRuntimeOwnerRequest
-	completions chan pageRuntimeHostCompletion
-	completionMu sync.Mutex
-	completionsClosed bool
+	ctx                context.Context
+	generation         uint64
+	wakeHandler        func(*headlessjs.Runtime)
+	cleanupHandler     func(*headlessjs.Runtime)
+	requests           chan pageRuntimeOwnerRequest
+	completions        chan pageRuntimeHostCompletion
+	completionMu       sync.Mutex
+	completionsClosed  bool
 	discardCompletions atomic.Bool
 	completionSequence atomic.Uint64
-	wake       chan struct{}
-	stop       chan struct{}
-	done       chan struct{}
-	stopOnce   sync.Once
-	closeInfoMu sync.Mutex
-	closeInfo string
-	executing  atomic.Bool
-	deadlineLookup atomic.Bool
-	timerHooksMu sync.RWMutex
-	timerDeadline func() (time.Time, bool)
-	timerHandler func(*headlessjs.Runtime)
-	timerHooksVersion uint64
+	wake               chan struct{}
+	stop               chan struct{}
+	done               chan struct{}
+	stopOnce           sync.Once
+	closeInfoMu        sync.Mutex
+	closeInfo          string
+	executing          atomic.Bool
+	deadlineLookup     atomic.Bool
+	timerHooksMu       sync.RWMutex
+	timerDeadline      func() (time.Time, bool)
+	timerHandler       func(*headlessjs.Runtime)
+	timerHooksVersion  uint64
 }
 
 func newPageRuntimeOwner(ctx context.Context, initialize func(*headlessjs.Runtime) error) (*pageRuntimeOwner, error) {
@@ -90,13 +90,13 @@ func newPageRuntimeOwnerForGeneration(ctx context.Context, generation uint64, in
 		return nil, errors.New("goheadless: page Runtime owner context must not be nil")
 	}
 	owner := &pageRuntimeOwner{
-		ctx: ctx,
-		generation: generation,
-		requests:   make(chan pageRuntimeOwnerRequest),
+		ctx:         ctx,
+		generation:  generation,
+		requests:    make(chan pageRuntimeOwnerRequest),
 		completions: make(chan pageRuntimeHostCompletion, 64),
-		wake:       make(chan struct{}, 1),
-		stop:       make(chan struct{}),
-		done:       make(chan struct{}),
+		wake:        make(chan struct{}, 1),
+		stop:        make(chan struct{}),
+		done:        make(chan struct{}),
 	}
 	if len(handlers) > 0 {
 		owner.wakeHandler = handlers[0]
@@ -422,11 +422,26 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					_ = o.invokeCallbackWhileExecuting(func() { completion.discard(err) })
 				}
 			}
-			if o.discardCompletions.Load() { discard(errPageRuntimeOwnerClosed); continue }
-			if completion.generation != o.generation { discard(errPageRuntimeOwnerStaleGeneration); continue }
-			if isClosed(o.stop) || isClosed(ctx.Done()) { discard(errPageRuntimeOwnerClosed); continue }
-			if highestCompletionID > completion.id && highestCompletionID-completion.id >= pageRuntimeOwnerCompletionDedupWindow { discard(errPageRuntimeOwnerInvalidCompletion); continue }
-			if _, duplicate := appliedCompletions[completion.id]; duplicate { discard(errPageRuntimeOwnerInvalidCompletion); continue }
+			if o.discardCompletions.Load() {
+				discard(errPageRuntimeOwnerClosed)
+				continue
+			}
+			if completion.generation != o.generation {
+				discard(errPageRuntimeOwnerStaleGeneration)
+				continue
+			}
+			if isClosed(o.stop) || isClosed(ctx.Done()) {
+				discard(errPageRuntimeOwnerClosed)
+				continue
+			}
+			if highestCompletionID > completion.id && highestCompletionID-completion.id >= pageRuntimeOwnerCompletionDedupWindow {
+				discard(errPageRuntimeOwnerInvalidCompletion)
+				continue
+			}
+			if _, duplicate := appliedCompletions[completion.id]; duplicate {
+				discard(errPageRuntimeOwnerInvalidCompletion)
+				continue
+			}
 			appliedCompletions[completion.id] = struct{}{}
 			if completion.id > highestCompletionID {
 				highestCompletionID = completion.id
@@ -798,11 +813,11 @@ func (o *pageRuntimeOwner) doForGenerationWithInterruptContext(ctx, interruptCtx
 		}
 	}
 	request := pageRuntimeOwnerRequest{
-		ctx:        ctx,
+		ctx:          ctx,
 		interruptCtx: interruptCtx,
-		generation: generation,
-		run:        run,
-		result:     make(chan pageRuntimeOwnerResult, 1),
+		generation:   generation,
+		run:          run,
+		result:       make(chan pageRuntimeOwnerResult, 1),
 	}
 	select {
 	case <-ctx.Done():
