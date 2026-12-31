@@ -612,3 +612,129 @@ func TestBrowserAndContextDoneChannelsPublishShutdownCompletion(t *testing.T) {
 		}
 	})
 }
+
+// TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier verifies repeated
+// Close calls are non-blocking while the first teardown is inside a synchronous
+// lifecycle callback, and Done remains open until that teardown completes.
+func TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier(t *testing.T) {
+	t.Run("context", func(t *testing.T) {
+		browser, err := New()
+		if err != nil {
+			t.Fatal(err)
+		}
+		browserContext, err := browser.NewContext()
+		if err != nil {
+			t.Fatal(err)
+		}
+		page, err := browserContext.NewPage()
+		if err != nil {
+			t.Fatal(err)
+		}
+		done := browserContext.Done()
+		entered := make(chan struct{})
+		release := make(chan struct{})
+		var releaseOnce sync.Once
+		defer releaseOnce.Do(func() { close(release) })
+		page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+			if event.Type == PageLifecyclePageClosing {
+				close(entered)
+				<-release
+			}
+		})
+		firstClose := make(chan error, 1)
+		go func() { firstClose <- browserContext.Close() }()
+		select {
+		case <-entered:
+		case <-time.After(2 * time.Second):
+			t.Fatal("first BrowserContext.Close did not reach PageClosing")
+		}
+		repeatedClose := make(chan error, 1)
+		go func() { repeatedClose <- browserContext.Close() }()
+		select {
+		case err := <-repeatedClose:
+			if err != nil {
+				t.Fatalf("repeated BrowserContext.Close: %v", err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("repeated BrowserContext.Close blocked during lifecycle callback")
+		}
+		select {
+		case <-done:
+			t.Fatal("BrowserContext.Done closed before the first Close completed")
+		default:
+		}
+		releaseOnce.Do(func() { close(release) })
+		select {
+		case err := <-firstClose:
+			if err != nil {
+				t.Fatalf("first BrowserContext.Close: %v", err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("first BrowserContext.Close did not finish after callback release")
+		}
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Fatal("BrowserContext.Done did not close after teardown")
+		}
+		_ = browser.Close()
+	})
+
+	t.Run("browser", func(t *testing.T) {
+		browser, err := New()
+		if err != nil {
+			t.Fatal(err)
+		}
+		page, err := browser.NewPage()
+		if err != nil {
+			t.Fatal(err)
+		}
+		done := browser.Done()
+		entered := make(chan struct{})
+		release := make(chan struct{})
+		var releaseOnce sync.Once
+		defer releaseOnce.Do(func() { close(release) })
+		page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+			if event.Type == PageLifecyclePageClosing {
+				close(entered)
+				<-release
+			}
+		})
+		firstClose := make(chan error, 1)
+		go func() { firstClose <- browser.Close() }()
+		select {
+		case <-entered:
+		case <-time.After(2 * time.Second):
+			t.Fatal("first Browser.Close did not reach PageClosing")
+		}
+		repeatedClose := make(chan error, 1)
+		go func() { repeatedClose <- browser.Close() }()
+		select {
+		case err := <-repeatedClose:
+			if err != nil {
+				t.Fatalf("repeated Browser.Close: %v", err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("repeated Browser.Close blocked during lifecycle callback")
+		}
+		select {
+		case <-done:
+			t.Fatal("Browser.Done closed before the first Close completed")
+		default:
+		}
+		releaseOnce.Do(func() { close(release) })
+		select {
+		case err := <-firstClose:
+			if err != nil {
+				t.Fatalf("first Browser.Close: %v", err)
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("first Browser.Close did not finish after callback release")
+		}
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Fatal("Browser.Done did not close after teardown")
+		}
+	})
+}
