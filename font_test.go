@@ -25541,6 +25541,26 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 		}
 	})
 
+	t.Run("repeated region slots continue after signed deltas cancel", func(t *testing.T) {
+		store := &itemVariationStore{
+			AxisCount: 1,
+			Regions: []variationRegion{{
+				Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}},
+			}},
+			Data: []itemVariationData{{
+				RegionIndices: []uint16{0, 0, 0},
+				Deltas:        [][]int32{{8, -8, 4}},
+			}},
+		}
+		got, err := store.evaluateDelta(0, 0, []float64{0.5})
+		if err != nil {
+			t.Fatalf("evaluateDelta with repeated region slots and signed deltas: %v", err)
+		}
+		if got != 2 {
+			t.Fatalf("evaluateDelta after repeated-region deltas cancel = %v, want 2", got)
+		}
+	})
+
 }
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
