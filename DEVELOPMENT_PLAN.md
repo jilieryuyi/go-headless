@@ -7782,3 +7782,14 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `a59f3794e03eecd8f1bbad2cd5b3556c13ce24c1`, 25,492,446 bytes). Its `git pull` fast-forwarded from `9b7cc1867` to `cb4440077`, including test commit `a3ed1316240b27804844dfb7f246a57438e959c4`. Gofmt, `go vet ./...`, the full local JSONL suite, and the recorded related rounding/residual commands all exited 0. The full suite explicitly executed all 24 Stage 4872 combinations (three positions around the largest-subnormal/minimum-normal midpoint, both signs, and four caller rounding modes); every subtest passed. Full suite: 18,959 pass events, 7 skips, 0 failures; no malformed JSONL records. Test window: 2026-12-31 14:18:14–14:18:50 +08:00. CI ignored. The log's standalone focused test command targeted Stage 4870 rather than Stage 4872; Stage 4872's coverage is confirmed by its explicit full-suite JSONL run. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** The subnormal/normal boundary uses ties-to-even at the exact midpoint for both signs, and values immediately on either side round to the correct adjacent float64 value independent of caller rounding-mode metadata.
+
+
+## Font Stage 4873 — verify float64 midpoint rounding on both sides of a binade boundary (2026-12-31)
+
+- [x] Add regression coverage in the existing `font_test.go` for values immediately below, at, and immediately above the lower and upper float64 midpoints adjacent to 2.0.
+- [x] Exercise positive and negative inputs across nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity caller modes; assert exact IEEE-754 result bits.
+- [ ] Run gofmt, the focused Stage 4873 regression, Stage 4859–4872 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `8f30fb639fee1a341523f061ebb9ae10e842c286`. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Ties immediately below and above the 2.0 binade boundary select the even-significand result, while values immediately on either side select the correct adjacent float64 value, symmetrically for both signs and independently of caller rounding-mode metadata.
