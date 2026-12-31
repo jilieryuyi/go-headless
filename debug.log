@@ -6,48 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1dcdfd16a..7105b1727  main       -> origin/main
-Updating 1dcdfd16a..7105b1727
+   dd2b570f7..c1ce39f50  main       -> origin/main
+Updating dd2b570f7..c1ce39f50
 Fast-forward
  DEVELOPMENT_PLAN.md | 14 ++++++++++++++
- page_test.go        | 12 ++++++------
- 2 files changed, 20 insertions(+), 6 deletions(-)
+ runtime_owner.go    | 20 ++++++++++++++++----
+ 2 files changed, 30 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=10 -v -timeout=180s =====
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s =====
 === RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
     page_test.go:6815: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
 --- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	50.365s
+FAIL	github.com/jilieryuyi/go-headless	5.112s
 FAIL
 
 ===== exit 1 =====
