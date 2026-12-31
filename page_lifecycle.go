@@ -115,6 +115,12 @@ func (p *Page) newTaskContext(parent context.Context) (context.Context, context.
 	if p == nil || p.lifetimeCtx == nil {
 		return ctx, cancel
 	}
+	// Avoid returning a briefly live task context when Page.Close has already
+	// canceled the lifetime before this operation installs its AfterFunc hook.
+	if err := p.lifetimeCtx.Err(); err != nil {
+		cancel()
+		return ctx, cancel
+	}
 	stopPageCancellation := context.AfterFunc(p.lifetimeCtx, cancel)
 	var once sync.Once
 	return ctx, func() {
