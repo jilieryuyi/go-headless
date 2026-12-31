@@ -48008,6 +48008,27 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 }
 
 func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
+	t.Run("wide delta int64 fast path avoids allocations", func(t *testing.T) {
+		if got, ok := interpolateGvarIUPDeltaWideInt64(0, 10, 5, 3000000000, 7000000000); !ok || got != 5000000000 {
+			t.Fatalf("wide int64 interpolation = %d, fastPath=%v; want 5000000000, true", got, ok)
+		}
+		allocs := testing.AllocsPerRun(100, func() {
+			if _, ok := interpolateGvarIUPDeltaWideInt64(0, 10, 5, 3000000000, 7000000000); !ok {
+				t.Fatal("ordinary wide interpolation unexpectedly missed int64 fast path")
+			}
+		})
+		if allocs != 0 {
+			t.Fatalf("wide int64 interpolation allocations = %v, want 0", allocs)
+		}
+	})
+	t.Run("wide delta interpolation falls back on intermediate overflow", func(t *testing.T) {
+		if _, ok := interpolateGvarIUPDeltaWideInt64(0, 10, 5, 3000000000000000000, 7000000000000000000); ok {
+			t.Fatal("overflowing wide interpolation unexpectedly used int64 fast path")
+		}
+		if got := interpolateGvarIUPDeltaWide(0, 10, 5, 3000000000000000000, 7000000000000000000); got != 5000000000000000000 {
+			t.Fatalf("wide big.Int fallback interpolation = %d, want 5000000000000000000", got)
+		}
+	})
 	t.Run("checked int64 fast path and overflow fallback", func(t *testing.T) {
 		if got, ok := interpolateGvarIUPDeltaInt64(0, 4, 2, 0, 1); !ok || got != 1 {
 			t.Fatalf("int64 interpolation = %d, fastPath=%v; want 1, true", got, ok)
