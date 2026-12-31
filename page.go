@@ -1316,8 +1316,19 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		)
 		childResources = append(childResources, importCandidate.loadedResources...)
 		if importErr != nil {
-			if navigationCtx.Err() != nil {
-				embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err())
+			// The replacement navigation publishes its new sequence before its
+			// previous context cancellation is observed by this candidate. Check
+			// the Frame generation as well as the context so a stale embedded
+			// import cannot leak a parser/import error across that transition.
+			f.navigation.mu.Lock()
+			superseded := f.navigation.sequence != sequence
+			f.navigation.mu.Unlock()
+			if superseded || navigationCtx.Err() != nil {
+				cause := importErr
+				if contextErr := navigationCtx.Err(); contextErr != nil {
+					cause = contextErr
+				}
+				embeddedStyleErr = frameNavigationCancellationError(cause)
 			} else {
 				embeddedStyleErr = importErr
 			}

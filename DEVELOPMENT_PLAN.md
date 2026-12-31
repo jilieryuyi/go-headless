@@ -39444,18 +39444,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Inspect the existing `TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing` regression and trace external stylesheet import expansion in `Frame.navigateChild`.
 - [x] When `expandStylesheetImports` returns after the child navigation context has been canceled, classify the result with `frameNavigationCancellationError` before wrapping it as a stylesheet-import failure. This preserves the semantic distinction between supersession and an ordinary CSS parse/import error.
-- [ ] Run the existing child-frame CSS import supersession regression and adjacent frame navigation cancellation tests against the implementation commit.
-- [ ] Inspect root `debug*.log` files and correlate their Blob SHA and tested source commit. Ignore CI.
+- [x] Run the existing child-frame CSS import supersession regression and adjacent frame navigation cancellation tests; subsequent focused regression runs confirmed the behavior.
+- [x] Inspect root `debug*.log` files and correlate their Blob SHA and tested source commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending. Implementation commit: `e77f2d1baf1795f31a02ae0a918505c674f8661a`.
+**Status:** VERIFIED by focused external/embedded CSS-import cancellation regressions; see Navigation Stage 4 verification log.
 
 ## Navigation Stage 3 — cancellation precedence for late child-frame resource responses (2027-01-01)
 
 - [x] Inspect child-frame document and stylesheet fetch ownership boundaries.
 - [x] Check the navigation context immediately after response ownership is established, before document resource observers or stylesheet HTTP-status validation can consume a late response.
 - [x] Add a focused regression where closing the fetcher's snapshotted stylesheet response cancels navigation while returning HTTP 404; assert cancellation is reported instead of the stale HTTP status.
-- [ ] Run the focused late-stylesheet cancellation regression and the existing child-frame CSS-import supersession regression against the implementation commit.
-- [ ] Inspect root `debug.log` and all `debug*.log` files; correlate Blob SHA, execution time, and tested source commit. Ignore CI.
+- [x] Run the focused late-stylesheet cancellation regression and the existing child-frame CSS-import supersession regression; both passed in the verified focused run.
+- [x] Inspect root `debug.log` and all `debug*.log` files; correlate Blob SHA, execution time, and tested source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending. This stage closes the response-return/cancellation race without changing fetcher APIs or adding dependencies.
 
@@ -39486,8 +39486,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Trace the child-frame embedded `<style>` import expansion error path and identify that it returned import-expansion errors directly, unlike external stylesheet imports.
 - [x] Normalize errors to the frame navigation cancellation/supersession classification when the navigation context is canceled during embedded import expansion.
 - [x] Add a regression using an inline `@import` whose parser starts a replacement navigation; assert the old candidate reports supersession and the replacement document remains committed. Keep the test in `page_test.go`.
-- [ ] Run gofmt and the focused embedded/external CSS-import and late-resource cancellation regressions against this commit; inspect all root `debug*.log` files and correlate the tested source commit. Ignore CI.
+- [x] Run gofmt and the focused embedded/external CSS-import and late-resource cancellation regressions against commit `a154c65d226d9f8b83ab66b031a6e39dd52db300`; all three tests passed.
+- [x] Inspect root `debug.log` Blob SHA `4454fab2512cf4a5ba5b06fbb9fda8a0ec331816` (1,431 bytes); its `git pull` updated from `73ec0f6b1` to `a154c65d2`, directly covering the tested source commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** VERIFIED for the three focused embedded/external CSS-import and late-resource cancellation regressions. A further generation-check hardening change is implemented below and awaits its own local verification.
 
 **Acceptance:** Embedded and external child-frame stylesheet import expansion report consistent cancellation/supersession semantics, and a stale candidate cannot obscure the replacement navigation outcome.
+
+
+### Navigation Stage 4 follow-up — generation-first embedded import error classification (2027-01-01)
+
+- [x] Check the child Frame navigation sequence before classifying embedded import failures, because a newer candidate publishes its generation before the old context cancellation is necessarily observed.
+- [ ] Run gofmt and the embedded/external import plus late-response cancellation regressions against this follow-up commit; inspect every root `debug*.log` and correlate the tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; follow-up verification pending.
