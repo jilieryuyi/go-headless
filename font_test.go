@@ -25584,6 +25584,27 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 		}
 	})
 
+	t.Run("fractional region contributions retain signed precision", func(t *testing.T) {
+		store := &itemVariationStore{
+			AxisCount: 1,
+			Regions: []variationRegion{
+				{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
+				{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}},
+			},
+			Data: []itemVariationData{{
+				RegionIndices: []uint16{0, 1},
+				Deltas:        [][]int32{{6, -2}},
+			}},
+		}
+		got, err := store.evaluateDelta(0, 0, []float64{0.25})
+		if err != nil {
+			t.Fatalf("evaluateDelta with fractional signed region contributions: %v", err)
+		}
+		if got != 0.5 {
+			t.Fatalf("evaluateDelta with fractional signed region contributions = %v, want 0.5", got)
+		}
+	})
+
 }
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
