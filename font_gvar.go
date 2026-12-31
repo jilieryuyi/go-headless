@@ -1378,27 +1378,35 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		previousPoint = index
 		contourIndex := contourSearchStart
 		if contourIndex < len(contourEnds) && index >= contourEnds[contourIndex] {
-			low := contourIndex + 1
-			probe := low
-			step := 1
-			for probe < len(contourEnds) && index >= contourEnds[probe] {
-				low = probe + 1
-				step *= 2
-				probe = contourSearchStart + step
-			}
-			high := probe + 1
-			if high > len(contourEnds) {
-				high = len(contourEnds)
-			}
-			for low < high {
-				mid := low + (high-low)/2
-				if index < contourEnds[mid] {
-					high = mid
-				} else {
-					low = mid + 1
+			nextContour := contourIndex + 1
+			// Most sequential point streams cross at most one contour
+			// boundary between explicit points. Resolve that common case
+			// directly; retain exponential bracketing for sparse jumps.
+			if nextContour == len(contourEnds) || index < contourEnds[nextContour] {
+				contourIndex = nextContour
+			} else {
+				low := nextContour + 1
+				probe := contourSearchStart + 2
+				step := 2
+				for probe < len(contourEnds) && index >= contourEnds[probe] {
+					low = probe + 1
+					step *= 2
+					probe = contourSearchStart + step
 				}
+				high := probe + 1
+				if high > len(contourEnds) {
+					high = len(contourEnds)
+				}
+				for low < high {
+					mid := low + (high-low)/2
+					if index < contourEnds[mid] {
+						high = mid
+					} else {
+						low = mid + 1
+					}
+				}
+				contourIndex = low
 			}
-			contourIndex = low
 		}
 		if contourIndex < len(contourEnds) {
 			contourSearchStart = contourIndex
