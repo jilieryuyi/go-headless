@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   a146ead20..007fe6fd6  main       -> origin/main
-Updating a146ead20..007fe6fd6
+   4e3d39cae..b7b7eebb0  main       -> origin/main
+Updating 4e3d39cae..b7b7eebb0
 Fast-forward
- DEVELOPMENT_PLAN.md   | 22 ++++++++++++++++++++++
- page_pipeline.go      |  7 +++++--
- page_pipeline_test.go | 11 +++++++++++
- 3 files changed, 38 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md   | 24 ++++++++++++++++++------
+ page_pipeline.go      | 22 ++++++++++++----------
+ page_pipeline_test.go |  6 ++++++
+ 3 files changed, 36 insertions(+), 16 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot|TestResourceTaskTrackerWaitsUntilAllTasksFinish|TestResourceTaskTrackerWaitIdleHonorsContextCancellation)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot|TestResourceTaskTrackerWaitsUntilAllTasksFinish|TestResourceTaskTrackerWaitIdleHonorsContextCancellation)$' -count=1 -v -timeout=180s =====
 === RUN   TestResourceTaskTrackerWaitsUntilAllTasksFinish
 --- PASS: TestResourceTaskTrackerWaitsUntilAllTasksFinish (0.04s)
 === RUN   TestResourceTaskTrackerWaitIdleHonorsContextCancellation
@@ -42,6 +42,6 @@ Fast-forward
 === RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
 --- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.225s
+ok  	github.com/jilieryuyi/go-headless	0.169s
 
 ===== exit 0 =====

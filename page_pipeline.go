@@ -4455,14 +4455,14 @@ type resourceTaskSnapshot struct {
 // recently started Page navigation. Request URL and headers are copied; parser
 // node references are intentionally omitted.
 type ResourceTaskSnapshot struct {
-	NavigationID uint64
-	ID           uint64
-	Request      ResourceRequest
-	State        string
-	Err          string
-	FinalURL     *url.URL
-	StatusCode   int
-	ContentType  string
+	NavigationID  uint64
+	ID            uint64
+	Request       ResourceRequest
+	State         string
+	Err           string
+	FinalURL      *url.URL
+	StatusCode    int
+	ContentType   string
 	BytesReceived int64
 	// ProcessingState is not_started until a response enters the processor pipeline.
 	// It then reports completed, failed, or canceled independently of State.
