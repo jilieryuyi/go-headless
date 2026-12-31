@@ -9264,10 +9264,24 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Validate sparse point range and ordering while aggregating each duplicate-index run.
 - [x] Preserve validation for inactive tuples, all-points shape checks, duplicate aggregation order, active-tuple platform-int overflow errors, zero-sum skipping, and compensated/exact accumulation.
 - [x] Add active malformed sparse-domain regressions to the existing Composite GVAR application test; do not add a test file.
-- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
-- [ ] Run the focused Composite GVAR application selector.
-- [ ] Inspect root `debug.log` and every available root `debug*.log`; correlate the new test run with the implementation commit. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; user root `debug.log` (Blob SHA `d381c768c8fc758d65fd77b224c1c1f07fb2fc00`) records exit 0.
+- [x] Run `go test -p 1 . -run '^TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms
+ -count=1 -v -timeout=180s`; all subtests pass. The 32-bit-only platform-int boundary subtest is skipped on this 64-bit host.
+- [x] Inspect the complete root listing for `debug*.log`; `debug.log` is the only match. Correlate its pull record with implementation commit `f78c06d35c7574723294d01d6d4af858d60643e3` and test/plan commits through `66682cb15922ae9e5a4f20502b583ef02310774f`. Ignore CI.
 
-**Status:** IN PROGRESS. The Composite GVAR application path now validates sparse tuple shape and each sorted point run in the same traversal that combines duplicate deltas. This removes the previous full-domain validation pass for active sparse tuples while retaining malformed-domain rejection for inactive tuples. Local verification is pending.
+**Status:** COMPLETED. The root log confirms formatting and the focused Composite GVAR application suite passed after pulling the Stage 4970 changes. The complete root directory listing contains only `debug.log`; no other root-level `debug*.log` files were present.
 
 **Acceptance:** Active sparse Composite GVAR tuples perform one ordered pass for point-domain validation, duplicate aggregation, platform-int range checks, zero-sum filtering, and accumulation. Inactive tuples still reject malformed point domains; all-points tuple shape and existing arithmetic/error behavior remain unchanged.
+
+## Font Stage 4971 — combine sparse simple-outline GVAR validation and contribution detection (2026-12-31)
+
+- [x] Fold sparse point-domain bounds, ordering, and point/delta shape validation into the duplicate-run contribution scan.
+- [x] Continue scanning after finding a nonzero run so malformed later indices and duplicate-sum overflow cannot be hidden by an early positive result.
+- [x] Preserve duplicate aggregation order, platform-int overflow rejection, and the zero-contribution fast path that avoids IUP workspace allocation.
+- [x] Add focused coverage for duplicate cancellation, active duplicate runs, malformed later indices, descending indices, and mismatched delta lengths to the existing `font_test.go`.
+- [ ] Run gofmt and the focused sparse GVAR contribution/application/expansion tests.
+- [ ] Inspect root `debug.log` and every available root `debug*.log`; correlate the new test run with the implementation commit. Ignore CI.
+
+**Status:** IN PROGRESS. Active sparse simple-outline tuples now combine structural validation, ordered-index validation, duplicate aggregation, platform-int checks, and contribution detection in one traversal, removing the former separate point-domain validation pass. Local verification is pending.
+
+**Acceptance:** The sparse contribution scan validates the complete tuple even after detecting a contribution, returns the same zero/nonzero classification for valid tuples, and preserves malformed metadata and overflow errors without allocating IUP workspaces.
