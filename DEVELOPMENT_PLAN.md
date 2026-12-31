@@ -8109,6 +8109,8 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** Both direct composite tuple application and the retained expansion helper avoid architecture-dependent overflow when summing repeated sparse int16 deltas. The helper either returns the exact platform-representable result or a deterministic range error.
 
+**Log audit (2026-12-31):** The only root-level `debug*.log` is `debug.log` (Blob SHA `a23e2b726d3d66f12db6e743b6a006b311b667f4`). It pulled through plan commit `64ddd68f4` and ran the composite application/domain selector successfully. However, the Stage 4896 expansion-overflow subtest is nested under `TestOpenTypeGvarTupleApplicationToOutline`, which was not included in that selector; the output also does not show the Stage 4894 70,000-entry wide sparse-application subtest. Thus this log validates the selected composite domain/application tests only, not either large duplicate-sum regression. Include both parent selectors in the next focused run.
+
 
 ## Font Stage 4897 — coalesce sparse composite GVAR expansion without temporary point arrays (2026-12-31)
 
