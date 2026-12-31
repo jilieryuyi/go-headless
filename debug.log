@@ -6,32 +6,28 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   cf49c6f71..7e2f90364  main       -> origin/main
-Updating cf49c6f71..7e2f90364
+   4a84a6fde..1c77597e3  main       -> origin/main
+Updating 4a84a6fde..1c77597e3
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 +++++++++--
- browser_test.go     | 99 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- page_lifecycle.go   | 92 ++++++++++++++++++++++++++++++++++++++++++++-----
- 3 files changed, 200 insertions(+), 11 deletions(-)
+ DEVELOPMENT_PLAN.md | 16 ++++++++++++----
+ browser_test.go     | 27 +++++++++++++++++++++++++++
+ page_lifecycle.go   | 10 ++++++++++
+ 3 files changed, 49 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose|TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored|TestPageLifecycleObserverContextCancellationUnregisters)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageLifecycleObserverContextCancellationUnregisters
---- PASS: TestPageLifecycleObserverContextCancellationUnregisters (0.00s)
-=== RUN   TestPageLifecycleObserverRegistrationAfterClosedIsIgnored
---- PASS: TestPageLifecycleObserverRegistrationAfterClosedIsIgnored (0.00s)
-=== RUN   TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks
---- PASS: TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose -count=1 -v -timeout=180s =====
 === RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose
 === RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/matching_event
 === RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/context_cancellation
 === RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/PageClosed
---- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose (0.00s)
+=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/first_matching_event_wins
+--- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose (0.01s)
     --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/matching_event (0.00s)
     --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/context_cancellation (0.00s)
     --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/PageClosed (0.00s)
+    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/first_matching_event_wins (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.090s
+ok  	github.com/jilieryuyi/go-headless	0.081s
 
 ===== exit 0 =====
