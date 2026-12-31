@@ -9291,7 +9291,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Avoid calling compensated/exact X accumulation for zero X deltas and Y accumulation for zero Y deltas.
 - [x] Apply the independent-axis fast path to all-points, phantom-only, sparse contour, and sparse phantom contributions.
-- [ ] Add or extend focused tests for X-only and Y-only tuple contributions in the existing GVAR application tests.
+- [x] Add X-only and Y-only sparse tuple regressions to the existing `TestOpenTypeGvarTupleApplicationToOutline` test; no new test file.
 - [ ] Run gofmt and focused GVAR tuple application/composite application tests.
 - [ ] Inspect all root-level `debug*.log` and correlate the run with the implementation commit. Ignore CI.
 
