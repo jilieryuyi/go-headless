@@ -26740,7 +26740,8 @@ func TestFetchResourceTracksNavigationTaskOutcomes(t *testing.T) {
 		publicTasks[0].FinalURL.String() != requestURL.String() ||
 		publicTasks[0].StatusCode != http.StatusOK ||
 		publicTasks[0].ContentType != "text/css" ||
-		publicTasks[0].BytesReceived != int64(len(response.Body)) {
+		publicTasks[0].BytesReceived != int64(len(response.Body)) ||
+		publicTasks[0].ProcessingState != "completed" || publicTasks[0].ProcessorsRun != 0 {
 		t.Fatalf("public resource task snapshots = %#v, want response metadata on completed fetch", publicTasks)
 	}
 	publicTasks[0].FinalURL.Host = "public-mutation.example"

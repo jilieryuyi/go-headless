@@ -623,7 +623,7 @@ func (p *Page) processResourceResponse(ctx context.Context, response *ResourceRe
 	processed := 0
 	for _, entry := range processors {
 		if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
-			return 0, err
+			return processed, err
 		}
 		if entry == nil || !entry.active.Load() || entry.processor == nil {
 			continue
@@ -643,7 +643,7 @@ func (p *Page) processResourceResponse(ctx context.Context, response *ResourceRe
 			return processed, fmt.Errorf("goheadless: process %s resource: %w", response.Request.Kind, processErr)
 		}
 		if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
-			return 0, err
+			return processed, err
 		}
 	}
 	return processed, resourceProcessorNavigationError(ctx, p, tracker)

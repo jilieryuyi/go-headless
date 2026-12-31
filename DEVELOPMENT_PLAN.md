@@ -39278,6 +39278,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Deep-copy FinalURL in resource-task event snapshots as well as Page.ResourceTasks snapshots.
 - [x] Add focused assertions for the no-processor completed path and a panicking processor failure path in the existing resource pipeline test file.
 - [ ] Run gofmt and focused resource task, processor, cancellation, event, and fetch regressions against this source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+- [x] Include ProcessingState and ProcessorsRun in the public ResourceTaskSnapshot type and verify the no-processor public snapshot reports completed/zero.
 
 **Status:** IN_PROGRESS — production and regression changes committed; local verification pending.
 
