@@ -24858,7 +24858,7 @@ func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) 
 	// observers a second time or alter the stable state.
 	mu.Lock()
 	beforeReplay := len(events)
-	lastNavigationID := events[0].NavigationID
+	lastNavigationID := events[3].NavigationID
 	mu.Unlock()
 	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleLoadCompleted, NavigationID: lastNavigationID, URL: server.URL})
 	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationFailed, NavigationID: lastNavigationID, URL: server.URL, Err: "late duplicate"})

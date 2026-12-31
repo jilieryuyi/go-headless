@@ -155,6 +155,7 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 		flags := p.lifecycle.navigationEvents[event.NavigationID]
 		if event.NavigationID != p.lifecycle.activeNavigation ||
 			flags&pageLifecycleStarted == 0 ||
+			flags&pageLifecycleDOMReady == 0 ||
 			flags&pageLifecycleNavigationTerminal != 0 {
 			p.lifecycle.mu.Unlock()
 			return
