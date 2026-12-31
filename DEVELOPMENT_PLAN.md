@@ -7734,10 +7734,20 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4868 — verify input immutability on zero and infinity fast paths (2026-12-31)
 
-- [ ] Extend the existing `font_test.go` input-preservation test with positive zero, negative zero, positive infinity, and negative infinity.
-- [ ] Snapshot and compare value, sign bit, precision, rounding mode, and accuracy for all finite and non-finite inputs.
-- [ ] Run gofmt, the focused input-preservation test, Stage 4859–4867 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Extend the existing `font_test.go` input-preservation test with positive zero, negative zero, positive infinity, and negative infinity.
+- [x] Snapshot and compare value, sign bit, precision, rounding mode, and accuracy for all finite and non-finite inputs.
+- [x] Run gofmt, `go vet ./...`, focused rounding regressions, related correction-term and ItemVariationStore residual tests, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `0b9ff61d17d17bff3dc51444746c86707a600d7c`, 25,238,362 bytes). Its `git pull` fast-forwarded from `b89feba4d` to `79ced1442`, including test commit `5bfe2d800cd6711b7aa2d8f49238ad4a7fc4b5e7`. The full JSONL suite explicitly ran and passed all six input-preservation subtests (normal, subnormal, positive/negative zero, positive/negative infinity); the standalone focused input-preservation command was not present in the log. gofmt, `go vet ./...`, focused underflow and rounding regressions, residual tests, and full suite all exited 0. Full suite: 18,770 run events, 18,774 pass events, 7 skips, 0 failures, 0 malformed JSONL records; test window 2026-12-31 13:58:27–13:59:00 +08:00. CI ignored.
+
+**Acceptance:** All early-return and conversion paths preserve the original `big.Float` input, including the sign of zero and infinity, without changing its precision, rounding mode, or accuracy.
+
+## Font Stage 4869 — verify input immutability across caller precision and rounding modes (2026-12-31)
+
+- [ ] Extend the existing `font_test.go` input-preservation regression to exercise multiple caller-selected precisions and rounding modes, not only `exactFloat64SumPrecision` with `big.ToNearestEven`.
+- [ ] Confirm the input's exact value, sign, precision, rounding mode, and accuracy remain unchanged for each configuration.
+- [ ] Run gofmt, the focused input-preservation test, Stage 4859–4868 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
 **Status:** PLANNED; IMPLEMENTATION PENDING.
 
-**Acceptance:** All early-return and conversion paths preserve the original `big.Float` input, including the sign of zero and infinity, without changing its precision, rounding mode, or accuracy.
+**Acceptance:** The conversion helper is observationally read-only for finite, zero, and infinite values regardless of the caller's supported precision and rounding-mode configuration.
