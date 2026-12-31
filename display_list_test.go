@@ -1,9 +1,11 @@
 package goheadless
 
 import (
+	"bytes"
 	"image"
 	"image/color"
 	"image/draw"
+	"image/png"
 	"math"
 	"strconv"
 	"strings"
@@ -1732,4 +1734,26 @@ func TestDisplayListPreservesNonContiguousLigatureSourceSpan(t *testing.T) {
 	if commands[0].Baseline == 0 || commands[1].Baseline <= commands[0].Baseline {
 		t.Fatalf("paint baselines = (%v, %v), want ordered line baselines", commands[0].Baseline, commands[1].Baseline)
 	}
+}
+
+func TestPageScreenshotUsesConfiguredTextRenderer(t *testing.T) {
+	browser, err := New(WithViewport(160, 80), WithOutputFormat(FormatPNG), WithTextRenderer(BitmapFont{}, BitmapFont{}))
+	if err != nil { t.Fatalf("New: %v", err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatalf("NewPage: %v", err) }
+	page.document, err = parseDocument(strings.NewReader("<html><body><div style='font-size:12px;color:red'>HELLO</div></body></html>"))
+	if err != nil { t.Fatalf("parse document: %v", err) }
+	data, err := page.ScreenshotPNG()
+	if err != nil { t.Fatalf("ScreenshotPNG with configured text renderer: %v", err) }
+	img, err := png.Decode(bytes.NewReader(data))
+	if err != nil { t.Fatalf("decode screenshot: %v", err) }
+	found := false
+	for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y && !found; y++ {
+		for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+			r, g, b, a := img.At(x, y).RGBA()
+			if a > 0 && r > 50000 && g < 10000 && b < 10000 { found = true; break }
+		}
+	}
+	if !found { t.Fatal("ScreenshotPNG omitted glyph pixels from configured text renderer") }
 }
