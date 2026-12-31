@@ -113,6 +113,6 @@ Already up to date.
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.078s
+ok  	github.com/jilieryuyi/go-headless	0.081s
 
 ===== exit 0 =====
