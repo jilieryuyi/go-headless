@@ -8712,6 +8712,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
 - [ ] Inspect the next root-level debug*.log and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Since the summary's firstTouched is the lowest touched index, the second of exactly two anchors is guaranteed to be found by scanning forward without wrapping or modulo arithmetic.
+**Status:** COMPLETED. Root debug.log (Blob SHA 148dc0a2fd3c6b15ba574058322c8b5e3e8e8e19) pulled through 42161261a; gofmt and all five focused IUP/tuple/application/allocation selectors exited 0. Since the summary's firstTouched is the lowest touched index, the second of exactly two anchors is guaranteed to be found by scanning forward without wrapping or modulo arithmetic.
 
 **Acceptance:** Exactly-two-anchor contours locate the second anchor without modulo operations; both cyclic intervals, including the wraparound interval, retain existing results; focused GVAR regressions pass.
+
+
+## Font Stage 4933 — skip empty adjacent-anchor intervals (2026-12-31)
+
+- [ ] Detect adjacent anchors before reading their coordinates or invoking the interval-range helper.
+- [ ] Handle both ordinary adjacency and the contour's last-to-first wraparound adjacency.
+- [ ] Preserve interpolation for every non-empty open interval and keep all fast paths allocation-free.
+- [ ] Run gofmt -w font_gvar.go.
+- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level debug*.log and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Empty open intervals between adjacent touched anchors now return before coordinate reads and interpolation helper dispatch.
+
+**Acceptance:** Adjacent anchors remain unchanged, including last-to-first adjacency; non-empty and wraparound intervals retain exact interpolation results; focused GVAR regressions pass.
