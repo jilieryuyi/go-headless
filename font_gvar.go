@@ -1801,21 +1801,28 @@ func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contou
 	activeContours = activeContours[:0]
 	contourSearchStart := 0
 	previousContour := -1
-	previousPoint := -1
-	for i, point := range tuple.points {
-		index := int(point)
+	for i := 0; i < len(tuple.points); {
+		index := int(tuple.points[i])
+		var dx, dy int64
+		// The validated point stream is sorted. Fold each duplicate run
+		// before touching the workspace so every unique point performs one
+		// touched write and one pair of accumulator updates.
+		for i < len(tuple.points) && int(tuple.points[i]) == index {
+			dx += int64(tuple.xDeltas[i])
+			dy += int64(tuple.yDeltas[i])
+			i++
+		}
 		touched[index] = true
-		x[index] += int64(tuple.xDeltas[i])
-		y[index] += int64(tuple.yDeltas[i])
+		x[index] += dx
+		y[index] += dy
 
 		// Sparse indices are ordered. Discover the active contour while
-		// applying each outline delta, avoiding a second pass over the
-		// decoded point list. Phantom points still receive their deltas but
-		// do not participate in contour lookup or IUP.
-		if index >= len(outlinePoints) || index == previousPoint {
+		// applying each unique outline point, avoiding a second pass over
+		// the decoded point list. Phantom points receive deltas but do not
+		// participate in contour lookup or IUP.
+		if index >= len(outlinePoints) {
 			continue
 		}
-		previousPoint = index
 		// Sparse point indices are monotonically increasing, and contour
 		// ends are strictly increasing. Advance the contour cursor only
 		// forward; even a jump across many untouched contours is linear over
