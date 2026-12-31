@@ -2406,9 +2406,10 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			// of scanning every sparse tuple a second time. In mixed sequences,
 			// retain this per-tuple check to keep phantom-only tuples direct.
 			for i := 0; i < len(tuple.points); {
-				point := int(tuple.points[i])
+				encodedPoint := tuple.points[i]
+				point := int(encodedPoint)
 				var dx, dy int64
-				for i < len(tuple.points) && int(tuple.points[i]) == point {
+				for i < len(tuple.points) && tuple.points[i] == encodedPoint {
 					dx += int64(tuple.xDeltas[i])
 					dy += int64(tuple.yDeltas[i])
 					i++
