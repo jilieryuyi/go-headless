@@ -48092,9 +48092,9 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			yDeltas: []int16{-2, 6},
 		}
 		second := &decodedGvarTupleVariation{
-			points:  []uint16{1},
-			xDeltas: []int16{9},
-			yDeltas: []int16{5},
+			points:  []uint16{1, 2},
+			xDeltas: []int16{9, 3},
+			yDeltas: []int16{5, 1},
 		}
 		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
 		touched := make([]bool, len(outline)+4)
@@ -48112,11 +48112,12 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		if !reflect.DeepEqual(activeContours, []int{0}) {
 			t.Fatalf("second active contours = %v, want [0]", activeContours)
 		}
-		if touched[0] || !touched[1] || touched[3] {
-			t.Fatalf("touched flags after reset = %v, want only point 1 set", touched[:len(outline)])
+		if touched[0] || !touched[1] || !touched[2] || touched[3] {
+			t.Fatalf("touched flags after reset = %v, want only points 1 and 2 set", touched[:len(outline)])
 		}
-		if x[0] != 0 || y[0] != 0 || x[1] != 9 || y[1] != 5 || x[3] != 0 || y[3] != 0 {
-			t.Fatalf("deltas after reset = X:%v Y:%v, want only point 1 to retain (9, 5)", x[:len(outline)], y[:len(outline)])
+		if !reflect.DeepEqual(x[:len(outline)], []int64{9, 9, 3, 3}) ||
+			!reflect.DeepEqual(y[:len(outline)], []int64{5, 5, 1, 1}) {
+			t.Fatalf("deltas after reset = X:%v Y:%v, want fresh two-anchor IUP values", x[:len(outline)], y[:len(outline)])
 		}
 	})
 	t.Run("reusable sparse expansion matches allocating path with duplicate anchors", func(t *testing.T) {
