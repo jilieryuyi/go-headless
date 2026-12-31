@@ -1562,7 +1562,11 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	touched := make([]bool, pointCount)
 	// Discover active contours while accumulating the already ordered sparse
 	// deltas. This avoids a second traversal of the tuple point stream.
-	activeContours := make([]int, 0)
+	activeContourCapacity := len(tuple.points)
+	if activeContourCapacity > len(contourEnds) {
+		activeContourCapacity = len(contourEnds)
+	}
+	activeContours := make([]int, 0, activeContourCapacity)
 	contourIndex := 0
 	previousContour := -1
 	for i, point := range tuple.points {
