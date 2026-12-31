@@ -47627,8 +47627,8 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}}
 		tuples := []decodedGvarTupleVariation{{
 			peak: []float64{1}, allPoints: true,
-			xDeltas: []int16{1, 2, 3, 4, 5, 6, 7},
-			yDeltas: []int16{-1, -2, -3, -4, -5, -6, -7},
+			xDeltas: []int16{1, 2, 3, 4, 5, 6, 7, 8, 9},
+			yDeltas: []int16{-1, -2, -3, -4, -5, -6, -7, -8, -9},
 		}}
 		got, phantom, err := applyGvarTupleVariationsToOutline(outline, tuples, []float64{1})
 		if err != nil {
