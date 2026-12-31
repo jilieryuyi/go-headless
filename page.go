@@ -66,6 +66,7 @@ type Page struct {
 	onChange     []func(*Document)
 	onRequest      []func(*http.Request, *http.Response)
 	onRequestError []func(*http.Request, error)
+	onNetworkEvent []func(NetworkEvent)
 }
 
 // navigationController owns the sequencing and cancellation state for a
@@ -4409,6 +4410,22 @@ func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
 	if p == nil || callback == nil { return }
 	p.jsMu.Lock()
 	p.onRequest = append(p.onRequest, callback)
+	p.jsMu.Unlock()
+}
+
+// OnNetworkEvent registers a callback for every resource fetch initiated by
+// this Page, including the document, stylesheets and CSS imports, images,
+// external scripts, media, text tracks, and child-frame resources. Events are
+// delivered synchronously on the fetch goroutine and may therefore be concurrent
+// when resource loading uses parallel fetches. Callbacks receive isolated
+// snapshots and must be safe for concurrent use. A panic aborts that fetch and
+// is returned as a network-hook error.
+func (p *Page) OnNetworkEvent(callback func(NetworkEvent)) {
+	if p == nil || callback == nil {
+		return
+	}
+	p.jsMu.Lock()
+	p.onNetworkEvent = append(p.onNetworkEvent, callback)
 	p.jsMu.Unlock()
 }
 
