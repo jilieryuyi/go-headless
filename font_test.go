@@ -42803,6 +42803,59 @@ func TestParseMVARTableAccumulatesRepeatedVariationRegionReferences(t *testing.T
 	}
 }
 
+// TestVariationIndexSentinelsRemainScopedToDeltaSetIndexMaps ensures the
+// DeltaSetIndexMap no-variation sentinel is not accepted by raw VariationIndex
+// consumers such as MVAR ValueRecords or ItemVariationStore evaluation.
+func TestVariationIndexSentinelsRemainScopedToDeltaSetIndexMaps(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		outer, inner uint16
+	}{
+		{name: "exact no-variation pair", outer: 0xffff, inner: 0xffff},
+		{name: "maximum outer near-sentinel", outer: 0xffff, inner: 0xfffe},
+		{name: "maximum inner near-sentinel", outer: 0xfffe, inner: 0xffff},
+	} {
+		t.Run("MVAR/"+tc.name, func(t *testing.T) {
+			data := makeMVARTable(makeHVARItemVariationStore(100), []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: "hasc", outer: tc.outer, inner: tc.inner}}, 8)
+			if _, err := parseMVARTable(data, 1); err == nil ||
+				!strings.Contains(err.Error(), "references missing delta set") {
+				t.Fatalf("MVAR accepted raw VariationIndex (%d, %d): %v", tc.outer, tc.inner, err)
+			}
+		})
+	}
+
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{
+			Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}},
+		}},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas: [][]int32{{100}},
+		}},
+	}
+	for _, tc := range []struct {
+		name string
+		outer, inner uint16
+		want string
+	}{
+		{name: "exact no-variation pair", outer: 0xffff, inner: 0xffff, want: "outer index 65535 out of range"},
+		{name: "maximum outer near-sentinel", outer: 0xffff, inner: 0xfffe, want: "outer index 65535 out of range"},
+		{name: "maximum inner near-sentinel", outer: 0xfffe, inner: 0xffff, want: "outer index 65534 out of range"},
+		{name: "valid outer maximum inner", outer: 0, inner: 0xffff, want: "inner index 65535 out of range"},
+	} {
+		t.Run("ItemVariationStore/"+tc.name, func(t *testing.T) {
+			if _, err := store.evaluateDelta(tc.outer, tc.inner, []float64{1}); err == nil ||
+				!strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("evaluateDelta(%d, %d) error = %v, want %q", tc.outer, tc.inner, err, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100)
 	records := []struct {

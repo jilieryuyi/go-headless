@@ -7216,19 +7216,24 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4824 — cover the maximum HVAR/VVAR explicit glyph-map domain (2026-12-31)
 
-- [ ] Reuse the existing HVAR/VVAR table builders and font_test.go; do not add a test file.
-- [ ] Exercise format 0 at its maximum mapCount (65,535); verify glyph 0xFFFF reuses the final logical entry in all three HVAR and all four VVAR map slots.
-- [ ] Reject format 1 explicitly in both HVAR and VVAR, as required by their table-specific specifications.
-- [ ] Run formatting, the exact maximum-domain regression, related HVAR/VVAR/DeltaSetIndexMap boundary groups, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+- [x] Reuse the existing HVAR/VVAR table builders and font_test.go; do not add a test file.
+- [x] Exercise format 0 at its maximum mapCount (65,535); verify glyph 0xFFFF reuses the final logical entry in all three HVAR and all four VVAR map slots.
+- [x] Reject format 1 explicitly in both HVAR and VVAR, as required by their table-specific specifications.
+- [x] Run formatting, the exact maximum-domain regression, related HVAR/VVAR/DeltaSetIndexMap boundary groups, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — initial user log exposed an invalid test assumption: format 1 is defined generically but is not permitted in HVAR or VVAR. The test now checks the format-0 maximum-count fallback and format-1 rejection; HVAR parser validation is being aligned with VVAR.
+**Status:** VERIFIED — repository-root debug.log (Blob SHA ff1c392bb398a336123d8f927bb6bf6aa18ce5e5, 25,144,993 bytes) records a successful pull from 98444c4f6 to 092ae9e51, which includes the HVAR format restriction fix and corrected maximum-domain regression. Formatting, the exact regression, related HVAR/VVAR/DeltaSetIndexMap groups, go vet ./..., and the full local JSONL suite all exited 0. Full-suite event counts: 18,661 run, 18,665 pass, 7 skip, 0 fail; 104,519 JSONL events parsed with no malformed event lines. All six packages with tests reported PASS. Test window: 2026-12-31 08:56:51.467–08:57:24.708 +08:00. Only root debug.log was present; CI was ignored.
 
 **Acceptance:** HVAR and VVAR accept format 0 only. At mapCount 65,535, glyph ID 0xFFFF resolves to the final logical map entry; format 1 is rejected by both parsers.
 
-**Specification reference:** OpenType DeltaSetIndexMap defines a 16-bit count for format 0, a 32-bit count for format 1, and requires indices beyond the map count to use the final logical entry: https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats.
+**Specification reference:** OpenType HVAR and VVAR table-specific requirements restrict DeltaSetIndexMap to format 0: https://learn.microsoft.com/en-us/typography/opentype/spec/hvar and https://learn.microsoft.com/en-us/typography/opentype/spec/vvar. Common DeltaSetIndexMap formats: https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats.
 
 
-### Stage 4824 test correction
+## Font Stage 4825 — keep the no-variation sentinel scoped to DeltaSetIndexMap (2026-12-31)
 
-- Root `debug.log` Blob SHA `f2fb5ebe50af2591eab9bccc478ee5c6b6cb5179` showed `go vet ./...` passed, while the full suite and both targeted test commands failed only in `TestHVARVVARDeltaSetIndexMapMaximumGlyphDomain/format_1_full_16-bit_glyph_domain/VVAR` because VVAR correctly rejects format 1.
-- The current OpenType 1.9.1 HVAR and VVAR specifications both limit their mapping subtables to format 0. The corrected regression tests format 0's maximum count and verifies the last-entry fallback for glyph 0xFFFF; it also asserts both parsers reject format 1. HVAR's missing format check is being fixed. CI is ignored.
+- [x] Audit the ItemVariationStore evaluator and MVAR ValueRecord handling against HVAR/VVAR DeltaSetIndexMap sentinel behavior.
+- [ ] Add boundary regressions proving raw MVAR VariationIndex pairs and direct ItemVariationStore lookups reject (0xFFFF, 0xFFFF) and adjacent near-sentinel pairs; retain the existing HVAR/VVAR map tests proving the exact map sentinel contributes zero.
+- [ ] Run formatting, the focused sentinel-scope regression, related MVAR/ItemVariationStore/HVAR/VVAR tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+
+**Status:** IN PROGRESS — the no-variation sentinel is decoded by DeltaSetIndexMap consumers, while MVAR ValueRecords and direct ItemVariationStore evaluation use raw VariationIndex pairs. The new regression is being added to existing font_test.go; no production behavior should change unless the test exposes a defect.
+
+**Acceptance:** Only DeltaSetIndexMap entries may interpret the exact (0xFFFF, 0xFFFF) pair as “no variation data”. MVAR and direct ItemVariationStore lookups must continue to reject out-of-range raw VariationIndex pairs, including exact and near-sentinel boundaries. No new test file.
