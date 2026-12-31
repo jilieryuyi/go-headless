@@ -8544,6 +8544,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse discovery now performs at most one lower-bound search per touched contour transition rather than one search per distinct point. Monotonic ordering guarantees that points below the current contour end remain in that contour.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `f4d17bf80051f12135e388d4a065f80fa1aeb024`) pulled through `3922e90e0`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Sparse discovery reuses the current contour for clustered points and performs a lower-bound search only when crossing a contour boundary.
 
 **Acceptance:** Sparse points clustered within a contour avoid redundant binary searches; transitions across contour gaps remain correctly resolved; duplicate deltas, IUP results, workspace reset, phantom deltas, and allocation stability remain unchanged.
+
+
+## Font Stage 4922 — use exponential bracketing for sparse contour transitions (2026-12-31)
+
+- [x] Validate Stage 4921 from root `debug.log` (Blob SHA `f4d17bf80051f12135e388d4a065f80fa1aeb024`); it pulled through `3922e90e0` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Mark Stage 4921 complete after confirming points below the current contour end reuse the resolved contour.
+- [x] Identify the remaining transition cost: each contour change still binary-searches the entire remaining suffix, even when the next touched contour is nearby.
+- [x] Replace the full-suffix search with exponential bracketing from the current contour followed by lower-bound binary search inside the bracket.
+- [x] Preserve the fast same-contour path, duplicate suppression, ordered output, phantom filtering, and allocation-free behavior.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Dense runs within a contour require no search; contour transitions use exponential bracketing so nearby transitions avoid scanning or searching the entire remaining contour suffix.
+
+**Acceptance:** Same-contour points, adjacent-contour transitions, widely separated contours, duplicate indices, and phantom-only entries produce the same active contour list and GVAR results; focused correctness and allocation tests pass.
