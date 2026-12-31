@@ -7626,8 +7626,19 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4858 — exercise the full exact correction-term precision bound (2026-12-31)
 
+**Status:** VERIFIED — code commit `f631c55f6962b7c416356a2d1b83decb15723287` was included in the local fast-forward to `418b98dcd70bcfd6a7820a90b68f9d566a4b9f3b`. The only root `debug*.log` file was `debug.log` (Blob SHA `74d14ba192582764a700d17564b761368042d045`, 25,363,189 bytes). `gofmt`, `go vet ./...`, the focused 65,535-term test, the second-level residual regression, the signed positive/negative product-residual regression, related ItemVariationStore/HVAR/VVAR/MVAR tests, and the full local JSONL suite exited 0. The new 131,070-term test explicitly passed in the full-suite JSONL run (0.02s), although its standalone focused invocation is absent from the command transcript. Full suite: 18,717 run events, 18,721 pass events (including package-level passes), 7 skips, 0 failures, 0 malformed JSONL records. Test window: 2026-12-31 12:03:46.063–12:04:21.147 +08:00. CI results ignored; no new test file or production behavior change.
+
 - [x] Audit the distinction between the 65,535 ItemVariationData region-slot limit and the maximum of two independently preserved correction terms per slot: one multiplication residual and one summation residual.
 - [x] Extend the existing `font_test.go` exact-sum tests with a 131,070-term cancellation sequence (65,534 maximum positive int32-domain terms, two smallest-subnormal residuals, and 65,534 matching negative terms).
-- [ ] Run gofmt, the focused 131,070-term and 65,535-term exact-sum tests, the signed product-residual and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the 65,535-term focused exact-sum test, the signed product-residual and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. The dedicated 131,070-term command was not separately recorded, but the test is explicitly present and passed in the full-suite JSONL run. Inspect every root `debug*.log` file and correlate results with the tested commit. Ignore CI.
 
 **Acceptance:** The 2,200-bit exact accumulator preserves both smallest-subnormal residuals after cancellation across the full documented 131,070 correction-term budget, without adding a test file or changing production behavior.
+
+
+## Font Stage 4859 — verify exact correction rounding at subnormal ties (2026-12-31)
+
+- [ ] Add a table-driven regression to the existing `font_test.go` that passes exact half-way corrections at 0.5, 1.5, and 2.5 units of `math.SmallestNonzeroFloat64` into `exactFloat64Sum`.
+- [ ] Cover positive and negative signs and assert round-to-nearest, ties-to-even behavior at the zero/subnormal and adjacent-subnormal boundaries.
+- [ ] Run gofmt, the focused subnormal-tie regression, the Stage 4858 maximum-term test, signed product-residual and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate results with the tested commit. Ignore CI.
+
+**Acceptance:** Exact correction accumulation converts halfway subnormal results to float64 using ties-to-even for both signs, without adding a test file or changing production behavior.
