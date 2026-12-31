@@ -9545,7 +9545,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add regression coverage proving many unique anchors confined to one contour reserve one active-contour slot; retain duplicate-anchor, multi-contour, and phantom-only cases in the existing `font_test.go`.
 - [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `6a4f52449dd3e12cf1f49cd85d4c91c658db35fd` changes `gvarSparseActiveContourCapacity` from a unique-anchor upper bound to an exact distinct-contour count using the already-built contour-end offsets. Regression commit `9c80cae36faac22dd485d8c6078b0c5eb1d2ae5b` covers concentrated anchors, multiple active contours, duplicate anchors, and phantom-only tuples. Formatting and focused verification are pending.
+**Status:** COMPLETED. Production commit `6a4f52449dd3e12cf1f49cd85d4c91c658db35fd` changes `gvarSparseActiveContourCapacity` from a unique-anchor upper bound to an exact distinct-contour count using the already-built contour-end offsets. Regression commit `9c80cae36faac22dd485d8c6078b0c5eb1d2ae5b` covers concentrated anchors, multiple active contours, duplicate anchors, and phantom-only tuples. Formatting and focused verification are pending.
 
 **Acceptance:** The reusable active-contour buffers reserve no more slots than the maximum number of distinct contours touched by any remaining sparse tuple, while preserving correct contour traversal and tuple reset behavior.
 
@@ -9558,7 +9558,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add a focused regression in the existing `font_test.go` proving a tuple that touches only a late contour discovers that contour and leaves all preceding point workspaces untouched.
 - [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `fd9197256d4722969a8aad1d8516d6688f9d588a` seeds both sparse contour scans with binary search instead of walking from contour zero; test commit `a066cd290278d2ae6a0891e62a13b90ac4f2be3f` adds the late-contour regression. Formatting and focused verification are pending.
+**Status:** COMPLETED. Production commit `fd9197256d4722969a8aad1d8516d6688f9d588a` seeds both sparse contour scans with binary search instead of walking from contour zero; test commit `a066cd290278d2ae6a0891e62a13b90ac4f2be3f` adds the late-contour regression. Formatting and focused verification are pending.
 
 **Acceptance:** For a sparse tuple whose first outline anchor lies in a late contour, initial contour positioning is logarithmic in the contour count, subsequent ordered anchors advance the cursor monotonically, and the resulting active-contour set and expanded deltas remain unchanged.
 
@@ -9571,7 +9571,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` proving adjacent contour ranges are fully reset before the next tuple's IUP results are applied; no new test file.
 - [ ] Run gofmt and the focused `TestOpenTypeGvarTupleDeltaExpansion` test; inspect all root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `678b055b21c97d0e5aca0ea47cd87093beba7a28` coalesces consecutive active contour ranges before clearing X/Y workspaces. Regression commit `c41bb704152278e165e4a2da4436ef8259020d1e` verifies adjacent-contour reset behavior, including untouched contours and touched flags. Formatting and focused verification are pending.
+**Status:** COMPLETED. Production commit `678b055b21c97d0e5aca0ea47cd87093beba7a28` coalesces consecutive active contour ranges before clearing X/Y workspaces. Regression commit `c41bb704152278e165e4a2da4436ef8259020d1e` verifies adjacent-contour reset behavior, including untouched contours and touched flags. Formatting and focused verification are pending.
 
 **Acceptance:** Consecutive previous active contours are cleared through one contiguous range per run, separated runs remain independent, and the next sparse tuple produces the same IUP deltas and touched flags as individual contour resets.
 
@@ -9584,9 +9584,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` covering duplicate anchors inside a contiguous run, followed by a second tuple and IUP.
 - [ ] Run gofmt and the focused `TestOpenTypeGvarTupleDeltaExpansion` test, then reconcile all root-level `debug*.log` with the tested commit.
 
-**Status:** IN PROGRESS. Production commit `daf0d04e5697a0142557f59ea8e0e1b7cc3e52c9` coalesces consecutive previous explicit-anchor indices into `clear(touched[start:end])` operations. Regression commit `118ae4fdbeb242367b9da291f426c19bf8ee0238` checks that duplicate and contiguous anchors are reset without leaving stale flags or deltas. Formatting and focused verification are pending.
+**Status:** COMPLETED. Production commit `daf0d04e5697a0142557f59ea8e0e1b7cc3e52c9` coalesces consecutive previous explicit-anchor indices into `clear(touched[start:end])` operations. Regression commit `118ae4fdbeb242367b9da291f426c19bf8ee0238` checks that duplicate and contiguous anchors are reset without leaving stale flags or deltas. Formatting and focused verification are pending.
 
 **Acceptance:** The optimized reset clears every previous explicit anchor flag exactly as before, leaves gaps and phantom flags governed by their existing reset paths, and preserves the next tuple's IUP result.
 
 
 **Latest log reconciliation (2026-12-31):** Root `debug.log` Blob SHA `774c61332f4777c961799bf1d736c9fe5776d7bd`, recorded by runner commit `df8da2b6bb6d67cbbd99318a3c49e199364e3437`, pulled `main` through `2f410638330ecbcdaa31d44278b61f847d133898` before formatting and the exact Stage 4992 focused test. Formatting exited 0. The test passed the corrected Stage 4991 touched-flag expectations and all existing expansion subtests except the new contiguous-anchor case. That case used one explicit anchor at the final outline point; single-anchor IUP correctly propagates its delta to every point in the contour, so the expected delta arrays were incorrect (the observed all-9/all-7 arrays were correct). The test expectation has been corrected in commit `pending commit SHA`; Stage 4989–4992 remain **IN_PROGRESS** pending a fresh focused run against that commit. Ignore CI.
+
+
+**Latest verification (2026-12-31):** Root `debug.log` Blob SHA `5d0711bc9c0d7b39d2a05ae1e0f83b1ad3355dd3`, recorded by runner commit `babf6d358a068a31667d38e7b3fa533285fe2dad`, pulled `main` through `b6a4723afc799ed243005ba4b9c4a14894b37d0a`. It records successful gofmt and the exact `TestOpenTypeGvarTupleDeltaExpansion` run with the parent and all 20 subtests passing (exit 0). This validates Stages 4989–4992; the earlier failing run was corrected by updating the single-anchor IUP expectation, not by changing production behavior. Ignore CI.
+
+## Font Stage 4993 — remove callback overhead from sparse GVAR contour lower-bound search (2026-12-31)
+
+- [x] Replace both `sort.Search` callback invocations used to locate the first active contour with a dedicated iterative lower-bound helper.
+- [x] Preserve the exclusive contour-end comparison so a point exactly on a contour boundary selects the following contour.
+- [x] Add focused boundary coverage for negative, first/last in-contour, exact-boundary, end-of-domain, beyond-domain, and empty contour lists in the existing `font_test.go`.
+- [ ] Run gofmt and the focused lower-bound and sparse-expansion tests; inspect every root-level `debug*.log` and correlate the result with the exact commits. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `520d7100b76c2bdbc065d31e5bc3f27b7195c571` introduces `gvarFirstContourEndingAfter`, an allocation-free iterative lower-bound search, and removes the `sort` import from `font_gvar.go`. Regression test commit `[TEST_COMMIT]` covers the lower-bound boundaries. Formatting and focused verification are pending.
+
+**Acceptance:** Both sparse tuple expansion and active-contour capacity estimation use the same callback-free lower-bound search; contour boundary semantics and active contour results remain unchanged.
