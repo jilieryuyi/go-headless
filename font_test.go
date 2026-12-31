@@ -47598,6 +47598,33 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 }
 
 func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
+	t.Run("duplicate sparse simple-glyph deltas retain wide sums", func(t *testing.T) {
+		const duplicateCount = 70000
+		points := make([]uint16, duplicateCount)
+		xDeltas := make([]int16, duplicateCount)
+		yDeltas := make([]int16, duplicateCount)
+		for i := range points {
+			xDeltas[i] = 32767
+			yDeltas[i] = -32768
+		}
+		tuple := decodedGvarTupleVariation{points: points, xDeltas: xDeltas, yDeltas: yDeltas}
+		got, err := expandGvarTupleDeltas([]GlyphPoint{{X: 0, Y: 0, OnCurve: true}}, []int{1}, &tuple)
+		maxInt := int64(^uint(0) >> 1)
+		if maxInt == 1<<63-1 {
+			want := []GlyphPoint{{X: int(int64(duplicateCount) * 32767), Y: int(-int64(duplicateCount) * 32768)}, {}, {}, {}, {}}
+			if err != nil {
+				t.Fatalf("expand wide simple-glyph duplicate sums: %v", err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("expanded simple-glyph duplicate sums = %#v, want %#v", got, want)
+			}
+			return
+		}
+		if err == nil || !strings.Contains(err.Error(), "exceeds platform int range") {
+			t.Fatalf("expand sums beyond 32-bit int range error = %v, want platform-int range error", err)
+		}
+	})
+
 	base := GlyphOutline{Contours: [][]GlyphPoint{{
 		{X: 0, Y: 0, OnCurve: true},
 		{X: 10, Y: 10},
