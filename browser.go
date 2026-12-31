@@ -354,6 +354,9 @@ func (c *BrowserContext) Close() error {
 	if c.closed {
 		done := c.closeDone
 		c.mu.Unlock()
+		if pageLifecycleCallbacksActive() {
+			return nil
+		}
 		if done != nil {
 			<-done
 		}
@@ -402,6 +405,9 @@ func (b *Browser) Close() error {
 	if b.closed {
 		done := b.closeDone
 		b.mu.Unlock()
+		if pageLifecycleCallbacksActive() {
+			return nil
+		}
 		if done != nil {
 			<-done
 		}
