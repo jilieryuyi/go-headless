@@ -7326,8 +7326,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing multi-axis VariationRegion/ItemVariationStore regression in `font_test.go`; do not add a test file.
 - [x] Verify an ignored cross-zero first axis does not prevent a later ordinary axis outside its support from zeroing the region scalar.
 - [x] Verify an ignored cross-zero second axis does not prevent an earlier ordinary axis outside its support from zeroing the region scalar.
-- [ ] Run gofmt, the focused VariationRegion scalar/delta regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
+- [x] Run gofmt, the focused VariationRegion scalar/delta regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
 
-**Status:** IN PROGRESS — adds complementary zero-contribution cases to the existing axis-order tests. The active axis must retain normal support gating even when a different axis is ignored by the cross-zero exception. Test-only change; no new test file.
+**Status:** VERIFIED — root `debug.log` Blob SHA `3396310e8f01af5a86122a3cb2117f77fd283ba1` (25,510,120 bytes) records checkout from `9ceddca17a94a2e983cdaf18f80bf88a2535931d` to tested source commit `e69b6c2a0f1a7666c235f2b3702cc4563a6d2d9d`, followed by `go vet ./...`, gofmt, the focused multi-axis scalar/delta test, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, and the full local JSONL suite. Both new outside-support cases passed through `variationRegionScalar` and `evaluateDelta`, each producing zero contribution. All seven command boundaries recorded `exit 0`; full suite: 18,687 run events, 18,685 pass events, 7 skip events, 0 failures, six package-level PASS events, and no malformed JSONL records. Test window: 2026-12-31 09:47:50.978–09:48:24.834 +08:00. The subsequent `cc6d07321dee119a62f9a00d6a6a643229692596` commit changes only root `debug.log`; tested source remains unchanged. Only root `debug.log` was present; CI ignored.
 
 **Acceptance:** Cross-zero omission is axis-local. Any other axis whose coordinate lies outside its support still forces the complete VariationRegion scalar and corresponding ItemVariationStore delta contribution to zero.
+
+
+## Font Stage 4834 — ignore multiple cross-zero axes independently (2026-12-31)
+
+- [x] Extend the existing multi-axis VariationRegion/ItemVariationStore test in `font_test.go`; do not add a test file.
+- [x] Cover a three-axis region with cross-zero support tuples in two separate axis positions and an ordinary interpolating axis between them.
+- [x] Verify the two ignored axes remain neutral while the ordinary axis contributes its scalar to both VariationRegion evaluation and ItemVariationStore delta evaluation.
+- [ ] Run gofmt, the focused VariationRegion scalar/delta regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
+
+**Status:** IN PROGRESS — extends the axis-local cross-zero rule from one ignored axis to multiple ignored axes in a single region. Test-only change; no new test file.
+
+**Acceptance:** Multiple cross-zero axes do not compound into an invalid whole-region result or suppress an ordinary axis. With a 0.5 active-axis scalar and delta 8, the evaluated region scalar is 0.5 and the resulting delta is 4.

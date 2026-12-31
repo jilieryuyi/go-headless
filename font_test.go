@@ -24973,6 +24973,37 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		})
 	}
 
+	// Multiple cross-zero axes are independently neutral, even when
+	// an ordinary interpolating axis sits between them.
+	tripleRegion := variationRegion{Axes: []variationRegionAxis{
+		{Start: -1, Peak: 0.5, End: 1},
+		{Start: 0, Peak: 0.5, End: 1},
+		{Start: -1, Peak: -0.5, End: 1},
+	}}
+	tripleCoordinates := []float64{-1, 0.25, 1}
+	tripleScalar, err := variationRegionScalar(tripleRegion, tripleCoordinates)
+	if err != nil {
+		t.Fatalf("evaluate region with multiple cross-zero axes: %v", err)
+	}
+	if math.Abs(tripleScalar-0.5) > 1e-9 {
+		t.Fatalf("region scalar with multiple cross-zero axes = %v, want 0.5", tripleScalar)
+	}
+	tripleStore := &itemVariationStore{
+		AxisCount: 3,
+		Regions:   []variationRegion{tripleRegion},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{8}},
+		}},
+	}
+	tripleDelta, err := tripleStore.evaluateDelta(0, 0, tripleCoordinates)
+	if err != nil {
+		t.Fatalf("evaluate ItemVariationStore delta with multiple cross-zero axes: %v", err)
+	}
+	if math.Abs(tripleDelta-4) > 1e-9 {
+		t.Fatalf("ItemVariationStore delta with multiple cross-zero axes = %v, want 4", tripleDelta)
+	}
+
 	multiStore := &itemVariationStore{
 		AxisCount: 2,
 		Regions: []variationRegion{
