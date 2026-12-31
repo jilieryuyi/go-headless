@@ -8528,6 +8528,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active-contour discovery now chooses between a monotonic cursor for dense lists and suffix lower-bound search for sparse lists. The selection is deterministic and adds no scratch allocation.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `c2dc54203b4bd4361d962da2d184a4c2421a0693`) pulled through `1047b1bc0`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Active-contour discovery now chooses between a monotonic cursor for dense lists and suffix lower-bound search for sparse lists. The selection is deterministic and adds no scratch allocation.
 
 **Acceptance:** Both sparse and dense point distributions discover the same ordered contour set; duplicate deltas, IUP output, reset isolation, phantom deltas, and allocation stability remain unchanged.
+
+
+## Font Stage 4921 — reuse the current contour bound during sparse binary discovery (2026-12-31)
+
+- [x] Validate Stage 4920 from root `debug.log` (Blob SHA `c2dc54203b4bd4361d962da2d184a4c2421a0693`); it pulled through `1047b1bc0` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Mark Stage 4920 complete after confirming both discovery strategies preserve ordered active contours and duplicate handling.
+- [x] Identify redundant searches in the sparse branch: after resolving a point to the current contour, subsequent increasing point indices below that contour's end are already known to belong to the same contour.
+- [x] Reuse the current contour-end bound and skip lower-bound search until a point reaches or passes that end.
+- [x] Keep the monotonic dense-list path, duplicate suppression, phantom filtering, and allocation-free behavior unchanged.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse discovery now performs at most one lower-bound search per touched contour transition rather than one search per distinct point. Monotonic ordering guarantees that points below the current contour end remain in that contour.
+
+**Acceptance:** Sparse points clustered within a contour avoid redundant binary searches; transitions across contour gaps remain correctly resolved; duplicate deltas, IUP results, workspace reset, phantom deltas, and allocation stability remain unchanged.
