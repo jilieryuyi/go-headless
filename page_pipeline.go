@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
@@ -234,6 +235,11 @@ type NetworkEvent struct {
 	Err error
 }
 
+type pageNetworkObserver struct {
+	callback func(NetworkEvent)
+	active atomic.Bool
+}
+
 type pageNetworkHookFetcher struct {
 	page *Page
 	next ResourceFetcher
@@ -288,11 +294,11 @@ func (p *Page) dispatchNetworkEvent(event NetworkEvent) error {
 		return nil
 	}
 	p.jsMu.Lock()
-	callbacks := append([]func(NetworkEvent){}, p.onNetworkEvent...)
+	callbacks := append([]*pageNetworkObserver(nil), p.onNetworkEvent...)
 	p.jsMu.Unlock()
 	var callbackErrors []error
-	for _, callback := range callbacks {
-		if callback == nil {
+	for _, observer := range callbacks {
+		if observer == nil || !observer.active.Load() || observer.callback == nil {
 			continue
 		}
 		callbackEvent := event
@@ -305,7 +311,7 @@ func (p *Page) dispatchNetworkEvent(event NetworkEvent) error {
 					callbackErrors = append(callbackErrors, fmt.Errorf("network hook panicked: %v", recovered))
 				}
 			}()
-			callback(callbackEvent)
+			observer.callback(callbackEvent)
 		}()
 	}
 	return errors.Join(callbackErrors...)
