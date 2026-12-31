@@ -8142,3 +8142,20 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `9eb672c4430aeace33f20649fa1b1fbae4830391`; regression-test commit: `b37056a1bbd5aeb312b1fe6e965acc935e90eec4`.
 
 **Acceptance:** Simple-glyph sparse duplicate deltas are summed without int32 overflow, IUP interpolation preserves wide values, and conversion to platform-sized GlyphPoint coordinates is checked.
+
+
+## Font Stage 4899 — add an allocation-free checked fast path for wide GVAR IUP (2026-12-31)
+
+- [x] Add a checked int64 interpolation fast path for wide simple-glyph IUP endpoint deltas, reusing overflow-safe subtraction, multiplication, and addition helpers.
+- [x] Preserve the exact `big.Int` implementation as the fallback whenever a denominator, delta difference, product, or numerator cannot be represented in int64.
+- [x] Preserve nearest-integer, ties-away-from-zero rounding in both paths.
+- [x] Add focused tests in the existing `font_test.go` for exact wide interpolation, zero allocations on the common path, and fallback after intermediate overflow.
+- [x] Keep the change in existing font source and test files; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused IUP contour interpolation test and the simple-glyph GVAR tuple expansion test.
+- [ ] Re-run the composite GVAR selector to ensure no neighboring variation behavior regressed.
+- [ ] Inspect fresh root-level `debug*.log` output and correlate the tested commit with this stage. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `ca1b8dd918d066749a34dee306c591168cb75c58`; test commit: `499a8b7095c2c6cbea5e5df1382a98620038e807`.
+
+**Acceptance:** Typical wide-delta IUP interpolation performs no heap allocations while retaining exact overflow fallback and existing rounding semantics.
