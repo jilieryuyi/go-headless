@@ -1341,6 +1341,11 @@ func interpolateGvarIUPDeltaWideInt64(x1, x2, x int, d1, d2 int64) (int64, bool)
 // An all-zero sparse tuple interpolates only zero anchors, so its IUP result
 // is also zero and no sparse expansion workspace is required.
 func gvarTupleHasNonzeroDeltas(tuple *decodedGvarTupleVariation) bool {
+	// Malformed lengths must fall through to the normal validator rather
+	// than indexing a missing axis entry here.
+	if len(tuple.xDeltas) != len(tuple.yDeltas) {
+		return true
+	}
 	for i := range tuple.xDeltas {
 		if tuple.xDeltas[i] != 0 || tuple.yDeltas[i] != 0 {
 			return true
