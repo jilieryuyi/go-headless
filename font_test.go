@@ -48008,6 +48008,25 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 }
 
 func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
+	t.Run("wide contour interpolation reads outline points without coordinate copies", func(t *testing.T) {
+		points := make([]GlyphPoint, 128)
+		deltas := make([]int64, len(points))
+		touched := make([]bool, len(points))
+		for i := range points {
+			points[i].X = i
+			points[i].Y = len(points) - i
+		}
+		touched[0], touched[len(touched)-1] = true, true
+		deltas[len(deltas)-1] = int64(len(deltas) - 1)
+		allocs := testing.AllocsPerRun(100, func() {
+			if err := iupInterpolateGlyphContourDeltasInt64(points, true, deltas, touched); err != nil {
+				t.Fatalf("wide point-backed IUP interpolation failed: %v", err)
+			}
+		})
+		if allocs != 0 {
+			t.Fatalf("wide point-backed IUP interpolation allocations = %v, want 0", allocs)
+		}
+	})
 	t.Run("wide delta int64 fast path avoids allocations", func(t *testing.T) {
 		if got, ok := interpolateGvarIUPDeltaWideInt64(0, 10, 5, 3000000000, 7000000000); !ok || got != 5000000000 {
 			t.Fatalf("wide int64 interpolation = %d, fastPath=%v; want 5000000000, true", got, ok)
