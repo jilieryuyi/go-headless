@@ -3021,6 +3021,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			// Dispatch before releasing its completion signal so Navigate
 			// cannot return while the Page is observably still Closing.
 			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+			close(p.closeDone)
 		}
 		close(navigationDone)
 	}()
@@ -4380,10 +4381,11 @@ func (p *Page) Close() error {
 		p.closeDone = make(chan struct{})
 	}
 	if p.closed {
-		// Lifecycle observers run synchronously inside the first Close call.
-		// A repeated call from one of those observers must not wait for the
-		// callback (and therefore the first Close) to return.
+		done := p.closeDone
 		p.navigation.mu.Unlock()
+		if done != nil {
+			<-done
+		}
 		return nil
 	}
 	p.closed = true
@@ -4544,10 +4546,10 @@ func (p *Page) Close() error {
 		if publishPageClosed {
 			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
 		}
+		close(p.closeDone)
 	}
 	// When navigations are active, the last transaction to unwind publishes
-	// PageClosed itself before signaling its caller. This avoids a detached
-	// waiter racing the navigation return while keeping Close callback-safe.
+	// PageClosed itself before signaling its caller and then closes closeDone.
 	return nil
 }
 
