@@ -1397,7 +1397,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	accumY := make([]float64, len(flat)+4)
 	compensationX := make([]float64, len(flat)+4)
 	compensationY := make([]float64, len(flat)+4)
-	exactCorrectionX, exactCorrectionY := make([]big.Float, pointCount), make([]big.Float, pointCount)
+	exactCorrectionX, exactCorrectionY := make([]big.Float, len(flat)+4), make([]big.Float, len(flat)+4)
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
 	for tupleIndex := range tuples {
