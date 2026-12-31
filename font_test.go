@@ -77574,28 +77574,43 @@ func TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage(t *testin
 	coordinates := []float64{0.5}
 	oneTuple := makeTuples(1)
 	manyTuples := makeTuples(8)
+	var oneOutline, manyOutline GlyphOutline
+	var onePhantom, manyPhantom [4]GlyphPoint
+	var oneErr, manyErr error
 	oneAllocs := testing.AllocsPerRun(100, func() {
-		if _, _, err := applyGvarTupleVariationsToOutline(outline, oneTuple, coordinates); err != nil {
-			t.Fatalf("apply one all-points tuple: %v", err)
-		}
+		oneOutline, onePhantom, oneErr = applyGvarTupleVariationsToOutline(outline, oneTuple, coordinates)
 	})
 	manyAllocs := testing.AllocsPerRun(100, func() {
-		got, phantom, err := applyGvarTupleVariationsToOutline(outline, manyTuples, coordinates)
-		if err != nil {
-			t.Fatalf("apply multiple all-points tuples: %v", err)
-		}
-		want := GlyphOutline{Contours: [][]GlyphPoint{{
-			{X: 8, Y: -8, OnCurve: true},
-			{X: 26, Y: -6, OnCurve: true},
-		}}}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("multiple all-points tuple outline = %#v, want %#v", got, want)
-		}
-		wantPhantom := [4]GlyphPoint{{X: 24, Y: -24}, {X: 32, Y: -32}, {X: 40, Y: -40}, {X: 48, Y: -48}}
-		if phantom != wantPhantom {
-			t.Fatalf("multiple all-points tuple phantom deltas = %#v, want %#v", phantom, wantPhantom)
-		}
+		manyOutline, manyPhantom, manyErr = applyGvarTupleVariationsToOutline(outline, manyTuples, coordinates)
 	})
+	if oneErr != nil {
+		t.Fatalf("apply one all-points tuple: %v", oneErr)
+	}
+	if manyErr != nil {
+		t.Fatalf("apply multiple all-points tuples: %v", manyErr)
+	}
+	wantOne := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: 1, Y: -1, OnCurve: true},
+		{X: 12, Y: 8, OnCurve: true},
+	}}}
+	if !reflect.DeepEqual(oneOutline, wantOne) {
+		t.Fatalf("one all-points tuple outline = %#v, want %#v", oneOutline, wantOne)
+	}
+	wantMany := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: 8, Y: -8, OnCurve: true},
+		{X: 26, Y: -6, OnCurve: true},
+	}}}
+	if !reflect.DeepEqual(manyOutline, wantMany) {
+		t.Fatalf("multiple all-points tuple outline = %#v, want %#v", manyOutline, wantMany)
+	}
+	wantOnePhantom := [4]GlyphPoint{{X: 3, Y: -3}, {X: 4, Y: -4}, {X: 5, Y: -5}, {X: 6, Y: -6}}
+	if onePhantom != wantOnePhantom {
+		t.Fatalf("one all-points tuple phantom deltas = %#v, want %#v", onePhantom, wantOnePhantom)
+	}
+	wantManyPhantom := [4]GlyphPoint{{X: 24, Y: -24}, {X: 32, Y: -32}, {X: 40, Y: -40}, {X: 48, Y: -48}}
+	if manyPhantom != wantManyPhantom {
+		t.Fatalf("multiple all-points tuple phantom deltas = %#v, want %#v", manyPhantom, wantManyPhantom)
+	}
 	if manyAllocs != oneAllocs {
 		t.Fatalf("all-points tuple allocations grew with tuple count: one=%v, eight=%v", oneAllocs, manyAllocs)
 	}
