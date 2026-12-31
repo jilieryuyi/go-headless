@@ -1316,7 +1316,11 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		)
 		childResources = append(childResources, importCandidate.loadedResources...)
 		if importErr != nil {
-			embeddedStyleErr = importErr
+			if navigationCtx.Err() != nil {
+				embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err())
+			} else {
+				embeddedStyleErr = importErr
+			}
 			return
 		}
 		if expandedSource != source {

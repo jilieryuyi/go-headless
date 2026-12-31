@@ -39479,3 +39479,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused Stage 2/3 regressions and inspect all root debug*.log files against this source commit. Ignore CI.
 
 **Status:** Stage 2 and Stage 3 baseline regressions VERIFIED against 96f5d8c; observer/fetch generation hardening IMPLEMENTED and pending local re-verification.
+
+
+## Navigation Stage 4 — preserve supersession classification for embedded CSS imports (2027-01-01)
+
+- [x] Trace the child-frame embedded `<style>` import expansion error path and identify that it returned import-expansion errors directly, unlike external stylesheet imports.
+- [x] Normalize errors to the frame navigation cancellation/supersession classification when the navigation context is canceled during embedded import expansion.
+- [x] Add a regression using an inline `@import` whose parser starts a replacement navigation; assert the old candidate reports supersession and the replacement document remains committed. Keep the test in `page_test.go`.
+- [ ] Run gofmt and the focused embedded/external CSS-import and late-resource cancellation regressions against this commit; inspect all root `debug*.log` files and correlate the tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** Embedded and external child-frame stylesheet import expansion report consistent cancellation/supersession semantics, and a stale candidate cannot obscure the replacement navigation outcome.

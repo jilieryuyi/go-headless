@@ -27072,6 +27072,57 @@ func (f *cancelOnCloseChildFrameFetcher) Fetch(_ context.Context, request Resour
 // TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus verifies
 // cancellation is not misreported as an HTTP error when a fetcher returns a
 // completed non-success response at the same time the navigation is canceled.
+// TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport verifies
+// inline stylesheet imports preserve child-navigation supersession classification.
+func TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><head><style>@import url(\"/nested.css\"); p { color: red; }</style></head><body>old</body></html>")
+		case "/nested.css":
+			_, _ = io.WriteString(w, "p { color: blue; }")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	var replacementErr error
+	page.pipeline.stylesheetProcessor = &cancelOnSecondStylesheetParse{
+		onSecondParse: func() {
+			replacementErr = child.Navigate(context.Background(), server.URL+"/replacement")
+		},
+	}
+
+	oldErr := child.Navigate(context.Background(), server.URL+"/child")
+	if replacementErr != nil {
+		t.Fatalf("replacement child navigation: %v", replacementErr)
+	}
+	if oldErr == nil || !strings.Contains(oldErr.Error(), "superseded by a newer navigation") {
+		t.Fatalf("old child navigation error = %v, want superseded navigation error", oldErr)
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "replacement" {
+		t.Fatalf("committed child content = %q, want replacement", got)
+	}
+}
+
 func TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/parent" {
