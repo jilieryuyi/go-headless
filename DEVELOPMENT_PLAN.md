@@ -7639,11 +7639,20 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add a table-driven regression to the existing `font_test.go` that passes exact half-way corrections at 0.5, 1.5, and 2.5 units of `math.SmallestNonzeroFloat64` into `exactFloat64Sum`.
 - [x] Cover positive and negative signs and assert round-to-nearest, ties-to-even behavior at the zero/subnormal and adjacent-subnormal boundaries.
-- [x] Inspect the root `debug.log` feedback (Blob SHA `c8a8dc0d06e256b081c2ea9205cdc224ef496ee4`): the focused regression failed for both signs at the 1.5- and 2.5-unit cases. The observed result was one subnormal unit. The 0.5-unit-to-zero cases passed.
-- [x] Fix exact subnormal conversion in `font_variations.go`: retain the 2,200-bit exact sum, convert subnormal magnitudes to integer multiples of 2^-1074, and explicitly apply round-to-nearest, ties-to-even using quotient/remainder arithmetic. Preserve the sign when a negative nonzero value rounds to zero. Normal values continue through `big.Float.Float64`. Production fix: `5880765d99285ab971b538128c54aab0bebb04dc`.
-- [x] Correct the regression fixture's binary exponent: `SetMantExp` takes the exponent of the supplied fraction directly, so `magnitude/2` must use exponent -1073 (not -1074) to encode 0.5, 1.5, and 2.5 units of 2^-1074. The old fixture encoded 0.25, 0.75, and 1.25 units; the one-unit results were correct for those constructed values. Test-only correction: `bca92c44b50e266c76512dd4f6c21c8907bce34b`.
-- [ ] Run gofmt, the focused subnormal-tie regression, the Stage 4858 maximum-term test, signed product-residual and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate results with the tested commit. Ignore CI.
-
-**Status:** PRODUCTION FIX COMMITTED; REGRESSION FIX COMMITTED; LOCAL VALIDATION PENDING. The four failures in the latest `debug.log` were caused by a test fixture scaled by an extra factor of 1/2, not by the conversion helper. Do not mark this stage complete until a fresh local run includes both commits and the full root-log set is checked. No new test file or dependency was added.
+- [x] Inspect the root `debug.log` feedback (Blob SHA `c8a8dc0d06e256b081c2ea9205cdc224ef496ee4`), identify the incorrectly scaled initial fixture, and correct its exponent to -1073. Test correction: `bca92c44b50e266c76512dd4f6c21c8907bce34b`.
+- [x] Implement exact subnormal conversion in `font_variations.go`, including quotient/remainder ties-to-even and signed-zero preservation. Production fix: `5880765d99285ab971b538128c54aab0bebb04dc`.
+- [x] Run gofmt, focused subnormal-tie tests, maximum correction-term tests, signed product/second-level residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Root listing contained only `debug.log`; Blob SHA `fa209bc4b4d7c76daad4bc393f251867b07b438b`. The corrected six subtests passed; full suite and vet exited 0. CI ignored.
+ 
+**Status:** COMPLETE. Validation log was produced after both source and regression-fix commits; no test failures were recorded. No new test file or dependency was added.
 
 **Acceptance:** Exact correction accumulation converts halfway subnormal results to float64 using ties-to-even for both signs, including signed zero, without adding a test file or changing normal-range rounding behavior.
+
+## Font Stage 4860 — verify ties-to-even at the subnormal/normal transition (2026-12-31)
+
+- [x] Add boundary-focused regressions to the existing `font_test.go` for exact midpoints immediately below the largest subnormal and between the largest subnormal and minimum normal.
+- [x] Cover both positive and negative values and assert the exact IEEE-754 result bits.
+- [ ] Run gofmt, the focused boundary test, the Stage 4859 tie regression, related exact-sum and variation-store tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. No new test file or dependency was added.
+
+**Acceptance:** Exact ties on both sides of the subnormal/normal transition round to the even adjacent float for both signs, including the minimum-normal boundary.
