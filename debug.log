@@ -6,30 +6,28 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4caa124a5..7a78d77a6  main       -> origin/main
-Updating 4caa124a5..7a78d77a6
+   8d326d1d4..99ba6b1c9  main       -> origin/main
+Updating 8d326d1d4..99ba6b1c9
 Fast-forward
- DEVELOPMENT_PLAN.md |  18 ++++++
- page.go             |  40 ++++++------
- page_test.go        | 178 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 217 insertions(+), 19 deletions(-)
+ DEVELOPMENT_PLAN.md | 12 ++++++++++++
+ page.go             | 24 ++++++++++++++++++++++++
+ page_test.go        | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 85 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession|TestChildFrameNavigationClassifiesLateStylesheetParserErrorAfterSupersession|TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing|TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigationStopsAfterStylesheetObserverStartsReplacement|TestChildFrameNavigationClassifiesLateStylesheetParserErrorAfterSupersession|TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession|TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing|TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport)$' -count=1 -v -timeout=180s =====
 === RUN   TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing
---- PASS: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.02s)
+--- PASS: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.01s)
 === RUN   TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport
 --- PASS: TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport (0.00s)
 === RUN   TestChildFrameNavigationClassifiesLateStylesheetParserErrorAfterSupersession
 --- PASS: TestChildFrameNavigationClassifiesLateStylesheetParserErrorAfterSupersession (0.00s)
 === RUN   TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession
 --- PASS: TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession (0.00s)
+=== RUN   TestNavigationStopsAfterStylesheetObserverStartsReplacement
+--- PASS: TestNavigationStopsAfterStylesheetObserverStartsReplacement (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.497s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+ok  	github.com/jilieryuyi/go-headless	0.120s
 
 ===== exit 0 =====
