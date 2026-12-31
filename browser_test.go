@@ -672,7 +672,7 @@ func TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch(t *testing.T) {
 			case <-time.After(2 * time.Second):
 				t.Fatal("Page.Done was not published after terminal dispatch")
 			}
-			ownerDone := contextDone
+			ownerDone = contextDone
 			if ownerKind == "browser" {
 				ownerDone = browserDone
 			}
