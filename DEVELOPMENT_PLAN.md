@@ -40077,3 +40077,23 @@ go test -p 1 . -run '^(TestPageNetwork.*|TestPageResourceTask.*|TestPageResource
 gofmt -w page.go page_pipeline.go page_pipeline_test.go
 go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetwork.*|TestPageResourceTask.*|TestPageResourceTasks.*|TestPageResourceProcessor.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Observer registry regression — repeated command-pattern mismatch — 2027-01-01
+
+- [x] Inspect all root `debug*.log` files: only `debug.log` exists (Blob SHA `5e6ef22439ac007b96a8ce233dc2e3f7b1bc85d2`).
+- [x] Confirm the log pulled `main` through `c8aae3334adcc788d34f0d944c908b206f045fa2`, so the corrected cancellation counters and the latest plan note were present in the tested checkout.
+- [x] Confirm `gofmt -w page_pipeline_test.go` succeeded and both resource-task tracker tests passed.
+- [x] Confirm the test command again used single-dot patterns (`TestPageNetwork.`, `TestPageResourceTask.`, `TestPageResourceTasks.`, `TestPageWaitForResourceTasks.`). The only tests actually executed were the two `TestResourceTaskTracker...` cases; observer, resource-task event, resource snapshot/wait, and resource processor tests were not executed.
+- [x] Audit the current observer implementations: network and resource-task registration, snapshot, and unregistration all consistently use their dedicated registry mutexes; callback invocation occurs after releasing those locks. The existing lock-independence regression exercises context registration, dispatch, and cancellation while `jsMu` is held.
+- [ ] Do not expand or alter the production observer implementation until its existing regression suite has actually run. Next run the explicitly named observer-lock regression, Eval/navigation overlap, network events/context, resource-task events/context, snapshots/wait API, tracker, and resource processor cases.
+- [ ] Read all root `debug*.log` after that run and correlate the log with the pulled source commit. Ignore CI results.
+
+**Status:** IMPLEMENTATION AUDIT COMPLETE; TEST COVERAGE STILL BLOCKED BY THE REPEATED SINGLE-DOT REGEX. The latest local run only validates formatting and the two tracker tests.
+
+**Next focused command:**
+
+```bash
+gofmt -w page_pipeline_test.go
+go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEvents.*|TestPageNetworkEventContext.*|TestPageResourceTaskEvents.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*|TestResourceTaskPublicSnapshots.*|TestPage.*ResourceProcessor.*|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult)$' -count=1 -v -timeout=180s
+```
