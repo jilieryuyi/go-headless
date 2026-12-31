@@ -7637,8 +7637,8 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4859 — verify exact correction rounding at subnormal ties (2026-12-31)
 
-- [ ] Add a table-driven regression to the existing `font_test.go` that passes exact half-way corrections at 0.5, 1.5, and 2.5 units of `math.SmallestNonzeroFloat64` into `exactFloat64Sum`.
-- [ ] Cover positive and negative signs and assert round-to-nearest, ties-to-even behavior at the zero/subnormal and adjacent-subnormal boundaries.
+- [x] Add a table-driven regression to the existing `font_test.go` that passes exact half-way corrections at 0.5, 1.5, and 2.5 units of `math.SmallestNonzeroFloat64` into `exactFloat64Sum`.
+- [x] Cover positive and negative signs and assert round-to-nearest, ties-to-even behavior at the zero/subnormal and adjacent-subnormal boundaries.
 - [ ] Run gofmt, the focused subnormal-tie regression, the Stage 4858 maximum-term test, signed product-residual and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate results with the tested commit. Ignore CI.
 
 **Acceptance:** Exact correction accumulation converts halfway subnormal results to float64 using ties-to-even for both signs, without adding a test file or changing production behavior.
