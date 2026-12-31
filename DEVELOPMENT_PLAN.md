@@ -7411,6 +7411,18 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Assert the zero middle region neither clears the first contribution nor suppresses the final active contribution; expected accumulated delta is 16.
 - [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — regression added to existing `font_test.go` in code commit `220de4e9e1275484c2926431d609006c5486c962`. Root `debug.log` Blob SHA `e6e94e57fa3c25b1502f3a768e222e396a2e15db` (7,800,836 bytes) records checkout through plan commit `a43daf9355376a5d6a899830a9a5b51cb563027f`. The run exposed that the new subtest had been inserted after the parent test function's closing brace; gofmt, focused tests, related tests, vet, and the full suite all failed to compile at `font_test.go:25458` (with a cascading parse error at line 26081). JSONL recorded 1,851 run events, 1,854 pass events from other packages, one package build failure, 7 skips, and no malformed records. Corrected the subtest scope in follow-up code commit `685c6491ed75cf5c3fad14651a92a6ee34414252`; local validation of the corrected source remains pending. No production code or new test file was added. CI ignored.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `520fd71fc45bb8241927e01a21506a716a29b3ad`, 25,529,428 characters). The log records checkout from `e5e54160f` to tested plan commit `a6c6c3753`, which includes the corrected test-scope code commit `685c6491ed75cf5c3fad14651a92a6ee34414252`. Gofmt, the focused ItemVariationStore invalid-region regression, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, `go vet ./...`, and the full local JSONL suite all exited 0. The focused test explicitly passed `interleaved_zero_contribution_preserves_surrounding_active_regions`. Full suite: 18,698 run events, 18,702 pass events (including package-level PASS events), 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 10:20:43.655–10:21:17.334 +08:00. No production code or new test file was added; CI ignored.
 
 **Acceptance:** A zero-scalar region between two active regions contributes nothing and cannot reset or interrupt accumulation; all active region contributions remain additive in their original order.
+
+
+## Font Stage 4841 — continue accumulation after signed contributions cancel (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; keep related coverage in the existing test file.
+- [ ] Add an active → zero-contribution → active → active row where the first two active deltas cancel before the final active region.
+- [ ] Assert the zero-contribution slot does not affect the sum and an intermediate accumulated result of exactly zero does not terminate evaluation; expected final delta is 6.
+- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — regression added to existing `font_test.go` in code commit `3ee4143cf651911acfa26a6b045fe59e505d6175`. Local validation pending. No production code or new test file was added; CI ignored.
+
+**Acceptance:** ItemVariationStore evaluation must continue iterating after the accumulated delta returns to zero; later active regions still contribute, while zero-scalar regions contribute nothing.
