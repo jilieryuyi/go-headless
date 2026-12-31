@@ -1757,3 +1757,38 @@ func TestPageScreenshotUsesConfiguredTextRenderer(t *testing.T) {
 	}
 	if !found { t.Fatal("ScreenshotPNG omitted glyph pixels from configured text renderer") }
 }
+
+
+func TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body><p>AB</p></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"AB": {Clusters: []ShapedCluster{
+			{Text: "A", Advance: 8, GlyphID: 17, HasGlyph: true, XOffset: 1.25, YOffset: -2.5},
+			{Text: "B", Advance: 9, GlyphID: 23, HasGlyph: true, XOffset: -0.5, YOffset: 3.75},
+		}, Ascent: 8, Descent: 2},
+	}}
+	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range list.Items {
+		if command.Kind != PaintText {
+			continue
+		}
+		if len(command.ShapedClusters) != 2 {
+			t.Fatalf("paint command lost shaped clusters: %+v", command.ShapedClusters)
+		}
+		first, second := command.ShapedClusters[0], command.ShapedClusters[1]
+		if first.GlyphID != 17 || !first.HasGlyph || first.XOffset != 1.25 || first.YOffset != -2.5 {
+			t.Fatalf("first paint cluster lost glyph positioning: %+v", first)
+		}
+		if second.GlyphID != 23 || !second.HasGlyph || second.XOffset != -0.5 || second.YOffset != 3.75 {
+			t.Fatalf("second paint cluster lost glyph positioning: %+v", second)
+		}
+		return
+	}
+	t.Fatal("display list contains no text paint command")
+}

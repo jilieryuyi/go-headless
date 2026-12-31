@@ -63,6 +63,12 @@ type TextRasterizer interface {
  RasterizeText(text string, style TextStyle) (*image.Alpha, error)
 }
 
+// ShapedTextRasterizer optionally consumes the exact clusters produced by
+// layout, preserving glyph selection and positioning adjustments through paint.
+type ShapedTextRasterizer interface {
+ RasterizeShapedText(text string, style TextStyle, shaped ShapedText) (*image.Alpha, error)
+}
+
 // RasterizeDisplayList paints background and supported border-style commands into an RGBA image.
 // Text is rejected unless a rasterizer is supplied through the alternate API.
 func RasterizeDisplayList(list *DisplayList) (*image.RGBA, error) {
@@ -2020,7 +2026,17 @@ func rasterText(dst *image.RGBA, c PaintCommand, rasterizer TextRasterizer) erro
   if math.IsNaN(v)||math.IsInf(v,0)||math.Abs(v)>1<<30 { return errors.New("invalid text origin") }
  }
  col,err:=parseRasterColor(c.Color); if err!=nil{return err}
- mask,err:=rasterizer.RasterizeText(c.Text,c.TextStyle); if err!=nil{return err}
+ var mask *image.Alpha
+ if len(c.ShapedClusters) > 0 {
+  if shapedRasterizer, ok := rasterizer.(ShapedTextRasterizer); ok {
+   mask, err = shapedRasterizer.RasterizeShapedText(c.Text, c.TextStyle, ShapedText{Clusters: c.ShapedClusters})
+  } else {
+   mask, err = rasterizer.RasterizeText(c.Text, c.TextStyle)
+  }
+ } else {
+  mask, err = rasterizer.RasterizeText(c.Text,c.TextStyle)
+ }
+ if err!=nil{return err}
  if mask==nil || mask.Bounds().Empty() || col.A==0{return nil}
  b:=mask.Bounds()
  // Bound offsets before integer addition and clip before compositing.

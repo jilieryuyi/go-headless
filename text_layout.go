@@ -41,6 +41,11 @@ type TextSourceSpan struct {
 	GlyphXOffset    float64
 	GlyphYOffset    float64
 	VerticalAdvance float64
+	BreakAfter bool
+	GlyphID uint16
+	HasGlyph bool
+	LigatureComponents []string
+	LigatureSpanContinuation bool
 	// SourceRanges resolve this normalized cluster range to original DOM
 	// text-node byte ranges. Collapsed whitespace may have multiple origins.
 	SourceRanges []InlineTextSourceRange
@@ -704,6 +709,9 @@ func (b *textLineBuilder) emit(count int) {
 				X: fragment.Width, Width: item.cluster.Advance,
 				GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
 				VerticalAdvance: item.cluster.YAdvance,
+				BreakAfter: item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph,
+				LigatureComponents: append([]string(nil), item.cluster.LigatureComponents...),
+				LigatureSpanContinuation: item.cluster.LigatureSpanContinuation,
 				SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 			})
 			fragment.Width += item.cluster.Advance
@@ -720,6 +728,9 @@ func (b *textLineBuilder) emit(count int) {
 					Width: item.cluster.Advance,
 					GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
 					VerticalAdvance: item.cluster.YAdvance,
+					BreakAfter: item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph,
+					LigatureComponents: append([]string(nil), item.cluster.LigatureComponents...),
+					LigatureSpanContinuation: item.cluster.LigatureSpanContinuation,
 					SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 				}},
 			})

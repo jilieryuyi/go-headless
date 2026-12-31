@@ -8,9 +8,9 @@ import (
 	"unicode/utf8"
 )
 
-// SFNTRasterizer renders an unhinted glyf glyph run. VariationCoordinates are
-// design-space fvar axis values shared by shaping, metrics, and outline decoding.
-// CFF, hinting, GPOS and complex shaping are not yet implemented.
+// SFNTRasterizer renders unhinted TrueType glyf outlines. It consumes shaped
+// glyph identities and applies per-glyph GPOS X/Y offsets. CFF outlines,
+// TrueType hinting, and full complex-script raster behavior are not implemented.
 type SFNTRasterizer struct {
 	Font *FontContainer
 	// VariationCoordinates supplies user-space fvar axis values. Missing axes
@@ -48,6 +48,29 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
 		return nil, err
 	}
 	return s.rasterizeShapedText(font, text, style, coordinates, shaped)
+}
+
+// RasterizeShapedText paints the exact clusters supplied by layout, avoiding a
+// second shaping pass that could lose glyph identity or GPOS positioning.
+func (s SFNTRasterizer) RasterizeShapedText(text string, style TextStyle, shaped ShapedText) (*image.Alpha, error) {
+	if err := ValidateShapedText(text, shaped); err != nil {
+		return nil, err
+	}
+	font := s.Font
+	shaper := s.Shaper
+	if shaper.Font != nil {
+		if font != nil && font != shaper.Font {
+			return nil, errors.New("goheadless: SFNT rasterizer and shaper fonts do not match")
+		}
+		font = shaper.Font
+	}
+	if font == nil {
+		return nil, errors.New("goheadless: SFNT font must not be nil")
+	}
+	if shaper.VariationCoordinates == nil {
+		shaper.VariationCoordinates = s.VariationCoordinates
+	}
+	return s.rasterizeShapedText(font, text, style, shaper.VariationCoordinates, shaped)
 }
 
 // rasterizeShapedText paints already-shaped clusters so positioning adjustments

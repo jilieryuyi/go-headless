@@ -40507,3 +40507,15 @@ git pull
 gofmt -w font_test.go
 go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Preserve shaped glyph positioning through the page paint pipeline — 2027-01-01
+
+- [x] Trace the remaining layout-to-paint gap: line layout retained per-cluster offsets for source/hit-testing, but PaintCommand discarded them and rasterText reshaped fragment text independently.
+- [x] Preserve each cluster's resolved glyph ID, glyph-presence flag, advances, offsets, and ligature metadata in text paint commands.
+- [x] Add the optional ShapedTextRasterizer contract; retain compatibility with existing TextRasterizer implementations.
+- [x] Implement SFNTRasterizer.RasterizeShapedText so SFNT screenshot painting consumes layout's exact glyph IDs and GPOS X/Y offsets rather than resolving the fragment again.
+- [x] Add a regression to the existing display_list_test.go proving paint commands retain distinct glyph IDs and signed offsets.
+- [ ] Run gofmt and focused display-list/SFNT screenshot tests locally; inspect every root debug*.log and correlate it with the exact pulled commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. Generic legacy rasterizers remain source-compatible and continue to receive text-only fallback calls; exact shaped-cluster consumption is available through ShapedTextRasterizer.

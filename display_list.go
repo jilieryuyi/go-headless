@@ -47,6 +47,9 @@ type PaintCommand struct {
 	Text string
 	TextStyle TextStyle
 	Baseline float64
+	// ShapedClusters retain the exact glyph identities and GPOS positioning
+	// produced by layout. Shaped-aware rasterizers consume these without reshaping.
+	ShapedClusters []ShapedCluster
 	Image image.Image
 	SourceRect image.Rectangle
 	TileImage bool
@@ -442,6 +445,16 @@ func applyPaintCommandClip(items []PaintCommand, start int, clip Rect) []PaintCo
 func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group InlineFlowGroup) {
 	for _, line := range group.Lines {
 		for _, fragment := range line.Fragments {
+			clusters := make([]ShapedCluster, 0, len(fragment.SourceSpans))
+			for _, span := range fragment.SourceSpans {
+				clusters = append(clusters, ShapedCluster{
+					Text: span.Text, Advance: span.Width, BreakAfter: span.BreakAfter,
+					GlyphID: span.GlyphID, HasGlyph: span.HasGlyph,
+					LigatureComponents: append([]string(nil), span.LigatureComponents...),
+					LigatureSpanContinuation: span.LigatureSpanContinuation,
+					XOffset: span.GlyphXOffset, YOffset: span.GlyphYOffset, YAdvance: span.VerticalAdvance,
+				})
+			}
 			list.Items = append(list.Items, PaintCommand{
 				Kind: PaintText,
 				Rect: Rect{X: box.Content.X + fragment.X, Y: line.Y, Width: fragment.Width, Height: line.Height},
@@ -450,6 +463,7 @@ func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group Inl
 				Text: fragment.Text,
 				TextStyle: fragment.Style,
 				Baseline: line.Y + line.Baseline,
+				ShapedClusters: clusters,
 			})
 		}
 	}
