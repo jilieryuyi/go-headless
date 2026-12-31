@@ -8683,6 +8683,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The cyclic interval is now split into contiguous ranges, eliminating the modulo operation from each interpolated-point iteration.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `54f4d6fd8d5aafc8580baecb521c30b4a6dac05c`) pulled through `628411168`; gofmt and all five focused IUP/tuple/application/allocation selectors exited 0. The cyclic interval is now split into contiguous ranges, eliminating the modulo operation from each interpolated-point iteration.
 
 **Acceptance:** Both interval shapes cover exactly the same open cyclic point range, exclude both anchors, preserve wraparound behavior, and pass the focused GVAR regression selectors.
+
+
+## Font Stage 4931 — scan IUP anchors through contiguous cyclic ranges (2026-12-31)
+
+- [ ] Replace the general per-index modulo anchor walk with suffix and prefix scans in cyclic order.
+- [ ] Preserve the first touched anchor as the cycle origin and interpolate the final closing interval back to it.
+- [ ] Keep the two-anchor fast path and shared interval interpolation helper intact.
+- [ ] Avoid temporary storage and preserve zero/one/all-touched fast paths.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The general multi-anchor path now scans the suffix after the first anchor and then the prefix before it, preserving cyclic anchor order without modulo arithmetic per candidate point.
+
+**Acceptance:** Every touched anchor after the first is visited exactly once in cyclic order; all open intervals and the final wraparound interval are interpolated exactly once; focused GVAR regressions pass.
