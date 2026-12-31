@@ -34096,6 +34096,28 @@ func TestNormalizeVariationCoordinatesUsesIdentityWithoutAvar(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAllowsEmptyAvarSegmentMap(t *testing.T) {
+	avar := makeAvarSegmentMap()
+	font := buildAvarNormalizationTestFont(avar)
+	table, ok := font.Table("avar")
+	if !ok {
+		t.Fatal("test font is missing avar table")
+	}
+	before := append([]byte(nil), table...)
+
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("normalize coordinate with empty avar segment map: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.5) > 1e-9 {
+		t.Fatalf("empty-map wght coordinate = %v, want identity value 0.5", got)
+	}
+	after, ok := font.Table("avar")
+	if !ok || !bytes.Equal(after, before) {
+		t.Fatal("normalizing an empty avar segment map modified the source table")
+	}
+}
+
 func TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps(t *testing.T) {
 	cases := []struct {
 		name string
