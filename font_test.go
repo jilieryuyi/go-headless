@@ -48021,6 +48021,17 @@ func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
 }
 
 func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
+	t.Run("sparse contour anchor summary collapses duplicate indices", func(t *testing.T) {
+		points := []uint16{0, 2, 2, 5, 8, 8, 8, 11}
+		first, count := summarizeGvarSparseContourAnchors(points, 2, 9)
+		if first != 0 || count != 3 {
+			t.Fatalf("sparse contour anchor summary = (%d, %d), want (0, 3)", first, count)
+		}
+		first, count = summarizeGvarSparseContourAnchors(points, 9, 12)
+		if first != 2 || count != 1 {
+			t.Fatalf("sparse contour anchor summary for final contour = (%d, %d), want (2, 1)", first, count)
+		}
+	})
 	tests := []struct {
 		name    string
 		points  []GlyphPoint
