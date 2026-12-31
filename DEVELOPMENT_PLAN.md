@@ -9085,6 +9085,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run the focused composite tuple application tests, including the empty-tuple fast path and accumulation cases.
 - [ ] Inspect every root-level `debug*.log` and correlate the test batch with main commits before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit: `d99ac83234100aea6e8446f545fcaea6b68f47c3`; regression commit: `acf631ae7ec2e770bd6abc4b16fc645a54463730`. Empty composite tuple sets now allocate only the required zero result slice rather than four point-domain float buffers plus accumulator state.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `d99ac83234100aea6e8446f545fcaea6b68f47c3`; regression commit: `acf631ae7ec2e770bd6abc4b16fc645a54463730`. The latest root debug.log predates both commits and therefore does not verify this stage. The focused composite test command is required before acceptance.
 
 **Acceptance:** Empty tuple sets preserve the complete component-plus-four-phantom result domain, with all coordinates zero; non-empty tuple paths remain unchanged.
+
+
+## Font Stage 4958 — reuse adjacent composite GVAR tuple scalars (2026-12-31)
+
+- [x] Reuse the existing simple-outline scalar-region equality helper for adjacent composite tuples.
+- [x] Cache the previous tuple's scalar and skip repeated evaluation when peak coordinates, intermediate-region mode, and start/end bounds are identical.
+- [x] Preserve scalar evaluation errors, tuple-domain validation for inactive tuples, tuple accumulation order, and exact compensated rounding.
+- [x] Keep the optimization allocation-free and avoid new test files.
+- [ ] Run the focused composite tuple application test, including repeated shared-region tuples and product-residual cancellation.
+- [ ] Run the focused simple-outline tuple application regression to ensure its independent scalar-cache path remains unchanged.
+- [ ] Inspect root debug.log and every debug*.log, correlate their pull SHA/time with the commits above, and record the evidence. Ignore CI.
+
+**Status:** IN PROGRESS. Production change is staged in font_gvar.go. Composite tuple application now reuses a scalar for adjacent tuples with identical variation-region metadata instead of evaluating the same region repeatedly.
+
+**Acceptance:** Composite tuple results and error behavior are unchanged; repeated adjacent regions are evaluated once per run, while a changed peak, intermediate-region flag, start bound, or end bound triggers a fresh scalar evaluation.

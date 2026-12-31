@@ -1448,11 +1448,23 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 	}
 	accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(pointCount)
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
+	var previousScalarTuple *decodedGvarTupleVariation
+	var previousScalar float64
+	previousScalarValid := false
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
-		scalar, err := tuple.scalarAt(coordinates)
-		if err != nil {
-			return nil, fmt.Errorf("goheadless: composite gvar tuple %d scalar: %w", tupleIndex, err)
+		var scalar float64
+		if previousScalarValid && sameGvarTupleScalarRegion(previousScalarTuple, tuple) {
+			// Adjacent tuples with identical peak/intermediate-region metadata
+			// share one scalar evaluation, just like simple-outline GVAR.
+			scalar = previousScalar
+		} else {
+			var err error
+			scalar, err = tuple.scalarAt(coordinates)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: composite gvar tuple %d scalar: %w", tupleIndex, err)
+			}
+			previousScalarTuple, previousScalar, previousScalarValid = tuple, scalar, tuple != nil
 		}
 		if err := validateGvarTuplePointDomain(pointCount, tuple); err != nil {
 			return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
