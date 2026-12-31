@@ -39619,10 +39619,27 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Recheck Frame generation after the child document resource observer and document parser return, before exposing callback/parser errors or continuing preparation.
 - [x] Apply the same generation-first rule to external child stylesheet fetch failures and every completed child image batch result; recheck after image resource observers.
 - [x] Add a deterministic non-cooperative child document fetch regression in the existing `page_test.go`; assert supersession classification and preservation of the replacement Document.
-- [ ] Run gofmt and the focused child document late-fetch, child CSS import, child embedded stylesheet, and child navigation cancellation regressions. Inspect every root `debug*.log`, including `debug.log`, and correlate timestamps/Blob SHAs with the tested commit. Ignore CI.
+- [x] Run `gofmt -w page.go page_test.go`; root `debug.log` Blob SHA `aef37320dee29daaed83ce526c2287c8817262fd` records exit 0 after pulling tested source commit `86ac6c5d275800575d911b02b16f565365597d3e`.
+- [x] Run the focused child document late-fetch, child CSS import, child embedded stylesheet, and child navigation cancellation regressions; all seven selected tests passed.
+- [x] Inspect the available root `debug.log` and correlate its pull target, command output, and Blob SHA with the tested commit. Common numbered/variant names returned 404 through the available file interface; exhaustive wildcard enumeration could not be established. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** VERIFIED against `86ac6c5d275800575d911b02b16f565365597d3e` for formatting and all seven focused regressions.
 
 **Code commits:** production guard `74b4a9ce22ec15825e409cf5ca74bfa9283e9ee3`; regression `971de892909b13b7e4036f488dc43ba5e81f01d8`; regression cleanup `0a26cee2a9683b6b89c701372771941d7258ca6b`; plan introduction `4aeba4cdac57af5b50e0c848b47274fb4a21bfa3`.
 
 **Acceptance:** A child navigation must consult its owning Frame generation at fetch/observer/parser completion boundaries before surfacing stale errors or continuing work. A superseded candidate cannot replace or pollute the replacement Document.
+
+
+## Navigation Stage 14 — generation-first main-frame document parser completion (2027-01-01)
+
+- [x] Inspect the main-frame HTML parser completion paths and compare them with the already generation-guarded stylesheet, import, and child-frame parser paths.
+- [x] Recheck the owning Page navigation candidate generation immediately after a resumable parser's parser-blocking execution returns, before surfacing its result/error.
+- [x] Recheck the owning Page navigation candidate generation immediately after a non-resumable document parser returns, before surfacing a late parser error.
+- [x] Add a deterministic non-cooperative document parser regression in the existing `page_test.go`: block the superseded candidate parser, commit a replacement document, then release the parser with an ordinary error; assert supersession classification and preservation of the replacement Document.
+- [ ] Run gofmt and the focused main-frame late-document-parser regression plus directly related navigation/parser supersession tests. Inspect root `debug*.log` files and correlate tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Code commits:** production guard `d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8`; regression `d246d4ca8c7cc01ecbfe6e195d2c269aed3334fc`.
+
+**Acceptance:** A non-cooperative main-frame HTML parser that returns an ordinary error after its navigation candidate has been superseded must not leak that stale parser error; the replacement candidate remains authoritative.
