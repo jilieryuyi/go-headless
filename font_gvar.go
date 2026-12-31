@@ -1978,6 +1978,12 @@ func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, outline
 		if tuple.allPoints {
 			continue
 		}
+		// A tuple cannot improve the current maximum when even its raw
+		// entry count is no larger. Skip its point stream without scanning
+		// duplicate runs; the entry count is already a conservative bound.
+		if len(tuple.points) <= maxUniqueOutlinePoints {
+			continue
+		}
 		uniqueOutlinePoints := 0
 		previousPoint := -1
 		for _, encodedPoint := range tuple.points {
