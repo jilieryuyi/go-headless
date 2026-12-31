@@ -1003,7 +1003,6 @@ func TestPageLifecycleObserverRegistrationAfterClosedIsIgnored(t *testing.T) {
 	}
 }
 
-
 // TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks verifies that
 // unregistering an observer suppresses callbacks already captured by a dispatch
 // snapshot when their invocation has not started yet.
@@ -1039,7 +1038,6 @@ func TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks(t *testing.T) 
 		t.Fatalf("remaining lifecycle observers = %d, want 1", observerCount)
 	}
 }
-
 
 // TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose verifies
 // matching event delivery, context cancellation, and terminal Page closure.
@@ -1166,7 +1164,6 @@ func TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose(t *testing
 	})
 }
 
-
 func TestPageWaitForLifecycleEventRejectsInvalidInputs(t *testing.T) {
 	var nilPage *Page
 	if _, err := nilPage.WaitForLifecycleEvent(context.Background(), PageLifecycleLoadCompleted); !errors.Is(err, ErrPageLifecycleClosed) {
@@ -1193,7 +1190,6 @@ func TestPageWaitForLifecycleEventRejectsInvalidInputs(t *testing.T) {
 		t.Fatalf("observers after rejected inputs = %d, want 0", observers)
 	}
 }
-
 
 // TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing verifies
 // shutdown atomically prevents impossible navigation waits while still

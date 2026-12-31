@@ -6,28 +6,31 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4a84a6fde..1c77597e3  main       -> origin/main
-Updating 4a84a6fde..1c77597e3
+   8ddeaab04..9993a61e0  main       -> origin/main
+Updating 8ddeaab04..9993a61e0
 Fast-forward
- DEVELOPMENT_PLAN.md | 16 ++++++++++++----
- browser_test.go     | 27 +++++++++++++++++++++++++++
- page_lifecycle.go   | 10 ++++++++++
- 3 files changed, 49 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md | 30 +++++++++++++++++++++---
+ browser_test.go     | 67 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ page_lifecycle.go   | 38 +++++++++++++++++++++++-------
+ 3 files changed, 124 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose -count=1 -v -timeout=180s =====
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/matching_event
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/context_cancellation
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/PageClosed
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/first_matching_event_wins
---- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose (0.01s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/matching_event (0.00s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/context_cancellation (0.00s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/PageClosed (0.00s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/first_matching_event_wins (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.081s
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_lifecycle.go browser_test.go =====
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageWaitForLifecycleEventRejectsInvalidInputs|TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing|TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\browser_test.go:1219:2: undefined: waitForObserver
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+# github.com/jilieryuyi/go-headless
+# [github.com/jilieryuyi/go-headless]
+vet.exe: .\browser_test.go:1219:2: undefined: waitForObserver
+
+===== exit 1 =====

@@ -355,7 +355,6 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 	}
 }
 
-
 // ErrPageLifecycleClosed is returned when a lifecycle wait cannot be satisfied
 // because the Page has already reached its terminal PageClosed state.
 var ErrPageLifecycleClosed = errors.New("goheadless: Page lifecycle is closed")
