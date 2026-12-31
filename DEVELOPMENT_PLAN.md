@@ -8803,3 +8803,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The combined-axis helper now rejects impossible summaries and safely bounds the two-anchor lookup. The regression cases cover an out-of-range first anchor, an untouched first anchor, an impossible count, and a missing second anchor. The latest broad local run exposed a faulty allocation test measurement: its eight-tuple closure performed `reflect.DeepEqual` and phantom assertions inside `AllocsPerRun`, while the one-tuple closure did not. Those checks are now performed outside both measurement closures so the allocation comparison measures equivalent work. Test correction commit: `5b2e343a74bf8a039e3f960db9f94c93f24f51cc`.
 
 **Acceptance:** Malformed anchor summaries return errors without panic or out-of-range access; valid sparse IUP behavior remains covered by the focused GVAR regression set; all-points allocation comparison measures only equivalent application calls.
+
+## Font Stage 4939 — traverse combined X/Y IUP intervals once (2026-12-31)
+
+- [x] Replace paired X-axis and Y-axis interval calls in the combined sparse-IUP path with one shared interval traversal.
+- [x] Normalize X and Y anchor coordinates and endpoint deltas independently, preserving each axis's descending-coordinate and coincident-coordinate rules.
+- [x] Process both axes for each outline point in one contiguous pass, including cyclic suffix/prefix intervals and adjacent-anchor fast returns.
+- [x] Reuse the same scalar coordinate interpolation rule in the existing single-axis interval path to prevent behavior drift.
+- [x] Add combined-versus-independent regression coverage for two-anchor wraparound and multi-anchor contours with coincident/descending coordinates in the existing GVAR IUP test.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Re-run focused GVAR IUP summary, tuple/application, shared/per-contour IUP, and sparse allocation regressions.
+- [ ] Inspect the next root-level `debug*.log` files and correlate their pulled commit. Ignore CI.
+
+**Status:** IN_PROGRESS. Production code now processes X and Y deltas together for each point in an IUP interval, removing the second full point-range traversal previously performed for every anchor pair. The regression compares the combined path against the established independent-axis implementation; local formatting and targeted validation are pending.
+
+**Acceptance:** Combined X/Y results remain identical to independent interpolation for cyclic two-anchor and multi-anchor contours, including descending and coincident coordinates; the combined path visits each interval point once and introduces no scratch allocations.

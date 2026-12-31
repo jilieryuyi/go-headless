@@ -1003,10 +1003,8 @@ func iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points []GlyphPoin
 		if second == pointCount {
 			return errors.New("goheadless: incomplete gvar IUP two-anchor summary")
 		}
-		interpolateGvarIUPAnchorInterval(points, true, xDeltas, firstTouched, second)
-		interpolateGvarIUPAnchorInterval(points, true, xDeltas, second, firstTouched)
-		interpolateGvarIUPAnchorInterval(points, false, yDeltas, firstTouched, second)
-		interpolateGvarIUPAnchorInterval(points, false, yDeltas, second, firstTouched)
+		interpolateGvarIUPAnchorIntervalBothAxes(points, xDeltas, yDeltas, firstTouched, second)
+		interpolateGvarIUPAnchorIntervalBothAxes(points, xDeltas, yDeltas, second, firstTouched)
 		return nil
 	}
 	previous := firstTouched
@@ -1014,8 +1012,7 @@ func iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points []GlyphPoin
 		if !touched[point] {
 			continue
 		}
-		interpolateGvarIUPAnchorInterval(points, true, xDeltas, previous, point)
-		interpolateGvarIUPAnchorInterval(points, false, yDeltas, previous, point)
+		interpolateGvarIUPAnchorIntervalBothAxes(points, xDeltas, yDeltas, previous, point)
 		previous = point
 	}
 	for point := 0; point < firstTouched; point++ {
@@ -1026,8 +1023,7 @@ func iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points []GlyphPoin
 		interpolateGvarIUPAnchorInterval(points, false, yDeltas, previous, point)
 		previous = point
 	}
-	interpolateGvarIUPAnchorInterval(points, true, xDeltas, previous, firstTouched)
-	interpolateGvarIUPAnchorInterval(points, false, yDeltas, previous, firstTouched)
+	interpolateGvarIUPAnchorIntervalBothAxes(points, xDeltas, yDeltas, previous, firstTouched)
 	return nil
 }
 
@@ -1096,6 +1092,62 @@ func interpolateGvarIUPAnchorRange(points []GlyphPoint, xAxis bool, deltas []int
 	return previous
 }
 
+// interpolateGvarIUPAnchorIntervalBothAxes fills one cyclic interval for
+// both axes in a single point traversal. Sparse tuple expansion shares the
+// contour topology across X and Y, so visiting each outline point once avoids
+// repeating the range walk while preserving the independent axis rules.
+func interpolateGvarIUPAnchorIntervalBothAxes(points []GlyphPoint, xDeltas, yDeltas []int64, previous, end int) {
+	pointCount := len(points)
+	if previous+1 == end || (previous == pointCount-1 && end == 0) {
+		return
+	}
+	x1, x2 := points[previous].X, points[end].X
+	y1, y2 := points[previous].Y, points[end].Y
+	dx1, dx2 := xDeltas[previous], xDeltas[end]
+	dy1, dy2 := yDeltas[previous], yDeltas[end]
+	if x1 > x2 {
+		x1, x2, dx1, dx2 = x2, x1, dx2, dx1
+	}
+	if y1 > y2 {
+		y1, y2, dy1, dy2 = y2, y1, dy2, dy1
+	}
+	if previous < end {
+		interpolateGvarIUPAnchorIntervalBothAxesPoints(points, xDeltas, yDeltas, previous+1, end, x1, x2, y1, y2, dx1, dx2, dy1, dy2)
+		return
+	}
+	if previous+1 < pointCount {
+		interpolateGvarIUPAnchorIntervalBothAxesPoints(points, xDeltas, yDeltas, previous+1, pointCount, x1, x2, y1, y2, dx1, dx2, dy1, dy2)
+	}
+	if end > 0 {
+		interpolateGvarIUPAnchorIntervalBothAxesPoints(points, xDeltas, yDeltas, 0, end, x1, x2, y1, y2, dx1, dx2, dy1, dy2)
+	}
+}
+
+func interpolateGvarIUPAnchorIntervalBothAxesPoints(points []GlyphPoint, xDeltas, yDeltas []int64, start, end, x1, x2, y1, y2 int, dx1, dx2, dy1, dy2 int64) {
+	for point := start; point < end; point++ {
+		outlinePoint := points[point]
+		xDeltas[point] = interpolateGvarIUPCoordinateDelta(outlinePoint.X, x1, x2, dx1, dx2)
+		yDeltas[point] = interpolateGvarIUPCoordinateDelta(outlinePoint.Y, y1, y2, dy1, dy2)
+	}
+}
+
+func interpolateGvarIUPCoordinateDelta(x, x1, x2 int, d1, d2 int64) int64 {
+	if x1 == x2 {
+		if x <= x1 {
+			return d1
+		}
+		return d2
+	}
+	switch {
+	case x <= x1:
+		return d1
+	case x >= x2:
+		return d2
+	default:
+		return interpolateGvarIUPDeltaWide(x1, x2, x, d1, d2)
+	}
+}
+
 func interpolateGvarIUPAnchorInterval(points []GlyphPoint, xAxis bool, deltas []int64, previous, end int) {
 	pointCount := len(points)
 	// Adjacent anchors have no open interval to interpolate. Return before
@@ -1123,26 +1175,9 @@ func interpolateGvarIUPAnchorInterval(points []GlyphPoint, xAxis bool, deltas []
 }
 
 func interpolateGvarIUPAnchorIntervalPoints(points []GlyphPoint, xAxis bool, deltas []int64, start, end, x1, x2 int, d1, d2 int64) {
-	if x1 == x2 {
-		for point := start; point < end; point++ {
-			if gvarPointCoordinate(points[point], xAxis) <= x1 {
-				deltas[point] = d1
-			} else {
-				deltas[point] = d2
-			}
-		}
-		return
-	}
 	for point := start; point < end; point++ {
 		x := gvarPointCoordinate(points[point], xAxis)
-		switch {
-		case x <= x1:
-			deltas[point] = d1
-		case x >= x2:
-			deltas[point] = d2
-		default:
-			deltas[point] = interpolateGvarIUPDeltaWide(x1, x2, x, d1, d2)
-		}
+		deltas[point] = interpolateGvarIUPCoordinateDelta(x, x1, x2, d1, d2)
 	}
 }
 

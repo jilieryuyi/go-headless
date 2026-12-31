@@ -48114,6 +48114,49 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 			})
 		}
 	})
+	t.Run("combined axis intervals match independent cyclic interpolation", func(t *testing.T) {
+		cases := []struct {
+			name    string
+			points  []GlyphPoint
+			touched []bool
+		}{
+			{
+				name: "two anchors with wraparound",
+				points: []GlyphPoint{{X: 5, Y: 0}, {X: 0, Y: 8}, {X: 10, Y: 4}, {X: 5, Y: 8}, {X: 2, Y: 2}},
+				touched: []bool{false, true, false, false, true},
+			},
+			{
+				name: "multiple anchors with coincident and descending coordinates",
+				points: []GlyphPoint{{X: 5, Y: 9}, {X: 5, Y: 3}, {X: 8, Y: 7}, {X: 1, Y: 7}, {X: 4, Y: 0}, {X: 9, Y: 4}},
+				touched: []bool{true, false, false, true, false, true},
+			},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				combinedX, combinedY := make([]int64, len(tc.points)), make([]int64, len(tc.points))
+				separateX, separateY := make([]int64, len(tc.points)), make([]int64, len(tc.points))
+				for i, touched := range tc.touched {
+					if touched {
+						combinedX[i], separateX[i] = int64(i*7-11), int64(i*7-11)
+						combinedY[i], separateY[i] = int64(13-i*5), int64(13-i*5)
+					}
+				}
+				first, count := summarizeGvarIUPTouchedPoints(tc.touched)
+				if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(tc.points, combinedX, combinedY, tc.touched, first, count); err != nil {
+					t.Fatalf("combined X/Y interpolation: %v", err)
+				}
+				if err := iupInterpolateGlyphContourDeltasInt64WithSummary(tc.points, true, separateX, tc.touched, first, count); err != nil {
+					t.Fatalf("independent X interpolation: %v", err)
+				}
+				if err := iupInterpolateGlyphContourDeltasInt64WithSummary(tc.points, false, separateY, tc.touched, first, count); err != nil {
+					t.Fatalf("independent Y interpolation: %v", err)
+				}
+				if !reflect.DeepEqual(combinedX, separateX) || !reflect.DeepEqual(combinedY, separateY) {
+					t.Fatalf("combined interpolation differs: X=%v want %v; Y=%v want %v", combinedX, separateX, combinedY, separateY)
+				}
+			})
+		}
+	})
 	t.Run("wide contour interpolation reads outline points without coordinate copies", func(t *testing.T) {
 		points := make([]GlyphPoint, 128)
 		deltas := make([]int64, len(points))
