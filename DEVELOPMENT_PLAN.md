@@ -40411,3 +40411,25 @@ git pull
 gofmt -w browser.go raster.go display_list_test.go
 go test -p 1 . -run '^(TestPageScreenshotUsesConfiguredTextRenderer|TestDisplayListWithTextShaperInterleavesTextAndBlockPaint|TestDisplayListWithTextShaperInterleavesMultipleBlockChildren|TestPageScreenshotWithText|TestPageScreenshot)$' -count=1 -v -timeout=180s
 ```
+
+
+---
+
+## Built-in SFNT screenshot renderer option — 2027-01-01
+
+- [x] Add `WithSFNTFont(*FontContainer)` as a direct Browser option for the project's existing OpenType shaping and glyph-rasterization implementations.
+- [x] Validate a non-nil font and its required metrics before accepting the option.
+- [x] Configure `SFNTShaper` and `SFNTRasterizer` together from the same font, preventing accidental backend/font mismatch.
+- [x] Document the single-font limitation: automatic multi-font fallback remains a separate capability; callers can still use `WithTextRenderer` for custom matched backends.
+- [x] Add the option regression to the existing `font_test.go`; no new test file or dependency.
+- [ ] Run the focused option test and the existing SFNT shaping/rasterization screenshot regressions.
+- [ ] Inspect all root `debug.log` and `debug*.log` files after local validation; correlate the log with the exact pulled commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. No test result is claimed. The previous root `debug.log` predates the current source and is not validation evidence.
+
+**Next focused command:**
+
+```bash
+gofmt -w browser.go font_test.go
+go test -p 1 . -run '^(TestWithSFNTFontConfiguresMatchedTextBackends|TestSFNTShaper.*|TestSFNTRasterizer.*|TestPageScreenshotUsesConfiguredTextRenderer)$' -count=1 -v -timeout=180s
+```

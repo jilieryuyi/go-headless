@@ -97,6 +97,26 @@ func WithTextRenderer(shaper TextShaper, rasterizer TextRasterizer) Option {
 	}
 }
 
+ 
+// WithSFNTFont configures the built-in OpenType shaping and rasterization
+// backends with one parsed TrueType/OpenType font. The font must contain the
+// tables required by SFNTShaper and SFNTRasterizer. This option does not
+// provide automatic multi-font fallback; choose a font covering the page's
+// text or supply a custom matched pair with WithTextRenderer.
+func WithSFNTFont(font *FontContainer) Option {
+	return func(cfg *browserConfig) error {
+		if font == nil {
+			return errors.New("goheadless: SFNT font must not be nil")
+		}
+		if _, err := font.Metrics(); err != nil {
+			return fmt.Errorf("goheadless: invalid SFNT font: %w", err)
+		}
+		cfg.renderConfig.TextShaper = SFNTShaper{Font: font}
+		cfg.renderConfig.TextRasterizer = SFNTRasterizer{Font: font}
+		return nil
+	}
+}
+
 // WithHTTPClient replaces the default HTTP client.
 // The caller retains responsibility for the supplied client's transport and lifecycle.
 func WithHTTPClient(client *http.Client) Option {

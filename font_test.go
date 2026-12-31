@@ -78991,3 +78991,26 @@ func TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples(t *testin
 		t.Fatal("promoted exact corrections share mutable storage with compact corrections")
 	}
 }
+
+
+func TestWithSFNTFontConfiguresMatchedTextBackends(t *testing.T) {
+	if err := WithSFNTFont(nil)(&browserConfig{}); err == nil {
+		t.Fatal("WithSFNTFont accepted a nil font")
+	}
+	font, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(DejaVu Sans): %v", err)
+	}
+	cfg := browserConfig{}
+	if err := WithSFNTFont(font)(&cfg); err != nil {
+		t.Fatalf("WithSFNTFont: %v", err)
+	}
+	shaper, ok := cfg.renderConfig.TextShaper.(SFNTShaper)
+	if !ok || shaper.Font != font {
+		t.Fatalf("configured TextShaper = %#v; want SFNTShaper using supplied font", cfg.renderConfig.TextShaper)
+	}
+	rasterizer, ok := cfg.renderConfig.TextRasterizer.(SFNTRasterizer)
+	if !ok || rasterizer.Font != font {
+		t.Fatalf("configured TextRasterizer = %#v; want SFNTRasterizer using supplied font", cfg.renderConfig.TextRasterizer)
+	}
+}
