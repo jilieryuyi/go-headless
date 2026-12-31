@@ -8868,13 +8868,27 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4943 — derive sparse IUP anchor summaries from the sorted point stream (2026-12-31)
 
-- [ ] Add a lower-bound-based helper that derives a contour's first touched point and unique touched-anchor count directly from sorted sparse tuple point indices.
-- [ ] Use the sparse summary in allocating tuple expansion instead of scanning the full contour touched bitmap.
-- [ ] Collapse repeated sparse point indices in the summary, matching the existing duplicate-delta accumulation semantics.
-- [ ] Keep the reusable workspace path unchanged in this stage; avoid introducing additional point-domain buffers or test files.
-- [ ] Add or extend focused regression coverage for duplicate sparse indices and contour-local anchor summaries in the existing GVAR tests.
-- [ ] Run gofmt and the narrow tuple-expansion/IUP selectors; inspect root `debug*.log` before marking complete. Ignore CI.
+- [x] Add a lower-bound-based helper that derives a contour's first touched point and unique touched-anchor count directly from sorted sparse tuple point indices.
+- [x] Use the sparse summary in allocating tuple expansion instead of scanning the full contour touched bitmap.
+- [x] Collapse repeated sparse point indices in the summary, matching the existing duplicate-delta accumulation semantics.
+- [x] Keep the reusable workspace path unchanged in this stage; avoid introducing additional point-domain buffers or test files.
+- [x] Add focused regression coverage for duplicate sparse indices and contour-local anchor summaries in the existing GVAR tests.
+- [x] Run gofmt and the narrow tuple-expansion/IUP selectors; inspect root `debug*.log` before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. Stage 4941 and 4942 are now verified by the user's log (Blob SHA `8d35001c618699a42b0ed11d64e24cb45389540c`), which pulled `5e0930193` and shows formatting, `go vet ./...`, and the requested focused test command all exiting 0. The new optimization targets contours whose point count is much larger than the number of explicit sparse anchors.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `7bc30f12b6c55b6a59b02484deda3197e223a518`) confirms the local pull through `205838d70`, formatting and `go vet ./...` exit 0, and the focused GVAR tuple-expansion/application/IUP/shared-IUP selectors pass with exit 0. The allocating path now derives each active contour's anchor summary from sorted sparse point indices and collapses duplicate indices without scanning the contour's full touched bitmap.
 
 **Acceptance:** For every active contour, sparse-derived (first anchor, unique anchor count) matches the touched bitmap summary, including repeated point indices; interpolation output and existing validation behavior remain unchanged.
+
+## Font Stage 4944 — reuse sparse IUP anchor summaries in workspace expansion (2026-12-31)
+
+- [ ] Derive active contour first-anchor/count metadata from the sorted sparse point stream in `expandGvarSparseTupleDeltasInto`.
+- [ ] Remove the reusable workspace path's full-contour touched-bitmap summary scan while retaining the bitmap for actual IUP interpolation.
+- [ ] Preserve duplicate-index accumulation, active-contour ordering, reset-contour lifecycle, phantom-point handling, and zero-allocation workspace behavior.
+- [ ] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` comparing allocating and reusable expansion for duplicate sparse anchors across multiple active contours.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only the focused tuple expansion/application and shared-IUP regression selectors.
+- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. The reusable workspace path now calls `summarizeGvarSparseContourAnchors` for each active contour, and a same-test regression compares its full point-domain output and active-contour list against the allocating path. User-local formatting and focused test results are pending.
+
+**Acceptance:** Allocating and reusable sparse expansion produce identical point deltas for duplicate indices and multiple active contours; workspace interpolation no longer scans the full touched bitmap to count anchors, and existing reset/phantom semantics remain intact.
