@@ -8313,3 +8313,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. This is a targeted production optimization motivated by the measured per-tuple allocations. Correctness and allocation effects remain pending local verification; do not infer success from the code change alone.
 
 **Acceptance:** Existing exact GVAR scalar semantics remain unchanged, and the all-points/sparse tuple allocation counts no longer grow with tuple count for the covered one-axis endpoint-peak workload.
+
+## Font Stage 4908 — reuse exact GVAR correction scratch (2026-12-31)
+
+- [x] Inspect fresh root `debug.log`: correctness-focused GVAR/IUP tests pass; allocation tests still grow by four allocations from one to eight tuples (all-points 7 → 11, sparse 10 → 14).
+- [x] Trace the per-contribution exact-correction path. The helper created a temporary `big.Float` for every residual addition, including repeated tuple accumulation.
+- [x] Add a per-axis `gvarExactCorrectionWorkspace` that owns both the point correction slice and a reusable `big.Float` term; reuse the term rather than constructing a new temporary for every correction.
+- [x] Apply the workspace consistently to composite and simple-outline tuple accumulation, preserving lazy correction-slice allocation and the exact accumulator precision/mode.
+- [ ] Run focused scalar, correctness, and allocation tests against the final workspace commit `e76e7de`.
+- [ ] Inspect the next local root `debug*.log`; confirm allocation counts and all relevant exact-rounding regressions before marking this stage complete. Ignore CI.
+
+**Status:** IN PROGRESS. Production code now reuses the exact-correction term. Correctness and allocation improvements await local validation.
