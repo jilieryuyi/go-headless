@@ -76636,6 +76636,52 @@ func TestRoundExactFloat64SumOutputStableAcrossPrecisionAndMode(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumNormalMidpointRoundingAcrossModes(t *testing.T) {
+	denominator := new(big.Int).Lsh(big.NewInt(1), 55)
+	base := new(big.Int).Lsh(big.NewInt(1), 55)
+	values := []struct {
+		name    string
+		num     *big.Int
+		wantBits uint64
+	}{
+		{name: "below even midpoint", num: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(3)), wantBits: 0x3ff0000000000000},
+		{name: "even midpoint", num: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(4)), wantBits: 0x3ff0000000000000},
+		{name: "above even midpoint", num: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(5)), wantBits: 0x3ff0000000000001},
+		{name: "below odd midpoint", num: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(11)), wantBits: 0x3ff0000000000001},
+		{name: "odd midpoint", num: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(12)), wantBits: 0x3ff0000000000002},
+		{name: "above odd midpoint", num: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(13)), wantBits: 0x3ff0000000000002},
+	}
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
+
+	for _, valueCase := range values {
+		for _, sign := range []int64{1, -1} {
+			for _, mode := range modes {
+				t.Run(fmt.Sprintf("%s/sign_%d/%s", valueCase.name, sign, mode.name), func(t *testing.T) {
+					numerator := new(big.Int).Set(valueCase.num)
+					wantBits := valueCase.wantBits
+					if sign < 0 {
+						numerator.Neg(numerator)
+						wantBits |= uint64(1) << 63
+					}
+					input := new(big.Float).SetPrec(127).SetMode(mode.mode)
+					input.SetRat(new(big.Rat).SetFrac(numerator, denominator))
+					if gotBits := math.Float64bits(roundExactFloat64Sum(input)); gotBits != wantBits {
+						t.Fatalf("roundExactFloat64Sum bits = %016x, want %016x (input=%s)", gotBits, wantBits, input.Text('p', 0))
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestRoundExactFloat64SumRoundsNonzeroSubnormalUnderflow(t *testing.T) {
 	for _, sign := range []int64{1, -1} {
 		for _, tc := range []struct {
