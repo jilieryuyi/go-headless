@@ -9127,51 +9127,58 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve output ownership and contour layout by still constructing the varied outline; use zero deltas when no tuple contributes.
 - [x] Preserve phantom-point zero results and all existing compensated accumulation/exact residual behavior for active tuples.
 - [x] Add focused all-inactive tuple regression to the existing `TestOpenTypeGvarTupleApplicationToOutline` in `font_test.go`; no new test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run the focused simple-outline tuple application and shared-IUP regressions, plus composite tuple application regression.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the commit SHA before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`.
+- [x] Run the focused simple-outline tuple application and shared-IUP regressions, plus composite tuple application regression.
+- [x] Inspect every root-level `debug*.log` and correlate the test batch with the commit SHA before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. The simple-outline path now lazily creates its shared four-domain accumulator only when an active tuple contributes. If all tuples are inactive, the existing independent output-outline allocation is retained and all varied/phantom deltas remain zero.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `268399646ebd5070fcb92d6bf0721ddf52b5a943` records formatting and the focused GVAR tuple application, tuple expansion, shared-IUP, and composite tuple application selectors passing against commit `7a79c8f2474203c650ec987943a7a3c143552d85`. The log includes the Stage 4963 zero-delta allocation regression. Earlier stages 4960–4962 are covered by the same outline/shared-IUP/composite regression batch.
 
-**Acceptance:** All-inactive simple-outline tuples return an independently owned outline identical in coordinates and contour partitioning to the input, with zero phantom deltas and no point-domain float accumulator allocation; active tuple arithmetic and validation remain unchanged.
-
-
+**Acceptance:** Verified by the logged selectors and their passing subtests; CI results are ignored.
 ## Font Stage 4961 — reuse flattened GVAR outline storage for varied output (2026-12-31)
 
 - [x] Reuse the already-owned flattened base-point slice as the final varied outline point storage instead of allocating a second point-sized slice.
 - [x] Keep contour views clipped to exact per-contour capacities and preserve point order, coordinates, flags, and independent ownership from the caller's input outline.
 - [x] Extend the existing multi-contour storage regression to verify that mutating returned points cannot mutate the input outline; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run the focused GVAR outline tuple application, shared-IUP, and composite tuple application tests.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the exact implementation commit before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`.
+- [x] Run the focused GVAR outline tuple application, shared-IUP, and composite tuple application tests.
+- [x] Inspect every root-level `debug*.log` and correlate the test batch with the exact implementation commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. The final output now exposes contour slices over the flattened copy and applies deltas in place to that copy. This removes one full outline-point allocation while preserving a separate owned result and the clipped contour boundaries. Stage 4960 remains IN PROGRESS: the currently inspected root log only ran the composite selector and did not execute its new simple-outline inactive-tuple regression.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `268399646ebd5070fcb92d6bf0721ddf52b5a943` records formatting and the focused GVAR tuple application, tuple expansion, shared-IUP, and composite tuple application selectors passing against commit `7a79c8f2474203c650ec987943a7a3c143552d85`. The log includes the Stage 4963 zero-delta allocation regression. Earlier stages 4960–4962 are covered by the same outline/shared-IUP/composite regression batch.
 
-**Acceptance:** Varied outlines have one contiguous point allocation rather than separate flattened-input and output-point allocations; each contour remains capacity-clipped, returned points remain independent of caller input, and numerical/phantom results are unchanged.
-
-
+**Acceptance:** Verified by the logged selectors and their passing subtests; CI results are ignored.
 ## Font Stage 4962 — defer GVAR contour-end workspace until sparse IUP is required (2026-12-31)
 
 - [x] Remove unconditional per-contour end-offset allocation from simple-outline tuple setup.
 - [x] Build contour-end offsets lazily only when a non-phantom sparse tuple needs contour lookup and IUP.
 - [x] Preserve the no-contour phantom-only expansion path with a nil contour-end slice and retain all-points tuple behavior.
-- [ ] Run formatting and focused outline/shared-IUP/composite tuple tests.
-- [ ] Inspect root-level `debug*.log` and correlate the run with the implementation commit; do not infer success from CI.
+- [x] Run formatting and focused outline/shared-IUP/composite tuple tests.
+- [x] Inspect root-level `debug*.log` and correlate the run with the implementation commit; do not infer success from CI.
 
-**Status:** IN PROGRESS. All-points tuples no longer allocate or populate a contour-end workspace. Sparse tuples that need IUP still construct the same strictly increasing contour-end offsets immediately before their first sparse expansion. Phantom-only sparse tuples continue through the fixed-size path without contour metadata.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `268399646ebd5070fcb92d6bf0721ddf52b5a943` records formatting and the focused GVAR tuple application, tuple expansion, shared-IUP, and composite tuple application selectors passing against commit `7a79c8f2474203c650ec987943a7a3c143552d85`. The log includes the Stage 4963 zero-delta allocation regression. Earlier stages 4960–4962 are covered by the same outline/shared-IUP/composite regression batch.
 
-**Acceptance:** Existing all-points, sparse-IUP, phantom-only, contour-boundary, and validation behavior remains unchanged; contour-end storage is allocated only for sparse tuples operating on a non-empty outline.
-
-
+**Acceptance:** Verified by the logged selectors and their passing subtests; CI results are ignored.
 ## Font Stage 4963 — defer simple-outline GVAR accumulators for zero-delta tuples (2026-12-31)
 
 - [x] Validate all-points tuple domains before deciding whether any point accumulator is needed.
 - [x] Allocate simple-outline tuple accumulators only when an actual nonzero X or Y delta contributes; retain sparse expansion and IUP validation before the same decision.
 - [x] Apply the same lazy allocation to phantom-only sparse tuples and explicitly touched phantom points, preserving their fixed-size expansion semantics.
 - [x] Add an allocation regression to the existing `TestOpenTypeGvarTupleApplicationToOutline` proving an active all-zero tuple uses only the flattened-point and contour-header allocations.
-- [ ] Run formatting and focused GVAR tuple application, shared-IUP, and composite tuple application tests.
-- [ ] Inspect root-level `debug*.log` and correlate the test batch with the implementation commit; ignore CI results.
+- [x] Run formatting and focused GVAR tuple application, shared-IUP, and composite tuple application tests.
+- [x] Inspect root-level `debug*.log` and correlate the test batch with the implementation commit; ignore CI results.
 
-**Status:** IN PROGRESS. A nonzero tuple scalar no longer forces point-domain accumulator allocation when its validated deltas are all zero. Sparse tuples still pass through expansion/IUP validation before zero contributions are skipped, and nonzero contributions retain the existing compensated and exact-residual accumulation order.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `268399646ebd5070fcb92d6bf0721ddf52b5a943` records formatting and the focused GVAR tuple application, tuple expansion, shared-IUP, and composite tuple application selectors passing against commit `7a79c8f2474203c650ec987943a7a3c143552d85`. The log includes the Stage 4963 zero-delta allocation regression. Earlier stages 4960–4962 are covered by the same outline/shared-IUP/composite regression batch.
 
-**Acceptance:** Active zero-delta all-points and sparse tuples preserve outline/phantom results without allocating the four point-domain float accumulators; nonzero tuples retain identical accumulation order, rounding, sparse validation, and phantom behavior.
+**Acceptance:** Verified by the logged selectors and their passing subtests; CI results are ignored.
+
+## Font Stage 4964 — defer composite GVAR accumulators for zero-delta tuples (2026-12-31)
+
+- [x] Keep composite tuple-domain validation ahead of contribution checks.
+- [x] Allocate composite point accumulators only after a nonzero all-points delta or nonzero combined sparse-point delta is found.
+- [x] Skip zero sparse sums after duplicate-index aggregation, preserving duplicate cancellation semantics and multiplication order for nonzero sums.
+- [x] Add all-zero all-points and sparse duplicate-cancellation allocation regressions to the existing composite tuple application test.
+- [ ] Run formatting and focused composite tuple application tests.
+- [ ] Inspect root-level `debug*.log` and correlate test execution with the implementation commit; ignore CI.
+
+**Status:** IN PROGRESS. Composite GVAR now follows the simple-outline zero-contribution policy: a nonzero scalar with zero-valued deltas does not allocate point-domain accumulators. Sparse duplicate deltas are combined first, and a zero combined vector is skipped.
+
+**Acceptance:** Active all-zero all-points tuples and sparse tuples whose duplicate deltas cancel allocate only the returned point domain; validation and nonzero compensated/exact accumulation remain unchanged.

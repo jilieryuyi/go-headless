@@ -1472,15 +1472,19 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		if scalar == 0 {
 			continue
 		}
-		// Defer the point-domain work buffers until a tuple can contribute.
-		// Glyphs whose tuples are all inactive need only the zero result slice.
-		if accumX == nil {
-			accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(pointCount)
-		}
 		if tuple.allPoints {
 			for point := 0; point < pointCount; point++ {
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int64(tuple.xDeltas[point]), scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int64(tuple.yDeltas[point]), scalar)
+				dx, dy := int64(tuple.xDeltas[point]), int64(tuple.yDeltas[point])
+				if dx == 0 && dy == 0 {
+					continue
+				}
+				// A nonzero scalar alone does not imply a contribution: avoid
+				// allocating point-domain accumulators for all-zero tuples.
+				if accumX == nil {
+					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(pointCount)
+				}
+				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
 			}
 			continue
 		}
@@ -1494,6 +1498,12 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 				deltaX += int64(tuple.xDeltas[i])
 				deltaY += int64(tuple.yDeltas[i])
 				i++
+			}
+			if deltaX == 0 && deltaY == 0 {
+				continue
+			}
+			if accumX == nil {
+				accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(pointCount)
 			}
 			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, deltaX, scalar)
 			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, deltaY, scalar)

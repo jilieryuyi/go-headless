@@ -50053,6 +50053,48 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 			t.Fatalf("empty composite varied point domain = %#v, want %#v", got, want)
 		}
 	})
+	t.Run("active all-zero tuples allocate only the result domain", func(t *testing.T) {
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1}, allPoints: true,
+			xDeltas: make([]int16, 7), yDeltas: make([]int16, 7),
+		}
+		var got []GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			got, err = applyGvarCompositeTupleVariations(3, []decodedGvarTupleVariation{tuple}, []float64{1})
+			if err != nil {
+				t.Fatalf("apply active all-zero composite tuple: %v", err)
+			}
+		})
+		if allocs != 1 {
+			t.Fatalf("active all-zero composite tuple allocations = %v, want only result allocation", allocs)
+		}
+		if !reflect.DeepEqual(got, make([]GlyphPoint, 7)) {
+			t.Fatalf("active all-zero composite tuple result = %#v, want zero point domain", got)
+		}
+	})
+	t.Run("sparse duplicate cancellation avoids accumulator allocation", func(t *testing.T) {
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1},
+			points: []uint16{0, 0, 3, 3},
+			xDeltas: []int16{7, -7, 11, -11},
+			yDeltas: []int16{-5, 5, 13, -13},
+		}
+		var got []GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			got, err = applyGvarCompositeTupleVariations(2, []decodedGvarTupleVariation{tuple}, []float64{1})
+			if err != nil {
+				t.Fatalf("apply cancelling sparse composite tuple: %v", err)
+			}
+		})
+		if allocs != 1 {
+			t.Fatalf("cancelling sparse composite tuple allocations = %v, want only result allocation", allocs)
+		}
+		if !reflect.DeepEqual(got, make([]GlyphPoint, 6)) {
+			t.Fatalf("cancelling sparse composite tuple result = %#v, want zero point domain", got)
+		}
+	})
 	t.Run("inactive tuples return zero point domain without accumulation", func(t *testing.T) {
 		tuples := []decodedGvarTupleVariation{{
 			peak: []float64{0.5}, allPoints: true,
