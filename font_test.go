@@ -47730,7 +47730,8 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		got, err := expandGvarCompositeTupleDeltas(1, &tuple)
 		maxInt := int64(^uint(0) >> 1)
 		if maxInt == 1<<63-1 {
-			want := []GlyphPoint{{X: int(70000 * 32767), Y: int(-70000 * 32768)}, {}, {}, {}, {}}
+			count := int64(len(points))
+			want := []GlyphPoint{{X: int(count * 32767), Y: int(-count * 32768)}, {}, {}, {}, {}}
 			if err != nil {
 				t.Fatalf("expand wide duplicate sums on 64-bit platform: %v", err)
 			}
