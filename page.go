@@ -4069,22 +4069,39 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 	return value, nil
 }
 
+// Done returns a stable channel that closes after Page teardown and both terminal
+// lifecycle notifications have been dispatched. Repeated Close calls do not wait
+// for the first caller; use Done when teardown completion must be observed.
+func (p *Page) Done() <-chan struct{} {
+	if p == nil {
+		return nil
+	}
+	p.navigation.mu.Lock()
+	if p.closeDone == nil {
+		p.closeDone = make(chan struct{})
+	}
+	done := p.closeDone
+	p.navigation.mu.Unlock()
+	return done
+}
+
 // Close cancels an in-flight navigation and releases the page's JavaScript Runtime owner.
 func (p *Page) Close() error {
 	if p == nil {
 		return nil
 	}
 	p.navigation.mu.Lock()
+	if p.closeDone == nil {
+		p.closeDone = make(chan struct{})
+	}
 	if p.closed {
-		closeDone := p.closeDone
+		// Lifecycle observers run synchronously inside the first Close call.
+		// A repeated call from one of those observers must not wait for the
+		// callback (and therefore the first Close) to return.
 		p.navigation.mu.Unlock()
-		if closeDone != nil {
-			<-closeDone
-		}
 		return nil
 	}
 	p.closed = true
-	p.closeDone = make(chan struct{})
 	closeDone := p.closeDone
 	p.navigation.sequence++
 	cancelNavigation := p.navigation.cancel
@@ -4222,6 +4239,7 @@ func (p *Page) Close() error {
 	}
 	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
 	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+	close(closeDone)
 	return nil
 }
 
