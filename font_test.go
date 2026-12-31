@@ -76267,7 +76267,7 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	sum.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
 	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
 
-	large := float64(int64(1) << 31)
+	large := float64(int32(1<<31 - 1))
 	for i := 0; i < 32767; i++ {
 		term.SetFloat64(large)
 		sum.Add(&sum, &term)
