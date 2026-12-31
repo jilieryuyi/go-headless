@@ -1524,8 +1524,12 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 				if accumX == nil {
 					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(pointCount)
 				}
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				if dx != 0 {
+					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				}
+				if dy != 0 {
+					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				}
 			}
 			continue
 		}
@@ -2069,8 +2073,12 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				if accumX == nil {
 					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
 				}
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				if dx != 0 {
+					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				}
+				if dy != 0 {
+					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				}
 			}
 			continue
 		}
@@ -2089,8 +2097,12 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				if accumX == nil {
 					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
 				}
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				if dx != 0 {
+					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				}
+				if dy != 0 {
+					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				}
 			}
 			continue
 		}
@@ -2130,8 +2142,12 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				if accumX == nil {
 					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
 				}
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				if dx != 0 {
+					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				}
+				if dy != 0 {
+					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+				}
 			}
 		}
 		// Phantom points are outside the contour domain and are never IUP
