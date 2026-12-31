@@ -48087,9 +48087,11 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		}
 		ends := []int{len(outline)}
 		first := &decodedGvarTupleVariation{
-			points:  []uint16{0, 3},
-			xDeltas: []int16{4, 12},
-			yDeltas: []int16{-2, 6},
+			// Repeated sparse anchors are valid; reset should visit each
+			// touched flag once even though delta accumulation sees all entries.
+			points:  []uint16{0, 0, 3, 3},
+			xDeltas: []int16{1, 3, 4, 8},
+			yDeltas: []int16{-1, -1, 2, 4},
 		}
 		second := &decodedGvarTupleVariation{
 			points:  []uint16{1, 2},
