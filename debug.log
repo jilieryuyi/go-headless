@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6639d2851..b82e7f2a9  main       -> origin/main
-Updating 6639d2851..b82e7f2a9
+   66d262dc5..f0f7eab4a  main       -> origin/main
+Updating 66d262dc5..f0f7eab4a
 Fast-forward
- DEVELOPMENT_PLAN.md | 11 +++++++++++
- font_gvar.go        | 30 +++++++++++++++++-------------
- 2 files changed, 28 insertions(+), 13 deletions(-)
+ DEVELOPMENT_PLAN.md | 13 +++++++++++++
+ font_gvar.go        |  5 +++++
+ 2 files changed, 18 insertions(+)
 
 ===== exit 0 =====
 
@@ -22,7 +22,7 @@ Fast-forward
     font_test.go:77625: sparse tuple allocations grew with tuple count: one=10, eight=14
 FAIL
 exit status 1
-FAIL	github.com/jilieryuyi/go-headless	34.266s
+FAIL	github.com/jilieryuyi/go-headless	35.100s
 
 ===== exit 1 =====
 
@@ -55,7 +55,7 @@ FAIL	github.com/jilieryuyi/go-headless	34.266s
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.01s)
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
@@ -134,7 +134,7 @@ FAIL	github.com/jilieryuyi/go-headless	34.266s
     font_test.go:77625: sparse tuple allocations grew with tuple count: one=10, eight=14
 --- FAIL: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.084s
+FAIL	github.com/jilieryuyi/go-headless	0.085s
 FAIL
 
 ===== exit 1 =====
