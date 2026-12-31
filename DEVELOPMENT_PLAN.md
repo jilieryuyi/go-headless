@@ -39611,3 +39611,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** A late serial child-frame CSS import fetch failure must not escape as the old navigation's resource error after its owning Frame generation has been superseded.
+
+
+## Navigation Stage 13 — generation-first child-frame fetch and observer completion (2027-01-01)
+
+- [x] Extend the owning Frame-generation check to the initial child document fetch result before interpreting fetch errors or empty responses.
+- [x] Recheck Frame generation after the child document resource observer and document parser return, before exposing callback/parser errors or continuing preparation.
+- [x] Apply the same generation-first rule to external child stylesheet fetch failures and every completed child image batch result; recheck after image resource observers.
+- [x] Add a deterministic non-cooperative child document fetch regression in the existing `page_test.go`; assert supersession classification and preservation of the replacement Document.
+- [ ] Run gofmt and the focused child document late-fetch, child CSS import, child embedded stylesheet, and child navigation cancellation regressions. Inspect every root `debug*.log`, including `debug.log`, and correlate timestamps/Blob SHAs with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A child navigation must consult its owning Frame generation at fetch/observer/parser completion boundaries before surfacing stale errors or continuing work. A superseded candidate cannot replace or pollute the replacement Document.
