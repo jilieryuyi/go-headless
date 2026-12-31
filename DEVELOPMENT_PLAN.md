@@ -9561,3 +9561,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. Production commit `fd9197256d4722969a8aad1d8516d6688f9d588a` seeds both sparse contour scans with binary search instead of walking from contour zero; test commit `a066cd290278d2ae6a0891e62a13b90ac4f2be3f` adds the late-contour regression. Formatting and focused verification are pending.
 
 **Acceptance:** For a sparse tuple whose first outline anchor lies in a late contour, initial contour positioning is logarithmic in the contour count, subsequent ordered anchors advance the cursor monotonically, and the resulting active-contour set and expanded deltas remain unchanged.
+
+**Latest log reconciliation (2026-12-31):** Root `debug.log` Blob SHA `bf370ada197d0846a886e01871258c19600a18d0` was committed by runner commit `3dfded7a55a682f0e927712fac985c38cc05cc74`. Its pull fast-forwarded from `dd966ba352d8f23253f0778ffd7868ff0f85a7ec` through `9bea8468d32f5b4f05c840ed0f1df666c23dfc71`, so the Stage 4990 production and regression commits were present. The log records successful gofmt, but its test selector is `TestOpenTypeGvarTupleApplicationToOutline`, not `TestOpenTypeGvarTupleDeltaExpansion`. Consequently neither Stage 4989 nor Stage 4990 acceptance test is established by this log; both remain **IN_PROGRESS**. Ignore `go vet` and all CI results.
+
+## Font Stage 4991 — coalesce adjacent sparse GVAR contour resets (2026-12-31)
+
+- [x] Coalesce consecutive contour indices in the previous tuple's ordered active-contour list into contiguous X/Y reset ranges, reducing repeated clear calls for adjacent active contours.
+- [x] Preserve separate clearing for non-adjacent contour runs and retain validation of every reset contour index.
+- [x] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` proving adjacent contour ranges are fully reset before the next tuple's IUP results are applied; no new test file.
+- [ ] Run gofmt and the focused `TestOpenTypeGvarTupleDeltaExpansion` test; inspect all root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `678b055b21c97d0e5aca0ea47cd87093beba7a28` coalesces consecutive active contour ranges before clearing X/Y workspaces. Regression commit `c41bb704152278e165e4a2da4436ef8259020d1e` verifies adjacent-contour reset behavior, including untouched contours and touched flags. Formatting and focused verification are pending.
+
+**Acceptance:** Consecutive previous active contours are cleared through one contiguous range per run, separated runs remain independent, and the next sparse tuple produces the same IUP deltas and touched flags as individual contour resets.
