@@ -38821,3 +38821,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Next focused command:** `go test -p 1 . -run '^TestPageLifecycleEventsExposeNavigationAndShutdownMilestones$' -count=1 -v -timeout=180s`.
 
 **Next slice:** deterministic terminal-event deduplication and regression coverage for failed, canceled, superseded, repeated-close, callback-removal, and reentrant lifecycle operations. Ignore CI.
+
+
+## Page Lifecycle Stage 2C — navigation terminal and shutdown event deduplication (2026-12-31)
+
+- [x] Track per-navigation lifecycle milestones and suppress duplicate starts, DOM-ready events, and terminal outcomes.
+- [x] Treat `LoadCompleted` as the successful terminal outcome; reject late failure/cancellation/supersession notifications for an already completed navigation.
+- [x] Deduplicate Page-closing and Page-closed notifications independently of repeated `Page.Close` calls.
+- [x] Retain the stable Page state when a navigation fails or is canceled, while allowing a superseded navigation's single terminal event to be observed.
+- [x] Extend the existing lifecycle integration test to replay duplicate terminal events and call `Page.Close` repeatedly; no new test file.
+- [ ] Run the focused lifecycle regression against the exact current main commit and inspect all root-level `debug*.log`; ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The dispatcher now owns per-navigation milestone flags, a successful-load terminal marker, and one-shot shutdown markers. Old terminal records are pruned when safe during subsequent navigation starts. Callback snapshots remain detached and callbacks still execute outside the lifecycle mutex.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleEventsExposeNavigationAndShutdownMilestones$' -count=1 -v -timeout=180s`.
+
+**Next slice:** cover real navigation failure, caller cancellation, supersession, and reentrant callback behavior; then align BrowserContext/Browser shutdown semantics. Ignore CI.

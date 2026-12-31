@@ -65,9 +65,18 @@ type pageLifecycleController struct {
 	state PageLifecycleState
 	stableState PageLifecycleState
 	activeNavigation uint64
+	navigationEvents map[uint64]uint8
+	pageClosingEmitted bool
+	pageClosedEmitted bool
 	nextObserverID uint64
 	observers []pageLifecycleObserver
 }
+
+const (
+	pageLifecycleStarted uint8 = 1 << iota
+	pageLifecycleDOMReady
+	pageLifecycleNavigationTerminal
+)
 
 // LifecycleState returns the current high-level Page lifecycle state.
 func (p *Page) LifecycleState() PageLifecycleState {
@@ -104,36 +113,82 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 }
 
 func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
-	if p == nil { return }
+	if p == nil {
+		return
+	}
 	p.lifecycle.mu.Lock()
+	if p.lifecycle.navigationEvents == nil {
+		p.lifecycle.navigationEvents = make(map[uint64]uint8)
+	}
 	switch event.Type {
 	case PageLifecycleNavigationStarted:
-		if event.NavigationID >= p.lifecycle.activeNavigation && p.lifecycle.state < PageLifecycleClosing {
-			p.lifecycle.activeNavigation = event.NavigationID
-			p.lifecycle.state = PageLifecycleNavigating
-		}
-	case PageLifecycleDOMContentLoaded:
-		// DOM readiness is an intermediate milestone; the Page remains
-		// navigating until the load-completed event is delivered.
-		if event.NavigationID != p.lifecycle.activeNavigation {
+		if event.NavigationID < p.lifecycle.activeNavigation || p.lifecycle.state >= PageLifecycleClosing {
 			p.lifecycle.mu.Unlock()
 			return
 		}
+		flags := p.lifecycle.navigationEvents[event.NavigationID]
+		if flags&pageLifecycleStarted != 0 {
+			p.lifecycle.mu.Unlock()
+			return
+		}
+		// Keep only the active and immediately preceding in-flight record;
+		// completed older records cannot produce valid milestones anymore.
+		for id, oldFlags := range p.lifecycle.navigationEvents {
+			if id+1 < event.NavigationID && oldFlags&pageLifecycleNavigationTerminal != 0 {
+				delete(p.lifecycle.navigationEvents, id)
+			}
+		}
+		p.lifecycle.navigationEvents[event.NavigationID] = flags | pageLifecycleStarted
+		p.lifecycle.activeNavigation = event.NavigationID
+		p.lifecycle.state = PageLifecycleNavigating
+	case PageLifecycleDOMContentLoaded:
+		flags := p.lifecycle.navigationEvents[event.NavigationID]
+		if event.NavigationID != p.lifecycle.activeNavigation ||
+			flags&pageLifecycleStarted == 0 ||
+			flags&pageLifecycleDOMReady != 0 ||
+			flags&pageLifecycleNavigationTerminal != 0 {
+			p.lifecycle.mu.Unlock()
+			return
+		}
+		p.lifecycle.navigationEvents[event.NavigationID] = flags | pageLifecycleDOMReady
 	case PageLifecycleLoadCompleted:
-		if event.NavigationID == p.lifecycle.activeNavigation && p.lifecycle.state < PageLifecycleClosing {
+		flags := p.lifecycle.navigationEvents[event.NavigationID]
+		if event.NavigationID != p.lifecycle.activeNavigation ||
+			flags&pageLifecycleStarted == 0 ||
+			flags&pageLifecycleNavigationTerminal != 0 {
+			p.lifecycle.mu.Unlock()
+			return
+		}
+		p.lifecycle.navigationEvents[event.NavigationID] = flags | pageLifecycleNavigationTerminal
+		if p.lifecycle.state < PageLifecycleClosing {
 			p.lifecycle.state = PageLifecycleReady
 			p.lifecycle.stableState = PageLifecycleReady
-		} else if event.NavigationID != p.lifecycle.activeNavigation {
+		}
+	case PageLifecycleNavigationFailed, PageLifecycleNavigationCanceled, PageLifecycleNavigationSuperseded:
+		flags := p.lifecycle.navigationEvents[event.NavigationID]
+		if flags&pageLifecycleStarted == 0 || flags&pageLifecycleNavigationTerminal != 0 {
 			p.lifecycle.mu.Unlock()
 			return
 		}
-	case PageLifecycleNavigationFailed, PageLifecycleNavigationCanceled, PageLifecycleNavigationSuperseded:
+		p.lifecycle.navigationEvents[event.NavigationID] = flags | pageLifecycleNavigationTerminal
 		if event.NavigationID == p.lifecycle.activeNavigation && p.lifecycle.state == PageLifecycleNavigating {
 			p.lifecycle.state = p.lifecycle.stableState
 		}
 	case PageLifecyclePageClosing:
-		if p.lifecycle.state < PageLifecycleClosing { p.lifecycle.state = PageLifecycleClosing }
+		if p.lifecycle.pageClosingEmitted {
+			p.lifecycle.mu.Unlock()
+			return
+		}
+		p.lifecycle.pageClosingEmitted = true
+		if p.lifecycle.state < PageLifecycleClosing {
+			p.lifecycle.state = PageLifecycleClosing
+		}
 	case PageLifecyclePageClosed:
+		if p.lifecycle.pageClosedEmitted {
+			p.lifecycle.mu.Unlock()
+			return
+		}
+		p.lifecycle.pageClosedEmitted = true
 		p.lifecycle.state = PageLifecycleClosed
 	}
 	event.State = p.lifecycle.state

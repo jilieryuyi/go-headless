@@ -24854,10 +24854,35 @@ func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) 
 	if got := page.LifecycleState(); got != PageLifecycleReady {
 		t.Fatalf("lifecycle state after fragment navigation = %s, want ready", got)
 	}
-	unsubscribe()
+	// Replaying an already completed navigation milestone must not notify
+	// observers a second time or alter the stable state.
+	mu.Lock()
+	beforeReplay := len(events)
+	lastNavigationID := events[0].NavigationID
+	mu.Unlock()
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleLoadCompleted, NavigationID: lastNavigationID, URL: server.URL})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationFailed, NavigationID: lastNavigationID, URL: server.URL, Err: "late duplicate"})
+	mu.Lock()
+	if len(events) != beforeReplay {
+		mu.Unlock()
+		t.Fatalf("duplicate navigation terminal events delivered: before=%d after=%d", beforeReplay, len(events))
+	}
+	mu.Unlock()
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
+	if err := page.Close(); err != nil { t.Fatalf("repeated Page.Close: %v", err) }
+	mu.Lock()
+	var closingCount, closedCount int
+	for _, event := range events {
+		if event.Type == PageLifecyclePageClosing { closingCount++ }
+		if event.Type == PageLifecyclePageClosed { closedCount++ }
+	}
+	mu.Unlock()
+	if closingCount != 1 || closedCount != 1 {
+		t.Fatalf("page shutdown events = closing:%d closed:%d, want exactly once", closingCount, closedCount)
+	}
 	if got := page.LifecycleState(); got != PageLifecycleClosed {
 		t.Fatalf("lifecycle state after close = %s, want closed", got)
 	}
+	unsubscribe()
 	if err := browser.Close(); err != nil { t.Fatalf("Browser.Close: %v", err) }
 }
