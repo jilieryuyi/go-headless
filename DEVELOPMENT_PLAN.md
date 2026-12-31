@@ -7350,7 +7350,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover an ordinary axis outside its support before two independently ignored cross-zero axes.
 - [x] Cover an ordinary axis outside its support after two independently ignored cross-zero axes.
 - [x] Assert both `variationRegionScalar` and `itemVariationStore.evaluateDelta` return zero for both axis orders.
-- [ ] Run gofmt, the focused VariationRegion scalar/delta regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
+- [x] Run gofmt, the focused VariationRegion scalar/delta regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
 
 **Status:** VERIFIED — root `debug.log` Blob SHA `61376d0ca89fe6bebb0714df5ee7054f31d8e5fa` (25,518,507 bytes) records checkout from `f946ac927391cb41e7768f0903dfb12dcac6370a` to source commit `fc774a169d806188f44c700302d1eb30b009e233`, followed by gofmt, `go vet ./...`, the focused VariationRegion scalar/delta test, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, and the full JSONL suite. Both new outside-support axis-order subtests passed in the focused test and full suite. All five command boundaries exited 0. Full suite: 18,691 run events, 18,695 pass events, 7 skip events, 0 failures, 0 malformed JSONL records. Test window: 2026-12-31 09:59:04.232–09:59:38.049 +08:00. Only root `debug.log` was present; CI ignored.
 
@@ -7361,7 +7361,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` in `font_test.go`; do not add a test file.
 - [x] Verify two independently ignored cross-zero axes cannot hide a NaN normalized coordinate on a subsequent axis.
 - [x] Verify two independently ignored cross-zero axes cannot hide malformed support coordinates on a subsequent axis.
-- [ ] Run gofmt, the focused VariationRegion scalar validation test, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+- [x] Run gofmt, the focused VariationRegion scalar validation test, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
 
 **Status:** VERIFIED — the same root `debug.log` Blob SHA `61376d0ca89fe6bebb0714df5ee7054f31d8e5fa` records source commit `fc774a169d806188f44c700302d1eb30b009e233`; the related VariationRegion test command and full JSONL suite both exited 0. The full suite explicitly ran and passed `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` and both new subtests for invalid normalized coordinates and malformed support after two cross-zero axes. `gofmt` and `go vet ./...` also exited 0. Full suite statistics and test window are recorded under Stage 4835. CI ignored.
 
@@ -7372,9 +7372,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; do not add a test file.
 - [x] Verify malformed support on axis 2 is reported through the ItemVariationStore outer/inner/region-slot error context after two cross-zero axes.
 - [x] Verify an invalid normalized coordinate on axis 2 retains the same indexed ItemVariationStore context.
-- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+- [x] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — checks the ItemVariationStore integration boundary for the multi-axis validation rules covered in Stages 4832 and 4836. Test-only change; no new test file.
+**Status:** VERIFIED — root `debug.log` Blob SHA `6e37f7380ab7fb8ffafb84cccae0602fdb87df30` (25,522,379 bytes) covers source commit `29bb3a071815f837494ce543c01687f15c6dd6de`; gofmt, `go vet ./...`, related VariationRegion/ItemVariationStore tests, and the full JSONL suite all exited 0. The full suite explicitly ran and passed both new ItemVariationStore subtests: `invalid_later_support` and `invalid_later_normalized_coordinate`, preserving outer/inner index context and axis 2 diagnostics. JSONL: 104,651 records, 18,694 run events, 18,698 pass events, 7 skips, 0 failures, 0 malformed records. Test window: 2026-12-31 10:02:46.532–10:03:21.047 +08:00. Only root `debug.log` was present; CI ignored.
 
 **Acceptance:** ItemVariationStore evaluation must reject malformed later-axis support and invalid normalized coordinates after multiple ignored cross-zero axes, while preserving outer index, inner index, and axis-index diagnostics.
+
+## Font Stage 4838 — preserve zero delta in ItemVariationStore with multiple cross-zero axes (2026-12-31)
+
+- [x] Extend the existing ItemVariationStore invalid-region regression function in `font_test.go`; do not add a test file.
+- [x] Cover a valid three-axis region containing two independently ignored cross-zero supports and one ordinary axis outside its support.
+- [x] Verify ItemVariationStore evaluation succeeds without error and contributes exactly zero delta.
+- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — validates the successful zero-contribution path at the ItemVariationStore integration boundary after the indexed validation cases in Stage 4837. Test-only change; no new test file.
+
+**Acceptance:** Two cross-zero axes remain neutral; a valid ordinary axis outside support makes the complete region contribution zero, and `evaluateDelta` returns zero without an error.
 
