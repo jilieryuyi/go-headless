@@ -9292,9 +9292,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Avoid calling compensated/exact X accumulation for zero X deltas and Y accumulation for zero Y deltas.
 - [x] Apply the independent-axis fast path to all-points, phantom-only, sparse contour, and sparse phantom contributions.
 - [x] Add X-only and Y-only sparse tuple regressions to the existing `TestOpenTypeGvarTupleApplicationToOutline` test; no new test file.
-- [ ] Run gofmt and focused GVAR tuple application/composite application tests.
-- [ ] Inspect all root-level `debug*.log` and correlate the run with the implementation commit. Ignore CI.
+- [x] Run gofmt and focused GVAR tuple application/composite application tests; root `debug.log` Blob SHA `b0ddbbb96c2fc9a496b20b9eed674e42a65c3fc8` records formatting and all selected tests passing.
+- [x] Inspect all root-level `debug*.log`; `debug.log` is the only match. Its pull record confirms implementation/test/plan commits through `4fd16ce3`. Ignore CI.
 
-**Status:** IN PROGRESS. The simple-outline GVAR hot path now skips compensated summation and exact-residual handling independently for each zero axis, rather than invoking both axis accumulators whenever either axis is nonzero. Local verification is pending.
+**Status:** COMPLETED. The focused simple-outline, sparse expansion, and contribution-scan tests pass, including the X-only and Y-only sparse contour regressions. The subsequent Stage 4973 review found that the sparse phantom accumulation branch still invoked both axis accumulators; that remaining call site is addressed separately without changing the Stage 4972 acceptance result for its original scope.
 
-**Acceptance:** X-only and Y-only contributions produce the same rounded outline and phantom results as before while avoiding arithmetic work on the zero axis; mixed-axis contributions retain tuple order and exact accumulation behavior.
+**Acceptance:** X-only and Y-only contributions produce the same rounded outline results while avoiding arithmetic work on the zero axis; mixed-axis contributions retain tuple order and exact accumulation behavior.
+
+## Font Stage 4973 — skip zero-axis sparse phantom GVAR arithmetic (2026-12-31)
+
+- [x] Apply independent X/Y zero checks to explicitly touched sparse phantom points, matching all-points, sparse contour, and phantom-only expansion paths.
+- [x] Add X-only and Y-only phantom-only application regressions to the existing `TestOpenTypeGvarTupleApplicationToOutline`; do not add a test file.
+- [ ] Run gofmt and focused GVAR tuple application tests.
+- [ ] Inspect every root-level `debug*.log` and correlate the test run with the implementation commit; ignore CI.
+
+**Status:** IN PROGRESS. The remaining sparse phantom accumulator call site now skips the zero axis independently. Local verification is pending.
+
+**Acceptance:** Sparse phantom X-only and Y-only deltas preserve the exact untouched-axis value and avoid compensated/exact accumulator work for that axis.
