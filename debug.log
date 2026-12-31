@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   dc183e562..4fd16ce3c  main       -> origin/main
-Updating dc183e562..4fd16ce3c
+   e55eaef0a..3308e7247  main       -> origin/main
+Updating e55eaef0a..3308e7247
 Fast-forward
- DEVELOPMENT_PLAN.md | 19 ++++++++++++++++---
- font_gvar.go        | 32 ++++++++++++++++++++++++--------
- font_test.go        | 28 ++++++++++++++++++++++++++++
- 3 files changed, 68 insertions(+), 11 deletions(-)
+ DEVELOPMENT_PLAN.md | 19 +++++++++++++++----
+ font_gvar.go        |  8 ++++++--
+ font_test.go        | 25 +++++++++++++++++++++++++
+ 3 files changed, 46 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
@@ -29,6 +29,9 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/X-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/Y-only
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries
@@ -58,6 +61,9 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/X-only (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/Y-only (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries (0.00s)
@@ -86,7 +92,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage
 --- PASS: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
 === RUN   TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget
---- PASS: TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget (0.00s)
+--- PASS: TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget (0.01s)
 === RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain
 === RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/duplicate_runs_cancel
 === RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/nonzero_duplicate_run_contributes
@@ -100,6 +106,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.083s
+ok  	github.com/jilieryuyi/go-headless	0.095s
 
 ===== exit 0 =====

@@ -47628,10 +47628,10 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 	})
 	t.Run("phantom-only sparse X-only and Y-only deltas skip the untouched axis", func(t *testing.T) {
 		for _, tc := range []struct {
-			name string
+			name  string
 			point uint16
-			x, y int16
-			want GlyphPoint
+			x, y  int16
+			want  GlyphPoint
 		}{
 			{name: "X-only", point: 0, x: 13, want: GlyphPoint{X: 13}},
 			{name: "Y-only", point: 1, y: -17, want: GlyphPoint{Y: -17}},
