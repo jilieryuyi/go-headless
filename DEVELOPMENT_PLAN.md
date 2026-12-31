@@ -39470,3 +39470,12 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Re-run the Stage 2 and Stage 3 focused regressions against this source commit; inspect all root debug*.log files and correlate the tested source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; local re-verification pending.
+
+### Navigation Stage 2/3 verification and stale-observer hardening (2027-01-01)
+
+- [x] Inspect root debug.log Blob SHA a653037786f334d1340b94c0cd2a154df7cf5bd2 (1,066 bytes): after pulling source commit 96f5d8c640918812d449dc46c51b6911fc68168e, both TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing and TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus passed.
+- [x] Add child-candidate supersession checks before each CSS import fetch and before publishing its resource observer notification, covering the generation-change window before previous context cancellation is observed.
+- [x] Strengthen the existing CSS import regression processor to return a valid parse result after triggering supersession, proving stale-candidate rejection does not depend on parser cooperation with context cancellation.
+- [ ] Run focused Stage 2/3 regressions and inspect all root debug*.log files against this source commit. Ignore CI.
+
+**Status:** Stage 2 and Stage 3 baseline regressions VERIFIED against 96f5d8c; observer/fetch generation hardening IMPLEMENTED and pending local re-verification.

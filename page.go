@@ -4157,6 +4157,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		}
 	}()
 	for i := range requests {
+		if err := p.navigationCandidateSupersededError(candidate); err != nil {
+			return "", err
+		}
 		if serialChildImports {
 			if err := ctx.Err(); err != nil {
 				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
@@ -4175,6 +4178,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		if candidate != nil {
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
 			transferredResponses[loaded] = struct{}{}
+		}
+		if err := p.navigationCandidateSupersededError(candidate); err != nil {
+			return "", err
 		}
 		request := &http.Request{Method: http.MethodGet, URL: cloneURL(requests[i].URL), Header: requests[i].Header.Clone()}
 		response := resourceHTTPResponseSnapshot(loaded)

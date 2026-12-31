@@ -775,10 +775,15 @@ type cancelOnSecondStylesheetParse struct {
 func (p *cancelOnSecondStylesheetParse) ParseStylesheet(ctx context.Context, source string, baseURL *url.URL) (*StylesheetModel, error) {
 	p.calls++
 	if p.calls == 2 {
+		// Return a valid result after supersession to prove generation checks do
+		// not depend on a custom parser honoring context cancellation.
+		model, err := (cssStylesheetProcessor{}).ParseStylesheet(context.Background(), source, baseURL)
+		if err != nil {
+			return nil, err
+		}
 		p.onSecondParse()
-		return nil, ctx.Err()
+		return model, nil
 	}
-	// Preserve built-in @import discovery so the regression reaches nested parsing.
 	return (cssStylesheetProcessor{}).ParseStylesheet(ctx, source, baseURL)
 }
 
