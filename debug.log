@@ -5,52 +5,50 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-headless
+   80834be45..68bb1b3ea  main       -> origin/main
+Updating 80834be45..68bb1b3ea
+Fast-forward
+ DEVELOPMENT_PLAN.md | 28 ++++++++++++++++++++++------
+ font_gvar.go        | 10 +++++-----
+ font_test.go        | 30 ++++++++++++++++++++++++++++++
+ 3 files changed, 57 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gvar.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion$' -count=1 -v -timeout=180s =====
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/phantom_points_receive_only_explicit_sparse_deltas
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP
-=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain
---- PASS: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/phantom_points_receive_only_explicit_sparse_deltas (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
-    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.074s
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$/^non-empty outline phantom-only sparse tuples avoid contour workspaces$' -count=1 -v -timeout=180s =====
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces
+--- FAIL: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+    --- FAIL: TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces (0.00s)
+panic: runtime error: index out of range [4] with length 4 [recovered, repanicked]
 
-===== exit 0 =====
+goroutine 8 [running]:
+testing.tRunner.func1.2({0x7ff6dd49a840, 0x191a41a4c750})
+	C:/Program Files/Go/src/testing/testing.go:1974 +0x239
+testing.tRunner.func1()
+	C:/Program Files/Go/src/testing/testing.go:1977 +0x349
+panic({0x7ff6dd49a840?, 0x191a41a4c750?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-headless.accumulateGvarTupleDelta({0x191a41a4f180, 0x4, 0x0?}, {0x191a41a4f1c0, 0x4, 0x0?}, 0x191a41cf8310, 0x4, 0x0?, 0x0?)
+	D:/github/go-headless/font_gvar.go:1889 +0x1a5
+github.com/jilieryuyi/go-headless.applyGvarTupleVariationsToOutline({{0x191a41a1c5d0?, 0x0?, 0x0?}}, {0x191a41cf9ea0, 0x1, 0x1}, {0x191a41cf85e0, 0x1, 0x1})
+	D:/github/go-headless/font_gvar.go:2145 +0x2e45
+github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5.1()
+	D:/github/go-headless/font_test.go:47714 +0x85
+testing.AllocsPerRun(0x64, 0x191a41cf9e40)
+	C:/Program Files/Go/src/testing/allocs.go:27 +0xaa
+github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5(0x191a41a14600)
+	D:/github/go-headless/font_test.go:47712 +0x270
+testing.tRunner(0x191a41a14600, 0x7ff6dd773228)
+	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
+created by testing.(*T).Run in goroutine 7
+	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
+FAIL	github.com/jilieryuyi/go-headless	3.020s
+FAIL
+
+===== exit 1 =====
