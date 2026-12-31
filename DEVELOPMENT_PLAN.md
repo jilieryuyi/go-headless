@@ -8172,7 +8172,7 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run the focused IUP contour and GVAR tuple expansion tests.
 - [ ] Inspect fresh root-level `debug*.log` output and correlate it with this stage's commits. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commits: `29771e82b7ca3dfa50c5ca09f81eb632411e88f7` and corrective follow-up `7f3f3eb2b3806e4b18a24bffc7cd3c2ff23e213d`; regression-test commit: `bc0ce2297e22259519bf8e49a207f31426081e97`. This stage removes two temporary coordinate arrays per contour per sparse tuple while retaining the existing delta/touched arrays and result allocation.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PASSED. Production commits: `29771e82b7ca3dfa50c5ca09f81eb632411e88f7` and corrective follow-up `7f3f3eb2b3806e4b18a24bffc7cd3c2ff23e213d`; regression-test commits: `bc0ce2297e22259519bf8e49a207f31426081e97` and `17f474b0fe959922cc6b8b41d16da03b771b5fd0`. Verified by root `debug.log` Blob SHA `517027eb92b79150c0f683757fead83eb13d6b10`, which pulled through `f7a080f`; the IUP/simple-glyph selector and composite selector both passed. The former explicitly ran the point-backed zero-allocation regression and wide int64 fallback cases.
 
 
 ### Stage 4900 validation failure and correction
@@ -8183,3 +8183,16 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Inspect the next fresh root-level debug log before marking Stage 4900 complete.
 
 Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
+
+
+## Font Stage 4901 — direct all-points GVAR tuple expansion (2026-12-31)
+
+- [x] Validate all-points tuple shape before allocating working buffers.
+- [x] Convert all-points X/Y deltas directly into the owned result slice, avoiding the two intermediate `[]int64` arrays and sparse touched bitmap.
+- [x] Preserve platform-int range checks and malformed tuple errors.
+- [x] Add an allocation regression in existing `font_test.go` requiring exactly the returned result allocation.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run focused tuple expansion and IUP tests, including sparse tuple regressions.
+- [ ] Inspect fresh root-level `debug*.log` and correlate tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The all-points fast path now performs one result allocation instead of allocating two wide-delta buffers, a touched bitmap, and the result.
