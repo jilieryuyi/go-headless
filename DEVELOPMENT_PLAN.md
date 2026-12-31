@@ -7242,9 +7242,19 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4826 — validate every VariationRegion axis before scalar short-circuiting (2026-12-31)
 
 - [x] Audit variationRegionScalar validation and short-circuit ordering for multi-axis regions.
-- [ ] Add a regression where an early axis is outside its support and a later axis has malformed support coordinates; the complete region must still be rejected.
-- [ ] Run formatting, the focused regression, related VariationRegion/ItemVariationStore tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+- [x] Add a regression where an early axis is outside its support and a later axis has malformed support coordinates; the complete region must still be rejected.
+- [x] Run formatting, the focused regression, related VariationRegion/ItemVariationStore tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — variationRegionScalar previously returned zero immediately when an early axis was outside its support, potentially skipping validation of malformed later axes. The fix validates all coordinates and support tuples before scalar evaluation. Regression is being added to the existing font_test.go; no new test file.
+**Status:** VERIFIED — root debug.log (Blob SHA 6523401a1e8c98f87c048c4283d2f8427c12d4b9, 25,371,495 bytes) records checkout update from 8583acf1a to 0842908aa, including commit 0842908aaf863bb2bfe784f4cffa86659c8d5381. The Stage 4826 regression passed; go vet ./..., related variation tests, and full go test -p 1 ./... -json -timeout=300s exited 0. Full suite: 18,670 run, 18,674 pass, 7 skip, 0 fail; six packages with tests passed. JSONL parsing found one non-JSON command delimiter (the final ===== exit 0 =====), not a malformed test event. Test window: 2026-12-31 09:08:53.230–09:09:26.896 +08:00. CI results ignored.
 
 **Acceptance:** Every axis coordinate and support tuple in a VariationRegion is validated before any out-of-support axis can return a zero scalar. Valid regions retain the same scalar results.
+
+
+## Font Stage 4827 — validate later normalized coordinates before scalar short-circuiting (2026-12-31)
+
+- [x] Extend the existing multi-axis VariationRegion short-circuit regression to cover invalid normalized coordinates on later axes.
+- [ ] Run formatting, the focused regression, related VariationRegion/ItemVariationStore tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+
+**Status:** IN PROGRESS — the first validation pass checks support tuples and normalized coordinates before scalar evaluation. Add explicit NaN and out-of-range later-axis cases while an earlier axis is outside support, keeping coverage in font_test.go.
+
+**Acceptance:** A valid first-axis out-of-support result must not hide NaN or out-of-range normalized coordinates on subsequent axes.

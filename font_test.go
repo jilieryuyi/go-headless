@@ -24926,6 +24926,25 @@ func TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn(
 	if err == nil || !strings.Contains(err.Error(), "invalid variation support coordinates at axis 1") {
 		t.Fatalf("variationRegionScalar error = %v, want invalid support coordinates at axis 1 despite axis 0 being outside its region", err)
 	}
+
+	for _, tc := range []struct {
+		name       string
+		coordinate float64
+	}{
+		{name: "later axis NaN", coordinate: math.NaN()},
+		{name: "later axis above normalized range", coordinate: math.Nextafter(1, math.Inf(1))},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			validRegion := variationRegion{Axes: []variationRegionAxis{
+				{Start: 0, Peak: 0.5, End: 1},
+				{Start: 0, Peak: 0.5, End: 1},
+			}}
+			_, err := variationRegionScalar(validRegion, []float64{-0.5, tc.coordinate})
+			if err == nil || !strings.Contains(err.Error(), "invalid normalized variation coordinate at axis 1") {
+				t.Fatalf("variationRegionScalar error = %v, want invalid normalized coordinate at axis 1 despite axis 0 being outside its region", err)
+			}
+		})
+	}
 }
 
 func TestOpenTypeVariationRegionScalarRejectsMalformedSupportRegions(t *testing.T) {
