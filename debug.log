@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3675ebc69..96f5d8c64  main       -> origin/main
-Updating 3675ebc69..96f5d8c64
+   4dac98ec2..1e2d6327d  main       -> origin/main
+Updating 4dac98ec2..1e2d6327d
 Fast-forward
- DEVELOPMENT_PLAN.md | 10 ++++++++++
- page.go             | 26 +++++++++++++++++++++-----
- page_test.go        |  5 +++--
- 3 files changed, 34 insertions(+), 7 deletions(-)
+ DEVELOPMENT_PLAN.md | 9 +++++++++
+ page.go             | 6 ++++++
+ page_test.go        | 9 +++++++--
+ 3 files changed, 22 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,6 +22,6 @@ Fast-forward
 === RUN   TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus
 --- PASS: TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.164s
+ok  	github.com/jilieryuyi/go-headless	0.080s
 
 ===== exit 0 =====
