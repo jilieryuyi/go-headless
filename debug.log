@@ -6,14 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4c782d123..fdb2b56d8  main       -> origin/main
-Updating 4c782d123..fdb2b56d8
+   284f3bf35..b53a9afc7  main       -> origin/main
+Updating 284f3bf35..b53a9afc7
 Fast-forward
- DEVELOPMENT_PLAN.md   | 21 +++++++++++++++++++++
- page.go               |  4 ++--
- page_pipeline.go      |  4 ++--
- page_pipeline_test.go | 50 ++++++++++++++++++++++++++++++++++++++++++--------
- 4 files changed, 67 insertions(+), 12 deletions(-)
+ DEVELOPMENT_PLAN.md   | 19 +++++++++++++++++++
+ page_pipeline_test.go | 40 +++++++++++++++++++++++++++-------------
+ 2 files changed, 46 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,18 +19,12 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEvents.|TestPageNetworkEventContext.|TestPageResourceTask.|TestPageWaitForResourceTasks.|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageNetwork.|TestPageResourceTask.|TestPageResourceTasks.|TestPageWaitForResourceTasks.|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s =====
 === RUN   TestResourceTaskTrackerWaitsUntilAllTasksFinish
 --- PASS: TestResourceTaskTrackerWaitsUntilAllTasksFinish (0.04s)
 === RUN   TestResourceTaskTrackerWaitIdleHonorsContextCancellation
 --- PASS: TestResourceTaskTrackerWaitIdleHonorsContextCancellation (0.00s)
-=== RUN   TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock
-    page_pipeline_test.go:27485: network observer ran after cancellation: calls = 3
---- FAIL: TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock (0.00s)
-=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
---- PASS: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (0.06s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.166s
-FAIL
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.116s
 
-===== exit 1 =====
+===== exit 0 =====
