@@ -7580,8 +7580,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Derive a deterministic bounded-input sequence with valid region scalars and int32 deltas: 32,769 maximum positive deltas establish an even-significand base above 2^46; three 2^-7 contributions establish a 3*2^-7 primary correction; second-level corrections +2^-59, +2^-112, and -2^-59 demonstrate loss of the 2^-112 residual in ordinary float64 accumulation; two final -2^-7 contributions place the exact total just above a rounding midpoint.
 - [x] Add the regression to the existing ItemVariationStore tests in `font_test.go`; expected result is the next float64 above the base, while the previous second-level float64 accumulator returns the base.
 - [x] Replace the rounded second-level float64 accumulator with a lazily initialized 2200-bit `math/big.Float` exact accumulator. Keep the common path allocation-free and retain one final correctly rounded conversion.
-- [ ] Run gofmt, the focused Stage 4854 test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused Stage 4854 test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
 
-**Status:** IN PROGRESS — the bounded OpenType-valid counterexample is established and committed with the production fix and regression test. Production commit: `bbac301c441cf5563e17f50bf6902e493ee371c3`; regression commit: `ec1aaa8b71972ee97b7df7facbc8f9927a507343`; precision-bound documentation commit: `7fd415b55040e2f007611cd0ec584c1175e2e6df`. Local validation for these commits is pending; the only root log predates all three commits and cannot verify this stage.
+**Status:** VERIFIED — the only root `debug*.log` file is `debug.log` (Blob SHA `d2909380c13cf32e409f163bb40064a7068ad0ab`, 25,358,157 bytes). The log's `git pull` fast-forwarded from `be31ed0b0` to tested commit `77e928c42`, which includes the Stage 4854 production fix, regression, and precision-bound documentation. Gofmt, the focused Stage 4854 test, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite all exited 0. The focused test explicitly passed `TestItemVariationStorePreservesSecondLevelResidualAcrossCancellation`. Full suite: 18,712 run events, 18,716 pass events (including 6 package-level pass events), 7 skips, 0 failures, and 0 malformed JSONL records in the JSONL stream; the log's final non-JSON footer records `exit 0`. Test window: 2026-12-31 11:36:38.706–11:37:15.743 +08:00. The log-collection commit is `49d217ffb36725db8b6141f45e2c20420255ea7b`. CI results ignored; no dependency or new test file was added.
 
 **Acceptance:** Any representable second-level correction residual within the OpenType 65,535-slot/int32 input limits survives signed cancellation and is included in the correctly rounded result. The 2200-bit accumulator must exactly sum every possible float64 correction term across the maximum 65,535 slots, including subnormals and carry growth.
+
+
+## Font Stage 4855 — verify exact correction accumulation at the maximum slot count (2026-12-31)
+
+- [x] Derive a maximum-slot boundary case using 32,767 positive int32-domain correction terms, one smallest-subnormal residual, and 32,767 matching negative terms.
+- [x] Add a focused regression to the existing `font_test.go` that exercises the 2200-bit accumulator with exactly 65,535 terms and verifies the smallest-subnormal result survives complete cancellation of the large terms.
+- [ ] Run gofmt, the focused maximum-slot test, the focused Stage 4854 integration regression, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
+- [ ] Review the exact-sum precision bound against the maximum possible term count and contribution magnitude; document the derivation and any remaining assumptions.
+
+**Status:** IN PROGRESS — boundary regression committed in `font_test.go` as `628d4c135154bfe21001343a0b1258bb7a353a19`. Local validation is pending.
+
+**Acceptance:** An exact accumulator configured with the documented precision preserves the smallest positive subnormal after all 65,535 valid-domain correction terms have been accumulated, including the maximum positive/negative cancellation pattern.
