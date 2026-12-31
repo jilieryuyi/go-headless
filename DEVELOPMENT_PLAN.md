@@ -9066,10 +9066,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Reuse the helper in both simple-outline and composite GVAR tuple accumulation paths; preserve all accumulator indexing and compensation semantics.
 - [x] Return nil buffers for a zero point domain without allocating.
 - [x] Add focused coverage for all four slices' lengths, capacities, storage isolation, and zero-domain behavior in the existing `font_test.go`.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run focused simple/composite GVAR tuple accumulation and outline application tests.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with main commits before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` Blob SHA `d15d307d87ab8a52724dc057d55198bae2130c82` records exit 0.
+- [x] Run focused simple-outline GVAR tuple application and accumulator-buffer tests; all logged selectors/subtests pass, package result `ok github.com/jilieryuyi/go-headless 0.088s`, exit 0.
+- [ ] Run the composite GVAR tuple application selector; the submitted log command omitted composite tests, so that path is not yet verified.
+- [x] Inspect all root-level `debug*.log`; `debug.log` is the only match. Its pull record includes Stage 4956 commits through `bb361c15577b2cde261fe834b0d31cb30b02daa4`. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit: `d44f5ea0e9d6f66facbc2410c51e9571951af807`; regression commit: `8e0bd46854929d3c65b6898fb803532d0e82936b`. Four independent accumulator allocations are replaced by one contiguous allocation while the four logical buffers remain disjoint and exact-capacity.
+**Status:** PARTIALLY VERIFIED; do not mark complete until composite tuple application tests pass. Root `debug.log` confirms formatting and simple-outline/accumulator tests. Log Blob SHA: `d15d307d87ab8a52724dc057d55198bae2130c82`. Production commit: `d44f5ea0e9d6f66facbc2410c51e9571951af807`; regression commit: `8e0bd46854929d3c65b6898fb803532d0e82936b`. Four independent accumulator allocations are replaced by one contiguous allocation while the four logical buffers remain disjoint and exact-capacity.
 
 **Acceptance:** Simple and composite tuple paths retain identical numerical accumulation and rounding behavior; each logical buffer cannot overlap another; zero-point domains remain allocation-free.
+
+
+## Font Stage 4957 — bypass empty composite GVAR accumulation (2026-12-31)
+
+- [x] After validating the composite point domain and tuple-count limit, return the required zero-valued point domain immediately when there are no tuples.
+- [x] Avoid allocating the four point-sized floating-point accumulator buffers and exact-correction workspaces when no tuple can contribute deltas.
+- [x] Add a regression for a three-component composite with no tuples, checking all component and phantom points remain zero in the existing `font_test.go`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run the focused composite tuple application tests, including the empty-tuple fast path and accumulation cases.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with main commits before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit: `d99ac83234100aea6e8446f545fcaea6b68f47c3`; regression commit: `acf631ae7ec2e770bd6abc4b16fc645a54463730`. Empty composite tuple sets now allocate only the required zero result slice rather than four point-domain float buffers plus accumulator state.
+
+**Acceptance:** Empty tuple sets preserve the complete component-plus-four-phantom result domain, with all coordinates zero; non-empty tuple paths remain unchanged.
