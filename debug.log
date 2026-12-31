@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1a7f929fa..138e6748f  main       -> origin/main
-Updating 1a7f929fa..138e6748f
+   64bb6a1b6..75f09f109  main       -> origin/main
+Updating 64bb6a1b6..75f09f109
 Fast-forward
- DEVELOPMENT_PLAN.md | 36 +++++++++++++++++++++++++++++++++---
- font_gvar.go        | 24 +++++++++++++++++++++---
- font_test.go        | 10 ++++++++++
- 3 files changed, 64 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md | 31 +++++++++++++++++++++++--------
+ font_gvar.go        | 10 +++++++++-
+ font_test.go        | 15 +++++++++++++++
+ 3 files changed, 47 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,53 +20,14 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms|TestOpenTypeGvarTupleApplicationToOutline)$' -count=1 -v -timeout=180s =====
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
-=== RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices (0.00s)
-        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
-    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_sparse_delta_vectors_remain_read-only_during_composite_application
@@ -78,6 +39,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding
 --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_sparse_delta_vectors_remain_read-only_during_composite_application (0.00s)
@@ -88,10 +50,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.962s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+ok  	github.com/jilieryuyi/go-headless	0.121s
 
 ===== exit 0 =====
