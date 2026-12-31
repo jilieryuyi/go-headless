@@ -79079,6 +79079,9 @@ func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	if err != nil {
 		t.Fatalf("shape fallback reference: %v", err)
 	}
+	for i := range want.Clusters {
+		want.Clusters[i].Font = second
+	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("fallback shaping = %#v, want second-font shaping %#v", got, want)
 	}
