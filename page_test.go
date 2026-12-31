@@ -50324,7 +50324,6 @@ func TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation(t *
 	}
 }
 
-
 // TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState verifies
 // that a callback running on one Page cannot suppress another Page's close
 // teardown barrier.
