@@ -1416,9 +1416,9 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 		}
 		nextCompensation := compensation + correction
 		if math.Abs(compensation) >= math.Abs(correction) {
-			compensationCompensation += (compensation-nextCompensation) + correction
+			compensationCompensation += (compensation - nextCompensation) + correction
 		} else {
-			compensationCompensation += (correction-nextCompensation) + compensation
+			compensationCompensation += (correction - nextCompensation) + compensation
 		}
 		compensation = nextCompensation
 		result = next
