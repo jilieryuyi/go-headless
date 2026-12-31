@@ -7954,8 +7954,9 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Inspect all root-level `debug*.log` files and correlate the log with test commit `8dfc4cd0b504580ffdf12643b254caff5a941939`. Only `debug.log` exists (Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500`, 7,801,815 bytes), committed as `a457b40b6d0a2662eaa4e415e7769cfae28d948d`. Log events are timestamped 2026-12-31 15:47:56–15:47:57 +08:00, after the test commit.
 - [x] Diagnose the failed validation: the full file contained two declarations with the same test name (`font_test.go:76325` and `font_test.go:76607`), causing `go vet` and both targeted/full test commands to exit 1 with a redeclaration build error. The focused build did not execute the test; do not count any run/pass events from unrelated packages as a passing suite.
 - [x] Remove the redundant declaration, retaining the stronger existing variant that actually sums 131,070 nonzero correction terms and preserves two smallest-subnormal residuals.
-- [ ] Re-run gofmt, the focused maximum-budget regression, related exact-sum and ItemVariationStore residual regressions, `go vet ./...`, and the full local JSONL suite. Inspect every root-level `debug*.log` file and correlate the results with the fix commit.
-- [ ] Ignore CI results.
+- [ ] Run `gofmt -w font_test.go`.
+- [ ] Run the focused maximum-budget regression and the directly related ItemVariationStore residual regressions; do not run unrelated packages or a full suite for this test-only correction.
+- [ ] Inspect every root-level `debug*.log` file and correlate the results with the fix commit. Ignore CI results.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION BLOCKED BY DUPLICATE TEST DECLARATION, FIX COMMITTED; RE-VALIDATION PENDING. Initial test commit: `8dfc4cd0b504580ffdf12643b254caff5a941939`. Duplicate-removal fix commit: `21667fb10524921ee4d916decfea2c889b6ed3c7`. The local log proves the compile failure and does not validate the regression. No production behavior change, new test file, or dependency was added.
 
@@ -7968,7 +7969,14 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Add an exact-precision scalar recomputation used only when the ordinary float64 scalar underflows.
 - [x] Accumulate the recovered delta contribution directly into the existing exact residual accumulator, preserving the fast path for ordinary scalars.
 - [x] Add positive- and negative-delta regression cases to the existing `font_test.go`; the fixture uses 64 axes with a per-axis scalar of 2^-17, so the scalar itself underflows while the scaled delta remains representable.
-- [ ] Run the focused multi-axis underflow regression and the directly related ItemVariationStore residual tests; record the root debug log and tested commit.
+- [ ] Run `gofmt -w font_variations.go font_test.go`.
+- [ ] Run `go test -p 1 ./... -run '^(TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows|TestItemVariationStorePreservesProductRoundingResidual|TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms)
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production/test commit: `731f489a42a404b995c5fb11a3c971fc128696c2`. The only root debug log is stale relative to this commit: `debug.log` Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500` records the pre-fix duplicate-test compile failure and contains no post-fix validation. No new test file or dependency was added. CI ignored.
+
+**Acceptance:** A nonzero ItemVariationStore delta contribution remains correctly rounded when the product of its per-axis scalar factors underflows in float64 but multiplication by the encoded int32 delta yields a representable float64 result.
+ -count=1 -v -timeout=180s`.
+- [ ] Inspect the root `debug.log` and all `debug*.log` files, and correlate their timestamps and tested commit. Do not run a full suite or `go vet ./...` for this narrowly scoped change.
 - [ ] Mark complete only after user-local validation evidence confirms the fix commit.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production/test commit: `731f489a42a404b995c5fb11a3c971fc128696c2`. The only root debug log is stale relative to this commit: `debug.log` Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500` records the pre-fix duplicate-test compile failure and contains no post-fix validation. No new test file or dependency was added. CI ignored.
