@@ -50156,6 +50156,27 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 			t.Fatalf("cancelling sparse composite tuple result = %#v, want zero point domain", got)
 		}
 	})
+	t.Run("sparse duplicate sums enforce platform int range before accumulation", func(t *testing.T) {
+		maxInt := int64(^uint(0) >> 1)
+		if maxInt > 1<<31-1 {
+			t.Skip("platform int is wide enough for the bounded test tuple")
+		}
+		const duplicateCount = 70000
+		points := make([]uint16, duplicateCount)
+		xDeltas := make([]int16, duplicateCount)
+		yDeltas := make([]int16, duplicateCount)
+		for i := range points {
+			xDeltas[i] = 32767
+			yDeltas[i] = -32768
+		}
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1}, points: points, xDeltas: xDeltas, yDeltas: yDeltas,
+		}
+		_, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tuple}, []float64{1})
+		if err == nil || !strings.Contains(err.Error(), "composite gvar duplicate delta sum exceeds platform int range") {
+			t.Fatalf("composite duplicate sum error = %v, want platform-int range error", err)
+		}
+	})
 	t.Run("inactive tuples return zero point domain without accumulation", func(t *testing.T) {
 		tuples := []decodedGvarTupleVariation{{
 			peak: []float64{0.5}, allPoints: true,

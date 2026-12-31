@@ -9207,7 +9207,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run gofmt and focused GVAR tuple application and sparse expansion tests.
 - [ ] Inspect root-level `debug*.log` and correlate execution with the implementation commit; ignore CI.
 
-**Status:** IN PROGRESS. Extends the zero-only sparse fast path to semantically zero tuples whose duplicate point entries cancel after aggregation. It retains the same overflow contract as sparse expansion.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `ee3f63635635f6f935aa906e90496a34fa785ad9` checks out implementation commit `2d17c82df7240ced4974af3450f3b408010a8c59`; formatting and focused simple/composite GVAR application, sparse expansion, and shared-IUP tests exit 0. The duplicate-cancellation allocation and platform-int overflow subtests pass.
+
+**Acceptance:** Confirmed by the correlated focused test run; malformed metadata and duplicate-sum overflow remain errors. CI results are ignored.
 
 **Acceptance:** A tuple with duplicate nonzero entries that cancel on every point returns unchanged outline/phantom data without allocating sparse IUP workspaces; malformed metadata and duplicate-sum overflow remain errors.
 
+
+## Font Stage 4967 — validate composite sparse duplicate sums before accumulation (2026-12-31)
+
+- [ ] Reuse the validated sparse duplicate-run aggregation check in Composite GVAR application before deciding whether a tuple contributes.
+- [ ] Reject combined X/Y duplicate sums outside the platform `int` range with the same explicit error contract as Composite GVAR expansion.
+- [ ] Preserve the zero-sum duplicate fast path and avoid allocating composite accumulator buffers for tuples whose duplicate runs all cancel.
+- [ ] Add a focused platform-int overflow regression to the existing Composite GVAR tuple application test; do not add a test file.
+- [ ] Run gofmt and the focused Composite GVAR tuple application selector.
+- [ ] Inspect all root-level `debug*.log` and correlate the test run with the implementation commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Composite GVAR application currently combines sparse duplicate deltas in `int64` but does not enforce the platform-int bound that its expansion counterpart enforces. This stage closes that behavioral gap before accumulator allocation.
+
+**Acceptance:** Composite sparse tuple application rejects duplicate sums outside platform-int range on 32-bit targets, while preserving cancellation, accumulation order, and existing 64-bit behavior.

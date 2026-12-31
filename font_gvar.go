@@ -1340,7 +1340,7 @@ func interpolateGvarIUPDeltaWideInt64(x1, x2, x int, d1, d2 int64) (int64, bool)
 // explicit contribution. Callers must validate the point/delta domain first.
 // An all-zero sparse tuple interpolates only zero anchors, so its IUP result
 // is also zero and no sparse expansion workspace is required.
-func gvarTupleHasNonzeroCombinedSparseDeltas(tuple *decodedGvarTupleVariation) (bool, error) {
+func gvarTupleHasNonzeroCombinedSparseDeltas(tuple *decodedGvarTupleVariation, overflowMessage string) (bool, error) {
 	// The caller validates lengths and sorted point indices before reaching
 	// this helper. Combine duplicate-index runs exactly as sparse expansion
 	// does; duplicate anchors whose vectors cancel cannot affect IUP output.
@@ -1355,7 +1355,7 @@ func gvarTupleHasNonzeroCombinedSparseDeltas(tuple *decodedGvarTupleVariation) (
 			i++
 		}
 		if deltaX < minInt || deltaX > maxInt || deltaY < minInt || deltaY > maxInt {
-			return false, errors.New("goheadless: sparse gvar duplicate delta sum exceeds platform int range")
+			return false, errors.New(overflowMessage)
 		}
 		if deltaX != 0 || deltaY != 0 {
 			return true, nil
@@ -1499,6 +1499,15 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		}
 		if scalar == 0 {
 			continue
+		}
+		if !tuple.allPoints {
+			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(tuple, "goheadless: composite gvar duplicate delta sum exceeds platform int range")
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
+			}
+			if !hasContribution {
+				continue
+			}
 		}
 		if tuple.allPoints {
 			for point := 0; point < pointCount; point++ {
@@ -2017,7 +2026,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
-			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(tuple)
+			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(tuple, "goheadless: sparse gvar duplicate delta sum exceeds platform int range")
 			if err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
