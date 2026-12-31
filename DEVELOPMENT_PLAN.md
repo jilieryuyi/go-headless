@@ -40278,3 +40278,24 @@ gofmt -w browser.go page.go page_pipeline.go page_pipeline_test.go
 go test -p 1 . -run '^(TestHTTPResourceLoaderUsesChromeDefaultHeaders|TestNavigateAndInspectDocument)$' -count=1 -v -timeout=120s
 ```
 
+
+---
+
+## Browser-wide custom HTTP headers — 2027-01-01
+
+- [x] Add `WithHeaders(map[string]string)` as a Browser option.
+- [x] Validate header names and reject CR/LF/NUL in values; copy caller input to prevent later mutation.
+- [x] Apply configured headers to every document and subresource request through the shared HTTP resource loader.
+- [x] Define precedence: configured headers override built-in Chrome-like defaults; resource-specific headers override configured headers.
+- [x] Add option validation/copy tests and HTTP loader propagation/precedence tests in existing test files.
+- [ ] Run gofmt and focused option/header tests locally.
+
+**Status:** IMPLEMENTED; local validation pending.
+
+**Next focused commands:**
+
+```bash
+gofmt -w browser.go page_pipeline.go page_pipeline_test.go
+go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
+```
+

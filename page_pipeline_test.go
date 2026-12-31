@@ -1820,6 +1820,61 @@ func TestHTTPResourceLoaderUsesChromeDefaultHeaders(t *testing.T) {
 	}
 }
 
+func TestWithHeadersCopiesAndValidatesInput(t *testing.T) {
+	headers := map[string]string{"X-Api-Key": "before", "Accept": "application/custom"}
+	browser, err := New(WithHeaders(headers))
+	if err != nil { t.Fatalf("New with headers: %v", err) }
+	defer browser.Close()
+	headers["X-Api-Key"] = "after"
+	headers["X-New"] = "late"
+	if got := browser.headers.Get("X-Api-Key"); got != "before" {
+		t.Fatalf("stored header = %q, want before", got)
+	}
+	if got := browser.headers.Get("X-New"); got != "" {
+		t.Fatalf("late-added header = %q, want empty", got)
+	}
+	for _, invalid := range []map[string]string{
+		{"Bad Header": "value"},
+		{"X-Test": "line1\r\nline2"},
+	} {
+		if _, err := New(WithHeaders(invalid)); err == nil {
+			t.Errorf("New accepted invalid headers %#v", invalid)
+		}
+	}
+}
+
+func TestHTTPResourceLoaderAppliesConfiguredHeaders(t *testing.T) {
+	var received http.Header
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		received = r.Header.Clone()
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+	parsed, err := url.Parse(server.URL + "/")
+	if err != nil { t.Fatal(err) }
+	loader := &HTTPResourceLoader{Client: server.Client(), Headers: http.Header{
+		"X-Client-Token": []string{"configured"},
+		"Accept": []string{"application/custom"},
+	}}
+	_, err = loader.Fetch(context.Background(), ResourceRequest{
+		URL: parsed, Kind: ResourceKindDocument, Method: http.MethodGet,
+		Header: http.Header{"X-Request-Override": []string{"resource"}},
+	}, 1024, NewResourceBudget(1024))
+	if err != nil { t.Fatal(err) }
+	if got := received.Get("X-Client-Token"); got != "configured" {
+		t.Fatalf("configured header = %q, want configured", got)
+	}
+	if got := received.Get("Accept"); got != "application/custom" {
+		t.Fatalf("configured Accept = %q, want application/custom", got)
+	}
+	if got := received.Get("X-Request-Override"); got != "resource" {
+		t.Fatalf("resource header = %q, want resource", got)
+	}
+	if got := received.Get("User-Agent"); got != defaultUserAgent {
+		t.Fatalf("default User-Agent = %q, want %q", got, defaultUserAgent)
+	}
+}
+
 func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	var finalHits int
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

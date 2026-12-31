@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/cookiejar"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -46,6 +47,7 @@ type Browser struct {
 	userAgent                        string
 	renderConfig                     RenderConfig
 	unhandledPromiseRejectionHandler func(reason any)
+	headers                          http.Header
 	mu                               sync.Mutex
 	pages                            map[*Page]struct{}
 	contexts                         map[*BrowserContext]struct{}
@@ -63,6 +65,7 @@ type browserConfig struct {
 	userAgent                        string
 	renderConfig                     RenderConfig
 	unhandledPromiseRejectionHandler func(reason any)
+	headers                          http.Header
 }
 
 // WithUnhandledPromiseRejectionHandler registers a host callback for unhandled
@@ -87,6 +90,28 @@ func WithHTTPClient(client *http.Client) Option {
 			return errors.New("goheadless: HTTP client must not be nil")
 		}
 		cfg.client = client
+		return nil
+	}
+}
+
+// WithHeaders adds default HTTP headers to every document and subresource request.
+// Header names are case-insensitive. These values override built-in browser
+// defaults and are themselves overridden by resource-specific request headers.
+// The input map is copied; later caller mutations do not affect the Browser.
+func WithHeaders(headers map[string]string) Option {
+	return func(cfg *browserConfig) error {
+		cloned := make(http.Header, len(headers))
+		for name, value := range headers {
+			canonicalName := http.CanonicalHeaderKey(name)
+			if canonicalName == "" || strings.TrimSpace(name) != name {
+				return fmt.Errorf("goheadless: invalid HTTP header name %q", name)
+			}
+			if strings.ContainsAny(value, "\r\n\x00") {
+				return fmt.Errorf("goheadless: invalid value for HTTP header %q", name)
+			}
+			cloned.Set(canonicalName, value)
+		}
+		cfg.headers = cloned
 		return nil
 	}
 }
@@ -178,6 +203,7 @@ func New(options ...Option) (*Browser, error) {
 	b := &Browser{
 		client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig,
 		unhandledPromiseRejectionHandler: cfg.unhandledPromiseRejectionHandler,
+		headers:                          cfg.headers.Clone(),
 		pages:                            make(map[*Page]struct{}), contexts: make(map[*BrowserContext]struct{}),
 		closeDone: make(chan struct{}),
 	}
@@ -362,6 +388,9 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 		closeDone:                        make(chan struct{}),
 		lifetimeCtx:                      lifetimeCtx,
 		cancelLifetime:                   cancelLifetime,
+	}
+	if loader, ok := page.pipeline.fetcher.(*HTTPResourceLoader); ok {
+		loader.Headers = b.headers.Clone()
 	}
 	page.pipeline.fetcher = &pageNetworkHookFetcher{page: page, next: page.pipeline.fetcher}
 	doc.onChange = func() { page.notifyChange(doc) }

@@ -1080,6 +1080,11 @@ const chromeDefaultAcceptLanguage = "zh-CN,zh;q=0.9,en;q=0.8"
 // overwriting values explicitly supplied by callers. Compression negotiation
 // is deliberately left to net/http: this transport transparently supports gzip
 // but does not implement every encoding advertised by desktop Chrome.
+func cloneHTTPHeader(header http.Header) http.Header {
+	if header == nil { return nil }
+	return header.Clone()
+}
+
 func applyDefaultBrowserHeaders(req *http.Request, resource ResourceRequest, userAgent string) {
 	if req == nil {
 		return
@@ -1127,6 +1132,7 @@ func setDefaultRequestHeader(req *http.Request, key, value string) {
 type HTTPResourceLoader struct {
 	Client    *http.Client
 	UserAgent string
+	Headers   http.Header
 }
 
 // downgradeAwareCookieJar preserves the configured jar for the initial request,
@@ -1280,7 +1286,13 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	if req.URL.Path == "" {
 		req.URL.Path = "/"
 	}
+	for key, values := range l.Headers {
+		for _, value := range values {
+			req.Header.Add(key, value)
+		}
+	}
 	for key, values := range resource.Header {
+		req.Header.Del(key)
 		for _, value := range values {
 			req.Header.Add(key, value)
 		}
