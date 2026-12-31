@@ -457,3 +457,56 @@ func TestBrowserCloseCanBeReenteredFromPageLifecycleObserver(t *testing.T) {
 		t.Fatal("PageClosing observer did not complete its reentrant Close call")
 	}
 }
+
+
+// TestBrowserContextCloseCanReenterBrowserClose verifies Browser.Close does
+// not wait on a context close that is currently dispatching a Page callback.
+func TestBrowserContextCloseCanReenterBrowserClose(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browserContext.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reentrantResult := make(chan error, 1)
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		if event.Type == PageLifecyclePageClosing {
+			reentrantResult <- browser.Close()
+		}
+	})
+	closed := make(chan error, 1)
+	go func() { closed <- browserContext.Close() }()
+	select {
+	case err := <-closed:
+		if err != nil {
+			t.Fatalf("outer BrowserContext.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("BrowserContext.Close deadlocked when its Page observer re-entered Browser.Close")
+	}
+	select {
+	case err := <-reentrantResult:
+		if err != nil {
+			t.Fatalf("reentrant Browser.Close: %v", err)
+		}
+	default:
+		t.Fatal("PageClosing observer did not complete its reentrant Browser.Close call")
+	}
+	browserContext.mu.Lock()
+	contextDone := browserContext.closeDone
+	browserContext.mu.Unlock()
+	select {
+	case <-contextDone:
+	default:
+		t.Fatal("BrowserContext close completion was not published")
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatalf("repeated Browser.Close: %v", err)
+	}
+}
