@@ -69,6 +69,14 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
    out.Clusters=append(out.Clusters,ShapedCluster{Text:string(r)})
    continue
   }
+  // ZWJ is a default-ignorable shaping control. Preserve its source
+  // cluster without requiring a cmap glyph or bridging legacy kerning.
+  if r == '\u200d' {
+   out.Clusters=append(out.Clusters,ShapedCluster{Text:string(r)})
+   prev = 0
+   prevCluster = -1
+   continue
+  }
   glyph,err:=s.Font.GlyphIndex(r); if err!=nil{return ShapedText{},err}
   clusterText:=string(r)
   // A variation selector belongs to the preceding scalar. Resolve the
@@ -1092,7 +1100,7 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer,error) 
    r:=runes[i]
    // Standalone variation selectors are default-ignorable and do not require
    // a cmap glyph. A selector following a base is consumed with that base.
-   if isUnicodeVariationSelector(r) { continue }
+   if isUnicodeVariationSelector(r) || r == '\u200d' { continue }
    glyph,err:=font.GlyphIndex(r);if err!=nil{return nil,err}
    if i+1<len(runes) && isUnicodeVariationSelector(runes[i+1]) {
     variationGlyph,variationErr:=font.GlyphIndexForVariation(r,runes[i+1])
