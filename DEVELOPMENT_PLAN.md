@@ -39652,9 +39652,11 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Recheck the navigation candidate generation after both resumable and non-resumable parser Runtime-session initialization returns; transfer any created Runtime owner to candidate cleanup before rejecting a superseded candidate.
 - [x] Reuse the established generation-first completion guard after parser-blocking script execution and add a main-frame-specific regression for a non-cooperative custom ScriptExecutor.
 - [x] Add a deterministic test in the existing `page_test.go`: block the first main-frame parser script, commit a replacement navigation with its own Runtime, release the stale executor with an ordinary error, and assert supersession classification plus preservation of the replacement Document, URL, and Runtime.
-- [ ] Run gofmt and the focused main-frame parser-script late-error regression together with the main-frame document parser, child-frame parser executor, and navigation observer supersession tests. Inspect root `debug*.log` and correlate the tested source SHA. Ignore CI.
+- [x] Inspect root `debug.log` Blob SHA `682fcef5422e1db41a5ac897c560784460cee95c`; it pulls tested source `05b142b5517253ce3496cca4f4bbf252b30cb2b3`, and gofmt exits 0. The focused test command did not execute: compilation failed because the new main-Frame test incorrectly referenced child-Frame-only fields `Page.parserSession` and `Page.runtimeCancel`.
+- [x] Correct the regression to capture and compare the actual main-Frame `Page.jsOwner` under `ownerMu`, while retaining Document and URL assertions. Fix commit: `b3525743a840cb4de22940580b67088f1b2c621d`.
+- [ ] Rerun gofmt and the focused main-frame parser-script late-error regression together with the main-frame document parser, child-frame parser executor, and navigation observer supersession tests. Inspect root `debug*.log` and correlate the tested source SHA. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** IMPLEMENTED; local verification pending. The previous test attempt is a build failure, not a test pass.
 
 **Code commits:** production Runtime-session completion guard `20813e521705461a2061ae82db70a118ed0bcf58`; regression `eb2570f7c697d5fd264744274041a2250c0f6df7`; deterministic cleanup correction `145dbd0c67a1990cfcda72c7932b0486ec6f550e`; parser-blocking completion guard shared with Stage 14 (`d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and `c62f27403820b44ff182a08fb6b81ea80eab4031`).
 
