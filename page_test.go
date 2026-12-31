@@ -49714,3 +49714,99 @@ func TestNavigationClassifiesLateDocumentParserErrorAfterSupersession(t *testing
 		t.Fatal("late document parser failure replaced the newer Document")
 	}
 }
+
+
+func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *testing.T) {
+	scriptEntered := make(chan struct{})
+	releaseScript := make(chan struct{})
+	defer func() {
+		select {
+		case <-releaseScript:
+		default:
+			close(releaseScript)
+		}
+	}()
+	sentinelErr := errors.New("late stale main-frame parser executor failure")
+	var executionCalls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, `<html><body><p id="state">stable</p></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<html><body><p id="state">candidate</p><script>window.candidate = true</script></body></html>`)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<html><body><p id="state">replacement</p><script>window.replacement = true</script></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("establish stable document: %v", err)
+	}
+	stableDocument := page.Document()
+
+	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		if executionCalls.Add(1) == 1 {
+			close(scriptEntered)
+			<-releaseScript // Deliberately ignore cancellation and fail after replacement commits.
+			return sentinelErr
+		}
+		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+	})
+	oldResult := make(chan error, 1)
+	go func() { oldResult <- page.Navigate(context.Background(), server.URL+"/candidate") }()
+	select {
+	case <-scriptEntered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("candidate navigation did not enter parser-script execution")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement navigation: %v", err)
+	}
+	replacementDocument := page.Document()
+	replacementSession := page.parserSession
+	if replacementDocument == nil || replacementDocument == stableDocument ||
+		replacementSession == nil || page.runtimeCancel == nil {
+		t.Fatal("replacement Document and Runtime were not committed")
+	}
+
+	close(releaseScript)
+	select {
+	case err := <-oldResult:
+		if err == nil {
+			t.Fatal("superseded candidate unexpectedly succeeded after late parser executor error")
+		}
+		if errors.Is(err, sentinelErr) || strings.Contains(err.Error(), sentinelErr.Error()) {
+			t.Fatalf("late stale parser executor error escaped instead of supersession classification: %v", err)
+		}
+		if !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+			t.Fatalf("old navigation error = %v, want supersession classification", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded parser-script execution did not finish after release")
+	}
+	if got := executionCalls.Load(); got != 2 {
+		t.Fatalf("parser script executor calls = %d, want 2", got)
+	}
+	if page.Document() != replacementDocument || page.URL() != server.URL+"/replacement" {
+		t.Fatal("late stale parser executor error replaced the newer Document or URL")
+	}
+	if page.parserSession != replacementSession || page.runtimeCancel == nil {
+		t.Fatal("late stale parser executor error replaced the newer Runtime")
+	}
+	if got := page.Document().GetElementByID("state"); got == nil || got.TextContent() != "replacement" {
+		t.Fatal("newer replacement Document was mutated by the stale candidate")
+	}
+}
