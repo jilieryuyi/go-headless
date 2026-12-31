@@ -2059,6 +2059,11 @@ func gvarTuplesCanUseCompactPhantomAccumulator(tuples []decodedGvarTupleVariatio
 		// not force a glyph-wide accumulator.
 		for pointIndex := 0; pointIndex < len(tuple.points); {
 			point := tuple.points[pointIndex]
+			// Sparse indices are sorted. Once the phantom suffix begins,
+			// no later entry can require an outline accumulator.
+			if int(point) >= outlinePointCount {
+				break
+			}
 			var deltaX, deltaY int64
 			for pointIndex < len(tuple.points) && tuple.points[pointIndex] == point {
 				deltaX += int64(tuple.xDeltas[pointIndex])
@@ -2082,6 +2087,12 @@ func gvarSparseTupleHasNonzeroOutlineDelta(tuple *decodedGvarTupleVariation, out
 	// duplicates do not force the glyph-wide IUP workspace in mixed sequences.
 	for i := 0; i < len(tuple.points); {
 		point := tuple.points[i]
+		// The sorted phantom suffix cannot contain another outline anchor.
+		// Stop here instead of combining phantom deltas that this predicate
+		// does not need to inspect.
+		if int(point) >= outlinePointCount {
+			break
+		}
 		var deltaX, deltaY int64
 		for i < len(tuple.points) && tuple.points[i] == point {
 			deltaX += int64(tuple.xDeltas[i])
