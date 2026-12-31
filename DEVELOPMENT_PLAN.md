@@ -39118,6 +39118,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Exercise the real navigation-to-HTTP transport path rather than testing only the task Context in isolation.
 - [x] Verify Page.Close cancels a blocked in-flight document request, the transport observes request-context cancellation, and Navigate returns without committing after shutdown.
 - [x] Make newTaskContext immediately return canceled when the Page lifetime has already ended, closing the late-registration window.
+- [ ] Correct the Page.Close terminal reason so it is reported as cancellation, not navigation supersession, in both returned errors and lifecycle events.
 - [ ] Run the focused Page.Close resource cancellation regression plus existing navigation cancellation and lifecycle tests; inspect all root debug*.log and correlate the result with the exact source commit. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. This closes the integration gap between the Page-owned lifetime context and the actual network transport boundary.
+**Status:** IN PROGRESS. Initial integration testing confirmed transport cancellation but exposed an incorrect terminal classification because Close increments the navigation sequence. Page shutdown must take precedence over supersession.
