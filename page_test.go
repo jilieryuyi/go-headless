@@ -50264,7 +50264,6 @@ func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *t
 	}
 }
 
-
 // TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation
 // verifies that an event delivered to the one-shot observer wins over a
 // cancellation triggered by a later observer in the same dispatch batch.

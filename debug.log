@@ -6,15 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   525fa2ea6..9ffb09cdb  main       -> origin/main
-Updating 525fa2ea6..9ffb09cdb
+   389e8fbbc..e6b60aa03  main       -> origin/main
+Updating 389e8fbbc..e6b60aa03
 Fast-forward
- DEVELOPMENT_PLAN.md | 18 ++++++++++++++++++
- 1 file changed, 18 insertions(+)
+ DEVELOPMENT_PLAN.md | 22 +++++++++++++++++++
+ page_lifecycle.go   | 10 ++++++++-
+ page_test.go        | 61 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 92 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageLifecycle.*|TestPageClose.Lifecycle.|TestPage.Lifecycle.)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_lifecycle.go page_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation|TestPageLifecycle.*|TestPage.Lifecycle.)$' -count=1 -v -timeout=180s =====
 === RUN   TestPageLifecycleObserverContextCancellationUnregisters
 --- PASS: TestPageLifecycleObserverContextCancellationUnregisters (0.00s)
 === RUN   TestPageLifecycleObserverRegistrationAfterClosedIsIgnored
@@ -39,7 +45,13 @@ Fast-forward
 --- PASS: TestPageLifecycleAndRequestHooks (0.00s)
 === RUN   TestPageLifecycleEventOrder
 --- PASS: TestPageLifecycleEventOrder (0.00s)
+=== RUN   TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation
+--- PASS: TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.089s
+ok  	github.com/jilieryuyi/go-headless	0.106s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
