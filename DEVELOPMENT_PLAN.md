@@ -38759,3 +38759,34 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS pending local focused regression feedback. The Page installs a wrapper around its configured ResourceFetcher so main-frame navigation, child-frame navigation, CSS imports, and discovered subresources share one lifecycle event stream. `OnRequest` remains backward-compatible and continues to report successful response snapshots through its existing callback path. The new `OnNetworkEvent` reports the start and terminal outcome for every fetch, including transport failures and custom ResourceFetcher implementations. Parsing remains behind the existing stylesheet/script processor interfaces; this stage does not expand CSS, image, or JavaScript parsing scope. Ignore CI.
 
 **Next local command:** `go test -p 1 . -run '^(TestPageNetworkEventsCoverDocumentAndReferencedResources|TestPageNetworkEventsReportFetchFailures)$' -count=1 -v -timeout=180s`.
+
+
+## Page Resource Stage 1 — complete resource-loading boundary and network hooks (2026-12-31)
+
+- [x] Keep HTML discovery separate from resource acquisition; preserve the discovered kind, initiator, document order, and resolved URL for CSS, CSS imports, images, classic scripts, module scripts, fonts, media, and text tracks.
+- [x] Route Page-owned fetches through the Page-scoped network hook adapter, retaining the existing ResourceFetcher extension contract and bounded batch-loading behavior.
+- [x] Emit request-started, request-completed, and request-failed snapshots for document and referenced-resource fetches; detach mutable request/response data for each callback.
+- [x] Keep parsing/decoding behind extension interfaces or explicit downstream stages. The resource boundary owns acquisition and response retention; it must not force CSS/image/JS/media parsers into the fetcher.
+- [x] Cover representative resource kinds, CSS @import, transport failures, and callback panic containment in the existing `page_pipeline_test.go`.
+- [ ] Re-run the focused Page network-hook tests against the latest main and inspect every root-level `debug*.log`; do not infer this stage's test status from unrelated GVAR logs. Ignore CI.
+ 
+**Status:** IMPLEMENTED; focused local verification is pending. The current `page.go` pipeline already fetches CSS and nested imports, raster images, classic/module JavaScript source, fonts discovered by CSS, media, and text tracks through the shared ResourceFetcher boundary. The Page wrapper publishes detached network lifecycle snapshots. CSS parsing, raster decoding, and script preparation remain downstream of fetch completion. The existing `page_pipeline_test.go` contains focused coverage for document/CSS/import/image/classic-script/media/text-track events and fetch failures. Do not expand parser functionality as part of this framework stage.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageNetworkEventsCoverDocumentAndReferencedResources|TestPageNetworkEventsReportFetchFailures)$' -count=1 -v -timeout=180s`.
+
+## Page Lifecycle Stage 2 — prioritize Page lifecycle state and callback events (NEXT)
+
+**Priority:** Start immediately after the focused resource/network-hook verification. Implement the lifecycle framework before adding more resource parsers or format-specific decoders.
+
+- [ ] Define an explicit, documented Page lifecycle state model (created, navigating, committed/ready, closing, closed) with concurrency-safe transitions and a read-only state accessor.
+- [ ] Define typed lifecycle events and callback registration/removal APIs. At minimum cover navigation-started, DOM-content-loaded, load-completed, navigation-failed/canceled/superseded, and Page-closing/Page-closed.
+- [ ] Emit navigation events at the actual transaction boundaries: a candidate becoming active is not the same as a committed document; failed or superseded candidates must never emit committed/load-completed events.
+- [ ] Preserve existing `OnRequest`, `OnRequestError`, `OnChange`, `OnLoad`, and `OnNetworkEvent` behavior as compatibility APIs; route new callbacks through a single safe dispatcher with detached event snapshots.
+- [ ] Define callback concurrency and reentrancy guarantees. Never invoke user callbacks while holding navigation, JS, owner, frame-tree, or registry locks; isolate callback panics and prevent one callback from suppressing other subscribers.
+- [ ] Make Stop, replacement navigation, caller cancellation, Page.Close, BrowserContext.Close, and Browser.Close produce deterministic terminal events exactly once per relevant navigation/page lifecycle.
+- [ ] Add lifecycle tests to the existing `page_pipeline_test.go` (do not create a new test file): normal navigation order, parser/transport failure, cancellation, supersession, same-document fragment navigation, repeated Close, callback registration/removal, reentrant navigation/Close, callback panic isolation, and concurrent event delivery.
+- [ ] Update public API documentation and examples after the event contract is stable.
+
+**Acceptance:** Every Page has an observable, monotonic lifecycle state. Each navigation emits one start and exactly one terminal outcome (commit or failure/cancellation/supersession); DOMContentLoaded and Load are ordered after their corresponding document milestones; Page closing/closed events are delivered once; callback snapshots are race-safe, reentrant, panic-isolated, and backward-compatible with current observers.
+
+**Execution rule:** Implement this as small vertical slices, beginning with the state model and event dispatcher, then wire navigation boundaries, then close/cancellation paths, and finally broaden regression coverage. Keep all work on `main`, reuse existing tests, make a real production-code change each round, run only the narrowest relevant local test command, and ignore CI results.
