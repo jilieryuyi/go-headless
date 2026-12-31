@@ -9456,10 +9456,11 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 ## Font Stage 4982 — keep zero-delta outline anchors on the compact phantom path (2026-12-31)
 
 - [x] Refine compact-accumulator eligibility to ignore sparse outline entries whose X and Y deltas are both zero; retain glyph-wide storage for any nonzero outline delta.
+- [x] Route sparse tuples with only zero-valued outline anchors through the direct phantom path, avoiding contour/IUP workspaces.
 - [x] Reject malformed sparse tuple metadata from compact eligibility without changing the main application path's validation/error behavior.
-- [x] Extend the existing GVAR tuple-application predicate tests for zero outline anchors, zero-only outline tuples, nonzero outline anchors, malformed metadata, and phantom contributions; do not add a test file.
+- [x] Extend the existing GVAR tuple-application tests for zero outline anchors, zero-only outline tuples, nonzero outline anchors, malformed metadata, phantom results, and compact-path allocation count; do not add a test file.
 - [ ] Run gofmt on `font_gvar.go font_test.go` and the focused `TestOpenTypeGvarTupleApplicationToOutline` selector; inspect all root-level `debug*.log` and record Blob SHAs plus the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `ee933e19a8398bd73a3534b2e0d84246970b3f49` changes `gvarTuplesCanUseCompactPhantomAccumulator` to scan sparse entries and permit compact four-slot accumulation when outline-domain entries carry no deltas. Test commit `99a2240cf8099f9caafd5bc62b919c3a97631dfc` adds focused predicate coverage in the existing `font_test.go`. Formatting and local focused verification remain pending.
+**Status:** IN PROGRESS. Eligibility refinement commit `ee933e19a8398bd73a3534b2e0d84246970b3f49` ignores zero-valued outline anchors; integration commit `9030a2cacfbcf0ed5d351f6816cdeb9acc421c21` routes such tuples through the direct phantom path; predicate tests commit `99a2240cf8099f9caafd5bc62b919c3a97631dfc` and allocation/result regression commit `3a39074c5905c4e1d325159bb74af1c98c514995` cover the optimization in the existing `font_test.go`. Formatting and focused local verification remain pending.
 
-**Acceptance:** Zero-valued sparse outline entries do not force glyph-wide accumulator allocation when all effective contributions are phantom-only; nonzero outline entries and all-points tuples continue to select the glyph-wide domain.
+**Acceptance:** Zero-valued sparse outline entries do not force glyph-wide accumulator allocation or contour/IUP workspaces when all effective contributions are phantom-only; nonzero outline entries and all-points tuples continue to select the glyph-wide domain.
