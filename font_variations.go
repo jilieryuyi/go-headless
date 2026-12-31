@@ -1468,8 +1468,8 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 
 // exactFloat64Sum rounds the exact sum of two float64 accumulators and
 // the exact multi-term second-level correction accumulator once. The
-// precision covers 65,535 float64 terms across the full exponent span,
-// including subnormals, plus the carry bits required by their sum.
+// precision covers up to 131,070 product/summation residual terms plus
+// the two final accumulators across the full normal/subnormal exponent span.
 const exactFloat64SumPrecision = 2200
 
 func exactFloat64Sum(a, b float64, correction *big.Float) float64 {
