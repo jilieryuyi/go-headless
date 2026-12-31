@@ -24620,3 +24620,154 @@ func TestDecodeModuleStringLiteralLineContinuations(t *testing.T) {
 		}
 	}
 }
+
+
+type networkHookFailureFetcher struct{}
+
+func (networkHookFailureFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+	return nil, errors.New("synthetic transport failure")
+}
+
+func TestPageNetworkEventsCoverDocumentAndReferencedResources(t *testing.T) {
+	var imageBody bytes.Buffer
+	if err := png.Encode(&imageBody, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatalf("encode test image: %v", err)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/site.css"><script src="/app.js"></script></head><body><img src="/pixel.png"><video src="/clip.mp4"><track src="/captions.vtt"></video></body></html>`)
+		case "/site.css":
+			_, _ = io.WriteString(w, `@import url("/nested.css"); body { color: red; }`)
+		case "/nested.css":
+			_, _ = io.WriteString(w, `p { color: blue; }`)
+		case "/pixel.png":
+			w.Header().Set("Content-Type", "image/png")
+			_, _ = w.Write(imageBody.Bytes())
+		case "/app.js":
+			w.Header().Set("Content-Type", "text/javascript")
+			_, _ = io.WriteString(w, `window.networkHookScriptLoaded = true;`)
+		case "/clip.mp4":
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = io.WriteString(w, "opaque media")
+		case "/captions.vtt":
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = io.WriteString(w, "WEBVTT\n")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+
+	type observedEvent struct {
+		typeID NetworkEventType
+		kind ResourceKind
+		path string
+		status int
+		body string
+	}
+	var mu sync.Mutex
+	var events []observedEvent
+	page.OnNetworkEvent(func(event NetworkEvent) {
+		if event.Request.URL == nil {
+			t.Errorf("network event %s has no request URL", event.Type)
+			return
+		}
+		observed := observedEvent{
+			typeID: event.Type,
+			kind: event.Request.Kind,
+			path: event.Request.URL.Path,
+		}
+		if event.Response != nil {
+			observed.status = event.Response.StatusCode
+			body, readErr := io.ReadAll(event.Response.OpenBody())
+			if readErr != nil {
+				t.Errorf("read network event response body for %s: %v", observed.path, readErr)
+			} else {
+				observed.body = string(body)
+			}
+		}
+		if event.Type == NetworkEventRequestFailed && event.Err == nil {
+			t.Errorf("failed network event for %s has no error", observed.path)
+		}
+		mu.Lock()
+		events = append(events, observed)
+		mu.Unlock()
+	})
+
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("navigate: %v", err)
+	}
+	mu.Lock()
+	observedEvents := append([]observedEvent(nil), events...)
+	mu.Unlock()
+
+	wantKinds := map[string]ResourceKind{
+		"/": ResourceKindDocument,
+		"/site.css": ResourceKindStylesheet,
+		"/nested.css": ResourceKindStylesheet,
+		"/pixel.png": ResourceKindImage,
+		"/app.js": ResourceKindClassicScript,
+		"/clip.mp4": ResourceKindMedia,
+		"/captions.vtt": ResourceKindTextTrack,
+	}
+	seenStarted := make(map[string]int)
+	seenCompleted := make(map[string]int)
+	for _, event := range observedEvents {
+		if want, ok := wantKinds[event.path]; !ok {
+			t.Errorf("unexpected network event path %q", event.path)
+		} else if event.kind != want {
+			t.Errorf("network event %s kind for %s = %s, want %s", event.typeID, event.path, event.kind, want)
+		}
+		switch event.typeID {
+		case NetworkEventRequestStarted:
+			seenStarted[event.path]++
+		case NetworkEventRequestCompleted:
+			seenCompleted[event.path]++
+			if event.status != http.StatusOK {
+				t.Errorf("completed response status for %s = %d, want 200", event.path, event.status)
+			}
+		case NetworkEventRequestFailed:
+			t.Errorf("unexpected failed network event for %s", event.path)
+		default:
+			t.Errorf("unknown network event type %d", event.typeID)
+		}
+	}
+	for path := range wantKinds {
+		if seenStarted[path] != 1 || seenCompleted[path] != 1 {
+			t.Errorf("network events for %s = started %d, completed %d; want one of each", path, seenStarted[path], seenCompleted[path])
+		}
+	}
+}
+
+func TestPageNetworkEventsReportFetchFailures(t *testing.T) {
+	page := &Page{}
+	var observed []NetworkEventType
+	page.OnNetworkEvent(func(event NetworkEvent) {
+		observed = append(observed, event.Type)
+	})
+	requestURL, err := url.Parse("https://example.test/unavailable.css")
+	if err != nil {
+		t.Fatalf("parse request URL: %v", err)
+	}
+	fetcher := &pageNetworkHookFetcher{page: page, next: networkHookFailureFetcher{}}
+	_, fetchErr := fetcher.Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet, Initiator: "link",
+	}, 1024, NewResourceBudget(2048))
+	if fetchErr == nil || !strings.Contains(fetchErr.Error(), "synthetic transport failure") {
+		t.Fatalf("fetch error = %v, want synthetic transport failure", fetchErr)
+	}
+	if !reflect.DeepEqual(observed, []NetworkEventType{NetworkEventRequestStarted, NetworkEventRequestFailed}) {
+		t.Fatalf("network event sequence = %v, want request-started then request-failed", observed)
+	}
+}
