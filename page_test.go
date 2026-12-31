@@ -6765,6 +6765,10 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		started: make(chan struct{}),
 	}
 	evalResult := make(chan error, 1)
+	evalStartedAt := time.Now()
+	startedAt := time.Time{}
+	requestStartedAt := time.Time{}
+	responseWrittenAt := time.Time{}
 	setPhase("starting infinite Eval")
 	go func() {
 		_, evalErr := page.Eval(evalCtx, `
@@ -6775,6 +6779,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	}()
 	select {
 	case <-evalCtx.started:
+		startedAt = time.Now()
 	case <-time.After(5 * time.Second):
 		t.Fatalf("Eval did not install its cancellation watcher\n goroutines:\n%s", pageTestGoroutineDump())
 	}
@@ -6789,6 +6794,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	}()
 	select {
 	case <-requestStarted:
+		requestStartedAt = time.Now()
 	case <-time.After(5 * time.Second):
 		setPhase("canceling Eval and waiting for Runtime interrupt")
 		evalCtx.cancel()
@@ -6802,12 +6808,22 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	releaseResponse()
 	select {
 	case <-responseWritten:
+		responseWrittenAt = time.Now()
 	case <-time.After(5 * time.Second):
 		evalCtx.cancel()
 		t.Fatalf("replacement response was not written while Eval was active\n goroutines:\n%s", pageTestGoroutineDump())
 	}
 	// Allow the navigation goroutine to consume the response and reach commit.
 	time.Sleep(25 * time.Millisecond)
+	// Capture whether the bounded script execution had already completed before
+	// caller cancellation. Slow navigation setup must not be misdiagnosed as a
+	// Runtime interrupt-delivery failure when the five-second script limit won.
+	select {
+	case earlyErr := <-evalResult:
+		evalCtx.cancel()
+		t.Fatalf("Eval completed before caller cancellation: %v (since Eval start=%v, watcher signal=%v, request started=%v, response written=%v)", earlyErr, time.Since(evalStartedAt), startedAt.Sub(evalStartedAt), requestStartedAt.Sub(evalStartedAt), responseWrittenAt.Sub(evalStartedAt))
+	default:
+	}
 	evalCtx.cancel()
 	select {
 	case evalErr := <-evalResult:
@@ -6815,7 +6831,7 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 			evalCtx.doneMu.Lock()
 			doneCalls := evalCtx.doneCalls
 			evalCtx.doneMu.Unlock()
-			t.Fatalf("overlapped Eval error = %v, want context.Canceled (caller Done subscriptions=%d)\\n goroutines:\\n%s", evalErr, doneCalls, pageTestGoroutineDump())
+			t.Fatalf("overlapped Eval error = %v, want context.Canceled (caller Done subscriptions=%d; elapsed=%v; watcher=%v; request=%v; response=%v; caller context err=%v)\\n goroutines:\\n%s", evalErr, doneCalls, time.Since(evalStartedAt), startedAt.Sub(evalStartedAt), requestStartedAt.Sub(evalStartedAt), responseWrittenAt.Sub(evalStartedAt), evalCtx.Err(), pageTestGoroutineDump())
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatalf("Eval did not release the Runtime after cancellation\n goroutines:\n%s", pageTestGoroutineDump())
