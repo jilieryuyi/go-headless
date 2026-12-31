@@ -8984,10 +8984,28 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Replace the two independent sparse `[]int64` point-domain allocations with one allocation partitioned into disjoint X and Y slices.
 - [x] Keep the existing slice-based sparse expansion interface, point-domain length, and independent axis semantics unchanged.
 - [x] Add focused shared-storage and zero-domain coverage to the existing `TestOpenTypeGvarTupleDeltaExpansion`; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run only `TestOpenTypeGvarTupleDeltaExpansion` and `TestOpenTypeGvarTupleApplicationToOutline`.
-- [ ] Inspect all root-level `debug*.log` files and correlate the test batch with the current commit before marking complete. Ignore CI results.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` (Blob SHA `6d261ad0f813c12cb53b48d9f0a55cbd00853e10`) records exit 0.
+- [x] Run `go test -p 1 . -run '^(TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarTupleApplicationToOutline) -count=1 -v -timeout=180s`; both selected parent tests and all listed subtests pass, exit 0.
+- [x] Inspect the complete root listing: `debug.log` is the only root-level `debug*.log`. Correlate the test batch with the local pull through `f971a0c1b7b952e5f4cb024288b3f8c302dd2457`; the log's later `1f0b860` commit only updates the log. Ignore CI results.
 
-**Status:** IN_PROGRESS. Production code and focused regression coverage are committed to `main`; local formatting and runtime validation are pending.
+**Status:** COMPLETED. The user-local log confirms the shared X/Y sparse accumulator backing allocation and its zero-domain/axis-isolation regression, plus the focused tuple expansion and tuple-application suites. Formatting and both selected tests exited 0.
 
 **Acceptance:** Sparse X and Y accumulators use one backing allocation with non-overlapping, exact-length capacity windows. Writes to either axis cannot corrupt the other; zero-point domains remain safe; sparse tuple expansion, IUP interpolation, phantom deltas, and tuple application retain existing results.
+
+
+---
+
+## Font Stage 4952 — reset sparse GVAR touched flags by explicit anchors (2026-12-31)
+
+- [x] Track the preceding sparse tuple's validated explicit point indices across the reusable tuple-application loop.
+- [x] Continue clearing X/Y interpolation deltas across the previous active contour ranges, but clear the touched bitmap only at the previous tuple's explicit outline anchors; retain the fixed phantom-domain reset.
+- [x] Preserve duplicate anchor safety, contour reset ordering, sparse tuple validation, and the existing reusable workspace interface semantics.
+- [x] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` that applies two sparse tuples and verifies prior anchors are cleared while current anchors and deltas remain intact.
+- [x] Update direct helper test calls in the existing test file; do not add a new test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only the focused GVAR tuple expansion and tuple-application tests.
+- [ ] Inspect all root-level `debug*.log` files and correlate the local test batch with the code commit before marking complete. Ignore CI results.
+
+**Status:** IN_PROGRESS. Production implementation and focused regression are committed to `main`; local formatting and runtime validation are pending. Production commit: `d5d6ba46e8f4f6ed8d92eee53c9d5b8f0e753873`. Test commit: `60569f685724e65ec327ef0614335eb4f4003e7c`.
+
+**Acceptance:** Reset work remains proportional to previous active contour X/Y ranges plus the number of explicit sparse anchors, rather than additionally scanning every touched flag in those contour ranges. The next tuple sees a clean touched set, correct zeroed prior interpolation values, unchanged phantom handling, and identical expanded deltas.
