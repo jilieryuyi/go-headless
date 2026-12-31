@@ -7651,8 +7651,18 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add boundary-focused regressions to the existing `font_test.go` for exact midpoints immediately below the largest subnormal and between the largest subnormal and minimum normal.
 - [x] Cover both positive and negative values and assert the exact IEEE-754 result bits.
-- [ ] Run gofmt, the focused boundary test, the Stage 4859 tie regression, related exact-sum and variation-store tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
+- [x] Run gofmt, the Stage 4859 tie regression, related exact-sum and ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. The boundary regression's four subtests explicitly passed in the full-suite JSONL stream (a separate focused invocation was not present in the command transcript). Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Initial test commit: `a2d0b0f8e390ee870da470fae89dd4db4ac23ffb`; follow-up compile-safe `SetRat` initialization: `f5025e886f2fab615b56f6679cb3e9841846945d`. No new test file or dependency was added.
+**Status:** VERIFIED — the only root `debug*.log` was `debug.log` (Blob SHA `93b6b5b111a78c833cbcfe064e5d51b91228a8ce`, 25,379,901 bytes). The log's `git pull` fast-forwarded from `e315f889a` to `a17c0354a`, which contains the Stage 4860 regression and compile-safe `SetRat` initialization. Gofmt, the Stage 4859 tie regression, exact-sum/residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite all exited 0. All four positive/negative boundary subtests explicitly passed; full suite recorded 18,729 run events, 18,733 pass events (including package-level passes), 7 skips, and 0 fail events. Test window: 2026-12-31 12:22:02–12:22:23 +08:00. CI results ignored; no new test file or dependency was added.
 
 **Acceptance:** Exact ties on both sides of the subnormal/normal transition round to the even adjacent float for both signs, including the minimum-normal boundary.
+
+## Font Stage 4861 — verify ties-to-even in the normal-range conversion path (2026-12-31)
+
+- [x] Add exact midpoint regressions to the existing `font_test.go` at the first exponent range handled by the normal `big.Float.Float64` conversion path.
+- [x] Cover a midpoint whose lower significand is even (round down) and one whose lower significand is odd (round up), for both positive and negative values.
+- [ ] Run gofmt, the focused normal-range tie test, the Stage 4859/4860 regressions, related exact-sum and variation-store tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Regression commit: `f43fa90ec78d22c98c6af37c69c373331a8c2943`. No production code, new test file, or dependency was added.
+
+**Acceptance:** Exact normal-range midpoints are converted using round-to-nearest, ties-to-even for both signs, with the expected IEEE-754 result bits at the normal conversion path boundary.
