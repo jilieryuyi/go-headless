@@ -76682,6 +76682,54 @@ func TestRoundExactFloat64SumNormalMidpointRoundingAcrossModes(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumBinadeBoundaryMidpointsAcrossModes(t *testing.T) {
+	// Around 2.0, the spacing below the power-of-two boundary is half
+	// the spacing above it. Test both adjacent midpoint ties explicitly.
+	base := new(big.Int).Lsh(big.NewInt(1), 55) // 2.0 * 2^54
+	denominator := new(big.Int).Lsh(big.NewInt(1), 54)
+	values := []struct {
+		name     string
+		numerator *big.Int
+		wantBits uint64
+	}{
+		{name: "below lower midpoint", numerator: new(big.Int).Sub(new(big.Int).Set(base), big.NewInt(3)), wantBits: 0x3fffffffffffffff},
+		{name: "at lower midpoint", numerator: new(big.Int).Sub(new(big.Int).Set(base), big.NewInt(2)), wantBits: 0x4000000000000000},
+		{name: "above lower midpoint", numerator: new(big.Int).Sub(new(big.Int).Set(base), big.NewInt(1)), wantBits: 0x4000000000000000},
+		{name: "below upper midpoint", numerator: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(3)), wantBits: 0x4000000000000000},
+		{name: "at upper midpoint", numerator: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(4)), wantBits: 0x4000000000000000},
+		{name: "above upper midpoint", numerator: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(5)), wantBits: 0x4000000000000001},
+	}
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
+
+	for _, valueCase := range values {
+		for _, sign := range []int64{1, -1} {
+			for _, mode := range modes {
+				t.Run(fmt.Sprintf("%s/sign_%d/%s", valueCase.name, sign, mode.name), func(t *testing.T) {
+					numerator := new(big.Int).Set(valueCase.numerator)
+					wantBits := valueCase.wantBits
+					if sign < 0 {
+						numerator.Neg(numerator)
+						wantBits |= uint64(1) << 63
+					}
+					input := new(big.Float).SetPrec(127).SetMode(mode.mode)
+					input.SetRat(new(big.Rat).SetFrac(numerator, denominator))
+					if gotBits := math.Float64bits(roundExactFloat64Sum(input)); gotBits != wantBits {
+						t.Fatalf("roundExactFloat64Sum bits = %016x, want %016x (input=%s)", gotBits, wantBits, input.Text('p', 0))
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestRoundExactFloat64SumSubnormalNormalBoundaryMidpointAcrossModes(t *testing.T) {
 	// The minimum normal value is 2^55 / 2^1077. The midpoint between
 	// the largest subnormal and minimum normal is four units below it
