@@ -26538,7 +26538,10 @@ type resourceTaskTestFetcher struct {
 	err error
 }
 
-func (f resourceTaskTestFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+func (f resourceTaskTestFetcher) Fetch(ctx context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if f.err != nil {
 		return nil, f.err
 	}
