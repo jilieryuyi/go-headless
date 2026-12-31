@@ -39589,3 +39589,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** A stale candidate must not append fetch-failure diagnostics or continue consuming batched results after its owning navigation generation has been superseded.
+
+
+## Navigation Stage 11 — generation-first embedded stylesheet parser results (2027-01-01)
+
+- [x] Inspect the main-frame embedded `<style>` parsing path and compare its generation handling with external stylesheets and child-frame embedded stylesheets.
+- [x] Check the owning navigation candidate immediately after both initial and expanded embedded stylesheet parser calls, before returning parser errors or accepting parser models.
+- [x] Add a regression in the existing `page_test.go` where a non-cooperative main-frame embedded stylesheet parser returns a late error after a replacement navigation commits; assert the stale parser error is suppressed.
+- [ ] Run the focused main-frame late embedded-parser supersession regression plus the adjacent child-frame late embedded-parser and main-frame stylesheet supersession tests. Inspect every root `debug*.log` and correlate tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A superseded main-frame candidate must report navigation supersession—not a late custom embedded stylesheet parser error—and must never replace the newer committed Document.

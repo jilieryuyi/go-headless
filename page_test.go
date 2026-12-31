@@ -49352,3 +49352,81 @@ func TestNavigationCandidateSupersededErrorUsesOwningGeneration(t *testing.T) {
 		t.Fatalf("stale child-frame candidate error = %v, want frame supersession", err)
 	}
 }
+
+
+// TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError
+// verifies a non-cooperative inline-style parser cannot leak its stale error
+// after a replacement main-frame navigation has committed.
+func TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError(t *testing.T) {
+	parseErr := errors.New("late main-frame embedded stylesheet parse failure")
+	processor := &lateErrorStylesheetProcessor{
+		entered: make(chan struct{}),
+		release: make(chan struct{}),
+		err:     parseErr,
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/stable":
+			_, _ = io.WriteString(w, "<html><body>stable</body></html>")
+		case "/candidate":
+			_, _ = io.WriteString(w, "<html><head><style>p { color: red; }</style></head><body>candidate</body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("Navigate(stable): %v", err)
+	}
+	page.pipeline.stylesheetProcessor = processor
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- page.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-processor.entered:
+	case <-time.After(5 * time.Second):
+		close(processor.release)
+		t.Fatal("candidate did not enter embedded stylesheet parser")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		close(processor.release)
+		t.Fatalf("Navigate(replacement): %v", err)
+	}
+	replacementDocument := page.Document()
+	if replacementDocument == nil || replacementDocument.QuerySelector("p") == nil ||
+		replacementDocument.QuerySelector("p").TextContent() != "replacement" {
+		close(processor.release)
+		t.Fatal("replacement document was not committed")
+	}
+
+	close(processor.release)
+	select {
+	case err := <-candidateResult:
+		if err == nil || !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+			t.Fatalf("superseded candidate error = %v, want superseded classification", err)
+		}
+		if strings.Contains(err.Error(), parseErr.Error()) {
+			t.Fatalf("superseded candidate leaked stale embedded stylesheet parser error: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded candidate did not return after releasing embedded stylesheet parser")
+	}
+	if page.Document() != replacementDocument {
+		t.Fatal("late embedded stylesheet parsing replaced the newer committed Document")
+	}
+}

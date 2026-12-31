@@ -3371,6 +3371,10 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			return
 		}
 		model, parseErr := processor.ParseStylesheet(navigationCtx, inlineSource, finalURL)
+		if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+			embeddedStyleErr = supersededErr
+			return
+		}
 		if parseErr != nil {
 			embeddedStyleErr = fmt.Errorf("goheadless: parse embedded stylesheet: %w", parseErr)
 			return
@@ -3387,6 +3391,10 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		}
 		if expandedSource != inlineSource {
 			model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalURL)
+			if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+				embeddedStyleErr = supersededErr
+				return
+			}
 			if parseErr != nil {
 				embeddedStyleErr = fmt.Errorf("goheadless: parse expanded embedded stylesheet: %w", parseErr)
 				return
