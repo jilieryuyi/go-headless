@@ -4292,17 +4292,11 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	if !serialChildImports {
 		results = fetchResourceBatch(ctx, p.pipeline.fetcher, requests, limit, budget)
 	}
-	transferredResponses := make(map[*ResourceResponse]struct{}, len(results))
-	defer func() {
-		for _, result := range results {
-			if result.response == nil {
-				continue
-			}
-			if _, transferred := transferredResponses[result.response]; !transferred {
-				closeResourceResponseBody(result.response)
-			}
-		}
-	}()
+	// Keep every fetched response in this local result slice until ownership
+	// is explicitly transferred to the navigation candidate. The deferred
+	// cleanup observes the final slice length, including serial child-frame
+	// batches appended below.
+	defer func() { closeResourceFetchResults(results) }()
 	for i := range requests {
 		if err := p.navigationCandidateSupersededError(candidate); err != nil {
 			return "", err
@@ -4334,7 +4328,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		loaded := result.response
 		if candidate != nil {
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
-			transferredResponses[loaded] = struct{}{}
+			// The candidate now owns this response. Clearing the result slot
+			// makes the deferred local cleanup safe on every recursive exit.
+			results[i].response = nil
 		}
 		if err := p.navigationCandidateSupersededError(candidate); err != nil {
 			return "", err

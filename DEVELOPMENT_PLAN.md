@@ -39721,3 +39721,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** A successful serial CSS import response returned after child-frame navigation supersession or cancellation must be closed even though it has not yet entered the recursive import function's deferred result cleanup; replacement navigation remains authoritative.
+
+
+## Navigation Stage 21 — explicit recursive CSS import response ownership transfer (2027-01-01)
+
+- [x] Reinspect recursive CSS `@import` expansion and verify that each recursion level has its own deferred response cleanup while imported responses are retained by the shared navigation candidate.
+- [x] Replace the per-recursion transferred-response pointer map with explicit ownership transfer: once a response is appended to `candidate.loadedResources`, clear its local result slot; the recursive function's deferred cleanup closes every response still locally owned.
+- [x] Ensure the deferred cleanup observes the final result slice, including serial child-frame batches appended after defer registration; this preserves cleanup on recursive parse errors, cancellation, and supersession without double-closing candidate-owned bodies.
+- [ ] Run gofmt and focused CSS import recursion/child-frame supersession tests. Inspect all root `debug*.log` files and correlate their tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** At every CSS import recursion depth, each fetched response has exactly one cleanup owner: the local expansion until transfer, then the navigation candidate. Early returns must close locally owned responses and must not close candidate-owned responses prematurely.
