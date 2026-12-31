@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1d0007337..7a79c8f24  main       -> origin/main
-Updating 1d0007337..7a79c8f24
+   104dc9331..85989fefe  main       -> origin/main
+Updating 104dc9331..85989fefe
 Fast-forward
- DEVELOPMENT_PLAN.md | 27 +++++++++++++++++++++
- font_gvar.go        | 67 +++++++++++++++++++++++++++++++++++++++--------------
- font_test.go        | 29 +++++++++++++++++++++++
- 3 files changed, 106 insertions(+), 17 deletions(-)
+ DEVELOPMENT_PLAN.md | 55 ++++++++++++++++++++++++++++++-----------------------
+ font_gvar.go        | 24 ++++++++++++++++-------
+ font_test.go        | 42 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 90 insertions(+), 31 deletions(-)
 
 ===== exit 0 =====
 
@@ -45,7 +45,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.01s)
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries (0.00s)
@@ -109,6 +109,8 @@ Fast-forward
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_all-zero_tuples_allocate_only_the_result_domain
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_cancellation_avoids_accumulator_allocation
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application
@@ -121,6 +123,8 @@ Fast-forward
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding
 --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_all-zero_tuples_allocate_only_the_result_domain (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_cancellation_avoids_accumulator_allocation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application (0.00s)
@@ -132,6 +136,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.177s
+ok  	github.com/jilieryuyi/go-headless	0.090s
 
 ===== exit 0 =====

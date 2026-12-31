@@ -50075,8 +50075,8 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 	})
 	t.Run("sparse duplicate cancellation avoids accumulator allocation", func(t *testing.T) {
 		tuple := decodedGvarTupleVariation{
-			peak: []float64{1},
-			points: []uint16{0, 0, 3, 3},
+			peak:    []float64{1},
+			points:  []uint16{0, 0, 3, 3},
 			xDeltas: []int16{7, -7, 11, -11},
 			yDeltas: []int16{-5, 5, 13, -13},
 		}
