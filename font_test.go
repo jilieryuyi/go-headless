@@ -48872,8 +48872,8 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		if !reflect.DeepEqual(firstTouched, []int{0, 1}) || !reflect.DeepEqual(touchedCounts, []int{2, 2}) {
 			t.Fatalf("IUP summaries = first %v, counts %v; want first [0 1], counts [2 2]", firstTouched, touchedCounts)
 		}
-		if !reflect.DeepEqual(x[:6], []int64{1, 0, 8, 0, 7, 9}) ||
-			!reflect.DeepEqual(y[:6], []int64{-1, 0, -8, 0, -7, -9}) {
+		if !reflect.DeepEqual(x[:6], []int64{1, 1, 8, 7, 7, 9}) ||
+			!reflect.DeepEqual(y[:6], []int64{-1, -1, -8, -7, -7, -9}) {
 			t.Fatalf("expanded anchor deltas = X:%v Y:%v", x[:6], y[:6])
 		}
 	})
