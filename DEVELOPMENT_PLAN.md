@@ -39283,3 +39283,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — production and regression changes committed; local verification pending.
 
 **Acceptance:** Callers can distinguish successful processing with zero or more registered processors from parser/processor failure or cancellation, while task snapshots and events remain isolated.
+
+
+## Resource Loading Stage 2AM — expose a public resource-task wait boundary (2027-01-01)
+
+- [x] Add Page.WaitForResourceTasks(ctx) so callers can await all tasks registered by the latest navigation without accessing internal tracker state.
+- [x] Capture the tracker and navigation ID atomically at call time; a later navigation cannot silently retarget an in-progress wait.
+- [x] Return an isolated partial task snapshot alongside context cancellation/deadline errors so callers can inspect work completed before the wait ended.
+- [x] Preserve nil-context validation and the no-navigation nil-snapshot behavior.
+- [x] Add coverage to the existing page_pipeline_test.go for wait completion, partial snapshots on cancellation, and no-navigation behavior.
+- [ ] Run gofmt and the focused public wait/snapshot/tracker/cancellation tests against this exact commit; inspect every root debug*.log and correlate each Blob SHA and test time with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. The existing root debug.log is stale for the current source head: it records tests after pull through dc15f0286d2884f5, while current main is 7fe0e0ec814115131362c59cdbe0325139c8e6d5. No newer root debug*.log is present.
+
+**Acceptance:** Public callers can wait for the resource tasks belonging to the latest navigation observed when the method is called, receive final isolated task snapshots on success, and still inspect a partial snapshot when their context ends the wait.

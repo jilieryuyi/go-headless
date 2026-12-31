@@ -4503,6 +4503,35 @@ func (p *Page) ResourceTasks() []ResourceTaskSnapshot {
 	return result
 }
 
+// WaitForResourceTasks waits for every resource task registered by the latest
+// navigation at the time of the call to reach a terminal state. It returns an
+// isolated snapshot even when ctx is canceled, allowing callers to inspect
+// tasks that completed before cancellation. A later navigation does not change
+// which tracker this call waits for. Before any navigation has published a
+// tracker, it returns a nil snapshot and ctx.Err().
+func (p *Page) WaitForResourceTasks(ctx context.Context) ([]ResourceTaskSnapshot, error) {
+	if ctx == nil {
+		return nil, errors.New("goheadless: resource task wait context must not be nil")
+	}
+	if p == nil {
+		return nil, ctx.Err()
+	}
+	p.navigation.mu.Lock()
+	tracker := p.resourceTasks
+	navigationID := p.resourceTaskNavigationID
+	p.navigation.mu.Unlock()
+	if tracker == nil {
+		return nil, ctx.Err()
+	}
+	waitErr := tracker.waitIdle(ctx)
+	internal := tracker.snapshot()
+	result := make([]ResourceTaskSnapshot, len(internal))
+	for i := range internal {
+		result[i] = resourceTaskSnapshotForPublic(navigationID, internal[i])
+	}
+	return result, waitErr
+}
+
 func resourceTaskSnapshotForPublic(navigationID uint64, internal resourceTaskSnapshot) ResourceTaskSnapshot {
 	return ResourceTaskSnapshot{
 		NavigationID: navigationID, ID: internal.ID,

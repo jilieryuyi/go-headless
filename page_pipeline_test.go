@@ -27196,3 +27196,79 @@ func TestPageResourceTaskTrackerRejectsSupersededNavigation(t *testing.T) {
 		t.Fatalf("published tracker = %p, navigation ID = %d; want current tracker %p and ID 9", published, navigationID, currentTracker)
 	}
 }
+
+
+func TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{}
+	finish := tracker.start(ResourceRequest{Kind: ResourceKindImage})
+	page.navigation.mu.Lock()
+	page.navigation.sequence = 23
+	page.navigation.mu.Unlock()
+	if !page.publishResourceTaskTracker(23, tracker) {
+		t.Fatal("current navigation tracker was not published")
+	}
+
+	waitDone := make(chan struct {
+		tasks []ResourceTaskSnapshot
+		err   error
+	}, 1)
+	go func() {
+		tasks, err := page.WaitForResourceTasks(context.Background())
+		waitDone <- struct {
+			tasks []ResourceTaskSnapshot
+			err   error
+		}{tasks: tasks, err: err}
+	}()
+	select {
+	case result := <-waitDone:
+		t.Fatalf("WaitForResourceTasks returned while a task was pending: %#v", result)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	finish(nil)
+	select {
+	case result := <-waitDone:
+		if result.err != nil {
+			t.Fatalf("WaitForResourceTasks error: %v", result.err)
+		}
+		if len(result.tasks) != 1 || result.tasks[0].NavigationID != 23 || result.tasks[0].State != "completed" {
+			t.Fatalf("WaitForResourceTasks snapshot = %#v, want one completed task for navigation 23", result.tasks)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("WaitForResourceTasks did not return after all tasks finished")
+	}
+}
+
+func TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{}
+	finish := tracker.start(ResourceRequest{Kind: ResourceKindFont})
+	defer finish(nil)
+	page.navigation.mu.Lock()
+	page.navigation.sequence = 24
+	page.navigation.mu.Unlock()
+	if !page.publishResourceTaskTracker(24, tracker) {
+		t.Fatal("current navigation tracker was not published")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	tasks, err := page.WaitForResourceTasks(ctx)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("WaitForResourceTasks error = %v, want context.Canceled", err)
+	}
+	if len(tasks) != 1 || tasks[0].NavigationID != 24 || tasks[0].State != "pending" {
+		t.Fatalf("partial resource task snapshot = %#v, want one pending task for navigation 24", tasks)
+	}
+	if _, err := page.WaitForResourceTasks(nil); err == nil {
+		t.Fatal("WaitForResourceTasks accepted nil context")
+	}
+}
+
+func TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot(t *testing.T) {
+	page := &Page{}
+	tasks, err := page.WaitForResourceTasks(context.Background())
+	if err != nil || tasks != nil {
+		t.Fatalf("WaitForResourceTasks without navigation = %#v, %v; want nil, nil", tasks, err)
+	}
+}
