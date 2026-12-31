@@ -1612,6 +1612,12 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 					continue
 				}
 				previousPoint = pointIndex
+				// Once a point has resolved the current search suffix,
+				// later increasing points below that contour's end are
+				// guaranteed to belong to the same contour.
+				if contourSearchStart < len(ends) && pointIndex < ends[contourSearchStart] {
+					continue
+				}
 				low, high := contourSearchStart, len(ends)
 				for low < high {
 					mid := low + (high-low)/2
