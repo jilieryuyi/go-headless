@@ -8250,6 +8250,6 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Run the focused all-points allocation/application test and the broader GVAR tuple/IUP selector.
 - [ ] Inspect fresh root-level `debug.log` and all `debug*.log` files; correlate test output with this stage's commits. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active all-points simple-glyph tuples no longer allocate an intermediate expanded `[]GlyphPoint`; the shared accumulation buffers are reused across the entire tuple loop.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active all-points simple-glyph tuples no longer allocate an intermediate expanded `[]GlyphPoint`; the shared accumulation buffers are reused across the entire tuple loop. Production commit: `ce28cbee415cc3c04fac8d25f60b4e2ef84819c9`; allocation regression commit: `761af6a77093b6b746857f1a2eafa84cabecbc1d`; expected-value correction commit: `c0e8c7af9f75e4ba65d53982a8ca9a41cc5e8e96`.
 
 **Acceptance:** Applying additional all-points tuples does not add per-tuple point-domain result allocations, and exact accumulated outline/phantom deltas remain unchanged.
