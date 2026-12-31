@@ -39304,7 +39304,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add a distinct ProcessingErr field to internal and public resource-task snapshots so callers can distinguish parser/processor failure details from the overall fetch task error.
 - [x] Sanitize the processor error before retaining it, preserving the existing resource URL credential-redaction boundary.
 - [x] Extend the existing resource processor panic regression to verify the detailed error survives in both tracker and public Page.ResourceTasks snapshots.
-- [ ] Run gofmt and the focused processor failure, task snapshot/event, fetch, and public wait regressions against this exact source commit. Inspect every root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+- [x] Run gofmt and the focused processor failure, task snapshot/event, fetch, and public wait regressions; root debug.log Blob SHA ff4eb0f84ca250fedd826183250fafe324bfb28f (2,862 bytes) records all 10 selected tests passing after gofmt against source commit 007fe6fd68c2b1647dfce2cfb95170ecfd3243f6.
 
 **Status:** VERIFIED — the user-provided root debug.log records all 10 focused processor, task event/snapshot, and public wait tests passing after the tracker publication fixture was corrected. The terminal failure event exposes the same sanitized ProcessingErr as the public snapshot.
 
