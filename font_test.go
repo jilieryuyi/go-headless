@@ -47645,6 +47645,31 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("multi-contour phantom deltas = %#v", phantom)
 		}
 	})
+	t.Run("varied contour results share storage without crossing boundaries", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{
+			{{X: 1, Y: 2, OnCurve: true}},
+			{{X: 10, Y: 20, OnCurve: true}, {X: 30, Y: 40}},
+			{{X: 50, Y: 60, OnCurve: true}},
+		}}
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1}, allPoints: true,
+			xDeltas: []int16{1, 2, 3, 4, 5, 6, 7},
+			yDeltas: []int16{-1, -2, -3, -4, -5, -6, -7},
+		}
+		got, _, err := applyGvarTupleVariationsToOutline(outline, []decodedGvarTupleVariation{tuple}, []float64{1})
+		if err != nil {
+			t.Fatalf("apply tuple to multiple contours: %v", err)
+		}
+		for i, contour := range got.Contours {
+			if cap(contour) != len(contour) {
+				t.Fatalf("contour %d capacity = %d, want clipped length %d", i, cap(contour), len(contour))
+			}
+		}
+		got.Contours[0][0].X = 999
+		if got.Contours[1][0].X != 12 {
+			t.Fatalf("mutating first contour changed second contour: %#v", got.Contours)
+		}
+	})
 	t.Run("all-points expansion allocates only its result", func(t *testing.T) {
 		outline := []GlyphPoint{{X: 1, Y: 2}, {X: 3, Y: 4}}
 		tuple := &decodedGvarTupleVariation{
