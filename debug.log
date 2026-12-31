@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4e3d39cae..b7b7eebb0  main       -> origin/main
-Updating 4e3d39cae..b7b7eebb0
+   b4026594d..a13ea3f1e  main       -> origin/main
+Updating b4026594d..a13ea3f1e
 Fast-forward
- DEVELOPMENT_PLAN.md   | 24 ++++++++++++++++++------
- page_pipeline.go      | 22 ++++++++++++----------
- page_pipeline_test.go |  6 ++++++
- 3 files changed, 36 insertions(+), 16 deletions(-)
+ DEVELOPMENT_PLAN.md   | 16 ++++++++++++++--
+ page_pipeline.go      |  2 +-
+ page_pipeline_test.go |  7 ++++++-
+ 3 files changed, 21 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -42,6 +42,6 @@ Fast-forward
 === RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
 --- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.169s
+ok  	github.com/jilieryuyi/go-headless	0.142s
 
 ===== exit 0 =====
