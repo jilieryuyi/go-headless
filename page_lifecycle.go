@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"context"
 	"sync"
 )
 
@@ -120,6 +121,31 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 			p.lifecycle.mu.Unlock()
 		})
 	}
+}
+
+// OnLifecycleEventContext registers a lifecycle observer until ctx is canceled.
+// The returned function unregisters the observer immediately and is safe to call
+// more than once. A nil Page, context, or callback produces a no-op unregister
+// function. Cancellation unregisters asynchronously through context.AfterFunc.
+func (p *Page) OnLifecycleEventContext(ctx context.Context, callback func(PageLifecycleEvent)) func() {
+	if p == nil || ctx == nil || callback == nil || ctx.Err() != nil {
+		return func() {}
+	}
+	unsubscribe := p.OnLifecycleEvent(callback)
+	stop := context.AfterFunc(ctx, unsubscribe)
+	var once sync.Once
+	unregister := func() {
+		once.Do(func() {
+			stop()
+			unsubscribe()
+		})
+	}
+	// Close the small race where the context is canceled between the initial
+	// check and installing the AfterFunc callback.
+	if ctx.Err() != nil {
+		unregister()
+	}
+	return unregister
 }
 
 // beginPageLifecycleClosing publishes the shutdown barrier before Page
