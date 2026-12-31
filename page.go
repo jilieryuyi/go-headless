@@ -3162,6 +3162,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	cssImportSegmentsCache := make(map[string][]cssStylesheetSource)
 	if resumable, ok := documentParser.(ResumableHTMLDocumentParser); ok {
 		parserSession, sessionErr := resumable.NewSession(navigationCtx, strings.NewReader(string(body)))
+		if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+			return supersededErr
+		}
 		if sessionErr != nil {
 			return fmt.Errorf("goheadless: create resumable HTML parser session: %w", sessionErr)
 		}
