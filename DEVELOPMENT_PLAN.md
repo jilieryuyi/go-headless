@@ -8172,4 +8172,4 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run the focused IUP contour and GVAR tuple expansion tests.
 - [ ] Inspect fresh root-level `debug*.log` output and correlate it with this stage's commits. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This stage removes two temporary coordinate arrays per contour per sparse tuple while retaining the existing delta/touched arrays and result allocation.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commits: `29771e82b7ca3dfa50c5ca09f81eb632411e88f7` and corrective follow-up `7f3f3eb2b3806e4b18a24bffc7cd3c2ff23e213d`; regression-test commit: `bc0ce2297e22259519bf8e49a207f31426081e97`. This stage removes two temporary coordinate arrays per contour per sparse tuple while retaining the existing delta/touched arrays and result allocation.
