@@ -1409,7 +1409,24 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 		if err != nil {
 			return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d region index %d slot %d: %w", outerIndex, innerIndex, regionIndex, i, err)
 		}
-		contribution := float64(data.Deltas[innerIndex][i]) * scalar
+		delta := float64(data.Deltas[innerIndex][i])
+		contribution := delta * scalar
+		productCorrection := math.FMA(delta, scalar, -contribution)
+		if productCorrection != 0 {
+			// Preserve the multiplication residual as well as the subsequent
+			// summation residual; otherwise a rounded product can land exactly
+			// on a midpoint and discard a residual that decides the final tie.
+			if !compensationCompensationInitialized {
+				compensationCompensation.SetPrec(exactFloat64SumPrecision).
+					SetMode(big.ToNearestEven).
+					SetFloat64(productCorrection)
+				compensationTerm.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+				compensationCompensationInitialized = true
+			} else {
+				compensationTerm.SetFloat64(productCorrection)
+				compensationCompensation.Add(&compensationCompensation, &compensationTerm)
+			}
+		}
 		next := result + contribution
 		var correction float64
 		if math.Abs(result) >= math.Abs(contribution) {
