@@ -9081,11 +9081,11 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] After validating the composite point domain and tuple-count limit, return the required zero-valued point domain immediately when there are no tuples.
 - [x] Avoid allocating the four point-sized floating-point accumulator buffers and exact-correction workspaces when no tuple can contribute deltas.
 - [x] Add a regression for a three-component composite with no tuples, checking all component and phantom points remain zero in the existing `font_test.go`.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run the focused composite tuple application tests, including the empty-tuple fast path and accumulation cases.
-- [ ] Inspect every root-level `debug*.log` and correlate the test batch with main commits before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` Blob SHA `9fe2f5483f604a6bd07f2860db03d1c4d8005047` records exit 0.
+- [x] Run focused composite tuple application tests; empty-tuple, product-residual cancellation, and tuple application regressions all pass.
+- [x] Inspect all root-level `debug*.log`; `debug.log` is the only match. Its pull record includes commit `138e6748fb5eb4cf80b93eb316cb6831dec9968b`. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `d99ac83234100aea6e8446f545fcaea6b68f47c3`; regression commit: `acf631ae7ec2e770bd6abc4b16fc645a54463730`. The latest root debug.log predates both commits and therefore does not verify this stage. The focused composite test command is required before acceptance.
+**Status:** COMPLETED. Root `debug.log` confirms formatting and focused composite/simple-outline tuple application tests passed. The empty tuple fast path returns the full zero-valued component-plus-phantom domain without allocating tuple accumulators.
 
 **Acceptance:** Empty tuple sets preserve the complete component-plus-four-phantom result domain, with all coordinates zero; non-empty tuple paths remain unchanged.
 
@@ -9096,10 +9096,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Cache the previous tuple's scalar and skip repeated evaluation when peak coordinates, intermediate-region mode, and start/end bounds are identical.
 - [x] Preserve scalar evaluation errors, tuple-domain validation for inactive tuples, tuple accumulation order, and exact compensated rounding.
 - [x] Keep the optimization allocation-free and avoid new test files.
-- [ ] Run the focused composite tuple application test, including repeated shared-region tuples and product-residual cancellation.
-- [ ] Run the focused simple-outline tuple application regression to ensure its independent scalar-cache path remains unchanged.
-- [ ] Inspect root debug.log and every debug*.log, correlate their pull SHA/time with the commits above, and record the evidence. Ignore CI.
+- [x] Run the focused composite tuple application test, including shared-region metadata and product-residual cancellation; all selected tests pass.
+- [x] Run the focused simple-outline tuple application regression; it passes.
+- [x] Inspect root `debug.log` and every `debug*.log`; the sole log correlates the test run with main commit `138e6748fb5eb4cf80b93eb316cb6831dec9968b`. Ignore CI.
 
-**Status:** IN PROGRESS. Production change is staged in font_gvar.go. Composite tuple application now reuses a scalar for adjacent tuples with identical variation-region metadata instead of evaluating the same region repeatedly.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `9fe2f5483f604a6bd07f2860db03d1c4d8005047` confirms formatting and focused composite/simple-outline tuple application tests passed. Composite application now reuses the prior scalar for adjacent tuples with identical region metadata.
 
 **Acceptance:** Composite tuple results and error behavior are unchanged; repeated adjacent regions are evaluated once per run, while a changed peak, intermediate-region flag, start bound, or end bound triggers a fresh scalar evaluation.
+
+
+## Font Stage 4959 — defer composite GVAR accumulator allocation until an active tuple (2026-12-31)
+
+- [x] Identify that composite tuple application allocates four point-domain float buffers before discovering whether any tuple scalar is nonzero.
+- [x] Defer the shared accumulator backing allocation until after scalar evaluation and tuple-domain validation establish that a tuple contributes.
+- [x] Return the correctly sized zero-valued component-plus-phantom domain when every tuple is inactive, without allocating accumulator or exact-correction workspaces.
+- [x] Add an inactive-tuple regression to the existing `TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms`; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run the focused composite tuple application selector, including empty, inactive, active, and cancellation cases.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the commit SHA before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Production allocation is now lazy: glyphs whose composite tuples all evaluate to zero avoid the four point-domain accumulator buffers while retaining tuple validation and the zero result domain.
+
+**Acceptance:** Empty and all-inactive tuple sets return identical zero-valued component/phantom results without accumulator allocation; active tuples preserve the existing compensated accumulation, exact residual, validation, and rounding behavior.

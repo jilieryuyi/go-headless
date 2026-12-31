@@ -1446,7 +1446,7 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		// point-sized floating-point work buffers.
 		return make([]GlyphPoint, pointCount), nil
 	}
-	accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(pointCount)
+	var accumX, accumY, compensationX, compensationY []float64
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	var previousScalarTuple *decodedGvarTupleVariation
 	var previousScalar float64
@@ -1472,6 +1472,11 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		if scalar == 0 {
 			continue
 		}
+		// Defer the point-domain work buffers until a tuple can contribute.
+		// Glyphs whose tuples are all inactive need only the zero result slice.
+		if accumX == nil {
+			accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(pointCount)
+		}
 		if tuple.allPoints {
 			for point := 0; point < pointCount; point++ {
 				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int64(tuple.xDeltas[point]), scalar)
@@ -1495,6 +1500,9 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		}
 	}
 	result := make([]GlyphPoint, pointCount)
+	if accumX == nil {
+		return result, nil
+	}
 	for point := range result {
 		dx, dy := roundGvarTupleDelta(accumX[point], compensationX[point], gvarCorrectionAt(exactCorrectionX.values, point)), roundGvarTupleDelta(accumY[point], compensationY[point], gvarCorrectionAt(exactCorrectionY.values, point))
 		if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||

@@ -50000,6 +50000,21 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 			t.Fatalf("empty composite varied point domain = %#v, want %#v", got, want)
 		}
 	})
+	t.Run("inactive tuples return zero point domain without accumulation", func(t *testing.T) {
+		tuples := []decodedGvarTupleVariation{{
+			peak: []float64{0.5}, allPoints: true,
+			xDeltas: []int16{1, 2, 3, 4, 5, 6, 7},
+			yDeltas: []int16{-1, -2, -3, -4, -5, -6, -7},
+		}}
+		got, err := applyGvarCompositeTupleVariations(3, tuples, []float64{0})
+		if err != nil {
+			t.Fatalf("apply inactive composite tuple: %v", err)
+		}
+		want := make([]GlyphPoint, 7)
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("inactive composite varied point domain = %#v, want %#v", got, want)
+		}
+	})
 	tuples := []decodedGvarTupleVariation{
 		{peak: []float64{0.5}, allPoints: true,
 			xDeltas: []int16{1, 0, 0, 0, 2, 4},
