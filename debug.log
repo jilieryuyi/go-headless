@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   b1295b67b..5273ca847  main       -> origin/main
-Updating b1295b67b..5273ca847
+   a67a3f1f1..9dc56f89a  main       -> origin/main
+Updating a67a3f1f1..9dc56f89a
 Fast-forward
  DEVELOPMENT_PLAN.md | 16 +++++++++--
  page.go             |  3 ++
- page_test.go        | 83 ++++++++++++++++++++++++++++++++++++++++++++++++++---
- 3 files changed, 96 insertions(+), 6 deletions(-)
+ page_test.go        | 81 ++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 3 files changed, 94 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,18 +20,18 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigationReleasesLateDocumentResponseAfterSupersession|TestNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestNavigationClassifiesLateDocumentParserErrorAfterSupersession|TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession|TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestNavigationReleasesLateDocumentResponseAfterSupersession|TestNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession)$' -count=1 -v -timeout=180s =====
+=== RUN   TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession
+--- PASS: TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession (0.01s)
 === RUN   TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure
---- PASS: TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure (0.01s)
+--- PASS: TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure (0.00s)
+=== RUN   TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession
+--- PASS: TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession (0.00s)
 === RUN   TestNavigationKeepsReplacementAfterLateDocumentFetchFailure
 --- PASS: TestNavigationKeepsReplacementAfterLateDocumentFetchFailure (0.00s)
 === RUN   TestNavigationReleasesLateDocumentResponseAfterSupersession
 --- PASS: TestNavigationReleasesLateDocumentResponseAfterSupersession (0.00s)
-=== RUN   TestNavigationClassifiesLateDocumentParserErrorAfterSupersession
---- PASS: TestNavigationClassifiesLateDocumentParserErrorAfterSupersession (0.00s)
-=== RUN   TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession
---- PASS: TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.090s
+ok  	github.com/jilieryuyi/go-headless	0.088s
 
 ===== exit 0 =====

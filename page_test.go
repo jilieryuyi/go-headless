@@ -49657,20 +49657,26 @@ func TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession(t *te
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
 		t.Fatalf("navigate parent: %v", err)
 	}
 	children := page.MainFrame().Children()
-	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
 	child := children[0]
 	fetcher := &lateFailingChildDocumentFetcher{
-		delegate: page.pipeline.fetcher,
-		started: make(chan struct{}),
-		release: make(chan struct{}),
+		delegate:     page.pipeline.fetcher,
+		started:      make(chan struct{}),
+		release:      make(chan struct{}),
 		lateResponse: &ResourceResponse{Body: []byte("<html><body><p>stale child response</p></body></html>")},
 	}
 	page.pipeline.fetcher = fetcher
@@ -49711,7 +49717,6 @@ func TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession(t *te
 		t.Fatalf("committed child URL = %q, want replacement URL", got)
 	}
 }
-
 
 func (f *lateFailingMainDocumentFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if request.Kind == ResourceKindDocument && request.URL != nil && request.URL.Path == "/late-main-document" {
