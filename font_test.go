@@ -79056,7 +79056,7 @@ func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	// rather than baking a font-version-specific Unicode coverage assumption
 	// into the regression.
 	var fallbackRune rune
-	for candidate := rune(0x80); candidate <= 0x10ffff; candidate++ {
+	for candidate := rune(0x2000); candidate <= 0x2fff; candidate++ {
 		if candidate >= 0xd800 && candidate <= 0xdfff {
 			continue
 		}
