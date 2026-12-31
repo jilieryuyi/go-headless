@@ -6,34 +6,36 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   f880851ce..35a31f48b  main       -> origin/main
-Updating f880851ce..35a31f48b
+   0b37efc9e..f28e5f431  main       -> origin/main
+Updating 0b37efc9e..f28e5f431
 Fast-forward
- DEVELOPMENT_PLAN.md | 21 +++++++++++++++++
- browser.go          |  4 ++++
- browser_test.go     | 66 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- page.go             |  9 ++++++--
- page_lifecycle.go   | 29 +++++++++++++++++++++++
- 5 files changed, 127 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md   | 18 +++++++++++++----
+ page_lifecycle.go     |  6 ++++++
+ page_pipeline_test.go | 56 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 76 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_lifecycle.go browser_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_lifecycle.go page_pipeline_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageTaskContextIsCanceledWhenPageCloses|TestPageContextIsCanceledWhenPageCloses|TestPageLifecycleStopEmitsSingleCancellationEvent|TestPageDoneWaitsForQueuedPageClosedDispatch|TestPageLifecycleEventsExposeNavigationAndShutdownMilestones)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageDoneWaitsForQueuedPageClosedDispatch
---- PASS: TestPageDoneWaitsForQueuedPageClosedDispatch (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageTaskContextIsCanceledWhenPageCloses|TestPageContextIsCanceledWhenPageCloses|TestNavigateCancellationStopsAndJoinsAsyncScriptFetch|TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate|TestPageLifecycleStopEmitsSingleCancellationEvent)$' -count=1 -v -timeout=180s =====
 === RUN   TestPageTaskContextIsCanceledWhenPageCloses
 --- PASS: TestPageTaskContextIsCanceledWhenPageCloses (0.00s)
 === RUN   TestPageContextIsCanceledWhenPageCloses
 --- PASS: TestPageContextIsCanceledWhenPageCloses (0.00s)
-=== RUN   TestPageLifecycleEventsExposeNavigationAndShutdownMilestones
---- PASS: TestPageLifecycleEventsExposeNavigationAndShutdownMilestones (0.01s)
+=== RUN   TestNavigateCancellationStopsAndJoinsAsyncScriptFetch
+--- PASS: TestNavigateCancellationStopsAndJoinsAsyncScriptFetch (0.01s)
+=== RUN   TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate
+--- PASS: TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate (0.00s)
+=== RUN   TestPageCloseCancelsAndJoinsInFlightResourceFetch
+    page_pipeline_test.go:26138: navigation error = goheadless: navigation superseded by a newer navigation, want context.Canceled
+--- FAIL: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.00s)
 === RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
 --- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.141s
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.096s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
