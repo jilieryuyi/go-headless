@@ -38710,6 +38710,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Apply the same optimization to both summary-enabled reusable expansion and standalone no-summary expansion without changing duplicate-delta accumulation or touched-anchor semantics.
 - [ ] Run gofmt and the focused sparse tuple expansion/cursor tests; inspect every root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `52858258545af619ea9c778f303c2fbe24bd0232` caches the encoded anchor for each duplicate run and removes repeated uint16-to-int conversions from the inner aggregation loop in both expansion paths. Existing duplicate-anchor accumulation and reusable-versus-standalone regression coverage is retained. Focused verification is pending. Ignore CI.
+**Status:** COMPLETED. Production commit `52858258545af619ea9c778f303c2fbe24bd0232` caches the encoded anchor for each duplicate run and removes repeated uint16-to-int conversions from the inner aggregation loop in both expansion paths. Root `debug.log` Blob SHA `4c966d159c496b4a2e8636da2aa8328bf41e03d5` pulled `main` through `fdbf2e952d411faab0baaf0f54c92140e13b7dc7` and passed `TestOpenTypeGvarTupleDeltaExpansion` (all 22 subtests) and `TestGvarSparseContourAnchorCursor`; the tested commit includes the production change. Stage 5001 acceptance is satisfied. Ignore CI.
 
 **Acceptance:** Every sparse duplicate run converts its anchor index once, while all duplicate deltas are still accumulated in input order and both expansion modes preserve identical results and touched flags.
+
+
+## Font Stage 5002 — avoid repeated sparse-anchor conversions in compact phantom accumulation (2026-12-31)
+
+- [x] Cache the encoded uint16 point index once per duplicate run in the compact phantom-only accumulator path.
+- [x] Compare duplicate entries in their native uint16 representation, converting to int only for the accumulator index.
+- [x] Add a long-run regression in the existing `font_test.go` covering adjacent phantom anchors, independent X/Y sums, and three duplicate-run lengths.
+- [ ] Run the focused GVAR tuple-application regression and inspect all root-level `debug*.log` files; correlate the result with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `f97eeccf7a33da35ec1677444807790da65577a5` changes compact phantom-only aggregation to compare duplicate entries using a cached uint16 anchor, avoiding one conversion per inner-loop entry. Regression commit `fdbf2e952d411faab0baaf0f54c92140e13b7dc7` adds 224 entries across three adjacent phantom-anchor runs in the existing `font_test.go`. Root `debug.log` Blob SHA `4c966d159c496b4a2e8636da2aa8328bf41e03d5` includes both commits but ran only the tuple-expansion/cursor selector; it did not execute `TestOpenTypeGvarTupleApplicationToOutline`. Focused application verification remains pending. Ignore CI.
+
+**Acceptance:** Compact phantom accumulation converts each encoded anchor once per run, preserves input-order duplicate summation, keeps adjacent point indices in distinct runs, and returns unchanged phantom deltas.
