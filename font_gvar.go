@@ -2031,6 +2031,7 @@ func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contour
 	}
 	return maxActiveContours
 }
+
 // newGvarSparseActiveContourBuffers gives the alternating active-contour
 // lists separate capacity windows over one backing allocation. The lists
 // must remain disjoint because one is read to reset the previous tuple while
