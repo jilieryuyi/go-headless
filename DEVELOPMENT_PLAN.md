@@ -9245,13 +9245,29 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4969 — hoist Composite GVAR sparse range bounds (2026-12-31)
 
-- [ ] Compute platform-int bounds once per Composite GVAR application instead of once for every active sparse tuple.
-- [ ] Compare duplicate-run point indices in their native uint16 representation; convert to int only for the validated accumulator index.
-- [ ] Preserve duplicate aggregation order, overflow checks, zero-sum skipping, tuple order, and compensated/exact accumulation.
-- [ ] Reuse the existing Composite GVAR application regressions; do not add a test file.
-- [ ] Run gofmt and the focused Composite GVAR application selector.
-- [ ] Inspect all root-level `debug*.log` and correlate the run with this implementation commit. Ignore CI.
+- [x] Compute platform-int bounds once per Composite GVAR application instead of once for every active sparse tuple.
+- [x] Compare duplicate-run point indices in their native uint16 representation; convert to int only for the validated accumulator index.
+- [x] Preserve duplicate aggregation order, overflow checks, zero-sum skipping, tuple order, and compensated/exact accumulation.
+- [x] Reuse the existing Composite GVAR application regressions; do not add a test file.
+- [x] Run gofmt and the focused Composite GVAR application selector.
+- [x] Inspect the available root `debug.log`; correlate it with implementation commit `fd4071efad5adbe298803d3dddf532b75069af2e`. No CI result is used.
 
-**Status:** IN PROGRESS. The sparse Composite GVAR loop currently recomputes identical platform-int bounds for each tuple and repeatedly converts uint16 point indices during duplicate-run comparisons. Hoisting the bounds and comparing native indices removes that per-tuple/per-entry overhead without changing the validated point domain or arithmetic.
+**Status:** COMPLETED. User root `debug.log` Blob SHA `1912d8b98112ce8f4e7c674b1d0ae352038332c8` contains the formatting command and focused GVAR tuple application, tuple expansion, shared-IUP, and Composite GVAR application selectors. All selected tests exited 0; the 32-bit-only platform-int overflow subtest was skipped on this 64-bit host. The log pull record confirms implementation commit `fd4071efad5adbe298803d3dddf532b75069af2e`. The root log's own latest update is commit `88e89132261d423d618ae3e17ede3d044ecdf511`. The GitHub file listing interface did not expose a complete root directory listing, so existence of additional `debug*.log` files could not be independently ruled out.
 
 **Acceptance:** Composite sparse duplicate aggregation uses one platform-range calculation per application and no redundant integer conversions inside duplicate-run scans; existing overflow and cancellation behavior remains unchanged.
+
+---
+
+## Font Stage 4970 — validate Composite GVAR sparse tuples during accumulation (2026-12-31)
+
+- [x] Remove the separate full sparse-point-domain validation pass from Composite GVAR tuple application.
+- [x] Validate sparse point range and ordering while aggregating each duplicate-index run.
+- [x] Preserve validation for inactive tuples, all-points shape checks, duplicate aggregation order, active-tuple platform-int overflow errors, zero-sum skipping, and compensated/exact accumulation.
+- [x] Add active malformed sparse-domain regressions to the existing Composite GVAR application test; do not add a test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused Composite GVAR application selector.
+- [ ] Inspect root `debug.log` and every available root `debug*.log`; correlate the new test run with the implementation commit. Ignore CI.
+
+**Status:** IN PROGRESS. The Composite GVAR application path now validates sparse tuple shape and each sorted point run in the same traversal that combines duplicate deltas. This removes the previous full-domain validation pass for active sparse tuples while retaining malformed-domain rejection for inactive tuples. Local verification is pending.
+
+**Acceptance:** Active sparse Composite GVAR tuples perform one ordered pass for point-domain validation, duplicate aggregation, platform-int range checks, zero-sum filtering, and accumulation. Inactive tuples still reject malformed point domains; all-points tuple shape and existing arithmetic/error behavior remain unchanged.
