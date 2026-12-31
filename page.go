@@ -1105,6 +1105,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		Method: http.MethodGet, Header: headers,
 	}, maxDocumentBytes, budget)
 	if err := checkFrameNavigation(); err != nil {
+		// The frame generation changed while the fetcher was running. This
+		// response has not entered childResources yet, so release it here.
+		closeResourceResponseBody(resource)
 		return err
 	}
 	if err != nil {

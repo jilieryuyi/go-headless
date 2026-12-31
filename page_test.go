@@ -49536,16 +49536,20 @@ func TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersessi
 // lateFailingChildDocumentFetcher deliberately ignores cancellation so a stale
 // document request can complete after its replacement navigation is published.
 type lateFailingChildDocumentFetcher struct {
-	delegate ResourceFetcher
-	started  chan struct{}
-	release  chan struct{}
-	once     sync.Once
+	delegate     ResourceFetcher
+	started      chan struct{}
+	release      chan struct{}
+	lateResponse *ResourceResponse
+	once         sync.Once
 }
 
 func (f *lateFailingChildDocumentFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if request.Kind == ResourceKindDocument && request.URL != nil && request.URL.Path == "/late-child-document" {
 		f.once.Do(func() { close(f.started) })
 		<-f.release
+		if f.lateResponse != nil {
+			return f.lateResponse, nil
+		}
 		return nil, errors.New("late child document fetch failure")
 	}
 	return f.delegate.Fetch(ctx, request, maxBytes, budget)
@@ -49639,6 +49643,75 @@ type lateFailingMainDocumentFetcher struct {
 	lateResponse *ResourceResponse
 	once         sync.Once
 }
+
+func TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement child</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
+	child := children[0]
+	fetcher := &lateFailingChildDocumentFetcher{
+		delegate: page.pipeline.fetcher,
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+		lateResponse: &ResourceResponse{Body: []byte("<html><body><p>stale child response</p></body></html>")},
+	}
+	page.pipeline.fetcher = fetcher
+	var releaseOnce sync.Once
+	releaseLateFetch := func() { releaseOnce.Do(func() { close(fetcher.release) }) }
+	defer releaseLateFetch()
+	oldResult := make(chan error, 1)
+	go func() { oldResult <- child.Navigate(context.Background(), server.URL+"/late-child-document") }()
+	select {
+	case <-fetcher.started:
+	case <-time.After(5 * time.Second):
+		releaseLateFetch()
+		t.Fatal("child navigation did not enter the document fetch")
+	}
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		releaseLateFetch()
+		t.Fatalf("replacement child navigation: %v", err)
+	}
+	replacementDocument := child.Document()
+	if replacementDocument == nil || replacementDocument.QuerySelector("p") == nil ||
+		replacementDocument.QuerySelector("p").TextContent() != "replacement child" {
+		releaseLateFetch()
+		t.Fatal("replacement child document was not committed")
+	}
+	releaseLateFetch()
+	select {
+	case err := <-oldResult:
+		if err == nil || !strings.Contains(err.Error(), "frame navigation superseded by a newer navigation") {
+			t.Fatalf("old child navigation error = %v, want supersession classification", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("old child navigation did not return after releasing document fetch")
+	}
+	if child.Document() != replacementDocument {
+		t.Fatal("late successful response replaced the newer child Document")
+	}
+	if got := child.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed child URL = %q, want replacement URL", got)
+	}
+}
+
 
 func (f *lateFailingMainDocumentFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if request.Kind == ResourceKindDocument && request.URL != nil && request.URL.Path == "/late-main-document" {

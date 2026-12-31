@@ -39680,8 +39680,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect ownership transfer from `fetchResource` into the navigation candidate and identify that a successful response returned after generation supersession bypassed candidate resource cleanup.
 - [x] Close the retained response body before returning the supersession error, because the stale response has not yet been appended to `candidate.loadedResources`.
 - [x] Add a deterministic non-cooperative fetcher regression that returns a successful stale document response after the replacement document commits; verify the stale result is rejected and the replacement Document and URL remain authoritative.
-- [ ] Run gofmt and the focused late-success response regression with the late-error main/child document fetch regressions and adjacent main-frame navigation supersession tests. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
+- [x] Run gofmt and the focused late-success response regression with the late-error main/child document fetch regressions. Root `debug.log` Blob SHA `65b8a4053661b1438dfcce3ba0f917d84ac7b64b` records pull target `5273ca84718851ecbb3fb9ed90ba904c90a94332`, gofmt exit 0, and all five selected tests passing. Ignore CI.
+
+**Status:** VERIFIED against `5273ca84718851ecbb3fb9ed90ba904c90a94332`.
+
+**Acceptance:** A late successful document response from a superseded main-frame candidate must be released rather than leaked or committed.
+
+
+## Navigation Stage 18 — release late successful child-frame document responses (2027-01-01)
+
+- [x] Inspect child-frame document fetch ownership and identify the gap between the generation check and insertion into the child resource cleanup list.
+- [x] Release a successful document response immediately when the child Frame generation has already been superseded after Fetch returns.
+- [x] Add a deterministic non-cooperative child document fetch regression in the existing `page_test.go`, verifying stale success is rejected and the replacement child Document and URL remain authoritative.
+- [ ] Run gofmt and the focused late-success child-frame regression with the late-error child/main-frame fetch regressions and adjacent frame navigation tests. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Acceptance:** A late successful document response from a superseded main-frame candidate must be released rather than leaked or committed; the replacement navigation remains authoritative.
+**Acceptance:** A late successful document response from a superseded child-frame candidate must be released before returning the supersession result; the replacement child document remains authoritative.
