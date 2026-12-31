@@ -49630,7 +49630,6 @@ func TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure(t *te
 	}
 }
 
-
 func TestNavigationClassifiesLateDocumentParserErrorAfterSupersession(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

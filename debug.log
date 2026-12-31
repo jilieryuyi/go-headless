@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   88c6f47e5..86ac6c5d2  main       -> origin/main
-Updating 88c6f47e5..86ac6c5d2
+   393ccdca7..ad1cfb717  main       -> origin/main
+Updating 393ccdca7..ad1cfb717
 Fast-forward
- DEVELOPMENT_PLAN.md |  31 ++++++++-
- page.go             |  24 +++++++
- page_test.go        | 189 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 242 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 21 +++++++++++--
+ page.go             |  9 ++++++
+ page_test.go        | 86 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 114 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,22 +20,24 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession|TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession|TestChildFrameNavigationSupersedesPreviousAttempt|TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus|TestChildFrameSupersessionDuringStylesheetFetchPreventsStaleResourceDiscovery|TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources)$' -count=1 -v -timeout=180s =====
-=== RUN   TestChildFrameNavigationSupersedesPreviousAttempt
---- PASS: TestChildFrameNavigationSupersedesPreviousAttempt (0.01s)
-=== RUN   TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession
---- PASS: TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession (0.00s)
-=== RUN   TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus
---- PASS: TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus (0.00s)
-=== RUN   TestChildFrameSupersessionDuringStylesheetFetchPreventsStaleResourceDiscovery
---- PASS: TestChildFrameSupersessionDuringStylesheetFetchPreventsStaleResourceDiscovery (0.00s)
-=== RUN   TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources
---- PASS: TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources (0.00s)
-=== RUN   TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession
---- PASS: TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession (0.00s)
-=== RUN   TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure
---- PASS: TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigationClassifiesLateDocumentParserErrorAfterSupersession|TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError|TestNavigationStopsAfterStylesheetObserverStartsReplacement|TestNavigationStopsAfterImageObserverStartsReplacement|TestNavigationStopsAfterCSSImportObserverStartsReplacement|TestPageOnRequestReentrantNavigationSupersedesDispatch|TestPageNewNavigationSupersedesPausedRedirectCallback|TestNavigationCandidateSupersededErrorUsesOwningGeneration)$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageNewNavigationSupersedesPausedRedirectCallback
+--- PASS: TestPageNewNavigationSupersedesPausedRedirectCallback (0.01s)
+=== RUN   TestPageOnRequestReentrantNavigationSupersedesDispatch
+--- PASS: TestPageOnRequestReentrantNavigationSupersedesDispatch (0.00s)
+=== RUN   TestNavigationStopsAfterStylesheetObserverStartsReplacement
+--- PASS: TestNavigationStopsAfterStylesheetObserverStartsReplacement (0.00s)
+=== RUN   TestNavigationStopsAfterImageObserverStartsReplacement
+--- PASS: TestNavigationStopsAfterImageObserverStartsReplacement (0.00s)
+=== RUN   TestNavigationStopsAfterCSSImportObserverStartsReplacement
+--- PASS: TestNavigationStopsAfterCSSImportObserverStartsReplacement (0.00s)
+=== RUN   TestNavigationCandidateSupersededErrorUsesOwningGeneration
+--- PASS: TestNavigationCandidateSupersededErrorUsesOwningGeneration (0.00s)
+=== RUN   TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError
+--- PASS: TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError (0.00s)
+=== RUN   TestNavigationClassifiesLateDocumentParserErrorAfterSupersession
+--- PASS: TestNavigationClassifiesLateDocumentParserErrorAfterSupersession (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.114s
+ok  	github.com/jilieryuyi/go-headless	0.110s
 
 ===== exit 0 =====
