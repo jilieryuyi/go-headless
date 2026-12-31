@@ -1934,33 +1934,47 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 	}
 	// Only contours with explicit sparse points can receive IUP-generated
 	// deltas. The ordered active subset was collected during delta expansion.
-	sparseAnchorIndex := 0
-	for activeIndex, contourIndex := range activeContours {
-		if contourIndex < 0 || contourIndex >= len(contourEnds) {
-			return activeContours, errors.New("goheadless: invalid sparse gvar active contour")
+	if firstTouchedByActive != nil {
+		// The reusable path always has summaries from the expansion pass.
+		// Keep this branch outside the contour loop so each active contour
+		// avoids a repeated workspace-mode check and cursor bookkeeping.
+		for activeIndex, contourIndex := range activeContours {
+			if contourIndex < 0 || contourIndex >= len(contourEnds) {
+				return activeContours, errors.New("goheadless: invalid sparse gvar active contour")
+			}
+			start := 0
+			if contourIndex > 0 {
+				start = contourEnds[contourIndex-1]
+			}
+			end := contourEnds[contourIndex]
+			if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(
+				outlinePoints[start:end], x[start:end], y[start:end], touched[start:end],
+				firstTouchedByActive[activeIndex], touchedCountByActive[activeIndex],
+			); err != nil {
+				return activeContours, err
+			}
 		}
-		start := 0
-		if contourIndex > 0 {
-			start = contourEnds[contourIndex-1]
-		}
-		end := contourEnds[contourIndex]
-		contourPoints := outlinePoints[start:end]
-		contourTouched := touched[start:end]
-		firstTouched, touchedCount := 0, 0
-		if firstTouchedByActive != nil {
-			// Sparse expansion recorded this summary during the existing point
-			// traversal, avoiding a second scan of tuple.points before IUP.
-			firstTouched = firstTouchedByActive[activeIndex]
-			touchedCount = touchedCountByActive[activeIndex]
-		} else {
-			// Preserve the standalone helper path for callers without summary
-			// workspaces by using the positioned cursor across active contours.
-			var nextSparseAnchorIndex int
-			firstTouched, touchedCount, nextSparseAnchorIndex = summarizeGvarSparseContourAnchorsFromCursor(tuple.points, sparseAnchorIndex, start, end)
+	} else {
+		// Standalone callers without summary workspaces retain the positioned
+		// cursor fallback, shared across the ordered active-contour sequence.
+		sparseAnchorIndex := 0
+		for _, contourIndex := range activeContours {
+			if contourIndex < 0 || contourIndex >= len(contourEnds) {
+				return activeContours, errors.New("goheadless: invalid sparse gvar active contour")
+			}
+			start := 0
+			if contourIndex > 0 {
+				start = contourEnds[contourIndex-1]
+			}
+			end := contourEnds[contourIndex]
+			firstTouched, touchedCount, nextSparseAnchorIndex := summarizeGvarSparseContourAnchorsFromCursor(tuple.points, sparseAnchorIndex, start, end)
 			sparseAnchorIndex = nextSparseAnchorIndex
-		}
-		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(contourPoints, x[start:end], y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
-			return activeContours, err
+			if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(
+				outlinePoints[start:end], x[start:end], y[start:end], touched[start:end],
+				firstTouched, touchedCount,
+			); err != nil {
+				return activeContours, err
+			}
 		}
 	}
 	return activeContours, nil
