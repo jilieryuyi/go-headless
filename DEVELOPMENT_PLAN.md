@@ -7384,9 +7384,21 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover a valid three-axis region containing two independently ignored cross-zero supports and one ordinary axis outside its support.
 - [x] Verify ItemVariationStore evaluation succeeds without error and contributes exactly zero delta when the region has two independently ignored cross-zero axes and a later ordinary axis is outside support.
 - [x] Add a neighboring accumulation regression proving a zero-contribution region does not suppress a subsequent active region's delta.
-- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+- [x] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — the test-only integration coverage now checks both the zero-contribution path and continued accumulation from a later active region. Local validation remains pending for code commit `f461bb03a067493d4b41defcef870ddb389e9d86`; the available root log predates this commit. No new test file or production dependency was added.
+**Status:** VERIFIED — root `debug.log` Blob SHA `7251e16c916b9de866706a1d56f005ae379d94aa` (25,525,992 bytes) records checkout from `9855953399a8c2afaf923d7d54d602b467529530` to tested source `aea5793017e8bcd69091863213a435aaf1405b95`. Gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, `go vet ./...`, and the full local JSONL suite all exited 0. The focused test explicitly passed both `multiple_cross-zero_axes_preserve_outside-support_zero_contribution` and `zero_contribution_does_not_suppress_a_later_active_region`. Full suite: 18,696 run events, 18,700 pass events (including six package PASS events), 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 10:09:49.594–10:10:24.273 +08:00. Only root `debug.log` was present; CI ignored. The log's checkout includes code commit `f461bb03a067493d4b41defcef870ddb389e9d86`; no test result is attributed to later commits.
 
 **Acceptance:** Two cross-zero axes remain neutral; a valid ordinary axis outside support makes that region contribute zero, and a later active region still contributes its exact weighted delta.
 
+
+
+## Font Stage 4839 — preserve accumulated ItemVariationStore delta before a zero region (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; do not add a test file.
+- [x] Add the reverse-order counterpart to Stage 4838: an active region contributes first, followed by a valid zero-contribution region.
+- [x] Assert the later zero-contribution region leaves the earlier accumulated delta unchanged.
+- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — test-only regression committed as `d8d608ae653f00d19f89d9ed1252549eea034755`. Local validation is pending. No production code, dependencies, or new test files were added.
+
+**Acceptance:** ItemVariationStore delta accumulation is order-safe for zero-contribution regions: a later zero scalar must not erase or otherwise alter the contribution already accumulated from earlier active regions.
