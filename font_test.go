@@ -48848,6 +48848,35 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("final contour summary = (%d, %d), next=%d; want (2, 1), next=%d", first, count, next, len(points))
 		}
 	})
+	t.Run("sparse expansion records IUP summaries during anchor traversal", func(t *testing.T) {
+		outline := make([]GlyphPoint, 6)
+		ends := []int{3, 6}
+		tuple := &decodedGvarTupleVariation{
+			points:  []uint16{0, 2, 2, 4, 5},
+			xDeltas: []int16{1, 3, 5, 7, 9},
+			yDeltas: []int16{-1, -3, -5, -7, -9},
+		}
+		x, y := make([]int64, 10), make([]int64, 10)
+		touched := make([]bool, 10)
+		active := make([]int, 0, 2)
+		firstTouched, touchedCounts := make([]int, 2), make([]int, 2)
+		gotActive, err := expandGvarSparseTupleDeltasIntoValidatedWithSummaries(
+			outline, ends, tuple, x, y, touched, nil, nil, active, firstTouched, touchedCounts,
+		)
+		if err != nil {
+			t.Fatalf("expand sparse tuple with summaries: %v", err)
+		}
+		if !reflect.DeepEqual(gotActive, []int{0, 1}) {
+			t.Fatalf("active contours = %v, want [0 1]", gotActive)
+		}
+		if !reflect.DeepEqual(firstTouched, []int{0, 1}) || !reflect.DeepEqual(touchedCounts, []int{2, 2}) {
+			t.Fatalf("IUP summaries = first %v, counts %v; want first [0 1], counts [2 2]", firstTouched, touchedCounts)
+		}
+		if !reflect.DeepEqual(x[:6], []int64{1, 0, 8, 0, 7, 9}) ||
+			!reflect.DeepEqual(y[:6], []int64{-1, 0, -8, 0, -7, -9}) {
+			t.Fatalf("expanded anchor deltas = X:%v Y:%v", x[:6], y[:6])
+		}
+	})
 	t.Run("reusable sparse expansion crosses many untouched contours", func(t *testing.T) {
 		const contourCount = 128
 		outline := make([]GlyphPoint, contourCount)
