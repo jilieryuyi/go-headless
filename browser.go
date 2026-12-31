@@ -349,6 +349,13 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 	return page, nil
 }
 
+// hasActiveLifecycleCallbacks reports whether an observer owned by this
+// context is currently executing. It is a reentrancy guard, not a completion
+// signal; callers that need teardown completion must wait on Done.
+func (c *BrowserContext) hasActiveLifecycleCallbacks() bool {
+	return c != nil && c.activeLifecycleCallbacks.Load() > 0
+}
+
 // Close closes every page owned by the context. The first caller performs
 // teardown; repeated or reentrant calls return immediately. Use Done to wait
 // until the owning teardown has closed all pages and removed the context.
@@ -360,7 +367,7 @@ func (c *BrowserContext) Close() error {
 	if c.closed {
 		done := c.closeDone
 		c.mu.Unlock()
-		if c.activeLifecycleCallbacks.Load() > 0 {
+		if c.hasActiveLifecycleCallbacks() {
 			return nil
 		}
 		if done != nil {
@@ -401,6 +408,13 @@ func (c *BrowserContext) PageCount() int {
 	return len(c.pages)
 }
 
+// hasActiveLifecycleCallbacks reports whether an observer owned by this
+// browser is currently executing. It is a reentrancy guard, not a completion
+// signal; callers that need teardown completion must wait on Done.
+func (b *Browser) hasActiveLifecycleCallbacks() bool {
+	return b != nil && b.activeLifecycleCallbacks.Load() > 0
+}
+
 // Close shuts down all pages and releases idle connections owned by the browser's HTTP transport.
 // It is safe to call Close more than once.
 func (b *Browser) Close() error {
@@ -411,7 +425,7 @@ func (b *Browser) Close() error {
 	if b.closed {
 		done := b.closeDone
 		b.mu.Unlock()
-		if b.activeLifecycleCallbacks.Load() > 0 {
+		if b.hasActiveLifecycleCallbacks() {
 			return nil
 		}
 		if done != nil {

@@ -40217,3 +40217,21 @@ go test -p 1 . -run '^(TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackS
 gofmt -w page_lifecycle.go browser_test.go
 go test -p 1 . -run '^(TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier)$' -count=1 -v -timeout=180s
 ```
+
+
+## Lifecycle callback owner accounting — validation command correction — 2027-01-01
+
+- [x] Read every root `debug*.log`; only `debug.log` exists (Blob SHA `5fd5f2feae9f544be2989a9ebdff42c32f686752`).
+- [x] Correlate the log with checkout commit `390fbe3aa711543f9c7bb18248b2c0fa7ce326bc`; the log ran only the Page-scoped regression and did not run the new owner-counter test. Its gofmt command also omitted `browser_test.go`. Do not mark owner-counter coverage verified.
+- [x] Encapsulate Browser and BrowserContext active-callback checks as explicit reentrancy guards. Document that these counters indicate an executing owner callback only; they are not teardown completion signals. Independent callers must continue to use each owner's `Done` channel as the completion barrier.
+- [ ] Format both modified source/test files and execute the exact focused owner-counter plus Page/Browser/BrowserContext reentrant-close suite below.
+- [ ] Re-read all root `debug*.log` files and verify that the local checkout and test command correspond to the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; owner-counter and reentrant-close validation remains pending. The previous Page-only PASS is retained as partial evidence only.
+
+**Next focused commands:**
+
+```bash
+gofmt -w browser.go page_lifecycle.go browser_test.go
+go test -p 1 . -run '^(TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier)$' -count=1 -v -timeout=180s
+```
