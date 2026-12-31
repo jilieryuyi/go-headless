@@ -47702,33 +47702,34 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("long duplicate-run phantom deltas = %#v, want %#v", phantom, want)
 		}
 	})
-	t.Run("empty sparse tuples preserve compact phantom eligibility", func(t *testing.T) {
+	t.Run("empty and zero-contribution tuples keep phantom-only application valid", func(t *testing.T) {
 		empty := decodedGvarTupleVariation{peak: []float64{1}}
 		phantom := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{2}, xDeltas: []int16{3}, yDeltas: []int16{-4}}
-		outline := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0}, xDeltas: []int16{3}, yDeltas: []int16{-4}}
 		zeroOutline := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0, 2}, xDeltas: []int16{0, 3}, yDeltas: []int16{0, -4}}
 		zeroOutlineOnly := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0, 1}, xDeltas: []int16{0, 0}, yDeltas: []int16{0, 0}}
 		cancelledOutline := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0, 0, 2}, xDeltas: []int16{7, -7, 3}, yDeltas: []int16{9, -9, -4}}
 		malformed := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{2}, xDeltas: []int16{3}}
-		allPoints := decodedGvarTupleVariation{peak: []float64{1}, allPoints: true}
+		allPoints := decodedGvarTupleVariation{peak: []float64{1}, allPoints: true, xDeltas: make([]int16, 6), yDeltas: make([]int16, 6)}
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{{X: 10, Y: 20, OnCurve: true}, {X: 30, Y: 40, OnCurve: true}}}}
 		for _, tc := range []struct {
-			name   string
+			name string
 			tuples []decodedGvarTupleVariation
-			want   bool
+			wantError bool
 		}{
-			{name: "empty before phantom", tuples: []decodedGvarTupleVariation{empty, phantom}, want: true},
-			{name: "empty after phantom", tuples: []decodedGvarTupleVariation{phantom, empty}, want: true},
-			{name: "zero outline anchors before phantom", tuples: []decodedGvarTupleVariation{zeroOutline, phantom}, want: true},
-			{name: "zero outline-only tuple", tuples: []decodedGvarTupleVariation{zeroOutlineOnly, phantom}, want: true},
-			{name: "cancelled duplicate outline anchors", tuples: []decodedGvarTupleVariation{cancelledOutline, phantom}, want: true},
-			{name: "nonzero outline tuple", tuples: []decodedGvarTupleVariation{empty, outline}, want: false},
-			{name: "malformed sparse tuple", tuples: []decodedGvarTupleVariation{malformed, phantom}, want: false},
-			{name: "all-points tuple", tuples: []decodedGvarTupleVariation{empty, allPoints}, want: false},
-			{name: "empty sequence", tuples: nil, want: false},
+			{name: "empty before phantom", tuples: []decodedGvarTupleVariation{empty, phantom}},
+			{name: "empty after phantom", tuples: []decodedGvarTupleVariation{phantom, empty}},
+			{name: "zero outline anchors before phantom", tuples: []decodedGvarTupleVariation{zeroOutline, phantom}},
+			{name: "zero outline-only tuple", tuples: []decodedGvarTupleVariation{zeroOutlineOnly, phantom}},
+			{name: "cancelled duplicate outline anchors", tuples: []decodedGvarTupleVariation{cancelledOutline, phantom}},
+			{name: "nonzero outline tuple", tuples: []decodedGvarTupleVariation{empty, {peak: []float64{1}, points: []uint16{0}, xDeltas: []int16{3}, yDeltas: []int16{-4}}}},
+			{name: "malformed sparse tuple", tuples: []decodedGvarTupleVariation{malformed, phantom}, wantError: true},
+			{name: "all-points tuple promotes", tuples: []decodedGvarTupleVariation{phantom, allPoints}},
+			{name: "empty sequence", tuples: nil},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
-				if got := gvarTuplesCanUseCompactPhantomAccumulator(tc.tuples, 2); got != tc.want {
-					t.Fatalf("compact phantom eligibility = %v, want %v", got, tc.want)
+				_, _, err := applyGvarTupleVariationsToOutline(outline, tc.tuples, []float64{1})
+				if (err != nil) != tc.wantError {
+					t.Fatalf("application error = %v, wantError %v", err, tc.wantError)
 				}
 			})
 		}
@@ -47752,8 +47753,13 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		if _, hasOutlineDelta, err := gvarTupleSparseDeltaSummary(6, 2, &tuple, "sparse duplicate delta sum exceeds platform int range"); err != nil || hasOutlineDelta {
 			t.Fatal("phantom-only suffix unexpectedly requires outline interpolation")
 		}
-		if !gvarTuplesCanUseCompactPhantomAccumulator([]decodedGvarTupleVariation{tuple}, 2) {
-			t.Fatal("phantom-only suffix unexpectedly disables compact accumulation")
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{{X: 1, Y: 2, OnCurve: true}, {X: 3, Y: 4, OnCurve: true}}}}
+		got, phantom, err := applyGvarTupleVariationsToOutline(outline, []decodedGvarTupleVariation{tuple}, []float64{1})
+		if err != nil {
+			t.Fatalf("apply phantom-only suffix: %v", err)
+		}
+		if !reflect.DeepEqual(got, outline) || phantom[0] != (GlyphPoint{X: 512, Y: -512}) {
+			t.Fatalf("phantom-only suffix application = outline %#v, phantom %#v", got, phantom)
 		}
 	})
 	t.Run("zero outline anchors retain compact phantom accumulation", func(t *testing.T) {
