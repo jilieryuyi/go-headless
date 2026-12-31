@@ -1976,47 +1976,61 @@ func roundGvarTupleDelta(sum, compensation float64, exactCorrection *big.Float) 
 // gvarSparseActiveContourCapacity reserves enough reusable contour slots for
 // the largest sparse tuple in the remaining sequence, bounded by the number
 // of contours that can actually become active.
-func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, outlinePointCount, contourCount int) int {
-	if outlinePointCount <= 0 || contourCount <= 0 {
+func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contourEnds []int) int {
+	if len(contourEnds) == 0 {
 		return 0
 	}
-	maxUniqueOutlinePoints := 0
+	outlinePointCount := contourEnds[len(contourEnds)-1]
+	if outlinePointCount <= 0 {
+		return 0
+	}
+	maxActiveContours := 0
 	for i := range tuples {
 		tuple := &tuples[i]
 		if tuple.allPoints {
 			continue
 		}
 		// A tuple cannot improve the current maximum when even its raw
-		// entry count is no larger. Skip its point stream without scanning
-		// duplicate runs; the entry count is already a conservative bound.
-		if len(tuple.points) <= maxUniqueOutlinePoints {
+		// entry count is no larger. Every active contour needs at least
+		// one unique outline anchor.
+		if len(tuple.points) <= maxActiveContours {
 			continue
 		}
-		uniqueOutlinePoints := 0
+		activeContours := 0
+		contourSearchStart := 0
 		previousPoint := -1
+		previousContour := -1
 		for _, encodedPoint := range tuple.points {
 			point := int(encodedPoint)
-			// Sparse point indices are sorted. Once the phantom domain
-			// begins, no later entry can contribute another active contour.
+			// Sparse point indices are sorted. The phantom suffix cannot
+			// activate contours, so it is outside this capacity calculation.
 			if point >= outlinePointCount {
 				break
 			}
 			if point == previousPoint {
 				continue
 			}
-			uniqueOutlinePoints++
 			previousPoint = point
-			if uniqueOutlinePoints >= contourCount {
-				return contourCount
+			for contourSearchStart < len(contourEnds) && point >= contourEnds[contourSearchStart] {
+				contourSearchStart++
+			}
+			if contourSearchStart >= len(contourEnds) {
+				break
+			}
+			if contourSearchStart != previousContour {
+				activeContours++
+				previousContour = contourSearchStart
+				if activeContours >= len(contourEnds) {
+					return len(contourEnds)
+				}
 			}
 		}
-		if uniqueOutlinePoints > maxUniqueOutlinePoints {
-			maxUniqueOutlinePoints = uniqueOutlinePoints
+		if activeContours > maxActiveContours {
+			maxActiveContours = activeContours
 		}
 	}
-	return maxUniqueOutlinePoints
+	return maxActiveContours
 }
-
 // newGvarSparseActiveContourBuffers gives the alternating active-contour
 // lists separate capacity windows over one backing allocation. The lists
 // must remain disjoint because one is read to reset the previous tuple while
@@ -2257,7 +2271,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			// A tuple cannot activate more contours than it has point
 			// entries. Avoid reserving one slot per glyph contour for a
 			// tuple that touches only a small subset.
-			contourCapacity := gvarSparseActiveContourCapacity(tuples[tupleIndex:], len(flat), len(ends))
+			contourCapacity := gvarSparseActiveContourCapacity(tuples[tupleIndex:], ends)
 			sparseTouchedContours, sparsePreviousContours = newGvarSparseActiveContourBuffers(contourCapacity)
 		}
 		// Expand sparse deltas and discover active contours in one pass.
