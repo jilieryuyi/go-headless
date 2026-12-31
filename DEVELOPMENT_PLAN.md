@@ -7935,6 +7935,25 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4884 — ItemVariationStore zero-contribution sign normalization
 
 - [x] Add integration coverage in the existing `font_test.go` for ItemVariationStore rows whose out-of-support contributions are positive zero, negative zero, or mixed signed zeros.
-- [ ] Run gofmt, the focused ItemVariationStore zero-sign regression, related ItemVariationStore residual tests, `go vet ./...`, and the full local JSONL suite. Inspect all root-level `debug*.log` files and verify the tested commit before closing this stage.
+- [x] Run `gofmt -w font_test.go`; exit 0.
+- [x] Run `go test -p 1 ./... -run '^TestItemVariationStore' -count=1 -v -timeout=180s`; exit 0. The focused zero-sign parent and all three subtests passed, as did the related ItemVariationStore residual regressions.
+- [x] Run `go vet ./...`; exit 0.
+- [x] Run `go test -p 1 ./... -json -timeout=300s`; exit 0. JSONL contains 19,228 run events, 19,232 pass events, 7 skip events, and zero fail events.
+- [x] Inspect every root-level `debug*.log` file and correlate the test log with the tested code commit. Only `debug.log` exists: Blob SHA `847e52275849567fd88e6e71e8f98a96d37f0b47`, 25,941,151 bytes. Its JSONL event window is 2026-12-31 15:43:37–15:44:13 +08:00, after test commit `cefea422c97763127a98df6e152ed06bd07bd661`. The log itself was committed as `ee4b0001c9c8349064795b619643c341aa560caf`. The log includes command wrappers and git status lines outside JSONL; all parsed JSON events are valid, and all four recorded validation commands have explicit exit 0 markers.
+- [x] Ignore CI results; acceptance is based only on the user-local log.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `cefea422c97763127a98df6e152ed06bd07bd661`. The only root-level `debug*.log` is `debug.log` (Blob SHA `17d9793e5b9b12ff68668bd34c5657869d49058`, 25,816,710 bytes). Its JSONL events end at 2026-12-31 15:29:20 +08:00 and its initial pull advanced only through `5f17cfdc1`; the test commit above was created at 15:35:38 +08:00, so this log predates the new integration test and cannot validate Stage 4884. No other root-level `debug*.log` exists. The fixture uses a valid region with a coordinate outside its support, making each contribution exactly zero; negative deltas exercise negative-zero products while the accumulator starts at positive zero. The contract under test is that `evaluateDelta` returns positive zero consistently for all-negative, mixed, and all-positive zero contributions. No new test file or production behavior change. CI ignored.
+**Status:** ACCEPTED. Test commit: `cefea422c97763127a98df6e152ed06bd07bd661`; validation log commit: `ee4b0001c9c8349064795b619643c341aa560caf`. The fixture uses a valid region with a coordinate outside its support, making each contribution exactly zero; negative deltas exercise negative-zero products while the accumulator starts at positive zero. The contract under test is that `evaluateDelta` returns positive zero consistently for all-negative, mixed, and all-positive zero contributions. No production behavior change, new test file, or dependency was added. CI ignored.
+
+---
+
+## Font Stage 4885 — cover the maximum combined ItemVariationStore correction-term budget (2026-12-31)
+
+- [x] Reuse the existing `font_test.go`; do not add a test file or change production behavior without a demonstrated defect.
+- [x] Add a maximum-budget regression for `exactFloat64Sum`: 65,534 positive bounded correction terms, one minimum-subnormal residual, 65,534 matching negative terms, and one zero term, totaling 131,070 correction terms.
+- [x] Assert the exact cancellation of the large terms preserves the minimum-subnormal residual after one final float64 rounding.
+- [ ] Run gofmt, the focused maximum-budget regression, the related exact-sum and ItemVariationStore residual regressions, `go vet ./...`, and the full local JSONL suite. Inspect all root-level `debug*.log` files and correlate the results with the tested commit.
+- [ ] Ignore CI results.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `8dfc4cd0b504580ffdf12643b254caff5a941939`. The test directly exercises the documented 131,070 upper bound (two residual classes per 65,535 ItemVariationData slots) and preserves a smallest-subnormal residual through exact cancellation. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** The exact correction accumulator retains the minimum-subnormal term across the maximum combined product/summation correction-term budget, and `exactFloat64Sum` returns the exact expected float64 bit pattern.
