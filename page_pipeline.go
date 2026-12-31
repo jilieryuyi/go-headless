@@ -4459,7 +4459,9 @@ type ResourceTaskSnapshot struct {
 	FinalURL      *url.URL
 	StatusCode    int
 	ContentType   string
-	BytesReceived int64
+	BytesReceived   int64
+	ProcessingState string
+	ProcessorsRun   int
 }
 
 // ResourceTasks returns an isolated snapshot of resource fetches registered by

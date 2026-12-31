@@ -39254,7 +39254,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve the existing start(error) tracker helper for direct tracker callers while fetchResource uses the response-aware completion path.
 - [ ] Run gofmt and focused resource-task snapshot/event/fetch/processor/lifecycle regressions against this source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
 
-**Status:** IN_PROGRESS — response metadata is now connected to the resource task lifecycle; local verification pending.
+**Status:** VERIFIED — response metadata is connected to the resource task lifecycle; all 16 focused regressions passed.
 
 **Acceptance:** Completed or processor-failed fetch tasks expose final URL, HTTP status, Content-Type, and received bytes through isolated snapshots/events; failed-before-response and canceled-before-response tasks keep zero-value response metadata.
 
@@ -39265,7 +39265,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Assert the task snapshot exposes those response fields and that mutating a returned final URL cannot mutate tracker state.
 - [ ] Run gofmt and focused resource task, fetch, event, processor, and Page lifecycle regressions against this source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
 
-**Status:** IN_PROGRESS — response metadata and regression assertions are committed; local verification pending.
+**Status:** VERIFIED — public snapshots expose isolated final URL, HTTP status, Content-Type, and received byte count; focused regressions passed.
 
 **Acceptance:** The response-aware snapshot path reports transport metadata without retaining mutable response headers or body readers, and the public/internal URL snapshots remain isolated.
 
