@@ -7823,8 +7823,20 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing `font_test.go` module with exact rational values one (2^{-128}) unit below and above the halfway point between signed zero and the minimum subnormal.
 - [x] Cover both signs and all four input `big.Float` rounding modes, asserting signed-zero/minimum-subnormal float64 bit patterns.
-- [ ] Run gofmt, the focused Stage 4876 regression, Stage 4859–4875 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused Stage 4876 regression, Stage 4859–4875 exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. The full suite also included correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual coverage; no separate focused residual command was recorded.
+- [x] Inspect all root `debug*.log` files and correlate the results with the tested commit. Only `debug.log` existed (Blob SHA `37ca8ccbfaddcedaefcd85ed6d007b6d87610b31`, 25,652,367 bytes), in debug commit `899a06126a481bc00ce8f97ca469a7d398f2bd74`. Its `git pull` fast-forwarded from `697464d9a` to `240fac21a` before validation, including Stage 4876 code commit `9eba82471c301a1809642b324b81861aba1f0309`. Gofmt, `go vet ./...`, the focused Stage 4876 test, the recorded Stage 4859–4875 combined selector, and full `go test -p 1 ./... -json -timeout=300s` all exited 0. JSONL recorded 19,059 run events, 19,063 pass events, 7 skips, 0 failures, and no malformed records. All 16 Stage 4876 leaf subtests ran and passed (17 events including the parent). CI ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `9eba82471c301a1809642b324b81861aba1f0309`. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED. Test commit: `9eba82471c301a1809642b324b81861aba1f0309`; validation log commit: `899a06126a481bc00ce8f97ca469a7d398f2bd74`. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Exact rational values immediately below and above the minimum-subnormal halfway point round to signed zero and the minimum subnormal respectively, symmetrically for both signs and independently of caller rounding-mode metadata.
+
+
+## Font Stage 4877 — verify exact subnormal ties across caller rounding modes (2026-12-31)
+
+- [x] Extend the existing subnormal ties-to-even test in `font_test.go` to exercise all four `big.Float` input rounding modes.
+- [x] Preserve exact halfway cases at 0.5, 1.5, and 2.5 minimum-subnormal units, for both signs, and assert the same nearest-even float64 result and signed-zero behavior regardless of input mode.
+- [ ] Run gofmt, the focused Stage 4877 regression, Stage 4859–4876 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `b5f467433147ba8c1392da9ddc7d0841b601fa17`. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Exact subnormal halfway values select the even representable result, including signed zero, independently of the input `big.Float` rounding-mode metadata.
