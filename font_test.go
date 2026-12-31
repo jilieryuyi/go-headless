@@ -79134,6 +79134,13 @@ func TestSFNTFontSetMixedScriptFallbackPreservesClusterFont(t *testing.T) {
 	if _, err := set.RasterizeShapedText(input, TextStyle{FontSize:"16px"}, shaped); err != nil {
 		t.Fatalf("RasterizeShapedText mixed run: %v", err)
 	}
+	joined, err := set.ShapeText("A\\u200dB", TextStyle{FontSize:"16px"})
+	if err != nil {
+		t.Fatalf("ShapeText with ZWJ: %v", err)
+	}
+	if len(joined.Clusters) != 3 || joined.Clusters[1].HasGlyph || joined.Clusters[1].Text != "\\u200d" {
+		t.Fatalf("ZWJ shaping did not preserve a zero-glyph source cluster: %#v", joined.Clusters)
+	}
 }
 
 func TestSFNTGraphemeFallbackKeepsCombiningAndJoinSequences(t *testing.T) {
