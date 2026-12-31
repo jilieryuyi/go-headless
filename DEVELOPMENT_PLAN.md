@@ -7704,8 +7704,19 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4865 — verify infinity pass-through in exact float64 conversion (2026-12-31)
 
 - [x] Extend the existing `font_test.go` conversion tests with positive and negative `big.Float` infinity inputs.
-- [ ] Run gofmt, the focused infinity regression, Stage 4859–4864 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused infinity regression, Stage 4859–4864 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Regression commit: `4579c4d92310ab67f38299bc469efdb4280e3a86`. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `7f650b3b5483890728008da15ba8f334c2763872`, 25,225,546 bytes). The log fast-forwarded from `dfead0dfa` to `b2abe6f2e`, including regression commit `4579c4d92310ab67f38299bc469efdb4280e3a86`. Gofmt, `go vet ./...`, focused positive/negative infinity tests, Stage 4859–4864 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, and the full local JSONL suite all exited 0. Both infinity subtests explicitly passed; full suite recorded 18,758 run events, 18,762 pass events (including package-level passes), 7 skips, 0 failures, and 0 malformed JSONL records. CI ignored. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Positive and negative infinity inputs remain the corresponding signed float64 infinities through `roundExactFloat64Sum`, without changing finite-value rounding.
+
+
+## Font Stage 4866 — verify signed rounding of nonzero values below the minimum subnormal (2026-12-31)
+
+- [x] Extend the existing `font_test.go` conversion tests with exact positive and negative quarter- and three-quarter-minimum-subnormal inputs.
+- [x] Assert that nonzero magnitudes below the half-minimum-subnormal threshold round to signed zero, while magnitudes above the threshold round to the signed minimum subnormal.
+- [ ] Run gofmt, the focused underflow regression, Stage 4859–4865 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Regression commit: `f26d7b9a67619e2795fa6ae0b2be6d8dea69bb16`. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Exact nonzero inputs on either side of the half-minimum-subnormal threshold round to the correctly signed zero or minimum subnormal for both signs, preserving ties-to-even behavior.
