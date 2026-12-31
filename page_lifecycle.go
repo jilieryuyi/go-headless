@@ -107,6 +107,24 @@ func (p *Page) Context() context.Context {
 	return p.lifetimeCtx
 }
 
+// newTaskContext combines an operation's caller context with the owning Page's
+// lifetime. The returned cancel function also unregisters the Page cancellation
+// callback, so completed operations do not retain their context until Page.Close.
+func (p *Page) newTaskContext(parent context.Context) (context.Context, context.CancelFunc) {
+	ctx, cancel := context.WithCancel(parent)
+	if p == nil || p.lifetimeCtx == nil {
+		return ctx, cancel
+	}
+	stopPageCancellation := context.AfterFunc(p.lifetimeCtx, cancel)
+	var once sync.Once
+	return ctx, func() {
+		once.Do(func() {
+			stopPageCancellation()
+			cancel()
+		})
+	}
+}
+
 // LifecycleState returns the current high-level Page lifecycle state.
 func (p *Page) LifecycleState() PageLifecycleState {
 	if p == nil {
