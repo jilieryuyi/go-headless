@@ -24823,11 +24823,36 @@ func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) 
 	}
 	mu.Lock()
 	gotTypes := make([]PageLifecycleEventType, len(events))
-	for i := range events { gotTypes[i] = events[i].Type }
+	gotStates := make([]PageLifecycleState, len(events))
+	for i := range events {
+		gotTypes[i] = events[i].Type
+		gotStates[i] = events[i].State
+	}
 	mu.Unlock()
 	wantTypes := []PageLifecycleEventType{PageLifecycleNavigationStarted, PageLifecycleDOMContentLoaded, PageLifecycleLoadCompleted}
 	if !reflect.DeepEqual(gotTypes, wantTypes) {
 		t.Fatalf("lifecycle events = %v, want %v", gotTypes, wantTypes)
+	}
+	if gotStates[0] != PageLifecycleNavigating || gotStates[1] != PageLifecycleNavigating || gotStates[2] != PageLifecycleReady {
+		t.Fatalf("navigation event states = %v, want navigating, navigating, ready", gotStates)
+	}
+
+	// Same-document fragment changes must emit a complete observable
+	// navigation lifecycle without replacing the committed document.
+	if err := page.Navigate(context.Background(), server.URL+"#section"); err != nil {
+		t.Fatalf("fragment Navigate: %v", err)
+	}
+	mu.Lock()
+	gotTypes = gotTypes[:0]
+	for _, event := range events[3:] {
+		gotTypes = append(gotTypes, event.Type)
+	}
+	mu.Unlock()
+	if !reflect.DeepEqual(gotTypes, wantTypes) {
+		t.Fatalf("fragment lifecycle events = %v, want %v", gotTypes, wantTypes)
+	}
+	if got := page.LifecycleState(); got != PageLifecycleReady {
+		t.Fatalf("lifecycle state after fragment navigation = %s, want ready", got)
 	}
 	unsubscribe()
 	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }

@@ -112,10 +112,20 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 			p.lifecycle.activeNavigation = event.NavigationID
 			p.lifecycle.state = PageLifecycleNavigating
 		}
-	case PageLifecycleDOMContentLoaded, PageLifecycleLoadCompleted:
+	case PageLifecycleDOMContentLoaded:
+		// DOM readiness is an intermediate milestone; the Page remains
+		// navigating until the load-completed event is delivered.
+		if event.NavigationID != p.lifecycle.activeNavigation {
+			p.lifecycle.mu.Unlock()
+			return
+		}
+	case PageLifecycleLoadCompleted:
 		if event.NavigationID == p.lifecycle.activeNavigation && p.lifecycle.state < PageLifecycleClosing {
 			p.lifecycle.state = PageLifecycleReady
 			p.lifecycle.stableState = PageLifecycleReady
+		} else if event.NavigationID != p.lifecycle.activeNavigation {
+			p.lifecycle.mu.Unlock()
+			return
 		}
 	case PageLifecycleNavigationFailed, PageLifecycleNavigationCanceled, PageLifecycleNavigationSuperseded:
 		if event.NavigationID == p.lifecycle.activeNavigation && p.lifecycle.state == PageLifecycleNavigating {

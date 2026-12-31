@@ -38806,3 +38806,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification is pending. This is the first vertical slice of Page Lifecycle Stage 2. The state/event API and main navigation/close wiring are in production code. The event dispatcher snapshots subscribers under its own mutex and invokes callbacks after releasing it. Failed candidates restore the last stable lifecycle state and do not overwrite a previously committed document. The next slice will tighten terminal-event ordering/deduplication and expand cancellation/supersession and reentrancy coverage. Ignore CI.
 
 **Next focused command:** `go test -p 1 . -run '^TestPageLifecycleEventsExposeNavigationAndShutdownMilestones$' -count=1 -v -timeout=180s`.
+
+
+## Page Lifecycle Stage 2B — accurate readiness and same-document navigation events (2026-12-31)
+
+- [x] Keep the Page in `navigating` after `DOMContentLoaded`; transition to `ready` only at `LoadCompleted`.
+- [x] Emit start, DOM-content-loaded, and load-completed events for same-document fragment navigations and history traversals without replacing the Document.
+- [x] Suppress stale DOM/load milestone delivery when a callback re-enters navigation and a newer navigation becomes active.
+- [x] Extend the existing lifecycle regression to assert event-state snapshots and fragment-navigation event order; reuse `page_pipeline_test.go`.
+- [ ] Run the focused lifecycle regression against the exact current main commit and inspect all root-level `debug*.log`; ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Same-document fragment changes now advance the navigation sequence and publish the same three observable milestones as a document navigation. `DOMContentLoaded` is explicitly intermediate; `Ready` and the stable state are established only by `LoadCompleted`. Stale DOM/load notifications from a superseded navigation are not delivered to observers. No new test file was added.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleEventsExposeNavigationAndShutdownMilestones$' -count=1 -v -timeout=180s`.
+
+**Next slice:** deterministic terminal-event deduplication and regression coverage for failed, canceled, superseded, repeated-close, callback-removal, and reentrant lifecycle operations. Ignore CI.

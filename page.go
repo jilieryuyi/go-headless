@@ -2749,6 +2749,7 @@ func (p *Page) navigateSameDocumentFragment(ctx context.Context, target *url.URL
 	}
 	previousCancel := p.navigation.cancel
 	p.navigation.sequence++
+	navigationSeq := p.navigation.sequence
 	p.navigation.cancel = nil
 	p.current = cloneURL(target)
 	if historyMode == navigationHistoryTraverse {
@@ -2761,6 +2762,12 @@ func (p *Page) navigateSameDocumentFragment(ctx context.Context, target *url.URL
 	if previousCancel != nil {
 		previousCancel()
 	}
+	// Fragment traversals retain the active Document but are still observable
+	// navigation transactions. Emit after releasing both navigation locks so
+	// callbacks can safely start another navigation or close the Page.
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: navigationSeq, URL: target.String()})
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleDOMContentLoaded, NavigationID: navigationSeq, URL: target.String()})
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleLoadCompleted, NavigationID: navigationSeq, URL: target.String()})
 	return true, nil
 }
 
