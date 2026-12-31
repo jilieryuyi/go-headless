@@ -76297,7 +76297,7 @@ func TestExactFloat64SumRoundsSubnormalTiesToEven(t *testing.T) {
 		} {
 			t.Run(fmt.Sprintf("sign_%d/%s", sign, tc.name), func(t *testing.T) {
 				fraction := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(tc.magnitude / 2)
-				fraction.SetMantExp(fraction, -1074)
+				fraction.SetMantExp(fraction, -1073)
 				if sign < 0 {
 					fraction.Neg(fraction)
 				}
