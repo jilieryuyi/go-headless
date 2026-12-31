@@ -3021,7 +3021,6 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			// Dispatch before releasing its completion signal so Navigate
 			// cannot return while the Page is observably still Closing.
 			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
-			close(p.closeDone)
 		}
 		close(navigationDone)
 	}()
@@ -4383,6 +4382,9 @@ func (p *Page) Close() error {
 	if p.closed {
 		done := p.closeDone
 		p.navigation.mu.Unlock()
+		if pageLifecycleCallbacksActive() {
+			return nil
+		}
 		if done != nil {
 			<-done
 		}
@@ -4546,10 +4548,9 @@ func (p *Page) Close() error {
 		if publishPageClosed {
 			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
 		}
-		close(p.closeDone)
 	}
 	// When navigations are active, the last transaction to unwind publishes
-	// PageClosed itself before signaling its caller and then closes closeDone.
+	// PageClosed itself before signaling its caller.
 	return nil
 }
 
