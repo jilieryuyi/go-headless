@@ -8031,3 +8031,17 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. No new test file or dependency.
 
 **Acceptance:** Typical glyph coordinates use checked fixed-width integer arithmetic without per-point big.Int allocations; extreme inputs retain the exact arbitrary-precision fallback.
+
+
+## Font Stage 4892 — remove temporary touched-point allocation from gvar IUP interpolation (2026-12-31)
+
+- [x] Replace the per-contour touched-point index slice with a single cyclic traversal beginning at the first touched point.
+- [x] Preserve the zero-touched and one-touched fast paths and process the closing interval by revisiting the first touched point.
+- [x] Add an allocation regression to the existing `font_test.go`, requiring zero allocations for a preallocated multi-point contour.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run only `TestOpenTypeGvarIUPContourInterpolation` and its tuple expansion/application caller regression.
+- [ ] Inspect all root-level `debug*.log` files and correlate the local result with the production commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `18cd3d03d24a59e3bec75bedf7b902edd443ce4e`; regression-test commit: `87151e27d527ef683cfbca2039bb89dadfc7af2c`. No new test file or dependency.
+
+**Acceptance:** IUP interpolation no longer allocates a temporary touched-point index slice per contour. Existing interpolation semantics, including cyclic wraparound, coincident coordinates, zero/one touched points, exact integer rounding, and overflow fallback, remain covered by the existing module test. The allocation regression verifies zero allocations when caller-owned slices are reused.
