@@ -7438,3 +7438,15 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS — added `repeated region indices accumulate each delta slot` to the existing ItemVariationStore regression test. The initial insertion commit `38abbe56ea4468262d6052b5e576352f0cb7233d` placed it in an unrelated test; corrected its location in follow-up code commit `d01fe065ac4bc9052ffa999f739721b22bc279b5`. The same correction also normalized the preceding Stage 4841 subtest to a sibling under the intended parent test. Local validation pending. No production code or new test file was added; CI ignored.
 
 **Acceptance:** Repeated RegionIndex entries are evaluated independently and all their delta-slot contributions are included in the accumulated result.
+
+
+## Font Stage 4843 — report a late invalid region index after valid repeated slots (2026-12-31)
+
+- [x] Extend the existing ItemVariationStore invalid-region table in `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences`; keep tests in `font_test.go`.
+- [x] Add a row with two valid repeated RegionIndex entries followed by an out-of-range index in slot 2.
+- [x] Assert the returned error identifies the actual invalid index and exact slot 2, after the preceding valid entries have been visited.
+- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — added the late-invalid-reference table case and explicit per-case delta fixtures in `font_test.go`, code commit `8368f8ae625c670227f21fa95ff2669b331e362f`. Local validation pending. No production code or new test file was added; CI ignored.
+
+**Acceptance:** A valid prefix of RegionIndex slots must not change error reporting for a later invalid slot; the diagnostic must retain the exact offending slot index.
