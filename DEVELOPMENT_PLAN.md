@@ -39148,7 +39148,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add wait-all, partial-completion, and context-cancellation regressions in the existing `page_pipeline_test.go`.
 - [ ] Run gofmt and the focused resource-task/lifecycle regressions against the current source revision; inspect all root `debug*.log` and correlate the run with the exact commit. Ignore CI.
 
-**Status:** IMPLEMENTED; second-increment local verification pending. The first increment is verified. Task completion is now coordinated at the navigation commit boundary, providing a stable point for subsequent resource decoding/parsing stages.
+**Status:** VERIFIED. User root debug.log Blob SHA `7bbc51877ba4fc952202ad55dfe12f2fb9d0d46f` records the wait-all and context-cancellation regressions passing as part of the Stage 2AC focused batch against source commit `cb47541cedff6b1692a871b747660ef32f8e34d2`. Task completion reaches zero before commit, and context cancellation interrupts idle waits. CI ignored.
 
 
 ## Resource Loading Stage 2AC — expose immutable per-navigation task snapshots (2027-01-01)
@@ -39160,6 +39160,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add focused coverage to the existing `page_pipeline_test.go` for pending/completed state, request isolation, superseded-navigation publication, and post-close access.
 - [ ] Run gofmt and focused resource-task snapshot/lifecycle tests against the resulting source commit; inspect every root `debug*.log`, record Blob SHA/time, and correlate the log with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local validation pending. This makes the existing navigation-owned task tracker observable to callers without exposing mutable tracker internals or parser-owned DOM nodes. The API reports the latest navigation only; historical navigation retention and push subscriptions remain separate future work.
+**Status:** VERIFIED. User root debug.log Blob SHA `7bbc51877ba4fc952202ad55dfe12f2fb9d0d46f` (2,755 bytes; no explicit timestamp available) records a pull through source commit `cb47541cedff6b1692a871b747660ef32f8e34d2`, gofmt exit 0, all three Stage 2AC tests plus resource-task wait/cancellation and lifecycle regressions passing, and the focused command exiting 0. Current main head `8ebaadaef3ab11fc1da18068b6f72c7ae21ba930` is one commit ahead; compare confirms its changes are limited to debug.log, gofmt whitespace in page.go, and removal of an extra blank line in page_pipeline_test.go, so tested implementation is unchanged. No other root debug*.log files were present. CI ignored.
 
 **Acceptance:** Callers can obtain a race-safe, mutation-isolated snapshot of all resource tasks registered by the latest navigation, including their terminal outcomes, even after navigation completion or Page.Close.
+
+
+## Resource Loading Stage 2AD — publish resource task lifecycle events (2027-01-01)
+
+- [x] Add typed started/completed/failed/canceled resource-task events carrying the navigation ID and an isolated public task snapshot.
+- [x] Add Page.OnResourceTaskEvent and context-bound OnResourceTaskEventContext subscriptions with idempotent unregister and suppression of callbacks not yet started when canceled.
+- [x] Dispatch callbacks after releasing tracker and observer locks; isolate observer panics so instrumentation cannot fail or cancel a resource fetch.
+- [x] Preserve per-task started-before-terminal ordering; callbacks for independent parallel fetches may run concurrently.
+- [x] Add event-state, snapshot-isolation, panic-isolation, and context-cancellation regressions to the existing page_pipeline_test.go.
+- [ ] Run gofmt and focused resource task event/snapshot/network/lifecycle regressions against the exact source commit; inspect all root debug*.log and correlate Blob SHA and tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. Resource task events are emitted from the shared fetch tracker, so all resource kinds and nested frame fetches use the same event boundary. Event callbacks are observational only: panics are contained and do not alter fetch results.
+
+**Next focused command:** go test -p 1 . -run '^(TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageResourceTasksRetainsSnapshotAfterPageClose|TestPageResourceTaskTrackerRejectsSupersededNavigation|TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageNetworkEventContextSubscriptionUnregisters|TestPageCloseCancelsAndJoinsInFlightResourceFetch)$' -count=1 -v -timeout=180s.

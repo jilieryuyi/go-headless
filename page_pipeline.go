@@ -282,6 +282,104 @@ type pageNetworkObserver struct {
 	active   atomic.Bool
 }
 
+// ResourceTaskEventType identifies a transition in one navigation resource task.
+type ResourceTaskEventType uint8
+
+const (
+	ResourceTaskEventStarted ResourceTaskEventType = iota
+	ResourceTaskEventCompleted
+	ResourceTaskEventFailed
+	ResourceTaskEventCanceled
+)
+
+func (t ResourceTaskEventType) String() string {
+	switch t {
+	case ResourceTaskEventStarted:
+		return "started"
+	case ResourceTaskEventCompleted:
+		return "completed"
+	case ResourceTaskEventFailed:
+		return "failed"
+	case ResourceTaskEventCanceled:
+		return "canceled"
+	default:
+		return "unknown"
+	}
+}
+
+// ResourceTaskEvent carries an isolated snapshot of one resource-task transition.
+// Callbacks may run concurrently when the Page fetches independent resources in parallel.
+type ResourceTaskEvent struct {
+	Type ResourceTaskEventType
+	Task ResourceTaskSnapshot
+}
+
+type pageResourceTaskObserver struct {
+	callback func(ResourceTaskEvent)
+	active   atomic.Bool
+}
+
+func (p *Page) OnResourceTaskEvent(callback func(ResourceTaskEvent)) {
+	if p == nil || callback == nil { return }
+	observer := &pageResourceTaskObserver{callback: callback}
+	observer.active.Store(true)
+	p.jsMu.Lock()
+	p.onResourceTaskEvent = append(p.onResourceTaskEvent, observer)
+	p.jsMu.Unlock()
+}
+
+// OnResourceTaskEventContext registers an observer until ctx is canceled.
+// Unregistration is idempotent; callbacks already running may finish.
+func (p *Page) OnResourceTaskEventContext(ctx context.Context, callback func(ResourceTaskEvent)) func() {
+	if p == nil || ctx == nil || callback == nil || ctx.Err() != nil { return func() {} }
+	observer := &pageResourceTaskObserver{callback: callback}
+	observer.active.Store(true)
+	p.jsMu.Lock()
+	p.onResourceTaskEvent = append(p.onResourceTaskEvent, observer)
+	p.jsMu.Unlock()
+	var once sync.Once
+	remove := func() {
+		once.Do(func() {
+			observer.active.Store(false)
+			p.jsMu.Lock()
+			for i, registered := range p.onResourceTaskEvent {
+				if registered == observer {
+					p.onResourceTaskEvent = append(p.onResourceTaskEvent[:i], p.onResourceTaskEvent[i+1:]...)
+					break
+				}
+			}
+			p.jsMu.Unlock()
+		})
+	}
+	stop := context.AfterFunc(ctx, remove)
+	unregister := func() { stop(); remove() }
+	if ctx.Err() != nil { unregister() }
+	return unregister
+}
+
+func (p *Page) dispatchResourceTaskEvent(event ResourceTaskEvent) {
+	if p == nil { return }
+	p.jsMu.Lock()
+	observers := append([]*pageResourceTaskObserver(nil), p.onResourceTaskEvent...)
+	p.jsMu.Unlock()
+	for _, observer := range observers {
+		if observer == nil || !observer.active.Load() || observer.callback == nil { continue }
+		callbackEvent := event
+		callbackEvent.Task = cloneResourceTaskSnapshot(event.Task)
+		func() {
+			defer func() { _ = recover() }()
+			observer.callback(callbackEvent)
+		}()
+	}
+}
+
+func cloneResourceTaskSnapshot(snapshot ResourceTaskSnapshot) ResourceTaskSnapshot {
+	snapshot.Request = cloneResourceRequest(snapshot.Request)
+	snapshot.Request.node = nil
+	snapshot.Request.nodes = nil
+	return snapshot
+}
+
 type pageNetworkHookFetcher struct {
 	page *Page
 	next ResourceFetcher
@@ -4155,67 +4253,66 @@ func (p *Page) publishResourceTaskTracker(navigationID uint64, tracker *resource
 }
 
 func (p *Page) ResourceTasks() []ResourceTaskSnapshot {
-	if p == nil {
-		return nil
-	}
+	if p == nil { return nil }
 	p.navigation.mu.Lock()
 	tracker := p.resourceTasks
 	navigationID := p.resourceTaskNavigationID
 	p.navigation.mu.Unlock()
-	if tracker == nil {
-		return nil
-	}
+	if tracker == nil { return nil }
 	internal := tracker.snapshot()
 	result := make([]ResourceTaskSnapshot, len(internal))
-	for i := range internal {
-		request := cloneResourceRequest(internal[i].Request)
-		request.node = nil
-		request.nodes = nil
-		result[i] = ResourceTaskSnapshot{
-			NavigationID: navigationID,
-			ID:           internal[i].ID,
-			Request:      request,
-			State:        internal[i].State.String(),
-			Err:          internal[i].Err,
-		}
-	}
+	for i := range internal { result[i] = resourceTaskSnapshotForPublic(navigationID, internal[i]) }
 	return result
 }
 
+func resourceTaskSnapshotForPublic(navigationID uint64, internal resourceTaskSnapshot) ResourceTaskSnapshot {
+	return ResourceTaskSnapshot{
+		NavigationID: navigationID, ID: internal.ID,
+		Request: cloneResourceTaskRequest(internal.Request),
+		State: internal.State.String(), Err: internal.Err,
+	}
+}
+
+func cloneResourceTaskRequest(request ResourceRequest) ResourceRequest {
+	request = cloneResourceRequest(request)
+	request.node = nil
+	request.nodes = nil
+	return request
+}
+
 type resourceTaskTracker struct {
-	mu      sync.Mutex
-	nextID  uint64
-	pending int
-	changed chan struct{}
-	tasks   []resourceTaskSnapshot
+	mu           sync.Mutex
+	nextID       uint64
+	pending      int
+	changed      chan struct{}
+	tasks        []resourceTaskSnapshot
+	page         *Page
+	navigationID uint64
 }
 
 type resourceTaskTrackerContextKey struct{}
 
 func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
-	if t == nil {
-		return func(error) {}
-	}
+	if t == nil { return func(error) {} }
 	t.mu.Lock()
-	if t.changed == nil {
-		t.changed = make(chan struct{})
-	}
+	if t.changed == nil { t.changed = make(chan struct{}) }
 	t.nextID++
 	id := t.nextID
 	t.pending++
-	t.tasks = append(t.tasks, resourceTaskSnapshot{
-		ID: id, Request: cloneResourceRequest(request), State: resourceTaskPending,
-	})
+	started := resourceTaskSnapshot{ID: id, Request: cloneResourceRequest(request), State: resourceTaskPending}
+	t.tasks = append(t.tasks, started)
+	page, navigationID := t.page, t.navigationID
 	t.mu.Unlock()
-
+	if page != nil {
+		page.dispatchResourceTaskEvent(ResourceTaskEvent{Type: ResourceTaskEventStarted, Task: resourceTaskSnapshotForPublic(navigationID, started)})
+	}
 	var once sync.Once
 	return func(err error) {
 		once.Do(func() {
 			t.mu.Lock()
+			var terminal resourceTaskSnapshot
 			for i := range t.tasks {
-				if t.tasks[i].ID != id {
-					continue
-				}
+				if t.tasks[i].ID != id { continue }
 				switch {
 				case err == nil:
 					t.tasks[i].State = resourceTaskCompleted
@@ -4226,14 +4323,19 @@ func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
 					t.tasks[i].State = resourceTaskFailed
 					t.tasks[i].Err = redactResourceFetchError(err).Error()
 				}
+				terminal = t.tasks[i]
 				break
 			}
-			if t.pending > 0 {
-				t.pending--
-			}
+			if t.pending > 0 { t.pending-- }
 			close(t.changed)
 			t.changed = make(chan struct{})
 			t.mu.Unlock()
+			if page != nil {
+				eventType := ResourceTaskEventCompleted
+				if terminal.State == resourceTaskCanceled { eventType = ResourceTaskEventCanceled
+				} else if terminal.State == resourceTaskFailed { eventType = ResourceTaskEventFailed }
+				page.dispatchResourceTaskEvent(ResourceTaskEvent{Type: eventType, Task: resourceTaskSnapshotForPublic(navigationID, terminal)})
+			}
 		})
 	}
 }

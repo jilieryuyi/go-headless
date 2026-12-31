@@ -26663,6 +26663,62 @@ func TestResourceTaskTrackerWaitIdleHonorsContextCancellation(t *testing.T) {
 	}
 }
 
+func TestPageResourceTaskEventsReportStartedAndCompletedSnapshots(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{page: page, navigationID: 23}
+	var events []ResourceTaskEvent
+	page.OnResourceTaskEvent(func(event ResourceTaskEvent) { events = append(events, event) })
+	requestURL, err := url.Parse("https://example.test/assets/app.js")
+	if err != nil { t.Fatalf("parse resource URL: %v", err) }
+	finish := tracker.start(ResourceRequest{URL: requestURL, Kind: ResourceKindClassicScript, Method: http.MethodGet, Header: http.Header{"Accept": []string{"text/javascript"}}})
+	if len(events) != 1 || events[0].Type != ResourceTaskEventStarted { t.Fatalf("start events = %#v", events) }
+	if events[0].Task.NavigationID != 23 || events[0].Task.ID != 1 || events[0].Task.State != "pending" { t.Fatalf("started snapshot = %#v", events[0].Task) }
+	events[0].Task.Request.URL.Path = "/mutated"
+	events[0].Task.Request.Header.Set("Accept", "application/json")
+	finish(nil)
+	if len(events) != 2 || events[1].Type != ResourceTaskEventCompleted { t.Fatalf("terminal events = %#v", events) }
+	if events[1].Task.State != "completed" || events[1].Task.Request.URL.Path != "/assets/app.js" { t.Fatalf("completed snapshot = %#v", events[1].Task) }
+	if got := events[1].Task.Request.Header.Get("Accept"); got != "text/javascript" { t.Fatalf("snapshot mutation leaked: Accept = %q", got) }
+}
+
+func TestPageResourceTaskEventsReportFailureAndCancellation(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{page: page, navigationID: 5}
+	var events []ResourceTaskEvent
+	page.OnResourceTaskEvent(func(event ResourceTaskEvent) { events = append(events, event) })
+	tracker.start(ResourceRequest{Kind: ResourceKindImage})(errors.New("synthetic failure"))
+	tracker.start(ResourceRequest{Kind: ResourceKindFont})(context.Canceled)
+	want := []ResourceTaskEventType{ResourceTaskEventStarted, ResourceTaskEventFailed, ResourceTaskEventStarted, ResourceTaskEventCanceled}
+	if len(events) != len(want) { t.Fatalf("event count = %d, want %d", len(events), len(want)) }
+	for i, eventType := range want { if events[i].Type != eventType { t.Fatalf("event %d type = %s, want %s", i, events[i].Type, eventType) } }
+	if events[1].Task.State != "failed" || events[1].Task.Err == "" { t.Fatalf("failed event = %#v", events[1].Task) }
+	if events[3].Task.State != "canceled" || events[3].Task.Err == "" { t.Fatalf("canceled event = %#v", events[3].Task) }
+}
+
+func TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated(t *testing.T) {
+	page := &Page{}
+	ctx, cancel := context.WithCancel(context.Background())
+	calls := 0
+	unregister := page.OnResourceTaskEventContext(ctx, func(ResourceTaskEvent) { calls++ })
+	page.OnResourceTaskEvent(func(ResourceTaskEvent) { panic("observer panic must not abort resource fetch") })
+	tracker := &resourceTaskTracker{page: page, navigationID: 1}
+	tracker.start(ResourceRequest{Kind: ResourceKindImage})(nil)
+	if calls != 2 { t.Fatalf("context observer calls = %d, want 2", calls) }
+	cancel()
+	unregister()
+	unregister()
+	tracker.start(ResourceRequest{Kind: ResourceKindFont})(nil)
+	if calls != 2 { t.Fatalf("observer ran after cancellation: calls = %d", calls) }
+	alreadyCanceled, cancelAlready := context.WithCancel(context.Background())
+	cancelAlready()
+	remove := page.OnResourceTaskEventContext(alreadyCanceled, func(ResourceTaskEvent) { t.Fatal("already-canceled observer invoked") })
+	remove()
+	page.jsMu.Lock()
+	remaining := len(page.onResourceTaskEvent)
+	page.jsMu.Unlock()
+	if remaining != 1 { t.Fatalf("observers remaining = %d, want 1", remaining) }
+}
+
 func TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{}

@@ -71,6 +71,7 @@ type Page struct {
 	onRequest                        []func(*http.Request, *http.Response)
 	onRequestError                   []func(*http.Request, error)
 	onNetworkEvent                   []*pageNetworkObserver
+	onResourceTaskEvent              []*pageResourceTaskObserver
 	resourceTasks                    *resourceTaskTracker
 	resourceTaskNavigationID         uint64
 }
@@ -2950,7 +2951,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if navigationBudget <= 0 {
 		navigationBudget = defaultMaxNavigationBytes
 	}
-	resourceTasks := &resourceTaskTracker{}
+	resourceTasks := &resourceTaskTracker{page: p, navigationID: navigationSeq}
 	navigationCtx = context.WithValue(navigationCtx, resourceTaskTrackerContextKey{}, resourceTasks)
 	candidate := &navigationCandidate{
 		sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation,
