@@ -8092,4 +8092,19 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test correction commit: `2ab474d8ed08b0ed1672ba3897249dd2b97d48d8`. This is a correction to test expectations, not a production arithmetic change.
 
-**Log evidence:** `debug.log` (Blob SHA `d3b1f345a7296218efcdf510df6e95d061c02f04`) reports two failures: the exact negative interpolation value is just above -0.5, and the exact positive interpolation value is just below +0.5. The reversed-endpoint exact negative half case passed. Correct expectations are zero for the two asymmetric cases. The Stage 4892 allocation regression and its simple-glyph caller test passed. The composite GVAR tests were not selected in that log.
+**Log evidence (2026-12-31):** The latest root `debug.log` is Blob SHA `cfab1a3fd03e7a881e7bcdaa8b3ade8850def3e3`. It records the focused IUP test passing after the two expectation corrections. It also records the composite selector exiting 0, but its output does not include the Stage 4894 `duplicate sparse deltas accumulate beyond signed 32-bit range` subtest. The log's pull ends at commit `752097e7b`, while the current remote main later contains the Stage 4894 test commit. Therefore the composite command ran against an older local test tree and does not validate Stage 4894. Do not close Stage 4894 or Stage 4895 composite validation based on this log.
+
+
+## Font Stage 4896 — make composite GVAR expansion duplicate sums architecture-safe (2026-12-31)
+
+- [x] Preserve duplicate sparse component/phantom point delta sums in int64 during `expandGvarCompositeTupleDeltas`.
+- [x] Check the completed sums against the target platform's signed int range before converting to `GlyphPoint`; return a deterministic error instead of allowing 32-bit wraparound.
+- [x] Add a 70,000-entry repeated-index regression to the existing `font_test.go`: require exact expanded sums on 64-bit platforms and a platform-int-range error on 32-bit platforms.
+- [x] Keep all changes in the existing production and test files; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused composite tuple application/expansion tests and direct composite domain regressions on the current source revision.
+- [ ] Inspect the next root-level `debug*.log` set and verify that the log includes the Stage 4894 wide-sum subtest and this Stage 4896 expansion-overflow subtest. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `36817cf492865992c971c8bef1119ed6dfb43628`; test commit: `fcb709ba69ba34c44061374950ab296c0d6fc647`. No new test file or dependency.
+
+**Acceptance:** Both direct composite tuple application and the retained expansion helper avoid architecture-dependent overflow when summing repeated sparse int16 deltas. The helper either returns the exact platform-representable result or a deterministic range error.
