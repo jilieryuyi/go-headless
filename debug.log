@@ -6,21 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c1cccc9b6..c38d4a61f  main       -> origin/main
-Updating c1cccc9b6..c38d4a61f
+   885857d01..58f907626  main       -> origin/main
+Updating 885857d01..58f907626
 Fast-forward
  DEVELOPMENT_PLAN.md | 19 ++++++++++++++++---
- font_gvar.go        | 22 +++++++++++++---------
- font_test.go        | 24 ++++++++++++++++++++++++
- 3 files changed, 53 insertions(+), 12 deletions(-)
+ font_gvar.go        | 18 +++++++++++++++++-
+ 2 files changed, 33 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gvar.go font_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
 ===== exit 0 =====
 
@@ -108,6 +103,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.091s
+ok  	github.com/jilieryuyi/go-headless	0.090s
 
 ===== exit 0 =====
