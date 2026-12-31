@@ -926,6 +926,95 @@ func glyphPointCoordinates(points []GlyphPoint, xAxis bool) []int {
 // applyGvarTupleVariationsToOutline applies the weighted tuple deltas to a
 // decoded simple outline. Phantom-point deltas are intentionally returned
 // separately by expandGvarTupleDeltas and are not folded into contour points.
+// accumulateGvarTupleDelta preserves multiplication and summation residuals
+// while combining one tuple's contribution into a point coordinate. The exact
+// second-level accumulator is allocated only when a nonzero residual appears.
+func accumulateGvarTupleDelta(sum, compensation []float64, exactCorrection *[]big.Float, point, delta int, scalar float64) {
+	value := float64(delta)
+	contribution := value * scalar
+	productCorrection := math.FMA(value, scalar, -contribution)
+	addGvarExactCorrection(exactCorrection, len(sum), point, productCorrection)
+
+	next := sum[point] + contribution
+	var correction float64
+	if math.Abs(sum[point]) >= math.Abs(contribution) {
+		correction = (sum[point] - next) + contribution
+	} else {
+		correction = (contribution - next) + sum[point]
+	}
+	nextCompensation := compensation[point] + correction
+	var compensationCorrection float64
+	if math.Abs(compensation[point]) >= math.Abs(correction) {
+		compensationCorrection = (compensation[point] - nextCompensation) + correction
+	} else {
+		compensationCorrection = (correction - nextCompensation) + compensation[point]
+	}
+	addGvarExactCorrection(exactCorrection, len(sum), point, compensationCorrection)
+	compensation[point] = nextCompensation
+	sum[point] = next
+}
+
+// addGvarExactCorrection accumulates a nonzero float64 residual without
+// allowing later cancellation to erase its low-order contribution.
+func addGvarExactCorrection(corrections *[]big.Float, pointCount, point int, value float64) {
+	if value == 0 {
+		return
+	}
+	if *corrections == nil {
+		*corrections = make([]big.Float, pointCount)
+	}
+	correction := &(*corrections)[point]
+	if correction.Prec() == 0 {
+		correction.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(value)
+		return
+	}
+	var term big.Float
+	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(value)
+	correction.Add(correction, &term)
+}
+
+// gvarCorrectionAt returns the per-point exact residual, or nil when no
+// nonzero residual was produced for this coordinate.
+func gvarCorrectionAt(corrections []big.Float, point int) *big.Float {
+	if len(corrections) == 0 {
+		return nil
+	}
+	return &corrections[point]
+}
+
+// roundGvarTupleDelta combines all accumulators and rounds the exact sum
+// directly to an integer. An intermediate float64 conversion could erase a
+// residual smaller than the sum's ULP even when it decides a half-integer tie.
+func roundGvarTupleDelta(sum, compensation float64, exactCorrection *big.Float) float64 {
+	if compensation == 0 && (exactCorrection == nil || exactCorrection.Prec() == 0 || exactCorrection.Sign() == 0) {
+		return math.Round(sum)
+	}
+	var exact, term big.Float
+	exact.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(sum)
+	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(compensation)
+	exact.Add(&exact, &term)
+	if exactCorrection != nil && exactCorrection.Prec() != 0 && exactCorrection.Sign() != 0 {
+		exact.Add(&exact, exactCorrection)
+	}
+	negative := exact.Sign() < 0
+	if negative {
+		exact.Neg(&exact)
+	}
+	integer, _ := exact.Int(nil)
+	var integerPart, fraction, half big.Float
+	integerPart.SetPrec(exactFloat64SumPrecision).SetInt(integer)
+	fraction.SetPrec(exactFloat64SumPrecision).Sub(&exact, &integerPart)
+	half.SetPrec(exactFloat64SumPrecision).SetFloat64(0.5)
+	if fraction.Cmp(&half) >= 0 {
+		integer.Add(integer, big.NewInt(1))
+	}
+	if negative {
+		integer.Neg(integer)
+	}
+	rounded, _ := new(big.Float).SetInt(integer).Float64()
+	return rounded
+}
+
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
 	if len(tuples) > maxGvarTupleCount {
@@ -948,6 +1037,9 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	}
 	accumX := make([]float64, len(flat)+4)
 	accumY := make([]float64, len(flat)+4)
+	compensationX := make([]float64, len(flat)+4)
+	compensationY := make([]float64, len(flat)+4)
+	var exactCorrectionX, exactCorrectionY []big.Float
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
 		scalar, err := tuple.scalarAt(coordinates)
@@ -965,8 +1057,8 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
 		for point, delta := range deltas {
-			accumX[point] += float64(delta.X) * scalar
-			accumY[point] += float64(delta.Y) * scalar
+			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, delta.X, scalar)
+			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, delta.Y, scalar)
 		}
 	}
 	result := GlyphOutline{Contours: make([][]GlyphPoint, len(outline.Contours))}
@@ -974,7 +1066,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	for contourIndex, contour := range outline.Contours {
 		result.Contours[contourIndex] = make([]GlyphPoint, len(contour))
 		for i, point := range contour {
-			dx, dy := math.Round(accumX[pointIndex]), math.Round(accumY[pointIndex])
+			dx, dy := roundGvarTupleDelta(accumX[pointIndex], compensationX[pointIndex], gvarCorrectionAt(exactCorrectionX, pointIndex)), roundGvarTupleDelta(accumY[pointIndex], compensationY[pointIndex], gvarCorrectionAt(exactCorrectionY, pointIndex))
 			if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
 				dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
 				return GlyphOutline{}, phantom, errors.New("goheadless: accumulated gvar outline delta exceeds safe range")
@@ -990,7 +1082,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	}
 	for i := range phantom {
 		index := len(flat) + i
-		dx, dy := math.Round(accumX[index]), math.Round(accumY[index])
+		dx, dy := roundGvarTupleDelta(accumX[index], compensationX[index], gvarCorrectionAt(exactCorrectionX, index)), roundGvarTupleDelta(accumY[index], compensationY[index], gvarCorrectionAt(exactCorrectionY, index))
 		if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
 			dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
 			return GlyphOutline{}, phantom, errors.New("goheadless: accumulated gvar phantom delta exceeds safe range")

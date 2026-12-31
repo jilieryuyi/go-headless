@@ -47736,6 +47736,38 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 	})
 }
 
+func TestOpenTypeGvarTupleApplicationPreservesProductResidualAcrossCancellation(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 0, Y: 0, OnCurve: true}}}}
+	coordinate := 1.0 / 3.0
+	tuples := []decodedGvarTupleVariation{
+		{
+			peak: []float64{1}, allPoints: true,
+			xDeltas: []int16{3, 0, 0, 0, 0},
+			yDeltas: []int16{0, 0, 0, 0, 0},
+		},
+		{
+			peak: []float64{2 * coordinate}, start: []float64{0}, end: []float64{1},
+			intermediateRegion: true, allPoints: true,
+			xDeltas: []int16{1, 0, 0, 0, 0},
+			yDeltas: []int16{0, 0, 0, 0, 0},
+		},
+		{
+			peak: []float64{coordinate}, start: []float64{0}, end: []float64{1},
+			intermediateRegion: true, allPoints: true,
+			xDeltas: []int16{-1, 0, 0, 0, 0},
+			yDeltas: []int16{0, 0, 0, 0, 0},
+		},
+	}
+
+	got, _, err := applyGvarTupleVariationsToOutline(base, tuples, []float64{coordinate})
+	if err != nil {
+		t.Fatalf("apply tuple variations: %v", err)
+	}
+	if got.Contours[0][0].X != 0 {
+		t.Fatalf("varied point X = %d, want 0: exact accumulated delta is just below 0.5", got.Contours[0][0].X)
+	}
+}
+
 func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
 	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 1, Y: 2}}}}
 	tuples := []decodedGvarTupleVariation{{peak: []float64{0.5}, allPoints: true,

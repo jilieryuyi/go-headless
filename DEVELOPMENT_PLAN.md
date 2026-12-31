@@ -7946,39 +7946,34 @@ go test -p 1 ./... -json -timeout=300s
 
 ---
 
-## Font Stage 4885 — cover the maximum combined ItemVariationStore correction-term budget (2026-12-31)
+## Font Stage 4885 — maximum ItemVariationStore correction-term budget (2026-12-31)
 
-- [x] Reuse the existing `font_test.go`; do not add a test file or change production behavior without a demonstrated defect.
-- [x] Add a maximum-budget regression for `exactFloat64Sum`: 65,534 positive bounded correction terms, two minimum-subnormal residuals, and 65,534 matching negative terms, totaling 131,070 correction terms.
-- [x] Assert the exact cancellation of the large terms preserves both minimum-subnormal residuals after one final float64 rounding.
-- [x] Inspect all root-level `debug*.log` files and correlate the log with test commit `8dfc4cd0b504580ffdf12643b254caff5a941939`. Only `debug.log` exists (Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500`, 7,801,815 bytes), committed as `a457b40b6d0a2662eaa4e415e7769cfae28d948d`. Log events are timestamped 2026-12-31 15:47:56–15:47:57 +08:00, after the test commit.
-- [x] Diagnose the failed validation: the full file contained two declarations with the same test name (`font_test.go:76325` and `font_test.go:76607`), causing `go vet` and both targeted/full test commands to exit 1 with a redeclaration build error. The focused build did not execute the test; do not count any run/pass events from unrelated packages as a passing suite.
-- [x] Remove the redundant declaration, retaining the stronger existing variant that actually sums 131,070 nonzero correction terms and preserves two smallest-subnormal residuals.
-- [ ] Run `gofmt -w font_test.go`.
-- [ ] Run the focused maximum-budget regression and the directly related ItemVariationStore residual regressions; do not run unrelated packages or a full suite for this test-only correction.
-- [ ] Inspect every root-level `debug*.log` file and correlate the results with the fix commit. Ignore CI results.
+- [x] Reuse the existing `font_test.go` and cover the 131,070-term exact correction budget, including cancellation that preserves two minimum-subnormal residuals.
+- [x] Remove the duplicate test declaration; retain the stronger single regression.
+- [x] Verify the fix through the fresh local log: `gofmt -w font_variations.go font_test.go`, the focused maximum-budget/ItemVariationStore tests, and `go vet ./...` all exited 0.
+- [x] Correlate the log with the pulled code revision. The only root `debug*.log` is `debug.log` (Blob SHA `cf87fba676be05480ac88e430b17afc33010766b`, 3,237 bytes); its `git pull` fast-forwarded to `9a5f89e18`, and the focused maximum-budget test passed.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION BLOCKED BY DUPLICATE TEST DECLARATION, FIX COMMITTED; RE-VALIDATION PENDING. Initial test commit: `8dfc4cd0b504580ffdf12643b254caff5a941939`. Duplicate-removal fix commit: `21667fb10524921ee4d916decfea2c889b6ed3c7`. The local log proves the compile failure and does not validate the regression. No production behavior change, new test file, or dependency was added.
-
-**Acceptance:** The retained single test exercises the full 131,070-term correction budget and proves both smallest-subnormal residuals survive exact cancellation. The fix commit must be validated by a fresh local test log before acceptance.
-
+**Status:** COMPLETED. Duplicate-removal commit: `21667fb10524921ee4d916decfea2c889b6ed3c7`. The log's maximum product/summation residual test passed; `go vet ./...` also passed. CI ignored.
 
 ## Font Stage 4886 — preserve representable deltas when multi-axis region scalars underflow (2026-12-31)
 
-- [x] Identify the precision loss: multiplying up to 64 positive per-axis interpolation factors in float64 can underflow the region scalar to zero before the int32 delta is applied.
-- [x] Add an exact-precision scalar recomputation used only when the ordinary float64 scalar underflows.
-- [x] Accumulate the recovered delta contribution directly into the existing exact residual accumulator, preserving the fast path for ordinary scalars.
-- [x] Add positive- and negative-delta regression cases to the existing `font_test.go`; the fixture uses 64 axes with a per-axis scalar of 2^-17, so the scalar itself underflows while the scaled delta remains representable.
-- [ ] Run `gofmt -w font_variations.go font_test.go`.
-- [ ] Run `go test -p 1 ./... -run '^(TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows|TestItemVariationStorePreservesProductRoundingResidual|TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms)
+- [x] Add exact-precision scalar recomputation when a multi-axis float64 product underflows to zero before applying its int32 delta.
+- [x] Accumulate the recovered contribution directly into the ItemVariationStore exact residual accumulator.
+- [x] Add positive- and negative-delta regression cases to the existing `font_test.go`.
+- [x] Verify with gofmt and the focused underflow, product-residual, and maximum-budget tests; all passed in the local log after `git pull` updated to `9a5f89e18`.
+- [x] Inspect every root-level `debug*.log`; only `debug.log` exists (Blob SHA `cf87fba676be05480ac88e430b17afc33010766b`, 3,237 bytes). All requested commands have explicit exit 0 markers.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production/test commit: `731f489a42a404b995c5fb11a3c971fc128696c2`. The only root debug log is stale relative to this commit: `debug.log` Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500` records the pre-fix duplicate-test compile failure and contains no post-fix validation. No new test file or dependency was added. CI ignored.
+**Status:** COMPLETED. Production/test commit: `731f489a42a404b995c5fb11a3c971fc128696c2`. Validation covered by the user-local log pulled at `9a5f89e18`. CI ignored.
 
-**Acceptance:** A nonzero ItemVariationStore delta contribution remains correctly rounded when the product of its per-axis scalar factors underflows in float64 but multiplication by the encoded int32 delta yields a representable float64 result.
- -count=1 -v -timeout=180s`.
-- [ ] Inspect the root `debug.log` and all `debug*.log` files, and correlate their timestamps and tested commit. Do not run a full suite or `go vet ./...` for this narrowly scoped change.
-- [ ] Mark complete only after user-local validation evidence confirms the fix commit.
+## Font Stage 4887 — preserve gvar tuple product and summation residuals (2026-12-31)
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production/test commit: `731f489a42a404b995c5fb11a3c971fc128696c2`. The only root debug log is stale relative to this commit: `debug.log` Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500` records the pre-fix duplicate-test compile failure and contains no post-fix validation. No new test file or dependency was added. CI ignored.
+- [x] Reproduce a half-integer rounding error where a rounded tuple product hides a residual that changes the final integer delta after cancellation.
+- [x] Add per-point X/Y Neumaier compensation and exact second-level residual accumulators, including FMA product residuals.
+- [x] Reuse the existing `font_test.go`; no new test file or dependency.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused gvar tuple application and scalar regression tests.
+- [ ] Inspect all root-level `debug*.log` files and correlate the local result with the production commit. Ignore CI.
 
-**Acceptance:** A nonzero ItemVariationStore delta contribution remains correctly rounded when the product of its per-axis scalar factors underflows in float64 but multiplication by the encoded int32 delta yields a representable float64 result.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production code and regression test are ready for focused local validation.
+
+**Acceptance:** For each gvar point coordinate, the tuple products and summation residuals are retained through cancellation and rounded directly to the final integer, so a residual cannot silently change a half-integer tie.
