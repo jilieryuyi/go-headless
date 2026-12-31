@@ -24929,28 +24929,47 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		t.Fatalf("multi-region ItemVariationStore delta = %v, want 5", multiDelta)
 	}
 
-	// The binary ItemVariationStore preflight must preserve a structurally
-	// readable cross-zero support tuple. During scalar evaluation, a
-	// non-zero-peak axis whose start/end straddle zero is ignored per the
-	// OpenType interpolation algorithm rather than used as a ramp.
-	storeData := make([]byte, 18)
-	binary.BigEndian.PutUint16(storeData[0:], itemVariationStoreFormat)
-	binary.BigEndian.PutUint32(storeData[2:], 8)
-	binary.BigEndian.PutUint16(storeData[8:], 1) // one axis
-	binary.BigEndian.PutUint16(storeData[10:], 1) // one region
-	binary.BigEndian.PutUint16(storeData[12:], uint16(int16(-16384)))
-	binary.BigEndian.PutUint16(storeData[14:], uint16(int16(8192)))
-	binary.BigEndian.PutUint16(storeData[16:], uint16(int16(16384)))
-	parsedStore, err := parseOpenTypeItemVariationStore(storeData)
-	if err != nil {
-		t.Fatalf("parse cross-zero VariationRegion support: %v", err)
-	}
-	crossZeroScalar, err := variationRegionScalar(parsedStore.Regions[0], []float64{0})
-	if err != nil {
-		t.Fatalf("evaluate cross-zero VariationRegion support: %v", err)
-	}
-	if crossZeroScalar != 1 {
-		t.Fatalf("cross-zero non-zero-peak axis scalar = %v, want ignored-axis scalar 1", crossZeroScalar)
+	// Exercise the binary parser and scalar evaluator together at the
+	// normalized origin. The cross-zero exception is strict: a support tuple
+	// ending or starting exactly at zero remains an ordinary interpolation
+	// ramp, while a tuple extending across zero is ignored.
+	for _, tc := range []struct {
+		name       string
+		start      int16
+		peak       int16
+		end        int16
+		coordinate float64
+		want       float64
+	}{
+		{name: "cross-zero support ignored on negative side", start: -16384, peak: 8192, end: 16384, coordinate: -1, want: 1},
+		{name: "cross-zero support ignored on positive side", start: -16384, peak: 8192, end: 16384, coordinate: 1, want: 1},
+		{name: "zero-to-positive support remains active", start: 0, peak: 8192, end: 16384, coordinate: 0.25, want: 0.5},
+		{name: "negative-to-zero support remains active", start: -16384, peak: -8192, end: 0, coordinate: -0.75, want: 0.5},
+		{name: "zero-to-positive start boundary", start: 0, peak: 8192, end: 16384, coordinate: 0, want: 0},
+		{name: "negative-to-zero end boundary", start: -16384, peak: -8192, end: 0, coordinate: 0, want: 0},
+		{name: "zero-peak axis remains ignored", start: -16384, peak: 0, end: 16384, coordinate: 0.5, want: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			storeData := make([]byte, 18)
+			binary.BigEndian.PutUint16(storeData[0:], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(storeData[2:], 8)
+			binary.BigEndian.PutUint16(storeData[8:], 1) // one axis
+			binary.BigEndian.PutUint16(storeData[10:], 1) // one region
+			binary.BigEndian.PutUint16(storeData[12:], uint16(tc.start))
+			binary.BigEndian.PutUint16(storeData[14:], uint16(tc.peak))
+			binary.BigEndian.PutUint16(storeData[16:], uint16(tc.end))
+			parsedStore, err := parseOpenTypeItemVariationStore(storeData)
+			if err != nil {
+				t.Fatalf("parse VariationRegion support: %v", err)
+			}
+			got, err := variationRegionScalar(parsedStore.Regions[0], []float64{tc.coordinate})
+			if err != nil {
+				t.Fatalf("evaluate VariationRegion support: %v", err)
+			}
+			if math.Abs(got-tc.want) > 1e-9 {
+				t.Fatalf("VariationRegion scalar = %v, want %v (start=%d peak=%d end=%d coordinate=%v)", got, tc.want, tc.start, tc.peak, tc.end, tc.coordinate)
+			}
+		})
 	}
 }
 

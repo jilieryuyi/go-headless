@@ -7283,3 +7283,16 @@ go test -p 1 ./... -json -timeout=300s
 **Specification:** https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats and https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview.
 
 **Acceptance:** A structurally valid, ordered cross-zero support tuple with non-zero peak survives ItemVariationStore parsing and contributes scalar 1 for that axis, consistent with OpenType's ignore-axis rule.
+
+ 
+## Font Stage 4830 — cover strict zero-boundary VariationRegion semantics (2026-12-31)
+
+- [x] Extend the existing binary ItemVariationStore regression in `font_test.go`; do not add a test file.
+- [x] Verify a non-zero-peak support tuple that strictly crosses zero is ignored for coordinates on both normalized sides.
+- [x] Verify supports that start at zero or end at zero remain ordinary interpolation regions, including their exact zero boundaries.
+- [x] Retain the zero-peak ignored-axis case as a neighboring semantic boundary.
+- [ ] Run gofmt, the focused VariationRegion scalar/parser regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit.
+
+**Status:** IN PROGRESS — regression coverage is implemented in the existing font test module. No production change is indicated: the current evaluator uses strict `Start < 0 && End > 0` semantics, and this stage locks down both adjacent zero-boundary cases. Validation must be performed against the resulting commit; historical logs do not count.
+
+**Acceptance:** Only support intervals with a strictly negative start and strictly positive end are ignored for a non-zero peak. Intervals touching zero at exactly one endpoint continue to interpolate normally; zero-peak axes remain ignored.
