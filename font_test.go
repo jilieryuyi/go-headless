@@ -77579,6 +77579,54 @@ func TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage(t *testin
 	}
 }
 
+
+func TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage(t *testing.T) {
+	outline := GlyphOutline{Contours: [][]GlyphPoint{{ 
+		{X: 0, Y: 0, OnCurve: true},
+		{X: 10, Y: 10, OnCurve: true},
+	}}}
+	makeTuples := func(count int) []decodedGvarTupleVariation {
+		tuples := make([]decodedGvarTupleVariation, count)
+		for i := range tuples {
+			tuples[i] = decodedGvarTupleVariation{
+				peak: []float64{1},
+				points: []uint16{0, 1, 2},
+				xDeltas: []int16{2, 4, 6},
+				yDeltas: []int16{-2, -4, -6},
+			}
+		}
+		return tuples
+	}
+	coordinates := []float64{0.5}
+	oneTuple := makeTuples(1)
+	manyTuples := makeTuples(8)
+	oneAllocs := testing.AllocsPerRun(100, func() {
+		if _, _, err := applyGvarTupleVariationsToOutline(outline, oneTuple, coordinates); err != nil {
+			t.Fatalf("apply one sparse tuple: %v", err)
+		}
+	})
+	manyAllocs := testing.AllocsPerRun(100, func() {
+		got, phantom, err := applyGvarTupleVariationsToOutline(outline, manyTuples, coordinates)
+		if err != nil {
+			t.Fatalf("apply multiple sparse tuples: %v", err)
+		}
+		want := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 8, Y: -8, OnCurve: true},
+			{X: 26, Y: -6, OnCurve: true},
+		}}}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("multiple sparse tuple outline = %#v, want %#v", got, want)
+		}
+		wantPhantom := [4]GlyphPoint{{X: 24, Y: -24}}
+		if phantom[0] != wantPhantom[0] {
+			t.Fatalf("multiple sparse tuple first phantom delta = %#v, want %#v", phantom[0], wantPhantom[0])
+		}
+	})
+	if manyAllocs != oneAllocs {
+		t.Fatalf("sparse tuple allocations grew with tuple count: one=%v, eight=%v", oneAllocs, manyAllocs)
+	}
+}
+
 func TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget(t *testing.T) {
 	pointCount := maxGvarDecodedValues + 1
 	tuple := &decodedGvarTupleVariation{
