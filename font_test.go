@@ -25482,34 +25482,34 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			t.Fatalf("evaluateDelta with active regions around a zero region = %v, want 16", got)
 		}
 
-	t.Run("zero intermediate sum does not stop later active regions", func(t *testing.T) {
-		store := &itemVariationStore{
-			AxisCount: 3,
-			Regions: []variationRegion{
-				{Axes: []variationRegionAxis{
-					{Start: -1, Peak: 0.5, End: 1},
-					{Start: -1, Peak: -0.5, End: 1},
-					{Start: 0, Peak: 0.5, End: 1},
+		t.Run("zero intermediate sum does not stop later active regions", func(t *testing.T) {
+			store := &itemVariationStore{
+				AxisCount: 3,
+				Regions: []variationRegion{
+					{Axes: []variationRegionAxis{
+						{Start: -1, Peak: 0.5, End: 1},
+						{Start: -1, Peak: -0.5, End: 1},
+						{Start: 0, Peak: 0.5, End: 1},
+					}},
+					{Axes: []variationRegionAxis{
+						{Start: -1, Peak: -1, End: 0},
+						{Start: 0, Peak: 1, End: 1},
+						{Start: -1, Peak: -0.1, End: 0},
+					}},
+				},
+				Data: []itemVariationData{{
+					RegionIndices: []uint16{1, 0, 1, 1},
+					Deltas:        [][]int32{{10, -100, -10, 6}},
 				}},
-				{Axes: []variationRegionAxis{
-					{Start: -1, Peak: -1, End: 0},
-					{Start: 0, Peak: 1, End: 1},
-					{Start: -1, Peak: -0.1, End: 0},
-				}},
-			},
-			Data: []itemVariationData{{
-				RegionIndices: []uint16{1, 0, 1, 1},
-				Deltas:        [][]int32{{10, -100, -10, 6}},
-			}},
-		}
-		got, err := store.evaluateDelta(0, 0, []float64{-1, 1, -0.1})
-		if err != nil {
-			t.Fatalf("evaluateDelta with a zero intermediate sum: %v", err)
-		}
-		if got != 6 {
-			t.Fatalf("evaluateDelta after active contributions cancel = %v, want 6", got)
-		}
-	})
+			}
+			got, err := store.evaluateDelta(0, 0, []float64{-1, 1, -0.1})
+			if err != nil {
+				t.Fatalf("evaluateDelta with a zero intermediate sum: %v", err)
+			}
+			if got != 6 {
+				t.Fatalf("evaluateDelta after active contributions cancel = %v, want 6", got)
+			}
+		})
 	})
 }
 
