@@ -884,10 +884,13 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 		return nil
 	case 1:
 		value := deltas[firstTouched]
-		for i := range deltas {
-			if !touched[i] {
-				deltas[i] = value
-			}
+		// The summary guarantees exactly one touched point. Fill the two
+		// contiguous ranges around it without re-reading the touched bitmap.
+		for i := 0; i < firstTouched; i++ {
+			deltas[i] = value
+		}
+		for i := firstTouched + 1; i < pointCount; i++ {
+			deltas[i] = value
 		}
 		return nil
 	}
