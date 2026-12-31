@@ -48065,6 +48065,24 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("active contours = %v, want [0 1 2]", active)
 		}
 	})
+	t.Run("sparse contour summaries advance one shared point cursor", func(t *testing.T) {
+		points := []uint16{0, 2, 2, 5, 8, 8, 11, 14}
+		cursor := 0
+		first, count, next := summarizeGvarSparseContourAnchorsFrom(points, cursor, 0, 3)
+		if first != 0 || count != 2 || next != 3 {
+			t.Fatalf("first contour summary = (%d, %d), next=%d; want (0, 2), next=3", first, count, next)
+		}
+		cursor = next
+		first, count, next = summarizeGvarSparseContourAnchorsFrom(points, cursor, 5, 9)
+		if first != 0 || count != 2 || next != 6 {
+			t.Fatalf("second contour summary = (%d, %d), next=%d; want (0, 2), next=6", first, count, next)
+		}
+		cursor = next
+		first, count, next = summarizeGvarSparseContourAnchorsFrom(points, cursor, 12, 15)
+		if first != 2 || count != 1 || next != len(points) {
+			t.Fatalf("final contour summary = (%d, %d), next=%d; want (2, 1), next=%d", first, count, next, len(points))
+		}
+	})
 	tests := []struct {
 		name    string
 		points  []GlyphPoint
