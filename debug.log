@@ -6,12 +6,11 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   abe5d10bf..fdbf2e952  main       -> origin/main
-Updating abe5d10bf..fdbf2e952
+   98f851fb7..d0fe0d3de  main       -> origin/main
+Updating 98f851fb7..d0fe0d3de
 Fast-forward
- font_gvar.go |  5 +++--
- font_test.go | 27 +++++++++++++++++++++++++++
- 2 files changed, 30 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -69,7 +68,7 @@ Fast-forward
 === RUN   TestGvarSparseContourAnchorCursor
 --- PASS: TestGvarSparseContourAnchorCursor (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.084s
+ok  	github.com/jilieryuyi/go-headless	0.072s
 
 ===== exit 0 =====
 
