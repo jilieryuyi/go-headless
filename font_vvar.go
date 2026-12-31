@@ -9,7 +9,7 @@ import (
 
 type vvarTable struct {
 	store *itemVariationStore
-	maps [4]*deltaSetIndexMap
+	maps  [4]*deltaSetIndexMap
 }
 
 // parseVVARTable parses the VVAR 1.0 header and all four metric maps.
@@ -37,7 +37,7 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	// multiplying allocations for legal aliases.
 	type decodedMap struct {
 		mapping *deltaSetIndexMap
-		size int
+		size    int
 	}
 	// Reject map ranges that cross the Store boundary before decoding their
 	// entries; malformed aliased bytes must not mask the structural overlap.

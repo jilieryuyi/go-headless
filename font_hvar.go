@@ -75,10 +75,10 @@ func (m *deltaSetIndexMap) delta(store *itemVariationStore, glyph uint16, coordi
 }
 
 type hvarTable struct {
-	store *itemVariationStore
+	store      *itemVariationStore
 	advanceMap *deltaSetIndexMap
-	lsbMap *deltaSetIndexMap
-	rsbMap *deltaSetIndexMap
+	lsbMap     *deltaSetIndexMap
+	rsbMap     *deltaSetIndexMap
 }
 
 // itemVariationStoreEncodedLength returns the byte extent of a validated store.
@@ -108,7 +108,7 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 	// multiplying allocations for legal aliases.
 	type decodedMap struct {
 		mapping *deltaSetIndexMap
-		size int
+		size    int
 	}
 	// Reject map ranges that cross the Store boundary before decoding their
 	// entries; malformed aliased bytes must not mask the structural overlap.
