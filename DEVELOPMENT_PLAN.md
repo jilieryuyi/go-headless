@@ -39749,3 +39749,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** VERIFIED against `8b32490773411442b6d7b32be0d8127874ed28d3`.
 
 **Acceptance:** Every successful import response remains available to the expansion pass after ownership transfer, while each response body is still closed by exactly one owner.
+
+## Lifecycle Stage 2 — avoid joining independently closing contexts from Browser.Close (2027-01-01)
+
+- [x] Inspect the local full-suite failures and trace the reentrant deadlock: an independently started BrowserContext.Close dispatches PageClosing; its observer calls Browser.Close; Browser.Close then waits for that same context's closeDone, which cannot close until the observer returns.
+- [x] Change Browser.Close to publish closeDone only for contexts whose shutdown it claims. Do not join contexts already closing independently; their own BrowserContext.Done remains the completion barrier. Browser.Close still waits for contexts it closes itself, preserving BrowserContext.Close joining a Browser-owned shutdown.
+- [x] Reuse the existing TestBrowserContextCloseCanReenterBrowserClose regression in browser_test.go; no new test file or redundant test added.
+- [x] Inspect root debug.log Blob SHA def96ee6364560567166a254ab58ed15fbf4d890 (934,220 bytes): it pulled plan commit 2c7bf3af and ran gofmt checks, go vet (exit 0), and go test ./... (exit 1). The reentrant BrowserContext.Close test deadlocked; eight subsequent Page/Browser/BrowserContext close-wait tests also failed, consistent with the blocked lifecycle callback leaving the global callback-active guard set. TestPageEvalOverlapsNavigationAndUsesCommittedDocument independently failed cancellation classification (context deadline exceeded instead of context.Canceled).
+- [ ] Run the focused reentrant and concurrent-close regression set against the fix commit 5d300e3bbdac739b60dee4ce2d01c0532bd21ba2. Then run the overlapping Eval/navigation cancellation regression separately.
+- [ ] Resolve the Windows gofmt discrepancy: gofmt -d page.go continues to emit a whole-file diff while gofmt -d page_test.go is clean; go vet ./... passed. Investigate checkout line endings/core.autocrlf before modifying page.go formatting.
+
+**Status:** IMPLEMENTED; focused local verification pending.
+
+**Acceptance:** Browser.Close must not wait for a BrowserContext.Close that started independently and may be blocked inside a lifecycle callback re-entering Browser.Close. Browser.Close must still complete contexts whose shutdown it claimed, and independently closing contexts must retain their own Done completion signal.
+
+**Next focused command:**
+`go test -p 1 . -run '^(TestBrowserContextCloseCanReenterBrowserClose|TestPageConcurrentCloseWaitsForCleanup|TestBrowserConcurrentCloseWaitsForCleanup|TestBrowserCloseWaitsForConcurrentPageClose|TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement|TestPageConcurrentCloseWaitsForCleanupCompletion|TestBrowserContextConcurrentCloseWaitsForCleanupCompletion|TestBrowserContextCloseWaitsForConcurrentBrowserClose)$' -count=1 -v -timeout=180s`
+
