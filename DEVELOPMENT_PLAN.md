@@ -9043,3 +9043,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** COMPLETED. Root `debug.log` confirms formatting and the complete focused selector set passed. Log Blob SHA: `70e30b782acc0ef4a5a6a31d066c78b88167624d`. Production commit: `680413a5a5493472789fda29f31e773d0b6620c1`; regression commits: `89fdf31251e7d878de38f015c1c96c951681b6c2`, `ae9e1486b18b283f4b0fff3ca4c252f65ad2086f`, and `23e42f43c692474420d43b20071957e3eb5f60c0`.
 
 **Acceptance:** Flattened points preserve original contour order and exact contour-end offsets; empty contours and point-domain limits still fail before large scratch allocations; GVAR tuple and phantom results remain unchanged.
+
+
+## Font Stage 4955 — share GVAR output point storage across contours (2026-12-31)
+
+- [x] Allocate one contiguous output `[]GlyphPoint` for all varied outline points instead of one allocation per contour.
+- [x] Assign each result contour a three-index slice whose capacity is clipped at its own end, preventing append operations from crossing into the next contour.
+- [x] Preserve independent element mutation across disjoint contour ranges.
+- [x] Add a multi-contour regression that verifies clipped capacities and confirms mutation of one contour does not affect the next; keep it in `font_test.go`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run focused GVAR tuple application and shared-IUP tests.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with main commits before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit: `9647dc7857798deb4e9a956198809c16f5e2e99f`; regression commits: `a07b590d768b64df2c5cdf37b11e4d9430422745` and `71b000b20092726b94eb00934209a76bbdfd3ccc`. The result outline now owns a single point backing allocation while each contour's capacity is bounded to its own length.
+
+**Acceptance:** Returned contours retain the same point values and order, remain independently mutable, and cannot append into neighboring contour storage. Allocation count no longer grows with the number of contours for point storage.
