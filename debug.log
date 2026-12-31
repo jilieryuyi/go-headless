@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   598fe72a4..4ed67b2fc  main       -> origin/main
-Updating 598fe72a4..4ed67b2fc
+   5701d4594..3c2469799  main       -> origin/main
+Updating 5701d4594..3c2469799
 Fast-forward
- DEVELOPMENT_PLAN.md |  15 +++++++-
- font_gvar.go        | 106 +++++++++++++++++++++++++++++++---------------------
- 2 files changed, 77 insertions(+), 44 deletions(-)
+ DEVELOPMENT_PLAN.md | 13 +++++++++++++
+ font_gvar.go        | 16 ++++++++++++----
+ font_test.go        | 27 +++++++++++++++++++++++++++
+ 3 files changed, 52 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -27,6 +28,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleDeltaExpansion
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_anchors_seek_directly_to_a_late_active_contour
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_expansion_skips_zero-axis_accumulator_writes
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage
@@ -50,6 +52,7 @@ Fast-forward
 --- PASS: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_anchors_seek_directly_to_a_late_active_contour (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_expansion_skips_zero-axis_accumulator_writes (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage (0.00s)
@@ -71,6 +74,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.071s
+ok  	github.com/jilieryuyi/go-headless	0.075s
 
 ===== exit 0 =====
