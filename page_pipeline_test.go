@@ -25090,6 +25090,52 @@ func TestPageLifecycleRejectsLateMilestonesAfterClosingBegins(t *testing.T) {
 }
 
 
+
+// TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts verifies that
+// nested lifecycle notifications are drained in FIFO observer order even when
+// the queue repeatedly grows and compacts.
+func TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts(t *testing.T) {
+	const navigationCount = 256
+	page := &Page{}
+	var mu sync.Mutex
+	var calls []string
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		mu.Lock()
+		calls = append(calls, "first:"+string(event.Type))
+		mu.Unlock()
+		switch event.Type {
+		case PageLifecycleNavigationStarted:
+			page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleDOMContentLoaded, NavigationID: event.NavigationID, URL: event.URL})
+		case PageLifecycleLoadCompleted:
+			if event.NavigationID < navigationCount {
+				next := event.NavigationID + 1
+				page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: next, URL: event.URL})
+			}
+		}
+	})
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		mu.Lock()
+		calls = append(calls, "second:"+string(event.Type))
+		mu.Unlock()
+	})
+
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: 1, URL: "https://example.test/"})
+
+	mu.Lock()
+	defer mu.Unlock()
+	want := make([]string, 0, navigationCount*6)
+	for id := uint64(1); id <= navigationCount; id++ {
+		for _, eventType := range []PageLifecycleEventType{
+			PageLifecycleNavigationStarted, PageLifecycleDOMContentLoaded, PageLifecycleLoadCompleted,
+		} {
+			want = append(want, "first:"+string(eventType), "second:"+string(eventType))
+		}
+	}
+	if !reflect.DeepEqual(calls, want) {
+		t.Fatalf("lifecycle callback count/order mismatch: got %d callbacks, want %d", len(calls), len(want))
+	}
+}
+
 func TestPageLifecycleReentrantEventsPreserveObserverOrder(t *testing.T) {
 	page := &Page{}
 	var mu sync.Mutex
