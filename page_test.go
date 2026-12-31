@@ -27044,10 +27044,11 @@ type cancelOnCloseChildFrameFetcher struct {
 }
 
 func (f *cancelOnCloseChildFrameFetcher) Fetch(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-	payload := []byte("p { color: red; }")
+	payload := []byte("<html><head><link rel=\"stylesheet\" href=\"/root.css\"></head><body>child</body></html>")
 	status := http.StatusOK
 	var body io.ReadCloser = io.NopCloser(bytes.NewReader(payload))
 	if request.Kind == ResourceKindStylesheet {
+		payload = []byte("p { color: red; }")
 		status = http.StatusNotFound
 		body = &cancelOnCloseResourceBody{Reader: bytes.NewReader(payload), cancel: f.cancel}
 	}
