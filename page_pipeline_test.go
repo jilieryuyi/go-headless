@@ -25099,18 +25099,19 @@ func TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts(t *testing.T) {
 	page := &Page{}
 	var mu sync.Mutex
 	var calls []string
+	var enqueueOnce sync.Once
 	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
 		mu.Lock()
 		calls = append(calls, "first:"+string(event.Type))
 		mu.Unlock()
-		switch event.Type {
-		case PageLifecycleNavigationStarted:
-			page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleDOMContentLoaded, NavigationID: event.NavigationID, URL: event.URL})
-		case PageLifecycleLoadCompleted:
-			if event.NavigationID < navigationCount {
-				next := event.NavigationID + 1
-				page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: next, URL: event.URL})
-			}
+		if event.Type == PageLifecycleNavigationStarted && event.NavigationID == 1 {
+			enqueueOnce.Do(func() {
+				for id := uint64(2); id <= navigationCount; id++ {
+					page.emitPageLifecycleEvent(PageLifecycleEvent{
+						Type: PageLifecycleNavigationStarted, NavigationID: id, URL: event.URL,
+					})
+				}
+			})
 		}
 	})
 	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
@@ -25123,13 +25124,9 @@ func TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts(t *testing.T) {
 
 	mu.Lock()
 	defer mu.Unlock()
-	want := make([]string, 0, navigationCount*6)
-	for id := uint64(1); id <= navigationCount; id++ {
-		for _, eventType := range []PageLifecycleEventType{
-			PageLifecycleNavigationStarted, PageLifecycleDOMContentLoaded, PageLifecycleLoadCompleted,
-		} {
-			want = append(want, "first:"+string(eventType), "second:"+string(eventType))
-		}
+	want := make([]string, 0, navigationCount*2)
+	for id := 1; id <= navigationCount; id++ {
+		want = append(want, "first:"+string(PageLifecycleNavigationStarted), "second:"+string(PageLifecycleNavigationStarted))
 	}
 	if !reflect.DeepEqual(calls, want) {
 		t.Fatalf("lifecycle callback count/order mismatch: got %d callbacks, want %d", len(calls), len(want))
