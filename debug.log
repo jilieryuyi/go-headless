@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   b159fbaab..6ec1baf96  main       -> origin/main
-Updating b159fbaab..6ec1baf96
+   cb20130a7..bb361c155  main       -> origin/main
+Updating cb20130a7..bb361c155
 Fast-forward
- DEVELOPMENT_PLAN.md | 23 +++++++++++++++++++----
- font_gvar.go        |  6 +++++-
- font_test.go        | 25 +++++++++++++++++++++++++
- 3 files changed, 49 insertions(+), 5 deletions(-)
+ DEVELOPMENT_PLAN.md | 21 ++++++++++++++++++---
+ font_gvar.go        | 24 ++++++++++++++++--------
+ font_test.go        | 24 ++++++++++++++++++++++++
+ 3 files changed, 58 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
@@ -68,6 +68,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleDeltaExpansion
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags
@@ -85,6 +86,7 @@ Fast-forward
 --- PASS: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags (0.00s)
@@ -102,6 +104,6 @@ Fast-forward
 === RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.091s
+ok  	github.com/jilieryuyi/go-headless	0.088s
 
 ===== exit 0 =====
