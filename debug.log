@@ -5,22 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   1881853be..98874479f  main       -> origin/main
-Updating 1881853be..98874479f
-Fast-forward
- DEVELOPMENT_PLAN.md | 18 ++++++++++++++++++
- page_test.go        | 18 +++++++++++++++++-
- 2 files changed, 35 insertions(+), 1 deletion(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s =====
 === RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
-    page_test.go:6824: Eval completed before caller cancellation: goheadless: evaluate JavaScript: context deadline exceeded (since Eval start=5.0256937s, watcher signal=0s, request started=5.0004156s, response written=5.0004156s)
+    page_test.go:6824: Eval completed before caller cancellation: goheadless: evaluate JavaScript: context deadline exceeded (since Eval start=5.0256394s, watcher signal=0s, request started=5.000433s, response written=5.000433s)
 --- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	5.100s
+FAIL	github.com/jilieryuyi/go-headless	5.096s
 FAIL
 
 ===== exit 1 =====
