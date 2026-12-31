@@ -8656,6 +8656,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused GVAR IUP interpolation and sparse tuple application tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The inner interpolation loop now processes the open interval directly without rechecking the touched bitmap for points already known to be between consecutive anchors.
+**Status:** COMPLETED. The follow-up root `debug.log` (Blob SHA `93e848e3e17a670664313d9dc6e0c438de7e7f4c`) records `git pull` already up to date, gofmt exit 0, and all `TestOpenTypeGvarIUPContourInterpolation` subtests passing. The inner interpolation loop now processes the open interval directly without rechecking the touched bitmap for points already known to be between consecutive anchors.
 
 **Acceptance:** IUP anchor order, wraparound interval handling, zero/one/multiple touched-point cases, and X/Y results remain unchanged; focused IUP and sparse tuple tests pass.
+
+## Font Stage 4929 — specialize two-anchor IUP contours (2026-12-31)
+
+- [ ] Add a two-anchor fast path that locates the second touched point once and interpolates both cyclic open intervals directly, avoiding the general full-contour anchor-discovery scan.
+- [ ] Share the interval interpolation implementation with the general multi-anchor path so coordinate ordering, clamping, coincident-coordinate handling, and wide-delta rounding remain identical.
+- [ ] Preserve the zero-, one-, and all-touched fast paths and the existing IUP wrapper validation behavior.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contours with exactly two explicit anchors now bypass the general anchor-discovery pass; both intervals use the same extracted interpolation helper as multi-anchor contours.
+
+**Acceptance:** Two-anchor interpolation remains bit-for-bit equivalent for normal, reversed, coincident, and wraparound anchors; existing IUP and sparse tuple regression tests pass.
