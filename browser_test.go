@@ -1242,3 +1242,37 @@ func TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing(t *testing.T
 		t.Fatal("PageClosing wait did not receive the pending shutdown event")
 	}
 }
+
+
+// TestPageContextIsCanceledWhenPageCloses verifies caller-owned background work
+// can share the Page lifetime without depending on a navigation being active.
+func TestPageContextIsCanceledWhenPageCloses(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pageCtx := page.Context()
+	if pageCtx == nil {
+		t.Fatal("Page.Context returned nil")
+	}
+	if page.Context() != pageCtx {
+		t.Fatal("Page.Context returned a different context on repeated calls")
+	}
+	if err := pageCtx.Err(); err != nil {
+		t.Fatalf("Page context canceled before Close: %v", err)
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	if err := pageCtx.Err(); !errors.Is(err, context.Canceled) {
+		t.Fatalf("Page context error after Close = %v, want context.Canceled", err)
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
+}
