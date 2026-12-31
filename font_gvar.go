@@ -1490,7 +1490,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
-	var sparseContourTouched []bool
+	var sparseTouchedContours []int
 	var previousScalarTuple *decodedGvarTupleVariation
 	var previousScalar float64
 	previousScalarValid := false
@@ -1543,19 +1543,19 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			sparseX = make([]int64, len(flat)+4)
 			sparseY = make([]int64, len(flat)+4)
 			sparseTouched = make([]bool, len(flat)+4)
-			sparseContourTouched = make([]bool, len(ends))
+			sparseTouchedContours = make([]int, 0, len(ends))
 		}
 		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched); err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
-		// The decoded sparse point list is monotonic. Mark contours directly
-		// from its explicit point indices instead of scanning the entire
-		// point-domain touched bitmap once per tuple. IUP may fill other
-		// points in each marked contour, so accumulate that complete contour.
-		for i := range sparseContourTouched {
-			sparseContourTouched[i] = false
-		}
+		// The decoded sparse point list is monotonic. Record each touched
+		// contour once while walking that list; this avoids clearing a
+		// contour-sized bitmap and scanning every contour for every tuple.
+		// IUP may fill other points in a touched contour, so accumulation
+		// still visits the complete contour.
+		sparseTouchedContours = sparseTouchedContours[:0]
 		contourIndex := 0
+		previousContour := -1
 		for _, point := range tuple.points {
 			pointIndex := int(point)
 			if pointIndex >= len(flat) {
@@ -1564,19 +1564,20 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			for contourIndex < len(ends) && pointIndex >= ends[contourIndex] {
 				contourIndex++
 			}
-			if contourIndex < len(ends) {
-				sparseContourTouched[contourIndex] = true
+			if contourIndex < len(ends) && contourIndex != previousContour {
+				sparseTouchedContours = append(sparseTouchedContours, contourIndex)
+				previousContour = contourIndex
 			}
 		}
-		start := 0
-		for contourIndex, end := range ends {
-			if sparseContourTouched[contourIndex] {
-				for point := start; point < end; point++ {
-					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
-					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, sparseY[point], scalar)
-				}
+		for _, touchedContour := range sparseTouchedContours {
+			start := 0
+			if touchedContour > 0 {
+				start = ends[touchedContour-1]
 			}
-			start = end
+			for point := start; point < ends[touchedContour]; point++ {
+				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
+				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, sparseY[point], scalar)
+			}
 		}
 		// Phantom points are outside the contour domain and are never IUP
 		// interpolated, so only explicitly supplied phantom deltas apply.
