@@ -26532,3 +26532,78 @@ func TestPageNetworkEventContextSubscriptionUnregisters(t *testing.T) {
 		t.Fatalf("network observers after canceled registration = %d, want 0", remaining)
 	}
 }
+
+
+type resourceTaskTestFetcher struct {
+	err error
+}
+
+func (f resourceTaskTestFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	return &ResourceResponse{Request: request, Body: []byte("resource")}, nil
+}
+
+func TestFetchResourceTracksNavigationTaskOutcomes(t *testing.T) {
+	tracker := &resourceTaskTracker{}
+	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
+	requestURL, err := url.Parse("https://example.test/style.css")
+	if err != nil {
+		t.Fatalf("parse URL: %v", err)
+	}
+	request := ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet, Initiator: "link", Order: 3,
+		Method: http.MethodGet,
+	}
+
+	response, err := fetchResource(ctx, resourceTaskTestFetcher{}, request, 1024, NewResourceBudget(2048))
+	if err != nil {
+		t.Fatalf("successful fetch: %v", err)
+	}
+	if response == nil || string(response.Body) != "resource" {
+		t.Fatalf("successful response = %#v", response)
+	}
+
+	_, err = fetchResource(ctx, resourceTaskTestFetcher{err: errors.New("synthetic transport failure")}, request, 1024, NewResourceBudget(2048))
+	if err == nil || !strings.Contains(err.Error(), "synthetic transport failure") {
+		t.Fatalf("failed fetch error = %v", err)
+	}
+
+	tasks := tracker.snapshot()
+	if len(tasks) != 2 {
+		t.Fatalf("tracked task count = %d, want 2: %#v", len(tasks), tasks)
+	}
+	if tasks[0].ID != 1 || tasks[0].State != resourceTaskCompleted {
+		t.Fatalf("successful task = %#v, want completed task 1", tasks[0])
+	}
+	if tasks[1].ID != 2 || tasks[1].State != resourceTaskFailed ||
+		!strings.Contains(tasks[1].Err, "synthetic transport failure") {
+		t.Fatalf("failed task = %#v, want failed task 2 with transport error", tasks[1])
+	}
+	if tasks[0].Request.Kind != ResourceKindStylesheet ||
+		tasks[0].Request.URL == nil || tasks[0].Request.URL.String() != requestURL.String() ||
+		tasks[0].Request.Order != 3 {
+		t.Fatalf("tracked request metadata = %#v, want original stylesheet request", tasks[0].Request)
+	}
+}
+
+func TestFetchResourceMarksCanceledNavigationTask(t *testing.T) {
+	tracker := &resourceTaskTracker{}
+	ctx, cancel := context.WithCancel(context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker))
+	cancel()
+	requestURL, err := url.Parse("https://example.test/canceled.png")
+	if err != nil {
+		t.Fatalf("parse URL: %v", err)
+	}
+	_, fetchErr := fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{
+		URL: requestURL, Kind: ResourceKindImage, Initiator: "img",
+	}, 1024, NewResourceBudget(2048))
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+	}
+	tasks := tracker.snapshot()
+	if len(tasks) != 1 || tasks[0].State != resourceTaskCanceled {
+		t.Fatalf("canceled task snapshots = %#v, want one canceled task", tasks)
+	}
+}
