@@ -7835,8 +7835,19 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing subnormal ties-to-even test in `font_test.go` to exercise all four `big.Float` input rounding modes.
 - [x] Preserve exact halfway cases at 0.5, 1.5, and 2.5 minimum-subnormal units, for both signs, and assert the same nearest-even float64 result and signed-zero behavior regardless of input mode.
-- [ ] Run gofmt, the focused Stage 4877 regression, Stage 4859–4876 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused Stage 4877 regression, Stage 4859–4876 exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. The related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual paths were included in the full suite; no separate focused residual command was recorded.
+- [x] Inspect all root `debug*.log` files and correlate results with the tested commit. Only `debug.log` existed (Blob SHA `029dcb2911fa3706c888ddb75bf32b9efe0ae994`, 25,675,644 bytes), in debug commit `dd09b47e5c63c6752364f2e0c81a319112bf65ba`. Its `git pull` fast-forwarded from `899a06126` to `0f54ce7b9`, including Stage 4877 code commit `b5f467433147ba8c1392da9ddc7d0841b601fa17`. Gofmt, `go vet ./...`, focused Stage 4877, combined Stage 4859–4876 regressions, and full `go test -p 1 ./... -json -timeout=300s` all exited 0. JSONL recorded 19,077 run events, 19,081 pass events, 7 skips, 0 failures, and no malformed records. All 24 Stage 4877 leaf subtests ran and passed (25 events including the parent). CI ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `b5f467433147ba8c1392da9ddc7d0841b601fa17`. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED. Test commit: `b5f467433147ba8c1392da9ddc7d0841b601fa17`; validation log commit: `dd09b47e5c63c6752364f2e0c81a319112bf65ba`. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Exact subnormal halfway values select the even representable result, including signed zero, independently of the input `big.Float` rounding-mode metadata.
+
+
+## Font Stage 4878 — extend subnormal tie parity coverage (2026-12-31)
+
+- [x] Extend the existing `font_test.go` subnormal ties-to-even matrix from 0.5/1.5/2.5 to include 3.5/4.5/5.5 minimum-subnormal units, covering both even and odd retained significands.
+- [ ] Run gofmt, the focused Stage 4878 regression, Stage 4859–4877 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `5da9c063ee2a46091ee2d14e3259de28d963c35e`. The existing test now covers 48 leaf combinations (6 tie points × 2 signs × 4 input modes). No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Additional exact subnormal ties round to the nearest even representable subnormal for both signs, independently of input rounding-mode metadata.
