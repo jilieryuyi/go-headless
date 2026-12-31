@@ -6,16 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   7bc92115c..890fed044  main       -> origin/main
-Updating 7bc92115c..890fed044
+   4a3659fd5..e1ae83902  main       -> origin/main
+Updating 4a3659fd5..e1ae83902
 Fast-forward
- DEVELOPMENT_PLAN.md | 12 ++++++++++++
- page_pipeline.go    |  4 ++--
- 2 files changed, 14 insertions(+), 2 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+ DEVELOPMENT_PLAN.md   | 24 ++++++++++++++++++------
+ page_pipeline.go      |  2 ++
+ page_pipeline_test.go | 12 +++++++++++-
+ 3 files changed, 31 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
@@ -23,13 +20,48 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestResourceTaskPublicSnapshotsRedactRequestCredentials|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
+--- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
+    page_test.go:6772: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
+--- FAIL: TestPageConcurrentCloseWaitsForCleanup (0.00s)
+    page_test.go:9291: concurrent Close returned before cleanup could proceed: <nil>
+--- FAIL: TestBrowserConcurrentCloseWaitsForCleanup (0.00s)
+    page_test.go:13513: concurrent Browser.Close returned before cleanup completed: <nil>
+--- FAIL: TestBrowserCloseWaitsForConcurrentPageClose (0.00s)
+    page_test.go:13688: Browser.Close returned before the in-progress Page.Close cleanup: <nil>
+--- FAIL: TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement (0.00s)
+    page_test.go:23701: concurrent Page.Close returned before sibling Runtime retirement: <nil>
+--- FAIL: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.00s)
+    page_test.go:27013: old child navigation error = <nil>, want superseded navigation error
+--- FAIL: TestPageConcurrentCloseWaitsForCleanupCompletion (0.00s)
+    page_test.go:44984: concurrent Page.Close returned before first cleanup completed: <nil>
+--- FAIL: TestBrowserContextConcurrentCloseWaitsForCleanupCompletion (0.00s)
+    page_test.go:45060: concurrent BrowserContext.Close returned before cleanup completed: <nil>
+--- FAIL: TestBrowserCloseWaitsForConcurrentBrowserContextClose (0.02s)
+    page_test.go:45163: Browser.Close returned before the overlapping Page/Context cleanup: <nil>
+--- FAIL: TestBrowserContextCloseWaitsForConcurrentBrowserClose (0.00s)
+    page_test.go:45245: BrowserContext.Close returned before Browser-owned Page cleanup: <nil>
+--- FAIL: TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup (0.00s)
+    page_test.go:45361: Browser.Close returned while both contexts were still cleaning up: <nil>
+FAIL
+exit status 1
+FAIL	github.com/jilieryuyi/go-headless	38.517s
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go page_pipeline_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestResourceTaskPublicSnapshotsRedactRequestCredentials|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot)$' -count=1 -v -timeout=180s =====
 === RUN   TestPageResourceTaskEventsReportStartedAndCompletedSnapshots
 --- PASS: TestPageResourceTaskEventsReportStartedAndCompletedSnapshots (0.00s)
 === RUN   TestResourceTaskPublicSnapshotsRedactRequestCredentials
 --- PASS: TestResourceTaskPublicSnapshotsRedactRequestCredentials (0.00s)
 === RUN   TestPageResourceTaskEventsReportFailureAndCancellation
 --- PASS: TestPageResourceTaskEventsReportFailureAndCancellation (0.00s)
+=== RUN   TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated
+--- PASS: TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated (0.00s)
 === RUN   TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot
 --- PASS: TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot (0.00s)
 === RUN   TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot
@@ -39,6 +71,6 @@ Fast-forward
 === RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
 --- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.090s
+ok  	github.com/jilieryuyi/go-headless	0.108s
 
 ===== exit 0 =====
