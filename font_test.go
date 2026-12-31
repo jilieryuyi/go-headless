@@ -25642,6 +25642,51 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 		}
 	})
 
+	t.Run("secondary compensation preserves a subnormal residual across large correction cancellation", func(t *testing.T) {
+		const largeCount = 32767
+		regionIndices := make([]uint16, 0, largeCount*2+1)
+		deltas := make([]int32, 0, largeCount*2+1)
+		for i := 0; i < largeCount; i++ {
+			regionIndices = append(regionIndices, 0)
+			deltas = append(deltas, math.MaxInt32)
+		}
+		regionIndices = append(regionIndices, 1)
+		deltas = append(deltas, 1)
+		for i := 0; i < largeCount; i++ {
+			regionIndices = append(regionIndices, 0)
+			deltas = append(deltas, -math.MaxInt32)
+		}
+		if len(regionIndices) != 65535 {
+			t.Fatalf("variation region slot count = %d, want maximum uint16 count 65535", len(regionIndices))
+		}
+
+		smallest := math.SmallestNonzeroFloat64
+		store := &itemVariationStore{
+			AxisCount: 2,
+			Regions: []variationRegion{
+				{Axes: []variationRegionAxis{
+					{Start: 0, Peak: 1, End: 1},
+					{Start: 0, Peak: 0, End: 0},
+				}},
+				{Axes: []variationRegionAxis{
+					{Start: 0, Peak: 0, End: 0},
+					{Start: 0, Peak: 1, End: 1},
+				}},
+			},
+			Data: []itemVariationData{{
+				RegionIndices: regionIndices,
+				Deltas:        [][]int32{deltas},
+			}},
+		}
+		got, err := store.evaluateDelta(0, 0, []float64{0.1, smallest})
+		if err != nil {
+			t.Fatalf("evaluateDelta with a subnormal secondary-compensation residual: %v", err)
+		}
+		if got != smallest {
+			t.Fatalf("evaluateDelta after large correction cancellation = %.17g, want %.17g", got, smallest)
+		}
+	})
+
 	t.Run("compensated accumulation preserves a subnormal term between large cancellations", func(t *testing.T) {
 		const largeCount = 32767
 		regionIndices := make([]uint16, 0, largeCount*2+1)
