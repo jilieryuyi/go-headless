@@ -39803,3 +39803,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Next focused command:**
 `go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
+
+
+## Eval caller cancellation delivery — 2027-01-01
+
+- [x] Inspect the latest root `debug.log` (Blob SHA `cfe191b199263491564e347a0ab772f636985d53`): the focused overlap test still failed after approximately 5.03 seconds, returning the internal script deadline instead of `context.Canceled`. The log pulled through plan commit `7a5be4cdef55858a0078aa95b8ffa930ba891ce`, so it tested production commit `d4a33302eaaa0ff2fb4f06597a2ed55b1ddfd1d3`; command exit 1.
+- [x] Trace the owner watcher and separate the original caller context from the derived per-script timeout context. The owner previously observed only the derived context during execution; the new request path accepts an explicit interrupt context and watches the caller context directly.
+- [x] Update `Page.Eval` to pass both its bounded execution context and the original caller context to the Runtime owner. Preserve the per-script timeout for calls whose caller context remains active.
+- [ ] Run the focused Eval/navigation cancellation regression and adjacent Runtime-owner interruption/cancellation tests against the new production commit.
+- [ ] Inspect the next root `debug*.log` files and correlate their blob SHAs and tested source commits. Do not count the earlier failing log as evidence for this fix.
+- [ ] If cancellation remains delayed, capture the new goroutine/owner state and continue tracing the VM interrupt handoff; do not mark the issue resolved based on error precedence alone.
+
+**Status:** IN_PROGRESS. A direct caller-context interrupt path has been implemented; local verification is pending.
+
+**Next focused command:**
+`go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
