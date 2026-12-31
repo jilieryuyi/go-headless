@@ -7696,6 +7696,6 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Preserve a negative-zero sign when the exact `big.Float` input is zero, without changing nonzero subnormal or normal rounding.
 - [ ] Run gofmt, the focused signed-zero regression, Stage 4859–4863 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production fix and regression are being committed directly to `main`. No new test file or dependency is added.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production fix: `6a82d68643c9f77e00496762c35f690517b0d9d4`. Regression: `960e93d2b92e35f90355335dd39fbbe90d66f7f0`. No new test file or dependency was added.
 
 **Acceptance:** Exact negative zero remains negative zero through the final float64 conversion, while positive zero remains positive zero and all nonzero rounding behavior remains unchanged.
