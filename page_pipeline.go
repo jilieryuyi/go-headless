@@ -591,6 +591,9 @@ func closeResourceFetchResults(results []resourceFetchResult) {
 
 // fetchResource gives custom fetchers an isolated request and response boundary.
 func fetchResource(ctx context.Context, fetcher ResourceFetcher, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	var taskErr error
+	finishTask := resourceTaskTrackerFromContext(ctx).start(request)
+	defer func() { finishTask(taskErr) }()
 	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
 	if response != nil {
 		// Fetch transfers ownership of its response body when it returns a
@@ -598,7 +601,11 @@ func fetchResource(ctx context.Context, fetcher ResourceFetcher, request Resourc
 		defer closeResourceResponseBody(response)
 	}
 	if err != nil {
-		return nil, redactResourceFetchError(err)
+		taskErr = redactResourceFetchError(err)
+		return nil, taskErr
+	}
+	if response == nil {
+		taskErr = errResourceFetcherEmptyResponse
 	}
 	return cloneResourceResponse(response), nil
 }
@@ -4085,7 +4092,91 @@ func resolveResourceURL(base *url.URL, raw string) *url.URL {
 }
 
 // navigationCandidate owns all state that is not yet visible through Page.
+type resourceTaskState uint8
+
+const (
+	resourceTaskPending resourceTaskState = iota
+	resourceTaskCompleted
+	resourceTaskFailed
+	resourceTaskCanceled
+)
+
+type resourceTaskSnapshot struct {
+	ID      uint64
+	Request ResourceRequest
+	State   resourceTaskState
+	Err     string
+}
+
+type resourceTaskTracker struct {
+	mu     sync.Mutex
+	nextID uint64
+	tasks  []resourceTaskSnapshot
+}
+
+type resourceTaskTrackerContextKey struct{}
+
+func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
+	if t == nil {
+		return func(error) {}
+	}
+	t.mu.Lock()
+	t.nextID++
+	id := t.nextID
+	t.tasks = append(t.tasks, resourceTaskSnapshot{
+		ID: id, Request: cloneResourceRequest(request), State: resourceTaskPending,
+	})
+	t.mu.Unlock()
+
+	var once sync.Once
+	return func(err error) {
+		once.Do(func() {
+			t.mu.Lock()
+			for i := range t.tasks {
+				if t.tasks[i].ID != id {
+					continue
+				}
+				switch {
+				case err == nil:
+					t.tasks[i].State = resourceTaskCompleted
+				case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+					t.tasks[i].State = resourceTaskCanceled
+					t.tasks[i].Err = err.Error()
+				default:
+					t.tasks[i].State = resourceTaskFailed
+					t.tasks[i].Err = redactResourceFetchError(err).Error()
+				}
+				break
+			}
+			t.mu.Unlock()
+		})
+	}
+}
+
+func (t *resourceTaskTracker) snapshot() []resourceTaskSnapshot {
+	if t == nil {
+		return nil
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	result := make([]resourceTaskSnapshot, len(t.tasks))
+	copy(result, t.tasks)
+	for i := range result {
+		result[i].Request = cloneResourceRequest(result[i].Request)
+	}
+	return result
+}
+
+func resourceTaskTrackerFromContext(ctx context.Context) *resourceTaskTracker {
+	if ctx == nil {
+		return nil
+	}
+	tracker, _ := ctx.Value(resourceTaskTrackerContextKey{}).(*resourceTaskTracker)
+	return tracker
+}
+
 type navigationCandidate struct {
+	resourceTasks    *resourceTaskTracker
 	observerFrame    *Frame
 	observerSequence uint64
 	sequence         uint64
@@ -4108,8 +4199,9 @@ func newNavigationCandidate(parent context.Context, sequence uint64) (*navigatio
 	if parent == nil {
 		return nil, errors.New("goheadless: navigation context must not be nil")
 	}
-	ctx, cancel := context.WithCancel(parent)
-	return &navigationCandidate{sequence: sequence, ctx: ctx, cancel: cancel, budget: NewResourceBudget(32 << 20)}, nil
+	tracker := &resourceTaskTracker{}
+	ctx, cancel := context.WithCancel(context.WithValue(parent, resourceTaskTrackerContextKey{}, tracker))
+	return &navigationCandidate{sequence: sequence, ctx: ctx, cancel: cancel, budget: NewResourceBudget(32 << 20), resourceTasks: tracker}, nil
 }
 
 func (c *navigationCandidate) close() {
