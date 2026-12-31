@@ -510,3 +510,95 @@ func TestBrowserContextCloseCanReenterBrowserClose(t *testing.T) {
 		t.Fatalf("repeated Browser.Close: %v", err)
 	}
 }
+
+// TestBrowserAndContextDoneChannelsPublishShutdownCompletion verifies the
+// stable Done channels are available before Close and close only after each
+// owner's synchronous teardown, including lifecycle observer callbacks.
+func TestBrowserAndContextDoneChannelsPublishShutdownCompletion(t *testing.T) {
+	t.Run("context", func(t *testing.T) {
+		browser, err := New()
+		if err != nil {
+			t.Fatal(err)
+		}
+		browserContext, err := browser.NewContext()
+		if err != nil {
+			t.Fatal(err)
+		}
+		page, err := browserContext.NewPage()
+		if err != nil {
+			t.Fatal(err)
+		}
+		done := browserContext.Done()
+		if done == nil {
+			t.Fatal("BrowserContext.Done returned nil before Close")
+		}
+		callbackObservedOpen := false
+		page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+			if event.Type == PageLifecyclePageClosing {
+				select {
+				case <-done:
+					t.Error("BrowserContext.Done closed before PageClosing observer returned")
+				default:
+					callbackObservedOpen = true
+				}
+			}
+		})
+		if err := browserContext.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if !callbackObservedOpen {
+			t.Fatal("PageClosing observer did not observe the context as still closing")
+		}
+		if browserContext.Done() != done {
+			t.Fatal("BrowserContext.Done returned a different channel after Close")
+		}
+		select {
+		case <-done:
+		default:
+			t.Fatal("BrowserContext.Done was not closed after Close returned")
+		}
+		if err := browser.Close(); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("browser", func(t *testing.T) {
+		browser, err := New()
+		if err != nil {
+			t.Fatal(err)
+		}
+		page, err := browser.NewPage()
+		if err != nil {
+			t.Fatal(err)
+		}
+		done := browser.Done()
+		if done == nil {
+			t.Fatal("Browser.Done returned nil before Close")
+		}
+		callbackObservedOpen := false
+		page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+			if event.Type == PageLifecyclePageClosing {
+				select {
+				case <-done:
+					t.Error("Browser.Done closed before PageClosing observer returned")
+				default:
+					callbackObservedOpen = true
+				}
+			}
+		})
+		if err := browser.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if !callbackObservedOpen {
+			t.Fatal("PageClosing observer did not observe the browser as still closing")
+		}
+		if browser.Done() != done {
+			t.Fatal("Browser.Done returned a different channel after Close")
+		}
+		select {
+		case <-done:
+		default:
+			t.Fatal("Browser.Done was not closed after Close returned")
+		}
+	})
+}
