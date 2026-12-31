@@ -8001,4 +8001,6 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. No new test file or dependency.
 
+**Log audit (2026-12-31):** The only root-level debug*.log is debug.log (Blob SHA bf347f0ac74994bf56716583d0b980190263f8bd, 40,055 bytes). It pulled Stage 4888 commit 2e10c2486, but the recorded go test selector exercised Stage 4887 simple-glyph tests rather than the composite application tests. gofmt and go vet exited 0, but Stage 4888's focused test remains unverified; do not close this stage until the composite selector is present in a fresh local log.
+
 **Acceptance:** Composite component pseudo-point and phantom-point deltas use the same residual-preserving accumulation contract as simple glyph outline points.
