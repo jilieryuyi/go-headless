@@ -47626,6 +47626,31 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			})
 		}
 	})
+	t.Run("phantom-only sparse X-only and Y-only deltas skip the untouched axis", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			point uint16
+			x, y int16
+			want GlyphPoint
+		}{
+			{name: "X-only", point: 0, x: 13, want: GlyphPoint{X: 13}},
+			{name: "Y-only", point: 1, y: -17, want: GlyphPoint{Y: -17}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				tuple := decodedGvarTupleVariation{
+					peak: []float64{1}, points: []uint16{tc.point},
+					xDeltas: []int16{tc.x}, yDeltas: []int16{tc.y},
+				}
+				_, phantom, err := applyGvarTupleVariationsToOutline(GlyphOutline{}, []decodedGvarTupleVariation{tuple}, []float64{1})
+				if err != nil {
+					t.Fatalf("apply phantom-only %s tuple: %v", tc.name, err)
+				}
+				if phantom[tc.point] != tc.want {
+					t.Fatalf("%s phantom delta = %#v, want %#v", tc.name, phantom[tc.point], tc.want)
+				}
+			})
+		}
+	})
 	t.Run("phantom-only sparse expansion allocates only its result", func(t *testing.T) {
 		tuple := &decodedGvarTupleVariation{
 			points:  []uint16{0, 0, 2},
