@@ -7173,3 +7173,15 @@ go vet ./...
 ```sh
 go test -p 1 ./... -json -timeout=300s
 ```
+
+
+## Font Stage 4822 — restrict avar 2.0 no-variation handling to the exact sentinel pair (2026-12-31)
+
+- [x] Reuse the existing two-axis avar 2.0 fixture and existing `font_test.go`; do not add a test file.
+- [x] Add adjacent-boundary cases for `(0xFFFF, 0xFFFE)` and `(0xFFFE, 0xFFFF)` using a four-byte DeltaSetIndexMap entry.
+- [x] Assert that only the exact `(0xFFFF, 0xFFFF)` pair is treated as no variation; both near-sentinel pairs must still fail ItemVariationStore outer-index validation.
+- [ ] Run formatting, the exact near-sentinel regression, the exact no-variation sentinel regression, related avar/index-map/variation-coordinate groups, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — regression coverage and plan entry committed directly to `main`; local verification is pending.
+
+**Acceptance:** The no-variation sentinel comparison is exact. Neither a maximum outer index with a nonmaximum inner index nor a nonmaximum outer index with a maximum inner index may be silently accepted.

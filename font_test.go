@@ -34775,6 +34775,55 @@ func TestNormalizeVariationCoordinatesAvar2AxisIndexMapNoVariationSentinel(t *te
 	}
 }
 
+
+// TestNormalizeVariationCoordinatesAvar2RejectsNearSentinelVariationIndices
+// verifies that only the exact (0xFFFF, 0xFFFF) pair is treated as having
+// no variation data. Either adjacent pair remains an invalid store reference.
+func TestNormalizeVariationCoordinatesAvar2RejectsNearSentinelVariationIndices(t *testing.T) {
+	cases := []struct {
+		name  string
+		outer uint16
+		inner uint16
+	}{
+		{name: "maximum outer with nonmaximum inner", outer: 0xffff, inner: 0xfffe},
+		{name: "nonmaximum outer with maximum inner", outer: 0xfffe, inner: 0xffff},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildTwoAxisAvar2TestFont()
+			avarOffset := int(font.tables["avar"].Offset)
+			oldAvar := font.data[avarOffset : avarOffset+int(font.tables["avar"].Length)]
+			axisMapOffset := int(binary.BigEndian.Uint32(oldAvar[36:40]))
+			storeOffset := int(binary.BigEndian.Uint32(oldAvar[40:44]))
+
+			// Format 0, four-byte entries, sixteen inner-index bits.
+			// The first axis references the valid (0,0) delta set.
+			packed := uint32(tc.outer)<<16 | uint32(tc.inner)
+			axisMap := []byte{
+				0, 0x3f, 0, 2,
+				0, 0, 0, 0,
+				byte(packed >> 24), byte(packed >> 16), byte(packed >> 8), byte(packed),
+			}
+			newStoreOffset := axisMapOffset + len(axisMap)
+			avar := make([]byte, newStoreOffset+len(oldAvar)-storeOffset)
+			copy(avar[:axisMapOffset], oldAvar[:axisMapOffset])
+			copy(avar[axisMapOffset:newStoreOffset], axisMap)
+			copy(avar[newStoreOffset:], oldAvar[storeOffset:])
+			binary.BigEndian.PutUint32(avar[36:40], uint32(axisMapOffset))
+			binary.BigEndian.PutUint32(avar[40:44], uint32(newStoreOffset))
+
+			font.data = append(append([]byte(nil), font.data[:avarOffset]...), avar...)
+			font.tables["avar"] = FontTable{Offset: uint32(avarOffset), Length: uint32(len(avar))}
+			if _, err := font.NormalizeVariationCoordinates(map[string]float64{
+				"wght": 125,
+				"wdth": 125,
+			}); err == nil || !strings.Contains(err.Error(), "outer index") {
+				t.Fatalf("near-sentinel VariationIndex (%d, %d) error = %v, want out-of-range outer-index error", tc.outer, tc.inner, err)
+			}
+		})
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2EvaluatesEveryAxisAgainstOneIntermediateVector(t *testing.T) {
 	font := buildTwoAxisAvar2TestFont()
 	avarOffset := int(font.tables["avar"].Offset)
