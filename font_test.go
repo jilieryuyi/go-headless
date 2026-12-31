@@ -76304,14 +76304,14 @@ func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 
 	store := &itemVariationStore{
 		AxisCount: 1,
-		Regions:   []variationRegion{region},
+		Regions:   regions,
 		Data: []itemVariationData{{
 			RegionIndices: regionIndices,
 			Deltas:        [][]int32{deltas},
 		}},
 	}
 	coordinate := 1.0 / 640.0
-	scalar, err := variationRegionScalar(region, []float64{coordinate})
+	scalar, err := variationRegionScalar(regions[1], []float64{coordinate})
 	if err != nil {
 		t.Fatalf("evaluate product-residual region scalar: %v", err)
 	}
