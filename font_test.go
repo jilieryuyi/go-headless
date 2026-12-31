@@ -78250,3 +78250,68 @@ func TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget(t *testing.T) {
 		t.Fatal("accepted sparse tuple point count above the decoded-value budget")
 	}
 }
+
+
+func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		tuple      decodedGvarTupleVariation
+		wantActive bool
+		wantError  bool
+	}{
+		{
+			name: "duplicate runs cancel",
+			tuple: decodedGvarTupleVariation{
+				points: []uint16{1, 1, 3, 3},
+				xDeltas: []int16{7, -7, -9, 9},
+				yDeltas: []int16{4, -4, 2, -2},
+			},
+		},
+		{
+			name: "nonzero duplicate run contributes",
+			tuple: decodedGvarTupleVariation{
+				points: []uint16{1, 1, 3},
+				xDeltas: []int16{7, -2, 0},
+				yDeltas: []int16{4, 1, 0},
+			},
+			wantActive: true,
+		},
+		{
+			name: "out-of-domain point after contribution is rejected",
+			tuple: decodedGvarTupleVariation{
+				points: []uint16{1, 4},
+				xDeltas: []int16{1, 1},
+				yDeltas: []int16{0, 0},
+			},
+			wantError: true,
+		},
+		{
+			name: "descending point indices are rejected",
+			tuple: decodedGvarTupleVariation{
+				points: []uint16{2, 1},
+				xDeltas: []int16{1, 1},
+				yDeltas: []int16{0, 0},
+			},
+			wantError: true,
+		},
+		{
+			name: "point and delta count mismatch is rejected",
+			tuple: decodedGvarTupleVariation{
+				points: []uint16{1},
+				xDeltas: []int16{1, 1},
+				yDeltas: []int16{0},
+			},
+			wantError: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			gotActive, err := gvarTupleHasNonzeroCombinedSparseDeltas(4, &tc.tuple, "sparse duplicate delta sum exceeds platform int range")
+			if (err != nil) != tc.wantError {
+				t.Fatalf("scan error = %v, wantError %v", err, tc.wantError)
+			}
+			if err == nil && gotActive != tc.wantActive {
+				t.Fatalf("scan contribution = %v, want %v", gotActive, tc.wantActive)
+			}
+		})
+	}
+}
