@@ -89,6 +89,7 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 	if !ok {
 		return nil, errors.New("goheadless: invalid font size")
 	}
+	var err error
 	var edges []outlineEdge
 	minX, minY, maxX, maxY := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
 	pen := 0.0
@@ -319,8 +320,10 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		result.Ascent = math.Max(result.Ascent, shaped.Ascent)
 		result.Descent = math.Max(result.Descent, shaped.Descent)
 		result.LineGap = math.Max(result.LineGap, shaped.LineGap)
-		for i := range shaped.Clusters {
-			shaped.Clusters[i].Font = run.font
+		if run.font != s.fonts[0] {
+			for i := range shaped.Clusters {
+				shaped.Clusters[i].Font = run.font
+			}
 		}
 		result.Clusters = append(result.Clusters, shaped.Clusters...)
 	}
@@ -342,6 +345,9 @@ func splitSFNTGraphemeClusters(text string) []string {
 	clusters := make([]string, 0, len(runes))
 	start := 0
 	regionalCount := 0
+	if isRegionalIndicator(runes[0]) {
+		regionalCount = 1
+	}
 	joinNext := false
 	for i := 1; i < len(runes); i++ {
 		prev, current := runes[i-1], runes[i]
