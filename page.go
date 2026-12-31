@@ -56,6 +56,7 @@ type Page struct {
 	lifecycle                        pageLifecycleController
 	closed                           bool
 	closeDone                        chan struct{}
+	closeTeardownDone                 chan struct{}
 	pageClosedEventEmitted           bool
 	lifetimeCtx                      context.Context
 	cancelLifetime                   context.CancelFunc
@@ -4355,8 +4356,8 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 }
 
 // Done returns a stable channel that closes after Page teardown and both terminal
-// lifecycle notifications have been dispatched. Repeated Close calls do not wait
-// for the first caller; use Done when teardown completion must be observed.
+// lifecycle notifications have been dispatched. Close waits for synchronous teardown,
+// while Done also observes any in-flight navigation unwinding after shutdown begins.
 func (p *Page) Done() <-chan struct{} {
 	if p == nil {
 		return nil
@@ -4379,14 +4380,17 @@ func (p *Page) Close() error {
 	if p.closeDone == nil {
 		p.closeDone = make(chan struct{})
 	}
+	if p.closeTeardownDone == nil {
+		p.closeTeardownDone = make(chan struct{})
+	}
 	if p.closed {
-		done := p.closeDone
+		teardownDone := p.closeTeardownDone
 		p.navigation.mu.Unlock()
 		if pageLifecycleCallbacksActive() {
 			return nil
 		}
-		if done != nil {
-			<-done
+		if teardownDone != nil {
+			<-teardownDone
 		}
 		return nil
 	}
@@ -4550,7 +4554,14 @@ func (p *Page) Close() error {
 		}
 	}
 	// When navigations are active, the last transaction to unwind publishes
-	// PageClosed itself before signaling its caller.
+	// PageClosed itself before signaling its caller. Synchronous teardown has
+	// nevertheless completed at this point, so concurrent Close callers may
+	// return without waiting for an arbitrary in-flight fetcher to unwind.
+	p.navigation.mu.Lock()
+	if p.closeTeardownDone != nil {
+		close(p.closeTeardownDone)
+	}
+	p.navigation.mu.Unlock()
 	return nil
 }
 
