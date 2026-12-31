@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"strings"
 	"math"
+	"strings"
 	"unicode"
 	"unicode/utf8"
 )

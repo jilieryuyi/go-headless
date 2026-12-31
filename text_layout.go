@@ -11,11 +11,11 @@ import (
 
 // TextFragment is a measured, positioned run fragment within a line.
 type TextFragment struct {
-	Text   string
-	Style  TextStyle
-	X      float64
-	Width  float64
-	Ascent float64
+	Text    string
+	Style   TextStyle
+	X       float64
+	Width   float64
+	Ascent  float64
 	Descent float64
 	// SourceSpans maps each shaped cluster back to its UTF-8 byte range in
 	// the originating InlineTextItem. X is relative to the containing line.
@@ -32,20 +32,20 @@ type TextSourceSpan struct {
 	Text string
 	// Direction is the resolved bidi run direction for this visual cluster.
 	// It may differ from the paragraph's CSS direction (for example, digits in RTL text).
-	Direction string
-	InlineItemIndex int
-	StartByte       int
-	EndByte         int
-	X               float64
-	Width           float64
-	GlyphXOffset    float64
-	GlyphYOffset    float64
-	VerticalAdvance float64
-	BreakAfter bool
-	GlyphID uint16
-	HasGlyph bool
-	Font *FontContainer
-	LigatureComponents []string
+	Direction                string
+	InlineItemIndex          int
+	StartByte                int
+	EndByte                  int
+	X                        float64
+	Width                    float64
+	GlyphXOffset             float64
+	GlyphYOffset             float64
+	VerticalAdvance          float64
+	BreakAfter               bool
+	GlyphID                  uint16
+	HasGlyph                 bool
+	Font                     *FontContainer
+	LigatureComponents       []string
 	LigatureSpanContinuation bool
 	// SourceRanges resolve this normalized cluster range to original DOM
 	// text-node byte ranges. Collapsed whitespace may have multiple origins.
@@ -55,12 +55,12 @@ type TextSourceSpan struct {
 // TextHit identifies the logical source boundary nearest a visual x-coordinate.
 // SourceRanges retains every DOM text-node contribution to a normalized cluster.
 type TextHit struct {
-	InlineItemIndex int
-	ByteOffset int
-	SourceNodeID int
+	InlineItemIndex  int
+	ByteOffset       int
+	SourceNodeID     int
 	SourceByteOffset int
-	Trailing bool
-	SourceRanges []InlineTextSourceRange
+	Trailing         bool
+	SourceRanges     []InlineTextSourceRange
 }
 
 // HitTest maps a line-relative x-coordinate to the nearest shaped-cluster edge.
@@ -77,9 +77,15 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
 			span := &fragment.SourceSpans[spanIndex]
 			left := span.X
 			right := span.X + span.Width
-			if right < left { left, right = right, left }
+			if right < left {
+				left, right = right, left
+			}
 			distance := 0.0
-			if x < left { distance = left - x } else if x > right { distance = x - right }
+			if x < left {
+				distance = left - x
+			} else if x > right {
+				distance = x - right
+			}
 			if selected == nil || distance < bestDistance {
 				selected = span
 				selectedStyle = fragment.Style
@@ -87,7 +93,9 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
 			}
 		}
 	}
-	if selected == nil { return TextHit{}, false }
+	if selected == nil {
+		return TextHit{}, false
+	}
 	span := selected
 	midpoint := span.X + span.Width/2
 	rtl := strings.EqualFold(strings.TrimSpace(span.Direction), "rtl")
@@ -98,21 +106,29 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
 		}
 	}
 	trailing := x >= midpoint
-	if rtl { trailing = !trailing }
+	if rtl {
+		trailing = !trailing
+	}
 	offset := span.StartByte
-	if trailing { offset = span.EndByte }
+	if trailing {
+		offset = span.EndByte
+	}
 	hit := TextHit{
 		InlineItemIndex: span.InlineItemIndex,
-		ByteOffset: offset,
-		Trailing: trailing,
-		SourceRanges: append([]InlineTextSourceRange(nil), span.SourceRanges...),
+		ByteOffset:      offset,
+		Trailing:        trailing,
+		SourceRanges:    append([]InlineTextSourceRange(nil), span.SourceRanges...),
 	}
 	if len(hit.SourceRanges) > 0 {
 		source := hit.SourceRanges[0]
-		if trailing { source = hit.SourceRanges[len(hit.SourceRanges)-1] }
+		if trailing {
+			source = hit.SourceRanges[len(hit.SourceRanges)-1]
+		}
 		hit.SourceNodeID = source.SourceNodeID
 		hit.SourceByteOffset = source.SourceStartByte
-		if trailing { hit.SourceByteOffset = source.SourceEndByte }
+		if trailing {
+			hit.SourceByteOffset = source.SourceEndByte
+		}
 		if source.SourceEndByte-source.SourceStartByte == source.TextEndByte-source.TextStartByte {
 			hit.SourceByteOffset = source.SourceStartByte + offset - source.TextStartByte
 		}
@@ -120,61 +136,68 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
 	return hit, true
 }
 
-
 // CaretX maps an exact logical cluster boundary to its visual line-relative x-coordinate.
- // trailing selects the logical trailing edge of a cluster; false selects its
- // logical leading edge. This affinity is required at bidi boundaries where one
- // logical offset can have two distinct visual caret positions. Offsets inside a
- // shaped cluster are rejected; UTF-8 bytes are not independent caret positions.
- func (line TextLine) CaretX(inlineItemIndex, byteOffset int, trailing bool) (float64, bool) {
- 	for fragmentIndex := range line.Fragments {
- 		fragment := &line.Fragments[fragmentIndex]
- 		for spanIndex := range fragment.SourceSpans {
- 			span := &fragment.SourceSpans[spanIndex]
- 			if span.InlineItemIndex != inlineItemIndex { continue }
- 			if trailing && byteOffset != span.EndByte { continue }
- 			if !trailing && byteOffset != span.StartByte { continue }
- 			rtl := strings.EqualFold(strings.TrimSpace(span.Direction), "rtl")
- 			if span.Direction == "" {
- 				rtl = cssFirstStrongInText(span.Text) == "rtl"
- 				if cssFirstStrongInText(span.Text) == "" {
- 					rtl = strings.EqualFold(strings.TrimSpace(fragment.Style.Direction), "rtl")
- 				}
- 			}
- 			atStart := !trailing
- 			if atStart != rtl { return span.X, true }
- 			return span.X + span.Width, true
- 		}
- 	}
- 	return 0, false
- }
+// trailing selects the logical trailing edge of a cluster; false selects its
+// logical leading edge. This affinity is required at bidi boundaries where one
+// logical offset can have two distinct visual caret positions. Offsets inside a
+// shaped cluster are rejected; UTF-8 bytes are not independent caret positions.
+func (line TextLine) CaretX(inlineItemIndex, byteOffset int, trailing bool) (float64, bool) {
+	for fragmentIndex := range line.Fragments {
+		fragment := &line.Fragments[fragmentIndex]
+		for spanIndex := range fragment.SourceSpans {
+			span := &fragment.SourceSpans[spanIndex]
+			if span.InlineItemIndex != inlineItemIndex {
+				continue
+			}
+			if trailing && byteOffset != span.EndByte {
+				continue
+			}
+			if !trailing && byteOffset != span.StartByte {
+				continue
+			}
+			rtl := strings.EqualFold(strings.TrimSpace(span.Direction), "rtl")
+			if span.Direction == "" {
+				rtl = cssFirstStrongInText(span.Text) == "rtl"
+				if cssFirstStrongInText(span.Text) == "" {
+					rtl = strings.EqualFold(strings.TrimSpace(fragment.Style.Direction), "rtl")
+				}
+			}
+			atStart := !trailing
+			if atStart != rtl {
+				return span.X, true
+			}
+			return span.X + span.Width, true
+		}
+	}
+	return 0, false
+}
 
 // TextLine is one completed inline line. Baseline is measured from the line's
 // top edge. Width is the sum of fragment advances; Height includes resolved
 // line-height leading and never falls below the maximum font ascent+descent.
 type TextLine struct {
-	Y        float64
+	Y float64
 	// OffsetX positions the content advance interval within the available line box.
 	// Width remains the intrinsic sum of cluster advances.
-	OffsetX  float64
-	Width    float64
-	Height   float64
-	Baseline float64
-	Ascent   float64
-	Descent  float64
+	OffsetX   float64
+	Width     float64
+	Height    float64
+	Baseline  float64
+	Ascent    float64
+	Descent   float64
 	Fragments []TextFragment
 }
 
 type measuredTextCluster struct {
-	cluster ShapedCluster
-	style TextStyle
-	ascent float64
-	descent float64
-	lineHeight float64
+	cluster         ShapedCluster
+	style           TextStyle
+	ascent          float64
+	descent         float64
+	lineHeight      float64
 	inlineItemIndex int
-	inlineItem InlineTextItem
+	inlineItem      InlineTextItem
 	sourceStartByte int
-	sourceEndByte int
+	sourceEndByte   int
 }
 
 func sourceRangesForTextSpan(item InlineTextItem, startByte, endByte int) []InlineTextSourceRange {
@@ -215,27 +238,33 @@ func textLineAlignmentOffset(style TextStyle, contentWidth, availableWidth float
 	case "left":
 		return 0
 	case "end":
-		if rtl { return 0 }
+		if rtl {
+			return 0
+		}
 		return availableWidth - contentWidth
 	case "start", "":
-		if rtl { return availableWidth - contentWidth }
+		if rtl {
+			return availableWidth - contentWidth
+		}
 		return 0
 	default:
 		// Unsupported alignment modes (including distributed justification)
 		// retain the deterministic logical-start fallback.
-		if rtl { return availableWidth - contentWidth }
+		if rtl {
+			return availableWidth - contentWidth
+		}
 		return 0
 	}
 }
 
 type textLineBuilder struct {
-	lines []TextLine
-	current []measuredTextCluster
-	width float64
-	maxWidth float64
-	y float64
+	lines              []TextLine
+	current            []measuredTextCluster
+	width              float64
+	maxWidth           float64
+	y                  float64
 	endedWithHardBreak bool
-	emptyMetrics *measuredTextCluster
+	emptyMetrics       *measuredTextCluster
 }
 
 func (b *textLineBuilder) append(cluster measuredTextCluster) {
@@ -244,20 +273,20 @@ func (b *textLineBuilder) append(cluster measuredTextCluster) {
 }
 
 func (b *textLineBuilder) lastBreak() int {
-	for i := len(b.current)-1; i >= 0; i-- {
+	for i := len(b.current) - 1; i >= 0; i-- {
 		if b.current[i].cluster.BreakAfter {
-			return i+1
+			return i + 1
 		}
 	}
 	return 0
 }
 
 type visualTextCluster struct {
-	text string
-	style TextStyle
-	span TextSourceSpan
-	ascent float64
-	descent float64
+	text      string
+	style     TextStyle
+	span      TextSourceSpan
+	ascent    float64
+	descent   float64
 	direction string
 }
 
@@ -408,8 +437,8 @@ func bidiClusterHasRTLNeighbors(clusters []visualTextCluster, index int) bool {
 
 func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolvedLevels []int) []int {
 	type embedding struct {
-		level int
-		isolate bool
+		level    int
+		isolate  bool
 		override string
 	}
 	baseLevel := 0
@@ -532,7 +561,7 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 func bidiExplicitOverrideDirections(clusters []visualTextCluster) map[int]string {
 	type overrideState struct {
 		override string
-		isolate bool
+		isolate  bool
 	}
 	stack := []overrideState{{}}
 	directions := make(map[int]string, len(clusters))
@@ -542,7 +571,9 @@ func bidiExplicitOverrideDirections(clusters []visualTextCluster) map[int]string
 				for len(stack) > 1 {
 					wasIsolate := stack[len(stack)-1].isolate
 					stack = stack[:len(stack)-1]
-					if wasIsolate { break }
+					if wasIsolate {
+						break
+					}
 				}
 			}
 		}
@@ -575,10 +606,14 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	var logicalText strings.Builder
 	baseDirection := ""
 	for _, fragment := range fragments {
-		if baseDirection == "" { baseDirection = fragment.Style.Direction }
+		if baseDirection == "" {
+			baseDirection = fragment.Style.Direction
+		}
 		for _, span := range fragment.SourceSpans {
 			text := span.Text
-			if text == "" { continue }
+			if text == "" {
+				continue
+			}
 			clusters = append(clusters, visualTextCluster{
 				text: text, style: fragment.Style, span: span,
 				ascent: fragment.Ascent, descent: fragment.Descent,
@@ -586,7 +621,9 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 			logicalText.WriteString(text)
 		}
 	}
-	if len(clusters) == 0 { return fragments }
+	if len(clusters) == 0 {
+		return fragments
+	}
 	text := logicalText.String()
 	baseRTL := strings.EqualFold(strings.TrimSpace(baseDirection), "rtl")
 	if strings.TrimSpace(baseDirection) == "" {
@@ -594,19 +631,29 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	}
 	paragraph := bidi.Paragraph{}
 	options := []bidi.Option{}
-	if baseRTL { options = append(options, bidi.DefaultDirection(bidi.RightToLeft)) } else {
+	if baseRTL {
+		options = append(options, bidi.DefaultDirection(bidi.RightToLeft))
+	} else {
 		options = append(options, bidi.DefaultDirection(bidi.LeftToRight))
 	}
-	if _, err := paragraph.SetString(text, options...); err != nil { return fragments }
+	if _, err := paragraph.SetString(text, options...); err != nil {
+		return fragments
+	}
 	ordering, err := paragraph.Order()
-	if err != nil || ordering.NumRuns() == 0 { return fragments }
+	if err != nil || ordering.NumRuns() == 0 {
+		return fragments
+	}
 	runs := make([]bidi.Run, ordering.NumRuns())
-	for i := range runs { runs[i] = ordering.Run(i) }
+	for i := range runs {
+		runs[i] = ordering.Run(i)
+	}
 	runeRun := make([]int, len([]rune(text)))
 	for runIndex := range runs {
 		start, end := runs[runIndex].Pos()
 		for runeIndex := start; runeIndex <= end && runeIndex < len(runeRun); runeIndex++ {
-			if runeIndex >= 0 { runeRun[runeIndex] = runIndex }
+			if runeIndex >= 0 {
+				runeRun[runeIndex] = runIndex
+			}
 		}
 	}
 	clustersByRun := make([][]visualTextCluster, len(runs))
@@ -614,11 +661,17 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	runeOffset := 0
 	for clusterIndex := range clusters {
 		runeCount := len([]rune(clusters[clusterIndex].text))
-		if runeCount == 0 { continue }
+		if runeCount == 0 {
+			continue
+		}
 		runIndex := runeRun[runeOffset]
-		if runIndex < 0 || runIndex >= len(runs) { return fragments }
+		if runIndex < 0 || runIndex >= len(runs) {
+			return fragments
+		}
 		direction := "ltr"
-		if runs[runIndex].Direction() == bidi.RightToLeft { direction = "rtl" }
+		if runs[runIndex].Direction() == bidi.RightToLeft {
+			direction = "rtl"
+		}
 		// Run direction is only a parity summary and can include weak
 		// numeric characters. Prefer the cluster's own Unicode bidi class
 		// for strong letters and numbers; retain the run as neutral fallback.
@@ -662,7 +715,9 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 		}
 		visual = append(visual, cluster)
 	}
-	if len(visual) != len(clusters) { return fragments }
+	if len(visual) != len(clusters) {
+		return fragments
+	}
 	var result []TextFragment
 	for _, cluster := range visual {
 		n := len(result)
@@ -673,8 +728,12 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 			fragment.Text += cluster.text
 			fragment.Width += span.Width
 			fragment.SourceSpans = append(fragment.SourceSpans, span)
-			if cluster.ascent > fragment.Ascent { fragment.Ascent = cluster.ascent }
-			if cluster.descent > fragment.Descent { fragment.Descent = cluster.descent }
+			if cluster.ascent > fragment.Ascent {
+				fragment.Ascent = cluster.ascent
+			}
+			if cluster.descent > fragment.Descent {
+				fragment.Descent = cluster.descent
+			}
 		} else {
 			span := cluster.span
 			span.X = 0
@@ -696,43 +755,53 @@ func (b *textLineBuilder) emit(count int) {
 	for i := 0; i < count; i++ {
 		item := b.current[i]
 		line.Width += item.cluster.Advance
-		if item.ascent > line.Ascent { line.Ascent = item.ascent }
-		if item.descent > line.Descent { line.Descent = item.descent }
-		if item.lineHeight > line.Height { line.Height = item.lineHeight }
+		if item.ascent > line.Ascent {
+			line.Ascent = item.ascent
+		}
+		if item.descent > line.Descent {
+			line.Descent = item.descent
+		}
+		if item.lineHeight > line.Height {
+			line.Height = item.lineHeight
+		}
 		n := len(line.Fragments)
 		if n > 0 && line.Fragments[n-1].Style == item.style {
 			fragment := &line.Fragments[n-1]
 			fragment.Text += item.cluster.Text
 			fragment.SourceSpans = append(fragment.SourceSpans, TextSourceSpan{
-				Text: item.cluster.Text,
+				Text:            item.cluster.Text,
 				InlineItemIndex: item.inlineItemIndex,
-				StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
+				StartByte:       item.sourceStartByte, EndByte: item.sourceEndByte,
 				X: fragment.Width, Width: item.cluster.Advance,
 				GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
 				VerticalAdvance: item.cluster.YAdvance,
-				BreakAfter: item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font,
-				LigatureComponents: append([]string(nil), item.cluster.LigatureComponents...),
+				BreakAfter:      item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font,
+				LigatureComponents:       append([]string(nil), item.cluster.LigatureComponents...),
 				LigatureSpanContinuation: item.cluster.LigatureSpanContinuation,
-				SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
+				SourceRanges:             sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 			})
 			fragment.Width += item.cluster.Advance
-			if item.ascent > fragment.Ascent { fragment.Ascent = item.ascent }
-			if item.descent > fragment.Descent { fragment.Descent = item.descent }
+			if item.ascent > fragment.Ascent {
+				fragment.Ascent = item.ascent
+			}
+			if item.descent > fragment.Descent {
+				fragment.Descent = item.descent
+			}
 		} else {
 			line.Fragments = append(line.Fragments, TextFragment{
 				Text: item.cluster.Text, Style: item.style, Width: item.cluster.Advance,
 				Ascent: item.ascent, Descent: item.descent,
 				SourceSpans: []TextSourceSpan{{
-					Text: item.cluster.Text,
+					Text:            item.cluster.Text,
 					InlineItemIndex: item.inlineItemIndex,
-					StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
-					Width: item.cluster.Advance,
+					StartByte:       item.sourceStartByte, EndByte: item.sourceEndByte,
+					Width:        item.cluster.Advance,
 					GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
 					VerticalAdvance: item.cluster.YAdvance,
-					BreakAfter: item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font,
-					LigatureComponents: append([]string(nil), item.cluster.LigatureComponents...),
+					BreakAfter:      item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font,
+					LigatureComponents:       append([]string(nil), item.cluster.LigatureComponents...),
 					LigatureSpanContinuation: item.cluster.LigatureSpanContinuation,
-					SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
+					SourceRanges:             sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 				}},
 			})
 		}
@@ -791,10 +860,12 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 		oldWidth := b.width
 		b.current = prefix
 		b.width = 0
-		for _, item := range prefix { b.width += item.cluster.Advance }
+		for _, item := range prefix {
+			b.width += item.cluster.Advance
+		}
 		b.emit(len(b.current))
 		b.current = tail
-		b.width = oldWidth-b.width
+		b.width = oldWidth - b.width
 	}
 }
 
@@ -828,7 +899,9 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 				style: item.Style, ascent: shaped.Ascent, descent: shaped.Descent, lineHeight: lineHeight,
 			})
 		case InlineTextContent:
-			if item.Text == "" { continue }
+			if item.Text == "" {
+				continue
+			}
 			shaped, err := shaper.ShapeText(item.Text, item.Style)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: shape inline item %d: %w", itemIndex, err)

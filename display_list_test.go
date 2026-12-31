@@ -16,41 +16,63 @@ import (
 
 func TestDisplayListWithTextShaperInterleavesTextAndBlockPaint(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{background-color:blue} p{height:10px;background-color:red}</style></head><body><div>before<p>inside</p>after</div></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
-		"before": {Clusters: []ShapedCluster{{Text:"before", Advance:24}}, Ascent:8, Descent:2},
-		"inside": {Clusters: []ShapedCluster{{Text:"inside", Advance:20}}, Ascent:8, Descent:2},
-		"after": {Clusters: []ShapedCluster{{Text:"after", Advance:20}}, Ascent:8, Descent:2},
+		"before": {Clusters: []ShapedCluster{{Text: "before", Advance: 24}}, Ascent: 8, Descent: 2},
+		"inside": {Clusters: []ShapedCluster{{Text: "inside", Advance: 20}}, Ascent: 8, Descent: 2},
+		"after":  {Clusters: []ShapedCluster{{Text: "after", Advance: 20}}, Ascent: 8, Descent: 2},
 	}}
-	list, err := doc.DisplayListWithTextShaper(100,100,shaper)
-	if err != nil { t.Fatal(err) }
+	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var got []string
 	var kinds []PaintCommandKind
 	for _, item := range list.Items {
-		if item.Kind == PaintText { got = append(got,item.Text) }
-		kinds = append(kinds,item.Kind)
+		if item.Kind == PaintText {
+			got = append(got, item.Text)
+		}
+		kinds = append(kinds, item.Kind)
 	}
-	if strings.Join(got,",") != "before,inside,after" { t.Fatalf("text paint order = %v",got) }
-	firstText, paragraphBackground, secondText := -1,-1,-1
-	for i,item := range list.Items {
-		if item.Kind == PaintText && item.Text == "before" { firstText=i }
-		if item.Kind == PaintBackground && item.TagName == "p" { paragraphBackground=i }
-		if item.Kind == PaintText && item.Text == "inside" { secondText=i }
+	if strings.Join(got, ",") != "before,inside,after" {
+		t.Fatalf("text paint order = %v", got)
+	}
+	firstText, paragraphBackground, secondText := -1, -1, -1
+	for i, item := range list.Items {
+		if item.Kind == PaintText && item.Text == "before" {
+			firstText = i
+		}
+		if item.Kind == PaintBackground && item.TagName == "p" {
+			paragraphBackground = i
+		}
+		if item.Kind == PaintText && item.Text == "inside" {
+			secondText = i
+		}
 	}
 	if firstText < 0 || paragraphBackground <= firstText || secondText <= paragraphBackground {
-		t.Fatalf("block/text paint order is incorrect: %v",kinds)
+		t.Fatalf("block/text paint order is incorrect: %v", kinds)
 	}
 	if list.Items[secondText].Baseline == 0 || list.Items[secondText].TextStyle.FontSize == "" {
-		t.Fatalf("text command lost baseline/style metadata: %+v",list.Items[secondText])
+		t.Fatalf("text command lost baseline/style metadata: %+v", list.Items[secondText])
 	}
 }
 
 func TestDisplayListWithoutTextShaperRemainsTextFree(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><p>hello</p></body></html>"))
-	if err != nil { t.Fatal(err) }
-	list, err := doc.DisplayList(100,100)
-	if err != nil { t.Fatal(err) }
-	for _, item := range list.Items { if item.Kind == PaintText { t.Fatal("legacy DisplayList unexpectedly emitted text") } }
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := doc.DisplayList(100, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range list.Items {
+		if item.Kind == PaintText {
+			t.Fatal("legacy DisplayList unexpectedly emitted text")
+		}
+	}
 }
 
 func TestDocumentDisplayListBuildsParentBeforeChildPaintOrder(t *testing.T) {
@@ -63,10 +85,14 @@ html, body { margin: 0; }
 </style></head><body>
 <div class="outer"><div class="inner"></div><div class="hidden"></div></div>
 </body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	list, err := doc.DisplayList(320, 240)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if list.Viewport != (Rect{Width: 320, Height: 240}) {
 		t.Fatalf("viewport = %+v", list.Viewport)
 	}
@@ -135,7 +161,6 @@ html, body { margin: 0; }
 	}
 }
 
-
 func TestDocumentDisplayListKeepsAsymmetricBorderWidthsAtCorners(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><head><style>
@@ -169,7 +194,7 @@ html, body { margin: 0; }
 		t.Fatalf("border commands = %d, want 4: %+v", len(borders), borders)
 	}
 	want := []struct {
-		side string
+		side          string
 		width, height float64
 	}{
 		{"top", 20, 4},
@@ -207,7 +232,9 @@ html, body { margin: 0; }
 
 func TestDocumentDisplayListRejectsInvalidViewport(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := doc.DisplayList(0, 480); err == nil {
 		t.Fatal("expected invalid viewport error")
 	}
@@ -215,14 +242,22 @@ func TestDocumentDisplayListRejectsInvalidViewport(t *testing.T) {
 
 func TestPageDisplayListUsesConfiguredViewport(t *testing.T) {
 	browser, err := New(WithViewport(640, 480))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.document, err = parseDocument(strings.NewReader("<html><body><div style='height: 20px; background-color: red'></div></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	list, err := page.DisplayList()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if list.Viewport != (Rect{Width: 640, Height: 480}) {
 		t.Fatalf("page display-list viewport = %+v", list.Viewport)
 	}
@@ -395,7 +430,6 @@ func TestDisplayListWithTextShaperPreservesHardBreaksAcrossBlockBoundaries(t *te
 	}
 }
 
-
 func TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{width:30px} p{height:10px;background-color:red}</style></head><body><div>one two<p>middle</p>three four</div></body></html>"))
 	if err != nil {
@@ -455,7 +489,6 @@ func TestDisplayListWithTextShaperWrapsInlineGroupsAroundBlockChildren(t *testin
 	}
 }
 
-
 func TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{width:30px} .nowrap{white-space:nowrap} p{height:10px;background-color:red}</style></head><body><div><span class='nowrap'>one two</span><p>middle</p>three four</div></body></html>"))
 	if err != nil {
@@ -514,7 +547,6 @@ func TestDisplayListWithTextShaperRespectsNoWrapInlineGroupAroundBlockChildren(t
 	}
 }
 
-
 func TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{width:30px} .preserved{white-space:pre-wrap} p{height:10px;background-color:red}</style></head><body><div><span class='preserved'>one  two\nthree</span><p>middle</p>tail</div></body></html>"))
 	if err != nil {
@@ -527,10 +559,10 @@ func TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren(
 			{Text: " ", Advance: 4, BreakAfter: true},
 			{Text: "two", Advance: 15},
 		}, Ascent: 8, Descent: 2},
-		"": {Ascent: 8, Descent: 2},
-		"three": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
+		"":       {Ascent: 8, Descent: 2},
+		"three":  {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
 		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
-		"tail": {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
+		"tail":   {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
 	}}
 	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
 	if err != nil {
@@ -581,7 +613,6 @@ func TestDisplayListWithTextShaperPreservesPreWrapWhitespaceAcrossBlockChildren(
 	}
 }
 
-
 func TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,div,p{margin:0} div{width:100px;white-space:pre-line} p{height:10px;background-color:red}</style></head><body><div>  one  <span> \ttwo  \n  three  </span><p>middle</p>tail</div></body></html>"))
 	if err != nil {
@@ -594,9 +625,9 @@ func TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren(t *t
 			{Text: " ", Advance: 4},
 			{Text: "two", Advance: 15},
 		}, Ascent: 8, Descent: 2},
-		"three": {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
+		"three":  {Clusters: []ShapedCluster{{Text: "three", Advance: 20}}, Ascent: 8, Descent: 2},
 		"middle": {Clusters: []ShapedCluster{{Text: "middle", Advance: 24}}, Ascent: 8, Descent: 2},
-		"tail": {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
+		"tail":   {Clusters: []ShapedCluster{{Text: "tail", Advance: 16}}, Ascent: 8, Descent: 2},
 	}}
 	list, err := doc.DisplayListWithTextShaper(120, 100, shaper)
 	if err != nil {
@@ -638,30 +669,47 @@ func TestDisplayListWithTextShaperTrimsPreLineWhitespaceAcrossBlockChildren(t *t
 
 func TestDocumentDisplayListPaintsLoadedBlockImageAtLayoutBounds(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body{margin:0} img{display:block;width:2px;height:1px;margin:0}</style></head><body><img id='photo' src='/photo.png'></body></html>"))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	source := image.NewRGBA(image.Rect(0, 0, 2, 1))
-	source.Set(0, 0, color.RGBA{R:255, A:255})
-	source.Set(1, 0, color.RGBA{G:255, A:255})
+	source.Set(0, 0, color.RGBA{R: 255, A: 255})
+	source.Set(1, 0, color.RGBA{G: 255, A: 255})
 	node := doc.QuerySelector("img").node
-	if node == nil { t.Fatal("image node missing") }
+	if node == nil {
+		t.Fatal("image node missing")
+	}
 	doc.setImageResource(node, source)
 	list, err := doc.DisplayList(4, 2)
-	if err != nil { t.Fatal(err) }
-	if len(list.Items) != 1 || list.Items[0].Kind != PaintImage { t.Fatalf("display list = %#v, want one image command", list.Items) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list.Items) != 1 || list.Items[0].Kind != PaintImage {
+		t.Fatalf("display list = %#v, want one image command", list.Items)
+	}
 	command := list.Items[0]
-	if command.Rect.Width != 2 || command.Rect.Height != 1 { t.Fatalf("image rect = %+v, want 2x1", command.Rect) }
+	if command.Rect.Width != 2 || command.Rect.Height != 1 {
+		t.Fatalf("image rect = %+v, want 2x1", command.Rect)
+	}
 	got, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
-	if c := color.RGBAModel.Convert(got.At(0,0)).(color.RGBA); c.R != 255 || c.G != 0 { t.Fatalf("first pixel = %#v", c) }
-	if c := color.RGBAModel.Convert(got.At(1,0)).(color.RGBA); c.G != 255 || c.R != 0 { t.Fatalf("second pixel = %#v", c) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := color.RGBAModel.Convert(got.At(0, 0)).(color.RGBA); c.R != 255 || c.G != 0 {
+		t.Fatalf("first pixel = %#v", c)
+	}
+	if c := color.RGBAModel.Convert(got.At(1, 0)).(color.RGBA); c.G != 255 || c.R != 0 {
+		t.Fatalf("second pixel = %#v", c)
+	}
 }
-
 
 func TestDocumentDisplayListPaintsCSSBackgroundImageLayers(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		html,body{margin:0} #tile{width:2px;height:1px;margin:0;background-image:url('/back.png'),url('/front.png')}
 	</style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	back := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	back.Set(0, 0, color.RGBA{B: 255, A: 255})
@@ -672,36 +720,45 @@ func TestDocumentDisplayListPaintsCSSBackgroundImageLayers(t *testing.T) {
 	doc.setBackgroundImageResource(node, front)
 	doc.setBackgroundImageResource(node, back)
 	list, err := doc.DisplayList(2, 1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var images []PaintCommand
 	for _, item := range list.Items {
-		if item.Kind == PaintImage && item.TagName == "div" { images = append(images, item) }
+		if item.Kind == PaintImage && item.TagName == "div" {
+			images = append(images, item)
+		}
 	}
-	if len(images) != 2 { t.Fatalf("background image commands = %d, want 2", len(images)) }
+	if len(images) != 2 {
+		t.Fatalf("background image commands = %d, want 2", len(images))
+	}
 	got, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	pixel := color.RGBAModel.Convert(got.At(0, 0)).(color.RGBA)
 	if pixel.R != 255 || pixel.B != 0 {
 		t.Fatalf("frontmost background pixel = %#v, want red front layer", pixel)
 	}
 }
 
-
 func TestRasterizeCSSBackgroundRepeatModes(t *testing.T) {
 	cases := []struct {
-		name string
+		name   string
 		repeat string
-		want [3][2]bool
+		want   [3][2]bool
 	}{
-		{name: "default repeat", repeat: "", want: [3][2]bool{{true,true},{true,true},{true,true}}},
-		{name: "no-repeat", repeat: "no-repeat", want: [3][2]bool{{true,false},{false,false},{false,false}}},
-		{name: "repeat-x", repeat: "repeat-x", want: [3][2]bool{{true,false},{true,false},{true,false}}},
-		{name: "repeat-y", repeat: "repeat-y", want: [3][2]bool{{true,true},{false,false},{false,false}}},
+		{name: "default repeat", repeat: "", want: [3][2]bool{{true, true}, {true, true}, {true, true}}},
+		{name: "no-repeat", repeat: "no-repeat", want: [3][2]bool{{true, false}, {false, false}, {false, false}}},
+		{name: "repeat-x", repeat: "repeat-x", want: [3][2]bool{{true, false}, {true, false}, {true, false}}},
+		{name: "repeat-y", repeat: "repeat-y", want: [3][2]bool{{true, true}, {false, false}, {false, false}}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			repeatX, repeatY := cssBackgroundRepeatAxes(tc.repeat)
-			if tc.repeat == "" { repeatX, repeatY = true, true }
+			if tc.repeat == "" {
+				repeatX, repeatY = true, true
+			}
 			tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
 			tile.Set(0, 0, color.RGBA{R: 255, A: 255})
 			list := &DisplayList{Viewport: Rect{Width: 3, Height: 2}, Items: []PaintCommand{{
@@ -709,12 +766,16 @@ func TestRasterizeCSSBackgroundRepeatModes(t *testing.T) {
 				SourceRect: tile.Bounds(), TileImage: true, RepeatX: repeatX, RepeatY: repeatY,
 			}}}
 			pixels, err := RasterizeDisplayList(list)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			for y := 0; y < 2; y++ {
 				for x := 0; x < 3; x++ {
 					got := color.RGBAModel.Convert(pixels.At(x, y)).(color.RGBA).A > 0
 					want := tc.want[x][y]
-					if got != want { t.Errorf("pixel (%d,%d) painted = %v, want %v", x, y, got, want) }
+					if got != want {
+						t.Errorf("pixel (%d,%d) painted = %v, want %v", x, y, got, want)
+					}
 				}
 			}
 		})
@@ -723,7 +784,7 @@ func TestRasterizeCSSBackgroundRepeatModes(t *testing.T) {
 
 func TestCSSBackgroundRepeatLayerSelection(t *testing.T) {
 	layers := splitCSS("no-repeat, repeat-x, repeat-y, repeat no-repeat, no-repeat repeat", ',')
-	want := [][2]bool{{false,false},{true,false},{false,true},{true,false},{false,true}}
+	want := [][2]bool{{false, false}, {true, false}, {false, true}, {true, false}, {false, true}}
 	for i, layer := range layers {
 		x, y := cssBackgroundRepeatAxes(layer)
 		if x != want[i][0] || y != want[i][1] {
@@ -732,26 +793,37 @@ func TestCSSBackgroundRepeatLayerSelection(t *testing.T) {
 	}
 }
 
-
 func TestCSSBackgroundPositionOffsets(t *testing.T) {
- cases := []struct { name, value string; width, height float64; imageWidth, imageHeight int; wantX, wantY float64 }{
-  {name:"default", value:"", width:10, height:8, imageWidth:4, imageHeight:2, wantX:0, wantY:0},
-  {name:"center", value:"center", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:3},
-  {name:"right bottom", value:"right bottom", width:10, height:8, imageWidth:4, imageHeight:2, wantX:6, wantY:6},
-  {name:"center left reversed axes", value:"center left", width:10, height:8, imageWidth:4, imageHeight:2, wantX:0, wantY:3},
-  {name:"center right reversed axes", value:"center right", width:10, height:8, imageWidth:4, imageHeight:2, wantX:6, wantY:3},
-  {name:"bottom center reversed axes", value:"bottom center", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:6},
-  {name:"top center reversed axes", value:"top center", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:0},
-  {name:"percentage", value:"25% 75%", width:10, height:8, imageWidth:4, imageHeight:2, wantX:1.5, wantY:4.5},
-  {name:"length", value:"3px -2px", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:-2},
-  {name:"single vertical keyword", value:"top", width:10, height:8, imageWidth:4, imageHeight:2, wantX:3, wantY:0},
- }
- for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { x,y:=cssBackgroundPositionOffset(tc.value,tc.width,tc.height,float64(tc.imageWidth),float64(tc.imageHeight)); if x!=tc.wantX || y!=tc.wantY { t.Errorf("offset=(%v,%v), want (%v,%v)",x,y,tc.wantX,tc.wantY) } }) }
+	cases := []struct {
+		name, value             string
+		width, height           float64
+		imageWidth, imageHeight int
+		wantX, wantY            float64
+	}{
+		{name: "default", value: "", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 0, wantY: 0},
+		{name: "center", value: "center", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 3, wantY: 3},
+		{name: "right bottom", value: "right bottom", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 6, wantY: 6},
+		{name: "center left reversed axes", value: "center left", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 0, wantY: 3},
+		{name: "center right reversed axes", value: "center right", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 6, wantY: 3},
+		{name: "bottom center reversed axes", value: "bottom center", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 3, wantY: 6},
+		{name: "top center reversed axes", value: "top center", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 3, wantY: 0},
+		{name: "percentage", value: "25% 75%", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 1.5, wantY: 4.5},
+		{name: "length", value: "3px -2px", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 3, wantY: -2},
+		{name: "single vertical keyword", value: "top", width: 10, height: 8, imageWidth: 4, imageHeight: 2, wantX: 3, wantY: 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			x, y := cssBackgroundPositionOffset(tc.value, tc.width, tc.height, float64(tc.imageWidth), float64(tc.imageHeight))
+			if x != tc.wantX || y != tc.wantY {
+				t.Errorf("offset=(%v,%v), want (%v,%v)", x, y, tc.wantX, tc.wantY)
+			}
+		})
+	}
 }
 
 func TestCSSBackgroundPositionEdgeOffsets(t *testing.T) {
 	cases := []struct {
-		name, value string
+		name, value  string
 		wantX, wantY float64
 	}{
 		{name: "four value right bottom offsets", value: "right 10px bottom 20px", wantX: -4, wantY: -14},
@@ -777,58 +849,90 @@ func TestRasterizeCSSBackgroundPositionEdgeOffsets(t *testing.T) {
 	x, y := cssBackgroundPositionOffset("right 1px bottom 1px", 4, 3, 1, 1)
 	list := &DisplayList{
 		Viewport: Rect{Width: 4, Height: 3},
-		Items: []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 4, Height: 3}, Image: tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: false, RepeatY: false, TileOffsetX: x, TileOffsetY: y}},
+		Items:    []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 4, Height: 3}, Image: tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: false, RepeatY: false, TileOffsetX: x, TileOffsetY: y}},
 	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for py := 0; py < 3; py++ {
 		for px := 0; px < 4; px++ {
 			got := color.RGBAModel.Convert(pixels.At(px, py)).(color.RGBA).A > 0
 			want := px == 2 && py == 1
-			if got != want { t.Errorf("pixel (%d,%d) painted=%v, want %v", px, py, got, want) }
+			if got != want {
+				t.Errorf("pixel (%d,%d) painted=%v, want %v", px, py, got, want)
+			}
 		}
 	}
 }
 
 func TestRasterizeCSSBackgroundPosition(t *testing.T) {
- tile:=image.NewRGBA(image.Rect(0,0,1,1)); tile.Set(0,0,color.RGBA{R:255,A:255})
- x,y:=cssBackgroundPositionOffset("right bottom",3,2,1,1)
- list:=&DisplayList{Viewport:Rect{Width:3,Height:2},Items:[]PaintCommand{{Kind:PaintImage,Rect:Rect{Width:3,Height:2},Image:tile,SourceRect:tile.Bounds(),TileImage:true,RepeatX:false,RepeatY:false,TileOffsetX:x,TileOffsetY:y}}}
- pixels,err:=RasterizeDisplayList(list); if err!=nil {t.Fatal(err)}
- for py:=0;py<2;py++ { for px:=0;px<3;px++ { got:=color.RGBAModel.Convert(pixels.At(px,py)).(color.RGBA).A>0; want:=px==2&&py==1; if got!=want {t.Errorf("pixel (%d,%d) painted=%v, want %v",px,py,got,want)} } }
+	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+	x, y := cssBackgroundPositionOffset("right bottom", 3, 2, 1, 1)
+	list := &DisplayList{Viewport: Rect{Width: 3, Height: 2}, Items: []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 3, Height: 2}, Image: tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: false, RepeatY: false, TileOffsetX: x, TileOffsetY: y}}}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for py := 0; py < 2; py++ {
+		for px := 0; px < 3; px++ {
+			got := color.RGBAModel.Convert(pixels.At(px, py)).(color.RGBA).A > 0
+			want := px == 2 && py == 1
+			if got != want {
+				t.Errorf("pixel (%d,%d) painted=%v, want %v", px, py, got, want)
+			}
+		}
+	}
 }
 
-
 func TestCSSBackgroundSize(t *testing.T) {
- cases:=[]struct{name,value string; areaW,areaH,imageW,imageH,wantW,wantH float64}{
-  {name:"default auto",value:"",areaW:100,areaH:80,imageW:40,imageH:20,wantW:40,wantH:20},
-  {name:"explicit dimensions",value:"20px 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:20,wantH:10},
-  {name:"one dimension preserves ratio",value:"20px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:20,wantH:10},
-  {name:"auto width",value:"auto 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:20,wantH:10},
-  {name:"percentage",value:"50% 25%",areaW:100,areaH:80,imageW:40,imageH:20,wantW:50,wantH:20},
-  {name:"cover",value:"cover",areaW:100,areaH:80,imageW:40,imageH:20,wantW:160,wantH:80},
-  {name:"contain",value:"contain",areaW:100,areaH:80,imageW:40,imageH:20,wantW:100,wantH:50},
-  {name:"zero width",value:"0px 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:0,wantH:10},
-  {name:"zero height",value:"10px 0px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:10,wantH:0},
-  {name:"zero width with automatic height",value:"0px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:0,wantH:0},
-  {name:"negative width is invalid",value:"-1px 10px",areaW:100,areaH:80,imageW:40,imageH:20,wantW:40,wantH:20},
- }
- for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){w,h:=cssBackgroundSize(tc.value,tc.areaW,tc.areaH,tc.imageW,tc.imageH); if w!=tc.wantW||h!=tc.wantH {t.Errorf("size=(%v,%v), want (%v,%v)",w,h,tc.wantW,tc.wantH)} }) }
+	cases := []struct {
+		name, value                                string
+		areaW, areaH, imageW, imageH, wantW, wantH float64
+	}{
+		{name: "default auto", value: "", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 40, wantH: 20},
+		{name: "explicit dimensions", value: "20px 10px", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 20, wantH: 10},
+		{name: "one dimension preserves ratio", value: "20px", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 20, wantH: 10},
+		{name: "auto width", value: "auto 10px", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 20, wantH: 10},
+		{name: "percentage", value: "50% 25%", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 50, wantH: 20},
+		{name: "cover", value: "cover", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 160, wantH: 80},
+		{name: "contain", value: "contain", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 100, wantH: 50},
+		{name: "zero width", value: "0px 10px", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 0, wantH: 10},
+		{name: "zero height", value: "10px 0px", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 10, wantH: 0},
+		{name: "zero width with automatic height", value: "0px", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 0, wantH: 0},
+		{name: "negative width is invalid", value: "-1px 10px", areaW: 100, areaH: 80, imageW: 40, imageH: 20, wantW: 40, wantH: 20},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			w, h := cssBackgroundSize(tc.value, tc.areaW, tc.areaH, tc.imageW, tc.imageH)
+			if w != tc.wantW || h != tc.wantH {
+				t.Errorf("size=(%v,%v), want (%v,%v)", w, h, tc.wantW, tc.wantH)
+			}
+		})
+	}
 }
 
 func TestRasterizeCSSBackgroundSizeScalesTiles(t *testing.T) {
- tile:=image.NewRGBA(image.Rect(0,0,2,1)); tile.Set(0,0,color.RGBA{R:255,A:255}); tile.Set(1,0,color.RGBA{B:255,A:255})
- w,h:=cssBackgroundSize("4px 2px",4,2,2,1)
- list:=&DisplayList{Viewport:Rect{Width:4,Height:2},Items:[]PaintCommand{{Kind:PaintImage,Rect:Rect{Width:4,Height:2},Image:tile,SourceRect:tile.Bounds(),TileImage:true,RepeatX:false,RepeatY:false,TileWidth:w,TileHeight:h}}}
- pixels,err:=RasterizeDisplayList(list); if err!=nil {t.Fatal(err)}
- red:=color.RGBAModel.Convert(pixels.At(0,0)).(color.RGBA); blue:=color.RGBAModel.Convert(pixels.At(3,0)).(color.RGBA)
- if red.R==0||blue.B==0 {t.Fatalf("scaled tile endpoints = red %#v, blue %#v",red,blue)}
+	tile := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
+	tile.Set(1, 0, color.RGBA{B: 255, A: 255})
+	w, h := cssBackgroundSize("4px 2px", 4, 2, 2, 1)
+	list := &DisplayList{Viewport: Rect{Width: 4, Height: 2}, Items: []PaintCommand{{Kind: PaintImage, Rect: Rect{Width: 4, Height: 2}, Image: tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: false, RepeatY: false, TileWidth: w, TileHeight: h}}}
+	pixels, err := RasterizeDisplayList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	red := color.RGBAModel.Convert(pixels.At(0, 0)).(color.RGBA)
+	blue := color.RGBAModel.Convert(pixels.At(3, 0)).(color.RGBA)
+	if red.R == 0 || blue.B == 0 {
+		t.Fatalf("scaled tile endpoints = red %#v, blue %#v", red, blue)
+	}
 }
-
 
 func TestCSSBackgroundRepeatSpaceAndRoundModes(t *testing.T) {
 	cases := []struct {
-		value string
+		value        string
 		wantX, wantY string
 	}{
 		{value: "space", wantX: "space", wantY: "space"},
@@ -851,11 +955,11 @@ func TestCSSBackgroundRepeatSpaceAndRoundModes(t *testing.T) {
 
 func TestCSSBackgroundSpaceAxis(t *testing.T) {
 	cases := []struct {
-		name string
+		name                   string
 		area, tile, positioned float64
-		wantGap float64
-		wantRepeat bool
-		wantOffset float64
+		wantGap                float64
+		wantRepeat             bool
+		wantOffset             float64
 	}{
 		{name: "multiple whole tiles", area: 8, tile: 3, positioned: 2, wantGap: 2, wantRepeat: true, wantOffset: 0},
 		{name: "single tile keeps position", area: 5, tile: 3, positioned: 1, wantGap: 0, wantRepeat: false, wantOffset: 1},
@@ -871,7 +975,6 @@ func TestCSSBackgroundSpaceAxis(t *testing.T) {
 	}
 }
 
-
 func TestCSSBackgroundOriginAndClipGeometry(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 html,body{margin:0}
@@ -879,18 +982,33 @@ html,body{margin:0}
  background-color:red;background-image:url('/tile.png');
  background-origin:content-box;background-clip:padding-box}
 </style></head><body><div class="box"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	boxes, err := doc.Layout(100, 80)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var target *LayoutBox
 	var findBox func(*LayoutBox)
 	findBox = func(current *LayoutBox) {
-		if current == nil || target != nil { return }
-		if current.TagName == "div" { target = current; return }
-		for _, child := range current.Children { findBox(child) }
+		if current == nil || target != nil {
+			return
+		}
+		if current.TagName == "div" {
+			target = current
+			return
+		}
+		for _, child := range current.Children {
+			findBox(child)
+		}
 	}
-	for _, root := range boxes { findBox(root) }
-	if target == nil { t.Fatalf("styled div layout box not found in %d root boxes", len(boxes)) }
+	for _, root := range boxes {
+		findBox(root)
+	}
+	if target == nil {
+		t.Fatalf("styled div layout box not found in %d root boxes", len(boxes))
+	}
 	tile := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
 	list := &DisplayList{Viewport: Rect{Width: 100, Height: 80}}
@@ -899,11 +1017,15 @@ html,body{margin:0}
 	var background, imageCommand *PaintCommand
 	for i := range list.Items {
 		switch list.Items[i].Kind {
-		case PaintBackground: background = &list.Items[i]
-		case PaintImage: imageCommand = &list.Items[i]
+		case PaintBackground:
+			background = &list.Items[i]
+		case PaintImage:
+			imageCommand = &list.Items[i]
 		}
 	}
-	if background == nil || imageCommand == nil { t.Fatalf("background commands missing: %+v", list.Items) }
+	if background == nil || imageCommand == nil {
+		t.Fatalf("background commands missing: %+v", list.Items)
+	}
 	if got, want := background.ClipRect, (Rect{X: 2, Y: 2, Width: 28, Height: 18}); got != want {
 		t.Fatalf("background color clip = %+v, want padding box %+v", got, want)
 	}
@@ -922,27 +1044,47 @@ html,body{margin:0}
  background-color:red;background-image:url('/back.png'),url('/front.png');
  background-clip:content-box,padding-box}
 </style></head><body><div class="box"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	boxes, err := doc.Layout(100, 80)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var target *LayoutBox
 	var findBox func(*LayoutBox)
 	findBox = func(current *LayoutBox) {
-		if current == nil || target != nil { return }
-		if current.TagName == "div" { target = current; return }
-		for _, child := range current.Children { findBox(child) }
+		if current == nil || target != nil {
+			return
+		}
+		if current.TagName == "div" {
+			target = current
+			return
+		}
+		for _, child := range current.Children {
+			findBox(child)
+		}
 	}
-	for _, root := range boxes { findBox(root) }
-	if target == nil { t.Fatal("styled div layout box not found") }
+	for _, root := range boxes {
+		findBox(root)
+	}
+	if target == nil {
+		t.Fatal("styled div layout box not found")
+	}
 	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	backgrounds := map[*xhtml.Node][]image.Image{target.sourceNode: []image.Image{tile, tile}}
 	list := &DisplayList{Viewport: Rect{Width: 100, Height: 80}}
 	appendLayoutPaintCommands(list, target, collectCSSRules(doc), nil, backgrounds)
 	var colorCommand *PaintCommand
 	for i := range list.Items {
-		if list.Items[i].Kind == PaintBackground { colorCommand = &list.Items[i]; break }
+		if list.Items[i].Kind == PaintBackground {
+			colorCommand = &list.Items[i]
+			break
+		}
 	}
-	if colorCommand == nil { t.Fatal("background color command missing") }
+	if colorCommand == nil {
+		t.Fatal("background color command missing")
+	}
 	want := Rect{X: 2, Y: 2, Width: 28, Height: 18}
 	if colorCommand.ClipRect != want {
 		t.Fatalf("background color clip = %+v, want final image layer's padding-box %+v", colorCommand.ClipRect, want)
@@ -950,7 +1092,9 @@ html,body{margin:0}
 	// Transparent image layers must leave the clipped background color visible,
 	// while the background color must not leak beyond the selected clip box.
 	got, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	assertPixel := func(x, y int, expected color.RGBA) {
 		t.Helper()
 		actual := color.RGBAModel.Convert(got.At(x, y)).(color.RGBA)
@@ -960,8 +1104,8 @@ html,body{margin:0}
 	}
 	assertPixel(3, 3, color.RGBA{R: 255, A: 255}) // padding-box background
 	assertPixel(5, 5, color.RGBA{R: 255, A: 255}) // outside content, inside padding
-	assertPixel(1, 1, color.RGBA{A: 255}) // opaque border, outside background clip
-	assertPixel(33, 23, color.RGBA{}) // outside border and background clip
+	assertPixel(1, 1, color.RGBA{A: 255})         // opaque border, outside background clip
+	assertPixel(33, 23, color.RGBA{})             // outside border and background clip
 }
 
 func TestRasterizeBackgroundImageRespectsClipRect(t *testing.T) {
@@ -970,27 +1114,33 @@ func TestRasterizeBackgroundImageRespectsClipRect(t *testing.T) {
 	list := &DisplayList{
 		Viewport: Rect{Width: 6, Height: 6},
 		Items: []PaintCommand{{
-			Kind: PaintImage,
-			Rect: Rect{X: 1, Y: 1, Width: 4, Height: 4},
+			Kind:     PaintImage,
+			Rect:     Rect{X: 1, Y: 1, Width: 4, Height: 4},
 			ClipRect: Rect{X: 2, Y: 2, Width: 2, Height: 2},
-			Image: tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: true, RepeatY: true,
+			Image:    tile, SourceRect: tile.Bounds(), TileImage: true, RepeatX: true, RepeatY: true,
 			TileWidth: 1, TileHeight: 1,
 		}},
 	}
 	got, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for y := 0; y < 6; y++ {
 		for x := 0; x < 6; x++ {
 			_, _, _, alpha := got.At(x, y).RGBA()
 			inside := x >= 2 && x < 4 && y >= 2 && y < 4
-			if inside && alpha == 0 { t.Fatalf("pixel (%d,%d) was clipped inside clip rect", x, y) }
-			if !inside && alpha != 0 { t.Fatalf("pixel (%d,%d) escaped clip rect", x, y) }
+			if inside && alpha == 0 {
+				t.Fatalf("pixel (%d,%d) was clipped inside clip rect", x, y)
+			}
+			if !inside && alpha != 0 {
+				t.Fatalf("pixel (%d,%d) escaped clip rect", x, y)
+			}
 		}
 	}
 }
 
 func TestCSSBackgroundRoundTileSize(t *testing.T) {
-	cases := []struct { area, tile, want float64 }{
+	cases := []struct{ area, tile, want float64 }{
 		{area: 10, tile: 3, want: 10.0 / 3.0},
 		{area: 8, tile: 3, want: 8.0 / 3.0},
 		{area: 2, tile: 3, want: 2},
@@ -1005,7 +1155,9 @@ func TestCSSBackgroundRoundTileSize(t *testing.T) {
 
 func TestRasterizeCSSBackgroundSpaceTiles(t *testing.T) {
 	tile := image.NewRGBA(image.Rect(0, 0, 3, 1))
-	for x := 0; x < 3; x++ { tile.Set(x, 0, color.RGBA{R: 255, A: 255}) }
+	for x := 0; x < 3; x++ {
+		tile.Set(x, 0, color.RGBA{R: 255, A: 255})
+	}
 	list := &DisplayList{
 		Viewport: Rect{Width: 8, Height: 1},
 		Items: []PaintCommand{{
@@ -1015,17 +1167,23 @@ func TestRasterizeCSSBackgroundSpaceTiles(t *testing.T) {
 		}},
 	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for x := 0; x < 8; x++ {
 		got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA).A > 0
 		want := x < 3 || x >= 5
-		if got != want { t.Errorf("pixel x=%d painted=%v, want %v", x, got, want) }
+		if got != want {
+			t.Errorf("pixel x=%d painted=%v, want %v", x, got, want)
+		}
 	}
 }
 
 func TestRasterizeCSSBackgroundRoundTiles(t *testing.T) {
 	tile := image.NewRGBA(image.Rect(0, 0, 3, 1))
-	for x := 0; x < 3; x++ { tile.Set(x, 0, color.RGBA{G: 255, A: 255}) }
+	for x := 0; x < 3; x++ {
+		tile.Set(x, 0, color.RGBA{G: 255, A: 255})
+	}
 	width := cssBackgroundRoundTileSize(10, 3)
 	list := &DisplayList{
 		Viewport: Rect{Width: 10, Height: 1},
@@ -1036,19 +1194,22 @@ func TestRasterizeCSSBackgroundRoundTiles(t *testing.T) {
 		}},
 	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for x := 0; x < 10; x++ {
 		got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA).A > 0
-		if !got { t.Errorf("round tile left pixel x=%d unpainted", x) }
+		if !got {
+			t.Errorf("round tile left pixel x=%d unpainted", x)
+		}
 	}
 }
 
-
 func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
 	cases := []struct {
-		name, repeat string
-		width int
-		wantSpace bool
+		name, repeat           string
+		width                  int
+		wantSpace              bool
 		wantGap, wantTileWidth float64
 	}{
 		{name: "space", repeat: "space no-repeat", width: 8, wantSpace: true, wantGap: 2, wantTileWidth: 3},
@@ -1057,17 +1218,23 @@ func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			doc, err := parseDocument(strings.NewReader(`<html><head><style>
-				html,body{margin:0} #tile{width:`+strconv.Itoa(tc.width)+`px;height:1px;margin:0;
-				background-image:url('/tile.png');background-repeat:`+tc.repeat+`;
+				html,body{margin:0} #tile{width:` + strconv.Itoa(tc.width) + `px;height:1px;margin:0;
+				background-image:url('/tile.png');background-repeat:` + tc.repeat + `;
 				background-size:3px 1px}
 			</style></head><body><div id="tile"></div></body></html>`))
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			node := doc.QuerySelector("#tile").node
 			tile := image.NewRGBA(image.Rect(0, 0, 3, 1))
-			for x := 0; x < 3; x++ { tile.Set(x, 0, color.RGBA{R: 255, A: 255}) }
+			for x := 0; x < 3; x++ {
+				tile.Set(x, 0, color.RGBA{R: 255, A: 255})
+			}
 			doc.setBackgroundImageResource(node, tile)
 			list, err := doc.DisplayList(tc.width, 1)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			var command *PaintCommand
 			for i := range list.Items {
 				if list.Items[i].Kind == PaintImage && list.Items[i].TagName == "div" {
@@ -1075,24 +1242,33 @@ func TestDocumentDisplayListAppliesCSSBackgroundRepeatModes(t *testing.T) {
 					break
 				}
 			}
-			if command == nil { t.Fatal("background image paint command not found") }
-			if command.SpaceX != tc.wantSpace { t.Errorf("SpaceX=%v, want %v", command.SpaceX, tc.wantSpace) }
-			if math.Abs(command.TileGapX-tc.wantGap) > 1e-9 { t.Errorf("TileGapX=%v, want %v", command.TileGapX, tc.wantGap) }
-			if math.Abs(command.TileWidth-tc.wantTileWidth) > 1e-9 { t.Errorf("TileWidth=%v, want %v", command.TileWidth, tc.wantTileWidth) }
-			if command.RepeatY || command.SpaceY { t.Errorf("vertical repeat metadata = repeat:%v space:%v, want no-repeat", command.RepeatY, command.SpaceY) }
+			if command == nil {
+				t.Fatal("background image paint command not found")
+			}
+			if command.SpaceX != tc.wantSpace {
+				t.Errorf("SpaceX=%v, want %v", command.SpaceX, tc.wantSpace)
+			}
+			if math.Abs(command.TileGapX-tc.wantGap) > 1e-9 {
+				t.Errorf("TileGapX=%v, want %v", command.TileGapX, tc.wantGap)
+			}
+			if math.Abs(command.TileWidth-tc.wantTileWidth) > 1e-9 {
+				t.Errorf("TileWidth=%v, want %v", command.TileWidth, tc.wantTileWidth)
+			}
+			if command.RepeatY || command.SpaceY {
+				t.Errorf("vertical repeat metadata = repeat:%v space:%v, want no-repeat", command.RepeatY, command.SpaceY)
+			}
 		})
 	}
 }
-
 
 // Exercise background-repeat through CSS parsing, display-list generation,
 // and final raster sampling rather than testing only paint-command metadata.
 func TestDocumentDisplayListRasterizesBackgroundRepeatModes(t *testing.T) {
 	cases := []struct {
-		name, repeat string
-		width, height int
+		name, repeat          string
+		width, height         int
 		tileWidth, tileHeight int
-		wantRows []string
+		wantRows              []string
 	}{
 		{name: "repeat-x", repeat: "repeat-x", width: 8, height: 1, tileWidth: 3, tileHeight: 1, wantRows: []string{"########"}},
 		{name: "repeat-y", repeat: "no-repeat repeat", width: 1, height: 6, tileWidth: 1, tileHeight: 2, wantRows: []string{"#", "#", "#", "#", "#", "#"}},
@@ -1103,11 +1279,13 @@ func TestDocumentDisplayListRasterizesBackgroundRepeatModes(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			doc, err := parseDocument(strings.NewReader(`<html><head><style>
-html,body{margin:0} #tile{width:`+strconv.Itoa(tc.width)+`px;height:`+strconv.Itoa(tc.height)+`px;
-background-image:url('/tile.png');background-repeat:`+tc.repeat+`;
-background-size:`+strconv.Itoa(tc.tileWidth)+`px `+strconv.Itoa(tc.tileHeight)+`px}
+html,body{margin:0} #tile{width:` + strconv.Itoa(tc.width) + `px;height:` + strconv.Itoa(tc.height) + `px;
+background-image:url('/tile.png');background-repeat:` + tc.repeat + `;
+background-size:` + strconv.Itoa(tc.tileWidth) + `px ` + strconv.Itoa(tc.tileHeight) + `px}
 </style></head><body><div id="tile"></div></body></html>`))
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			node := doc.QuerySelector("#tile").node
 			tile := image.NewRGBA(image.Rect(0, 0, tc.tileWidth, tc.tileHeight))
 			for y := 0; y < tc.tileHeight; y++ {
@@ -1117,9 +1295,13 @@ background-size:`+strconv.Itoa(tc.tileWidth)+`px `+strconv.Itoa(tc.tileHeight)+`
 			}
 			doc.setBackgroundImageResource(node, tile)
 			list, err := doc.DisplayList(tc.width, tc.height)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			pixels, err := RasterizeDisplayList(list)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			for y, row := range tc.wantRows {
 				for x, expected := range row {
 					got := color.RGBAModel.Convert(pixels.At(x, y)).(color.RGBA).A > 0
@@ -1132,7 +1314,6 @@ background-size:`+strconv.Itoa(tc.tileWidth)+`px `+strconv.Itoa(tc.tileHeight)+`
 		})
 	}
 }
-
 
 // Every background-image layer has its own repeat, position and size values.
 // The display list stores back-to-front paint order while retaining the CSS
@@ -1148,19 +1329,27 @@ func TestDocumentDisplayListResolvesBackgroundPropertiesPerLayer(t *testing.T) {
 		background-origin:content-box,padding-box;
 		background-clip:content-box,padding-box}
 	</style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	front := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	back := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	doc.setBackgroundImageResource(node, front)
 	doc.setBackgroundImageResource(node, back)
 	list, err := doc.DisplayList(10, 8)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var commands []PaintCommand
 	for _, item := range list.Items {
-		if item.Kind == PaintImage && item.TagName == "div" { commands = append(commands, item) }
+		if item.Kind == PaintImage && item.TagName == "div" {
+			commands = append(commands, item)
+		}
 	}
-	if len(commands) != 2 { t.Fatalf("background image commands = %d, want 2", len(commands)) }
+	if len(commands) != 2 {
+		t.Fatalf("background image commands = %d, want 2", len(commands))
+	}
 	// Back layer is emitted first for back-to-front compositing.
 	backLayer, frontLayer := commands[0], commands[1]
 	if backLayer.Image != back || frontLayer.Image != front {
@@ -1201,22 +1390,31 @@ func TestDocumentDisplayListAppliesBackgroundPositionEdgeOffsets(t *testing.T) {
 		background-size:3px 2px;background-position:right 2px bottom 1px;
 		padding:2px;border:1px solid black;background-origin:padding-box}
 	</style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	tile := image.NewRGBA(image.Rect(0, 0, 3, 2))
 	doc.setBackgroundImageResource(node, tile)
 	list, err := doc.DisplayList(20, 16)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var command *PaintCommand
 	for i := range list.Items {
 		item := &list.Items[i]
-		if item.Kind == PaintImage && item.TagName == "div" { command = item; break }
+		if item.Kind == PaintImage && item.TagName == "div" {
+			command = item
+			break
+		}
 	}
-	if command == nil { t.Fatal("missing background image paint command") }
+	if command == nil {
+		t.Fatal("missing background image paint command")
+	}
 	if command.TileOffsetX != 9 || command.TileOffsetY != 9 {
 		t.Errorf("edge-offset tile position = (%v,%v), want (9,9)", command.TileOffsetX, command.TileOffsetY)
 	}
-	if got, want := command.Rect, (Rect{X:1,Y:1,Width:14,Height:12}); got != want {
+	if got, want := command.Rect, (Rect{X: 1, Y: 1, Width: 14, Height: 12}); got != want {
 		t.Errorf("positioning area = %+v, want padding box %+v", got, want)
 	}
 	if command.RepeatX || command.RepeatY {
@@ -1228,7 +1426,7 @@ func TestDocumentDisplayListAppliesBackgroundPositionEdgeOffsets(t *testing.T) {
 // and carry the centered crop/letterbox offset into the paint command.
 func TestDocumentDisplayListAppliesCSSBackgroundCoverAndContain(t *testing.T) {
 	cases := []struct {
-		name, size string
+		name, size                          string
 		wantWidth, wantHeight, wantX, wantY float64
 	}{
 		{name: "cover", size: "cover", wantWidth: 160, wantHeight: 80, wantX: -30, wantY: 0},
@@ -1239,14 +1437,18 @@ func TestDocumentDisplayListAppliesCSSBackgroundCoverAndContain(t *testing.T) {
 			doc, err := parseDocument(strings.NewReader(`<html><head><style>
 				html,body{margin:0} #tile{width:100px;height:80px;
 				background-image:url('/tile.png');background-repeat:no-repeat;
-				background-size:`+tc.size+`;background-position:center center}
+				background-size:` + tc.size + `;background-position:center center}
 			</style></head><body><div id="tile"></div></body></html>`))
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			node := doc.QuerySelector("#tile").node
 			tile := image.NewRGBA(image.Rect(0, 0, 40, 20))
 			doc.setBackgroundImageResource(node, tile)
 			list, err := doc.DisplayList(100, 80)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			var command *PaintCommand
 			for i := range list.Items {
 				if list.Items[i].Kind == PaintImage && list.Items[i].TagName == "div" {
@@ -1254,14 +1456,18 @@ func TestDocumentDisplayListAppliesCSSBackgroundCoverAndContain(t *testing.T) {
 					break
 				}
 			}
-			if command == nil { t.Fatal("background image paint command not found") }
+			if command == nil {
+				t.Fatal("background image paint command not found")
+			}
 			if command.TileWidth != tc.wantWidth || command.TileHeight != tc.wantHeight {
 				t.Errorf("tile size=(%v,%v), want (%v,%v)", command.TileWidth, command.TileHeight, tc.wantWidth, tc.wantHeight)
 			}
 			if command.TileOffsetX != tc.wantX || command.TileOffsetY != tc.wantY {
 				t.Errorf("tile offset=(%v,%v), want (%v,%v)", command.TileOffsetX, command.TileOffsetY, tc.wantX, tc.wantY)
 			}
-			if command.RepeatX || command.RepeatY { t.Errorf("cover/contain no-repeat metadata = (%v,%v), want (false,false)", command.RepeatX, command.RepeatY) }
+			if command.RepeatX || command.RepeatY {
+				t.Errorf("cover/contain no-repeat metadata = (%v,%v), want (false,false)", command.RepeatX, command.RepeatY)
+			}
 		})
 	}
 }
@@ -1272,15 +1478,19 @@ func TestDocumentDisplayListSkipsZeroSizedCSSBackgroundImages(t *testing.T) {
 	for _, size := range []string{"0px 10px", "10px 0px", "0px"} {
 		t.Run(size, func(t *testing.T) {
 			doc, err := parseDocument(strings.NewReader(`<html><head><style>
-html,body{margin:0} #tile{width:4px;height:4px;background-image:url('/tile.png');background-size:`+size+`;}
+html,body{margin:0} #tile{width:4px;height:4px;background-image:url('/tile.png');background-size:` + size + `;}
 </style></head><body><div id="tile"></div></body></html>`))
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			node := doc.QuerySelector("#tile").node
 			tile := image.NewRGBA(image.Rect(0, 0, 2, 1))
 			tile.Set(0, 0, color.RGBA{R: 255, A: 255})
 			doc.setBackgroundImageResource(node, tile)
 			list, err := doc.DisplayList(4, 4)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			for _, command := range list.Items {
 				if command.Kind == PaintImage && command.TagName == "div" {
 					t.Fatalf("zero-sized background-size %q emitted image command: %+v", size, command)
@@ -1290,7 +1500,6 @@ html,body{margin:0} #tile{width:4px;height:4px;background-image:url('/tile.png')
 	}
 }
 
-
 // Fixed CSS backgrounds use the viewport for image positioning while keeping
 // the element's background-clip as the raster clip.
 func TestDocumentDisplayListFixedBackgroundAttachmentUsesViewportOrigin(t *testing.T) {
@@ -1298,14 +1507,18 @@ func TestDocumentDisplayListFixedBackgroundAttachmentUsesViewportOrigin(t *testi
 html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;background-image:url('/tile.png');
 background-attachment:fixed;background-repeat:no-repeat;background-size:2px 1px;}
 </style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	tile := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	tile.Set(0, 0, color.RGBA{R: 255, A: 255})
 	tile.Set(1, 0, color.RGBA{B: 255, A: 255})
 	doc.setBackgroundImageResource(node, tile)
 	list, err := doc.DisplayList(4, 1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var command *PaintCommand
 	for i := range list.Items {
 		if list.Items[i].Kind == PaintImage && list.Items[i].TagName == "div" {
@@ -1313,13 +1526,23 @@ background-attachment:fixed;background-repeat:no-repeat;background-size:2px 1px;
 			break
 		}
 	}
-	if command == nil { t.Fatal("fixed background image paint command not found") }
-	if command.Rect != list.Viewport { t.Errorf("fixed background positioning rect = %+v, want viewport %+v", command.Rect, list.Viewport) }
-	if command.ClipRect.X != 1 || command.ClipRect.Width != 2 { t.Errorf("fixed background clip = %+v, want element box x=1 width=2", command.ClipRect) }
+	if command == nil {
+		t.Fatal("fixed background image paint command not found")
+	}
+	if command.Rect != list.Viewport {
+		t.Errorf("fixed background positioning rect = %+v, want viewport %+v", command.Rect, list.Viewport)
+	}
+	if command.ClipRect.X != 1 || command.ClipRect.Width != 2 {
+		t.Errorf("fixed background clip = %+v, want element box x=1 width=2", command.ClipRect)
+	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	got := color.RGBAModel.Convert(pixels.At(1, 0)).(color.RGBA)
-	if got.B == 0 || got.R != 0 { t.Fatalf("viewport-anchored fixed background pixel = %#v, want blue source pixel", got) }
+	if got.B == 0 || got.R != 0 {
+		t.Fatalf("viewport-anchored fixed background pixel = %#v, want blue source pixel", got)
+	}
 }
 
 // Scroll is the initial attachment value; local currently uses the same
@@ -1328,18 +1551,24 @@ func TestDocumentDisplayListBackgroundAttachmentScrollDefaults(t *testing.T) {
 	for _, declaration := range []string{"", "background-attachment:scroll;"} {
 		t.Run(declaration, func(t *testing.T) {
 			doc, err := parseDocument(strings.NewReader(`<html><head><style>
-html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;background-image:url('/tile.png');`+declaration+`}
+html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;background-image:url('/tile.png');` + declaration + `}
 </style></head><body><div id="tile"></div></body></html>`))
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			node := doc.QuerySelector("#tile").node
 			tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
 			tile.Set(0, 0, color.RGBA{R: 255, A: 255})
 			doc.setBackgroundImageResource(node, tile)
 			list, err := doc.DisplayList(4, 1)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			for _, command := range list.Items {
 				if command.Kind == PaintImage && command.TagName == "div" {
-					if command.Rect.X != 1 { t.Errorf("scroll positioning rect x=%v, want element x=1", command.Rect.X) }
+					if command.Rect.X != 1 {
+						t.Errorf("scroll positioning rect x=%v, want element x=1", command.Rect.X)
+					}
 					return
 				}
 			}
@@ -1347,7 +1576,6 @@ html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;background-image:
 		})
 	}
 }
-
 
 // Each comma-separated background layer resolves its own attachment value.
 // The first CSS layer is frontmost but paint commands are emitted back-to-front.
@@ -1357,7 +1585,9 @@ html,body{margin:0} #tile{width:2px;height:1px;margin-left:1px;
 background-image:url('/fixed.png'),url('/scroll.png');
 background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2px 1px;}
 </style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	fixed := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	// The element begins at viewport x=1, so a viewport-anchored image
@@ -1369,27 +1599,40 @@ background-attachment:fixed,scroll;background-repeat:no-repeat;background-size:2
 	doc.setBackgroundImageResource(node, fixed)
 	doc.setBackgroundImageResource(node, scroll)
 	list, err := doc.DisplayList(4, 1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var images []PaintCommand
 	for _, command := range list.Items {
-		if command.Kind == PaintImage && command.TagName == "div" { images = append(images, command) }
+		if command.Kind == PaintImage && command.TagName == "div" {
+			images = append(images, command)
+		}
 	}
-	if len(images) != 2 { t.Fatalf("background image commands = %d, want 2", len(images)) }
+	if len(images) != 2 {
+		t.Fatalf("background image commands = %d, want 2", len(images))
+	}
 	// Backmost scroll layer is emitted first and remains element-relative.
-	if images[0].Rect.X != 1 { t.Errorf("back scroll layer rect = %+v, want element x=1", images[0].Rect) }
+	if images[0].Rect.X != 1 {
+		t.Errorf("back scroll layer rect = %+v, want element x=1", images[0].Rect)
+	}
 	// Frontmost fixed layer is emitted last and uses the viewport origin.
-	if images[1].Rect != list.Viewport { t.Errorf("front fixed layer rect = %+v, want viewport %+v", images[1].Rect, list.Viewport) }
+	if images[1].Rect != list.Viewport {
+		t.Errorf("front fixed layer rect = %+v, want viewport %+v", images[1].Rect, list.Viewport)
+	}
 	for i, command := range images {
 		if command.ClipRect.X != 1 || command.ClipRect.Width != 2 {
 			t.Errorf("layer %d clip = %+v, want element clip x=1 width=2", i, command.ClipRect)
 		}
 	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	got := color.RGBAModel.Convert(pixels.At(1, 0)).(color.RGBA)
-	if got.R != 255 || got.B != 0 { t.Fatalf("mixed attachment compositing pixel = %#v, want front fixed red over back scroll blue", got) }
+	if got.R != 255 || got.B != 0 {
+		t.Fatalf("mixed attachment compositing pixel = %#v, want front fixed red over back scroll blue", got)
+	}
 }
-
 
 // Background image layers composite back-to-front with source alpha preserved.
 // The front no-repeat layer covers only the first pixel; the second pixel
@@ -1401,7 +1644,9 @@ background-image:url('/front.png'),url('/back.png');
 background-repeat:no-repeat;background-position:left top;
 background-size:1px 1px,2px 1px}
 </style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	front := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	front.SetRGBA(0, 0, color.RGBA{R: 128, A: 128})
@@ -1411,17 +1656,25 @@ background-size:1px 1px,2px 1px}
 	doc.setBackgroundImageResource(node, back)
 
 	list, err := doc.DisplayList(2, 1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var layers []PaintCommand
 	for _, command := range list.Items {
-		if command.Kind == PaintImage && command.TagName == "div" { layers = append(layers, command) }
+		if command.Kind == PaintImage && command.TagName == "div" {
+			layers = append(layers, command)
+		}
 	}
-	if len(layers) != 2 { t.Fatalf("background image commands = %d, want 2", len(layers)) }
+	if len(layers) != 2 {
+		t.Fatalf("background image commands = %d, want 2", len(layers))
+	}
 	if layers[0].Image != back || layers[1].Image != front {
 		t.Fatal("background image commands are not emitted back-to-front")
 	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	// Build reference pixels with the required CSS order: background color,
 	// back image, then front image. draw.Over also checks alpha accumulation.
@@ -1440,7 +1693,6 @@ background-size:1px 1px,2px 1px}
 	}
 }
 
-
 // Each image layer must apply its own background-clip during final raster
 // compositing: the back layer reaches the padding box, while the front layer
 // is restricted to the content box.
@@ -1454,7 +1706,9 @@ background-repeat:repeat;background-size:1px 1px;
 background-origin:padding-box;
 background-clip:content-box,padding-box}
 </style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	front := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	front.SetRGBA(0, 0, color.RGBA{R: 128, A: 128})
@@ -1464,12 +1718,18 @@ background-clip:content-box,padding-box}
 	doc.setBackgroundImageResource(node, back)
 
 	list, err := doc.DisplayList(12, 10)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var layers []PaintCommand
 	for _, command := range list.Items {
-		if command.Kind == PaintImage && command.TagName == "div" { layers = append(layers, command) }
+		if command.Kind == PaintImage && command.TagName == "div" {
+			layers = append(layers, command)
+		}
 	}
-	if len(layers) != 2 { t.Fatalf("background image commands = %d, want 2", len(layers)) }
+	if len(layers) != 2 {
+		t.Fatalf("background image commands = %d, want 2", len(layers))
+	}
 	backLayer, frontLayer := layers[0], layers[1]
 	if backLayer.Image != back || frontLayer.Image != front {
 		t.Fatal("background image commands are not emitted back-to-front")
@@ -1481,7 +1741,9 @@ background-clip:content-box,padding-box}
 		t.Fatalf("content-box clip %+v should be strictly inside padding-box clip %+v", frontLayer.ClipRect, backLayer.ClipRect)
 	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	insideX := int(math.Floor(frontLayer.ClipRect.X + frontLayer.ClipRect.Width/2))
 	insideY := int(math.Floor(frontLayer.ClipRect.Y + frontLayer.ClipRect.Height/2))
@@ -1494,9 +1756,13 @@ background-clip:content-box,padding-box}
 				break
 			}
 		}
-		if paddingX >= 0 { break }
+		if paddingX >= 0 {
+			break
+		}
 	}
-	if paddingX < 0 { t.Fatalf("fixture has no padding-box-only pixel: back=%+v front=%+v", backLayer.ClipRect, frontLayer.ClipRect) }
+	if paddingX < 0 {
+		t.Fatalf("fixture has no padding-box-only pixel: back=%+v front=%+v", backLayer.ClipRect, frontLayer.ClipRect)
+	}
 
 	wantInside := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	wantInside.SetRGBA(0, 0, color.RGBA{G: 255, A: 255})
@@ -1516,7 +1782,6 @@ background-clip:content-box,padding-box}
 	}
 }
 
-
 // Background painting is clipped independently from the border: the image
 // stays in the content box, padding remains clear, and the border stays visible.
 func TestDocumentDisplayListRasterizesBackgroundClipAlongsideBorder(t *testing.T) {
@@ -1527,30 +1792,46 @@ background-color:green;background-image:url('/tile.png');
 background-repeat:no-repeat;background-size:1px 1px;
 background-origin:content-box;background-clip:content-box}
 </style></head><body><div id="tile"></div></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := doc.QuerySelector("#tile").node
 	tile := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	tile.SetRGBA(0, 0, color.RGBA{B: 255, A: 255})
 	doc.setBackgroundImageResource(node, tile)
 
 	list, err := doc.DisplayList(16, 14)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var imageCommand *PaintCommand
 	var borderCommands int
 	for i := range list.Items {
 		command := &list.Items[i]
-		if command.Kind == PaintImage && command.TagName == "div" { imageCommand = command }
-		if command.Kind == PaintBorder && command.TagName == "div" { borderCommands++ }
+		if command.Kind == PaintImage && command.TagName == "div" {
+			imageCommand = command
+		}
+		if command.Kind == PaintBorder && command.TagName == "div" {
+			borderCommands++
+		}
 	}
-	if imageCommand == nil { t.Fatal("background image command missing") }
-	if borderCommands == 0 { t.Fatal("border paint commands missing") }
+	if imageCommand == nil {
+		t.Fatal("background image command missing")
+	}
+	if borderCommands == 0 {
+		t.Fatal("border paint commands missing")
+	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	assertPixel := func(x, y int, want color.RGBA, description string) {
 		t.Helper()
 		got := color.RGBAModel.Convert(pixels.At(x, y)).(color.RGBA)
-		if got != want { t.Errorf("%s pixel (%d,%d) = %#v, want %#v", description, x, y, got, want) }
+		if got != want {
+			t.Errorf("%s pixel (%d,%d) = %#v, want %#v", description, x, y, got, want)
+		}
 	}
 	// The two-pixel border is outside the content-box background clip.
 	assertPixel(0, 0, color.RGBA{R: 255, A: 255}, "border")
@@ -1561,7 +1842,6 @@ background-origin:content-box;background-clip:content-box}
 	assertPixel(contentX, contentY, color.RGBA{B: 255, A: 255}, "content background image")
 }
 
-
 func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html>
 <html><body style="margin: 0">
@@ -1569,9 +1849,13 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
   <div style="width: 40px; height: 40px; background-color: blue"></div>
 </div>
 </body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	list, err := doc.DisplayList(80, 80)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var child PaintCommand
 	found := false
@@ -1581,7 +1865,9 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
 			break
 		}
 	}
-	if !found { t.Fatal("missing descendant background command") }
+	if !found {
+		t.Fatal("missing descendant background command")
+	}
 	// The descendant's own background box begins at (5, 5), so its
 	// effective paint clip is the intersection of that box and the
 	// ancestor's 30×30 padding-box overflow clip.
@@ -1594,7 +1880,9 @@ func TestDocumentDisplayListClipsDescendantPaintAtOverflowPaddingBox(t *testing.
 	}
 
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	inside := color.RGBAModel.Convert(pixels.At(29, 29)).(color.RGBA)
 	outside := color.RGBAModel.Convert(pixels.At(32, 15)).(color.RGBA)
 	if inside.B == 0 || inside.R != 0 {
@@ -1612,19 +1900,29 @@ func TestDocumentDisplayListOverflowXDoesNotClipVisibleY(t *testing.T) {
   <div style="width: 40px; height: 40px; background-color: blue"></div>
 </div>
 </body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	list, err := doc.DisplayList(80, 80)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, command := range list.Items {
-		if command.Kind != PaintBackground || command.Color != "blue" { continue }
+		if command.Kind != PaintBackground || command.Color != "blue" {
+			continue
+		}
 		want := Rect{X: 0, Y: 0, Width: 20, Height: 40}
 		if command.ClipRect != want {
 			t.Fatalf("overflow-x clip = %+v, want axis-specific clip %+v", command.ClipRect, want)
 		}
 		pixels, err := RasterizeDisplayList(list)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		below := color.RGBAModel.Convert(pixels.At(10, 30)).(color.RGBA)
-		if below.B == 0 { t.Fatalf("visible-y descendant pixel = %#v, want blue", below) }
+		if below.B == 0 {
+			t.Fatalf("visible-y descendant pixel = %#v, want blue", below)
+		}
 		return
 	}
 	t.Fatal("missing descendant background command")
@@ -1637,19 +1935,29 @@ func TestDocumentDisplayListOverflowYDoesNotClipVisibleX(t *testing.T) {
   <div style="width: 40px; height: 40px; background-color: blue"></div>
 </div>
 </body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	list, err := doc.DisplayList(80, 80)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, command := range list.Items {
-		if command.Kind != PaintBackground || command.Color != "blue" { continue }
+		if command.Kind != PaintBackground || command.Color != "blue" {
+			continue
+		}
 		want := Rect{X: 0, Y: 0, Width: 40, Height: 20}
 		if command.ClipRect != want {
 			t.Fatalf("overflow-y clip = %+v, want axis-specific clip %+v", command.ClipRect, want)
 		}
 		pixels, err := RasterizeDisplayList(list)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		right := color.RGBAModel.Convert(pixels.At(30, 10)).(color.RGBA)
-		if right.B == 0 { t.Fatalf("visible-x descendant pixel = %#v, want blue", right) }
+		if right.B == 0 {
+			t.Fatalf("visible-x descendant pixel = %#v, want blue", right)
+		}
 		return
 	}
 	t.Fatal("missing descendant background command")
@@ -1664,9 +1972,13 @@ func TestDocumentDisplayListNestedOverflowClipsIntersect(t *testing.T) {
   </div>
 </div>
 </body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	list, err := doc.DisplayList(100, 100)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, command := range list.Items {
 		if command.Kind == PaintBackground && command.Color == "blue" {
 			if command.ClipRect.Width != 20 || command.ClipRect.Height != 20 {
@@ -1678,22 +1990,39 @@ func TestDocumentDisplayListNestedOverflowClipsIntersect(t *testing.T) {
 	t.Fatal("missing nested descendant background command")
 }
 
-
 func TestDocumentDisplayListRasterizesAsymmetricSolidBorderCornerTransitions(t *testing.T) {
-	doc,err:=parseDocument(strings.NewReader(`<!doctype html><html><head><style>
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><head><style>
 html,body{margin:0}.box{width:20px;height:10px;padding:0;border-width:4px 3px 2px 6px;border-style:solid;border-top-color:red;border-right-color:green;border-bottom-color:blue;border-left-color:purple}
 </style></head><body><div class="box"></div></body></html>`))
-	if err!=nil{t.Fatal(err)}
-	list,err:=doc.DisplayList(80,60);if err!=nil{t.Fatal(err)}
-	corners:=0;for _,item:=range list.Items{if item.Kind==PaintBorderCorner{corners++}}
-	if corners!=8{t.Fatalf("solid border corner triangles=%d,want 8",corners)}
-	img,err:=RasterizeDisplayList(list);if err!=nil{t.Fatal(err)}
-	red:=color.RGBAModel.Convert(img.At(4,1)).(color.RGBA)
-	purple:=color.RGBAModel.Convert(img.At(1,4)).(color.RGBA)
-	if red.R<=red.B||red.R<=red.G{t.Fatalf("top-owned corner pixel=%#v,want red",red)}
-	if purple != (color.RGBA{R:0x80,G:0,B:0x80,A:0xff}) { t.Fatalf("left-owned corner pixel=%#v,want opaque CSS purple (128,0,128)",purple) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := doc.DisplayList(80, 60)
+	if err != nil {
+		t.Fatal(err)
+	}
+	corners := 0
+	for _, item := range list.Items {
+		if item.Kind == PaintBorderCorner {
+			corners++
+		}
+	}
+	if corners != 8 {
+		t.Fatalf("solid border corner triangles=%d,want 8", corners)
+	}
+	img, err := RasterizeDisplayList(list)
+	if err != nil {
+		t.Fatal(err)
+	}
+	red := color.RGBAModel.Convert(img.At(4, 1)).(color.RGBA)
+	purple := color.RGBAModel.Convert(img.At(1, 4)).(color.RGBA)
+	if red.R <= red.B || red.R <= red.G {
+		t.Fatalf("top-owned corner pixel=%#v,want red", red)
+	}
+	if purple != (color.RGBA{R: 0x80, G: 0, B: 0x80, A: 0xff}) {
+		t.Fatalf("left-owned corner pixel=%#v,want opaque CSS purple (128,0,128)", purple)
+	}
 }
-
 
 func TestDisplayListPreservesNonContiguousLigatureSourceSpan(t *testing.T) {
 	const source = "A\uFE0FB C"
@@ -1738,26 +2067,40 @@ func TestDisplayListPreservesNonContiguousLigatureSourceSpan(t *testing.T) {
 
 func TestPageScreenshotUsesConfiguredTextRenderer(t *testing.T) {
 	browser, err := New(WithViewport(160, 80), WithOutputFormat(FormatPNG), WithTextRenderer(BitmapFont{}, BitmapFont{}))
-	if err != nil { t.Fatalf("New: %v", err) }
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatalf("NewPage: %v", err) }
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
 	page.document, err = parseDocument(strings.NewReader("<html><body><div style='font-size:12px;color:red'>HELLO</div></body></html>"))
-	if err != nil { t.Fatalf("parse document: %v", err) }
+	if err != nil {
+		t.Fatalf("parse document: %v", err)
+	}
 	data, err := page.ScreenshotPNG()
-	if err != nil { t.Fatalf("ScreenshotPNG with configured text renderer: %v", err) }
+	if err != nil {
+		t.Fatalf("ScreenshotPNG with configured text renderer: %v", err)
+	}
 	img, err := png.Decode(bytes.NewReader(data))
-	if err != nil { t.Fatalf("decode screenshot: %v", err) }
+	if err != nil {
+		t.Fatalf("decode screenshot: %v", err)
+	}
 	found := false
 	for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y && !found; y++ {
 		for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
 			r, g, b, a := img.At(x, y).RGBA()
-			if a > 0 && r > 50000 && g < 10000 && b < 10000 { found = true; break }
+			if a > 0 && r > 50000 && g < 10000 && b < 10000 {
+				found = true
+				break
+			}
 		}
 	}
-	if !found { t.Fatal("ScreenshotPNG omitted glyph pixels from configured text renderer") }
+	if !found {
+		t.Fatal("ScreenshotPNG omitted glyph pixels from configured text renderer")
+	}
 }
-
 
 func TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body><p>AB</p></body></html>"))

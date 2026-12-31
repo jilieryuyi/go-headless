@@ -79105,11 +79105,17 @@ func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 
 func TestSFNTFontSetMixedScriptFallbackPreservesClusterFont(t *testing.T) {
 	first, err := ParseFontContainer(goregular.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := ParseFontContainer(dejavusans.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	set, err := NewSFNTFontSet(first, second)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	// Locate a fallback-only scalar in the same bounded range as the existing
 	// font-set fixture, then surround it with primary-font Latin text.
@@ -79122,19 +79128,27 @@ func TestSFNTFontSetMixedScriptFallbackPreservesClusterFont(t *testing.T) {
 			break
 		}
 	}
-	if fallback == 0 { t.Fatal("no fallback-only scalar found") }
+	if fallback == 0 {
+		t.Fatal("no fallback-only scalar found")
+	}
 	input := "A" + string(fallback) + "B"
-	shaped, err := set.ShapeText(input, TextStyle{FontSize:"16px"})
-	if err != nil { t.Fatalf("ShapeText mixed run: %v", err) }
-	if err := ValidateShapedText(input, shaped); err != nil { t.Fatalf("ValidateShapedText: %v", err) }
-	if len(shaped.Clusters) != 3 { t.Fatalf("got %d clusters, want 3: %#v", len(shaped.Clusters), shaped.Clusters) }
+	shaped, err := set.ShapeText(input, TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText mixed run: %v", err)
+	}
+	if err := ValidateShapedText(input, shaped); err != nil {
+		t.Fatalf("ValidateShapedText: %v", err)
+	}
+	if len(shaped.Clusters) != 3 {
+		t.Fatalf("got %d clusters, want 3: %#v", len(shaped.Clusters), shaped.Clusters)
+	}
 	if shaped.Clusters[0].Font != first || shaped.Clusters[1].Font != second || shaped.Clusters[2].Font != first {
 		t.Fatalf("cluster fonts = %p, %p, %p; want primary, fallback, primary", shaped.Clusters[0].Font, shaped.Clusters[1].Font, shaped.Clusters[2].Font)
 	}
-	if _, err := set.RasterizeShapedText(input, TextStyle{FontSize:"16px"}, shaped); err != nil {
+	if _, err := set.RasterizeShapedText(input, TextStyle{FontSize: "16px"}, shaped); err != nil {
 		t.Fatalf("RasterizeShapedText mixed run: %v", err)
 	}
-	joined, err := set.ShapeText("A\u200dB", TextStyle{FontSize:"16px"})
+	joined, err := set.ShapeText("A\u200dB", TextStyle{FontSize: "16px"})
 	if err != nil {
 		t.Fatalf("ShapeText with ZWJ: %v", err)
 	}

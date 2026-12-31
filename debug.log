@@ -5,14 +5,30 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-headless
+   9778e91b6..944aaf588  main       -> origin/main
+Updating 9778e91b6..944aaf588
+Fast-forward
+ DEVELOPMENT_PLAN.md  |  24 +++++++++
+ display_list.go      |   2 +-
+ display_list_test.go |   4 +-
+ font_raster.go       | 145 +++++++++++++++++++++++++++++++++++++++++----------
+ font_shaper.go       |  10 +++-
+ font_test.go         |  53 +++++++++++++++++++
+ text_layout.go       |   5 +-
+ text_metrics.go      |   4 ++
+ 8 files changed, 214 insertions(+), 33 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
---- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_shaper.go font_test.go text_metrics.go text_layout.go display_list.go display_list_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSet.|TestSFNTGrapheme.|TestSFNTShaper.|TestSFNTRasterizer.|TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint)$' -count=1 -v -timeout=180s =====
+=== RUN   TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint
+--- PASS: TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.184s
+ok  	github.com/jilieryuyi/go-headless	0.085s
 
 ===== exit 0 =====

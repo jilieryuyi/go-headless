@@ -34,85 +34,116 @@ type SFNTShaper struct {
 	AlternateFeatureTags []string
 }
 
-func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
- var out ShapedText
- if s.Font==nil || !utf8.ValidString(text) { return out,errors.New("goheadless: invalid font or UTF-8 text") }
- if err := validateOpenTypeScriptLanguageTags(s.ScriptTag, s.LanguageTag); err != nil { return out, err }
- size,ok:=layoutLengthValue(style.FontSize)
- if !ok || size<=0 || math.IsNaN(size) || math.IsInf(size,0) { return out,errors.New("goheadless: invalid font size") }
- m,err:=s.Font.Metrics(); if err!=nil{return out,err}
- ascent,descent,lineGap:=float64(m.Ascent),float64(m.Descent),float64(m.LineGap)
- // OS/2 v4 introduced USE_TYPO_METRICS. When set, line layout must use
- // the typographic metrics rather than hhea; FontMetricsWithVariations
- // applies MVAR hasc/hdsc/hlgp deltas in the same user-space instance.
- if os2,ok:=s.Font.Table("OS/2"); ok && len(os2)>=2 && binary.BigEndian.Uint16(os2[:2])>=4 {
-  if len(os2)<96 { return ShapedText{},errors.New("goheadless: truncated OS/2 version 4 metrics") }
-  if binary.BigEndian.Uint16(os2[62:64])&0x0080!=0 {
-   variableMetrics,metricErr:=s.Font.FontMetricsWithVariations(s.VariationCoordinates)
-   if metricErr!=nil{return ShapedText{},metricErr}
-   if !variableMetrics.HasOS2Metrics{return ShapedText{},errors.New("goheadless: OS/2 typographic metrics unavailable")}
-   ascent,descent,lineGap=variableMetrics.TypoAscent,variableMetrics.TypoDescent,variableMetrics.TypoLineGap
-  }
- }
- scale:=size/float64(m.UnitsPerEm)
- out.Ascent=math.Max(0,ascent*scale)
- out.Descent=math.Max(0,-descent*scale)
- out.LineGap=math.Max(0,lineGap*scale)
- runes:=[]rune(text)
- var prev uint16
- prevCluster:=-1
- for i:=0;i<len(runes);i++ {
-  r:=runes[i]
-  // A selector without a preceding base scalar is default-ignorable. Keep a
-  // zero-advance source cluster, but do not let it affect glyph kerning.
-  if isUnicodeVariationSelector(r) {
-   out.Clusters=append(out.Clusters,ShapedCluster{Text:string(r)})
-   continue
-  }
-  // ZWJ is a default-ignorable shaping control. Preserve its source
-  // cluster without requiring a cmap glyph or bridging legacy kerning.
-  if r == '\u200d' {
-   out.Clusters=append(out.Clusters,ShapedCluster{Text:string(r)})
-   prev = 0
-   prevCluster = -1
-   continue
-  }
-  glyph,err:=s.Font.GlyphIndex(r); if err!=nil{return ShapedText{},err}
-  clusterText:=string(r)
-  // A variation selector belongs to the preceding scalar. Resolve the
-  // sequence as one glyph cluster so the selector never becomes a separate
-  // visible glyph or consumes its own advance.
-  if i+1<len(runes) && isUnicodeVariationSelector(runes[i+1]) {
-   variationGlyph,variationErr:=s.Font.GlyphIndexForVariation(r,runes[i+1])
-   if variationErr!=nil{return ShapedText{},variationErr}
-   if variationGlyph!=0 { glyph=variationGlyph }
-   clusterText+=string(runes[i+1])
-   i++
-  }
-  advance,_,err:=s.Font.GlyphHorizontalMetricsWithVariations(glyph, s.VariationCoordinates); if err!=nil{return ShapedText{},err}
-  if prevCluster>=0 {
-   kern,err:=s.Font.Kerning(prev,glyph); if err!=nil{return ShapedText{},err}
-   previous:=&out.Clusters[prevCluster]
-   previous.Advance+=float64(kern)*scale
-   if previous.Advance<0{return ShapedText{},errors.New("goheadless: negative kerned advance")}
-  }
-  out.Clusters=append(out.Clusters,ShapedCluster{Text:clusterText,Advance:float64(advance)*scale,BreakAfter:r==' ',GlyphID:glyph,HasGlyph:true})
-  prev=glyph
-  prevCluster=len(out.Clusters)-1
- }
- // Execute selected GSUB lookup types in their shared LookupList order.
- if err := s.applyGSUBSubstitutions(&out, scale); err != nil {
-  return ShapedText{}, err
- }
+func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) {
+	var out ShapedText
+	if s.Font == nil || !utf8.ValidString(text) {
+		return out, errors.New("goheadless: invalid font or UTF-8 text")
+	}
+	if err := validateOpenTypeScriptLanguageTags(s.ScriptTag, s.LanguageTag); err != nil {
+		return out, err
+	}
+	size, ok := layoutLengthValue(style.FontSize)
+	if !ok || size <= 0 || math.IsNaN(size) || math.IsInf(size, 0) {
+		return out, errors.New("goheadless: invalid font size")
+	}
+	m, err := s.Font.Metrics()
+	if err != nil {
+		return out, err
+	}
+	ascent, descent, lineGap := float64(m.Ascent), float64(m.Descent), float64(m.LineGap)
+	// OS/2 v4 introduced USE_TYPO_METRICS. When set, line layout must use
+	// the typographic metrics rather than hhea; FontMetricsWithVariations
+	// applies MVAR hasc/hdsc/hlgp deltas in the same user-space instance.
+	if os2, ok := s.Font.Table("OS/2"); ok && len(os2) >= 2 && binary.BigEndian.Uint16(os2[:2]) >= 4 {
+		if len(os2) < 96 {
+			return ShapedText{}, errors.New("goheadless: truncated OS/2 version 4 metrics")
+		}
+		if binary.BigEndian.Uint16(os2[62:64])&0x0080 != 0 {
+			variableMetrics, metricErr := s.Font.FontMetricsWithVariations(s.VariationCoordinates)
+			if metricErr != nil {
+				return ShapedText{}, metricErr
+			}
+			if !variableMetrics.HasOS2Metrics {
+				return ShapedText{}, errors.New("goheadless: OS/2 typographic metrics unavailable")
+			}
+			ascent, descent, lineGap = variableMetrics.TypoAscent, variableMetrics.TypoDescent, variableMetrics.TypoLineGap
+		}
+	}
+	scale := size / float64(m.UnitsPerEm)
+	out.Ascent = math.Max(0, ascent*scale)
+	out.Descent = math.Max(0, -descent*scale)
+	out.LineGap = math.Max(0, lineGap*scale)
+	runes := []rune(text)
+	var prev uint16
+	prevCluster := -1
+	for i := 0; i < len(runes); i++ {
+		r := runes[i]
+		// A selector without a preceding base scalar is default-ignorable. Keep a
+		// zero-advance source cluster, but do not let it affect glyph kerning.
+		if isUnicodeVariationSelector(r) {
+			out.Clusters = append(out.Clusters, ShapedCluster{Text: string(r)})
+			continue
+		}
+		// ZWJ is a default-ignorable shaping control. Preserve its source
+		// cluster without requiring a cmap glyph or bridging legacy kerning.
+		if r == '\u200d' {
+			out.Clusters = append(out.Clusters, ShapedCluster{Text: string(r)})
+			prev = 0
+			prevCluster = -1
+			continue
+		}
+		glyph, err := s.Font.GlyphIndex(r)
+		if err != nil {
+			return ShapedText{}, err
+		}
+		clusterText := string(r)
+		// A variation selector belongs to the preceding scalar. Resolve the
+		// sequence as one glyph cluster so the selector never becomes a separate
+		// visible glyph or consumes its own advance.
+		if i+1 < len(runes) && isUnicodeVariationSelector(runes[i+1]) {
+			variationGlyph, variationErr := s.Font.GlyphIndexForVariation(r, runes[i+1])
+			if variationErr != nil {
+				return ShapedText{}, variationErr
+			}
+			if variationGlyph != 0 {
+				glyph = variationGlyph
+			}
+			clusterText += string(runes[i+1])
+			i++
+		}
+		advance, _, err := s.Font.GlyphHorizontalMetricsWithVariations(glyph, s.VariationCoordinates)
+		if err != nil {
+			return ShapedText{}, err
+		}
+		if prevCluster >= 0 {
+			kern, err := s.Font.Kerning(prev, glyph)
+			if err != nil {
+				return ShapedText{}, err
+			}
+			previous := &out.Clusters[prevCluster]
+			previous.Advance += float64(kern) * scale
+			if previous.Advance < 0 {
+				return ShapedText{}, errors.New("goheadless: negative kerned advance")
+			}
+		}
+		out.Clusters = append(out.Clusters, ShapedCluster{Text: clusterText, Advance: float64(advance) * scale, BreakAfter: r == ' ', GlyphID: glyph, HasGlyph: true})
+		prev = glyph
+		prevCluster = len(out.Clusters) - 1
+	}
+	// Execute selected GSUB lookup types in their shared LookupList order.
+	if err := s.applyGSUBSubstitutions(&out, scale); err != nil {
+		return ShapedText{}, err
+	}
 
- // Apply positioning after substitutions so GPOS sees final glyph IDs.
- if err := s.applyGPOSPairAdjustments(&out, scale); err != nil {
-  return ShapedText{}, err
- }
- if err:=ValidateShapedText(text,out);err!=nil{return ShapedText{},err}
- return out,nil
+	// Apply positioning after substitutions so GPOS sees final glyph IDs.
+	if err := s.applyGPOSPairAdjustments(&out, scale); err != nil {
+		return ShapedText{}, err
+	}
+	if err := ValidateShapedText(text, out); err != nil {
+		return ShapedText{}, err
+	}
+	return out, nil
 }
-
 
 // applyOpenTypeContextSubstitutionRule matches the visible glyph sequence and
 // applies nested SingleSubst, LigatureSubst, and ContextSubst records in encoded order.
@@ -192,60 +223,99 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 	}
 	if positionMap != nil {
 		*positionMap = make([]int, len(*clusters))
-		for i := range *positionMap { (*positionMap)[i] = i }
+		for i := range *positionMap {
+			(*positionMap)[i] = i
+		}
 	}
 	sequencePositions := make([]int, len(rule.Input))
 	originPositions := make([]int, len(*clusters))
-	for i := range originPositions { originPositions[i] = i }
+	for i := range originPositions {
+		originPositions[i] = i
+	}
 	position := start
 	for sequenceIndex, coverage := range rule.Input {
 		if sequenceIndex > 0 {
-			for position < len(*clusters) && (!(*clusters)[position].HasGlyph || gsubLookupIgnoresGlyph(contextFilter, (*clusters)[position].GlyphID)) { position++ }
+			for position < len(*clusters) && (!(*clusters)[position].HasGlyph || gsubLookupIgnoresGlyph(contextFilter, (*clusters)[position].GlyphID)) {
+				position++
+			}
 		}
-		if position >= len(*clusters) { return false, nil, nil }
+		if position >= len(*clusters) {
+			return false, nil, nil
+		}
 		cluster := (*clusters)[position]
 		found := false
-		for _, glyph := range coverage { if glyph == cluster.GlyphID { found = true; break } }
-		if !found { return false, nil, nil }
+		for _, glyph := range coverage {
+			if glyph == cluster.GlyphID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false, nil, nil
+		}
 		sequencePositions[sequenceIndex] = position
 		position++
 	}
 	removedOrigins := make([]int, 0)
 	removedOriginSet := make(map[int]struct{})
 	remapAfterRemoval := func(removed []int, target int) {
-		if len(removed) == 0 { return }
+		if len(removed) == 0 {
+			return
+		}
 		removedSet := make(map[int]struct{}, len(removed))
-		for _, p := range removed { removedSet[p] = struct{}{} }
+		for _, p := range removed {
+			removedSet[p] = struct{}{}
+		}
 		for i, oldPosition := range sequencePositions {
-			if oldPosition <= target { continue }
+			if oldPosition <= target {
+				continue
+			}
 			wasRemoved := false
 			shift := 0
 			for _, removedPosition := range removed {
-				if removedPosition == oldPosition { wasRemoved = true }
-				if removedPosition < oldPosition { shift++ }
+				if removedPosition == oldPosition {
+					wasRemoved = true
+				}
+				if removedPosition < oldPosition {
+					shift++
+				}
 			}
-			if wasRemoved { sequencePositions[i] = target } else { sequencePositions[i] = oldPosition-shift }
+			if wasRemoved {
+				sequencePositions[i] = target
+			} else {
+				sequencePositions[i] = oldPosition - shift
+			}
 		}
 		nextOrigins := make([]int, 0, len(originPositions)-len(removedSet))
 		for i, origin := range originPositions {
-			if _, remove := removedSet[i]; remove { continue }
+			if _, remove := removedSet[i]; remove {
+				continue
+			}
 			nextOrigins = append(nextOrigins, origin)
 		}
 		remainingOrigins := make(map[int]struct{}, len(nextOrigins))
-		for _, origin := range nextOrigins { remainingOrigins[origin] = struct{}{} }
+		for _, origin := range nextOrigins {
+			remainingOrigins[origin] = struct{}{}
+		}
 		// Preserve the order reported by the nested ligature operation. Iterating
 		// a map here made removal coordinates nondeterministic across executions.
 		removedCandidates := make([]int, 0, len(removed))
 		seenCandidates := make(map[int]struct{}, len(removed))
 		for _, position := range removed {
-			if position < 0 || position >= len(originPositions) { continue }
+			if position < 0 || position >= len(originPositions) {
+				continue
+			}
 			origin := originPositions[position]
-			if _, seen := seenCandidates[origin]; seen { continue }
+			if _, seen := seenCandidates[origin]; seen {
+				continue
+			}
 			seenCandidates[origin] = struct{}{}
 			removedCandidates = append(removedCandidates, origin)
 		}
 		for _, origin := range removedCandidates {
-			if _, remains := remainingOrigins[origin]; remains { continue }
+			if _, remains := remainingOrigins[origin]; remains {
+				continue
+			}
 			if _, reported := removedOriginSet[origin]; !reported {
 				removedOrigins = append(removedOrigins, origin)
 				removedOriginSet[origin] = struct{}{}
@@ -259,7 +329,9 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				}
 				shift := 0
 				for _, removedPosition := range removed {
-					if removedPosition < oldPosition { shift++ }
+					if removedPosition < oldPosition {
+						shift++
+					}
 				}
 				(*positionMap)[i] = oldPosition - shift
 			}
@@ -267,20 +339,26 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 		originPositions = nextOrigins
 	}
 	for _, record := range rule.Records {
-		if int(record.SequenceIndex) >= len(sequencePositions) { return false, nil, fmt.Errorf("goheadless: GSUB contextual sequence index %d out of range", record.SequenceIndex) }
+		if int(record.SequenceIndex) >= len(sequencePositions) {
+			return false, nil, fmt.Errorf("goheadless: GSUB contextual sequence index %d out of range", record.SequenceIndex)
+		}
 		target := sequencePositions[record.SequenceIndex]
 		if target < 0 {
 			// A preceding action deleted this source glyph, so later records
 			// for the same SequenceIndex have no target and must be skipped.
 			continue
 		}
-		if target >= len(*clusters) { return false, nil, errors.New("goheadless: GSUB contextual target position out of range") }
+		if target >= len(*clusters) {
+			return false, nil, errors.New("goheadless: GSUB contextual target position out of range")
+		}
 		nestedFlag := nestedFlags[record.LookupListIndex]
 		if err := validateOpenTypeGSUBLookupFlagReservedBits(nestedFlag); err != nil {
 			return false, nil, fmt.Errorf("goheadless: invalid nested GSUB lookup %d: %w", record.LookupListIndex, err)
 		}
 		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlag, markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
-		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) { continue }
+		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) {
+			continue
+		}
 		if rules, ok := ligatures[record.LookupListIndex]; ok {
 			updated, consumedPositions, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
 			if matched {
@@ -289,12 +367,17 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 			}
 		}
 		for _, subtable := range substitutions[record.LookupListIndex] {
-			if output, ok := subtable[(*clusters)[target].GlyphID]; ok { (*clusters)[target].GlyphID = output; break }
+			if output, ok := subtable[(*clusters)[target].GlyphID]; ok {
+				(*clusters)[target].GlyphID = output
+				break
+			}
 		}
 		if subtables, ok := multiples[record.LookupListIndex]; ok {
 			for _, subtable := range subtables {
 				outputs, matched := subtable[(*clusters)[target].GlyphID]
-				if !matched { continue }
+				if !matched {
+					continue
+				}
 				original := (*clusters)[target]
 				replacements := make([]ShapedCluster, len(outputs))
 				for i, glyph := range outputs {
@@ -314,20 +397,26 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				updated = append(updated, replacements...)
 				updated = append(updated, (*clusters)[target+1:]...)
 				*clusters = updated
-				delta := len(outputs)-1
+				delta := len(outputs) - 1
 				if delta > 0 {
 					for i, oldPosition := range sequencePositions {
-						if oldPosition > target { sequencePositions[i] = oldPosition+delta }
+						if oldPosition > target {
+							sequencePositions[i] = oldPosition + delta
+						}
 					}
 					if positionMap != nil {
 						for i, oldPosition := range *positionMap {
-							if oldPosition > target { (*positionMap)[i] = oldPosition+delta }
+							if oldPosition > target {
+								(*positionMap)[i] = oldPosition + delta
+							}
 						}
 					}
 					origin := originPositions[target]
 					origins := make([]int, 0, len(originPositions)+delta)
 					origins = append(origins, originPositions[:target+1]...)
-					for i := 0; i < delta; i++ { origins = append(origins, origin) }
+					for i := 0; i < delta; i++ {
+						origins = append(origins, origin)
+					}
 					origins = append(origins, originPositions[target+1:]...)
 					originPositions = origins
 				} else if delta < 0 {
@@ -374,7 +463,9 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 			if path != nil {
 				var enterErr error
 				leave, enterErr = path.enter(record.LookupListIndex, depth+1)
-				if enterErr != nil { return false, nil, enterErr }
+				if enterErr != nil {
+					return false, nil, enterErr
+				}
 			}
 			// Keep the activation scoped to this nested lookup record. Deferring
 			// release inside the closure guarantees cleanup on errors and panics
@@ -384,10 +475,14 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				for _, nestedRule := range rules {
 					parentSequencePositions := append([]int(nil), sequencePositions...)
 					parentPositionMap := []int(nil)
-					if positionMap != nil { parentPositionMap = append([]int(nil), (*positionMap)...)}
+					if positionMap != nil {
+						parentPositionMap = append([]int(nil), (*positionMap)...)
+					}
 					childPositionMap := []int(nil)
 					matched, nestedRemoved, applyErr := applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedReverseChains, nestedChainContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1, &childPositionMap)
-					if applyErr != nil { return applyErr }
+					if applyErr != nil {
+						return applyErr
+					}
 					if matched {
 						remapAfterRemoval(nestedRemoved, target)
 						for i, currentPosition := range parentSequencePositions {
@@ -407,7 +502,9 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 				}
 				return nil
 			}()
-			if nestedErr != nil { return false, nil, nestedErr }
+			if nestedErr != nil {
+				return false, nil, nestedErr
+			}
 		}
 		if chainRules, ok := nestedChainContexts[record.LookupListIndex]; ok {
 			nestedLookup := openTypeContextSubstitutionLookup{
@@ -420,10 +517,14 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 			for _, nestedRule := range chainRules {
 				parentSequencePositions := append([]int(nil), sequencePositions...)
 				parentPositionMap := []int(nil)
-				if positionMap != nil { parentPositionMap = append([]int(nil), (*positionMap)...)}
+				if positionMap != nil {
+					parentPositionMap = append([]int(nil), (*positionMap)...)
+				}
 				childPositionMap := []int(nil)
 				matched, nestedRemoved, nestedErr := applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters, target, nestedRule, nestedLookup, path, depth+1, &childPositionMap)
-				if nestedErr != nil { return false, nil, nestedErr }
+				if nestedErr != nil {
+					return false, nil, nestedErr
+				}
 				if matched {
 					remapAfterRemoval(nestedRemoved, target)
 					for i, currentPosition := range parentSequencePositions {
@@ -445,6 +546,7 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 	}
 	return true, removedOrigins, nil
 }
+
 // applyOpenTypeChainContextSubstitutionRuleGraph matches backtrack, input,
 // and lookahead sequences using the outer lookup's filtering flags, then applies
 // its encoded nested actions through the shared contextual execution graph.
@@ -489,7 +591,9 @@ func applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters *[]Shape
 		}
 	}()
 	filter := gsubLookupFilter{lookupFlag: lookup.LookupFlag, markFilteringSet: lookup.MarkFilteringSet, glyphDefinition: lookup.GlyphDefinition}
-	ignored := func(cluster ShapedCluster) bool { return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) }
+	ignored := func(cluster ShapedCluster) bool {
+		return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID)
+	}
 	matches := func(position int, coverage []uint16) bool {
 		return position >= 0 && position < len(*clusters) && !ignored((*clusters)[position]) && coverageContainsGlyph(coverage, (*clusters)[position].GlyphID)
 	}
@@ -498,22 +602,34 @@ func applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters *[]Shape
 	}
 	cursor := start - 1
 	for _, coverage := range rule.Backtrack {
-		for cursor >= 0 && ignored((*clusters)[cursor]) { cursor-- }
-		if cursor < 0 || !matches(cursor, coverage) { return false, nil, nil }
+		for cursor >= 0 && ignored((*clusters)[cursor]) {
+			cursor--
+		}
+		if cursor < 0 || !matches(cursor, coverage) {
+			return false, nil, nil
+		}
 		cursor--
 	}
 	sequencePositions := make([]int, len(rule.Input))
 	sequencePositions[0] = start
 	cursor = start + 1
 	for i := 1; i < len(rule.Input); i++ {
-		for cursor < len(*clusters) && ignored((*clusters)[cursor]) { cursor++ }
-		if cursor >= len(*clusters) || !matches(cursor, rule.Input[i]) { return false, nil, nil }
+		for cursor < len(*clusters) && ignored((*clusters)[cursor]) {
+			cursor++
+		}
+		if cursor >= len(*clusters) || !matches(cursor, rule.Input[i]) {
+			return false, nil, nil
+		}
 		sequencePositions[i] = cursor
 		cursor++
 	}
 	for _, coverage := range rule.Lookahead {
-		for cursor < len(*clusters) && ignored((*clusters)[cursor]) { cursor++ }
-		if cursor >= len(*clusters) || !matches(cursor, coverage) { return false, nil, nil }
+		for cursor < len(*clusters) && ignored((*clusters)[cursor]) {
+			cursor++
+		}
+		if cursor >= len(*clusters) || !matches(cursor, coverage) {
+			return false, nil, nil
+		}
 		cursor++
 	}
 	// The shared graph executor uses the ContextSubst rule representation for
@@ -523,9 +639,13 @@ func applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters *[]Shape
 	for i, position := range sequencePositions {
 		contextRule.Input[i] = []uint16{(*clusters)[position].GlyphID}
 	}
-	if path == nil { path = &openTypeGSUBNestedLookupPath{} }
+	if path == nil {
+		path = &openTypeGSUBNestedLookupPath{}
+	}
 	leave, err := path.enter(uint16(lookup.LookupIndex), depth)
-	if err != nil { return false, nil, err }
+	if err != nil {
+		return false, nil, err
+	}
 	defer leave()
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters, start, contextRule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, path, depth, positionMap)
 	if err != nil {
@@ -575,20 +695,28 @@ func validateOpenTypeGSUBLookupFlagReservedBits(flag uint16) error {
 }
 
 type gsubLookupFilter struct {
-	lookupFlag uint16
+	lookupFlag       uint16
 	markFilteringSet uint16
-	glyphDefinition *gposGlyphDefinition
+	glyphDefinition  *gposGlyphDefinition
 }
 
 func gsubLookupIgnoresGlyph(filter gsubLookupFilter, glyph uint16) bool {
 	gdef := filter.glyphDefinition
-	if gdef == nil || int(glyph) >= len(gdef.glyphClasses) { return false }
+	if gdef == nil || int(glyph) >= len(gdef.glyphClasses) {
+		return false
+	}
 	switch gdef.glyphClasses[glyph] {
-	case 1: return filter.lookupFlag&0x0002 != 0
-	case 2: return filter.lookupFlag&0x0004 != 0
+	case 1:
+		return filter.lookupFlag&0x0002 != 0
+	case 2:
+		return filter.lookupFlag&0x0004 != 0
 	case 3:
-		if filter.lookupFlag&0x0008 != 0 { return true }
-		if filter.lookupFlag&0x0010 != 0 { return !gdefMarkGlyphSetContains(gdef, int(filter.markFilteringSet), glyph) }
+		if filter.lookupFlag&0x0008 != 0 {
+			return true
+		}
+		if filter.lookupFlag&0x0010 != 0 {
+			return !gdefMarkGlyphSetContains(gdef, int(filter.markFilteringSet), glyph)
+		}
 		attachmentType := filter.lookupFlag >> 8
 		return attachmentType != 0 && (int(glyph) >= len(gdef.markAttachClasses) || gdef.markAttachClasses[glyph] != attachmentType)
 	}
@@ -786,35 +914,51 @@ func splitTrailingVariationSelectors(text string) (string, []string) {
 // rule matches. Returning the slice explicitly prevents a slice-header update
 // from being lost across helper boundaries.
 func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[uint16][]openTypeLigatureRule) ([]ShapedCluster, int, bool) {
-	if start < 0 || start >= len(clusters) { return clusters, 0, false }
+	if start < 0 || start >= len(clusters) {
+		return clusters, 0, false
+	}
 	current := clusters[start]
-	if !current.HasGlyph { return clusters, 0, false }
+	if !current.HasGlyph {
+		return clusters, 0, false
+	}
 	for _, rule := range rules[current.GlyphID] {
 		componentCount := len(rule.Components)
-		if componentCount == 0 || start+componentCount >= len(clusters) { continue }
+		if componentCount == 0 || start+componentCount >= len(clusters) {
+			continue
+		}
 		valid := true
 		for i, glyph := range rule.Components {
 			next := clusters[start+1+i]
-			if !next.HasGlyph || next.GlyphID != glyph { valid = false; break }
+			if !next.HasGlyph || next.GlyphID != glyph {
+				valid = false
+				break
+			}
 		}
-		if !valid { continue }
+		if !valid {
+			continue
+		}
 		merged := current
 		merged.GlyphID = rule.OutputGlyph
 		merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
-		if len(merged.LigatureComponents) == 0 { merged.LigatureComponents = []string{current.Text} }
+		if len(merged.LigatureComponents) == 0 {
+			merged.LigatureComponents = []string{current.Text}
+		}
 		var source strings.Builder
 		source.WriteString(current.Text)
 		for i := 0; i < componentCount; i++ {
 			next := clusters[start+1+i]
-			if len(next.LigatureComponents) > 0 { merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...)
-			} else { merged.LigatureComponents = append(merged.LigatureComponents, next.Text) }
+			if len(next.LigatureComponents) > 0 {
+				merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...)
+			} else {
+				merged.LigatureComponents = append(merged.LigatureComponents, next.Text)
+			}
 			source.WriteString(next.Text)
 		}
 		merged.HasGlyph = true
 		merged.Advance = 0
 		merged.BreakAfter = clusters[start+componentCount].BreakAfter
 		merged.Text = source.String()
-		end := start+componentCount+1
+		end := start + componentCount + 1
 		updated := make([]ShapedCluster, 0, len(clusters)-componentCount)
 		updated = append(updated, clusters[:start]...)
 		updated = append(updated, merged)
@@ -827,23 +971,33 @@ func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[
 // applyGSUBSubstitutions executes selected GSUB lookups in
 // LookupList order, then recomputes metrics and legacy kerning once.
 func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) error {
-	if shaped == nil { return nil }
+	if shaped == nil {
+		return nil
+	}
 	contexts, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag, s.AlternateFeatureTags...)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	ligatures, err := s.Font.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag, s.AlternateFeatureTags...)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
 	// Empty runs do not execute substitutions, but selected GSUB LookupFlags
 	// must still be parsed and validated rather than being hidden by an early
 	// return before the selected lookup graph is built.
-	if len(shaped.Clusters) == 0 { return nil }
+	if len(shaped.Clusters) == 0 {
+		return nil
+	}
 	for _, operation := range plan {
 		switch operation.LookupType {
 		case 1:
 			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
 			for i := range shaped.Clusters {
 				cluster := &shaped.Clusters[i]
-				if !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) { continue }
+				if !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) {
+					continue
+				}
 				for _, subtable := range operation.SingleSubtables {
 					if replacement, ok := subtable[cluster.GlyphID]; ok {
 						cluster.GlyphID = replacement
@@ -855,10 +1009,14 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
 			for position := 0; position < len(shaped.Clusters); position++ {
 				cluster := shaped.Clusters[position]
-				if !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) { continue }
+				if !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) {
+					continue
+				}
 				for _, subtable := range operation.MultipleSubtables {
 					outputs, matched := subtable[cluster.GlyphID]
-					if !matched { continue }
+					if !matched {
+						continue
+					}
 					replacements := make([]ShapedCluster, len(outputs))
 					for i, glyph := range outputs {
 						replacement := cluster
@@ -866,7 +1024,9 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 						replacement.HasGlyph = true
 						replacement.Advance = 0
 						replacement.LigatureComponents = nil
-						if i > 0 { replacement.Text = "" }
+						if i > 0 {
+							replacement.Text = ""
+						}
 						replacement.BreakAfter = cluster.BreakAfter && i == len(outputs)-1
 						replacements[i] = replacement
 					}
@@ -875,7 +1035,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 					updated = append(updated, replacements...)
 					updated = append(updated, shaped.Clusters[position+1:]...)
 					shaped.Clusters = updated
-					position += len(outputs)-1
+					position += len(outputs) - 1
 					break
 				}
 			}
@@ -899,7 +1059,9 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
 			for start := 0; start < len(shaped.Clusters); {
 				updated, _, matched := applyOpenTypeNestedLigatureFiltered(shaped.Clusters, start, operation.Ligatures, filter)
-				if matched { shaped.Clusters = updated }
+				if matched {
+					shaped.Clusters = updated
+				}
 				start++
 			}
 		case 8:
@@ -907,28 +1069,44 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			applyOpenTypeReverseChainSingleSubstitution(shaped.Clusters, operation.ReverseChainRules, filter)
 		case 5:
 			lookup := operation.Context
-			if lookup == nil { continue }
+			if lookup == nil {
+				continue
+			}
 			for start := 0; start < len(shaped.Clusters); start++ {
 				for _, rule := range lookup.Rules {
 					var path openTypeGSUBNestedLookupPath
 					leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
-					if pathErr != nil { return pathErr }
+					if pathErr != nil {
+						return pathErr
+					}
 					before := append([]ShapedCluster(nil), shaped.Clusters...)
 					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
 					leave()
-					if applyErr != nil { shaped.Clusters = before; return applyErr }
-					if matched { break }
+					if applyErr != nil {
+						shaped.Clusters = before
+						return applyErr
+					}
+					if matched {
+						break
+					}
 				}
 			}
 		case 6:
 			lookup := operation.Context
-			if lookup == nil { continue }
+			if lookup == nil {
+				continue
+			}
 			for start := 0; start < len(shaped.Clusters); start++ {
 				for _, rule := range lookup.ChainRules {
 					before := append([]ShapedCluster(nil), shaped.Clusters...)
 					matched, applyErr := applyOpenTypeChainContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, *lookup, nil, 0)
-					if applyErr != nil { shaped.Clusters = before; return applyErr }
-					if matched { break }
+					if applyErr != nil {
+						shaped.Clusters = before
+						return applyErr
+					}
+					if matched {
+						break
+					}
 				}
 			}
 		}
@@ -938,15 +1116,24 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 	previousCluster := -1
 	for i := range shaped.Clusters {
 		cluster := &shaped.Clusters[i]
-		if !cluster.HasGlyph { cluster.Advance = 0; continue }
+		if !cluster.HasGlyph {
+			cluster.Advance = 0
+			continue
+		}
 		advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
-		if metricErr != nil { return metricErr }
-		cluster.Advance = float64(advance)*scale
+		if metricErr != nil {
+			return metricErr
+		}
+		cluster.Advance = float64(advance) * scale
 		if previousCluster >= 0 {
 			kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
-			if kernErr != nil { return kernErr }
-			shaped.Clusters[previousCluster].Advance += float64(kern)*scale
-			if shaped.Clusters[previousCluster].Advance < 0 { return errors.New("goheadless: negative kerned advance after GSUB") }
+			if kernErr != nil {
+				return kernErr
+			}
+			shaped.Clusters[previousCluster].Advance += float64(kern) * scale
+			if shaped.Clusters[previousCluster].Advance < 0 {
+				return errors.New("goheadless: negative kerned advance after GSUB")
+			}
 		}
 		previous, previousCluster = cluster.GlyphID, i
 	}
@@ -956,8 +1143,12 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 // coverageContainsGlyph reports whether a glyph occurs in a parsed, sorted Coverage.
 func coverageContainsGlyph(coverage []uint16, glyph uint16) bool {
 	for _, candidate := range coverage {
-		if candidate == glyph { return true }
-		if candidate > glyph { return false }
+		if candidate == glyph {
+			return true
+		}
+		if candidate > glyph {
+			return false
+		}
 	}
 	return false
 }
@@ -973,23 +1164,33 @@ func applyOpenTypeReverseChainSingleSubstitutionAt(clusters []ShapedCluster, pos
 		return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID)
 	}
 	for _, rule := range rules {
-		if rule == nil { continue }
+		if rule == nil {
+			continue
+		}
 		output, covered := rule.Input[clusters[position].GlyphID]
-		if !covered { continue }
+		if !covered {
+			continue
+		}
 		cursor := position - 1
 		matched := true
 		for _, coverage := range rule.Backtrack {
-			for cursor >= 0 && ignored(clusters[cursor]) { cursor-- }
+			for cursor >= 0 && ignored(clusters[cursor]) {
+				cursor--
+			}
 			if cursor < 0 || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) {
 				matched = false
 				break
 			}
 			cursor--
 		}
-		if !matched { continue }
+		if !matched {
+			continue
+		}
 		cursor = position + 1
 		for _, coverage := range rule.Lookahead {
-			for cursor < len(clusters) && ignored(clusters[cursor]) { cursor++ }
+			for cursor < len(clusters) && ignored(clusters[cursor]) {
+				cursor++
+			}
 			if cursor >= len(clusters) || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) {
 				matched = false
 				break
@@ -1009,28 +1210,48 @@ func applyOpenTypeReverseChainSingleSubstitutionAt(clusters []ShapedCluster, pos
 // while lookahead coverages are checked from the next visible glyph forward.
 // LookupFlag-ignored glyphs do not participate in either context sequence.
 func applyOpenTypeReverseChainSingleSubstitution(clusters []ShapedCluster, rules []*openTypeReverseChainSingleSubstitutionRule, filter gsubLookupFilter) {
-	if len(clusters) == 0 || len(rules) == 0 { return }
+	if len(clusters) == 0 || len(rules) == 0 {
+		return
+	}
 	ignored := func(cluster ShapedCluster) bool {
 		return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID)
 	}
-	for position := len(clusters)-1; position >= 0; position-- {
-		if ignored(clusters[position]) { continue }
+	for position := len(clusters) - 1; position >= 0; position-- {
+		if ignored(clusters[position]) {
+			continue
+		}
 		for _, rule := range rules {
-			if rule == nil { continue }
+			if rule == nil {
+				continue
+			}
 			output, covered := rule.Input[clusters[position].GlyphID]
-			if !covered { continue }
-			cursor := position-1
+			if !covered {
+				continue
+			}
+			cursor := position - 1
 			matched := true
 			for _, coverage := range rule.Backtrack {
-				for cursor >= 0 && ignored(clusters[cursor]) { cursor-- }
-				if cursor < 0 || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) { matched = false; break }
+				for cursor >= 0 && ignored(clusters[cursor]) {
+					cursor--
+				}
+				if cursor < 0 || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) {
+					matched = false
+					break
+				}
 				cursor--
 			}
-			if !matched { continue }
-			cursor = position+1
+			if !matched {
+				continue
+			}
+			cursor = position + 1
 			for _, coverage := range rule.Lookahead {
-				for cursor < len(clusters) && ignored(clusters[cursor]) { cursor++ }
-				if cursor >= len(clusters) || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) { matched = false; break }
+				for cursor < len(clusters) && ignored(clusters[cursor]) {
+					cursor++
+				}
+				if cursor >= len(clusters) || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) {
+					matched = false
+					break
+				}
 				cursor++
 			}
 			if matched {
@@ -1046,20 +1267,31 @@ func applyOpenTypeReverseChainSingleSubstitution(clusters []ShapedCluster, rules
 // GDEF LookupFlags filter the visible glyph stream while preserving ignored
 // clusters; unsupported contextual formats and nested lookup families fail explicitly.
 func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale float64) error {
-	if shaped == nil || len(shaped.Clusters) == 0 { return nil }
+	if shaped == nil || len(shaped.Clusters) == 0 {
+		return nil
+	}
 	lookups, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(s.VariationCoordinates)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	for _, lookup := range lookups {
 		for start := 0; start < len(shaped.Clusters); start++ {
 			for _, rule := range lookup.Rules {
 				var path openTypeGSUBNestedLookupPath
 				leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
-				if pathErr != nil { return pathErr }
+				if pathErr != nil {
+					return pathErr
+				}
 				before := append([]ShapedCluster(nil), shaped.Clusters...)
 				matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, nil, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
 				leave()
-				if applyErr != nil { shaped.Clusters = before; return applyErr }
-				if matched { break }
+				if applyErr != nil {
+					shaped.Clusters = before
+					return applyErr
+				}
+				if matched {
+					break
+				}
 			}
 		}
 	}
@@ -1067,21 +1299,29 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 	previousCluster := -1
 	for i := range shaped.Clusters {
 		cluster := &shaped.Clusters[i]
-		if !cluster.HasGlyph { cluster.Advance = 0; continue }
+		if !cluster.HasGlyph {
+			cluster.Advance = 0
+			continue
+		}
 		advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
-		if metricErr != nil { return metricErr }
-		cluster.Advance = float64(advance)*scale
+		if metricErr != nil {
+			return metricErr
+		}
+		cluster.Advance = float64(advance) * scale
 		if previousCluster >= 0 {
 			kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
-			if kernErr != nil { return kernErr }
-			shaped.Clusters[previousCluster].Advance += float64(kern)*scale
-			if shaped.Clusters[previousCluster].Advance < 0 { return errors.New("goheadless: negative kerned advance after contextual GSUB") }
+			if kernErr != nil {
+				return kernErr
+			}
+			shaped.Clusters[previousCluster].Advance += float64(kern) * scale
+			if shaped.Clusters[previousCluster].Advance < 0 {
+				return errors.New("goheadless: negative kerned advance after contextual GSUB")
+			}
 		}
 		previous, previousCluster = cluster.GlyphID, i
 	}
 	return nil
 }
-
 
 // SelectSFNTFont selects the first font that can shape the complete text run.
 // Variation selectors are evaluated with their preceding scalar through cmap
@@ -1089,135 +1329,159 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 // variation sequences fall back to the base scalar, matching SFNTShaper.
 // A zero glyph index is treated as missing. This is whole-run selection,
 // not per-character fallback; malformed fonts return an error.
-func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer,error) {
- if !utf8.ValidString(text){return nil,errors.New("goheadless: invalid UTF-8 text")}
- runes:=[]rune(text)
- for _,font:=range fonts {
-  if font==nil{return nil,errors.New("goheadless: nil font candidate")}
-  if _,err:=font.Metrics();err!=nil{return nil,err}
-  covered:=true
-  for i:=0;i<len(runes);i++ {
-   r:=runes[i]
-   // Standalone variation selectors are default-ignorable and do not require
-   // a cmap glyph. A selector following a base is consumed with that base.
-   if isUnicodeVariationSelector(r) || r == '\u200d' { continue }
-   glyph,err:=font.GlyphIndex(r);if err!=nil{return nil,err}
-   if i+1<len(runes) && isUnicodeVariationSelector(runes[i+1]) {
-    variationGlyph,variationErr:=font.GlyphIndexForVariation(r,runes[i+1])
-    if variationErr!=nil{return nil,variationErr}
-    if variationGlyph!=0 { glyph=variationGlyph }
-    i++
-   }
-   if glyph==0{covered=false;break}
-  }
-  if covered{return font,nil}
- }
- return nil,errors.New("goheadless: no font covers text")
+func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error) {
+	if !utf8.ValidString(text) {
+		return nil, errors.New("goheadless: invalid UTF-8 text")
+	}
+	runes := []rune(text)
+	for _, font := range fonts {
+		if font == nil {
+			return nil, errors.New("goheadless: nil font candidate")
+		}
+		if _, err := font.Metrics(); err != nil {
+			return nil, err
+		}
+		covered := true
+		for i := 0; i < len(runes); i++ {
+			r := runes[i]
+			// Standalone variation selectors are default-ignorable and do not require
+			// a cmap glyph. A selector following a base is consumed with that base.
+			if isUnicodeVariationSelector(r) || r == '\u200d' {
+				continue
+			}
+			glyph, err := font.GlyphIndex(r)
+			if err != nil {
+				return nil, err
+			}
+			if i+1 < len(runes) && isUnicodeVariationSelector(runes[i+1]) {
+				variationGlyph, variationErr := font.GlyphIndexForVariation(r, runes[i+1])
+				if variationErr != nil {
+					return nil, variationErr
+				}
+				if variationGlyph != 0 {
+					glyph = variationGlyph
+				}
+				i++
+			}
+			if glyph == 0 {
+				covered = false
+				break
+			}
+		}
+		if covered {
+			return font, nil
+		}
+	}
+	return nil, errors.New("goheadless: no font covers text")
 }
-
 
 // isUnicodeVariationSelector reports the two Unicode variation-selector ranges.
 func isUnicodeVariationSelector(r rune) bool {
- return r >= 0xfe00 && r <= 0xfe0f || r >= 0xe0100 && r <= 0xe01ef
+	return r >= 0xfe00 && r <= 0xfe0f || r >= 0xe0100 && r <= 0xe01ef
 }
-
 
 // applyGSUBLigatures applies selected rlig/liga type-4 substitutions to the
 // current glyph run, then recomputes advances and legacy kerning for the
 // resulting glyph sequence. Unsupported GSUB lookup types remain unapplied.
 func (s SFNTShaper) applyGSUBLigatures(shaped *ShapedText, scale float64) error {
- if shaped == nil || len(shaped.Clusters) < 2 {
-  return nil
- }
- lookups, err := s.Font.parseSelectedGSUBLigatureLookupsWithCoordinates(s.VariationCoordinates)
- if err != nil {
-  return err
- }
- for _, subtable := range lookups {
-  if len(subtable) == 0 {
-   continue
-  }
-  for i := 0; i < len(shaped.Clusters); {
-   current := shaped.Clusters[i]
-   if !current.HasGlyph {
-    i++
-    continue
-   }
-   rules := subtable[current.GlyphID]
-   matched := false
-   for _, rule := range rules {
-    componentCount := len(rule.Components)
-    if componentCount == 0 || i+componentCount >= len(shaped.Clusters) {
-     continue
-    }
-    valid := true
-    for j, glyph := range rule.Components {
-     next := shaped.Clusters[i+1+j]
-     if !next.HasGlyph || next.GlyphID != glyph {
-      valid = false
-      break
-     }
-    }
-    if !valid {
-     continue
-    }
-    merged := current
-    merged.GlyphID = rule.OutputGlyph
-    merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
-    if len(merged.LigatureComponents) == 0 { merged.LigatureComponents = []string{current.Text} }
-    for j := 0; j < componentCount; j++ {
-     next := shaped.Clusters[i+1+j]
-     if len(next.LigatureComponents) > 0 { merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...) } else { merged.LigatureComponents = append(merged.LigatureComponents, next.Text) }
-    }
-    merged.HasGlyph = true
-    merged.Advance = 0
-    merged.BreakAfter = shaped.Clusters[i+componentCount].BreakAfter
-    var source strings.Builder
-    source.WriteString(current.Text)
-    for j := 0; j < componentCount; j++ {
-     source.WriteString(shaped.Clusters[i+1+j].Text)
-    }
-    merged.Text = source.String()
-    end := i + componentCount + 1
-    nextClusters := make([]ShapedCluster, 0, len(shaped.Clusters)-componentCount)
-    nextClusters = append(nextClusters, shaped.Clusters[:i]...)
-    nextClusters = append(nextClusters, merged)
-    nextClusters = append(nextClusters, shaped.Clusters[end:]...)
-    shaped.Clusters = nextClusters
-    matched = true
-    i++ // a GSUB lookup must not recursively reapply at the same position
-    break
-   }
-   if !matched {
-    i++
-   }
-  }
- }
- var previous uint16
- previousCluster := -1
- for i := range shaped.Clusters {
-  cluster := &shaped.Clusters[i]
-  if !cluster.HasGlyph {
-   cluster.Advance = 0
-   continue
-  }
-  advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
-  if metricErr != nil {
-   return metricErr
-  }
-  cluster.Advance = float64(advance) * scale
-  if previousCluster >= 0 {
-   kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
-   if kernErr != nil {
-    return kernErr
-   }
-   shaped.Clusters[previousCluster].Advance += float64(kern) * scale
-   if shaped.Clusters[previousCluster].Advance < 0 {
-    return errors.New("goheadless: negative kerned advance after GSUB")
-   }
-  }
-  previous = cluster.GlyphID
-  previousCluster = i
- }
- return nil
+	if shaped == nil || len(shaped.Clusters) < 2 {
+		return nil
+	}
+	lookups, err := s.Font.parseSelectedGSUBLigatureLookupsWithCoordinates(s.VariationCoordinates)
+	if err != nil {
+		return err
+	}
+	for _, subtable := range lookups {
+		if len(subtable) == 0 {
+			continue
+		}
+		for i := 0; i < len(shaped.Clusters); {
+			current := shaped.Clusters[i]
+			if !current.HasGlyph {
+				i++
+				continue
+			}
+			rules := subtable[current.GlyphID]
+			matched := false
+			for _, rule := range rules {
+				componentCount := len(rule.Components)
+				if componentCount == 0 || i+componentCount >= len(shaped.Clusters) {
+					continue
+				}
+				valid := true
+				for j, glyph := range rule.Components {
+					next := shaped.Clusters[i+1+j]
+					if !next.HasGlyph || next.GlyphID != glyph {
+						valid = false
+						break
+					}
+				}
+				if !valid {
+					continue
+				}
+				merged := current
+				merged.GlyphID = rule.OutputGlyph
+				merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
+				if len(merged.LigatureComponents) == 0 {
+					merged.LigatureComponents = []string{current.Text}
+				}
+				for j := 0; j < componentCount; j++ {
+					next := shaped.Clusters[i+1+j]
+					if len(next.LigatureComponents) > 0 {
+						merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...)
+					} else {
+						merged.LigatureComponents = append(merged.LigatureComponents, next.Text)
+					}
+				}
+				merged.HasGlyph = true
+				merged.Advance = 0
+				merged.BreakAfter = shaped.Clusters[i+componentCount].BreakAfter
+				var source strings.Builder
+				source.WriteString(current.Text)
+				for j := 0; j < componentCount; j++ {
+					source.WriteString(shaped.Clusters[i+1+j].Text)
+				}
+				merged.Text = source.String()
+				end := i + componentCount + 1
+				nextClusters := make([]ShapedCluster, 0, len(shaped.Clusters)-componentCount)
+				nextClusters = append(nextClusters, shaped.Clusters[:i]...)
+				nextClusters = append(nextClusters, merged)
+				nextClusters = append(nextClusters, shaped.Clusters[end:]...)
+				shaped.Clusters = nextClusters
+				matched = true
+				i++ // a GSUB lookup must not recursively reapply at the same position
+				break
+			}
+			if !matched {
+				i++
+			}
+		}
+	}
+	var previous uint16
+	previousCluster := -1
+	for i := range shaped.Clusters {
+		cluster := &shaped.Clusters[i]
+		if !cluster.HasGlyph {
+			cluster.Advance = 0
+			continue
+		}
+		advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
+		if metricErr != nil {
+			return metricErr
+		}
+		cluster.Advance = float64(advance) * scale
+		if previousCluster >= 0 {
+			kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
+			if kernErr != nil {
+				return kernErr
+			}
+			shaped.Clusters[previousCluster].Advance += float64(kern) * scale
+			if shaped.Clusters[previousCluster].Advance < 0 {
+				return errors.New("goheadless: negative kerned advance after GSUB")
+			}
+		}
+		previous = cluster.GlyphID
+		previousCluster = i
+	}
+	return nil
 }
