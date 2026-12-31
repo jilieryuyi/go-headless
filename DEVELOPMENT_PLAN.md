@@ -40058,3 +40058,22 @@ go test -p 1 . -run '^(TestPageNetwork.*|TestPageResourceTask.*|TestPageResource
 gofmt -w page_pipeline_test.go
 go test -p 1 . -run '^(TestPageNetwork.*|TestPageResourceTask.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Observer registry regression — correct wildcard coverage — 2027-01-01
+
+- [x] Read every root `debug*.log` file exposed by the repository listing; only `debug.log` exists (Blob SHA `1d58b91d409f71d9ec12ca8d9c35f900d93f72cb`).
+- [x] Confirm the tested checkout pulled through `b53a9afc7426cbc5b77042df63d9cb4c9e204ad4`, which contains the separate persistent/context-bound observer counters.
+- [x] Confirm `gofmt -w page_pipeline_test.go` succeeded and both `TestResourceTaskTracker...` tests passed.
+- [x] Identify the remaining test-coverage gap: the command used `TestPageNetwork.` and `TestPageResourceTask.` (single literal dot), so those patterns did not match the full observer/resource-task test names. This run does not validate the observer-lock regression or the network/resource-task observer suites.
+- [ ] Re-run the observer lock regression, Eval/navigation overlap, network observer suite, resource-task observer suite, resource processor suite, tracker tests, and wait API tests with proper `.*` wildcard patterns.
+- [ ] Read every root `debug*.log` after that run and correlate the pull target with the exact source commit. Ignore CI results.
+
+**Status:** PARTIALLY VERIFIED. Tracker tests and formatting passed; observer/resource-task coverage remains unverified because of the single-dot regex patterns.
+
+**Next focused command:**
+
+```bash
+gofmt -w page.go page_pipeline.go page_pipeline_test.go
+go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetwork.*|TestPageResourceTask.*|TestPageResourceTasks.*|TestPageResourceProcessor.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s
+```
