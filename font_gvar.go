@@ -1123,10 +1123,48 @@ func interpolateGvarIUPAnchorIntervalBothAxes(points []GlyphPoint, xDeltas, yDel
 }
 
 func interpolateGvarIUPAnchorIntervalBothAxesPoints(points []GlyphPoint, xDeltas, yDeltas []int64, start, end, x1, x2, y1, y2 int, dx1, dx2, dy1, dy2 int64) {
-	for point := start; point < end; point++ {
-		outlinePoint := points[point]
-		xDeltas[point] = interpolateGvarIUPCoordinateDelta(outlinePoint.X, x1, x2, dx1, dx2)
-		yDeltas[point] = interpolateGvarIUPCoordinateDelta(outlinePoint.Y, y1, y2, dy1, dy2)
+	xCoincident, yCoincident := x1 == x2, y1 == y2
+	switch {
+	case xCoincident && yCoincident:
+		for point := start; point < end; point++ {
+			outlinePoint := points[point]
+			if outlinePoint.X <= x1 {
+				xDeltas[point] = dx1
+			} else {
+				xDeltas[point] = dx2
+			}
+			if outlinePoint.Y <= y1 {
+				yDeltas[point] = dy1
+			} else {
+				yDeltas[point] = dy2
+			}
+		}
+	case xCoincident:
+		for point := start; point < end; point++ {
+			outlinePoint := points[point]
+			if outlinePoint.X <= x1 {
+				xDeltas[point] = dx1
+			} else {
+				xDeltas[point] = dx2
+			}
+			yDeltas[point] = interpolateGvarIUPCoordinateDelta(outlinePoint.Y, y1, y2, dy1, dy2)
+		}
+	case yCoincident:
+		for point := start; point < end; point++ {
+			outlinePoint := points[point]
+			xDeltas[point] = interpolateGvarIUPCoordinateDelta(outlinePoint.X, x1, x2, dx1, dx2)
+			if outlinePoint.Y <= y1 {
+				yDeltas[point] = dy1
+			} else {
+				yDeltas[point] = dy2
+			}
+		}
+	default:
+		for point := start; point < end; point++ {
+			outlinePoint := points[point]
+			xDeltas[point] = interpolateGvarIUPCoordinateDeltaDistinct(outlinePoint.X, x1, x2, dx1, dx2)
+			yDeltas[point] = interpolateGvarIUPCoordinateDeltaDistinct(outlinePoint.Y, y1, y2, dy1, dy2)
+		}
 	}
 }
 
@@ -1137,6 +1175,12 @@ func interpolateGvarIUPCoordinateDelta(x, x1, x2 int, d1, d2 int64) int64 {
 		}
 		return d2
 	}
+	return interpolateGvarIUPCoordinateDeltaDistinct(x, x1, x2, d1, d2)
+}
+
+// interpolateGvarIUPCoordinateDeltaDistinct handles a normalized interval
+// whose endpoint coordinates are known to differ.
+func interpolateGvarIUPCoordinateDeltaDistinct(x, x1, x2 int, d1, d2 int64) int64 {
 	switch {
 	case x <= x1:
 		return d1
