@@ -39433,11 +39433,11 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve lifecycle-observer reentrancy: repeated Close calls invoked from an active lifecycle callback remain non-blocking, while ordinary concurrent callers join the completion barrier.
 - [x] Run gofmt on `page.go`, `browser.go`, `page_lifecycle.go`, and `page_test.go`, then run the focused Page/Browser/BrowserContext concurrent-close, Done-signal, nested-frame Runtime-retirement, and lifecycle reentrancy regressions; all 14 tests passed.
 - [x] Inspect all root `debug*.log` files: only `debug.log` exists (Blob SHA `c8cecc814a9bc815a077ab18c9ed9134172d3791`, 3,747 bytes); its pull record and test command confirm tested source commit `d1e733505ae3bb581301d6cbeecad28cf73518d3`. Ignore CI.
-- [ ] Separately investigate the remaining navigation failures: overlapping Page.Eval cancellation classification and child-frame CSS-import supersession.
+- [x] Move child-frame CSS-import supersession classification into Navigation Stage 2; the remaining independent navigation issue is overlapping Page.Eval cancellation classification.
 
 **Status:** VERIFIED for the focused Page/Browser/BrowserContext close regression set (14/14 passed). Page implementation commits: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`, `8dc662a6c7ed4cdab63847fca86af7b70118d8dc`, `76f7bc1ced0ec20217ff17d4b34c955d974043f2`; focused regression commit: `0438ec6630d27eae028dbc538adaf9578d11f2a4`. Browser/BrowserContext implementation commits: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`, `498d0b6cff8b4f9990cc4b3300c07b24365d3e37`, `e135355f6575076ef602046c22e38ff174fe4698`; lifecycle callback guard commit: `53e0e739e62633bf257217da70ce914ebfd75270`.
 
-**Acceptance:** Every concurrent Close caller returns only after the owning teardown has completed and its Done channel has closed; lifecycle callbacks, nested Runtime retirement, and active-navigation shutdown remain deadlock-free.
+**Acceptance:** Every concurrent Close caller returns only after synchronous Page/Browser/BrowserContext teardown has completed. Page.Done closes only after all active navigation transactions unwind and PageClosed observers return. Lifecycle callbacks and nested Runtime retirement remain deadlock-free.
 
 
 ## Navigation Stage 2 — preserve child-frame supersession classification through CSS import expansion (2027-01-01)
