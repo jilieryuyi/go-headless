@@ -6,22 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   b978d3ebe..37821d04d  main       -> origin/main
-Updating b978d3ebe..37821d04d
+   c54d815bc..a59381c4b  main       -> origin/main
+Updating c54d815bc..a59381c4b
 Fast-forward
- DEVELOPMENT_PLAN.md   | 12 ++++++++++++
- page_lifecycle.go     |  7 +++++++
- page_pipeline_test.go | 40 ++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 59 insertions(+)
+ DEVELOPMENT_PLAN.md | 13 +++++++++
+ browser.go          | 15 +++++-----
+ browser_test.go     | 82 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 102 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed|TestPageLifecycleRejectsLateMilestonesAfterClosingBegins)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageLifecycleRejectsLateMilestonesAfterClosingBegins
---- PASS: TestPageLifecycleRejectsLateMilestonesAfterClosingBegins (0.00s)
-=== RUN   TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed
---- PASS: TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
+=== RUN   TestBrowserContextPageConcurrentCloseConverges
+--- PASS: TestBrowserContextPageConcurrentCloseConverges (0.00s)
+=== RUN   TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver
+--- PASS: TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
+=== RUN   TestBrowserCloseCanBeReenteredFromPageLifecycleObserver
+--- PASS: TestBrowserCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.149s
+ok  	github.com/jilieryuyi/go-headless	0.079s
 
 ===== exit 0 =====
