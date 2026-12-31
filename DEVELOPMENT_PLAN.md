@@ -39294,7 +39294,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add coverage to the existing page_pipeline_test.go for wait completion, partial snapshots on cancellation, and no-navigation behavior.
 - [ ] Run gofmt and the focused public wait/snapshot/tracker/cancellation tests against this exact commit; inspect every root debug*.log and correlate each Blob SHA and test time with the tested commit. Ignore CI.
 
-**Status:** VERIFIED — the root debug.log records gofmt and all eight focused wait/snapshot/tracker/cancellation tests passing after updating to the source commit cf7c5b9782f303e68439a9ae3d25cd467e8291c6. The subsequent `debug test` commit changes only the log artifact; the tested production/test blobs match its parent source commit.
+**Status:** VERIFIED — the root debug.log records gofmt and all eight focused wait/snapshot/tracker/cancellation tests passing after updating to the source commit cf7c5b9782f303e68439a9ae3d25cd467e8291c6. The subsequent `debug test` commit also records gofmt-only alignment changes in page_pipeline.go and removal of one extra blank line in page_pipeline_test.go; the focused tests ran after gofmt, so their tested source content is represented by that commit.
 
 **Acceptance:** Public callers can wait for the resource tasks belonging to the latest navigation observed when the method is called, receive final isolated task snapshots on success, and still inspect a partial snapshot when their context ends the wait.
 
