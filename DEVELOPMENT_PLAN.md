@@ -40097,3 +40097,23 @@ go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRun
 gofmt -w page_pipeline_test.go
 go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEvents.*|TestPageNetworkEventContext.*|TestPageResourceTaskEvents.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*|TestResourceTaskPublicSnapshots.*|TestPage.*ResourceProcessor.*|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult)$' -count=1 -v -timeout=180s
 ```
+
+
+## Observer suite — stale local test command still being executed — 2027-01-01
+
+- [x] Read all root `debug*.log` files from the current `main` listing; only `debug.log` exists (Blob SHA `dd79a2347c9799665e049a4db414eea1f2aee7fe`).
+- [x] Confirm the local checkout pulled through `ef386e4e09cc86bf7c8ec5229aefb0e3699a144c`, including the previous plan correction.
+- [x] Confirm formatting succeeded and the two `TestResourceTaskTracker...` tests passed.
+- [x] Identify that the actual executed command is still the older expression with literal single-dot patterns: `TestPageNetwork.`, `TestPageResourceTask.`, `TestPageResourceTasks.`, and `TestPageWaitForResourceTasks.`. Only the two tracker tests appear in the output. None of the observer-lock, network-event, resource-task-event, resource processor, snapshot, or wait API tests ran.
+- [x] Compare the log command with the previously supplied explicit command: the local run did not execute that supplied command. Do not classify the new observer suite as verified.
+- [ ] Run the exact command shown below, copying it as-is rather than reusing the previous command from local shell history or a saved task.
+- [ ] Confirm output includes `TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock`, `TestPageNetworkEventsCoverDocumentAndReferencedResources`, `TestPageResourceTaskEventsReportStartedAndCompletedSnapshots`, resource processor tests, and wait API tests; inspect any failures before changing code.
+- [ ] Re-read all root `debug*.log` after the run and correlate the tested checkout with the commit containing the tested source. Ignore CI results.
+
+**Status:** STILL BLOCKED — the local log shows that the older command was rerun, not the exact command supplied in the previous turn. Production observer code remains unchanged pending real regression coverage.
+
+**Next focused command (copy this exact command):**
+
+```bash
+go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEvents.*|TestPageNetworkEventContext.*|TestPageResourceTaskEvents.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*|TestResourceTaskPublicSnapshots.*|TestPage.*ResourceProcessor.*|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult)$' -count=1 -v -timeout=180s
+```
