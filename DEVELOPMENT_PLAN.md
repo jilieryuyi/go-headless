@@ -7744,10 +7744,10 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4869 — verify input immutability across caller precision and rounding modes (2026-12-31)
 
-- [ ] Extend the existing `font_test.go` input-preservation regression to exercise multiple caller-selected precisions and rounding modes, not only `exactFloat64SumPrecision` with `big.ToNearestEven`.
-- [ ] Confirm the input's exact value, sign, precision, rounding mode, and accuracy remain unchanged for each configuration.
+- [x] Extend the existing `font_test.go` input-preservation regression to exercise three caller-selected precisions (24, 53, and 127 bits) and four rounding modes (nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity).
+- [x] Confirm the input's exact value, sign, precision, rounding mode, and accuracy remain unchanged for all six finite/non-finite value classes and 24 precision/mode configurations (72 subtests).
 - [ ] Run gofmt, the focused input-preservation test, Stage 4859–4868 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** PLANNED; IMPLEMENTATION PENDING.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `0cd4b827f4f318a3fcd0e0276b4cf26629eb88e3`. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** The conversion helper is observationally read-only for finite, zero, and infinite values regardless of the caller's supported precision and rounding-mode configuration.
