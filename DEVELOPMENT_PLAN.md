@@ -7469,8 +7469,19 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
 - [x] Add two delta rows under one ItemVariationData entry while both region slots reference the same valid region.
 - [x] Evaluate inner index 1 and assert only its two values (6 and 10) are accumulated at scalar 0.5; expected result is 8.
-- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+- [x] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — added `repeated region indices select the requested delta row` to the existing ItemVariationStore regression in code commit `cf28b5fe089044e9e6a65155803c4f3e4c1848b7`. Local validation pending. No production code or new test file was added; CI ignored.
+**Status:** COMPLETE — root enumeration found only `debug.log` (blob SHA `7601edb00cb643147001489976282b95ae09eec8`, 25,537,269 bytes). The log records a fast-forward from `762aba799` to `7dbad29c0`, which includes regression code commit `cf28b5fe089044e9e6a65155803c4f3e4c1848b7`. Formatting, `go vet ./...`, the focused ItemVariationStore regression, related variation tests, and the complete local JSONL suite all exited 0. The selected-row regression emitted an explicit PASS event. Full-suite totals: 18,703 run events, 18,707 pass events (including package-level PASS events), 7 skips, zero failures, and zero malformed JSONL records. CI results are ignored.
 
-**Acceptance:** Repeated region slots must accumulate values from the requested inner delta row only; values in other rows must not leak into the evaluation.
+**Acceptance:** Repeated region slots accumulate values from the requested inner delta row only; values in other rows do not leak into evaluation. No production code or new test file was added.
+
+## Font Stage 4846 — preserve fractional precision across signed region contributions (2026-12-31)
+
+- [ ] Add a regression to the existing ItemVariationStore evaluation test in `font_test.go`; do not add a test file.
+- [ ] Use two regions with distinct fractional scalars and signed deltas, and assert the combined result remains fractional rather than being rounded per slot.
+- [ ] Assert the expected result is 0.5 for scalar contributions (6 × 0.25) and (-2 × 0.5).
+- [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — regression added to the existing test function in code commit `e107a1e4b3174ee8510bdb0351e348b9719ff0c4`. Local validation pending. No production code or new test file was added; CI ignored.
+
+**Acceptance:** Each signed delta is multiplied by its own region scalar at full floating-point precision, and fractional contributions are accumulated without per-slot integer rounding.
