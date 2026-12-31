@@ -1574,39 +1574,60 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		// contour before expansion so the previous tuple's touched ranges
 		// can be reset without clearing the entire glyph point domain.
 		sparseTouchedContours = sparseTouchedContours[:0]
-		contourSearchStart := 0
+		// For dense sparse-point lists, a monotonic contour cursor avoids
+		// paying a binary-search cost for every point. Keep binary search for
+		// genuinely sparse lists so large gaps still cost logarithmic work.
+		useContourCursor := len(tuple.points) >= len(ends)
 		previousContour := -1
 		previousPoint := -1
-		for _, point := range tuple.points {
-			pointIndex := int(point)
-			if pointIndex >= len(flat) {
-				continue
-			}
-			// Repeated sparse indices are legal and their deltas are summed
-			// during expansion. They cannot change the active contour set,
-			// so avoid repeating the same contour lookup.
-			if pointIndex == previousPoint {
-				continue
-			}
-			previousPoint = pointIndex
-			// Sparse point indices are ordered, but consecutive points may
-			// jump across many untouched contours. Binary-search only the
-			// remaining contour suffix instead of walking every skipped one.
-			low, high := contourSearchStart, len(ends)
-			for low < high {
-				mid := low + (high-low)/2
-				if pointIndex < ends[mid] {
-					high = mid
-				} else {
-					low = mid + 1
+		if useContourCursor {
+			contourIndex := 0
+			for _, point := range tuple.points {
+				pointIndex := int(point)
+				if pointIndex >= len(flat) {
+					continue
 				}
-			}
-			contourIndex := low
-			if contourIndex < len(ends) {
-				contourSearchStart = contourIndex
-				if contourIndex != previousContour {
+				if pointIndex == previousPoint {
+					continue
+				}
+				previousPoint = pointIndex
+				for contourIndex < len(ends) && pointIndex >= ends[contourIndex] {
+					contourIndex++
+				}
+				if contourIndex < len(ends) && contourIndex != previousContour {
 					sparseTouchedContours = append(sparseTouchedContours, contourIndex)
 					previousContour = contourIndex
+				}
+			}
+		} else {
+			contourSearchStart := 0
+			for _, point := range tuple.points {
+				pointIndex := int(point)
+				if pointIndex >= len(flat) {
+					continue
+				}
+				// Duplicate indices still contribute deltas during expansion,
+				// but cannot add another active contour.
+				if pointIndex == previousPoint {
+					continue
+				}
+				previousPoint = pointIndex
+				low, high := contourSearchStart, len(ends)
+				for low < high {
+					mid := low + (high-low)/2
+					if pointIndex < ends[mid] {
+						high = mid
+					} else {
+						low = mid + 1
+					}
+				}
+				contourIndex := low
+				if contourIndex < len(ends) {
+					contourSearchStart = contourIndex
+					if contourIndex != previousContour {
+						sparseTouchedContours = append(sparseTouchedContours, contourIndex)
+						previousContour = contourIndex
+					}
 				}
 			}
 		}
