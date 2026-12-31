@@ -38988,3 +38988,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. The previous Page.Done implementation could close from Page.Close immediately after enqueueing PageClosed when another event already owned the dispatcher. Completion is now published by the dispatcher after PageClosed observers return, so Done remains a true observer-delivery barrier even under concurrent/reentrant queueing. No new test file was added.
 
 **Next focused command:** `go test -p 1 . -run '^(TestPageDoneWaitsForQueuedPageClosedDispatch|TestPageDonePublishesAfterLifecycleObserversFinish|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
+
+
+## Page Lifecycle Stage 2P — context-bound observer subscriptions (2027-01-01)
+
+- [x] Add `Page.OnLifecycleEventContext(ctx, callback)` so lifecycle observers can be automatically unregistered when their owning context is canceled.
+- [x] Reuse the existing observer registration and idempotent unregistration path; use `context.AfterFunc` rather than creating a dedicated watcher goroutine per subscription.
+- [x] Handle nil inputs, an already-canceled context, and cancellation racing with registration; keep callback dispatch outside lifecycle locks.
+- [x] Add cancellation, post-cancellation suppression, and idempotent unregister coverage to the existing `browser_test.go`; do not create a new test file.
+- [ ] Run the focused context-subscription regression against the exact commit and inspect root `debug.log` plus all discoverable root `debug*.log` feedback files. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The API returns an idempotent unregister function, and cancellation automatically removes the observer using the existing registration contract. The implementation does not spawn a dedicated goroutine per observer. No external dependency was added.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters$' -count=1 -v -timeout=180s`.
