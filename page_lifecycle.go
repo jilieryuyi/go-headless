@@ -235,6 +235,31 @@ func (p *Page) beginPageLifecycleClosing() {
 	p.lifecycle.mu.Unlock()
 }
 
+// beginLifecycleCallback accounts for one observer invocation across the Page
+// and its immutable lifecycle owners. The returned completion function captures
+// the same owners so entry and exit cannot drift if ownership fields are changed
+// by a future lifecycle refactor.
+func (p *Page) beginLifecycleCallback() func() {
+	browser := p.browser
+	browserContext := p.browserContext
+	p.lifecycle.activeCallbacks.Add(1)
+	if browser != nil {
+		browser.activeLifecycleCallbacks.Add(1)
+	}
+	if browserContext != nil {
+		browserContext.activeLifecycleCallbacks.Add(1)
+	}
+	return func() {
+		p.lifecycle.activeCallbacks.Add(-1)
+		if browser != nil {
+			browser.activeLifecycleCallbacks.Add(-1)
+		}
+		if browserContext != nil {
+			browserContext.activeLifecycleCallbacks.Add(-1)
+		}
+	}
+}
+
 func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 	if p == nil {
 		return
@@ -352,21 +377,9 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 				continue
 			}
 			func() {
-				p.lifecycle.activeCallbacks.Add(1)
-				if p.browser != nil {
-					p.browser.activeLifecycleCallbacks.Add(1)
-				}
-				if p.browserContext != nil {
-					p.browserContext.activeLifecycleCallbacks.Add(1)
-				}
+				finishCallback := p.beginLifecycleCallback()
 				defer func() {
-					p.lifecycle.activeCallbacks.Add(-1)
-					if p.browser != nil {
-						p.browser.activeLifecycleCallbacks.Add(-1)
-					}
-					if p.browserContext != nil {
-						p.browserContext.activeLifecycleCallbacks.Add(-1)
-					}
+					finishCallback()
 					_ = recover()
 				}()
 				observer.callback(dispatch.event)

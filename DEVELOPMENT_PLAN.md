@@ -40197,3 +40197,23 @@ go test -p 1 . -run '^(TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackS
 gofmt -w browser.go page_lifecycle.go page.go page_test.go
 go test -p 1 . -run '^(TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestPageClose.*|TestBrowserClose.*|TestBrowserContextClose.*|TestPageLifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Lifecycle callback owner accounting — centralized balanced tracking — 2027-01-01
+
+- [x] Inspect every root `debug*.log`; only `debug.log` exists (Blob SHA `fe66346038a6cc4656a3d3cfb98af542f37acfff`).
+- [x] Confirm the log pulled and tested source commit `1ff160184961507da5b11816b71a32479775ddfe`; `gofmt` succeeded and the Page-scoped Close isolation regression passed.
+- [x] Record the remaining coverage gap: the actual command only selected the Page regression and did not execute Browser/BrowserContext reentrant Close tests or owner-counter assertions.
+- [x] Centralize lifecycle callback accounting in `Page.beginLifecycleCallback`. The completion closure captures the same Browser and BrowserContext owners used at entry, ensuring the matching counters are decremented even if owner fields are refactored later; panic isolation remains around the callback.
+- [x] Add a regression to the existing `browser_test.go` that blocks a PageClosing observer, checks Page/BrowserContext/Browser counters while active, then follows it with a panicking observer and verifies all counters return to zero.
+- [ ] Run focused Page, BrowserContext, Browser reentrant-close, and callback-owner accounting tests.
+- [ ] Inspect every root `debug*.log` after the run and correlate the tested checkout and log Blob SHA with this source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. The previous Page-scoped regression passed, but Browser/BrowserContext owner paths remain unverified until the explicit focused command runs.
+
+**Next focused commands:**
+
+```bash
+gofmt -w page_lifecycle.go browser_test.go
+go test -p 1 . -run '^(TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier)$' -count=1 -v -timeout=180s
+```

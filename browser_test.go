@@ -511,6 +511,79 @@ func TestBrowserContextCloseCanReenterBrowserClose(t *testing.T) {
 // TestBrowserAndContextDoneChannelsPublishShutdownCompletion verifies the
 // stable Done channels are available before Close and close only after each
 // owner's synchronous teardown, including lifecycle observer callbacks.
+// TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic verifies one
+// observer invocation is reflected in each owning lifecycle counter and that
+// the counters are released even when a later observer panics.
+func TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browserContext.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	defer releaseOnce.Do(func() { close(release) })
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		if event.Type == PageLifecyclePageClosing {
+			close(entered)
+			<-release
+		}
+	})
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		if event.Type == PageLifecyclePageClosing {
+			panic("isolated lifecycle observer panic")
+		}
+	})
+
+	closed := make(chan error, 1)
+	go func() { closed <- browserContext.Close() }()
+	select {
+	case <-entered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("BrowserContext.Close did not enter the lifecycle observer")
+	}
+	if got := page.lifecycle.activeCallbacks.Load(); got != 1 {
+		t.Fatalf("Page active lifecycle callbacks = %d, want 1", got)
+	}
+	if got := browserContext.activeLifecycleCallbacks.Load(); got != 1 {
+		t.Fatalf("BrowserContext active lifecycle callbacks = %d, want 1", got)
+	}
+	if got := browser.activeLifecycleCallbacks.Load(); got != 1 {
+		t.Fatalf("Browser active lifecycle callbacks = %d, want 1", got)
+	}
+
+	releaseOnce.Do(func() { close(release) })
+	select {
+	case err := <-closed:
+		if err != nil {
+			t.Fatalf("BrowserContext.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("BrowserContext.Close did not finish after releasing the observer")
+	}
+	if got := page.lifecycle.activeCallbacks.Load(); got != 0 {
+		t.Fatalf("Page active lifecycle callbacks after Close = %d, want 0", got)
+	}
+	if got := browserContext.activeLifecycleCallbacks.Load(); got != 0 {
+		t.Fatalf("BrowserContext active lifecycle callbacks after Close = %d, want 0", got)
+	}
+	if got := browser.activeLifecycleCallbacks.Load(); got != 0 {
+		t.Fatalf("Browser active lifecycle callbacks after Close = %d, want 0", got)
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
+}
+
 func TestBrowserAndContextDoneChannelsPublishShutdownCompletion(t *testing.T) {
 	t.Run("context", func(t *testing.T) {
 		browser, err := New()
