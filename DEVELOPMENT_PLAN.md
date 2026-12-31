@@ -40422,8 +40422,8 @@ go test -p 1 . -run '^(TestPageScreenshotUsesConfiguredTextRenderer|TestDisplayL
 - [x] Configure `SFNTShaper` and `SFNTRasterizer` together from the same font, preventing accidental backend/font mismatch.
 - [x] Document the single-font limitation: automatic multi-font fallback remains a separate capability; callers can still use `WithTextRenderer` for custom matched backends.
 - [x] Add the option regression to the existing `font_test.go`; no new test file or dependency.
-- [ ] Run the focused option test and the existing SFNT shaping/rasterization screenshot regressions.
-- [ ] Inspect all root `debug.log` and `debug*.log` files after local validation; correlate the log with the exact pulled commit. Ignore CI results.
+- [x] Run the focused option test and the existing SFNT shaping/rasterization screenshot regressions; all listed tests passed.
+- [x] Inspect all root `debug.log` and `debug*.log` files; only `debug.log` exists, and its blob SHA and contents were checked against the pulled source commit. Ignore CI results.
 
 **Status:** IMPLEMENTED; locally validated by the user's root `debug.log` (blob `609e716e3502894ef40c6c4df89834bf3a77633d`), which records all focused tests passing after pulling implementation commit `70ef80b8fd62cf60b78e70b2dd7f2249e06e74b1`. Current branch head at review: `486f7f09bfc29d719ab5db65abcaf5c52003434a`.
 
