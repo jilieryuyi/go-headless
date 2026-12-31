@@ -39174,6 +39174,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add event-state, snapshot-isolation, panic-isolation, and context-cancellation regressions to the existing page_pipeline_test.go.
 - [ ] Run gofmt and focused resource task event/snapshot/network/lifecycle regressions against the exact source commit; inspect all root debug*.log and correlate Blob SHA and tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending. Resource task events are emitted from the shared fetch tracker, so all resource kinds and nested frame fetches use the same event boundary. Event callbacks are observational only: panics are contained and do not alter fetch results.
+**Status:** VERIFIED. Root debug.log Blob SHA `a8fbdec76e07737abef0edf451d8f4da3d323040` (4,223 bytes; no explicit timestamp) pulled source commit `13df9c5a95d009bafc9d1bbcb96103ae0ed189e9`, ran gofmt, and passed all 13 focused resource-task/event/snapshot/network/lifecycle tests. Current main `6d1c75be06be8d2be62978c33b54d9cc26563e5e` adds only gofmt formatting to page_pipeline.go/page_pipeline_test.go plus the log update; the tested behavior is unchanged. CI ignored.
 
 **Next focused command:** go test -p 1 . -run '^(TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageResourceTasksRetainsSnapshotAfterPageClose|TestPageResourceTaskTrackerRejectsSupersededNavigation|TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageNetworkEventContextSubscriptionUnregisters|TestPageCloseCancelsAndJoinsInFlightResourceFetch)$' -count=1 -v -timeout=180s.
+
+
+## Resource Loading Stage 2AE — post-download resource processor dispatch (2027-01-01)
+
+- [x] Define a per-resource-kind ResourceProcessor interface and function adapter for CSS, classic/module scripts, images, fonts, media, and text tracks.
+- [x] Add Page.RegisterResourceProcessor with ordered registration and idempotent unregistration.
+- [x] Dispatch registered processors centrally after a successful response has been fully buffered and isolated, before the response is handed to existing document-specific parsing/execution stages.
+- [x] Give each processor an independent response snapshot so custom parsing cannot mutate the retained network response or another processor's input.
+- [x] Convert processor errors and panics into resource-processing errors; propagate context cancellation and update the resource task's terminal outcome.
+- [x] Add registration-order, response-isolation, unregister, panic, and cancellation tests in existing page_pipeline_test.go.
+- [ ] Run gofmt and focused processor/resource-task/network/lifecycle tests against this source commit; inspect all root debug*.log and correlate Blob SHA and tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. This is an extension dispatch layer, not a replacement for existing HTML/CSS/JavaScript parsing. Existing built-in parser stages retain their ordering; registered processors run once at the shared fetch boundary after download completion.
+
+**Next focused command:** go test -p 1 . -run '^(TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageCloseCancelsAndJoinsInFlightResourceFetch)$' -count=1 -v -timeout=180s.

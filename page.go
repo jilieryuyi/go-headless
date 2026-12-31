@@ -72,6 +72,7 @@ type Page struct {
 	onRequestError                   []func(*http.Request, error)
 	onNetworkEvent                   []*pageNetworkObserver
 	onResourceTaskEvent              []*pageResourceTaskObserver
+	resourceProcessors                map[ResourceKind][]*pageResourceProcessor
 	resourceTasks                    *resourceTaskTracker
 	resourceTaskNavigationID         uint64
 }

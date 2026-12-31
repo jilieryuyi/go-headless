@@ -510,6 +510,119 @@ func (k ResourceKind) String() string {
 	}
 }
 
+// ResourceProcessor handles a downloaded response for one resource kind.
+// It runs after the network fetch has completed and before the response is
+// handed to the document pipeline. Implementations should honor ctx and must
+// not retain or mutate response data after returning.
+type ResourceProcessor interface {
+	ProcessResource(ctx context.Context, response *ResourceResponse) error
+}
+
+// ResourceProcessorFunc adapts a function to ResourceProcessor.
+type ResourceProcessorFunc func(context.Context, *ResourceResponse) error
+
+func (f ResourceProcessorFunc) ProcessResource(ctx context.Context, response *ResourceResponse) error {
+	if f == nil {
+		return nil
+	}
+	return f(ctx, response)
+}
+
+type pageResourceProcessor struct {
+	processor ResourceProcessor
+	active    atomic.Bool
+}
+
+// RegisterResourceProcessor appends a processor for kind. Processors execute
+// in registration order. The returned unregister function is safe to call
+// repeatedly; an in-flight processor may finish, but later processors removed
+// before dispatch are skipped.
+func (p *Page) RegisterResourceProcessor(kind ResourceKind, processor ResourceProcessor) (func(), error) {
+	if p == nil {
+		return nil, errors.New("goheadless: cannot register a resource processor on a nil Page")
+	}
+	if kind > ResourceKindTextTrack {
+		return nil, fmt.Errorf("goheadless: invalid resource kind %d", kind)
+	}
+	if processor == nil || isNilResourceProcessor(processor) {
+		return nil, errors.New("goheadless: resource processor must not be nil")
+	}
+	entry := &pageResourceProcessor{processor: processor}
+	entry.active.Store(true)
+	p.jsMu.Lock()
+	if p.resourceProcessors == nil {
+		p.resourceProcessors = make(map[ResourceKind][]*pageResourceProcessor)
+	}
+	p.resourceProcessors[kind] = append(p.resourceProcessors[kind], entry)
+	p.jsMu.Unlock()
+
+	var once sync.Once
+	unregister := func() {
+		once.Do(func() {
+			entry.active.Store(false)
+			p.jsMu.Lock()
+			registered := p.resourceProcessors[kind]
+			for i, candidate := range registered {
+				if candidate == entry {
+					registered = append(registered[:i], registered[i+1:]...)
+					break
+				}
+			}
+			if len(registered) == 0 {
+				delete(p.resourceProcessors, kind)
+			} else {
+				p.resourceProcessors[kind] = registered
+			}
+			p.jsMu.Unlock()
+		})
+	}
+	return unregister, nil
+}
+
+func isNilResourceProcessor(processor ResourceProcessor) bool {
+	value := reflect.ValueOf(processor)
+	switch value.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+		return value.IsNil()
+	default:
+		return false
+	}
+}
+
+func (p *Page) processResourceResponse(ctx context.Context, response *ResourceResponse) (err error) {
+	if p == nil || response == nil {
+		return nil
+	}
+	if ctx == nil {
+		return errors.New("goheadless: resource processing context must not be nil")
+	}
+	p.jsMu.Lock()
+	processors := append([]*pageResourceProcessor(nil), p.resourceProcessors[response.Request.Kind]...)
+	p.jsMu.Unlock()
+	for _, entry := range processors {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if entry == nil || !entry.active.Load() || entry.processor == nil {
+			continue
+		}
+		processorResponse := cloneResourceResponse(response)
+		processErr := func() (processErr error) {
+			defer func() {
+				closeResourceResponseBody(processorResponse)
+				if recovered := recover(); recovered != nil {
+					processErr = fmt.Errorf("resource processor panicked: %v", recovered)
+				}
+			}()
+			return entry.processor.ProcessResource(ctx, processorResponse)
+		}()
+		if processErr != nil {
+			return fmt.Errorf("goheadless: process %s resource: %w", response.Request.Kind, processErr)
+		}
+	}
+	return ctx.Err()
+}
+
 // ResourceRequest describes a discovered resource before any network I/O.
 type ResourceRequest struct {
 	URL       *url.URL
@@ -714,8 +827,17 @@ func fetchResource(ctx context.Context, fetcher ResourceFetcher, request Resourc
 	}
 	if response == nil {
 		taskErr = errResourceFetcherEmptyResponse
+		return nil, taskErr
 	}
-	return cloneResourceResponse(response), nil
+	retained := cloneResourceResponse(response)
+	if tracker := resourceTaskTrackerFromContext(ctx); tracker != nil && tracker.page != nil {
+		if processErr := tracker.page.processResourceResponse(ctx, retained); processErr != nil {
+			taskErr = redactResourceFetchError(processErr)
+			closeResourceResponseBody(retained)
+			return nil, taskErr
+		}
+	}
+	return retained, nil
 }
 
 // fetchResourceBatch fetches independent resources concurrently only when the

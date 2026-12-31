@@ -26663,6 +26663,109 @@ func TestResourceTaskTrackerWaitIdleHonorsContextCancellation(t *testing.T) {
 	}
 }
 
+func TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{page: page, navigationID: 7}
+	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
+	requestURL, err := url.Parse("https://example.test/assets/theme.css")
+	if err != nil {
+		t.Fatalf("parse URL: %v", err)
+	}
+	var order []int
+	firstUnregister, err := page.RegisterResourceProcessor(ResourceKindStylesheet, ResourceProcessorFunc(func(_ context.Context, response *ResourceResponse) error {
+		order = append(order, 1)
+		if string(response.Body) != "body" || response.Request.URL == nil || response.Request.URL.String() != requestURL.String() {
+			t.Fatalf("processor response = %#v", response)
+		}
+		response.Body[0] = 'X'
+		response.Request.URL.Path = "/mutated"
+		return nil
+	}))
+	if err != nil {
+		t.Fatalf("register first processor: %v", err)
+	}
+	defer firstUnregister()
+	secondUnregister, err := page.RegisterResourceProcessor(ResourceKindStylesheet, ResourceProcessorFunc(func(_ context.Context, response *ResourceResponse) error {
+		order = append(order, 2)
+		if string(response.Body) != "body" || response.Request.URL.Path != "/assets/theme.css" {
+			t.Fatalf("first processor mutation leaked: %#v", response)
+		}
+		return nil
+	}))
+	if err != nil {
+		t.Fatalf("register second processor: %v", err)
+	}
+	defer secondUnregister()
+	response, err := fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet, Method: http.MethodGet,
+	}, 1024, NewResourceBudget(2048))
+	if err != nil {
+		t.Fatalf("fetch with processors: %v", err)
+	}
+	if string(response.Body) != "resource" {
+		t.Fatalf("retained fetch response was mutated by processor: %q", response.Body)
+	}
+	if len(order) != 2 || order[0] != 1 || order[1] != 2 {
+		t.Fatalf("processor order = %v, want [1 2]", order)
+	}
+}
+
+func TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{page: page}
+	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
+	calls := 0
+	unregister, err := page.RegisterResourceProcessor(ResourceKindImage, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {
+		calls++
+		return nil
+	}))
+	if err != nil {
+		t.Fatalf("register processor: %v", err)
+	}
+	unregister()
+	unregister()
+	_, err = fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{Kind: ResourceKindImage}, 1024, NewResourceBudget(2048))
+	if err != nil || calls != 0 {
+		t.Fatalf("unregistered processor: calls=%d err=%v", calls, err)
+	}
+	_, err = page.RegisterResourceProcessor(ResourceKindImage, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {
+		panic("parser panic")
+	}))
+	if err != nil {
+		t.Fatalf("register panicking processor: %v", err)
+	}
+	_, err = fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{Kind: ResourceKindImage}, 1024, NewResourceBudget(2048))
+	if err == nil || !strings.Contains(err.Error(), "resource processor panicked") {
+		t.Fatalf("processor panic error = %v, want contained processor error", err)
+	}
+	if tasks := tracker.snapshot(); len(tasks) != 2 || tasks[0].State != resourceTaskCompleted || tasks[1].State != resourceTaskFailed {
+		t.Fatalf("processor task outcomes = %#v", tasks)
+	}
+}
+
+func TestPageResourceProcessorStopsOnContextCancellation(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{page: page}
+	ctx, cancel := context.WithCancel(context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker))
+	defer cancel()
+	calls := 0
+	_, err := page.RegisterResourceProcessor(ResourceKindFont, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {
+		calls++
+		return nil
+	}))
+	if err != nil {
+		t.Fatalf("register processor: %v", err)
+	}
+	cancel()
+	_, err = fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{Kind: ResourceKindFont}, 1024, NewResourceBudget(2048))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled", err)
+	}
+	if calls != 0 {
+		t.Fatalf("processor calls = %d after cancellation, want 0", calls)
+	}
+}
+
 func TestPageResourceTaskEventsReportStartedAndCompletedSnapshots(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{page: page, navigationID: 23}
