@@ -96,6 +96,17 @@ const (
 	pageLifecycleNavigationTerminal
 )
 
+// Context returns the lifetime context owned by this Page. It is stable for
+// the Page's lifetime and is canceled as soon as Close begins shutdown. Use it
+// to bind caller-owned background work (including custom resource fetches) to
+// Page teardown. The returned context must not be canceled by callers.
+func (p *Page) Context() context.Context {
+	if p == nil {
+		return nil
+	}
+	return p.lifetimeCtx
+}
+
 // LifecycleState returns the current high-level Page lifecycle state.
 func (p *Page) LifecycleState() PageLifecycleState {
 	if p == nil {
