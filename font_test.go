@@ -76650,7 +76650,6 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 	}
 }
 
-
 func TestExactFloat64SumRoundsAdjacentToZeroSubnormalTieAcrossPrecisions(t *testing.T) {
 	modes := []struct {
 		name string
