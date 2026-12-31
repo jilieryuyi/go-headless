@@ -47809,8 +47809,8 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			{X: 8, Y: 9},
 		}}}
 		tuple := decodedGvarTupleVariation{
-			peak: []float64{1},
-			points: []uint16{0},
+			peak:    []float64{1},
+			points:  []uint16{0},
 			xDeltas: []int16{0},
 			yDeltas: []int16{0},
 		}
