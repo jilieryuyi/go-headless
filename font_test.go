@@ -76284,6 +76284,34 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	}
 }
 
+func TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms(t *testing.T) {
+	// Each of 65,535 ItemVariationData slots can contribute one product
+	// residual and one summation residual. Exercise the full 131,070-term
+	// precision bound while preserving two smallest-subnormal residuals.
+	var sum, term big.Float
+	sum.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+
+	large := float64(int32(1<<31 - 1))
+	for i := 0; i < 65534; i++ {
+		term.SetFloat64(large)
+		sum.Add(&sum, &term)
+	}
+	term.SetFloat64(math.SmallestNonzeroFloat64)
+	sum.Add(&sum, &term)
+	sum.Add(&sum, &term)
+	for i := 0; i < 65534; i++ {
+		term.SetFloat64(-large)
+		sum.Add(&sum, &term)
+	}
+
+	want := 2 * math.SmallestNonzeroFloat64
+	if got := exactFloat64Sum(0, 0, &sum); got != want {
+		t.Fatalf("maximum product/summation correction sum = %.17g (%016x), want two smallest subnormals %.17g (%016x)",
+			got, math.Float64bits(got), want, math.Float64bits(want))
+	}
+}
+
 func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	const baseSlots = 65534
 	const maxDelta = int32(1<<31 - 1)
