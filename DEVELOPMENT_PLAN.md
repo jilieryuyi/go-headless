@@ -9601,9 +9601,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add focused boundary coverage for negative, first/last in-contour, exact-boundary, end-of-domain, beyond-domain, and empty contour lists in the existing `font_test.go`.
 - [ ] Run gofmt and the focused lower-bound and sparse-expansion tests; inspect every root-level `debug*.log` and correlate the result with the exact commits. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `520d7100b76c2bdbc065d31e5bc3f27b7195c571` introduces `gvarFirstContourEndingAfter`, an allocation-free iterative lower-bound search, and removes the `sort` import from `font_gvar.go`. Regression test commit `ea6ffe95fb9f9bc8fcd0f163f2be8a43364869b2` covers the lower-bound boundaries. Formatting is verified; the focused boundary test is still pending.
+**Status:** COMPLETED. Production commit `520d7100b76c2bdbc065d31e5bc3f27b7195c571` introduces `gvarFirstContourEndingAfter`, an allocation-free iterative lower-bound search, and removes the `sort` import from `font_gvar.go`. Regression test commit `ea6ffe95fb9f9bc8fcd0f163f2be8a43364869b2` covers the lower-bound boundaries.
 
 **Acceptance:** Both sparse tuple expansion and active-contour capacity estimation use the same callback-free lower-bound search; contour boundary semantics and active contour results remain unchanged.
 
 
 **Latest verification (2026-12-31):** Root `debug.log` Blob SHA `d8dc8c09784c9244730258823757e1649f7b592b`, recorded by runner commit `43fbed4877d084959912512dd6d362805b4f9b61`, pulled `main` through `e6f7d9ab21540394c56099ff1cea6dfd29510eca`, which includes the Stage 4993 production and test commits. `gofmt -w font_gvar.go font_test.go` exited 0 and `TestOpenTypeGvarTupleDeltaExpansion` plus all 20 subtests passed (exit 0). However, the log's selector omitted the new `TestGvarFirstContourEndingAfter` test, so Stage 4993 remains **IN PROGRESS** until the exact combined focused selector passes. Ignore CI.
+
+
+**Final focused verification (2026-12-31):** Root `debug.log` Blob SHA `9d4afbb8076290348f84fe386ee49f76f3ad4c3c`, runner commit `5e07f620734ba52fb7118851777d17913a7e7df0`, pulled `main` through `632bf20c379228c19b77b774edf40219f3f51d74). It ran `gofmt -w font_gvar.go font_test.go` and the exact combined selector `^(TestGvarFirstContourEndingAfter|TestOpenTypeGvarTupleDeltaExpansion)$`; the lower-bound test and expansion parent with all 20 subtests passed (exit 0). Stage 4993 acceptance is satisfied. Ignore CI.
+
+## Font Stage 4994 — avoid redundant sparse-anchor cursor seeking during active-contour IUP (2026-12-31)
+
+- [x] Separate the defensive arbitrary-start sparse-anchor summarizer from a positioned-cursor variant that assumes the sorted cursor already points at or beyond the current contour start.
+- [x] Route the active-contour expansion loop through the positioned-cursor helper; the ordered sparse stream and active-contour discovery guarantee that anchors in skipped contours have already been ruled out.
+- [x] Add focused multi-contour cursor coverage in the existing `font_test.go`, including duplicate anchors and gaps between contour ranges.
+- [ ] Run gofmt and the cursor plus sparse-expansion focused tests; inspect every root-level `debug*.log` and correlate the result with the exact commits. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `7ce07f092d4da0cc9be5e5d87859ed4db6c06a6b` adds `summarizeGvarSparseContourAnchorsFromCursor` and removes the repeated lower-bound-by-linear-scan prelude from the active-contour loop. Test commit `274de4c07fda8a4189377b10f84c8f522dc2a449` covers successive contour windows, duplicate anchors, and a cursor that advances across gaps. Formatting and focused verification are pending.
+
+**Acceptance:** The active-contour caller uses a cursor positioned at the current contour start without a redundant seek loop, while the general helper retains its defensive behavior for arbitrary starting positions; anchor summaries and returned cursor positions remain identical.
