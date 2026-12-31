@@ -77493,3 +77493,16 @@ func TestRoundExactFloat64SumOverflowBoundaryMidpointsAcrossModes(t *testing.T) 
 		}
 	}
 }
+
+
+func TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget(t *testing.T) {
+	pointCount := maxGvarDecodedValues + 1
+	tuple := &decodedGvarTupleVariation{
+		points:  make([]uint16, pointCount),
+		xDeltas: make([]int16, pointCount),
+		yDeltas: make([]int16, pointCount),
+	}
+	if _, err := expandGvarTupleDeltas(nil, nil, tuple); err == nil {
+		t.Fatal("accepted sparse tuple point count above the decoded-value budget")
+	}
+}
