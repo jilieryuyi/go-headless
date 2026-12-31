@@ -5,14 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   80834be45..68bb1b3ea  main       -> origin/main
-Updating 80834be45..68bb1b3ea
-Fast-forward
- DEVELOPMENT_PLAN.md | 28 ++++++++++++++++++++++------
- font_gvar.go        | 10 +++++-----
- font_test.go        | 30 ++++++++++++++++++++++++++++++
- 3 files changed, 57 insertions(+), 11 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -28,27 +21,27 @@ Fast-forward
 panic: runtime error: index out of range [4] with length 4 [recovered, repanicked]
 
 goroutine 8 [running]:
-testing.tRunner.func1.2({0x7ff6dd49a840, 0x191a41a4c750})
+testing.tRunner.func1.2({0x7ff7137fa840, 0x151c67114750})
 	C:/Program Files/Go/src/testing/testing.go:1974 +0x239
 testing.tRunner.func1()
 	C:/Program Files/Go/src/testing/testing.go:1977 +0x349
-panic({0x7ff6dd49a840?, 0x191a41a4c750?})
+panic({0x7ff7137fa840?, 0x151c67114750?})
 	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.accumulateGvarTupleDelta({0x191a41a4f180, 0x4, 0x0?}, {0x191a41a4f1c0, 0x4, 0x0?}, 0x191a41cf8310, 0x4, 0x0?, 0x0?)
+github.com/jilieryuyi/go-headless.accumulateGvarTupleDelta({0x151c67117180, 0x4, 0x0?}, {0x151c671171c0, 0x4, 0x0?}, 0x151c673c0310, 0x4, 0x0?, 0x0?)
 	D:/github/go-headless/font_gvar.go:1889 +0x1a5
-github.com/jilieryuyi/go-headless.applyGvarTupleVariationsToOutline({{0x191a41a1c5d0?, 0x0?, 0x0?}}, {0x191a41cf9ea0, 0x1, 0x1}, {0x191a41cf85e0, 0x1, 0x1})
+github.com/jilieryuyi/go-headless.applyGvarTupleVariationsToOutline({{0x151c670e45d0?, 0x0?, 0x0?}}, {0x151c673c1ea0, 0x1, 0x1}, {0x151c673c05e0, 0x1, 0x1})
 	D:/github/go-headless/font_gvar.go:2145 +0x2e45
 github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5.1()
 	D:/github/go-headless/font_test.go:47714 +0x85
-testing.AllocsPerRun(0x64, 0x191a41cf9e40)
+testing.AllocsPerRun(0x64, 0x151c673c1e40)
 	C:/Program Files/Go/src/testing/allocs.go:27 +0xaa
-github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5(0x191a41a14600)
+github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5(0x151c670dc600)
 	D:/github/go-headless/font_test.go:47712 +0x270
-testing.tRunner(0x191a41a14600, 0x7ff6dd773228)
+testing.tRunner(0x151c670dc600, 0x7ff713ad3228)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
 created by testing.(*T).Run in goroutine 7
 	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-headless	3.020s
+FAIL	github.com/jilieryuyi/go-headless	0.071s
 FAIL
 
 ===== exit 1 =====
