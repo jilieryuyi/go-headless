@@ -47914,6 +47914,25 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 			t.Fatalf("big.Int fallback interpolation = %d, want 0", got)
 		}
 	})
+	t.Run("does not allocate a touched-point index list", func(t *testing.T) {
+		coordinates := make([]int, 128)
+		deltas := make([]int32, len(coordinates))
+		touched := make([]bool, len(coordinates))
+		for i := range coordinates {
+			coordinates[i] = i
+		}
+		touched[0], touched[len(touched)-1] = true, true
+		deltas[len(deltas)-1] = int32(len(deltas) - 1)
+
+		allocs := testing.AllocsPerRun(100, func() {
+			if err := iupInterpolateContourDeltas(coordinates, deltas, touched); err != nil {
+				t.Fatalf("IUP interpolation failed: %v", err)
+			}
+		})
+		if allocs != 0 {
+			t.Fatalf("IUP interpolation allocations = %v, want 0", allocs)
+		}
+	})
 	maxInt := int(^uint(0) >> 1)
 	minInt := -maxInt - 1
 	tests := []struct {
