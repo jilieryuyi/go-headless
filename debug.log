@@ -6,21 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3a2d2917e..5f78087fa  main       -> origin/main
-Updating 3a2d2917e..5f78087fa
+   aaea6a1b9..246bf2380  main       -> origin/main
+Updating aaea6a1b9..246bf2380
 Fast-forward
  DEVELOPMENT_PLAN.md   | 12 ++++++++++++
- page.go               |  4 ++++
- page_lifecycle.go     | 20 ++++++++++++++++++--
- page_pipeline_test.go | 37 +++++++++++++++++++++++++++++++++++++
- 4 files changed, 71 insertions(+), 2 deletions(-)
+ page_lifecycle.go     | 44 ++++++++++++++++++++++++++++++++++++++------
+ page_pipeline_test.go | 38 ++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 88 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleRejectsLateMilestonesAfterClosingBegins$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageLifecycleRejectsLateMilestonesAfterClosingBegins
---- PASS: TestPageLifecycleRejectsLateMilestonesAfterClosingBegins (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.142s
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleReentrantEventsPreserveObserverOrder$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageLifecycleReentrantEventsPreserveObserverOrder
+    page_pipeline_test.go:25126: lifecycle callback order = [first:navigation-started second:navigation-started first:navigation-started second:navigation-started first:dom-content-loaded second:dom-content-loaded], want [first:navigation-started second:navigation-started first:dom-content-loaded second:dom-content-loaded]
+--- FAIL: TestPageLifecycleReentrantEventsPreserveObserverOrder (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.109s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
