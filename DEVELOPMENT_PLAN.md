@@ -8895,13 +8895,13 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4945 — summarize ordered sparse contours with one forward cursor (2026-12-31)
 
-- [ ] Add a cursor-based sparse anchor summary helper that advances monotonically through the ordered tuple point stream and collapses repeated point indices.
-- [ ] Use one shared cursor across active contours in both allocating and reusable sparse expansion, eliminating a separate binary lower-bound search per active contour.
-- [ ] Preserve contour-local anchor offsets, sparse duplicate accumulation, skipped inactive contours, phantom-point exclusion from IUP, and active-contour ordering.
-- [ ] Add focused cursor progression coverage (including duplicate indices, gaps between contours, and the final active contour) to the existing `TestOpenTypeGvarTupleDeltaExpansion`.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
-- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+- [x] Add a cursor-based sparse anchor summary helper that advances monotonically through the ordered tuple point stream and collapses repeated point indices.
+- [x] Use one shared cursor across active contours in both allocating and reusable sparse expansion, eliminating a separate binary lower-bound search per active contour.
+- [x] Preserve contour-local anchor offsets, sparse duplicate accumulation, skipped inactive contours, phantom-point exclusion from IUP, and active-contour ordering.
+- [x] Add focused cursor progression coverage (including duplicate indices, gaps between contours, and the final active contour) to the existing `TestOpenTypeGvarTupleDeltaExpansion`.
+- [x] Run `gofmt -w font_gvar.go font_test.go`.
+- [x] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
+- [x] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
 **Status:** COMPLETED. Root `debug.log` (Blob SHA `25d63e17514f22ba2012ba5b93f656aa0bf22ecc`) confirms the local pull through `293c61e97`, formatting, `go vet ./...`, and focused GVAR tuple expansion/application/IUP/shared-IUP selectors all exit 0. The cursor progression regression passes, including duplicate indices and gaps between active contour ranges. CI results are ignored.
 
@@ -8909,13 +8909,26 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4946 — advance sparse GVAR contour lookup with a monotonic cursor (2026-12-31)
 
-- [ ] Replace exponential bracketing and binary search in reusable sparse tuple expansion with a single forward contour cursor, relying on the validated sorted sparse point stream and increasing contour ends.
-- [ ] Preserve duplicate sparse point accumulation, active contour ordering, phantom-point exclusion, and reset-workspace behavior.
-- [ ] Add a regression that jumps across a large run of untouched contours and verifies the exact active contour list and endpoint deltas in the existing `TestOpenTypeGvarTupleDeltaExpansion`.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
-- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+- [x] Replace exponential bracketing and binary search in reusable sparse tuple expansion with a single forward contour cursor, relying on the validated sorted sparse point stream and increasing contour ends.
+- [x] Preserve duplicate sparse point accumulation, active contour ordering, phantom-point exclusion, and reset-workspace behavior.
+- [x] Add a regression that jumps across a large run of untouched contours and verifies the exact active contour list and endpoint deltas in the existing `TestOpenTypeGvarTupleDeltaExpansion`.
+- [x] Run `gofmt -w font_gvar.go font_test.go`.
+- [x] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
+- [x] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
 **Status:** IN PROGRESS. Reusable sparse expansion now advances its contour index monotonically as sorted sparse point indices cross contour ends; the prior exponential/binary search path is removed. A 128-contour regression verifies a sparse jump over 126 untouched contours.
 
 **Acceptance:** Contour discovery is O(number of sparse entries + contour boundaries crossed), with no repeated search for the containing contour; active contours and expanded deltas remain identical for sequential points, duplicates, large gaps, and phantom points.
+
+## Font Stage 4947 — collect allocating-path active contours during sparse delta accumulation (2026-12-31)
+
+- [ ] Fuse active contour discovery into the allocating sparse tuple delta accumulation pass, removing the additional traversal over the sparse point stream.
+- [ ] Preserve complete sparse-index validation before point-domain work buffers are allocated, duplicate delta accumulation, contour ordering, IUP summaries, and phantom-point behavior.
+- [ ] Add a 128-contour sparse-gap regression for the allocating path in the existing `TestOpenTypeGvarTupleDeltaExpansion`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
+- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Allocating sparse expansion now collects active contour indices in the same pass that accumulates sparse X/Y deltas, instead of traversing `tuple.points` again to discover active contours. The new regression covers a 128-contour outline with sparse anchors at opposite ends.
+
+**Acceptance:** Active contour discovery requires no second sparse point-stream traversal; validation order, exact expanded deltas, duplicate handling, IUP interpolation, and phantom-point semantics remain unchanged.
