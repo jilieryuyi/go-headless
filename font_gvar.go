@@ -1849,6 +1849,18 @@ func newGvarSparseActiveContourBuffers(capacity int) ([]int, []int) {
 	return storage[:0:capacity], storage[capacity:capacity:2*capacity]
 }
 
+// newGvarSparseDeltaBuffers stores the X and Y accumulators in disjoint
+// windows of one allocation. Sparse tuple expansion indexes both domains
+// identically, so sharing the backing array avoids a second point-domain
+// allocation without changing the slice-based expansion interface.
+func newGvarSparseDeltaBuffers(pointCount int) ([]int64, []int64) {
+	if pointCount <= 0 {
+		return nil, nil
+	}
+	storage := make([]int64, 2*pointCount)
+	return storage[:pointCount:pointCount], storage[pointCount:2*pointCount:2*pointCount]
+}
+
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
 	if len(tuples) > maxGvarTupleCount {
@@ -1926,8 +1938,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			continue
 		}
 		if sparseX == nil {
-			sparseX = make([]int64, len(flat)+4)
-			sparseY = make([]int64, len(flat)+4)
+			sparseX, sparseY = newGvarSparseDeltaBuffers(len(flat) + 4)
 			sparseTouched = make([]bool, len(flat)+4)
 			// A tuple cannot activate more contours than it has point
 			// entries. Avoid reserving one slot per glyph contour for a
