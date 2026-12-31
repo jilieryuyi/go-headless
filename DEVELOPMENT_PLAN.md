@@ -7064,11 +7064,12 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4817 — audit avar 1.0 segment-map semantics and parser boundaries (2026-12-31)
 
-- [ ] Compare avar 1.0 header, axis-map cardinality, point-count bounds, F2DOT14 coordinate limits, and segment-map ordering against the OpenType specification.
-- [ ] Verify strict input ordering, non-decreasing output mapping, required (-1,-1)/(1,1) endpoints, and the identity origin (0,0) for every axis.
-- [ ] Audit truncated per-axis maps, excessive point counts, and trailing bytes, including error precedence and source-table immutability.
-- [ ] Reuse and extend existing `font_test.go` coverage only where a concrete gap or defect is demonstrated; avoid new test files.
-- [ ] Fix only specification-backed defects; otherwise record the verified invariants without changing production behavior.
+- [x] Compare avar 1.0 header, axis-map cardinality, point-count bounds, F2DOT14 coordinate limits, and segment-map ordering against the OpenType specification.
+- [x] Verify strict input ordering, non-decreasing output mapping, required (-1,-1)/(1,1) endpoints, and the identity origin (0,0) whenever a segment map contains records.
+- [x] Audit truncated per-axis maps, excessive point counts, and trailing bytes, including source-table immutability.
+- [x] Identify the specification gap: a segment map with zero AxisValueMap records is valid and means identity mapping; maps with records must contain at least the three required identity anchors.
+- [x] Add an empty-map identity-normalization and source-immutability regression to existing `font_test.go`; do not create a new test file.
+- [x] Fix the demonstrated defect by accepting zero-record maps and skipping interpolation for those axes.
 - [ ] Run exact avar 1.0 regression tests, related normalization tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — initial source audit confirms the parser enforces per-axis map cardinality, bounded point counts, F2DOT14 range, strict input ordering, non-decreasing output values, required endpoints, identity origin, and no trailing data for version 1.0. Test-gap and specification review remain.
+**Status:** IN PROGRESS — Microsoft OpenType avar 1.9.1 specifies that axis maps are required only when normalization is modified; when records are present, the three identity anchors are required. The parser incorrectly rejected a zero-record map. The fix and regression have been committed directly to `main`; local verification is pending.
