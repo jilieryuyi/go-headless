@@ -24966,8 +24966,9 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 			if err != nil {
 				t.Fatalf("evaluate multi-axis ItemVariationStore delta: %v", err)
 			}
-			if math.Abs(gotDelta-4) > 1e-9 {
-				t.Fatalf("multi-axis ItemVariationStore delta = %v, want 4", gotDelta)
+			wantDelta := tc.wantScalar * 8
+			if math.Abs(gotDelta-wantDelta) > 1e-9 {
+				t.Fatalf("multi-axis ItemVariationStore delta = %v, want %v", gotDelta, wantDelta)
 			}
 		})
 	}
