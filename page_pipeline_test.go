@@ -1835,6 +1835,7 @@ func TestWithHeadersCopiesAndValidatesInput(t *testing.T) {
 	}
 	for _, invalid := range []map[string]string{
 		{"Bad Header": "value"},
+		{"Bad/Name": "value"},
 		{"X-Test": "line1\r\nline2"},
 	} {
 		if _, err := New(WithHeaders(invalid)); err == nil {
