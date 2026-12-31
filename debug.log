@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   fba1b1cd9..9444758ec  main       -> origin/main
-Updating fba1b1cd9..9444758ec
+   42a3d7e19..2d17c82df  main       -> origin/main
+Updating 42a3d7e19..2d17c82df
 Fast-forward
- DEVELOPMENT_PLAN.md | 21 ++++++++++++++++++---
- font_gvar.go        | 27 +++++++++++++++++++++++++++
- font_test.go        | 31 +++++++++++++++++++++++++++++++
- 3 files changed, 76 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md | 20 +++++++++++++++++---
+ font_gvar.go        | 47 ++++++++++++++++++++++++++++++++---------------
+ font_test.go        | 30 ++++++++++++++++++++++++++++++
+ 3 files changed, 79 insertions(+), 18 deletions(-)
 
 ===== exit 0 =====
 
@@ -33,6 +33,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/zero-delta_active_tuple_avoids_accumulator_allocation
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/all-zero_sparse_tuple_skips_IUP_work_buffers
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_cancellation_skips_IUP_work_buffers
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/all-inactive_tuples_preserve_independently_owned_outline_and_zero_phantom_deltas
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point
@@ -58,6 +59,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/zero-delta_active_tuple_avoids_accumulator_allocation (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-zero_sparse_tuple_skips_IUP_work_buffers (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_cancellation_skips_IUP_work_buffers (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-inactive_tuples_preserve_independently_owned_outline_and_zero_phantom_deltas (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point (0.00s)
@@ -138,6 +140,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.089s
+ok  	github.com/jilieryuyi/go-headless	0.108s
 
 ===== exit 0 =====
