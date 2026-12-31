@@ -1496,13 +1496,14 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 			}
 			previousScalarTuple, previousScalar, previousScalarValid = tuple, scalar, tuple != nil
 		}
-		if err := validateGvarTuplePointDomain(pointCount, tuple); err != nil {
-			return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
-		}
-		if scalar == 0 {
-			continue
-		}
 		if tuple.allPoints {
+			if len(tuple.points) != 0 || len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
+				return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w",
+					tupleIndex, errors.New("goheadless: all-points gvar tuple delta count mismatch"))
+			}
+			if scalar == 0 {
+				continue
+			}
 			for point := 0; point < pointCount; point++ {
 				dx, dy := int64(tuple.xDeltas[point]), int64(tuple.yDeltas[point])
 				if dx == 0 && dy == 0 {
@@ -1518,17 +1519,29 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 			}
 			continue
 		}
-		// Sparse composite tuples are already ordered by point index. Combine
-		// duplicate indices before multiplying by the tuple scalar, matching
-		// expandGvarCompositeTupleDeltas without allocating a point-domain slice.
+		if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+			return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w",
+				tupleIndex, errors.New("goheadless: sparse gvar tuple point and delta counts differ"))
+		}
+		// Sparse composite tuples are ordered by point index. Validate and
+		// combine each duplicate run in one traversal; this avoids a separate
+		// point-domain validation pass before accumulation. Inactive tuples
+		// still traverse every run so malformed point indices remain errors.
 		for i := 0; i < len(tuple.points); {
 			pointIndex := tuple.points[i]
+			if int(pointIndex) >= pointCount || (i > 0 && pointIndex < tuple.points[i-1]) {
+				return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w",
+					tupleIndex, errors.New("goheadless: invalid sparse gvar tuple point index order or range"))
+			}
 			point := int(pointIndex)
 			var deltaX, deltaY int64
 			for i < len(tuple.points) && tuple.points[i] == pointIndex {
 				deltaX += int64(tuple.xDeltas[i])
 				deltaY += int64(tuple.yDeltas[i])
 				i++
+			}
+			if scalar == 0 {
+				continue
 			}
 			if deltaX < minInt || deltaX > maxInt || deltaY < minInt || deltaY > maxInt {
 				return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w",
