@@ -40547,6 +40547,7 @@ go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1
 
 - [x] Extend shaped clusters with the producing SFNT face identity so rasterization does not resolve glyphs against the wrong font.
 - [x] Add bounded grapheme grouping for combining marks, variation selectors, emoji modifiers, ZWJ sequences, CRLF and regional-indicator pairs.
+- [x] Treat ZWJ as a default-ignorable shaping control in font coverage and preserve it as a zero-glyph source cluster.
 - [x] Select an ordered fallback face per grapheme and shape contiguous same-face runs, preserving same-font GSUB/GPOS shaping and source cluster order.
 - [x] Rasterize each positioned cluster using its producing font and that font's units-per-em scale.
 - [x] Carry font identity through text source spans, bidi-preserving line layout, display-list paint commands, and shaped rasterization.
@@ -40559,6 +40560,8 @@ go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1
 **Next focused commands:**
 
 ```bash
-gofmt -w font_raster.go font_test.go text_metrics.go
-go test -p 1 . -run '^(TestSFNTFontSet|TestSFNTGrapheme|TestSFNTShaper|TestSFNTRasterizer)' -count=1 -v -timeout=180s
+gofmt -w font_raster.go font_shaper.go font_test.go text_metrics.go text_layout.go display_list.go display_list_test.go
+go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint)
+```
+ -count=1 -v -timeout=180s
 ```
