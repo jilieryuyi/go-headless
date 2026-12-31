@@ -6,23 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c54d815bc..a59381c4b  main       -> origin/main
-Updating c54d815bc..a59381c4b
+   421f2fd18..35dcaba3c  main       -> origin/main
+Updating 421f2fd18..35dcaba3c
 Fast-forward
- DEVELOPMENT_PLAN.md | 13 +++++++++
- browser.go          | 15 +++++-----
- browser_test.go     | 82 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 102 insertions(+), 8 deletions(-)
+ DEVELOPMENT_PLAN.md | 12 ++++++++++++
+ browser.go          |  6 ------
+ browser_test.go     | 53 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 65 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
 === RUN   TestBrowserContextPageConcurrentCloseConverges
 --- PASS: TestBrowserContextPageConcurrentCloseConverges (0.00s)
 === RUN   TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver
 --- PASS: TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
 === RUN   TestBrowserCloseCanBeReenteredFromPageLifecycleObserver
 --- PASS: TestBrowserCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
+=== RUN   TestBrowserContextCloseCanReenterBrowserClose
+--- PASS: TestBrowserContextCloseCanReenterBrowserClose (0.00s)
 PASS
 ok  	github.com/jilieryuyi/go-headless	0.079s
 
