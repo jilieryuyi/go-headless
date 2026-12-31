@@ -8624,6 +8624,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Adjacent contour transitions now avoid exponential bracketing and binary search; non-adjacent jumps retain the existing bounded search path.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `a05fb1aae791c9b1479dff04791171cd34b0bd4a`) pulled through `b5f0b54c6`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Adjacent contour transitions now use a direct boundary check while larger jumps retain bounded search.
 
 **Acceptance:** Adjacent and sparse-jump point streams discover the same contour indices in order; duplicate sparse points and phantom deltas remain correct; focused application, IUP, and allocation tests pass.
+
+
+## Font Stage 4927 — share touched-point summary across IUP axes (2026-12-31)
+
+- [x] Validate Stage 4926 from root `debug.log` (Blob SHA `a05fb1aae791c9b1479dff04791171cd34b0bd4a`); it pulled through `b5f0b54c6` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Confirm adjacent contour transitions use a direct boundary check and larger jumps retain exponential bracketing plus binary search.
+- [x] Identify redundant work: X-axis and Y-axis IUP independently scan the same touched bitmap to find the first explicit point and count explicit points.
+- [x] Extract an axis-independent touched-point summary and reuse it for both interpolation passes in sparse tuple expansion.
+- [x] Preserve the existing IUP entry point and its validation behavior for other callers.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Each active contour now scans its touched bitmap once for shared metadata, then performs the existing X/Y interpolation passes with that summary.
+
+**Acceptance:** Both axes use identical touched-point metadata; zero/one/all-touched cases and cyclic interpolation remain unchanged; focused application, IUP, and allocation tests pass.
