@@ -7949,11 +7949,14 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4885 — cover the maximum combined ItemVariationStore correction-term budget (2026-12-31)
 
 - [x] Reuse the existing `font_test.go`; do not add a test file or change production behavior without a demonstrated defect.
-- [x] Add a maximum-budget regression for `exactFloat64Sum`: 65,534 positive bounded correction terms, one minimum-subnormal residual, 65,534 matching negative terms, and one zero term, totaling 131,070 correction terms.
-- [x] Assert the exact cancellation of the large terms preserves the minimum-subnormal residual after one final float64 rounding.
-- [ ] Run gofmt, the focused maximum-budget regression, the related exact-sum and ItemVariationStore residual regressions, `go vet ./...`, and the full local JSONL suite. Inspect all root-level `debug*.log` files and correlate the results with the tested commit.
+- [x] Add a maximum-budget regression for `exactFloat64Sum`: 65,534 positive bounded correction terms, two minimum-subnormal residuals, and 65,534 matching negative terms, totaling 131,070 correction terms.
+- [x] Assert the exact cancellation of the large terms preserves both minimum-subnormal residuals after one final float64 rounding.
+- [x] Inspect all root-level `debug*.log` files and correlate the log with test commit `8dfc4cd0b504580ffdf12643b254caff5a941939`. Only `debug.log` exists (Blob SHA `33560fefea77032b264c2f0fdf5ba4f747860500`, 7,801,815 bytes), committed as `a457b40b6d0a2662eaa4e415e7769cfae28d948d`. Log events are timestamped 2026-12-31 15:47:56–15:47:57 +08:00, after the test commit.
+- [x] Diagnose the failed validation: the full file contained two declarations with the same test name (`font_test.go:76325` and `font_test.go:76607`), causing `go vet` and both targeted/full test commands to exit 1 with a redeclaration build error. The focused build did not execute the test; do not count any run/pass events from unrelated packages as a passing suite.
+- [x] Remove the redundant declaration, retaining the stronger existing variant that actually sums 131,070 nonzero correction terms and preserves two smallest-subnormal residuals.
+- [ ] Re-run gofmt, the focused maximum-budget regression, related exact-sum and ItemVariationStore residual regressions, `go vet ./...`, and the full local JSONL suite. Inspect every root-level `debug*.log` file and correlate the results with the fix commit.
 - [ ] Ignore CI results.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `8dfc4cd0b504580ffdf12643b254caff5a941939`. The test directly exercises the documented 131,070 upper bound (two residual classes per 65,535 ItemVariationData slots) and preserves a smallest-subnormal residual through exact cancellation. No production behavior change, new test file, or dependency was added.
+**Status:** IMPLEMENTED; LOCAL VALIDATION BLOCKED BY DUPLICATE TEST DECLARATION, FIX COMMITTED; RE-VALIDATION PENDING. Initial test commit: `8dfc4cd0b504580ffdf12643b254caff5a941939`. Duplicate-removal fix commit: `21667fb10524921ee4d916decfea2c889b6ed3c7`. The local log proves the compile failure and does not validate the regression. No production behavior change, new test file, or dependency was added.
 
-**Acceptance:** The exact correction accumulator retains the minimum-subnormal term across the maximum combined product/summation correction-term budget, and `exactFloat64Sum` returns the exact expected float64 bit pattern.
+**Acceptance:** The retained single test exercises the full 131,070-term correction budget and proves both smallest-subnormal residuals survive exact cancellation. The fix commit must be validated by a fresh local test log before acceptance.
