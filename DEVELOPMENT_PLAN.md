@@ -39918,3 +39918,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Next focused command:**
 `go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=10 -v -timeout=180s`
+
+
+## Eval cancellation watcher readiness — 2027-01-01 (follow-up)
+
+- [x] Inspect the latest root `debug.log` (Blob SHA `4d3201d864cbb4ea6407f17450460cdf23b2b3a0`). The focused overlap regression failed all 10 repetitions at approximately 5.03 seconds with `context deadline exceeded` instead of `context.Canceled`; the test command exited 1 and had pulled through plan commit `33c0f7376f1b5ef42a61617f91f68611c0a063ee`.
+- [x] Re-evaluate the test readiness helper: Go's `context.WithTimeout` cancellation propagation may itself call the parent `Done()` multiple times. A threshold of three therefore did not establish that the Runtime owner's in-flight interrupt watcher had subscribed.
+- [x] Raise the synchronization threshold to five parent `Done()` subscriptions: context timeout propagation, owner request handoff, and the owner interrupt watcher. Keep the synchronization helper in the existing `page_test.go`; do not add another test file.
+- [ ] Re-run the focused overlap regression repeatedly. If cancellation still waits for the internal deadline with the corrected readiness barrier, collect the test's goroutine dump and then make a production Runtime interrupt-delivery change based on that stronger reproduction.
+- [ ] Inspect all root `debug*.log` files available in the next report and correlate each log Blob SHA with the tested source commit. The current repository listing exposed only root `debug.log`; additional wildcard matches are not yet confirmed.
+
+**Status:** IN_PROGRESS. The readiness barrier now accounts for repeated `Done()` calls made by Go's context propagation machinery. This is a test synchronization correction, not a claimed production fix.
+
+**Next focused command:**
+`go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=10 -v -timeout=180s`
