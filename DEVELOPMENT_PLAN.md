@@ -7610,3 +7610,15 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Run focused and related Variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate with the tested commit. Ignore CI.
 
 **Acceptance:** Variation evaluation includes both product-rounding residuals and summation residuals before its final correctly rounded float64 conversion, with bounded memory/work and existing OpenType validation behavior preserved.
+
+
+## Font Stage 4857 — verify negative multiplication residuals through final rounding (2026-12-31)
+**Status:** IN PROGRESS — signed product-residual regression committed in `e53b3e5e2a94e0ed990598ff9979d583d7837a7a`. Local validation is pending.
+
+
+- [x] Extend the Stage 4856 deterministic 65,535-slot boundary fixture with its sign-reversed counterpart, keeping the same valid region scalars and exact midpoint product magnitude.
+- [x] Assert that `math.FMA` produces a positive residual for the positive product and a negative residual for the negative product.
+- [x] Assert that the final exact variation sum rounds to the adjacent float in the corresponding direction for both signs.
+- [ ] Run gofmt, the signed product-residual regression, the maximum-slot and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate the results with the tested commit. Ignore CI.
+
+**Acceptance:** The exact correction path preserves both positive and negative multiplication residuals at the 65,535-slot boundary and rounds the final result to the correct adjacent float on either side of a midpoint, without adding a test file or changing production behavior.
