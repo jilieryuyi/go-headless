@@ -7140,9 +7140,9 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Review the OpenType DeltaSetIndexMap convention: the pair `0xFFFF/0xFFFF` means that the indexed item has no variation data.
 - [x] In avar 2.0 axis mapping, treat that exact pair as a zero delta and retain the axis's intermediate coordinate instead of passing the sentinel to ItemVariationStore bounds checks.
 - [x] Add a regression to the existing `font_test.go` using a two-axis avar 2.0 font: the first axis maps normally and the second axis uses the no-variation sentinel.
-- [ ] Run formatting, the exact sentinel regression, the avar 2.0/index-map groups, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
+- [x] Run formatting, the exact sentinel regression, the avar 2.0/index-map groups, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — production fix committed directly to `main` as `6217fe751859d8265117fff8403712372e38fdfc`; regression committed as `33dfa5b95790d253ce99c9a40d63d39db93cd5f4`; local verification is pending.
+**Status:** VERIFIED — all targeted checks and the full local JSONL suite passed against checkout `d89cf20ed530b3809eb517a85166af89cbff61b2`; verified from root `debug.log` (Blob SHA `37e5ec2c9067224210703c7999fc4115271fe9df`, 2026-12-31 08:41:05–08:41:38 +08:00).
 
 **Acceptance:** A `0xFFFF/0xFFFF` axis index must not produce an out-of-range ItemVariationStore error. The mapped axis still receives its delta, while the sentinel-mapped axis remains at its intermediate coordinate. Other invalid VariationIndex pairs must continue to fail normally.
 
@@ -7180,8 +7180,22 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Reuse the existing two-axis avar 2.0 fixture and existing `font_test.go`; do not add a test file.
 - [x] Add adjacent-boundary cases for `(0xFFFF, 0xFFFE)` and `(0xFFFE, 0xFFFF)` using a four-byte DeltaSetIndexMap entry.
 - [x] Assert that only the exact `(0xFFFF, 0xFFFF)` pair is treated as no variation; both near-sentinel pairs must still fail ItemVariationStore outer-index validation.
-- [ ] Run formatting, the exact near-sentinel regression, the exact no-variation sentinel regression, related avar/index-map/variation-coordinate groups, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
+- [x] Run formatting, the exact near-sentinel regression, the exact no-variation sentinel regression, related avar/index-map/variation-coordinate groups, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — regression coverage and plan entry committed directly to `main`; local verification is pending.
+**Status:** VERIFIED — both boundary regressions, related variation-coordinate groups, `go vet ./...`, and the full local JSONL suite passed against checkout `d89cf20ed530b3809eb517a85166af89cbff61b2`; verified from root `debug.log` (Blob SHA `37e5ec2c9067224210703c7999fc4115271fe9df`, 2026-12-31 08:41:05–08:41:38 +08:00).
 
 **Acceptance:** The no-variation sentinel comparison is exact. Neither a maximum outer index with a nonmaximum inner index nor a nonmaximum outer index with a maximum inner index may be silently accepted.
+
+
+### Font Stage 4821–4822 verification record
+
+- Test checkout commit: `d89cf20ed530b3809eb517a85166af89cbff61b2` (includes avar 2.0 implementation and both regression suites).
+- Log: repository-root `debug.log`, Blob SHA `37e5ec2c9067224210703c7999fc4115271fe9df`; no additional root `debug*.log` files were present.
+- Test window: 2026-12-31 08:41:05.664 +08:00 through 08:41:38.913 +08:00.
+- Formatting: `gofmt -w font_test.go` — exit 0.
+- Exact near-sentinel regression: pass, including both subtests.
+- Exact no-variation sentinel regression: pass.
+- Related avar/index-map and variation-coordinate groups: pass.
+- `go vet ./...`: exit 0.
+- Full `go test -p 1 ./... -json -timeout=300s`: exit 0; 18,641 run events, 18,639 pass events, 2 skip events, 0 fail events, 0 panic events. All six packages with tests reported package-level PASS.
+- CI was not used as evidence.
