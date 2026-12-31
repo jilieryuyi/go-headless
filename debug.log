@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   42a3d7e19..2d17c82df  main       -> origin/main
-Updating 42a3d7e19..2d17c82df
+   c4e6cf0a5..51b204613  main       -> origin/main
+Updating c4e6cf0a5..51b204613
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 +++++++++++++++++---
- font_gvar.go        | 47 ++++++++++++++++++++++++++++++++---------------
- font_test.go        | 30 ++++++++++++++++++++++++++++++
- 3 files changed, 79 insertions(+), 18 deletions(-)
+ DEVELOPMENT_PLAN.md | 17 ++++++++++++++++-
+ font_gvar.go        | 15 ++++++++++++---
+ font_test.go        | 21 +++++++++++++++++++++
+ 3 files changed, 49 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -115,6 +115,8 @@ Fast-forward
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_all-zero_tuples_allocate_only_the_result_domain
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_cancellation_avoids_accumulator_allocation
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_sums_enforce_platform_int_range_before_accumulation
+    font_test.go:50162: platform int is wide enough for the bounded test tuple
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application
@@ -129,6 +131,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_all-zero_tuples_allocate_only_the_result_domain (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_cancellation_avoids_accumulator_allocation (0.00s)
+    --- SKIP: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_sums_enforce_platform_int_range_before_accumulation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application (0.00s)
@@ -140,6 +143,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.108s
+ok  	github.com/jilieryuyi/go-headless	0.083s
 
 ===== exit 0 =====
