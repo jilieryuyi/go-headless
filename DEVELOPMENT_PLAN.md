@@ -39902,3 +39902,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Next focused command:**
 `go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
+
+
+## Eval cancellation watcher synchronization — 2027-01-01
+
+- [x] Inspect the latest root `debug.log` (Blob SHA `040c986e91b946ba143abc6178e3ef7f0c7fd997`). It pulled through plan commit `91b045cf6a03cdfbadf90fa5df51b25cd278945d`, so it tested production commits `85c2daa440b0bac0af5c29a689ff6d903c92e2fe` and `61385610d3688f355ea13fe4e9ce44457c608e2a`, after running `gofmt`.
+- [x] Confirm the overlap regression still fails after 5.03 seconds with `context deadline exceeded` instead of `context.Canceled`; adjacent owner cancellation tests pass. Command exit 1.
+- [x] Inspect the test synchronization helper: its `started` signal was closed on the first `Done()` call, which is made by `context.WithTimeout` while deriving Eval's execution context, before the Runtime owner installs its in-flight interrupt watcher.
+- [x] Tighten the test helper to signal after the three expected subscriptions: execution-timeout propagation, owner request handoff, and the in-flight Runtime interrupt watcher. This removes a false readiness signal without changing production cancellation behavior.
+- [ ] Run the overlap regression repeatedly and verify the cancellation signal is observed only after the Runtime watcher is subscribed.
+- [ ] If the test still reaches the five-second deadline after the corrected synchronization, continue investigating the VM interrupt handoff itself; do not treat this test synchronization fix as a production cancellation fix.
+- [ ] Inspect all root `debug*.log` files available in the next report and correlate each log's blob SHA and tested commit.
+
+**Status:** IN_PROGRESS. The regression's watcher-readiness signal was corrected; the production cancellation failure remains unresolved pending a clean, correctly synchronized reproduction.
+
+**Next focused command:**
+`go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=10 -v -timeout=180s`
