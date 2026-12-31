@@ -9444,11 +9444,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4981 — retain compact phantom accumulation across empty sparse tuples (2026-12-31)
 
-- [ ] Extract and use a single eligibility predicate for compact phantom-only accumulation.
-- [ ] Treat empty sparse tuples as non-contributing entries that do not force glyph-wide accumulator allocation; all-points and outline-point sparse tuples must still disable compact mode.
-- [ ] Add focused predicate cases to the existing `TestOpenTypeGvarTupleApplicationToOutline` test; do not add a new test file.
-- [ ] Run gofmt and the focused GVAR tuple-application selector; inspect every root-level `debug*.log`, recording Blob SHAs and the exact tested commit. Ignore CI.
+- [x] Extract and use a single eligibility predicate for compact phantom-only accumulation.
+- [x] Treat empty sparse tuples as non-contributing entries that do not force glyph-wide accumulator allocation; all-points and outline-point sparse tuples must still disable compact mode.
+- [x] Add focused predicate cases to the existing `TestOpenTypeGvarTupleApplicationToOutline` test; do not add a new test file.
+- [x] Run gofmt and the focused GVAR tuple-application selector; inspect every root-level `debug*.log`, recording Blob SHAs and the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `8af66fcfa565fadbff240673bcd2e4c9c20ea8de` extracts `gvarTuplesCanUseCompactPhantomAccumulator` and no longer lets empty sparse tuples disable the four-slot phantom fast path. Test commit `14a23dad5e309970ad5fd168f7447936e607bd3a` covers empty sparse tuples before/after phantom tuples and confirms outline/all-points tuples still require glyph-wide storage. Formatting and focused local verification are pending.
+**Status:** COMPLETED. Production commit `8af66fcfa565fadbff240673bcd2e4c9c20ea8de` extracts `gvarTuplesCanUseCompactPhantomAccumulator`; test commit `14a23dad5e309970ad5fd168f7447936e607bd3a` covers empty sparse tuple ordering and confirms outline/all-points tuples still require glyph-wide storage. Root `debug.log` Blob SHA `7ac22ff0f1bbaf7bdfdc3070ef8fd1c4691f334d` records successful gofmt and the complete focused `TestOpenTypeGvarTupleApplicationToOutline` run with exit code 0 after pulling through `4891fc486278e830b534ba2e318ed2192cc0f008`. The root listing contains only `debug.log`; no other root-level `debug*.log` files were present. Ignore CI.
 
 **Acceptance:** Empty sparse tuples do not disable compact phantom-only accumulation; any all-points or outline-domain sparse tuple still selects glyph-wide accumulation, preserving mixed-tuple order correctness.
+
+## Font Stage 4982 — keep zero-delta outline anchors on the compact phantom path (2026-12-31)
+
+- [x] Refine compact-accumulator eligibility to ignore sparse outline entries whose X and Y deltas are both zero; retain glyph-wide storage for any nonzero outline delta.
+- [x] Reject malformed sparse tuple metadata from compact eligibility without changing the main application path's validation/error behavior.
+- [x] Extend the existing GVAR tuple-application predicate tests for zero outline anchors, zero-only outline tuples, nonzero outline anchors, malformed metadata, and phantom contributions; do not add a test file.
+- [ ] Run gofmt on `font_gvar.go font_test.go` and the focused `TestOpenTypeGvarTupleApplicationToOutline` selector; inspect all root-level `debug*.log` and record Blob SHAs plus the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `ee933e19a8398bd73a3534b2e0d84246970b3f49` changes `gvarTuplesCanUseCompactPhantomAccumulator` to scan sparse entries and permit compact four-slot accumulation when outline-domain entries carry no deltas. Test commit `99a2240cf8099f9caafd5bc62b919c3a97631dfc` adds focused predicate coverage in the existing `font_test.go`. Formatting and local focused verification remain pending.
+
+**Acceptance:** Zero-valued sparse outline entries do not force glyph-wide accumulator allocation when all effective contributions are phantom-only; nonzero outline entries and all-points tuples continue to select the glyph-wide domain.
