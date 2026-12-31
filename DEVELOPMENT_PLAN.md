@@ -38885,3 +38885,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTATION CORRECTED; verification pending. The first focused run exposed that the initial event was both delivered from the local dispatch variable and left in the pending queue, causing duplicate observer delivery. The dispatcher now dequeues the initial event before invoking observers. State transitions remain synchronous at emission time; reentrant/concurrent emitters may return after enqueueing, while the active dispatcher drains notifications in FIFO order. Callbacks run outside lifecycle locks and remain panic-isolated.
 
 **Next focused command:** `go test -p 1 . -run '^TestPageLifecycleReentrantEventsPreserveObserverOrder$' -count=1 -v -timeout=180s`.
+
+
+## Page Lifecycle Stage 2H — amortized FIFO dispatch queue (2027-01-01)
+
+- [x] Replace repeated front-slicing of the pending lifecycle dispatch queue with a head cursor, keeping dequeue operations O(1).
+- [x] Clear consumed dispatch entries immediately to release observer snapshots while queued callbacks are pending.
+- [x] Compact only after a consumed prefix reaches a threshold and at least half of the backing slice, avoiding per-event queue copies.
+- [x] Add a large reentrant lifecycle burst regression to the existing `page_pipeline_test.go`; do not add a new test file.
+- [ ] Run the focused large-burst regression and the existing observer-order regression against this commit; inspect every root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. This change preserves FIFO ordering and per-event observer snapshots while making queue consumption amortized O(1). Callback execution remains outside the lifecycle mutex. The queue is reset when drained, and consumed observer snapshots are cleared promptly.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts|TestPageLifecycleReentrantEventsPreserveObserverOrder)$' -count=1 -v -timeout=180s`. Ignore CI.
