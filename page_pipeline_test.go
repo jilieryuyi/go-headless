@@ -26089,6 +26089,62 @@ func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) 
 	}
 }
 
+// TestPageCloseCancelsAndJoinsInFlightResourceFetch verifies Page shutdown
+// propagates through the navigation task context to the active HTTP transport.
+func TestPageCloseCancelsAndJoinsInFlightResourceFetch(t *testing.T) {
+	requestStarted := make(chan struct{})
+	requestCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(requestStarted)
+		<-r.Context().Done()
+		close(requestCanceled)
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+
+	navigationDone := make(chan error, 1)
+	go func() {
+		navigationDone <- page.Navigate(context.Background(), server.URL+"/blocked")
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("navigation request did not reach the blocking handler")
+	}
+
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	select {
+	case <-requestCanceled:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Page.Close did not cancel the in-flight HTTP resource request")
+	}
+	select {
+	case err := <-navigationDone:
+		if err == nil {
+			t.Fatal("navigation unexpectedly succeeded after Page.Close")
+		}
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("navigation error = %v, want context.Canceled", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("navigation did not return after Page.Close canceled its resource request")
+	}
+	if got := page.LifecycleState(); got != PageLifecycleClosed {
+		t.Fatalf("Page lifecycle state = %s, want closed", got)
+	}
+}
+
 func TestPageLifecycleStopEmitsSingleCancellationEvent(t *testing.T) {
 	requestStarted := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
