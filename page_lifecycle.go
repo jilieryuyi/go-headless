@@ -387,12 +387,19 @@ func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycl
 	}
 	result := make(chan waitResult, 1)
 	unregister, accepted := p.addLifecycleObserver(func(event PageLifecycleEvent) {
+		var outcome waitResult
 		if event.Type == eventType {
-			result <- waitResult{event: event}
+			outcome.event = event
+		} else if event.Type == PageLifecyclePageClosed {
+			outcome.err = ErrPageLifecycleClosed
+		} else {
 			return
 		}
-		if event.Type == PageLifecyclePageClosed {
-			result <- waitResult{err: ErrPageLifecycleClosed}
+		// The wait may already have selected another simultaneous terminal
+		// outcome. Never let a stale notification block the lifecycle dispatcher.
+		select {
+		case result <- outcome:
+		default:
 		}
 	})
 	if !accepted {
