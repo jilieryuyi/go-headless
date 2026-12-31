@@ -238,3 +238,71 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 	}
 	return mask, nil
 }
+
+
+// SFNTFontSet is an immutable ordered collection of SFNT fonts that selects
+// the first font capable of shaping each complete text fragment. It can be
+// supplied as both the TextShaper and TextRasterizer to WithTextRenderer.
+// Selection is per fragment; mixed-script fallback within a single shaping
+// fragment and CSS @font-face loading are not implemented.
+type SFNTFontSet struct {
+	fonts []*FontContainer
+}
+
+// NewSFNTFontSet validates and copies an ordered list of fallback fonts.
+// Earlier fonts have higher priority. The returned set is safe for concurrent
+// shaping and rasterization as long as its FontContainer values are not mutated.
+func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
+	if len(fonts) == 0 {
+		return nil, errors.New("goheadless: SFNT font set must not be empty")
+	}
+	set := &SFNTFontSet{fonts: make([]*FontContainer, len(fonts))}
+	for i, font := range fonts {
+		if font == nil {
+			return nil, fmt.Errorf("goheadless: SFNT fallback font %d is nil", i)
+		}
+		if _, err := font.Metrics(); err != nil {
+			return nil, fmt.Errorf("goheadless: SFNT fallback font %d: %w", i, err)
+		}
+		set.fonts[i] = font
+	}
+	return set, nil
+}
+
+// fontForText selects the first candidate that covers the complete fragment.
+func (s *SFNTFontSet) fontForText(text string) (*FontContainer, error) {
+	if s == nil || len(s.fonts) == 0 {
+		return nil, errors.New("goheadless: SFNT font set is not initialized")
+	}
+	return SelectSFNTFont(text, s.fonts)
+}
+
+// ShapeText implements TextShaper using the first font that covers the
+// complete text fragment.
+func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error) {
+	font, err := s.fontForText(text)
+	if err != nil {
+		return ShapedText{}, err
+	}
+	return (SFNTShaper{Font: font}).ShapeText(text, style)
+}
+
+// RasterizeText implements TextRasterizer and uses the same ordered font
+// selection policy as ShapeText.
+func (s *SFNTFontSet) RasterizeText(text string, style TextStyle) (*image.Alpha, error) {
+	font, err := s.fontForText(text)
+	if err != nil {
+		return nil, err
+	}
+	return (SFNTRasterizer{Font: font}).RasterizeText(text, style)
+}
+
+// RasterizeShapedText implements ShapedTextRasterizer. It selects the same
+// font from the original source fragment and paints the exact layout clusters.
+func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped ShapedText) (*image.Alpha, error) {
+	font, err := s.fontForText(text)
+	if err != nil {
+		return nil, err
+	}
+	return (SFNTRasterizer{Font: font}).RasterizeShapedText(text, style, shaped)
+}
