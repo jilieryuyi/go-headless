@@ -39090,3 +39090,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Re-run the Stage 2U/2V lifecycle wait regressions and the Stage 2W network observer regression; inspect all root-level debug*.log and correlate the test result with the exact source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; focused local verification pending. The previous lifecycle wait feedback exposed a test-only compile error: Stage 2V referenced a helper scoped to a different test. The regression now performs its own bounded observer-registration wait. Network event observers now have the same context-owned cleanup option as Page lifecycle observers.
+
+
+## Page Lifecycle Stage 2X — Page-owned lifetime context (2027-01-01)
+
+- [x] Give each Page a stable lifetime context created with the Page and expose it through Page.Context().
+- [x] Cancel the Page context as soon as Close publishes PageLifecycleClosing, before Runtime and frame teardown; caller-owned background work and custom resource tasks can stop promptly even when no navigation is active.
+- [x] Keep the context read-only to callers and return nil for a nil Page; child frames share their owning Page's lifetime boundary.
+- [x] Add coverage to the existing browser_test.go for context identity, pre-close liveness, and cancellation on Close.
+- [ ] Run focused lifecycle context and shutdown regressions; inspect all root debug*.log and correlate feedback with the exact main commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Page.Context is an explicit cancellation boundary for work owned by a Page, complementing per-navigation contexts used internally by the resource loader.
