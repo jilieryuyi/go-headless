@@ -76833,6 +76833,7 @@ func TestRoundExactFloat64SumOverflowBoundaryMidpointsAcrossModes(t *testing.T) 
 	halfULP := new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), 970))
 	midpoint := new(big.Rat).Add(new(big.Rat).Set(maximum), halfULP)
 	offset := new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), 900))
+	adjacentOffset := new(big.Rat).SetInt64(1)
 	modes := []struct {
 		name string
 		mode big.RoundingMode
@@ -76852,6 +76853,8 @@ func TestRoundExactFloat64SumOverflowBoundaryMidpointsAcrossModes(t *testing.T) 
 			{name: "below overflow midpoint rounds to maximum finite", side: -1, want: math.MaxFloat64},
 			{name: "overflow midpoint rounds to infinity", side: 0, want: math.Inf(1)},
 			{name: "above overflow midpoint rounds to infinity", side: 1, want: math.Inf(1)},
+			{name: "immediately below overflow midpoint rounds to maximum finite", side: -2, want: math.MaxFloat64},
+			{name: "immediately above overflow midpoint rounds to infinity", side: 2, want: math.Inf(1)},
 		} {
 			for _, mode := range modes {
 				t.Run(fmt.Sprintf("sign_%d/%s/%s", sign, tc.name, mode.name), func(t *testing.T) {
@@ -76861,6 +76864,10 @@ func TestRoundExactFloat64SumOverflowBoundaryMidpointsAcrossModes(t *testing.T) 
 						exact.Sub(exact, offset)
 					case 1:
 						exact.Add(exact, offset)
+					case -2:
+						exact.Sub(exact, adjacentOffset)
+					case 2:
+						exact.Add(exact, adjacentOffset)
 					}
 					if sign < 0 {
 						exact.Neg(exact)
