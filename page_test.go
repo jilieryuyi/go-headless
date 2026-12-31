@@ -27145,7 +27145,7 @@ func TestChildFrameNavigationClassifiesLateStylesheetParserErrorAfterSupersessio
 		case "/parent":
 			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
 		case "/child":
-			_, _ = io.WriteString(w, "<html><head><link rel=\\"stylesheet\\" href=\\"/root.css\\"></head><body>old</body></html>")
+			_, _ = io.WriteString(w, "<html><head><link rel=\"stylesheet\" href=\"/root.css\"></head><body>old</body></html>")
 		case "/root.css":
 			w.Header().Set("Content-Type", "text/css")
 			_, _ = io.WriteString(w, "p { color: red; }")
