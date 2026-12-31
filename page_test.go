@@ -49719,13 +49719,6 @@ func TestNavigationClassifiesLateDocumentParserErrorAfterSupersession(t *testing
 func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *testing.T) {
 	scriptEntered := make(chan struct{})
 	releaseScript := make(chan struct{})
-	defer func() {
-		select {
-		case <-releaseScript:
-		default:
-			close(releaseScript)
-		}
-	}()
 	sentinelErr := errors.New("late stale main-frame parser executor failure")
 	var executionCalls atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -49747,6 +49740,13 @@ func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *t
 		t.Fatal(err)
 	}
 	defer browser.Close()
+	defer func() {
+		select {
+		case <-releaseScript:
+		default:
+			close(releaseScript)
+		}
+	}()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
