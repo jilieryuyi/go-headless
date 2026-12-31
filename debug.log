@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3068423f1..1aebc93c6  main       -> origin/main
-Updating 3068423f1..1aebc93c6
+   314f4fac0..ebf93bb0a  main       -> origin/main
+Updating 314f4fac0..ebf93bb0a
 Fast-forward
- DEVELOPMENT_PLAN.md | 15 ++++++++++++++-
- font_gvar.go        | 38 +++++++-------------------------------
- font_test.go        | 27 +++++++++++++++++++++++++++
- 3 files changed, 48 insertions(+), 32 deletions(-)
+ DEVELOPMENT_PLAN.md | 37 +++++++++++++++++++++++++------------
+ font_gvar.go        | 25 +++++++++++++------------
+ font_test.go        | 25 +++++++++++++++++++++++++
+ 3 files changed, 63 insertions(+), 24 deletions(-)
 
 ===== exit 0 =====
 
@@ -70,6 +70,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates
@@ -82,6 +83,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates (0.00s)
@@ -92,6 +94,6 @@ Fast-forward
 === RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.079s
+ok  	github.com/jilieryuyi/go-headless	2.776s
 
 ===== exit 0 =====
