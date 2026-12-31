@@ -1912,6 +1912,9 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 				activeContours = append(activeContours, contourIndex)
 				activeIndex := len(activeContours) - 1
 				if firstTouchedByActive != nil {
+					if activeIndex >= len(firstTouchedByActive) {
+						return activeContours, errors.New("goheadless: sparse gvar contour summary capacity exceeded")
+					}
 					contourStart := 0
 					if contourIndex > 0 {
 						contourStart = contourEnds[contourIndex-1]
@@ -1922,6 +1925,9 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 				previousContour = contourIndex
 			} else if firstTouchedByActive != nil {
 				activeIndex := len(activeContours) - 1
+				if activeIndex >= len(touchedCountByActive) {
+					return activeContours, errors.New("goheadless: sparse gvar contour summary capacity exceeded")
+				}
 				touchedCountByActive[activeIndex]++
 			}
 		}
