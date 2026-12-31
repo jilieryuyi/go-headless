@@ -39216,7 +39216,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add integration coverage for external CSS, imported CSS, computed cascade results, and invalid/late configuration in page_pipeline_test.go.
 - [ ] Run gofmt and focused CSS parser/navigation/import/resource-processor regressions against this source commit; inspect all root debug*.log and correlate Blob SHA with tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending. This stage makes the existing StylesheetProcessor extension point public and safe to configure before navigation; it does not duplicate CSS parsing in the generic post-download observer chain.
+**Status:** VERIFIED against `acab2357909187c00511406c32244d83314f5851`. This stage makes the existing StylesheetProcessor extension point public and safe to configure before navigation; it does not duplicate CSS parsing in the generic post-download observer chain.
 
 **Next focused command:** go test -p 1 . -run '^(TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing|TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages|TestCSSStylesheetProcessorExtractsImportPrelude|TestNavigateLoadsNestedCSSImports|TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing|TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing|TestPageCloseCancelsInFlightResourceProcessor|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult|TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation)$' -count=1 -v -timeout=180s.
 
@@ -39594,8 +39594,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect the main-frame embedded `<style>` parsing path and compare its generation handling with external stylesheets and child-frame embedded stylesheets.
 - [x] Check the owning navigation candidate immediately after both initial and expanded embedded stylesheet parser calls, before returning parser errors or accepting parser models.
 - [x] Add a regression in the existing `page_test.go` where a non-cooperative main-frame embedded stylesheet parser returns a late error after a replacement navigation commits; assert the stale parser error is suppressed.
-- [ ] Run the focused main-frame late embedded-parser supersession regression plus the adjacent child-frame late embedded-parser and main-frame stylesheet supersession tests. Inspect every root `debug*.log` and correlate tested source SHA. Ignore CI.
+- [x] Run the focused main-frame late embedded-parser supersession regression plus the adjacent child-frame late embedded-parser and main-frame stylesheet supersession tests; root `debug.log` Blob SHA `e82992dc8a119686d45e72a426c2b22e10120cc0` records a pull to `acab2357` and all five selected tests passing. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** A superseded main-frame candidate must report navigation supersession—not a late custom embedded stylesheet parser error—and must never replace the newer committed Document.
+
+
+## Navigation Stage 12 — generation-first serial child-frame CSS import fetch results (2027-01-01)
+
+- [x] Inspect the serial child-frame CSS import fetch path and identify that it interpreted a late fetch error before rechecking the owning Frame generation.
+- [x] Check candidate generation and context cancellation immediately after each serial CSS import fetch completes, before validating an empty batch or interpreting fetch errors.
+- [x] Add a regression using a deliberately non-cooperative ResourceFetcher that returns a late CSS import failure after a replacement child navigation commits; assert frame-supersession classification and preservation of the replacement Document.
+- [ ] Run the focused serial child CSS import regression together with the child embedded-parser and CSS import observer supersession regressions. Inspect all root `debug*.log` files and correlate tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A late serial child-frame CSS import fetch failure must not escape as the old navigation's resource error after its owning Frame generation has been superseded.

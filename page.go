@@ -4260,6 +4260,12 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 			}
 			batch := fetchResourceBatch(ctx, p.pipeline.fetcher, requests[i:i+1], limit, budget)
+			if err := p.navigationCandidateSupersededError(candidate); err != nil {
+				return "", err
+			}
+			if err := ctx.Err(); err != nil {
+				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
+			}
 			if len(batch) == 0 {
 				return "", fmt.Errorf("goheadless: CSS import %s: resource loader returned no fetch result", requests[i].URL.Redacted())
 			}
