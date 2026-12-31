@@ -26610,7 +26610,6 @@ func TestFetchResourceMarksCanceledNavigationTask(t *testing.T) {
 	}
 }
 
-
 func TestResourceTaskTrackerWaitsUntilAllTasksFinish(t *testing.T) {
 	tracker := &resourceTaskTracker{}
 	finishFirst := tracker.start(ResourceRequest{Kind: ResourceKindStylesheet})

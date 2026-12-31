@@ -72,7 +72,7 @@ type Page struct {
 	onRequestError                   []func(*http.Request, error)
 	onNetworkEvent                   []*pageNetworkObserver
 	resourceTasks                    *resourceTaskTracker
-	resourceTaskNavigationID          uint64
+	resourceTaskNavigationID         uint64
 }
 
 // navigationController owns the sequencing and cancellation state for a
