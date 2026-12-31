@@ -4435,14 +4435,14 @@ func (state resourceTaskState) String() string {
 }
 
 type resourceTaskSnapshot struct {
-	ID              uint64
-	Request         ResourceRequest
-	State           resourceTaskState
-	Err             string
-	FinalURL        *url.URL
-	StatusCode      int
-	ContentType     string
-	BytesReceived   int64
+	ID            uint64
+	Request       ResourceRequest
+	State         resourceTaskState
+	Err           string
+	FinalURL      *url.URL
+	StatusCode    int
+	ContentType   string
+	BytesReceived int64
 	// ProcessingState reports the terminal outcome of registered resource processors.
 	ProcessingState string
 	// ProcessingErr contains the sanitized processing failure, independently of Err.
