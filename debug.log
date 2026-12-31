@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   19ba0cf2e..e1321c629  main       -> origin/main
-Updating 19ba0cf2e..e1321c629
+   8790c34f4..338fc29d0  main       -> origin/main
+Updating 8790c34f4..338fc29d0
 Fast-forward
- DEVELOPMENT_PLAN.md | 28 +++++++++++++++++++++++++++-
- font_gvar.go        | 28 ++++++++++++++++++++++++++++
- font_test.go        | 35 +++++++++++++++++++++++++++++++++++
- 3 files changed, 90 insertions(+), 1 deletion(-)
+ DEVELOPMENT_PLAN.md | 19 +++++++++++++++++--
+ font_gvar.go        | 19 ++++++++++---------
+ font_test.go        | 39 +++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 66 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
@@ -24,6 +24,10 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point
@@ -40,6 +44,10 @@ Fast-forward
 --- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point (0.00s)
@@ -56,7 +64,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget
 --- PASS: TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.075s
+ok  	github.com/jilieryuyi/go-headless	0.098s
 
 ===== exit 0 =====
 
