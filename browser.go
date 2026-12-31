@@ -41,28 +41,27 @@ type RenderConfig struct {
 // Browser owns shared browser services and rendering defaults.
 // Pages created by a Browser inherit an independent copy of this configuration.
 type Browser struct {
-	client                            *http.Client
-	userAgent                         string
-	renderConfig                      RenderConfig
-	unhandledPromiseRejectionHandler  func(reason any)
-	mu                                sync.Mutex
-	pages                             map[*Page]struct{}
-	contexts                          map[*BrowserContext]struct{}
-	defaultContext                    *BrowserContext
-	closed                            bool
-	closeDone                         chan struct{}
+	client                           *http.Client
+	userAgent                        string
+	renderConfig                     RenderConfig
+	unhandledPromiseRejectionHandler func(reason any)
+	mu                               sync.Mutex
+	pages                            map[*Page]struct{}
+	contexts                         map[*BrowserContext]struct{}
+	defaultContext                   *BrowserContext
+	closed                           bool
+	closeDone                        chan struct{}
 }
 
 // Option configures a Browser.
 type Option func(*browserConfig) error
 
 type browserConfig struct {
-	client       *http.Client
-	userAgent    string
-	renderConfig RenderConfig
+	client                           *http.Client
+	userAgent                        string
+	renderConfig                     RenderConfig
 	unhandledPromiseRejectionHandler func(reason any)
 }
-
 
 // WithUnhandledPromiseRejectionHandler registers a host callback for unhandled
 // Promise rejections. The callback runs only when the page's unhandledrejection
@@ -177,7 +176,7 @@ func New(options ...Option) (*Browser, error) {
 	b := &Browser{
 		client: cfg.client, userAgent: cfg.userAgent, renderConfig: cfg.renderConfig,
 		unhandledPromiseRejectionHandler: cfg.unhandledPromiseRejectionHandler,
-		pages: make(map[*Page]struct{}), contexts: make(map[*BrowserContext]struct{}),
+		pages:                            make(map[*Page]struct{}), contexts: make(map[*BrowserContext]struct{}),
 		closeDone: make(chan struct{}),
 	}
 	defaultContext, err := newBrowserContext(b)
@@ -207,11 +206,15 @@ func (b *Browser) Done() <-chan struct{} {
 // NewPage creates a page in the browser's default context.
 // Use NewContext when pages need an independently closable lifecycle group.
 func (b *Browser) NewPage() (*Page, error) {
-	if b == nil { return nil, errors.New("goheadless: browser is not initialized") }
+	if b == nil {
+		return nil, errors.New("goheadless: browser is not initialized")
+	}
 	b.mu.Lock()
 	ctx := b.defaultContext
 	b.mu.Unlock()
-	if ctx == nil { return nil, errors.New("goheadless: browser is not initialized") }
+	if ctx == nil {
+		return nil, errors.New("goheadless: browser is not initialized")
+	}
 	return ctx.NewPage()
 }
 
@@ -220,14 +223,14 @@ func (b *Browser) NewPage() (*Page, error) {
 // by later browser-framework stages; this initial contract owns page creation
 // and deterministic context shutdown.
 type BrowserContext struct {
-	browser   *Browser
-	client    *http.Client
-	cookieJar http.CookieJar
+	browser      *Browser
+	client       *http.Client
+	cookieJar    http.CookieJar
 	localStorage map[string]*Storage
-	mu        sync.Mutex
-	pages     map[*Page]struct{}
-	closed    bool
-	closeDone chan struct{}
+	mu           sync.Mutex
+	pages        map[*Page]struct{}
+	closed       bool
+	closeDone    chan struct{}
 }
 
 // newBrowserContext creates an isolated HTTP cookie jar while reusing the
@@ -244,12 +247,12 @@ func newBrowserContext(browser *Browser) (*BrowserContext, error) {
 	client := *browser.client
 	client.Jar = jar
 	return &BrowserContext{
-		browser: browser,
-		client: &client,
-		cookieJar: jar,
-		closeDone: make(chan struct{}),
+		browser:      browser,
+		client:       &client,
+		cookieJar:    jar,
+		closeDone:    make(chan struct{}),
 		localStorage: make(map[string]*Storage),
-		pages: make(map[*Page]struct{}),
+		pages:        make(map[*Page]struct{}),
 	}, nil
 }
 
@@ -317,18 +320,18 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 	doc := newDocument()
 	lifetimeCtx, cancelLifetime := context.WithCancel(context.Background())
 	page := &Page{
-		browser:      b,
-		browserContext: c,
-		client:         c.client,
-		sessionStorage: NewStorage(),
-		userAgent:      b.userAgent,
-		renderConfig: b.renderConfig,
-		document:     doc,
+		browser:                          b,
+		browserContext:                   c,
+		client:                           c.client,
+		sessionStorage:                   NewStorage(),
+		userAgent:                        b.userAgent,
+		renderConfig:                     b.renderConfig,
+		document:                         doc,
 		unhandledPromiseRejectionHandler: b.unhandledPromiseRejectionHandler,
-		pipeline:     newPagePipeline(c.client, b.userAgent),
-		closeDone:    make(chan struct{}),
-		lifetimeCtx: lifetimeCtx,
-		cancelLifetime: cancelLifetime,
+		pipeline:                         newPagePipeline(c.client, b.userAgent),
+		closeDone:                        make(chan struct{}),
+		lifetimeCtx:                      lifetimeCtx,
+		cancelLifetime:                   cancelLifetime,
 	}
 	page.pipeline.fetcher = &pageNetworkHookFetcher{page: page, next: page.pipeline.fetcher}
 	doc.onChange = func() { page.notifyChange(doc) }

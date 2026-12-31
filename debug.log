@@ -6,67 +6,125 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6a0b2ba5a..15e12d3e2  main       -> origin/main
-Updating 6a0b2ba5a..15e12d3e2
+   289fff1b5..c1f5747e4  main       -> origin/main
+Updating 289fff1b5..c1f5747e4
 Fast-forward
- DEVELOPMENT_PLAN.md   | 15 ++++++++++++++-
- page_pipeline.go      |  3 ++-
- page_pipeline_test.go |  8 ++++++--
- 3 files changed, 22 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md | 19 ++++++++++++++++++-
+ browser.go          | 30 ++++++++++++++++++++++--------
+ page.go             | 13 ++++++++-----
+ page_lifecycle.go   | 12 +++++++++++-
+ 4 files changed, 59 insertions(+), 15 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
---- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
-    page_test.go:6772: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
---- FAIL: TestPageConcurrentCloseWaitsForCleanup (0.00s)
-    page_test.go:9291: concurrent Close returned before cleanup could proceed: <nil>
---- FAIL: TestBrowserConcurrentCloseWaitsForCleanup (0.00s)
-    page_test.go:13513: concurrent Browser.Close returned before cleanup completed: <nil>
---- FAIL: TestBrowserCloseWaitsForConcurrentPageClose (0.00s)
-    page_test.go:13688: Browser.Close returned before the in-progress Page.Close cleanup: <nil>
---- FAIL: TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement (0.00s)
-    page_test.go:23701: concurrent Page.Close returned before sibling Runtime retirement: <nil>
---- FAIL: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.00s)
-    page_test.go:27013: old child navigation error = <nil>, want superseded navigation error
---- FAIL: TestPageConcurrentCloseWaitsForCleanupCompletion (0.00s)
-    page_test.go:44984: concurrent Page.Close returned before first cleanup completed: <nil>
---- FAIL: TestBrowserContextConcurrentCloseWaitsForCleanupCompletion (0.00s)
-    page_test.go:45060: concurrent BrowserContext.Close returned before cleanup completed: <nil>
---- FAIL: TestBrowserCloseWaitsForConcurrentBrowserContextClose (0.02s)
-    page_test.go:45163: Browser.Close returned before the overlapping Page/Context cleanup: <nil>
---- FAIL: TestBrowserContextCloseWaitsForConcurrentBrowserClose (0.00s)
-    page_test.go:45245: BrowserContext.Close returned before Browser-owned Page cleanup: <nil>
---- FAIL: TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup (0.00s)
-    page_test.go:45361: Browser.Close returned while both contexts were still cleaning up: <nil>
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go browser.go page_lifecycle.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageConcurrentCloseWaitsForCleanup|TestBrowserConcurrentCloseWaitsForCleanup|TestBrowserCloseWaitsForConcurrentPageClose|TestConcurrentPageCloseWaitsForNestedFrameRuntimeRetirement|TestPageConcurrentCloseWaitsForCleanupCompletion|TestBrowserContextConcurrentCloseWaitsForCleanupCompletion|TestBrowserCloseWaitsForConcurrentBrowserContextClose|TestBrowserContextCloseWaitsForConcurrentBrowserClose|TestBrowserCloseWaitsForAllConcurrentBrowserContextCleanup|TestPageCloseStopsRemainingLifecycleCallbacks|TestBrowserCloseStopsRemainingPageLifecycleCallbacks|TestPageLifecycleEventOrder|TestPageLifecycleAndRequestHooks|TestPageCloseIsConcurrentAndRejectsLateNavigationResponse)$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageCloseIsConcurrentAndRejectsLateNavigationResponse
+panic: test timed out after 3m0s
+	running tests:
+		TestPageCloseIsConcurrentAndRejectsLateNavigationResponse (3m0s)
+
+goroutine 43 [running]:
+testing.(*M).startAlarm.func1()
+	C:/Program Files/Go/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	C:/Program Files/Go/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x1e1faeafa000, {0x7ff6357b415f?, 0x7ff6342e650e?}, 0x7ff63590ca58)
+	C:/Program Files/Go/src/testing/testing.go:2109 +0x4c7
+testing.runTests.func1(0x1e1faeafa000)
+	C:/Program Files/Go/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x1e1faeafa000, 0x1e1faeba5c58)
+	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
+testing.runTests({0x7ff6356fbcbe, 0x21}, {0x7ff6356fbcbe, 0x21}, 0x1e1faeaa6138, {0x7ff636a96ce0, 0x1180, 0x1180}, {0xc2c5c886f708b308, 0x29e970a091, ...})
+	C:/Program Files/Go/src/testing/testing.go:2583 +0x4f0
+testing.(*M).Run(0x1e1faea9c3c0)
+	C:/Program Files/Go/src/testing/testing.go:2443 +0x6ac
+main.main()
+	_testmain.go:9176 +0x9b
+
+goroutine 18 [sync.WaitGroup.Wait]:
+sync.runtime_SemacquireWaitGroup(0x1e1faecad120?, 0xc0?)
+	C:/Program Files/Go/src/runtime/sema.go:114 +0x2e
+sync.(*WaitGroup).Wait(0x1e1faec8a0d0)
+	C:/Program Files/Go/src/sync/waitgroup.go:206 +0x85
+github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(0x1e1faeafa200)
+	D:/github/go-headless/page_test.go:1138 +0x672
+testing.tRunner(0x1e1faeafa200, 0x7ff63590ca58)
+	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
+created by testing.(*T).Run in goroutine 1
+	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
+
+goroutine 19 [IO wait]:
+internal/poll.runtime_pollWait(0x188fb830c00, 0x72)
+	C:/Program Files/Go/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x1e1fae94e990?, 0x7ff6341980c6?, 0x0)
+	C:/Program Files/Go/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*FD).waitIO(0x1e1fae94e990?, 0x1e1faea5bb58?)
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:228 +0x4c
+internal/poll.(*FD).execIO(0x1e1faec44000, 0x72, 0x1e1faea5bbc8)
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:311 +0x365
+internal/poll.(*FD).acceptOne(0x1e1faec44000, 0x1cc, {0x1e1faec6a000?, 0xf001faea5bc64?, 0x188fb7e3348?})
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:1129 +0x79
+internal/poll.(*FD).Accept(0x1e1faec44000, 0x1e1faea5bdb0)
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:1164 +0x190
+net.(*netFD).accept(0x1e1faec44000)
+	C:/Program Files/Go/src/net/fd_windows.go:202 +0x4b
+net.(*TCPListener).accept(0x1e1faea94c00)
+	C:/Program Files/Go/src/net/tcpsock_posix.go:159 +0x1b
+net.(*TCPListener).Accept(0x1e1faea94c00)
+	C:/Program Files/Go/src/net/tcpsock.go:387 +0x30
+net/http.(*Server).Serve(0x1e1faeacc100, {0x7ff635938470, 0x1e1faea94c00})
+	C:/Program Files/Go/src/net/http/server.go:3434 +0x30c
+net/http/httptest.(*Server).goServe.func1()
+	C:/Program Files/Go/src/net/http/httptest/server.go:341 +0x55
+created by net/http/httptest.(*Server).goServe in goroutine 18
+	C:/Program Files/Go/src/net/http/httptest/server.go:339 +0x65
+
+goroutine 27 [chan receive]:
+github.com/jilieryuyi/go-headless.(*lateNavigationDocumentFetcher).Fetch(0x1e1faeaa6378, {0x0?, 0x7ff6356a4a96?}, {0x1e1faeca9440, 0x0, {0x7ff6356a4a96, 0xa}, 0x0, {0x7ff63569b37d, 0x3}, ...}, ...)
+	D:/github/go-headless/page_test.go:794 +0x45
+github.com/jilieryuyi/go-headless.fetchResource({0x7ff63593aa68, 0x1e1faecfe450}, {0x7ff635931360, 0x1e1faeaa6378}, {0x1e1faeca9200, 0x0, {0x7ff6356a4a96, 0xa}, 0x0, {0x7ff63569b37d, ...}, ...}, ...)
+	D:/github/go-headless/page_pipeline.go:868 +0x28e
+github.com/jilieryuyi/go-headless.(*Page).navigateHistoryTarget(0x1e1faeaa8708, {0x7ff63593a918, 0x7ff636afdea0}, {0x7ff6356d6a48, 0x19}, 0x0, 0xffffffffffffffff, 0xffffffffffffffff)
+	D:/github/go-headless/page.go:3040 +0xf05
+github.com/jilieryuyi/go-headless.(*Page).navigateWithHistory(...)
+	D:/github/go-headless/page.go:2782
+github.com/jilieryuyi/go-headless.(*Page).Navigate(...)
+	D:/github/go-headless/page.go:2778
+github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse.func3()
+	D:/github/go-headless/page_test.go:1121 +0x48
+created by github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse in goroutine 18
+	D:/github/go-headless/page_test.go:1121 +0x4e9
+
+goroutine 40 [chan receive]:
+github.com/jilieryuyi/go-headless.(*Page).Close(0x1e1faeaa8708)
+	D:/github/go-headless/page.go:4389 +0x212
+github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse.func4()
+	D:/github/go-headless/page_test.go:1135 +0x54
+created by github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse in goroutine 18
+	D:/github/go-headless/page_test.go:1133 +0x5d7
+
+goroutine 41 [chan receive]:
+github.com/jilieryuyi/go-headless.(*Page).Close(0x1e1faeaa8708)
+	D:/github/go-headless/page.go:4389 +0x212
+github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse.func4()
+	D:/github/go-headless/page_test.go:1135 +0x54
+created by github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse in goroutine 18
+	D:/github/go-headless/page_test.go:1133 +0x5d7
+
+goroutine 42 [chan receive]:
+github.com/jilieryuyi/go-headless.(*Page).Close(0x1e1faeaa8708)
+	D:/github/go-headless/page.go:4389 +0x212
+github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse.func4()
+	D:/github/go-headless/page_test.go:1135 +0x54
+created by github.com/jilieryuyi/go-headless.TestPageCloseIsConcurrentAndRejectsLateNavigationResponse in goroutine 18
+	D:/github/go-headless/page_test.go:1133 +0x5d7
+FAIL	github.com/jilieryuyi/go-headless	180.082s
 FAIL
-exit status 1
-FAIL	github.com/jilieryuyi/go-headless	38.787s
 
 ===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go page_pipeline_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestResourceTaskPublicSnapshotsRedactRequestCredentials|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageResourceTaskEventsReportStartedAndCompletedSnapshots
---- PASS: TestPageResourceTaskEventsReportStartedAndCompletedSnapshots (0.00s)
-=== RUN   TestResourceTaskPublicSnapshotsRedactRequestCredentials
---- PASS: TestResourceTaskPublicSnapshotsRedactRequestCredentials (0.00s)
-=== RUN   TestPageResourceTaskEventsReportFailureAndCancellation
---- PASS: TestPageResourceTaskEventsReportFailureAndCancellation (0.00s)
-=== RUN   TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated
---- PASS: TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated (0.00s)
-=== RUN   TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot
---- PASS: TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot (0.00s)
-=== RUN   TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot
---- PASS: TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot (0.02s)
-=== RUN   TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation
---- PASS: TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation (0.00s)
-=== RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
---- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.098s
-
-===== exit 0 =====
