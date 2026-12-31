@@ -25209,3 +25209,53 @@ func TestPageLifecycleReentrantEventsPreserveObserverOrder(t *testing.T) {
 		t.Fatalf("lifecycle callback order = %v, want %v", calls, want)
 	}
 }
+
+
+// TestPageNetworkEventContextSubscriptionUnregisters verifies context-bound
+// network observers are removed and cannot run from a later dispatch snapshot.
+func TestPageNetworkEventContextSubscriptionUnregisters(t *testing.T) {
+	page := &Page{}
+	ctx, cancel := context.WithCancel(context.Background())
+	calls := 0
+	unregister := page.OnNetworkEventContext(ctx, func(NetworkEvent) {
+		calls++
+	})
+	if unregister == nil {
+		t.Fatal("OnNetworkEventContext returned a nil unregister function")
+	}
+	page.jsMu.Lock()
+	registered := len(page.onNetworkEvent)
+	page.jsMu.Unlock()
+	if registered != 1 {
+		t.Fatalf("registered network observers = %d, want 1", registered)
+	}
+
+	cancel()
+	unregister()
+	unregister()
+	if err := page.dispatchNetworkEvent(NetworkEvent{Type: NetworkEventRequestStarted}); err != nil {
+		t.Fatalf("dispatch after cancellation: %v", err)
+	}
+	page.jsMu.Lock()
+	remaining := len(page.onNetworkEvent)
+	page.jsMu.Unlock()
+	if remaining != 0 {
+		t.Fatalf("network observers after cancellation = %d, want 0", remaining)
+	}
+	if calls != 0 {
+		t.Fatalf("network observer calls after cancellation = %d, want 0", calls)
+	}
+
+	alreadyCanceled, cancelAlready := context.WithCancel(context.Background())
+	cancelAlready()
+	unregister = page.OnNetworkEventContext(alreadyCanceled, func(NetworkEvent) {
+		t.Fatal("already-canceled network observer was invoked")
+	})
+	unregister()
+	page.jsMu.Lock()
+	remaining = len(page.onNetworkEvent)
+	page.jsMu.Unlock()
+	if remaining != 0 {
+		t.Fatalf("network observers after canceled registration = %d, want 0", remaining)
+	}
+}
