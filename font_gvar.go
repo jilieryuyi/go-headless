@@ -863,35 +863,57 @@ func iupInterpolateContourDeltasInt64(coordinates []int, deltas []int64, touched
 		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
 	}
 	pointCount := len(coordinates)
-	if pointCount == 0 { return nil }
+	if pointCount == 0 {
+		return nil
+	}
 	firstTouched, touchedCount := -1, 0
 	for i, isTouched := range touched {
-		if !isTouched { continue }
-		if firstTouched < 0 { firstTouched = i }
+		if !isTouched {
+			continue
+		}
+		if firstTouched < 0 {
+			firstTouched = i
+		}
 		touchedCount++
 	}
 	switch touchedCount {
 	case 0:
-		for i := range deltas { deltas[i] = 0 }
+		for i := range deltas {
+			deltas[i] = 0
+		}
 		return nil
 	case 1:
 		value := deltas[firstTouched]
-		for i := range deltas { if !touched[i] { deltas[i] = value } }
+		for i := range deltas {
+			if !touched[i] {
+				deltas[i] = value
+			}
+		}
 		return nil
 	}
 	previous := firstTouched
 	for step := 1; step <= pointCount; step++ {
 		end := (firstTouched + step) % pointCount
-		if !touched[end] { continue }
+		if !touched[end] {
+			continue
+		}
 		x1, x2 := coordinates[previous], coordinates[end]
 		d1, d2 := deltas[previous], deltas[end]
-		if x1 > x2 { x1, x2, d1, d2 = x2, x1, d2, d1 }
+		if x1 > x2 {
+			x1, x2, d1, d2 = x2, x1, d2, d1
+		}
 		for point := (previous + 1) % pointCount; point != end; point = (point + 1) % pointCount {
-			if touched[point] { continue }
+			if touched[point] {
+				continue
+			}
 			x := coordinates[point]
 			switch {
 			case x1 == x2:
-				if x <= x1 { deltas[point] = d1 } else { deltas[point] = d2 }
+				if x <= x1 {
+					deltas[point] = d1
+				} else {
+					deltas[point] = d2
+				}
 			case x <= x1:
 				deltas[point] = d1
 			case x >= x2:
@@ -914,7 +936,11 @@ func interpolateGvarIUPDeltaWide(x1, x2, x int, d1, d2 int64) int64 {
 	quotient, remainder := new(big.Int), new(big.Int)
 	quotient.QuoRem(numerator, denominator, remainder)
 	if new(big.Int).Lsh(new(big.Int).Abs(remainder), 1).Cmp(denominator) >= 0 {
-		if numerator.Sign() < 0 { quotient.Sub(quotient, big.NewInt(1)) } else if numerator.Sign() > 0 { quotient.Add(quotient, big.NewInt(1)) }
+		if numerator.Sign() < 0 {
+			quotient.Sub(quotient, big.NewInt(1))
+		} else if numerator.Sign() > 0 {
+			quotient.Add(quotient, big.NewInt(1))
+		}
 	}
 	return quotient.Int64()
 }
