@@ -76304,6 +76304,9 @@ func TestExactFloat64SumRoundsSubnormalTiesToEven(t *testing.T) {
 			{name: "halfway to zero", magnitude: 0.5, wantUnits: 0},
 			{name: "halfway to two units", magnitude: 1.5, wantUnits: 2},
 			{name: "halfway to two from two", magnitude: 2.5, wantUnits: 2},
+			{name: "halfway to four units", magnitude: 3.5, wantUnits: 4},
+			{name: "halfway to four from four", magnitude: 4.5, wantUnits: 4},
+			{name: "halfway to six units", magnitude: 5.5, wantUnits: 6},
 		} {
 			for _, mode := range modes {
 				t.Run(fmt.Sprintf("sign_%d/%s/%s", sign, tc.name, mode.name), func(t *testing.T) {
