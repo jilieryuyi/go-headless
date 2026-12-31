@@ -6812,7 +6812,10 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 	select {
 	case evalErr := <-evalResult:
 		if !errors.Is(evalErr, context.Canceled) {
-			t.Fatalf("overlapped Eval error = %v, want context.Canceled", evalErr)
+			evalCtx.doneMu.Lock()
+			doneCalls := evalCtx.doneCalls
+			evalCtx.doneMu.Unlock()
+			t.Fatalf("overlapped Eval error = %v, want context.Canceled (caller Done subscriptions=%d)\\n goroutines:\\n%s", evalErr, doneCalls, pageTestGoroutineDump())
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatalf("Eval did not release the Runtime after cancellation\n goroutines:\n%s", pageTestGoroutineDump())
