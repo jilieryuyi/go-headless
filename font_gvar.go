@@ -1341,26 +1341,19 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 	// Only contours touched by the preceding tuple can contain stale
 	// interpolated values. Reset those ranges and the fixed phantom domain
 	// instead of clearing every point in the glyph for every sparse tuple.
-	start := 0
 	for _, contourIndex := range resetContours {
 		if contourIndex < 0 || contourIndex >= len(contourEnds) {
 			return errors.New("goheadless: invalid sparse gvar reset contour")
+		}
+		start := 0
+		if contourIndex > 0 {
+			start = contourEnds[contourIndex-1]
 		}
 		end := contourEnds[contourIndex]
 		clear(x[start:end])
 		clear(y[start:end])
 		clear(touched[start:end])
-		start = end
 	}
-	if len(contourEnds) > 0 && len(resetContours) > 0 {
-		last := resetContours[len(resetContours)-1]
-		if last+1 < len(contourEnds) {
-			start = contourEnds[last]
-		} else {
-			start = len(outlinePoints)
-		}
-	}
-	_ = start
 	clear(x[len(outlinePoints):])
 	clear(y[len(outlinePoints):])
 	clear(touched[len(outlinePoints):])
