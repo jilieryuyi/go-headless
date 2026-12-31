@@ -9161,3 +9161,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. All-points tuples no longer allocate or populate a contour-end workspace. Sparse tuples that need IUP still construct the same strictly increasing contour-end offsets immediately before their first sparse expansion. Phantom-only sparse tuples continue through the fixed-size path without contour metadata.
 
 **Acceptance:** Existing all-points, sparse-IUP, phantom-only, contour-boundary, and validation behavior remains unchanged; contour-end storage is allocated only for sparse tuples operating on a non-empty outline.
+
+
+## Font Stage 4963 — defer simple-outline GVAR accumulators for zero-delta tuples (2026-12-31)
+
+- [x] Validate all-points tuple domains before deciding whether any point accumulator is needed.
+- [x] Allocate simple-outline tuple accumulators only when an actual nonzero X or Y delta contributes; retain sparse expansion and IUP validation before the same decision.
+- [x] Apply the same lazy allocation to phantom-only sparse tuples and explicitly touched phantom points, preserving their fixed-size expansion semantics.
+- [x] Add an allocation regression to the existing `TestOpenTypeGvarTupleApplicationToOutline` proving an active all-zero tuple uses only the flattened-point and contour-header allocations.
+- [ ] Run formatting and focused GVAR tuple application, shared-IUP, and composite tuple application tests.
+- [ ] Inspect root-level `debug*.log` and correlate the test batch with the implementation commit; ignore CI results.
+
+**Status:** IN PROGRESS. A nonzero tuple scalar no longer forces point-domain accumulator allocation when its validated deltas are all zero. Sparse tuples still pass through expansion/IUP validation before zero contributions are skipped, and nonzero contributions retain the existing compensated and exact-residual accumulation order.
+
+**Acceptance:** Active zero-delta all-points and sparse tuples preserve outline/phantom results without allocating the four point-domain float accumulators; nonzero tuples retain identical accumulation order, rounding, sparse validation, and phantom behavior.

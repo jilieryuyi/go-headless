@@ -1973,19 +1973,23 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
-		if accumX == nil {
-			accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
-		}
 		if tuple.allPoints {
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
 			// All-points deltas already cover the complete point domain. Feed
-			// them into the compensated accumulators directly instead of
-			// allocating an intermediate []GlyphPoint for every active tuple.
+			// nonzero entries directly into the compensated accumulators; a
+			// structurally valid zero tuple needs no point-sized scratch arrays.
 			for point := 0; point < len(flat)+4; point++ {
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int64(tuple.xDeltas[point]), scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int64(tuple.yDeltas[point]), scalar)
+				dx, dy := int64(tuple.xDeltas[point]), int64(tuple.yDeltas[point])
+				if dx == 0 && dy == 0 {
+					continue
+				}
+				if accumX == nil {
+					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
+				}
+				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
 			}
 			continue
 		}
@@ -1997,8 +2001,15 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
 			for point, delta := range deltas {
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int64(delta.X), scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int64(delta.Y), scalar)
+				dx, dy := int64(delta.X), int64(delta.Y)
+				if dx == 0 && dy == 0 {
+					continue
+				}
+				if accumX == nil {
+					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
+				}
+				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
 			}
 			continue
 		}
@@ -2031,18 +2042,32 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				start = ends[touchedContour-1]
 			}
 			for point := start; point < ends[touchedContour]; point++ {
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, sparseY[point], scalar)
+				dx, dy := sparseX[point], sparseY[point]
+				if dx == 0 && dy == 0 {
+					continue
+				}
+				if accumX == nil {
+					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
+				}
+				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
 			}
 		}
 		// Phantom points are outside the contour domain and are never IUP
-		// interpolated, so only explicitly supplied phantom deltas apply.
+		// interpolated, so only explicitly supplied nonzero phantom deltas apply.
 		for point := len(flat); point < len(flat)+4; point++ {
 			if !sparseTouched[point] {
 				continue
 			}
-			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
-			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, sparseY[point], scalar)
+			dx, dy := sparseX[point], sparseY[point]
+			if dx == 0 && dy == 0 {
+				continue
+			}
+			if accumX == nil {
+				accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
+			}
+			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
 		}
 		sparsePreviousContours, sparseTouchedContours = sparseTouchedContours, sparsePreviousContours
 	}

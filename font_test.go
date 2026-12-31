@@ -47769,6 +47769,35 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
+	t.Run("zero-delta active tuple avoids accumulator allocation", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 3, Y: 4, OnCurve: true},
+			{X: 8, Y: 9},
+		}}}
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1}, allPoints: true,
+			xDeltas: make([]int16, 6), yDeltas: make([]int16, 6),
+		}
+		var got GlyphOutline
+		var phantom [4]GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			got, phantom, err = applyGvarTupleVariationsToOutline(outline, []decodedGvarTupleVariation{tuple}, []float64{1})
+			if err != nil {
+				t.Fatalf("apply zero-delta active tuple: %v", err)
+			}
+		})
+		if allocs != 2 {
+			t.Fatalf("zero-delta active tuple allocations = %v, want only flattened points and contour headers", allocs)
+		}
+		if !reflect.DeepEqual(got, outline) {
+			t.Fatalf("zero-delta active tuple outline = %#v, want %#v", got, outline)
+		}
+		if phantom != ([4]GlyphPoint{}) {
+			t.Fatalf("zero-delta active tuple phantom = %#v, want zero", phantom)
+		}
+	})
+ 
 	base := GlyphOutline{Contours: [][]GlyphPoint{{
 		{X: 0, Y: 0, OnCurve: true},
 		{X: 10, Y: 10},
