@@ -39640,6 +39640,6 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Code commits:** production guard `d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8`; regression `d246d4ca8c7cc01ecbfe6e195d2c269aed3334fc`.
+**Code commits:** production guard `d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and resumable-session completion guard `c62f27403820b44ff182a08fb6b81ea80eab4031`; regression `d246d4ca8c7cc01ecbfe6e195d2c269aed3334fc`.
 
 **Acceptance:** A non-cooperative main-frame HTML parser that returns an ordinary error after its navigation candidate has been superseded must not leak that stale parser error; the replacement candidate remains authoritative.
