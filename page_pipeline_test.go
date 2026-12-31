@@ -26609,3 +26609,54 @@ func TestFetchResourceMarksCanceledNavigationTask(t *testing.T) {
 		t.Fatalf("canceled task snapshots = %#v, want one canceled task", tasks)
 	}
 }
+
+
+func TestResourceTaskTrackerWaitsUntilAllTasksFinish(t *testing.T) {
+	tracker := &resourceTaskTracker{}
+	finishFirst := tracker.start(ResourceRequest{Kind: ResourceKindStylesheet})
+	finishSecond := tracker.start(ResourceRequest{Kind: ResourceKindImage})
+	waitDone := make(chan error, 1)
+	go func() {
+		waitDone <- tracker.waitIdle(context.Background())
+	}()
+
+	select {
+	case err := <-waitDone:
+		t.Fatalf("waitIdle returned before tasks finished: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	finishFirst(nil)
+	select {
+	case err := <-waitDone:
+		t.Fatalf("waitIdle returned with one task pending: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	finishSecond(nil)
+	select {
+	case err := <-waitDone:
+		if err != nil {
+			t.Fatalf("waitIdle: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("waitIdle did not return after all tasks finished")
+	}
+	if got := tracker.pending; got != 0 {
+		t.Fatalf("pending task count = %d, want 0", got)
+	}
+}
+
+func TestResourceTaskTrackerWaitIdleHonorsContextCancellation(t *testing.T) {
+	tracker := &resourceTaskTracker{}
+	finish := tracker.start(ResourceRequest{Kind: ResourceKindImage})
+	defer finish(nil)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := tracker.waitIdle(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("waitIdle error = %v, want context.Canceled", err)
+	}
+	if err := tracker.waitIdle(nil); err == nil {
+		t.Fatal("waitIdle accepted nil context")
+	}
+}
