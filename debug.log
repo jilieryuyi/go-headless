@@ -6,23 +6,28 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e29a1e1f5..1867e4220  main       -> origin/main
-Updating e29a1e1f5..1867e4220
+   eed491040..d0378cb8b  main       -> origin/main
+Updating eed491040..d0378cb8b
 Fast-forward
- DEVELOPMENT_PLAN.md | 18 ++++++++++++++++++
- font_test.go        |  2 +-
- 2 files changed, 19 insertions(+), 1 deletion(-)
+ DEVELOPMENT_PLAN.md  | 34 ++++++++++++++++++
+ display_list.go      | 14 ++++++++
+ display_list_test.go | 35 +++++++++++++++++++
+ font_raster.go       | 98 ++++++++++++++++++++++++++++++++++++++++++++++++++--
+ font_test.go         | 70 +++++++++++++++++++++++++++++++++++++
+ raster.go            | 18 +++++++++-
+ text_layout.go       | 11 ++++++
+ 7 files changed, 276 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.|TestSFNTShaper.)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTRasterizer
---- PASS: TestSFNTRasterizer (0.11s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
+--- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.186s
+ok  	github.com/jilieryuyi/go-headless	0.165s
 
 ===== exit 0 =====

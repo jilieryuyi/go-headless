@@ -79031,7 +79031,6 @@ func TestWithSFNTFontConfiguresMatchedTextBackends(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	if _, err := NewSFNTFontSet(); err == nil {
 		t.Fatal("NewSFNTFontSet accepted an empty font list")

@@ -240,7 +240,6 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 	return mask, nil
 }
 
-
 // SFNTFontSet is an immutable ordered collection of SFNT fonts that selects
 // the first font capable of shaping each complete text fragment. It can be
 // supplied as both the TextShaper and TextRasterizer to WithTextRenderer.
