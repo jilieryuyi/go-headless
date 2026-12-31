@@ -26678,7 +26678,14 @@ func (f resourceTaskTestFetcher) Fetch(ctx context.Context, request ResourceRequ
 }
 
 func TestFetchResourceTracksNavigationTaskOutcomes(t *testing.T) {
-	tracker := &resourceTaskTracker{}
+	page := &Page{}
+	tracker := &resourceTaskTracker{page: page, navigationID: 1}
+	page.navigation.mu.Lock()
+	page.navigation.sequence = 1
+	page.navigation.mu.Unlock()
+	if !page.publishResourceTaskTracker(1, tracker) {
+		t.Fatal("failed to publish resource task tracker")
+	}
 	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
 	requestURL, err := url.Parse("https://example.test/style.css")
 	if err != nil {
@@ -26728,6 +26735,18 @@ func TestFetchResourceTracksNavigationTaskOutcomes(t *testing.T) {
 		t.Fatalf("tracked response metadata = status %d content-type %q, want status %d content-type %q", tasks[0].StatusCode, tasks[0].ContentType, response.StatusCode, response.Header.Get("Content-Type"))
 	}
 	tasks[0].FinalURL.Host = "mutated.example"
+	publicTasks := page.ResourceTasks()
+	if len(publicTasks) != 2 || publicTasks[0].FinalURL == nil ||
+		publicTasks[0].FinalURL.String() != requestURL.String() ||
+		publicTasks[0].StatusCode != http.StatusOK ||
+		publicTasks[0].ContentType != "text/css" ||
+		publicTasks[0].BytesReceived != int64(len(response.Body)) {
+		t.Fatalf("public resource task snapshots = %#v, want response metadata on completed fetch", publicTasks)
+	}
+	publicTasks[0].FinalURL.Host = "public-mutation.example"
+	if got := page.ResourceTasks()[0].FinalURL.Host; got != requestURL.Host {
+		t.Fatalf("mutating public task snapshot changed Page state: host = %q", got)
+	}
 	if got := tracker.snapshot()[0].FinalURL.Host; got != requestURL.Host {
 		t.Fatalf("mutating returned task URL changed tracker state: host = %q", got)
 	}

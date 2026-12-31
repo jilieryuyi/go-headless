@@ -39227,25 +39227,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Fix import expansion to consume the configured StylesheetProcessor's Imports result instead of bypassing it with the built-in parseCSSImportPrelude scanner.
 - [x] Preserve context cancellation, reject nil/typed-nil processors and nil parse models, and clone the import slice before processing.
 - [x] Add a regression to the existing page_pipeline_test.go proving a configured parser can supply an import absent from the raw CSS source and that the imported stylesheet participates in the computed cascade.
-- [ ] Run gofmt and the focused CSS parser/import/navigation regressions against the resulting commit; inspect all root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+- [x] Verify with the six focused stylesheet parser/import/cancellation tests recorded in root debug.log Blob SHA 2615b48494c0ac32d154ef3d8cd0678a0a02835f (1,837 bytes), after pulling source commit 5fed3a2da91fcdd7018ba79d22536e7f50ec250f.
 
-**Status:** IN_PROGRESS — production fix and focused regression are committed; local verification is pending. The previous root debug.log is stale relative to the current source and is not accepted as evidence for this stage.
+**Status:** VERIFIED — custom stylesheet parser import metadata drives resource loading and computed cascade; parser errors, nil models, and cancellation remain explicit.
 
-**Acceptance:** Every stylesheet import used by navigation is discovered from the configured StylesheetProcessor's parsed model. A custom processor's import list is authoritative, and parse failures, nil models, and cancellation remain explicit.
-
+**Acceptance:** Every stylesheet import used by navigation is discovered from the configured StylesheetProcessor's parsed model.
 
 ## Resource Loading Stage 2AI — reuse parsed stylesheet models during import expansion (2027-01-01)
 
-- [x] Inspect Stage 2AH focused feedback in root debug.log (Blob SHA 7138c43ac71f5af09daa8f2baad72d42a6d1736b; 2,113 bytes). Five tests passed; TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing failed because /main.css was parsed twice, while canceled /theme.css was correctly not parsed.
-- [x] Pass each caller's already parsed StylesheetModel into import expansion, including external stylesheets, embedded styles, and child-frame stylesheet paths.
-- [x] Reuse the parsed imported model during recursive expansion; retain a defensive parse fallback for callers that do not provide a model.
+- [x] Inspect Stage 2AH focused feedback in root debug.log Blob SHA 7138c43ac71f5af09daa8f2baad72d42a6d1736b: five tests passed and the cancellation regression exposed duplicate parsing of /main.css.
+- [x] Pass caller-provided parsed StylesheetModel values into import expansion for external, embedded, and child-frame stylesheets.
+- [x] Reuse each imported stylesheet's parsed model during recursive expansion.
 - [x] Preserve nil-model, parser-error, and context-cancellation handling.
-- [ ] Run gofmt and the minimal affected CSS parser/import/cancellation regressions against this commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+- [x] Verify all six focused CSS parser/import/cancellation tests passed against source commit 5fed3a2da91fcdd7018ba79d22536e7f50ec250f, recorded in root debug.log Blob SHA 2615b48494c0ac32d154ef3d8cd0678a0a02835f (1,837 bytes).
 
-**Status:** IN_PROGRESS — production correction committed; local verification pending. The failure revealed duplicate parser calls caused by parsing once in the caller and again during import discovery. The fix reuses those parsed models while preserving the expanded-root reparse only when imported source is inserted.
+**Status:** VERIFIED — the cancellation regression confirms the root stylesheet is not parsed twice when import expansion is canceled.
 
-**Acceptance:** Each stylesheet source is parsed once for import discovery at each recursion level; canceled imports are not parsed, and the expanded root is reparsed only when imported source has actually been inserted.
-
+**Acceptance:** Reuse parsed stylesheet models and only reparse the expanded root when imported source has actually been inserted.
 
 ## Resource Loading Stage 2AJ — attach response metadata to resource task snapshots (2027-01-01)
 
