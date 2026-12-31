@@ -48533,10 +48533,10 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		ends := []int{len(outline)}
 		first := &decodedGvarTupleVariation{
 			// Repeated sparse anchors are valid; reset should visit each
-			// touched flag once even though delta accumulation sees all entries.
-			points:  []uint16{0, 0, 3, 3},
-			xDeltas: []int16{1, 3, 4, 8},
-			yDeltas: []int16{-1, -1, 2, 4},
+			// touched flag once and stop at the sorted phantom suffix.
+			points:  []uint16{0, 0, 3, 3, 4, 5},
+			xDeltas: []int16{1, 3, 4, 8, 2, 4},
+			yDeltas: []int16{-1, -1, 2, 4, -2, -4},
 		}
 		second := &decodedGvarTupleVariation{
 			points:  []uint16{1, 2},
@@ -48561,6 +48561,9 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		}
 		if touched[0] || !touched[1] || !touched[2] || touched[3] {
 			t.Fatalf("touched flags after reset = %v, want only points 1 and 2 set", touched[:len(outline)])
+		}
+		if !reflect.DeepEqual(touched[len(outline):], []bool{false, false, false, false}) {
+			t.Fatalf("phantom touched flags after reset = %v, want all false", touched[len(outline):])
 		}
 		if !reflect.DeepEqual(x[:len(outline)], []int64{9, 9, 3, 3}) ||
 			!reflect.DeepEqual(y[:len(outline)], []int64{5, 5, 1, 1}) {
@@ -48602,6 +48605,9 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		}
 		if !reflect.DeepEqual(touched, []bool{true, true, false, false, false, false}) {
 			t.Fatalf("touched flags after phantom-only reset = %v, want only outline contour flags", touched)
+		}
+		if _, err := expandGvarSparseTupleDeltasInto(outline, ends, next, x, y, touched, []uint16{2, 6}, nil, nil); err == nil {
+			t.Fatal("out-of-domain final reset point unexpectedly accepted")
 		}
 	})
 	t.Run("reusable sparse expansion matches allocating path with duplicate anchors", func(t *testing.T) {
