@@ -8640,6 +8640,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Each active contour now scans its touched bitmap once for shared metadata, then performs the existing X/Y interpolation passes with that summary.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `e4eb7ca9343a5cb38a9efbdc6977f334dc604838`) pulled through `a50a5d6d3`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. X/Y IUP passes now share the per-contour touched-point summary.
 
 **Acceptance:** Both axes use identical touched-point metadata; zero/one/all-touched cases and cyclic interpolation remain unchanged; focused application, IUP, and allocation tests pass.
+
+
+## Font Stage 4928 — remove redundant touched checks inside IUP anchor intervals (2026-12-31)
+
+- [x] Validate Stage 4927 from root `debug.log` (Blob SHA `e4eb7ca9343a5cb38a9efbdc6977f334dc604838`); it pulled through `a50a5d6d3` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Confirm the X/Y IUP passes share one axis-independent touched-point summary.
+- [x] Inspect the cyclic anchor walk: each interpolation interval ends at the next touched point encountered, so its open interior cannot contain another touched point.
+- [x] Remove the redundant per-interpolated-point touched bitmap read while preserving anchor discovery and cyclic interval boundaries.
+- [x] Keep the public-in-package IUP wrapper and the summary-based implementation behavior unchanged.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused GVAR IUP interpolation and sparse tuple application tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The inner interpolation loop now processes the open interval directly without rechecking the touched bitmap for points already known to be between consecutive anchors.
+
+**Acceptance:** IUP anchor order, wraparound interval handling, zero/one/multiple touched-point cases, and X/Y results remain unchanged; focused IUP and sparse tuple tests pass.
