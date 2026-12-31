@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   7caba2521..d006ee1ac  main       -> origin/main
-Updating 7caba2521..d006ee1ac
+   01757d335..23f46e461  main       -> origin/main
+Updating 01757d335..23f46e461
 Fast-forward
- DEVELOPMENT_PLAN.md   |  65 ++++++++++++++-
- browser.go            |   1 +
- font_test.go          |  42 +++++-----
- page.go               |  35 +++++++-
- page_lifecycle.go     | 138 ++++++++++++++++++++++++++++++++
- page_pipeline.go      | 111 ++++++++++++++++++++++++++
- page_pipeline_test.go | 216 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 7 files changed, 585 insertions(+), 23 deletions(-)
- create mode 100644 page_lifecycle.go
+ DEVELOPMENT_PLAN.md   | 15 +++++++++++++++
+ page.go               |  7 +++++++
+ page_lifecycle.go     | 12 +++++++++++-
+ page_pipeline_test.go | 27 ++++++++++++++++++++++++++-
+ 4 files changed, 59 insertions(+), 2 deletions(-)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
 
@@ -25,10 +25,6 @@ Fast-forward
 === RUN   TestPageLifecycleEventsExposeNavigationAndShutdownMilestones
 --- PASS: TestPageLifecycleEventsExposeNavigationAndShutdownMilestones (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.080s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+ok  	github.com/jilieryuyi/go-headless	0.115s
 
 ===== exit 0 =====
