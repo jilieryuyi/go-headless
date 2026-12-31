@@ -76367,8 +76367,8 @@ func TestExactFloat64SumRoundsNormalRangeTiesToEven(t *testing.T) {
 			t.Run(fmt.Sprintf("sign_%d/%s", sign, tc.name), func(t *testing.T) {
 				lower := math.Float64frombits(tc.lowerBits)
 				upper := math.Nextafter(lower, math.Inf(1))
-				lowerRat, _ := new(big.Rat).SetFloat64(lower)
-				upperRat, _ := new(big.Rat).SetFloat64(upper)
+				lowerRat := new(big.Rat).SetFloat64(lower)
+				upperRat := new(big.Rat).SetFloat64(upper)
 				midpointRat := new(big.Rat).Add(lowerRat, upperRat)
 				midpointRat.Quo(midpointRat, big.NewRat(2, 1))
 
