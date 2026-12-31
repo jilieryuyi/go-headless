@@ -76284,7 +76284,6 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	}
 }
 
-
 func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	const baseSlots = 65534
 	const maxDelta = int32(1<<31 - 1)
@@ -76318,7 +76317,7 @@ func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	}
 
 	base := float64(baseSlots) * float64(maxDelta)
-	if math.Float64bits(base) & 1 != 0 {
+	if math.Float64bits(base)&1 != 0 {
 		t.Fatalf("fixture base %016x must have an even significand for ties-to-even", math.Float64bits(base))
 	}
 	if product != 1.0/128.0 {
