@@ -25453,7 +25453,6 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			t.Fatalf("evaluateDelta with an active region followed by a zero region = %v, want 12", got)
 		}
 	})
-}
 
 	t.Run("interleaved zero contribution preserves surrounding active regions", func(t *testing.T) {
 		store := &itemVariationStore{
@@ -25483,6 +25482,7 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			t.Fatalf("evaluateDelta with active regions around a zero region = %v, want 16", got)
 		}
 	})
+}
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
 	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
