@@ -571,9 +571,11 @@ func TestBrowserAndContextDoneChannelsPublishShutdownCompletion(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		defaultContext := browser.defaultContext
+		contextDone := defaultContext.Done()
 		done := browser.Done()
-		if done == nil {
-			t.Fatal("Browser.Done returned nil before Close")
+		if done == nil || contextDone == nil {
+			t.Fatal("Browser.Done or default BrowserContext.Done returned nil before Close")
 		}
 		callbackObservedOpen := false
 		page.OnLifecycleEvent(func(event PageLifecycleEvent) {
@@ -599,6 +601,14 @@ func TestBrowserAndContextDoneChannelsPublishShutdownCompletion(t *testing.T) {
 		case <-done:
 		default:
 			t.Fatal("Browser.Done was not closed after Close returned")
+		}
+		if defaultContext.Done() != contextDone {
+			t.Fatal("BrowserContext.Done changed when Browser.Close claimed the context")
+		}
+		select {
+		case <-contextDone:
+		default:
+			t.Fatal("default BrowserContext.Done was not closed after Browser.Close returned")
 		}
 	})
 }
