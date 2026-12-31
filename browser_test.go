@@ -1243,7 +1243,6 @@ func TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing(t *testing.T
 	}
 }
 
-
 // TestPageContextIsCanceledWhenPageCloses verifies caller-owned background work
 // can share the Page lifetime without depending on a navigation being active.
 // TestPageTaskContextIsCanceledWhenPageCloses verifies navigation and frame

@@ -6,48 +6,34 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1d280e7b4..b7ae98723  main       -> origin/main
-Updating 1d280e7b4..b7ae98723
+   f880851ce..35a31f48b  main       -> origin/main
+Updating f880851ce..35a31f48b
 Fast-forward
- DEVELOPMENT_PLAN.md   | 11 +++++++++++
- browser_test.go       | 17 ++++++++++++++++-
- page.go               | 45 +++++++++++++++++++++++++++++++++++++++++++--
- page_pipeline.go      | 14 ++++++++++----
- page_pipeline_test.go | 50 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 130 insertions(+), 7 deletions(-)
+ DEVELOPMENT_PLAN.md | 21 +++++++++++++++++
+ browser.go          |  4 ++++
+ browser_test.go     | 66 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ page.go             |  9 ++++++--
+ page_lifecycle.go   | 29 +++++++++++++++++++++++
+ 5 files changed, 127 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_lifecycle.go browser_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_pipeline.go browser_test.go page_pipeline_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageWaitForLifecycleEventRejectsInvalidInputs|TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing|TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose|TestPageNetworkEventContextSubscriptionUnregisters|TestPageNetworkEventsCoverDocumentAndReferencedResources|TestPageNetworkEventsReportFetchFailures)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/matching_event
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/context_cancellation
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/PageClosed
-=== RUN   TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/first_matching_event_wins
---- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose (0.01s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/matching_event (0.00s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/context_cancellation (0.00s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/PageClosed (0.00s)
-    --- PASS: TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose/first_matching_event_wins (0.00s)
-=== RUN   TestPageWaitForLifecycleEventRejectsInvalidInputs
---- PASS: TestPageWaitForLifecycleEventRejectsInvalidInputs (0.00s)
-=== RUN   TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing
---- PASS: TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing (0.00s)
-=== RUN   TestPageNetworkEventsCoverDocumentAndReferencedResources
---- PASS: TestPageNetworkEventsCoverDocumentAndReferencedResources (0.01s)
-=== RUN   TestPageNetworkEventsReportFetchFailures
---- PASS: TestPageNetworkEventsReportFetchFailures (0.00s)
-=== RUN   TestPageNetworkEventContextSubscriptionUnregisters
---- PASS: TestPageNetworkEventContextSubscriptionUnregisters (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageTaskContextIsCanceledWhenPageCloses|TestPageContextIsCanceledWhenPageCloses|TestPageLifecycleStopEmitsSingleCancellationEvent|TestPageDoneWaitsForQueuedPageClosedDispatch|TestPageLifecycleEventsExposeNavigationAndShutdownMilestones)$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageDoneWaitsForQueuedPageClosedDispatch
+--- PASS: TestPageDoneWaitsForQueuedPageClosedDispatch (0.00s)
+=== RUN   TestPageTaskContextIsCanceledWhenPageCloses
+--- PASS: TestPageTaskContextIsCanceledWhenPageCloses (0.00s)
+=== RUN   TestPageContextIsCanceledWhenPageCloses
+--- PASS: TestPageContextIsCanceledWhenPageCloses (0.00s)
+=== RUN   TestPageLifecycleEventsExposeNavigationAndShutdownMilestones
+--- PASS: TestPageLifecycleEventsExposeNavigationAndShutdownMilestones (0.01s)
+=== RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
+--- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.193s
+ok  	github.com/jilieryuyi/go-headless	0.141s
 
 ===== exit 0 =====
