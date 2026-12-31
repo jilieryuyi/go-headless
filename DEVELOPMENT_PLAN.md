@@ -8429,4 +8429,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run the focused sparse GVAR allocation and correctness tests against test commit `d624b0b`.
 - [ ] Inspect the next root-level `debug*.log` and correlate the pulled commit with `d624b0b`. Ignore CI.
 
-**Status:** TEST MEASUREMENT CORRECTED; LOCAL VALIDATION PENDING. The prior 11-versus-15 result was not a valid production allocation comparison because the measured closures performed different work. No production allocation regression is confirmed by that result. The corrected test now measures equivalent function-call closures and checks both outputs outside the measurement window.
+**Validation result:** The fresh root `debug.log` (Blob SHA `a9946fa73985dd5e20b29618acde4831a78b41de`) pulled from `52bbd9238` through `0c62a4ae8`, including test commit `d624b0b`. The corrected focused run passed sparse tuple allocation equality and all requested tuple/IUP correctness selectors. The previous 11-versus-15 comparison was a measurement artifact; no production allocation regression was established.
+
+**Status:** COMPLETED. The corrected test compares equivalent production-call closures and verifies both one-tuple and eight-tuple geometry and phantom deltas outside the allocation measurement window.
+
+
+## Font Stage 4915 — avoid per-tuple full contour scans in sparse GVAR application (2026-12-31)
+
+- [x] Validate Stage 4914's corrected allocation regression using the fresh root `debug.log`; the one-versus-eight sparse tuple allocation equality test passes.
+- [x] Inspect sparse contour discovery in `applyGvarTupleVariationsToOutline`: a contour-sized boolean bitmap was cleared and then every contour was scanned for every sparse tuple.
+- [x] Replace the reusable contour bitmap with a reusable list of touched contour indices, populated once per distinct contour while walking the already-monotonic sparse point list.
+- [x] Preserve full-contour accumulation for IUP-generated deltas and explicit phantom-point accumulation.
+- [x] Keep workspace capacity reusable across tuples; no per-tuple contour-list allocation is introduced.
+- [x] Production commit: `40847cd55e51c80ff031cb5b210b1e9240b13c63`.
+- [ ] Run gofmt on `font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit with `40847cd`. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse tuple application now visits only contours that contain explicit sparse point references instead of clearing and scanning a bitmap sized to every contour for each tuple. Each touched contour is still accumulated in full so IUP-interpolated point deltas are retained; phantom points continue to use the explicit touched-point bitmap.
+
+**Acceptance:** Sparse tuple contour-discovery work is proportional to the sparse point list and touched contours, rather than the total number of contours per tuple; IUP and phantom semantics remain unchanged, and the reusable list does not allocate as tuple count grows.
