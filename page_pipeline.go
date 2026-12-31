@@ -4137,7 +4137,7 @@ type ResourceTaskSnapshot struct {
 // ResourceTasks returns an isolated snapshot of resource fetches registered by
 // the most recently started navigation. The snapshot remains available after
 // navigation completion or Page.Close and is replaced when a newer navigation
-// starts. An empty or not-yet-started navigation returns a nil slice.
+// starts. Before any navigation starts, it returns nil; a navigation with no fetches returns an empty slice.
 func (p *Page) ResourceTasks() []ResourceTaskSnapshot {
 	if p == nil {
 		return nil
