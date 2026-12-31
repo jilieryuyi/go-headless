@@ -34775,7 +34775,6 @@ func TestNormalizeVariationCoordinatesAvar2AxisIndexMapNoVariationSentinel(t *te
 	}
 }
 
-
 // TestNormalizeVariationCoordinatesAvar2RejectsNearSentinelVariationIndices
 // verifies that only the exact (0xFFFF, 0xFFFF) pair is treated as having
 // no variation data. Either adjacent pair remains an invalid store reference.
