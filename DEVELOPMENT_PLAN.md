@@ -7663,6 +7663,6 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover a midpoint whose lower significand is even (round down) and one whose lower significand is odd (round up), for both positive and negative values.
 - [ ] Run gofmt, the focused normal-range tie test, the Stage 4859/4860 regressions, related exact-sum and variation-store tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Regression commit: `f43fa90ec78d22c98c6af37c69c373331a8c2943`. No production code, new test file, or dependency was added.
+**Status:** FIXTURE CORRECTED; LOCAL VALIDATION PENDING. Initial regression commit: `f43fa90ec78d22c98c6af37c69c373331a8c2943`. The first feedback log showed the odd-significand midpoint cases failing because the test treated normal IEEE-754 bit patterns as counts of 2^-1074 units; this is not a valid conversion outside the subnormal range. The fixture now obtains the exact rational values of the adjacent floats with `big.Rat.SetFloat64` and averages them to construct the true midpoint. Correction commit: `a428250ed566cf4336f2c920b5eb94baa2257914`. No production code, new test file, or dependency was added.
 
 **Acceptance:** Exact normal-range midpoints are converted using round-to-nearest, ties-to-even for both signs, with the expected IEEE-754 result bits at the normal conversion path boundary.
