@@ -40335,3 +40335,22 @@ git pull
 gofmt -w page_pipeline.go browser_test.go
 go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
 ```
+
+
+## HTTP resource pipeline restoration — 2027-01-01
+
+- [x] Inspect the user's gofmt diagnostics and identify that the previous automated edit accidentally removed the remainder of `page_pipeline.go` after the helper, leaving orphaned braces and truncating the resource pipeline.
+- [x] Restore the complete file from the pre-edit `main` source (`31774d825`), removing only the five-line duplicate `cloneHTTPHeader` helper with a bounded exact match. The canonical deep-copy implementation remains in `page.go`.
+- [x] Commit the restored file directly to `main` (`7f3206062cc533c3bf39613b2a75039250693619`).
+- [ ] Pull this restoration and run gofmt plus the focused custom/default-header tests. Confirm compilation before proceeding.
+- [ ] Inspect all root `debug*.log` files after local validation; correlate logs with the exact source commit. Ignore CI results.
+
+**Status:** Source restoration committed; local validation pending. The preceding malformed edit is superseded by the restoration commit.
+
+**Next focused command:**
+
+```bash
+git pull
+gofmt -w page_pipeline.go browser_test.go
+go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
+```
