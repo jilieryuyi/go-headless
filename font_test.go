@@ -76352,6 +76352,45 @@ func TestExactFloat64SumRoundsAtSubnormalNormalBoundary(t *testing.T) {
 	}
 }
 
+func TestExactFloat64SumRoundsNormalRangeTiesToEven(t *testing.T) {
+	const firstNormalBinadeBits = uint64(2) << 52
+
+	for _, sign := range []int64{1, -1} {
+		for _, tc := range []struct {
+			name      string
+			lowerBits uint64
+			wantBits  uint64
+		}{
+			{name: "tie above even lower significand rounds down", lowerBits: firstNormalBinadeBits, wantBits: firstNormalBinadeBits},
+			{name: "tie above odd lower significand rounds up", lowerBits: firstNormalBinadeBits + 1, wantBits: firstNormalBinadeBits + 2},
+		} {
+			t.Run(fmt.Sprintf("sign_%d/%s", sign, tc.name), func(t *testing.T) {
+				// At this exponent, adjacent normal values are two subnormal units apart.
+				units := new(big.Rat).SetFrac(
+					new(big.Int).Add(new(big.Int).Lsh(new(big.Int).SetUint64(tc.lowerBits), 1), big.NewInt(1)),
+					big.NewInt(2),
+				)
+				midpoint := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+				midpoint.SetRat(units)
+				midpoint.SetMantExp(midpoint, -1074)
+				if sign < 0 {
+					midpoint.Neg(midpoint)
+				}
+				wantBits := tc.wantBits
+				if sign < 0 {
+					wantBits |= uint64(1) << 63
+				}
+				got := exactFloat64Sum(0, 0, midpoint)
+				want := math.Float64frombits(wantBits)
+				if math.Float64bits(got) != wantBits {
+					t.Fatalf("normal-range tie = %.17g (%016x), want %.17g (%016x)",
+						got, math.Float64bits(got), want, wantBits)
+				}
+			})
+		}
+	}
+}
+
 func TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms(t *testing.T) {
 	// Each of 65,535 ItemVariationData slots can contribute one product
 	// residual and one summation residual. Exercise the full 131,070-term
