@@ -25712,6 +25712,45 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			}
 		})
 
+		t.Run("compensated accumulation combines signed subnormal residuals before large cancellation", func(t *testing.T) {
+			const largeCount = 32766
+			regionIndices := make([]uint16, 0, largeCount*2+3)
+			deltas := make([]int32, 0, largeCount*2+3)
+			for i := 0; i < largeCount; i++ {
+				regionIndices = append(regionIndices, 0)
+				deltas = append(deltas, math.MaxInt32)
+			}
+			regionIndices = append(regionIndices, 1, 1, 1)
+			deltas = append(deltas, 1, 1, -1)
+			for i := 0; i < largeCount; i++ {
+				regionIndices = append(regionIndices, 0)
+				deltas = append(deltas, -math.MaxInt32)
+			}
+
+			smallest := math.SmallestNonzeroFloat64
+			if len(regionIndices) != 65535 {
+				t.Fatalf("variation region slot count = %d, want maximum uint16 count 65535", len(regionIndices))
+			}
+			store := &itemVariationStore{
+				AxisCount: 1,
+				Regions: []variationRegion{
+					{Axes: []variationRegionAxis{{Start: 0, Peak: smallest, End: 1}}},
+					{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
+				},
+				Data: []itemVariationData{{
+					RegionIndices: regionIndices,
+					Deltas:        [][]int32{deltas},
+				}},
+			}
+			got, err := store.evaluateDelta(0, 0, []float64{smallest})
+			if err != nil {
+				t.Fatalf("evaluateDelta with mixed subnormal cancellation residuals: %v", err)
+			}
+			if got != smallest {
+				t.Fatalf("evaluateDelta after mixed subnormal signed cancellation = %.17g, want %.17g", got, smallest)
+			}
+		})
+
 	})
 
 }
