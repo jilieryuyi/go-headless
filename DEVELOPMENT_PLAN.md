@@ -7754,10 +7754,10 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4870 — verify rounding output is stable across exact input representations (2026-12-31)
 
-- [ ] Add table-driven coverage in the existing `font_test.go` proving that identical exactly representable binary values produce identical float64 result bits across caller precision and rounding-mode configurations.
-- [ ] Include normal and subnormal exact binary inputs, both signs, and precision/mode combinations used in Stage 4869; assert against explicit expected float64 bit patterns.
+- [x] Add table-driven coverage in the existing `font_test.go` proving that identical exactly representable binary values produce identical float64 result bits across caller precision and rounding-mode configurations.
+- [x] Include normal and subnormal exact binary inputs, both signs, and precision/mode combinations used in Stage 4869; assert against explicit expected float64 bit patterns.
 - [ ] Run gofmt, the focused new regression, Stage 4859–4869 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** PLANNED; IMPLEMENTATION PENDING.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `b047c07da17733ab72721f9e09912220d6534a12`. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** For values exactly representable at each tested `big.Float` precision, `roundExactFloat64Sum` returns the same correctly rounded float64 bits regardless of the caller's rounding mode or precision metadata.
