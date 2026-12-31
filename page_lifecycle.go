@@ -254,6 +254,16 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 				observer.callback(dispatch.event)
 			}()
 		}
+		if dispatch.event.Type == PageLifecyclePageClosed {
+			// The PageClosed record may have been queued behind another active
+			// dispatcher. Publish Done from the dispatcher, not the emitter, so
+			// the completion barrier cannot overtake terminal observer delivery.
+			p.navigation.mu.Lock()
+			if done := p.closeDone; done != nil {
+				close(done)
+			}
+			p.navigation.mu.Unlock()
+		}
 		p.lifecycle.mu.Lock()
 		if p.lifecycle.pendingDispatchHead >= len(p.lifecycle.pendingDispatches) {
 			p.lifecycle.pendingDispatches = nil
