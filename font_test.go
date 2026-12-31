@@ -48622,9 +48622,10 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		const capacity = 3
 		touched, previous, firstTouched, touchedCounts := newGvarSparseActiveContourWorkspaceBuffers(capacity)
 		buffers := [][]int{touched, previous, firstTouched, touchedCounts}
+		wantLengths := []int{0, 0, capacity, capacity}
 		for i, buffer := range buffers {
-			if len(buffer) != 0 || cap(buffer) != capacity {
-				t.Fatalf("buffer %d length/capacity = %d/%d, want 0/%d", i, len(buffer), cap(buffer), capacity)
+			if len(buffer) != wantLengths[i] || cap(buffer) != capacity {
+				t.Fatalf("buffer %d length/capacity = %d/%d, want %d/%d", i, len(buffer), cap(buffer), wantLengths[i], capacity)
 			}
 			buffer = buffer[:capacity]
 			buffer[0] = i + 1
