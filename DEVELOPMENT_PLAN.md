@@ -8698,6 +8698,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The general multi-anchor path now scans the suffix after the first anchor and then the prefix before it, preserving cyclic anchor order without modulo arithmetic per candidate point.
+**Status:** COMPLETED. Root debug.log (Blob SHA 6aab5df02d08e55a1176f057efa78c851724361d) pulled through 43c8e76b8; gofmt and all five focused IUP/tuple/application/allocation selectors exited 0. The general multi-anchor path now scans the suffix after the first anchor and then the prefix before it, preserving cyclic anchor order without modulo arithmetic per candidate point.
 
 **Acceptance:** Every touched anchor after the first is visited exactly once in cyclic order; all open intervals and the final wraparound interval are interpolated exactly once; focused GVAR regressions pass.
+
+
+## Font Stage 4932 — remove modulo from two-anchor discovery (2026-12-31)
+
+- [ ] Use the lowest-index first anchor invariant to locate the second touched point with a forward linear scan.
+- [ ] Remove per-candidate modulo arithmetic from the exactly-two-anchor fast path.
+- [ ] Preserve both cyclic interpolation intervals and the shared interval helper.
+- [ ] Run gofmt -w font_gvar.go.
+- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level debug*.log and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Since the summary's firstTouched is the lowest touched index, the second of exactly two anchors is guaranteed to be found by scanning forward without wrapping or modulo arithmetic.
+
+**Acceptance:** Exactly-two-anchor contours locate the second anchor without modulo operations; both cyclic intervals, including the wraparound interval, retain existing results; focused GVAR regressions pass.
