@@ -248,7 +248,7 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 }
 
 // SFNTFontSet is an immutable ordered collection of SFNT fonts. It selects
-// one face per extended grapheme cluster, then shapes contiguous same-face
+// one face per supported grapheme cluster, then shapes contiguous same-face
 // runs so kerning and OpenType substitutions remain available within a run.
 // It can be supplied as both TextShaper and TextRasterizer to WithTextRenderer.
 // CSS @font-face loading and full UAX #29 grapheme segmentation are not implemented.
