@@ -40299,3 +40299,20 @@ gofmt -w browser.go page_pipeline.go page_pipeline_test.go
 go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
 ```
 
+## Browser shutdown completion regression — duplicate declaration fix — 2027-01-01
+
+- [x] Reproduce the user's local focused-test build failure at `browser_test.go:675`: `no new variables on left side of :=`.
+- [x] Trace the error to a second `ownerDone := contextDone` declaration in the same `t.Run` closure of `TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch`.
+- [x] Change the second declaration to assignment (`ownerDone = contextDone`), retaining the existing owner-selection and Done-barrier assertions.
+- [x] Commit the test compile fix directly to `main` (commit `605359a7f2ad473d6c4e68d21335722e570e79b2`).
+- [ ] Run the focused shutdown-completion and related lifecycle owner tests locally.
+- [ ] Inspect all root `debug*.log` files after the run; correlate the log with the exact pulled commit. Ignore CI results.
+
+**Status:** FIX COMMITTED; local validation pending. No production code change was needed.
+
+**Next focused command:**
+
+```bash
+gofmt -w browser_test.go
+go test -p 1 . -run '^(TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose)$' -count=1 -v -timeout=180s
+```
