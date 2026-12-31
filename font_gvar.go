@@ -2040,12 +2040,19 @@ func gvarTuplesCanUseCompactPhantomAccumulator(tuples []decodedGvarTupleVariatio
 		if tuple.allPoints || len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
 			return false
 		}
-		// Sparse outline entries with zero deltas cannot affect IUP: they are
-		// equivalent to absent anchors. Ignore them when selecting the
-		// accumulator domain so phantom-only contributions can stay compact.
-		for pointIndex, point := range tuple.points {
-			if int(point) < outlinePointCount &&
-				(tuple.xDeltas[pointIndex] != 0 || tuple.yDeltas[pointIndex] != 0) {
+		// Sparse point numbers are ordered and duplicate runs are additive.
+		// Classify the combined anchor delta rather than individual entries:
+		// duplicate outline anchors that cancel cannot affect IUP and should
+		// not force a glyph-wide accumulator.
+		for pointIndex := 0; pointIndex < len(tuple.points); {
+			point := tuple.points[pointIndex]
+			var deltaX, deltaY int64
+			for pointIndex < len(tuple.points) && tuple.points[pointIndex] == point {
+				deltaX += int64(tuple.xDeltas[pointIndex])
+				deltaY += int64(tuple.yDeltas[pointIndex])
+				pointIndex++
+			}
+			if int(point) < outlinePointCount && (deltaX != 0 || deltaY != 0) {
 				return false
 			}
 		}
