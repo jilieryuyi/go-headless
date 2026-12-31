@@ -48618,6 +48618,35 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("zero-capacity buffers = (%v/%d, %v/%d), want empty buffers", emptyTouched, cap(emptyTouched), emptyPrevious, cap(emptyPrevious))
 		}
 	})
+	t.Run("sparse active contour workspace buffers share one allocation without overlap", func(t *testing.T) {
+		const capacity = 3
+		touched, previous, firstTouched, touchedCounts := newGvarSparseActiveContourWorkspaceBuffers(capacity)
+		buffers := [][]int{touched, previous, firstTouched, touchedCounts}
+		for i, buffer := range buffers {
+			if len(buffer) != 0 || cap(buffer) != capacity {
+				t.Fatalf("buffer %d length/capacity = %d/%d, want 0/%d", i, len(buffer), cap(buffer), capacity)
+			}
+			buffer = buffer[:capacity]
+			buffer[0] = i + 1
+			buffers[i] = buffer
+		}
+		for i, buffer := range buffers {
+			for j := 0; j < i; j++ {
+				if &buffer[0] == &buffers[j][0] {
+					t.Fatalf("workspace buffers %d and %d overlap at their first element", i, j)
+				}
+			}
+			if got, want := buffer[0], i+1; got != want {
+				t.Fatalf("buffer %d first value = %d, want %d", i, got, want)
+			}
+		}
+		zero := newGvarSparseActiveContourWorkspaceBuffers(0)
+		for i, buffer := range [][]int{zero[0], zero[1], zero[2], zero[3]} {
+			if len(buffer) != 0 || cap(buffer) != 0 {
+				t.Fatalf("zero-capacity buffer %d = %v/%d, want nil/0", i, buffer, cap(buffer))
+			}
+		}
+	})
 	t.Run("tuple accumulator buffers use disjoint shared storage", func(t *testing.T) {
 		const pointCount = 5
 		accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(pointCount)
