@@ -409,7 +409,6 @@ func (b *Browser) Close() error {
 		ctx.mu.Lock()
 		if !ctx.closed {
 			ctx.closed = true
-			ctx.closeDone = make(chan struct{})
 			contextCloseDone = append(contextCloseDone, ctx.closeDone)
 		}
 		ctx.pages = nil
