@@ -42,6 +42,7 @@ type pageRuntimeHostCompletion struct {
 
 type pageRuntimeOwnerRequest struct {
 	ctx        context.Context
+	interruptCtx context.Context
 	generation uint64
 	run        func(*headlessjs.Runtime) (any, error)
 	result     chan pageRuntimeOwnerResult
@@ -558,6 +559,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			// Runtime.
 			// Request cancellation has precedence over owner cancellation
 			// when both become observable at the handoff boundary.
+			if err := request.interruptCtx.Err(); err != nil {
+				request.result <- pageRuntimeOwnerResult{err: err}
+				return
+			}
 			if err := request.ctx.Err(); err != nil {
 				request.result <- pageRuntimeOwnerResult{err: err}
 				return
@@ -579,9 +584,11 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			go func() {
 				defer close(interruptFinished)
 				select {
+				case <-request.interruptCtx.Done():
+					// Observe caller cancellation directly instead of relying on
+					// propagation through a derived execution-deadline context.
+					runtime.Interrupt(request.interruptCtx.Err())
 				case <-request.ctx.Done():
-					// Runtime.Interrupt is the engine's cross-goroutine cancellation
-					// hook; JavaScript execution itself remains on this owner.
 					runtime.Interrupt(request.ctx.Err())
 				case <-ctx.Done():
 					runtime.Interrupt(ctx.Err())
@@ -602,6 +609,8 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			<-interruptFinished
 			runtime.ClearInterrupt()
 			switch {
+			case request.interruptCtx.Err() != nil:
+				value, err = nil, request.interruptCtx.Err()
 			case request.ctx.Err() != nil:
 				value, err = nil, request.ctx.Err()
 			case ctx.Err() != nil:
@@ -749,11 +758,25 @@ func (o *pageRuntimeOwner) do(ctx context.Context, run func(*headlessjs.Runtime)
 
 // doForGeneration rejects requests created for an older or newer Page realm.
 func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint64, run func(*headlessjs.Runtime) (any, error)) (any, error) {
+	return o.doForGenerationWithInterruptContext(ctx, ctx, generation, run)
+}
+
+// doForGenerationWithInterruptContext separates the caller's cancellation
+// signal from the bounded execution context. This lets an outer caller cancel
+// an Eval immediately without depending on propagation through a derived
+// per-script timeout context.
+func (o *pageRuntimeOwner) doForGenerationWithInterruptContext(ctx, interruptCtx context.Context, generation uint64, run func(*headlessjs.Runtime) (any, error)) (any, error) {
 	if o == nil {
 		return nil, o.closedError()
 	}
 	if ctx == nil {
 		return nil, errors.New("goheadless: page Runtime request context must not be nil")
+	}
+	if interruptCtx == nil {
+		interruptCtx = ctx
+	}
+	if err := interruptCtx.Err(); err != nil {
+		return nil, err
 	}
 	if run == nil {
 		return nil, errors.New("goheadless: page Runtime request callback must not be nil")
@@ -776,6 +799,7 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	}
 	request := pageRuntimeOwnerRequest{
 		ctx:        ctx,
+		interruptCtx: interruptCtx,
 		generation: generation,
 		run:        run,
 		result:     make(chan pageRuntimeOwnerResult, 1),
@@ -783,6 +807,8 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
+	case <-interruptCtx.Done():
+		return nil, interruptCtx.Err()
 	case <-o.ctx.Done():
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -814,6 +840,18 @@ func (o *pageRuntimeOwner) doForGeneration(ctx context.Context, generation uint6
 	case <-ctx.Done():
 		// Once dispatched, wait for the owner to interrupt and finish the
 		// callback before allowing callers to mutate owner-shared state.
+		select {
+		case result := <-request.result:
+			return result.value, result.err
+		case <-o.done:
+			select {
+			case result := <-request.result:
+				return result.value, result.err
+			default:
+				return nil, o.closedError()
+			}
+		}
+	case <-interruptCtx.Done():
 		select {
 		case result := <-request.result:
 			return result.value, result.err
