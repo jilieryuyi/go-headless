@@ -39716,7 +39716,8 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect serial child-frame CSS `@import` fetching and identify the local batch-response ownership gap: generation/cancellation checks returned before the just-fetched batch was appended to the deferred `results` cleanup slice.
 - [x] Explicitly release all responses in the local serial batch before returning on Frame-generation supersession or navigation-context cancellation.
 - [x] Extend the existing child CSS import fetcher to return a successful late response and add a deterministic regression in the existing `page_test.go`, asserting supersession classification and preservation of the replacement child Document and URL.
-- [ ] Run gofmt and the focused successful/failed serial child CSS import regressions with the child stylesheet/document late-response regressions. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
+- [x] Inspect the latest root `debug.log` (Blob SHA `7bbf603638824855e14e7b5c2ee33de873bbed67`): the broad `CSSImport|StylesheetImport` suite passed, and all four focused late-response/supersession tests passed with exit 0. The log pulled plan commit `df72812bb`; production code under test remained `8b32490773411442b6d7b32be0d8127874ed28d3`.
+- [ ] Resolve the `gofmt -d page.go page_test.go` check: it exited 1 and emitted a whole-file diff for `page.go` (no diff was emitted for `page_test.go`). Do not count formatting acceptance as complete until the diff is understood and a clean check is recorded.
 
 **Status:** IMPLEMENTED; local verification pending.
 
