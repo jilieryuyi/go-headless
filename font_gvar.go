@@ -1506,8 +1506,31 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched); err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
-		for point, isTouched := range sparseTouched {
-			if !isTouched {
+		// IUP writes interpolated deltas into points that were not
+		// explicitly listed in the sparse tuple. Accumulate the complete
+		// contour whenever it has at least one touched reference point;
+		// otherwise those interpolated values would be silently discarded.
+		start := 0
+		for _, end := range ends {
+			contourTouched := false
+			for point := start; point < end; point++ {
+				if sparseTouched[point] {
+					contourTouched = true
+					break
+				}
+			}
+			if contourTouched {
+				for point := start; point < end; point++ {
+					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
+					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, sparseY[point], scalar)
+				}
+			}
+			start = end
+		}
+		// Phantom points are outside the contour domain and are never IUP
+		// interpolated, so only explicitly supplied phantom deltas apply.
+		for point := len(flat); point < len(flat)+4; point++ {
+			if !sparseTouched[point] {
 				continue
 			}
 			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, sparseX[point], scalar)
