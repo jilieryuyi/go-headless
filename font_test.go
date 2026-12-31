@@ -50179,8 +50179,8 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 	})
 	t.Run("active sparse point domains are validated during accumulation", func(t *testing.T) {
 		for _, tc := range []struct {
-			name  string
-			points []uint16
+			name    string
+			points  []uint16
 			xDeltas []int16
 			yDeltas []int16
 		}{
