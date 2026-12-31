@@ -1214,6 +1214,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		)
 		childResources = append(childResources, importCandidate.loadedResources...)
 		if importErr != nil {
+			if navigationCtx.Err() != nil {
+				return frameNavigationCancellationError(navigationCtx.Err())
+			}
 			return fmt.Errorf("goheadless: expand child frame stylesheet imports: %w", importErr)
 		}
 		if expandedSource != source {
