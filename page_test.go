@@ -1145,6 +1145,11 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 	if !page.isClosed() {
 		t.Fatal("Page.Close did not publish closed state")
 	}
+	select {
+	case <-page.Done():
+		t.Fatal("Page.Done closed before the active navigation released its late response")
+	default:
+	}
 
 	releaseFetcher()
 	select {
@@ -1154,6 +1159,11 @@ func TestPageCloseIsConcurrentAndRejectsLateNavigationResponse(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("navigation did not finish after its late response was released")
+	}
+	select {
+	case <-page.Done():
+	case <-time.After(time.Second):
+		t.Fatal("Page.Done did not close after the final navigation transaction unwound")
 	}
 	if fetcher.body == nil {
 		t.Fatal("late fetcher did not return its tracked response body")
