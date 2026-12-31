@@ -1560,21 +1560,18 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	x := make([]int64, pointCount)
 	y := make([]int64, pointCount)
 	touched := make([]bool, pointCount)
+	// Discover active contours while accumulating the already ordered sparse
+	// deltas. This avoids a second traversal of the tuple point stream.
+	activeContours := make([]int, 0)
+	contourIndex := 0
+	previousContour := -1
 	for i, point := range tuple.points {
 		index := int(point)
 		touched[index] = true
 		x[index] += int64(tuple.xDeltas[i])
 		y[index] += int64(tuple.yDeltas[i])
-	}
-	// Sparse point indices are ordered, so visit only contours that contain
-	// explicit deltas. Untouched contours need no IUP summary scan at all.
-	contourIndex := 0
-	previousContour := -1
-	sparseAnchorIndex := 0
-	for _, point := range tuple.points {
-		index := int(point)
 		if index >= outlineCount {
-			break
+			continue
 		}
 		for contourIndex < len(contourEnds) && index >= contourEnds[contourIndex] {
 			contourIndex++
@@ -1582,9 +1579,14 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		if contourIndex >= len(contourEnds) {
 			return nil, errors.New("goheadless: sparse gvar point has no containing contour")
 		}
-		if contourIndex == previousContour {
-			continue
+		if contourIndex != previousContour {
+			activeContours = append(activeContours, contourIndex)
+			previousContour = contourIndex
 		}
+	}
+	// Only active contours need anchor summarization and IUP interpolation.
+	sparseAnchorIndex := 0
+	for _, contourIndex := range activeContours {
 		start := 0
 		if contourIndex > 0 {
 			start = contourEnds[contourIndex-1]
@@ -1604,7 +1606,6 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		); err != nil {
 			return nil, err
 		}
-		previousContour = contourIndex
 	}
 	// The four phantom points are outside every contour. Their deltas
 	// are meaningful only when explicitly present in the sparse tuple.
