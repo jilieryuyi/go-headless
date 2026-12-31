@@ -47598,6 +47598,34 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 }
 
 func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
+	t.Run("sparse X-only and Y-only deltas preserve the untouched axis", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			x    int16
+			y    int16
+			want GlyphPoint
+		}{
+			{name: "X-only", x: 7, want: GlyphPoint{X: 17, Y: 20, OnCurve: true}},
+			{name: "Y-only", y: -9, want: GlyphPoint{X: 10, Y: 11, OnCurve: true}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				outline := GlyphOutline{Contours: [][]GlyphPoint{{{X: 10, Y: 20, OnCurve: true}}}}
+				tuple := decodedGvarTupleVariation{
+					peak: []float64{1},
+					points: []uint16{0},
+					xDeltas: []int16{tc.x},
+					yDeltas: []int16{tc.y},
+				}
+				got, _, err := applyGvarTupleVariationsToOutline(outline, []decodedGvarTupleVariation{tuple}, []float64{1})
+				if err != nil {
+					t.Fatalf("apply %s sparse tuple: %v", tc.name, err)
+				}
+				if !reflect.DeepEqual(got.Contours[0][0], tc.want) {
+					t.Fatalf("%s varied point = %#v, want %#v", tc.name, got.Contours[0][0], tc.want)
+				}
+			})
+		}
+	})
 	t.Run("phantom-only sparse expansion allocates only its result", func(t *testing.T) {
 		tuple := &decodedGvarTupleVariation{
 			points:  []uint16{0, 0, 2},
