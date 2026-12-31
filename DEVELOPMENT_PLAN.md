@@ -40549,6 +40549,8 @@ go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1
 - [x] Add bounded grapheme grouping for combining marks, variation selectors, emoji modifiers, ZWJ sequences, CRLF and regional-indicator pairs.
 - [x] Select an ordered fallback face per grapheme and shape contiguous same-face runs, preserving same-font GSUB/GPOS shaping and source cluster order.
 - [x] Rasterize each positioned cluster using its producing font and that font's units-per-em scale.
+- [x] Carry font identity through text source spans, bidi-preserving line layout, display-list paint commands, and shaped rasterization.
+- [x] Extend the existing display-list regression to prove font identity survives layout-to-paint conversion.
 - [x] Add mixed-font shaping/rasterization and grapheme-boundary regressions to existing font_test.go.
 - [ ] Run gofmt and focused SFNT font-set, shaper and rasterizer tests locally; inspect all root debug logs and correlate them with the exact source commit. Ignore CI results.
 
