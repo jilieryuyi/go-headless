@@ -76534,6 +76534,26 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumPreservesInfinity(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		sign int
+		want float64
+	}{
+		{name: "positive infinity", sign: 1, want: math.Inf(1)},
+		{name: "negative infinity", sign: -1, want: math.Inf(-1)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			exact := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+			exact.SetInf(tc.sign < 0)
+			got := roundExactFloat64Sum(exact)
+			if math.Float64bits(got) != math.Float64bits(tc.want) {
+				t.Fatalf("infinity conversion = %016x, want %016x", math.Float64bits(got), math.Float64bits(tc.want))
+			}
+		})
+	}
+}
+
 func TestRoundExactFloat64SumAtOverflowBoundary(t *testing.T) {
 	maximum := new(big.Rat).SetFloat64(math.MaxFloat64)
 	halfULP := new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), 970))
