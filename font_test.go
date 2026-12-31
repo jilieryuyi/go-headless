@@ -76536,15 +76536,23 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 
 func TestRoundExactFloat64SumDoesNotMutateInput(t *testing.T) {
 	for _, tc := range []struct {
-		name  string
-		value *big.Rat
+		name string
+		set  func(*big.Float)
 	}{
-		{name: "normal", value: new(big.Rat).SetFrac(big.NewInt(7), big.NewInt(3))},
-		{name: "subnormal", value: new(big.Rat).SetFrac(big.NewInt(-3), new(big.Int).Lsh(big.NewInt(1), 1076))},
+		{name: "normal", set: func(value *big.Float) {
+			value.SetRat(new(big.Rat).SetFrac(big.NewInt(7), big.NewInt(3)))
+		}},
+		{name: "subnormal", set: func(value *big.Float) {
+			value.SetRat(new(big.Rat).SetFrac(big.NewInt(-3), new(big.Int).Lsh(big.NewInt(1), 1076)))
+		}},
+		{name: "positive zero", set: func(value *big.Float) { value.SetFloat64(0) }},
+		{name: "negative zero", set: func(value *big.Float) { value.SetFloat64(math.Copysign(0, -1)) }},
+		{name: "positive infinity", set: func(value *big.Float) { value.SetInf(false) }},
+		{name: "negative infinity", set: func(value *big.Float) { value.SetInf(true) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			input := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
-			input.SetRat(tc.value)
+			tc.set(input)
 			before := new(big.Float).Copy(input)
 			beforeAccuracy := input.Acc()
 
