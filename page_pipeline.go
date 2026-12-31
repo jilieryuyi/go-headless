@@ -4109,9 +4109,11 @@ type resourceTaskSnapshot struct {
 }
 
 type resourceTaskTracker struct {
-	mu     sync.Mutex
-	nextID uint64
-	tasks  []resourceTaskSnapshot
+	mu      sync.Mutex
+	nextID  uint64
+	pending int
+	changed chan struct{}
+	tasks   []resourceTaskSnapshot
 }
 
 type resourceTaskTrackerContextKey struct{}
@@ -4121,8 +4123,12 @@ func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
 		return func(error) {}
 	}
 	t.mu.Lock()
+	if t.changed == nil {
+		t.changed = make(chan struct{})
+	}
 	t.nextID++
 	id := t.nextID
+	t.pending++
 	t.tasks = append(t.tasks, resourceTaskSnapshot{
 		ID: id, Request: cloneResourceRequest(request), State: resourceTaskPending,
 	})
@@ -4202,6 +4208,16 @@ func newNavigationCandidate(parent context.Context, sequence uint64) (*navigatio
 	tracker := &resourceTaskTracker{}
 	ctx, cancel := context.WithCancel(context.WithValue(parent, resourceTaskTrackerContextKey{}, tracker))
 	return &navigationCandidate{sequence: sequence, ctx: ctx, cancel: cancel, budget: NewResourceBudget(32 << 20), resourceTasks: tracker}, nil
+}
+
+func (c *navigationCandidate) waitForResourceTasks(ctx context.Context) error {
+	if c == nil || c.resourceTasks == nil {
+		if ctx == nil {
+			return errors.New("goheadless: resource task wait context must not be nil")
+		}
+		return ctx.Err()
+	}
+	return c.resourceTasks.waitIdle(ctx)
 }
 
 func (c *navigationCandidate) close() {
