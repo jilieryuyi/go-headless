@@ -9356,11 +9356,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Replace raw sparse-entry count with the maximum number of unique outline-point indices in any remaining sparse tuple as the active-contour capacity upper bound.
 - [x] Exclude the four phantom-point indices from the contour-capacity bound.
-- [x] Preserve a conservative bound for malformed/non-monotonic future tuples: repeated non-adjacent indices may overestimate, but must never underestimate capacity.
+- [x] Preserve a conservative bound for malformed/non-monotonic future tuples: repeated non-adjacent indices may overestimate, but must never underestimate.
 - [x] Extend the existing `TestOpenTypeGvarTupleDeltaExpansion` capacity cases for duplicate-heavy and phantom-only tuples; do not add a test file.
 - [ ] Run gofmt and the focused GVAR tuple-expansion and sparse tuple-application tests.
 - [ ] Inspect all root-level `debug*.log` and correlate the test run with the implementation commit before marking complete; ignore CI.
 
-**Status:** IN PROGRESS. Capacity planning now counts unique outline anchors rather than raw encoded entries, avoiding oversized reusable contour-index buffers for duplicate-heavy sparse tuples and phantom-only entries.
+**Status:** IN PROGRESS. Capacity planning now counts unique outline anchors rather than raw encoded entries, avoiding oversized reusable contour-index buffers for duplicate-heavy sparse tuples and phantom-only entries. The latest root log did not contain the required `TestOpenTypeGvarTupleDeltaExpansion` selector, so the stage remains unverified.
 
 **Acceptance:** For validated sorted sparse tuples, reusable active-contour capacity is bounded by the largest number of distinct outline anchors in any remaining tuple, capped by the number of contours. Phantom indices do not consume contour slots; malformed future tuples still fail normal validation before expansion.
+
+---
+
+## Font Stage 4978 — skip dominated sparse tuples during contour-capacity planning (2026-12-31)
+
+- [x] Use the current maximum unique-anchor count as an upper bound to skip any later sparse tuple whose raw entry count cannot exceed it.
+- [x] Preserve the existing exact capacity result for sorted duplicate-heavy tuples and the conservative behavior for malformed future tuples.
+- [x] Extend the existing `TestOpenTypeGvarTupleDeltaExpansion` capacity cases with a dominating early tuple followed by a shorter tuple; do not add a test file.
+- [ ] Run gofmt and focused GVAR capacity/application tests.
+- [ ] Inspect root-level `debug*.log` and correlate the test run with the implementation commit; ignore CI.
+
+**Status:** IN PROGRESS. The capacity scan now avoids traversing point entries in any later tuple that cannot improve the established maximum, because its raw entry count is already an upper bound on its number of unique outline anchors.
+
+**Acceptance:** Capacity values remain unchanged, while point streams from dominated tuples are not traversed during capacity planning.
