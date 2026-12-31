@@ -40391,3 +40391,23 @@ git pull
 gofmt -w browser.go page_pipeline_test.go
 go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
 ```
+
+
+## Screenshot text-renderer integration — 2027-01-01
+
+- [x] Trace the missing-page-content regression to the ordinary screenshot path: it called text-free display-list/raster APIs even though text-aware layout and glyph rasterization APIs already existed.
+- [x] Add `WithTextRenderer(shaper, rasterizer)` as a Browser option, validating the matched backend pair and carrying it through the existing RenderConfig copied to Pages.
+- [x] Route ordinary `ScreenshotPNG()` and `ScreenshotJPEG()` through text-aware display-list construction and rasterization when configured; preserve the existing text-free path when no renderer is configured.
+- [x] Add a regression to the existing `display_list_test.go` proving ordinary `ScreenshotPNG()` paints configured glyphs. No new test file.
+- [ ] Run gofmt and focused screenshot/text-layout tests locally.
+- [ ] Verify a CJK-capable font backend before expecting Baidu's Chinese text to render; diagnostic BitmapFont is ASCII-only. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending.
+
+**Next focused commands:**
+
+```bash
+git pull
+gofmt -w browser.go raster.go display_list_test.go
+go test -p 1 . -run '^(TestPageScreenshotUsesConfiguredTextRenderer|TestDisplayListWithTextShaperInterleavesTextAndBlockPaint|TestDisplayListWithTextShaperInterleavesMultipleBlockChildren|TestPageScreenshotWithText|TestPageScreenshot)$' -count=1 -v -timeout=180s
+```
