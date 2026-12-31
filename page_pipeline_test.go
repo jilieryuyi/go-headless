@@ -27414,6 +27414,8 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	page := &Page{}
 	var networkCalls atomic.Int32
 	var resourceTaskCalls atomic.Int32
+	var contextualNetworkCalls atomic.Int32
+	var contextualResourceTaskCalls atomic.Int32
 	page.OnNetworkEvent(func(NetworkEvent) {
 		networkCalls.Add(1)
 	})
@@ -27433,10 +27435,10 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	registered := make(chan []func(), 1)
 	go func() {
 		removeNetwork := page.OnNetworkEventContext(networkCtx, func(NetworkEvent) {
-			networkCalls.Add(1)
+			contextualNetworkCalls.Add(1)
 		})
 		removeResource := page.OnResourceTaskEventContext(resourceCtx, func(ResourceTaskEvent) {
-			resourceTaskCalls.Add(1)
+			contextualResourceTaskCalls.Add(1)
 		})
 		registered <- []func(){removeNetwork, removeResource}
 	}()
@@ -27448,16 +27450,17 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	}
 
 	done := make(chan error, 1)
-	go func() {
+	dispatch := func() error {
 		page.dispatchResourceTaskEvent(ResourceTaskEvent{
 			Type: ResourceTaskEventStarted,
 			Task: ResourceTaskSnapshot{ID: 1, State: "pending"},
 		})
-		done <- page.dispatchNetworkEvent(NetworkEvent{
+		return page.dispatchNetworkEvent(NetworkEvent{
 			Type:    NetworkEventRequestStarted,
 			Request: ResourceRequest{Kind: ResourceKindImage},
 		})
-	}()
+	}
+	go func() { done <- dispatch() }()
 	select {
 	case err := <-done:
 		if err != nil {
@@ -27466,25 +27469,36 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	case <-time.After(time.Second):
 		t.Fatal("observer dispatch blocked behind the Runtime lock")
 	}
-	if got := networkCalls.Load(); got != 2 {
-		t.Fatalf("network observer calls = %d, want 2", got)
+	if got := networkCalls.Load(); got != 1 {
+		t.Fatalf("persistent network observer calls = %d, want 1", got)
 	}
-	if got := resourceTaskCalls.Load(); got != 2 {
-		t.Fatalf("resource task observer calls = %d, want 2", got)
+	if got := resourceTaskCalls.Load(); got != 1 {
+		t.Fatalf("persistent resource task observer calls = %d, want 1", got)
+	}
+	if got := contextualNetworkCalls.Load(); got != 1 {
+		t.Fatalf("context network observer calls = %d, want 1", got)
+	}
+	if got := contextualResourceTaskCalls.Load(); got != 1 {
+		t.Fatalf("context resource task observer calls = %d, want 1", got)
 	}
 	cancelNetwork()
 	cancelResource()
 	for _, remove := range unregister {
 		remove()
 	}
-	if err := page.dispatchNetworkEvent(NetworkEvent{Type: NetworkEventRequestStarted}); err != nil {
+	if err := dispatch(); err != nil {
 		t.Fatalf("dispatch after context cancellation: %v", err)
 	}
-	page.dispatchResourceTaskEvent(ResourceTaskEvent{Type: ResourceTaskEventStarted})
 	if got := networkCalls.Load(); got != 2 {
-		t.Fatalf("network observer ran after cancellation: calls = %d", got)
+		t.Fatalf("persistent network observer calls after cancellation = %d, want 2", got)
 	}
 	if got := resourceTaskCalls.Load(); got != 2 {
-		t.Fatalf("resource task observer ran after cancellation: calls = %d", got)
+		t.Fatalf("persistent resource task observer calls after cancellation = %d, want 2", got)
+	}
+	if got := contextualNetworkCalls.Load(); got != 1 {
+		t.Fatalf("context network observer ran after cancellation: calls = %d", got)
+	}
+	if got := contextualResourceTaskCalls.Load(); got != 1 {
+		t.Fatalf("context resource task observer ran after cancellation: calls = %d", got)
 	}
 }

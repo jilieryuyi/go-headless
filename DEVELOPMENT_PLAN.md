@@ -40039,3 +40039,22 @@ go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRun
 gofmt -w page.go page_pipeline.go page_pipeline_test.go
 go test -p 1 . -run '^(TestPageNetwork.*|TestPageResourceTask.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*|TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock)$' -count=1 -v -timeout=180s
 ```
+
+
+## Eval-safe observer registry — cancellation assertion correction — 2027-01-01
+
+- [x] Read root `debug.log` (Blob SHA `eef71eec70b6a6c6e540cef2113dc2f6412c5537`): formatting succeeded; the Eval/navigation overlap and both tracker tests passed; the expanded observer regression failed because the post-cancellation assertion counted both context-bound and persistent observers together.
+- [x] Confirm the failure is in the regression assertion, not evidence that the canceled observer fired: the test intentionally registers one persistent observer of each kind, and those observers must continue receiving events after the context-bound subscriptions are canceled.
+- [x] Split persistent and context-bound callback counters in the existing regression. Assert persistent observers receive both dispatches, while context-bound observers receive only the pre-cancellation dispatch.
+- [ ] Run `gofmt -w page_pipeline_test.go`.
+- [ ] Re-run the full network/resource-task observer, processor, tracker, and wait API test group with the corrected wildcard pattern.
+- [ ] Inspect all root `debug*.log` results and confirm the tested checkout includes this correction. Ignore CI results.
+
+**Status:** TEST ASSERTION CORRECTED; local validation pending.
+
+**Next focused command:**
+
+```bash
+gofmt -w page_pipeline_test.go
+go test -p 1 . -run '^(TestPageNetwork.*|TestPageResourceTask.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s
+```
