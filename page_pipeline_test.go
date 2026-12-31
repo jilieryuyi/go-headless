@@ -27454,4 +27454,3 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 		t.Fatalf("resource task observer calls = %d, want 1", got)
 	}
 }
-
