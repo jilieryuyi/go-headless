@@ -1218,9 +1218,19 @@ func interpolateGvarIUPAnchorInterval(points []GlyphPoint, xAxis bool, deltas []
 }
 
 func interpolateGvarIUPAnchorIntervalPoints(points []GlyphPoint, xAxis bool, deltas []int64, start, end, x1, x2 int, d1, d2 int64) {
+	if x1 == x2 {
+		for point := start; point < end; point++ {
+			if gvarPointCoordinate(points[point], xAxis) <= x1 {
+				deltas[point] = d1
+			} else {
+				deltas[point] = d2
+			}
+		}
+		return
+	}
 	for point := start; point < end; point++ {
 		x := gvarPointCoordinate(points[point], xAxis)
-		deltas[point] = interpolateGvarIUPCoordinateDelta(x, x1, x2, d1, d2)
+		deltas[point] = interpolateGvarIUPCoordinateDeltaDistinct(x, x1, x2, d1, d2)
 	}
 }
 
