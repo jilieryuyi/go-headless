@@ -6,17 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   8a4213b9b..7bbc03433  main       -> origin/main
-Updating 8a4213b9b..7bbc03433
+   7bc92115c..890fed044  main       -> origin/main
+Updating 7bc92115c..890fed044
 Fast-forward
- DEVELOPMENT_PLAN.md   | 31 ++++++++++++++--
- page_pipeline.go      | 87 ++++++++++++++++++++++++++++++++++++++++----
- page_pipeline_test.go | 99 +++++++++++++++++++++++++++++++++++++++++++++++++--
- 3 files changed, 207 insertions(+), 10 deletions(-)
+ DEVELOPMENT_PLAN.md | 12 ++++++++++++
+ page_pipeline.go    |  4 ++--
+ 2 files changed, 14 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go page_pipeline_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go =====
 
 ===== exit 0 =====
 
@@ -24,11 +27,9 @@ Fast-forward
 === RUN   TestPageResourceTaskEventsReportStartedAndCompletedSnapshots
 --- PASS: TestPageResourceTaskEventsReportStartedAndCompletedSnapshots (0.00s)
 === RUN   TestResourceTaskPublicSnapshotsRedactRequestCredentials
-    page_pipeline_test.go:27123: started event request URL = https://xxxxx:xxxxx@example.test/private.js?access_token=%5BREDACTED%5D&theme=dark&X-Amz-Signature=%5BREDACTED%5D&client_secret=%5BREDACTED%5D, want password- and query-credential-redacted URL
---- FAIL: TestResourceTaskPublicSnapshotsRedactRequestCredentials (0.00s)
+--- PASS: TestResourceTaskPublicSnapshotsRedactRequestCredentials (0.00s)
 === RUN   TestPageResourceTaskEventsReportFailureAndCancellation
-    page_pipeline_test.go:27188: canceled event leaked or lost URL credential redaction: "Get \"https://secret:xxxxx@example.test/private-font.woff2?access_token=%5BREDACTED%5D&keep=1\": context canceled"
---- FAIL: TestPageResourceTaskEventsReportFailureAndCancellation (0.00s)
+--- PASS: TestPageResourceTaskEventsReportFailureAndCancellation (0.00s)
 === RUN   TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot
 --- PASS: TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot (0.00s)
 === RUN   TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot
@@ -37,12 +38,7 @@ Fast-forward
 --- PASS: TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation (0.00s)
 === RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
 --- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.096s
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.090s
 
 ===== exit 0 =====
