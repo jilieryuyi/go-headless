@@ -269,7 +269,7 @@ func (f *pageNetworkHookFetcher) Fetch(ctx context.Context, request ResourceRequ
 		return nil, errors.Join(fetchErr, hookErr)
 	}
 	if hookErr := f.page.dispatchNetworkEvent(NetworkEvent{
-		Type: NetworkEventRequestCompleted, Request: request, Response: cloneResourceResponse(response),
+		Type: NetworkEventRequestCompleted, Request: request, Response: response,
 	}); hookErr != nil {
 		closeResourceResponseBody(response)
 		return nil, fmt.Errorf("goheadless: network completion hook: %w", hookErr)
