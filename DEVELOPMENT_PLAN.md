@@ -7051,11 +7051,11 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4816 — audit fvar minor-version instance-record extensions (2026-12-31)
 
-- [ ] Verify the fvar 1.0 InstanceRecord base sizes: coordinate payload plus four-byte header, with an optional two-byte PostScriptNameID.
-- [ ] Verify the minor-version compatibility rule for extension bytes appended after the known InstanceRecord fields.
-- [ ] Check the ambiguous `minimumInstanceRecordSize + 1` case: reject a partial PostScriptNameID in fvar 1.0, but determine whether a later minor version can use that byte as a compatible extension when the optional PostScriptNameID is absent.
-- [ ] Add regression coverage to the existing `font_test.go`; do not create a new test file.
-- [ ] Change production behavior only if the specification-backed compatibility case is currently rejected.
+- [x] Verify the fvar 1.0 InstanceRecord base sizes: coordinate payload plus four-byte header, with an optional two-byte PostScriptNameID.
+- [x] Verify the minor-version compatibility rule for extension bytes appended after the known InstanceRecord fields.
+- [x] Check the ambiguous `minimumInstanceRecordSize + 1` case: reject a partial PostScriptNameID in fvar 1.0, but accept that byte as a compatible extension in a later minor version when the optional PostScriptNameID is absent.
+- [x] Add regression coverage to the existing `font_test.go`; do not create a new test file.
+- [x] Change production behavior only if the specification-backed compatibility case is currently rejected.
 - [ ] Run focused fvar tests, related variation normalization tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — source inspection shows the parser accepts future minor versions and skips declared record extensions, but unconditionally rejects instance record sizes exactly one byte larger than the coordinate-plus-header minimum. Verify whether that conflicts with the specification's forward-compatible extension rule before modifying the parser.
+**Status:** IN PROGRESS — committed a narrow compatibility fix on `main`: fvar 1.0 still rejects a one-byte partial PostScriptNameID, while later minor versions may use that byte as an extension when the optional ID is absent. Added a regression to the existing `font_test.go`; local verification is pending. The Microsoft fvar specification explicitly permits compatible future minor-version extensions to axis and instance records and defines both optional-PostScriptID base sizes.
