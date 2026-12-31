@@ -449,7 +449,7 @@ func appendInlineGroupPaintCommands(list *DisplayList, box *LayoutBox, group Inl
 			for _, span := range fragment.SourceSpans {
 				clusters = append(clusters, ShapedCluster{
 					Text: span.Text, Advance: span.Width, BreakAfter: span.BreakAfter,
-					GlyphID: span.GlyphID, HasGlyph: span.HasGlyph,
+					GlyphID: span.GlyphID, HasGlyph: span.HasGlyph, Font: span.Font,
 					LigatureComponents: append([]string(nil), span.LigatureComponents...),
 					LigatureSpanContinuation: span.LigatureSpanContinuation,
 					XOffset: span.GlyphXOffset, YOffset: span.GlyphYOffset, YAdvance: span.VerticalAdvance,
