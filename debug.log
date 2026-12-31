@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3b7b384aa..c52d5b1c3  main       -> origin/main
-Updating 3b7b384aa..c52d5b1c3
+   f244a6ee0..c695ee4e0  main       -> origin/main
+Updating f244a6ee0..c695ee4e0
 Fast-forward
- DEVELOPMENT_PLAN.md | 33 +++++++++++++++++++++++++++++++++
- font_gvar.go        | 38 ++++++++++++++++++++++++++++++++++++--
- 2 files changed, 69 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 15 +++++++++++++++
+ font_gvar.go        |  5 +++++
+ 2 files changed, 20 insertions(+)
 
 ===== exit 0 =====
 
@@ -19,7 +19,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples|TestSimpleGlyphOutlineAtVariationKeepsIUPInterpolationInsideEachContour|TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage|TestOpenTypeGvarTupleApplicationToOutline)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage|TestOpenTypeGvarTupleApplicationToOutline|TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples|TestSimpleGlyphOutlineAtVariationKeepsIUPInterpolationInsideEachContour)$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarTupleApplicationToOutline
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
@@ -68,11 +68,7 @@ Fast-forward
     font_test.go:77625: sparse tuple allocations grew with tuple count: one=11, eight=15
 --- FAIL: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.085s
+FAIL	github.com/jilieryuyi/go-headless	0.083s
 FAIL
 
 ===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
-
-===== exit 0 =====
