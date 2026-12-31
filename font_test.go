@@ -48121,13 +48121,13 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 			touched []bool
 		}{
 			{
-				name: "two anchors with wraparound",
-				points: []GlyphPoint{{X: 5, Y: 0}, {X: 0, Y: 8}, {X: 10, Y: 4}, {X: 5, Y: 8}, {X: 2, Y: 2}},
+				name:    "two anchors with wraparound",
+				points:  []GlyphPoint{{X: 5, Y: 0}, {X: 0, Y: 8}, {X: 10, Y: 4}, {X: 5, Y: 8}, {X: 2, Y: 2}},
 				touched: []bool{false, true, false, false, true},
 			},
 			{
-				name: "multiple anchors with coincident and descending coordinates",
-				points: []GlyphPoint{{X: 5, Y: 9}, {X: 5, Y: 3}, {X: 8, Y: 7}, {X: 1, Y: 7}, {X: 4, Y: 0}, {X: 9, Y: 4}},
+				name:    "multiple anchors with coincident and descending coordinates",
+				points:  []GlyphPoint{{X: 5, Y: 9}, {X: 5, Y: 3}, {X: 8, Y: 7}, {X: 1, Y: 7}, {X: 4, Y: 0}, {X: 9, Y: 4}},
 				touched: []bool{true, false, false, true, false, true},
 			},
 		}
