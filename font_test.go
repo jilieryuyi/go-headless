@@ -48452,6 +48452,12 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		if got := gvarSparseActiveContourCapacity(phantomOnly, 8, 6); got != 0 {
 			t.Fatalf("capacity for phantom-only points = %d, want 0", got)
 		}
+		outlineThenPhantoms := []decodedGvarTupleVariation{{
+			points: []uint16{1, 1, 3, 8, 9, 10, 11, 11},
+		}}
+		if got := gvarSparseActiveContourCapacity(outlineThenPhantoms, 8, 6); got != 2 {
+			t.Fatalf("capacity with a phantom-only suffix = %d, want 2", got)
+		}
 	})
 	t.Run("reusable active contour buffers use disjoint shared storage", func(t *testing.T) {
 		touched, previous := newGvarSparseActiveContourBuffers(3)
