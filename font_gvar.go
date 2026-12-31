@@ -2141,11 +2141,15 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				if accumX == nil {
 					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(4)
 				}
+				// Sparse point numbers use the glyph-wide domain (outline
+				// points followed by four phantom points), while these compact
+				// accumulators contain only the phantom-point domain.
+				accumulatorPoint := point - len(flat)
 				if dx != 0 {
-					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
+					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, accumulatorPoint, dx, scalar)
 				}
 				if dy != 0 {
-					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, dy, scalar)
+					accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, accumulatorPoint, dy, scalar)
 				}
 			}
 			continue
