@@ -4238,7 +4238,6 @@ func (p *Page) Close() error {
 	}
 	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
 	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
-	close(closeDone)
 	return nil
 }
 
