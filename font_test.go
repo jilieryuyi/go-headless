@@ -76536,7 +76536,7 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 
 func TestRoundExactFloat64SumDoesNotMutateInput(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name  string
 		value *big.Rat
 	}{
 		{name: "normal", value: new(big.Rat).SetFrac(big.NewInt(7), big.NewInt(3))},
