@@ -2032,13 +2032,22 @@ func newGvarSparseDeltaBuffers(pointCount int) ([]int64, []int64) {
 // stays outside the outline point domain. Empty sparse tuples are harmless:
 // their validated point stream cannot contribute or require IUP workspaces.
 func gvarTuplesCanUseCompactPhantomAccumulator(tuples []decodedGvarTupleVariation, outlinePointCount int) bool {
-	if len(tuples) == 0 {
+	if len(tuples) == 0 || outlinePointCount < 0 {
 		return false
 	}
 	for i := range tuples {
 		tuple := &tuples[i]
-		if tuple.allPoints || (len(tuple.points) > 0 && int(tuple.points[0]) < outlinePointCount) {
+		if tuple.allPoints || len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
 			return false
+		}
+		// Sparse outline entries with zero deltas cannot affect IUP: they are
+		// equivalent to absent anchors. Ignore them when selecting the
+		// accumulator domain so phantom-only contributions can stay compact.
+		for pointIndex, point := range tuple.points {
+			if int(point) < outlinePointCount &&
+				(tuple.xDeltas[pointIndex] != 0 || tuple.yDeltas[pointIndex] != 0) {
+				return false
+			}
 		}
 	}
 	return true
