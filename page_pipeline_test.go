@@ -4236,6 +4236,60 @@ func TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing(t *te
 	}
 }
 
+func TestPageSetStylesheetProcessorControlsImportDiscovery(t *testing.T) {
+	var themeRequests int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/main.css'></head><body><p class='target'>x</p></body></html>")
+		case "/main.css":
+			// Deliberately omit a textual @import. The configured processor
+			// supplies the import metadata for this stylesheet.
+			_, _ = io.WriteString(w, ".target { color: red; }")
+		case "/theme.css":
+			themeRequests++
+			_, _ = io.WriteString(w, ".target { background-color: blue; }")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "css-processor-import-discovery")
+	processor := &recordingStylesheetProcessor{
+		delegate: cssStylesheetProcessor{},
+		importsByPath: map[string][]CSSImport{
+			"/main.css": {{URL: "/theme.css", Media: "all"}},
+		},
+	}
+	if err := page.SetStylesheetProcessor(processor); err != nil {
+		t.Fatalf("SetStylesheetProcessor: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if themeRequests != 1 {
+		t.Fatalf("custom parser import requests = %d, want 1", themeRequests)
+	}
+	seenTheme := false
+	for _, parsedURL := range processor.parsedURLs {
+		if parsedURL == "/theme.css" {
+			seenTheme = true
+			break
+		}
+	}
+	if !seenTheme {
+		t.Fatalf("custom parser import was not parsed; parsed URLs: %v", processor.parsedURLs)
+	}
+	style, err := page.Document().ComputedStyle(".target")
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
+	if got, ok := style.Get("background-color"); !ok || got != "blue" {
+		t.Fatalf("imported background-color = %q, present=%v; want blue", got, ok)
+	}
+}
+
 func TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages(t *testing.T) {
 	if err := (*Page)(nil).SetStylesheetProcessor(cssStylesheetProcessor{}); err == nil {
 		t.Fatal("nil Page accepted a stylesheet processor")
@@ -18936,15 +18990,25 @@ func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
 }
 
 type recordingStylesheetProcessor struct {
-	delegate   StylesheetProcessor
-	parsedURLs []string
+	delegate      StylesheetProcessor
+	parsedURLs    []string
+	importsByPath map[string][]CSSImport
 }
 
 func (p *recordingStylesheetProcessor) ParseStylesheet(ctx context.Context, source string, href *url.URL) (*StylesheetModel, error) {
 	if href != nil {
 		p.parsedURLs = append(p.parsedURLs, href.Path)
 	}
-	return p.delegate.ParseStylesheet(ctx, source, href)
+	model, err := p.delegate.ParseStylesheet(ctx, source, href)
+	if err != nil || model == nil {
+		return model, err
+	}
+	if href != nil {
+		if imports, ok := p.importsByPath[href.Path]; ok {
+			model.Imports = append([]CSSImport(nil), imports...)
+		}
+	}
+	return model, nil
 }
 
 // TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing ensures

@@ -4030,7 +4030,27 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		return "", fmt.Errorf("goheadless: CSS @import nesting exceeds limit %d", maxCSSImportDepth)
 	}
 
-	imports := parseCSSImportPrelude(source)
+	if processor == nil || isNilStylesheetProcessor(processor) {
+		return "", errors.New("goheadless: CSS import expansion requires a stylesheet processor")
+	}
+	// The configured processor owns stylesheet syntax interpretation,
+	// including the @import list. Do not silently fall back to the built-in
+	// prelude scanner here: doing so would make custom parser implementations
+	// observable for parsing but ineffective for resource discovery.
+	parsed, parseErr := processor.ParseStylesheet(ctx, source, baseURL)
+	if parseErr != nil {
+		if ctx.Err() != nil {
+			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), ctx.Err())
+		}
+		return "", fmt.Errorf("goheadless: inspect CSS imports in %s: %w", baseURL.Redacted(), parseErr)
+	}
+	if err := ctx.Err(); err != nil {
+		return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
+	}
+	if parsed == nil {
+		return "", fmt.Errorf("goheadless: inspect CSS imports in %s: stylesheet processor returned an empty model", baseURL.Redacted())
+	}
+	imports := append([]CSSImport(nil), parsed.Imports...)
 	type importPlan struct {
 		resolved     *url.URL
 		key          string

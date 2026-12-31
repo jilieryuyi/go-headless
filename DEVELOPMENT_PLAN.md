@@ -39219,3 +39219,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending. This stage makes the existing StylesheetProcessor extension point public and safe to configure before navigation; it does not duplicate CSS parsing in the generic post-download observer chain.
 
 **Next focused command:** go test -p 1 . -run '^(TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing|TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages|TestCSSStylesheetProcessorExtractsImportPrelude|TestNavigateLoadsNestedCSSImports|TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing|TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing|TestPageCloseCancelsInFlightResourceProcessor|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult|TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation)$' -count=1 -v -timeout=180s.
+
+
+## Resource Loading Stage 2AH — honor configured stylesheet import metadata (2027-01-01)
+
+- [x] Trace the public Page.SetStylesheetProcessor path through external stylesheets, recursive @import expansion, embedded styles, and child-frame styles.
+- [x] Fix import expansion to consume the configured StylesheetProcessor's Imports result instead of bypassing it with the built-in parseCSSImportPrelude scanner.
+- [x] Preserve context cancellation, reject nil/typed-nil processors and nil parse models, and clone the import slice before processing.
+- [x] Add a regression to the existing page_pipeline_test.go proving a configured parser can supply an import absent from the raw CSS source and that the imported stylesheet participates in the computed cascade.
+- [ ] Run gofmt and the focused CSS parser/import/navigation regressions against the resulting commit; inspect all root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+
+**Status:** IN_PROGRESS — production fix and focused regression are committed; local verification is pending. The previous root debug.log is stale relative to the current source and is not accepted as evidence for this stage.
+
+**Acceptance:** Every stylesheet import used by navigation is discovered from the configured StylesheetProcessor's parsed model. A custom processor's import list is authoritative, and parse failures, nil models, and cancellation remain explicit.
