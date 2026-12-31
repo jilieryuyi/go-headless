@@ -40354,3 +40354,21 @@ git pull
 gofmt -w page_pipeline.go browser_test.go
 go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
 ```
+
+
+## WithHeaders 严格校验 HTTP 字段名 — 2027-01-01
+
+- [x] 根据本地失败反馈定位：`http.CanonicalHeaderKey` 会对含空格的非法字段名原样返回，不能单独充当校验器。
+- [x] 按 RFC 9110 `field-name` token 字符集校验 Header 名称，拒绝空名称、空格、斜杠及非 ASCII/非法标点；保留合法大小写规范化行为。
+- [x] 在现有 `page_pipeline_test.go` 扩充非法字段名回归用例，不新增测试文件。
+- [ ] 本地运行 WithHeaders 选项、资源请求 Header 传播及 Chrome 默认 Header 聚焦测试。
+- [ ] 继续忽略 CI 结果；本轮仅依据用户本地测试反馈推进。
+
+**Status:** FIX COMMITTED; local validation pending.
+
+**Next focused command:**
+
+```bash
+gofmt -w browser.go page_pipeline_test.go
+go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
+```
