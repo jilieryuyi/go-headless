@@ -728,6 +728,32 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 	return scalar, nil
 }
 
+// sameGvarTupleScalarRegion reports whether two decoded tuples share the
+// same support region. Consecutive tuples with identical regions have the
+// same scalar for a given coordinate vector and can reuse its evaluation.
+func sameGvarTupleScalarRegion(a, b *decodedGvarTupleVariation) bool {
+	if a == nil || b == nil || a.intermediateRegion != b.intermediateRegion ||
+		len(a.peak) != len(b.peak) || len(a.start) != len(b.start) || len(a.end) != len(b.end) {
+		return false
+	}
+	for i := range a.peak {
+		if a.peak[i] != b.peak[i] {
+			return false
+		}
+	}
+	for i := range a.start {
+		if a.start[i] != b.start[i] {
+			return false
+		}
+	}
+	for i := range a.end {
+		if a.end[i] != b.end[i] {
+			return false
+		}
+	}
+	return true
+}
+
 func (tuple *decodedGvarTupleVariation) scalarAt(coordinates []float64) (float64, error) {
 	if tuple == nil {
 		return 0, errors.New("goheadless: nil decoded gvar tuple")
@@ -1465,11 +1491,21 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
 	var sparseContourTouched []bool
+	var previousScalarTuple *decodedGvarTupleVariation
+	var previousScalar float64
+	previousScalarValid := false
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
-		scalar, err := tuple.scalarAt(coordinates)
-		if err != nil {
-			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d scalar: %w", tupleIndex, err)
+		var scalar float64
+		if previousScalarValid && sameGvarTupleScalarRegion(previousScalarTuple, tuple) {
+			scalar = previousScalar
+		} else {
+			var err error
+			scalar, err = tuple.scalarAt(coordinates)
+			if err != nil {
+				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d scalar: %w", tupleIndex, err)
+			}
+			previousScalarTuple, previousScalar, previousScalarValid = tuple, scalar, tuple != nil
 		}
 		if scalar == 0 {
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
