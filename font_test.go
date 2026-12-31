@@ -47697,6 +47697,36 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("phantom-only expanded deltas = %#v, want %#v", result, want)
 		}
 	})
+	t.Run("non-empty outline phantom-only sparse tuples avoid contour workspaces", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 10, Y: 20, OnCurve: true},
+			{X: 30, Y: 40},
+		}}}
+		tuples := []decodedGvarTupleVariation{{
+			peak: []float64{1}, points: []uint16{2, 2, 4, 5},
+			xDeltas: []int16{3, 4, -5, 6},
+			yDeltas: []int16{-1, -2, 9, 10},
+		}}
+		var got GlyphOutline
+		var phantom [4]GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			got, phantom, err = applyGvarTupleVariationsToOutline(outline, tuples, []float64{1})
+			if err != nil {
+				t.Fatalf("apply phantom-only sparse tuple to non-empty outline: %v", err)
+			}
+		})
+		if allocs != 3 {
+			t.Fatalf("phantom-only sparse application allocations = %v, want flattened points, contour headers, and tuple accumulators only", allocs)
+		}
+		if !reflect.DeepEqual(got, outline) {
+			t.Fatalf("phantom-only sparse tuple changed outline: got %#v, want %#v", got, outline)
+		}
+		wantPhantom := [4]GlyphPoint{{X: 7, Y: -3}, {}, {X: -5, Y: 9}, {X: 6, Y: 10}}
+		if phantom != wantPhantom {
+			t.Fatalf("phantom-only sparse deltas = %#v, want %#v", phantom, wantPhantom)
+		}
+	})
 	t.Run("outline flattening preserves exact contour boundaries", func(t *testing.T) {
 		outline := GlyphOutline{Contours: [][]GlyphPoint{
 			{{X: 1, Y: 2, OnCurve: true}, {X: 3, Y: 4}},
