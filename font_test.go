@@ -76392,6 +76392,35 @@ func TestExactFloat64SumRoundsNormalRangeTiesToEven(t *testing.T) {
 	}
 }
 
+func TestExactFloat64SumRoundsAcrossNormalBinadeTransitions(t *testing.T) {
+	for _, sign := range []int64{1, -1} {
+		for _, exponent := range []uint{uint(1023), uint(1024), uint(1025), uint(923), uint(1123)} {
+			upperBits := uint64(exponent) << 52
+			t.Run(fmt.Sprintf("sign_%d/exponent_%d", sign, exponent), func(t *testing.T) {
+				lower := math.Float64frombits(upperBits - 1)
+				upper := math.Float64frombits(upperBits)
+				lowerRat := new(big.Rat).SetFloat64(lower)
+				upperRat := new(big.Rat).SetFloat64(upper)
+				midpointRat := new(big.Rat).Add(lowerRat, upperRat)
+				midpointRat.Quo(midpointRat, big.NewRat(2, 1))
+
+				midpoint := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+				midpoint.SetRat(midpointRat)
+				wantBits := upperBits
+				if sign < 0 {
+					midpoint.Neg(midpoint)
+					wantBits |= uint64(1) << 63
+				}
+				got := exactFloat64Sum(0, 0, midpoint)
+				if math.Float64bits(got) != wantBits {
+					t.Fatalf("normal binade transition tie = %.17g (%016x), want %016x",
+						got, math.Float64bits(got), wantBits)
+				}
+			})
+		}
+	}
+}
+
 func TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms(t *testing.T) {
 	// Each of 65,535 ItemVariationData slots can contribute one product
 	// residual and one summation residual. Exercise the full 131,070-term
