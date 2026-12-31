@@ -25676,6 +25676,42 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 		if got != smallest {
 			t.Fatalf("evaluateDelta after subnormal signed cancellation = %.17g, want %.17g", got, smallest)
 		}
+	t.Run("compensated accumulation preserves a negative subnormal term between large cancellations", func(t *testing.T) {
+		const largeCount = 32767
+		regionIndices := make([]uint16, 0, largeCount*2+1)
+		deltas := make([]int32, 0, largeCount*2+1)
+		for i := 0; i < largeCount; i++ {
+			regionIndices = append(regionIndices, 0)
+			deltas = append(deltas, math.MaxInt32)
+		}
+		regionIndices = append(regionIndices, 1)
+		deltas = append(deltas, -1)
+		for i := 0; i < largeCount; i++ {
+			regionIndices = append(regionIndices, 0)
+			deltas = append(deltas, -math.MaxInt32)
+		}
+
+		smallest := math.SmallestNonzeroFloat64
+		store := &itemVariationStore{
+			AxisCount: 1,
+			Regions: []variationRegion{
+				{Axes: []variationRegionAxis{{Start: 0, Peak: smallest, End: 1}}},
+				{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
+			},
+			Data: []itemVariationData{{
+				RegionIndices: regionIndices,
+				Deltas:        [][]int32{deltas},
+			}},
+		}
+		got, err := store.evaluateDelta(0, 0, []float64{smallest})
+		if err != nil {
+			t.Fatalf("evaluateDelta with negative subnormal cancellation residual: %v", err)
+		}
+		if got != -smallest {
+			t.Fatalf("evaluateDelta after negative subnormal signed cancellation = %.17g, want %.17g", got, -smallest)
+		}
+	})
+
 	})
 
 }
