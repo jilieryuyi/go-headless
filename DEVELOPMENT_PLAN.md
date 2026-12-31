@@ -7870,6 +7870,6 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `font_test.go` regression coverage with exact rational values one quarter of a minimum-subnormal unit below and above each of the two large Stage 4879 halfway points.
 - [ ] Run gofmt, the focused Stage 4880 regression, Stage 4859–4879 exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `becae9d637e7f0024df99eec284de8664ebfa766`. The new matrix covers 2 large tie significands × 2 adjacent sides × 2 signs × 4 input rounding modes = 32 leaf combinations. No production behavior change, new test file, or dependency was added.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commits: `becae9d637e7f0024df99eec284de8664ebfa766` (test addition) and `10e40fb3f0cbc380a5e8eaf477b9e8523e514795` (gofmt field alignment). The new matrix covers 2 large tie significands × 2 adjacent sides × 2 signs × 4 input rounding modes = 32 leaf combinations. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Exact values immediately adjacent to large subnormal halfway points round to the expected lower or upper representable subnormal for both signs, independent of input rounding-mode metadata.
