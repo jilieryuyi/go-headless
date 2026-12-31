@@ -6,17 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4a3659fd5..e1ae83902  main       -> origin/main
-Updating 4a3659fd5..e1ae83902
+   6a0b2ba5a..15e12d3e2  main       -> origin/main
+Updating 6a0b2ba5a..15e12d3e2
 Fast-forward
- DEVELOPMENT_PLAN.md   | 24 ++++++++++++++++++------
- page_pipeline.go      |  2 ++
- page_pipeline_test.go | 12 +++++++++++-
- 3 files changed, 31 insertions(+), 7 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_pipeline.go =====
+ DEVELOPMENT_PLAN.md   | 15 ++++++++++++++-
+ page_pipeline.go      |  3 ++-
+ page_pipeline_test.go |  8 ++++++--
+ 3 files changed, 22 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -45,7 +41,7 @@ Fast-forward
     page_test.go:45361: Browser.Close returned while both contexts were still cleaning up: <nil>
 FAIL
 exit status 1
-FAIL	github.com/jilieryuyi/go-headless	38.517s
+FAIL	github.com/jilieryuyi/go-headless	38.787s
 
 ===== exit 1 =====
 
@@ -71,6 +67,6 @@ FAIL	github.com/jilieryuyi/go-headless	38.517s
 === RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
 --- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.108s
+ok  	github.com/jilieryuyi/go-headless	0.098s
 
 ===== exit 0 =====
