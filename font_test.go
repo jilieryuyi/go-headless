@@ -76201,6 +76201,44 @@ func TestOpenTypeGvarTuplePayloadExtentPreservesSource(t *testing.T) {
 	})
 }
 
+func TestItemVariationStoreNormalizesZeroContributionSign(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		deltas []int32
+	}{
+		{name: "negative zero contributions", deltas: []int32{-1, -2, -3}},
+		{name: "mixed zero contributions", deltas: []int32{-1, 2, -3}},
+		{name: "positive zero contributions", deltas: []int32{1, 2, 3}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			regionIndices := make([]uint16, len(tc.deltas))
+			for i := range regionIndices {
+				regionIndices[i] = 0
+			}
+			store := &itemVariationStore{
+				AxisCount: 1,
+				Regions: []variationRegion{{
+					Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}},
+				}},
+				Data: []itemVariationData{{
+					RegionIndices: regionIndices,
+					Deltas:        [][]int32{tc.deltas},
+				}},
+			}
+			// The coordinate is outside the support region, so every
+			// contribution is zero. Negative deltas specifically produce
+			// negative-zero products (delta * +0).
+			got, err := store.evaluateDelta(0, 0, []float64{-1})
+			if err != nil {
+				t.Fatalf("evaluate zero-contribution ItemVariationStore row: %v", err)
+			}
+			if bits := math.Float64bits(got); bits != 0 {
+				t.Fatalf("zero-contribution result = %016x, want positive zero", bits)
+			}
+		})
+	}
+}
+
 func TestItemVariationStorePreservesSecondLevelResidualAcrossCancellation(t *testing.T) {
 	const baseSlots = 32769
 	const maxDelta = int32(1<<31 - 1)
