@@ -4455,15 +4455,17 @@ type resourceTaskSnapshot struct {
 // recently started Page navigation. Request URL and headers are copied; parser
 // node references are intentionally omitted.
 type ResourceTaskSnapshot struct {
-	NavigationID    uint64
-	ID              uint64
-	Request         ResourceRequest
-	State           string
-	Err             string
-	FinalURL        *url.URL
-	StatusCode      int
-	ContentType     string
-	BytesReceived   int64
+	NavigationID uint64
+	ID           uint64
+	Request      ResourceRequest
+	State        string
+	Err          string
+	FinalURL     *url.URL
+	StatusCode   int
+	ContentType  string
+	BytesReceived int64
+	// ProcessingState is not_started until a response enters the processor pipeline.
+	// It then reports completed, failed, or canceled independently of State.
 	ProcessingState string
 	ProcessingErr   string
 	ProcessorsRun   int
@@ -4585,7 +4587,7 @@ func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*R
 	t.nextID++
 	id := t.nextID
 	t.pending++
-	started := resourceTaskSnapshot{ID: id, Request: cloneResourceRequest(request), State: resourceTaskPending}
+	started := resourceTaskSnapshot{ID: id, Request: cloneResourceRequest(request), State: resourceTaskPending, ProcessingState: "not_started"}
 	t.tasks = append(t.tasks, started)
 	page, navigationID := t.page, t.navigationID
 	t.mu.Unlock()

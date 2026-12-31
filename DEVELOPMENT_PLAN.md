@@ -39306,7 +39306,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Extend the existing resource processor panic regression to verify the detailed error survives in both tracker and public Page.ResourceTasks snapshots.
 - [ ] Run gofmt and the focused processor failure, task snapshot/event, fetch, and public wait regressions against this exact source commit. Inspect every root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
 
-**Status:** IN_PROGRESS — production and regression changes committed; local verification pending.
+**Status:** VERIFIED — the user-provided root debug.log records all 10 focused processor, task event/snapshot, and public wait tests passing after the tracker publication fixture was corrected. The terminal failure event exposes the same sanitized ProcessingErr as the public snapshot.
 
 **Acceptance:** A caller inspecting a ResourceTaskSnapshot can identify whether processing failed, how many processors ran, and the sanitized processing failure reason independently of the task's overall terminal error.
 
@@ -39315,9 +39315,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Read the root debug.log and identify the single failing focused test: the tracker was only attached to the processing context, not published as the Page's latest-navigation tracker, so the public ResourceTasks accessor correctly returned nil.
 - [x] Correct the existing regression fixture to publish the tracker under navigation.mu before asserting the public snapshot; document the public diagnostic fields and processor count semantics.
-- [ ] Re-run gofmt and the same focused processor/event/snapshot/wait test set against the corrected source commit; inspect all root debug*.log and correlate Blob SHA and test timestamp. Ignore CI.
+- [x] Re-run gofmt and the focused processor/event/snapshot/wait test set against the corrected source commit; root debug.log Blob SHA ff4eb0f84ca250fedd826183250fafe324bfb28f (2,862 bytes) records the corrected processor fixture and all 10 tests passing.
 
-**Status:** IN_PROGRESS — prior run had 7 passing tests and 1 fixture failure; fixture correction committed, rerun required.
+**Status:** VERIFIED — the rerun passed all 10 selected tests; the previously failing public snapshot assertion now publishes the tracker through the same synchronization boundary as production navigation.
 
 **Acceptance:** The test verifies ProcessingErr through Page.ResourceTasks after the tracker is published using the same synchronization boundary as production navigation.
 
@@ -39326,8 +39326,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Extend the processor failure regression to assert the sanitized ProcessingErr also appears on the terminal ResourceTaskEventFailed event, not only Page.ResourceTasks.
 - [x] Keep coverage in the existing page_pipeline_test.go module test file.
-- [ ] Run gofmt and the focused processor failure/event/snapshot/wait tests after the tracker fixture correction; inspect all root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+- [x] Run gofmt and the focused processor failure/event/snapshot/wait tests after the tracker fixture correction; root debug.log Blob SHA ff4eb0f84ca250fedd826183250fafe324bfb28f records all 10 tests passing.
 
-**Status:** IN_PROGRESS — regression coverage now checks internal snapshots, the public Page snapshot, and terminal event propagation; verification pending.
+**Status:** VERIFIED — the passing focused regression confirms processor failure diagnostics in internal snapshots, public Page snapshots, and terminal task events.
 
 **Acceptance:** Processor failure diagnostics are consistently available from all three resource-task observation surfaces without exposing unsanitized error details.
+
+
+## Resource Loading Stage 2AO — distinguish transport failure from skipped resource processing (2027-01-01)
+
+- [x] Initialize every resource task's ProcessingState to the explicit value `not_started` when its fetch begins.
+- [x] Preserve `not_started` when transport fails or is canceled before a response reaches the processor pipeline; successful responses still transition to completed, failed, or canceled.
+- [x] Document the public ProcessingState lifecycle and extend the existing task-event regression to cover failed-before-response and canceled-before-response outcomes.
+- [ ] Run gofmt and the focused resource task event, processor, snapshot, and wait regressions against this exact source commit; inspect all root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+
+**Status:** IN PROGRESS — explicit skipped-processing state and transport-terminal regression coverage are committed; local verification pending.
+
+**Acceptance:** Consumers can distinguish a task whose transport never delivered a response from one that entered processing and completed, failed, or was canceled, without interpreting an empty string as an implicit state.

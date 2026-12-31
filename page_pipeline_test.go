@@ -27084,8 +27084,14 @@ func TestPageResourceTaskEventsReportFailureAndCancellation(t *testing.T) {
 	if events[1].Task.State != "failed" || events[1].Task.Err == "" {
 		t.Fatalf("failed event = %#v", events[1].Task)
 	}
+	if events[1].Task.ProcessingState != "not_started" || events[1].Task.ProcessorsRun != 0 {
+		t.Fatalf("failed-before-response processing outcome = %#v, want not_started/0", events[1].Task)
+	}
 	if events[3].Task.State != "canceled" || events[3].Task.Err == "" {
 		t.Fatalf("canceled event = %#v", events[3].Task)
+	}
+	if events[3].Task.ProcessingState != "not_started" || events[3].Task.ProcessorsRun != 0 {
+		t.Fatalf("canceled-before-response processing outcome = %#v, want not_started/0", events[3].Task)
 	}
 }
 
