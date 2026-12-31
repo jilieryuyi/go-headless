@@ -39079,3 +39079,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. The state check and observer insertion share the lifecycle mutex, so shutdown cannot begin between checking the state and registering a wait that can no longer be satisfied.
 
 **Next focused command:** go test -p 1 . -run '^(TestPageWaitForLifecycleEventRejectsInvalidInputs|TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing|TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose)$' -count=1 -v -timeout=180s.
+
+
+## Page Lifecycle Stage 2W — context-bound network event subscriptions (2027-01-01)
+
+- [x] Add Page.OnNetworkEventContext(ctx, callback) with idempotent unregistration and automatic cancellation through context.AfterFunc.
+- [x] Store network observers as stable entries with atomic active state, allowing cancellation to suppress callbacks still pending in a dispatch snapshot without holding the Page callback lock during user code.
+- [x] Preserve the existing OnNetworkEvent API and callback snapshot isolation; already-running callbacks may finish after cancellation.
+- [x] Add focused cancellation, idempotence, and already-canceled-context coverage to the existing page_pipeline_test.go; do not add a test file.
+- [ ] Re-run the Stage 2U/2V lifecycle wait regressions and the Stage 2W network observer regression; inspect all root-level debug*.log and correlate the test result with the exact source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The previous lifecycle wait feedback exposed a test-only compile error: Stage 2V referenced a helper scoped to a different test. The regression now performs its own bounded observer-registration wait. Network event observers now have the same context-owned cleanup option as Page lifecycle observers.
