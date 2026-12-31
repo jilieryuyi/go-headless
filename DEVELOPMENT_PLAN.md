@@ -7435,6 +7435,6 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Assert each slot contributes independently; for scalar 0.5 and deltas 8 and 4, the expected total is 6.
 - [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it to the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — added `repeated region indices accumulate each delta slot` to the existing ItemVariationStore regression test in code commit `38abbe56ea4468262d6052b5e576352f0cb7233d`. Local validation pending. No production code or new test file was added; CI ignored.
+**Status:** IN PROGRESS — added `repeated region indices accumulate each delta slot` to the existing ItemVariationStore regression test. The initial insertion commit `38abbe56ea4468262d6052b5e576352f0cb7233d` placed it in an unrelated test; corrected its location in follow-up code commit `d01fe065ac4bc9052ffa999f739721b22bc279b5`. The same correction also normalized the preceding Stage 4841 subtest to a sibling under the intended parent test. Local validation pending. No production code or new test file was added; CI ignored.
 
 **Acceptance:** Repeated RegionIndex entries are evaluated independently and all their delta-slot contributions are included in the accumulated result.
