@@ -7552,11 +7552,21 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4852 — audit precision limits of the Neumaier correction accumulator (2026-12-31)
 
 - [x] Analyze whether the secondary `compensation` accumulator in `itemVariationStore.evaluateDelta` can itself lose representable residuals when correction terms have substantially different magnitudes.
-- [x] Derive a deterministic ItemVariationStore input using valid normalized coordinates, region supports, and int32 deltas; do not add a speculative regression.
+- [x] Derive a deterministic ItemVariationStore input using valid normalized coordinates, region supports, and int32 deltas.
 - [x] Add the 65,535-slot regression to the existing ItemVariationStore test in `font_test.go`; use 32,767 positive and 32,767 matching negative large contributions with one smallest-subnormal contribution between them.
 - [x] Add a second Neumaier compensation level for the correction terms and return the primary sum, first correction sum, and second correction residual in that order.
-- [ ] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
 
-**Status:** IN PROGRESS — implementation and regression committed on `main`; local validation is pending. The reproducible case uses two axes: one region contributes `math.MaxInt32 * 0.1` for each large slot, while a second region contributes `math.SmallestNonzeroFloat64` once. Ordinary accumulation of the first-level Neumaier corrections loses the subnormal while those corrections later cancel. A second compensated accumulator retains that residual. No new test file or dependency was added.
+**Status:** VERIFIED — the only root `debug*.log` file was `debug.log` (Blob SHA `ebd7d04dcb580e6075153a190727ec1c4434cc12`, 25,556,542 bytes). Its `git pull` fast-forwarded from `70bf21b80` to tested commit `63f41eed7be13b8ae7b3421ad23c9df8693975a6`, including production fix `90b77d39f73ddd9694fbdaba926e29b909c69760` and regression `6fe7960e2a043bb44ecb3dd9df51fa487b3622bc`. Gofmt, `go vet ./...`, focused ItemVariationStore test, related Variation tests, and full local JSONL suite all exited 0. The focused test explicitly passed `secondary_compensation_preserves_a_subnormal_residual_across_large_correction_cancellation`, as well as the earlier positive/negative mixed-subnormal cases. Full suite: 18,710 run events, 18,714 pass events (including package-level PASS events), 7 skips, 0 failures, and 0 malformed JSONL records. Full-suite window: 2026-12-31T11:15:29.2641852+08:00–2026-12-31T11:16:03.8557752+08:00. The log collection commit is `cfa2e0853d1608f99df7c73b3542ef57bfd8b64b`. CI results ignored; no new test file or dependency was added.
 
 **Acceptance:** The 65,535-slot evaluation returns exactly the smallest positive subnormal after large signed contributions and their first-level correction terms cancel.
+
+
+## Font Stage 4853 — audit final compensated-sum combination (2026-12-31)
+
+- [ ] Analyze whether the final expression `(result + compensation) + compensationCompensation` can discard a representable residual because the intermediate combination rounds before the second correction is added.
+- [ ] Derive a deterministic sequence within the ItemVariationData 65,535-region-slot and int32-delta limits; verify the failure numerically before adding a regression.
+- [ ] If a failure is established, add the smallest counterexample to the existing ItemVariationStore test and use a justified final reduction strategy; otherwise record the numerical bound and proceed without speculative production changes.
+- [ ] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate the tested baseline. Ignore CI.
+
+**Status:** IN PROGRESS — investigation only. Stage 4852 established that compensation terms need their own compensated accumulation. The final three-component reduction is now the next boundary to audit; no additional production change is justified until a reproducible case is derived.
