@@ -26671,7 +26671,10 @@ func (f resourceTaskTestFetcher) Fetch(ctx context.Context, request ResourceRequ
 	if f.err != nil {
 		return nil, f.err
 	}
-	return &ResourceResponse{Request: request, Body: []byte("resource")}, nil
+	return &ResourceResponse{
+		Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK,
+		Header: http.Header{"Content-Type": []string{"text/css"}}, Body: []byte("resource"),
+	}, nil
 }
 
 func TestFetchResourceTracksNavigationTaskOutcomes(t *testing.T) {
@@ -26723,6 +26726,10 @@ func TestFetchResourceTracksNavigationTaskOutcomes(t *testing.T) {
 	}
 	if tasks[0].StatusCode != response.StatusCode || tasks[0].ContentType != response.Header.Get("Content-Type") {
 		t.Fatalf("tracked response metadata = status %d content-type %q, want status %d content-type %q", tasks[0].StatusCode, tasks[0].ContentType, response.StatusCode, response.Header.Get("Content-Type"))
+	}
+	tasks[0].FinalURL.Host = "mutated.example"
+	if got := tracker.snapshot()[0].FinalURL.Host; got != requestURL.Host {
+		t.Fatalf("mutating returned task URL changed tracker state: host = %q", got)
 	}
 }
 

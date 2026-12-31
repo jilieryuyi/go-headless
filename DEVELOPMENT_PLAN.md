@@ -39259,3 +39259,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — response metadata is now connected to the resource task lifecycle; local verification pending.
 
 **Acceptance:** Completed or processor-failed fetch tasks expose final URL, HTTP status, Content-Type, and received bytes through isolated snapshots/events; failed-before-response and canceled-before-response tasks keep zero-value response metadata.
+
+
+## Resource Loading Stage 2AK — validate response-aware resource task snapshots (2027-01-01)
+
+- [x] Give the resource-task test fetcher deterministic final URL, HTTP status, Content-Type, and body metadata.
+- [x] Assert the task snapshot exposes those response fields and that mutating a returned final URL cannot mutate tracker state.
+- [ ] Run gofmt and focused resource task, fetch, event, processor, and Page lifecycle regressions against this source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+
+**Status:** IN_PROGRESS — response metadata and regression assertions are committed; local verification pending.
+
+**Acceptance:** The response-aware snapshot path reports transport metadata without retaining mutable response headers or body readers, and the public/internal URL snapshots remain isolated.
