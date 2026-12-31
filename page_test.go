@@ -6664,13 +6664,25 @@ func pageTestGoroutineDump() string {
 // relying solely on a sleep to start the two operations.
 type evalStartSignalContext struct {
 	context.Context
-	done    chan struct{}
-	started chan struct{}
-	once    sync.Once
+	done      chan struct{}
+	started   chan struct{}
+	once      sync.Once
+	doneMu    sync.Mutex
+	doneCalls int
 }
 
 func (c *evalStartSignalContext) Done() <-chan struct{} {
-	c.once.Do(func() { close(c.started) })
+	c.doneMu.Lock()
+	c.doneCalls++
+	// Eval first derives its execution-timeout context, then the owner request
+	// waits for handoff, and finally the in-flight Runtime interrupt watcher
+	// subscribes. Signal only after that third subscription so the overlap
+	// test cannot mistake context.WithTimeout's propagation watcher for the
+	// Runtime cancellation watcher it intends to coordinate with.
+	if c.doneCalls >= 3 {
+		c.once.Do(func() { close(c.started) })
+	}
+	c.doneMu.Unlock()
 	return c.done
 }
 
