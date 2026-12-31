@@ -47,6 +47,12 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
 	if err != nil {
 		return nil, err
 	}
+	return s.rasterizeShapedText(font, text, style, coordinates, shaped)
+}
+
+// rasterizeShapedText paints already-shaped clusters so positioning adjustments
+// from GPOS are applied identically to layout and glyph outlines.
+func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, style TextStyle, coordinates map[string]float64, shaped ShapedText) (*image.Alpha, error) {
 	if !utf8.ValidString(text) {
 		return nil, errors.New("goheadless: invalid UTF-8")
 	}
@@ -107,7 +113,7 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
 				on bool
 			}, len(contour))
 			for i, p := range contour {
-				points[i].p = outlineVertex{pen + float64(p.X)*scale, -float64(p.Y) * scale}
+				points[i].p = outlineVertex{pen + cl.XOffset + float64(p.X)*scale, -(cl.YOffset + float64(p.Y)*scale)}
 				points[i].on = p.OnCurve
 			}
 			midpoint := func(a, b outlineVertex) outlineVertex { return outlineVertex{(a.x + b.x) / 2, (a.y + b.y) / 2} }

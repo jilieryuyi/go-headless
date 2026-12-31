@@ -4105,6 +4105,13 @@ func TestSFNTRasterizer(t *testing.T) {
 	if _, err := (SFNTRasterizer{Font: f, Shaper: SFNTShaper{Font: otherFont}}).RasterizeText("A", style); err == nil {
 		t.Fatal("rasterizer accepted a shaper configured with a different font")
 	}
+	shifted, err := s.rasterizeShapedText(f, "A", style, nil, ShapedText{Clusters: []ShapedCluster{{Text: "A", Advance: 12, GlyphID: 1, HasGlyph: true, XOffset: 3, YOffset: 2}}})
+	if err != nil || shifted == nil {
+		t.Fatalf("positioned mask=%v err=%v", shifted, err)
+	}
+	if shifted.Bounds().Min.X != 3 || shifted.Bounds().Max.X != 13 || shifted.Bounds().Min.Y != -16 || shifted.Bounds().Max.Y != -2 {
+		t.Fatalf("GPOS offsets were not applied to glyph outline: bounds=%v", shifted.Bounds())
+	}
 	mask, err := s.RasterizeText("A", style)
 	if err != nil || mask == nil {
 		t.Fatalf("mask=%v err=%v", mask, err)

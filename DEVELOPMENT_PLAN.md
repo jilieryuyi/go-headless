@@ -40469,3 +40469,23 @@ go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)
 gofmt -w font_test.go
 go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Apply GPOS glyph offsets during SFNT outline rasterization — 2027-01-01
+
+- [x] Confirm the shaping/layout contract carries signed per-cluster XOffset and YOffset, but the SFNT rasterizer positioned outlines using only the horizontal pen and raw glyph coordinates.
+- [x] Apply XOffset and YOffset to each glyph outline origin, preserving the horizontal advance as the line-layout pen movement and converting positive OpenType Y offsets to upward screen movement.
+- [x] Extract the already-shaped raster path into a private helper so a deterministic positioned-cluster regression can exercise GPOS offsets without adding a new test file or synthetic GPOS table.
+- [x] Add the regression to the existing font_test.go and preserve the existing variation-coordinate outline path.
+- [ ] Run gofmt and focused SFNT shaping/rasterizer tests locally.
+- [ ] Inspect every root debug.log/debug*.log after validation and correlate it with the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending.
+
+**Next focused commands:**
+
+```bash
+git pull
+gofmt -w font_raster.go font_test.go
+go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
+```
