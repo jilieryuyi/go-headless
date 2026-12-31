@@ -39064,3 +39064,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. The nil-context error is now a stable exported sentinel consistent with the existing invalid-event and closed-Page errors.
 
 **Next focused command:** `go test -p 1 . -run TestPageWaitForLifecycleEventRejectsInvalidInputs -count=1 -v -timeout=180s`.
+
+
+
+## Page Lifecycle Stage 2V — fail fast on impossible navigation waits during shutdown (2027-01-01)
+
+- [x] Make observer registration and the Page-closing state check atomic for navigation-event waits, preventing a registration race with shutdown.
+- [x] Expose ErrPageLifecycleClosing so callers can distinguish an already-started shutdown from a terminally closed Page.
+- [x] Return immediately when a navigation wait is requested after PageLifecycleClosing; continue allowing future-oriented waits for PageClosing and PageClosed.
+- [x] Add the regression to the existing browser_test.go; verify rejected waits do not retain observers and a pending PageClosing wait remains usable.
+- [x] Correct the Stage 2U test import so its errors.Is assertions compile.
+- [ ] Run the focused Stage 2U/2V lifecycle wait tests locally and inspect every root-level debug*.log; correlate the result with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The state check and observer insertion share the lifecycle mutex, so shutdown cannot begin between checking the state and registering a wait that can no longer be satisfied.
+
+**Next focused command:** go test -p 1 . -run '^(TestPageWaitForLifecycleEventRejectsInvalidInputs|TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing|TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose)$' -count=1 -v -timeout=180s.
