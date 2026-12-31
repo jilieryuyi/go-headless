@@ -953,8 +953,8 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		}
 		if tuple.allPoints {
 			for point := 0; point < pointCount; point++ {
-				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int(tuple.xDeltas[point]), scalar)
-				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int(tuple.yDeltas[point]), scalar)
+				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int64(tuple.xDeltas[point]), scalar)
+				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int64(tuple.yDeltas[point]), scalar)
 			}
 			continue
 		}
@@ -969,8 +969,8 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 				deltaY += int64(tuple.yDeltas[i])
 				i++
 			}
-			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int(deltaX), scalar)
-			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int(deltaY), scalar)
+			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, deltaX, scalar)
+			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, deltaY, scalar)
 		}
 	}
 	result := make([]GlyphPoint, pointCount)
@@ -1074,7 +1074,7 @@ func glyphPointCoordinates(points []GlyphPoint, xAxis bool) []int {
 // accumulateGvarTupleDelta preserves multiplication and summation residuals
 // while combining one tuple's contribution into a point coordinate. The exact
 // second-level accumulator is allocated only when a nonzero residual appears.
-func accumulateGvarTupleDelta(sum, compensation []float64, exactCorrection *[]big.Float, point, delta int, scalar float64) {
+func accumulateGvarTupleDelta(sum, compensation []float64, exactCorrection *[]big.Float, point int, delta int64, scalar float64) {
 	value := float64(delta)
 	contribution := value * scalar
 	productCorrection := math.FMA(value, scalar, -contribution)
@@ -1202,8 +1202,8 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
 		for point, delta := range deltas {
-			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, delta.X, scalar)
-			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, delta.Y, scalar)
+			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int64(delta.X), scalar)
+			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int64(delta.Y), scalar)
 		}
 	}
 	result := GlyphOutline{Contours: make([][]GlyphPoint, len(outline.Contours))}
