@@ -8969,10 +8969,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Allocate one bounded integer backing array and partition it into two non-overlapping capacity windows, replacing two independent backing allocations.
 - [x] Preserve the existing maximum-remaining-sparse-tuple capacity bound and slice-swap lifecycle.
 - [x] Add coverage in the existing `TestOpenTypeGvarTupleDeltaExpansion` for independent contents, capacity bounds, and zero-capacity behavior.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run only the focused GVAR tuple expansion and tuple-application selectors.
-- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` (Blob SHA `2c6ec841d0ce713d2ae171101aaa3becd9d5a489`) records exit 0.
+- [x] Run the focused GVAR tuple expansion/application/shared-IUP selectors; exit 0.
+- [x] Correlate the test batch with pulled commit `6e65b9d0f0f492f2fdacae4d965141e9d770ec69`; ignore CI results.
 
-**Status:** IN PROGRESS. The reusable active-contour buffers now occupy separate windows in one backing allocation. The two lists remain non-overlapping so the reset list can be read while the current tuple's active contours are collected; the existing slice swap remains unchanged.
+**Status:** COMPLETED. The user-local root `debug.log` confirms the main-branch pull through `6e65b9d0f`, formatting, and the focused GVAR tuple expansion/application/shared-IUP selectors all exited 0. The reusable active-contour buffers occupy disjoint windows in one backing allocation and retain their existing swap lifecycle.
 
 **Acceptance:** The two reusable contour lists each retain the full computed capacity, never overlap, and can be swapped without corrupting previous/current tuple state. Zero-capacity glyph domains remain safe, and GVAR expansion and IUP behavior remain unchanged.
+
+---
+
+## Font Stage 4951 — share backing storage between reusable sparse X/Y delta buffers (2026-12-31)
+
+- [x] Replace the two independent sparse `[]int64` point-domain allocations with one allocation partitioned into disjoint X and Y slices.
+- [x] Keep the existing slice-based sparse expansion interface, point-domain length, and independent axis semantics unchanged.
+- [x] Add focused shared-storage and zero-domain coverage to the existing `TestOpenTypeGvarTupleDeltaExpansion`; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only `TestOpenTypeGvarTupleDeltaExpansion` and `TestOpenTypeGvarTupleApplicationToOutline`.
+- [ ] Inspect all root-level `debug*.log` files and correlate the test batch with the current commit before marking complete. Ignore CI results.
+
+**Status:** IN_PROGRESS. Production code and focused regression coverage are committed to `main`; local formatting and runtime validation are pending.
+
+**Acceptance:** Sparse X and Y accumulators use one backing allocation with non-overlapping, exact-length capacity windows. Writes to either axis cannot corrupt the other; zero-point domains remain safe; sparse tuple expansion, IUP interpolation, phantom deltas, and tuple application retain existing results.
