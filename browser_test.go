@@ -912,3 +912,64 @@ func TestPageDoneWaitsForQueuedPageClosedDispatch(t *testing.T) {
 		t.Fatalf("Browser.Close: %v", err)
 	}
 }
+
+
+// TestPageLifecycleObserverContextCancellationUnregisters verifies that a
+// context-bound observer receives events while active and is removed after
+// cancellation, without requiring callers to manage a watcher goroutine.
+func TestPageLifecycleObserverContextCancellationUnregisters(t *testing.T) {
+	page := &Page{}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	calls := 0
+	unregister := page.OnLifecycleEventContext(ctx, func(PageLifecycleEvent) {
+		calls++
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationStarted,
+		NavigationID: 1,
+		URL: "https://example.test/",
+	})
+	if calls != 1 {
+		t.Fatalf("observer calls before cancellation = %d, want 1", calls)
+	}
+
+	cancel()
+	deadline := time.Now().Add(time.Second)
+	for {
+		page.lifecycle.mu.RLock()
+		remaining := len(page.lifecycle.observers)
+		page.lifecycle.mu.RUnlock()
+		if remaining == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("context cancellation did not unregister lifecycle observer")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	unregister()
+	unregister()
+
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleDOMContentLoaded,
+		NavigationID: 1,
+		URL: "https://example.test/",
+	})
+	if calls != 1 {
+		t.Fatalf("observer calls after cancellation = %d, want 1", calls)
+	}
+
+	alreadyCanceled, cancelImmediately := context.WithCancel(context.Background())
+	cancelImmediately()
+	noop := page.OnLifecycleEventContext(alreadyCanceled, func(PageLifecycleEvent) {
+		t.Fatal("observer registered with an already-canceled context")
+	})
+	noop()
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleLoadCompleted,
+		NavigationID: 1,
+		URL: "https://example.test/",
+	})
+}
