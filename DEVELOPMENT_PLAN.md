@@ -7539,9 +7539,22 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4851 — preserve negative net subnormal across mixed-sign accumulation (2026-12-31)
 
-- [ ] Add the complementary mixed-sign sequence (+1, -1, -1) to the existing ItemVariationStore cancellation regression in `font_test.go`.
-- [ ] Keep the same exact 65,535 region-slot boundary and large positive/negative cancellation blocks.
-- [ ] Assert the final result is exactly `-math.SmallestNonzeroFloat64`.
-- [ ] Run gofmt, focused and related Variation tests, `go vet ./...`, and the full local JSONL suite; inspect root `debug*.log` files and correlate test baseline. Ignore CI.
+- [x] Add the complementary mixed-sign sequence (+1, -1, -1) to the existing ItemVariationStore cancellation regression in `font_test.go`.
+- [x] Keep the same exact 65,535 region-slot boundary and large positive/negative cancellation blocks.
+- [x] Assert the final result is exactly `-math.SmallestNonzeroFloat64`.
+- [x] Run gofmt, focused and related Variation tests, `go vet ./...`, and the full local JSONL suite; inspect root `debug*.log` files and correlate test baseline. Ignore CI.
 
-**Status:** IN PROGRESS — coverage plan only; no Stage 4851 code has been committed yet. Reuses the existing test file and targets the opposite net sign from Stage 4850.
+**Status:** VERIFIED — the only root `debug*.log` file was `debug.log` (Blob SHA `b6b6ea2ae4ec03fd3437fce718077e59442e64be`, 25,552,792 bytes). Its pull fast-forwarded from `839f44f30` to tested commit `e93101bca6144c931f3074c15cda291ec4e62888`, which includes the Stage 4851 test. Gofmt, `go vet ./...`, the focused ItemVariationStore test, related Variation tests, and the full local JSONL suite all exited 0. The focused test explicitly passed `compensated_accumulation_preserves_a_negative_net_mixed_subnormal_residual`. Full suite: 18,709 run events, 18,713 pass events (including package-level PASS events), 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 11:10:10.562–11:10:45.000 +08:00. CI results are ignored; no production code or new test file was added.
+
+**Acceptance:** A negative net smallest-subnormal residual remains observable after mixed-sign accumulation within the maximum 65,535 region-slot domain and cancellation of the surrounding large signed contributions.
+
+
+## Font Stage 4852 — audit precision limits of the Neumaier correction accumulator (2026-12-31)
+
+- [ ] Analyze whether the secondary `compensation` accumulator in `itemVariationStore.evaluateDelta` can itself lose representable residuals when correction terms have substantially different magnitudes.
+- [ ] Derive a deterministic ItemVariationStore input using valid normalized coordinates, region supports, and int32 deltas; do not add a speculative regression.
+- [ ] If a reproducible loss is found, add the smallest counterexample to the existing `font_test.go` ItemVariationStore test and implement a numerically justified fix without changing valid OpenType semantics.
+- [ ] If no counterexample is established, document the numerical bound and move to the next concrete accumulation boundary rather than changing the summation algorithm without evidence.
+- [ ] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
+
+**Status:** IN PROGRESS — investigation planned. The current Neumaier implementation compensates rounding in the primary sum, but the correction terms themselves are accumulated with ordinary float64 addition. Stage 4852 will establish whether that secondary accumulation has an observable failure within OpenType's bounded region-slot and delta domains before changing production code.
