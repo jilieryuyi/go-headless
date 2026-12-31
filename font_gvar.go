@@ -999,10 +999,9 @@ func iupInterpolateGlyphContourDeltasInt64WithSummary(points []GlyphPoint, xAxis
 		if x1 > x2 {
 			x1, x2, d1, d2 = x2, x1, d2, d1
 		}
+		// end is the next explicitly touched point in cyclic order, so
+		// every point in this open interval is known to be untouched.
 		for point := (previous + 1) % pointCount; point != end; point = (point + 1) % pointCount {
-			if touched[point] {
-				continue
-			}
 			x := gvarPointCoordinate(points[point], xAxis)
 			switch {
 			case x1 == x2:
