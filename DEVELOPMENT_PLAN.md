@@ -9316,9 +9316,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Reuse the validated sorted sparse point stream to aggregate duplicate-index runs directly into compensated/exact accumulators.
 - [x] Preserve duplicate-run aggregation before scalar multiplication, per-axis zero skipping, tuple ordering, and platform-int overflow validation performed by the preceding contribution scan.
 - [x] Add a multi-tuple phantom-only regression with duplicate runs and wide sums to the existing `TestOpenTypeGvarTupleApplicationToOutline`; no new test file.
-- [ ] Run gofmt and focused phantom-only/GVAR tuple application tests.
-- [ ] Inspect all root-level `debug*.log` and correlate the test run with implementation commit `667de0913431c15ab77c9630426df4f9bfd456a8`; ignore CI.
+- [x] Run gofmt and focused phantom-only/GVAR tuple application tests; root `debug.log` (Blob SHA `5d7f62910c371b83a9cc110a7e00cbe973429ff0`) records formatting exit 0 and all four focused GVAR selectors passing.
+- [x] Inspect the complete root listing for `debug*.log`; `debug.log` is the only match. Its pull record confirms Stage 4974 plan commit `c38d4a61f5410e1e18c6f96bb97fc96b91d930df`, followed by gofmt and focused GVAR test commands with exit 0. Ignore CI.
 
-**Status:** IN PROGRESS. Phantom-only sparse tuples now aggregate each validated duplicate run directly into the four-point accumulators, eliminating the intermediate expansion slice and its redundant second validation traversal. Local verification is pending.
+**Status:** COMPLETED. Phantom-only sparse tuples aggregate each validated duplicate run directly into the four-point accumulators, eliminating the intermediate expansion slice and redundant expansion allocation. The correlated local formatting and focused GVAR test batch passes.
 
 **Acceptance:** Phantom-only sparse application produces identical rounded phantom deltas and errors while avoiding one temporary four-element result allocation per contributing tuple.
+
+
+## Font Stage 4975 — reuse sparse GVAR validation during expansion (2026-12-31)
+
+- [x] Keep the existing checked sparse-expansion helper contract for direct callers and tests.
+- [x] Add an internal validated expansion path that skips revalidating point bounds, ordering, and delta lengths when the caller has already completed the full contribution scan.
+- [x] Route simple-outline sparse tuple application through the validated path; retain standalone wrapper validation and workspace checks.
+- [ ] Run gofmt and focused sparse contribution/application/expansion tests.
+- [ ] Inspect all root-level `debug*.log` and correlate the test run with implementation commit `c86d3a4bf21e42bee5e30cf34a3516e80c62345e`; ignore CI.
+
+**Status:** IN PROGRESS. The active sparse application path now reuses the preceding full contribution scan rather than traversing every sparse point a second time solely for validation. Direct helper callers retain the original checked behavior.
+
+**Acceptance:** Valid active sparse tuples are validated once before expansion; malformed tuple metadata remains rejected by the checked helper and by the application contribution scan, with tuple order and accumulation semantics unchanged.
