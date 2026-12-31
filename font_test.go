@@ -48269,14 +48269,25 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			{points: []uint16{0, 2, 4, 6, 8}},
 			{points: []uint16{3, 7, 11}},
 		}
-		if got := gvarSparseActiveContourCapacity(tuples, 4); got != 4 {
+		if got := gvarSparseActiveContourCapacity(tuples, 12, 4); got != 4 {
 			t.Fatalf("capacity with contour bound = %d, want 4", got)
 		}
-		if got := gvarSparseActiveContourCapacity(tuples[:2], 4); got != 1 {
+		if got := gvarSparseActiveContourCapacity(tuples[:2], 12, 4); got != 1 {
 			t.Fatalf("capacity before larger sparse tuple = %d, want 1", got)
 		}
-		if got := gvarSparseActiveContourCapacity(tuples, 0); got != 0 {
+		if got := gvarSparseActiveContourCapacity(tuples, 12, 0); got != 0 {
 			t.Fatalf("capacity without contours = %d, want 0", got)
+		}
+		duplicateHeavy := []decodedGvarTupleVariation{
+			{points: []uint16{2, 2, 2, 2, 2, 2}},
+			{points: []uint16{1, 1, 1, 1, 3, 3, 3}},
+		}
+		if got := gvarSparseActiveContourCapacity(duplicateHeavy, 8, 6); got != 2 {
+			t.Fatalf("capacity with duplicate sparse anchors = %d, want 2", got)
+		}
+		phantomOnly := []decodedGvarTupleVariation{{points: []uint16{8, 9, 10, 11, 11}}}
+		if got := gvarSparseActiveContourCapacity(phantomOnly, 8, 6); got != 0 {
+			t.Fatalf("capacity for phantom-only points = %d, want 0", got)
 		}
 	})
 	t.Run("reusable active contour buffers use disjoint shared storage", func(t *testing.T) {
