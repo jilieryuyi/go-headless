@@ -1177,6 +1177,31 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		}
 		return result, nil
 	}
+	if outlineCount == 0 {
+		if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+			return nil, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
+		}
+		// With no outline contours, sparse points can only address the four
+		// phantom points. Accumulate in fixed-size wide locals and allocate
+		// only the returned point slice.
+		var x, y [phantomPointCount]int64
+		for i, point := range tuple.points {
+			index := int(point)
+			if index >= phantomPointCount || (i > 0 && point < tuple.points[i-1]) {
+				return nil, errors.New("goheadless: invalid sparse gvar point index order or range")
+			}
+			x[index] += int64(tuple.xDeltas[i])
+			y[index] += int64(tuple.yDeltas[i])
+		}
+		result := make([]GlyphPoint, phantomPointCount)
+		for i := range result {
+			if x[i] < minInt || x[i] > maxInt || y[i] < minInt || y[i] > maxInt {
+				return nil, errors.New("goheadless: expanded gvar delta exceeds platform int range")
+			}
+			result[i] = GlyphPoint{X: int(x[i]), Y: int(y[i])}
+		}
+		return result, nil
+	}
 	x := make([]int64, pointCount)
 	y := make([]int64, pointCount)
 	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
