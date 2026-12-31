@@ -940,11 +940,14 @@ func iupInterpolateGlyphContourDeltasInt64(points []GlyphPoint, xAxis bool, delt
 	if len(points) != len(deltas) || len(deltas) != len(touched) {
 		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
 	}
-	pointCount := len(points)
-	if pointCount == 0 {
-		return nil
-	}
-	firstTouched, touchedCount := -1, 0
+	firstTouched, touchedCount := summarizeGvarIUPTouchedPoints(touched)
+	return iupInterpolateGlyphContourDeltasInt64WithSummary(points, xAxis, deltas, touched, firstTouched, touchedCount)
+}
+
+// summarizeGvarIUPTouchedPoints computes axis-independent metadata once so
+// the X and Y interpolation passes can share the same touched-point scan.
+func summarizeGvarIUPTouchedPoints(touched []bool) (firstTouched, touchedCount int) {
+	firstTouched = -1
 	for i, isTouched := range touched {
 		if !isTouched {
 			continue
@@ -953,6 +956,17 @@ func iupInterpolateGlyphContourDeltasInt64(points []GlyphPoint, xAxis bool, delt
 			firstTouched = i
 		}
 		touchedCount++
+	}
+	return firstTouched, touchedCount
+}
+
+func iupInterpolateGlyphContourDeltasInt64WithSummary(points []GlyphPoint, xAxis bool, deltas []int64, touched []bool, firstTouched, touchedCount int) error {
+	if len(points) != len(deltas) || len(deltas) != len(touched) {
+		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
+	}
+	pointCount := len(points)
+	if pointCount == 0 {
+		return nil
 	}
 	// When every point is explicitly supplied, IUP has no values to
 	// interpolate. Avoid the cyclic contour walk for fully specified tuples.
@@ -1427,10 +1441,13 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 			start = contourEnds[contourIndex-1]
 		}
 		end := contourEnds[contourIndex]
-		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], true, x[start:end], touched[start:end]); err != nil {
+		contourPoints := outlinePoints[start:end]
+		contourTouched := touched[start:end]
+		firstTouched, touchedCount := summarizeGvarIUPTouchedPoints(contourTouched)
+		if err := iupInterpolateGlyphContourDeltasInt64WithSummary(contourPoints, true, x[start:end], contourTouched, firstTouched, touchedCount); err != nil {
 			return activeContours, err
 		}
-		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], false, y[start:end], touched[start:end]); err != nil {
+		if err := iupInterpolateGlyphContourDeltasInt64WithSummary(contourPoints, false, y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
 			return activeContours, err
 		}
 	}
