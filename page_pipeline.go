@@ -4604,6 +4604,9 @@ func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*R
 					t.tasks[i].ContentType = response.Header.Get("Content-Type")
 					t.tasks[i].BytesReceived = int64(len(response.Body))
 					t.tasks[i].ProcessorsRun = processorsRun
+					if processingErr != nil {
+						t.tasks[i].ProcessingErr = redactResourceFetchError(processingErr).Error()
+					}
 					switch {
 					case processingErr == nil:
 						t.tasks[i].ProcessingState = "completed"
