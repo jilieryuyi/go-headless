@@ -47651,6 +47651,30 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			})
 		}
 	})
+	t.Run("phantom-only sparse duplicate runs accumulate directly", func(t *testing.T) {
+		tuples := []decodedGvarTupleVariation{
+			{
+				peak: []float64{1}, points: []uint16{0, 0, 1, 1, 3},
+				xDeltas: []int16{30000, 30000, -8, 3, 5},
+				yDeltas: []int16{-30000, -30000, 4, 6, -7},
+			},
+			{
+				peak: []float64{1}, points: []uint16{0, 2},
+				xDeltas: []int16{-10, 12}, yDeltas: []int16{20, -14},
+			},
+		}
+		gotOutline, gotPhantom, err := applyGvarTupleVariationsToOutline(GlyphOutline{}, tuples, []float64{1})
+		if err != nil {
+			t.Fatalf("apply phantom-only sparse tuples: %v", err)
+		}
+		if len(gotOutline.Contours) != 0 {
+			t.Fatalf("phantom-only outline contours = %#v, want none", gotOutline.Contours)
+		}
+		want := [4]GlyphPoint{{X: 59990, Y: -59980}, {X: -5, Y: 10}, {X: 12, Y: -14}, {X: 5, Y: -7}}
+		if gotPhantom != want {
+			t.Fatalf("phantom-only accumulated deltas = %#v, want %#v", gotPhantom, want)
+		}
+	})
 	t.Run("phantom-only sparse expansion allocates only its result", func(t *testing.T) {
 		tuple := &decodedGvarTupleVariation{
 			points:  []uint16{0, 0, 2},
