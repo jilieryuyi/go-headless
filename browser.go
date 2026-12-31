@@ -423,7 +423,6 @@ func (b *Browser) Close() error {
 		pages = append(pages, page)
 	}
 	b.pages = nil
-	var contextCloseDone []chan struct{}
 	var contextCloseDoneToPublish []chan struct{}
 	for ctx := range b.contexts {
 		ctx.mu.Lock()
@@ -431,9 +430,11 @@ func (b *Browser) Close() error {
 			ctx.closed = true
 			contextCloseDoneToPublish = append(contextCloseDoneToPublish, ctx.closeDone)
 		}
-		if ctx.closeDone != nil {
-			contextCloseDone = append(contextCloseDone, ctx.closeDone)
-		}
+		// A context that was already closing owns its own teardown. In
+		// particular, it may be waiting for a Page lifecycle observer that
+		// re-enters Browser.Close; joining that context here would deadlock the
+		// observer against the outer context close. Only publish completion for
+		// contexts whose shutdown this Browser.Close call claimed.
 		ctx.pages = nil
 		ctx.client = nil
 		ctx.cookieJar = nil
@@ -451,9 +452,6 @@ func (b *Browser) Close() error {
 	}
 	for _, contextDone := range contextCloseDoneToPublish {
 		close(contextDone)
-	}
-	for _, contextDone := range contextCloseDone {
-		<-contextDone
 	}
 	close(closeDone)
 	return nil
