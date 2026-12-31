@@ -1440,6 +1440,12 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 	if len(tuples) > maxGvarTupleCount {
 		return nil, errors.New("goheadless: composite gvar tuple count exceeds limit")
 	}
+	if len(tuples) == 0 {
+		// An empty tuple set has no deltas to accumulate. Return the required
+		// zero-valued component/phantom domain without allocating four
+		// point-sized floating-point work buffers.
+		return make([]GlyphPoint, pointCount), nil
+	}
 	accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(pointCount)
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	for tupleIndex := range tuples {
