@@ -4189,6 +4189,69 @@ func TestDiscoverResourcesHonorsBasicStylesheetActivation(t *testing.T) {
 
 // TestCSSStylesheetProcessorExtractsImportPrelude verifies quoted and url()
 // imports are exposed without performing network I/O and only from the prelude.
+func TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, "<html><head><link rel='stylesheet' href='/main.css'></head><body><p class='target'>x</p></body></html>")
+		case "/main.css":
+			_, _ = io.WriteString(w, "@import '/theme.css'; .target { color: red; }")
+		case "/theme.css":
+			_, _ = io.WriteString(w, ".target { background-color: blue; }")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "css-processor-api")
+	processor := &recordingStylesheetProcessor{delegate: cssStylesheetProcessor{}}
+	if err := page.SetStylesheetProcessor(processor); err != nil {
+		t.Fatalf("SetStylesheetProcessor before navigation: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	seen := make(map[string]bool)
+	for _, path := range processor.parsedURLs {
+		seen[path] = true
+	}
+	for _, path := range []string{"/main.css", "/theme.css"} {
+		if !seen[path] {
+			t.Errorf("configured stylesheet processor did not parse %s; parsed URLs: %v", path, processor.parsedURLs)
+		}
+	}
+	style, err := page.Document().ComputedStyle(page.Document().QuerySelector(".target"))
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
+	if got, ok := style.Get("color"); !ok || got != "red" {
+		t.Errorf("color = %q, present=%v; want red", got, ok)
+	}
+	if got, ok := style.Get("background-color"); !ok || got != "blue" {
+		t.Errorf("background-color = %q, present=%v; want blue", got, ok)
+	}
+	if err := page.SetStylesheetProcessor(cssStylesheetProcessor{}); err == nil {
+		t.Fatal("SetStylesheetProcessor unexpectedly succeeded after navigation started")
+	}
+}
+
+func TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages(t *testing.T) {
+	if err := (*Page)(nil).SetStylesheetProcessor(cssStylesheetProcessor{}); err == nil {
+		t.Fatal("nil Page accepted a stylesheet processor")
+	}
+	page := &Page{}
+	if err := page.SetStylesheetProcessor(nil); err == nil {
+		t.Fatal("nil stylesheet processor was accepted")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if err := page.SetStylesheetProcessor(cssStylesheetProcessor{}); err == nil {
+		t.Fatal("closed Page accepted a stylesheet processor")
+	}
+}
+
 func TestCSSStylesheetProcessorExtractsImportPrelude(t *testing.T) {
 	href, err := url.Parse("https://example.test/css/main.css")
 	if err != nil {

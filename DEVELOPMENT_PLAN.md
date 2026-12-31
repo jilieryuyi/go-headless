@@ -39201,8 +39201,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Fence processor dispatch and response publication against closed Pages and superseded navigation IDs.
 - [x] Recheck caller/Page context and navigation ownership before dispatch, between processors, and after each processor; in-flight processors receive the canceled task context and can stop cooperatively.
 - [x] Add Page.Close in-flight processor cancellation, post-close registration rejection, and superseded-navigation non-publication regressions to page_pipeline_test.go.
-- [ ] Run gofmt and focused processor/Page.Close/navigation supersession/lifecycle tests against this source commit; inspect all root debug*.log and correlate Blob SHA with tested commit. Ignore CI.
+- [x] Verify against source commit `82d75ad92e776a8a4eabeff37b0224a5d76bff1e` using root debug.log Blob SHA `f156b112ac2c8f214cba1b6c6a82e0d2d96f1012`; all 13 focused tests passed. Current HEAD differs only by the debug.log update.
 
-**Status:** IMPLEMENTED; local verification pending. Processor dispatch is now bound to the navigation task context and the owning Page lifetime. The dispatch fence prevents an old navigation's response from being returned after a newer navigation intent or Page.Close has won.
+**Status:** VERIFIED. Root debug.log Blob SHA `f156b112ac2c8f214cba1b6c6a82e0d2d96f1012` (3,389 bytes; no explicit timestamp) records a pull through source commit `82d75ad92e776a8a4eabeff37b0224a5d76bff1e`, gofmt exit 0, and all 13 focused processor/Page.Close/navigation/lifecycle tests passing. Current main `4224d6762f02373d418d35548fc5b9a59d397e6f` adds only the debug.log update. CI ignored.
 
 **Next focused command:** go test -p 1 . -run '^(TestPageCloseCancelsInFlightResourceProcessor|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult|TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageLifecycleSupersededNavigationEmitsTerminalEvent|TestPageLifecycleStopEmitsSingleCancellationEvent)$' -count=1 -v -timeout=180s.
+
+
+## Resource Loading Stage 2AG — expose the CSS stylesheet parser integration (2027-01-01)
+
+- [x] Expose Page.SetStylesheetProcessor so callers can supply a StylesheetProcessor without reaching into Page internals.
+- [x] Keep the parser stable for a navigation by allowing configuration only before the first navigation; reject nil/typed-nil processors and closed Pages.
+- [x] Reuse the configured parser for external stylesheets and recursive @import resources through the existing stylesheet preparation pipeline; preserve the existing cascade and import handling.
+- [x] Add integration coverage for external CSS, imported CSS, computed cascade results, and invalid/late configuration in page_pipeline_test.go.
+- [ ] Run gofmt and focused CSS parser/navigation/import/resource-processor regressions against this source commit; inspect all root debug*.log and correlate Blob SHA with tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. This stage makes the existing StylesheetProcessor extension point public and safe to configure before navigation; it does not duplicate CSS parsing in the generic post-download observer chain.
+
+**Next focused command:** go test -p 1 . -run '^(TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing|TestPageSetStylesheetProcessorRejectsInvalidAndClosedPages|TestCSSStylesheetProcessorExtractsImportPrelude|TestNavigateLoadsNestedCSSImports|TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing|TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing|TestPageCloseCancelsInFlightResourceProcessor|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult|TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation)$' -count=1 -v -timeout=180s.

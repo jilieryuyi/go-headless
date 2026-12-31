@@ -1450,6 +1450,38 @@ type CSSImport struct {
 	Media string
 }
 
+// SetStylesheetProcessor configures the parser used for external, imported,
+// and embedded stylesheets. Configure it before the first navigation so every
+// stylesheet in a navigation observes one stable parser implementation.
+func (p *Page) SetStylesheetProcessor(processor StylesheetProcessor) error {
+	if p == nil {
+		return errors.New("goheadless: cannot configure a stylesheet processor on a nil Page")
+	}
+	if processor == nil || isNilStylesheetProcessor(processor) {
+		return errors.New("goheadless: stylesheet processor must not be nil")
+	}
+	p.navigation.mu.Lock()
+	defer p.navigation.mu.Unlock()
+	if p.closed {
+		return errors.New("goheadless: cannot configure a stylesheet processor on a closed Page")
+	}
+	if p.navigation.sequence != 0 {
+		return errors.New("goheadless: stylesheet processor must be configured before the first navigation")
+	}
+	p.pipeline.stylesheetProcessor = processor
+	return nil
+}
+
+func isNilStylesheetProcessor(processor StylesheetProcessor) bool {
+	value := reflect.ValueOf(processor)
+	switch value.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+		return value.IsNil()
+	default:
+		return false
+	}
+}
+
 // StylesheetModel is the parsed CSS payload attached to a candidate document.
 type StylesheetModel struct {
 	Href    *url.URL
