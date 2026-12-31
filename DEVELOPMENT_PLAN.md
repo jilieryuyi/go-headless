@@ -8446,6 +8446,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit with `40847cd`. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse tuple application now visits only contours that contain explicit sparse point references instead of clearing and scanning a bitmap sized to every contour for each tuple. Each touched contour is still accumulated in full so IUP-interpolated point deltas are retained; phantom points continue to use the explicit touched-point bitmap.
+**Validation result:** The fresh root `debug.log` (Blob SHA `fbb04f9acc44d4007716faa2f70d4801bd8756e7`) pulled from `35fea1a99` through `b139b6335`, including production commit `40847cd`. The focused sparse tuple allocation equality, tuple application, shared IUP, and per-contour IUP tests all passed.
+
+**Status:** COMPLETED. Sparse tuple application visits only contours containing explicit sparse point references instead of clearing and scanning a bitmap sized to every contour for each tuple. Each touched contour is still accumulated in full so IUP-interpolated point deltas are retained; phantom points continue to use the explicit touched-point bitmap.
 
 **Acceptance:** Sparse tuple contour-discovery work is proportional to the sparse point list and touched contours, rather than the total number of contours per tuple; IUP and phantom semantics remain unchanged, and the reusable list does not allocate as tuple count grows.
+
+
+## Font Stage 4916 — reset only previously touched sparse GVAR workspace ranges (2026-12-31)
+
+- [x] Validate Stage 4915 against root `debug.log` (Blob SHA `fbb04f9acc44d4007716faa2f70d4801bd8756e7`); focused sparse tuple, IUP, and allocation tests pass with the log pulling through `b139b63`.
+- [x] Trace remaining per-tuple full-domain work to `expandGvarSparseTupleDeltasInto`, which cleared X/Y delta and touched-point workspaces across every glyph point before each sparse tuple.
+- [x] Track the previous tuple's touched contour indices in a second reusable list.
+- [x] Reset only the previous tuple's contour ranges, including IUP-generated values and touched flags, plus the fixed four-point phantom domain before expanding the next tuple.
+- [x] Build the current touched-contour list before expansion, then swap the two reusable lists after accumulation; retain full-contour accumulation and explicit phantom semantics.
+- [x] Production commits: `a8273c93e8ee99714f6cb259b6130a2ef180fa79` (workspace reset optimization) and `3e4a9287a7bc4cbc36516f4bdacfbf94b816fe9d` (correct contour range indexing).
+- [ ] Run gofmt on `font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit with `3e4a928`. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse workspace reset is now proportional to contours touched by the preceding sparse tuple plus the four phantom points, rather than the entire glyph point domain. The previous tuple's contour list is reused and swapped with the current list, avoiding per-tuple list allocations. The contour-range reset logic was corrected before requesting validation.
+
+**Acceptance:** Multiple sparse tuples touching disjoint, overlapping, and nonadjacent contours must not leak stale interpolated deltas or touched flags; untouched contours remain zero; phantom deltas remain correct; focused allocation and correctness tests pass.
