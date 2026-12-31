@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d950290d7..a0b23b3a4  main       -> origin/main
-Updating d950290d7..a0b23b3a4
+   55853f6e2..145c75d0a  main       -> origin/main
+Updating 55853f6e2..145c75d0a
 Fast-forward
- DEVELOPMENT_PLAN.md | 15 +++++++++++++++
- font_gvar.go        | 51 +++++++++++++++++++++++++++++++++++++++------------
- font_test.go        |  2 ++
- 3 files changed, 56 insertions(+), 12 deletions(-)
+ DEVELOPMENT_PLAN.md | 21 +++++++++++++++++----
+ font_gvar.go        | 25 +++++++++++++++++++++++--
+ 2 files changed, 40 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
@@ -354,6 +353,6 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero
 --- PASS: TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.292s
+ok  	github.com/jilieryuyi/go-headless	2.979s
 
 ===== exit 0 =====
