@@ -72,7 +72,7 @@ type Page struct {
 	onRequest                        []func(*http.Request, *http.Response)
 	onRequestError                   []func(*http.Request, error)
 	networkObserverMu                sync.RWMutex
-	resourceTaskObserverMu            sync.RWMutex
+	resourceTaskObserverMu           sync.RWMutex
 	onNetworkEvent                   []*pageNetworkObserver
 	onResourceTaskEvent              []*pageResourceTaskObserver
 	resourceProcessors               map[ResourceKind][]*pageResourceProcessor
