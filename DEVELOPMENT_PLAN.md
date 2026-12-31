@@ -9459,8 +9459,24 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Route sparse tuples with only zero-valued outline anchors through the direct phantom path, avoiding contour/IUP workspaces.
 - [x] Reject malformed sparse tuple metadata from compact eligibility without changing the main application path's validation/error behavior.
 - [x] Extend the existing GVAR tuple-application tests for zero outline anchors, zero-only outline tuples, nonzero outline anchors, malformed metadata, phantom results, and compact-path allocation count; do not add a test file.
-- [ ] Run gofmt on `font_gvar.go font_test.go` and the focused `TestOpenTypeGvarTupleApplicationToOutline` selector; inspect all root-level `debug*.log` and record Blob SHAs plus the exact tested commit. Ignore CI.
-
-**Status:** IN PROGRESS. Eligibility refinement commit `ee933e19a8398bd73a3534b2e0d84246970b3f49` ignores zero-valued outline anchors; integration commit `9030a2cacfbcf0ed5d351f6816cdeb9acc421c21` routes such tuples through the direct phantom path; predicate tests commit `99a2240cf8099f9caafd5bc62b919c3a97631dfc` and allocation/result regression commit `3a39074c5905c4e1d325159bb74af1c98c514995` cover the optimization in the existing `font_test.go`. Formatting and focused local verification remain pending.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0` records exit 0.
+- [x] Run focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline
 
 **Acceptance:** Zero-valued sparse outline entries do not force glyph-wide accumulator allocation or contour/IUP workspaces when all effective contributions are phantom-only; nonzero outline entries and all-points tuples continue to select the glyph-wide domain.
+ -count=1 -v -timeout=180s`; all parent/subtests passed with exit 0 after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`. Root listing contains only `debug.log`; no other root `debug*.log` files were present. Ignore CI.
+
+**Status:** COMPLETED. Eligibility refinement commit `ee933e19a8398bd73a3534b2e0d84246970b3f49` ignores zero-valued outline anchors; integration commit `9030a2cacfbcf0ed5d351f6816cdeb9acc421c21` routes such tuples through the direct phantom path; predicate tests commit `99a2240cf8099f9caafd5bc62b919c3a97631dfc` and allocation/result regression commit `3a39074c5905c4e1d325159bb74af1c98c514995` cover the optimization in the existing `font_test.go`. Root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0` confirms gofmt and the full focused selector passed with exit 0 after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`.
+
+**Acceptance:** Zero-valued sparse outline entries do not force glyph-wide accumulator allocation or contour/IUP workspaces when all effective contributions are phantom-only; nonzero outline entries and all-points tuples continue to select the glyph-wide domain.
+
+## Font Stage 4983 — avoid rescanning sparse tuples after compact-path preclassification (2026-12-31)
+
+- [ ] Reuse the whole-sequence compact-phantom eligibility result during tuple application so eligible sparse tuples are not scanned a second time for outline contributions.
+- [ ] Preserve direct phantom processing for individual phantom-only tuples in mixed sequences that require glyph-wide accumulation.
+- [ ] Keep the existing GVAR application regression tests in `font_test.go`; do not add a test file.
+- [ ] Run gofmt and the focused `TestOpenTypeGvarTupleApplicationToOutline` selector; inspect all root-level `debug*.log` and record Blob SHAs plus the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Stage 4982 is accepted from root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0`, which records formatting and all focused GVAR tuple-application subtests passing after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`. Stage 4983 will remove redundant per-tuple sparse-domain scanning when the initial whole-sequence pre-scan has already proven every tuple phantom-only.
+
+**Acceptance:** Compact-eligible tuple sequences are scanned once for outline eligibility before application; mixed sequences retain correct per-tuple handling and glyph-wide accumulation semantics.
+
