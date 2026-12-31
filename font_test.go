@@ -48470,6 +48470,32 @@ func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
 	}
 }
 
+func TestGvarFirstContourEndingAfter(t *testing.T) {
+	contourEnds := []int{3, 6, 9, 12}
+	cases := []struct {
+		point int
+		want  int
+	}{
+		{point: -1, want: 0},
+		{point: 0, want: 0},
+		{point: 2, want: 0},
+		{point: 3, want: 1},
+		{point: 5, want: 1},
+		{point: 6, want: 2},
+		{point: 11, want: 3},
+		{point: 12, want: 4},
+		{point: 100, want: 4},
+	}
+	for _, tc := range cases {
+		if got := gvarFirstContourEndingAfter(contourEnds, tc.point); got != tc.want {
+			t.Errorf("gvarFirstContourEndingAfter(%v, %d) = %d, want %d", contourEnds, tc.point, got, tc.want)
+		}
+	}
+	if got := gvarFirstContourEndingAfter(nil, 0); got != 0 {
+		t.Fatalf("empty contour search = %d, want 0", got)
+	}
+}
+
 func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 	t.Run("reusable active contour capacity covers largest remaining sparse tuple", func(t *testing.T) {
 		contourEnds := []int{3, 6, 9, 12}
