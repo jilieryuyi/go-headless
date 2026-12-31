@@ -9006,8 +9006,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Run the focused GVAR tuple expansion and tuple-application tests; tuple application passed, but tuple expansion exposed an incorrect assertion in the new one-anchor IUP regression (exit 1).
 - [x] Inspect the complete root listing: `debug.log` is the only root-level `debug*.log`; the local pull is through `15f05cc838c03979fb772af9a912f3f6dcb06fca`, covering the production and test commits. Ignore CI results.
 - [x] Correct the regression to use two explicit anchors and assert the resulting cyclic IUP values, rather than incorrectly expecting a one-anchor tuple to leave other contour deltas zero.
-- [ ] Rerun formatting and the focused GVAR tuple expansion/application tests against the corrected test commit.
+- [x] Rerun `gofmt -w font_gvar.go font_test.go`; root `debug.log` blob SHA `30b9670cd81f6625a82d639f86616725b929ae3b` records exit 0.
+- [x] Rerun focused `TestOpenTypeGvarTupleDeltaExpansion`, `TestOpenTypeGvarTupleApplicationToOutline`, and `TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples`; all selected tests and subtests pass, exit 0.
+- [x] Confirm the root listing contains only `debug.log`; the test batch pulled corrected commit `4f0b41c4dcd4886d206aec3169c19f5b526ecb7c`. A later `12f121064e78b62b8df3d26776abb85a759893df` commit only records the test log. Ignore CI results.
 
-**Status:** IN_PROGRESS. The first local run identified a test-expectation error, not a production failure: a single explicit IUP anchor correctly propagates its delta to every point in the contour. The test now uses two anchors to distinguish fresh interpolation values from stale prior-tuple values. Production commit: `d5d6ba46e8f4f6ed8d92eee53c9d5b8f0e753873`; corrected regression commit: `4d664eb089dbed78da9fcce1dce386b529d2da4b`.
+**Status:** COMPLETED. The corrected two-anchor regression and all focused GVAR tuple expansion/application/shared-IUP tests pass. User root `debug.log` blob SHA `30b9670cd81f6625a82d639f86616725b929ae3b` records formatting and the selected test command both exiting 0. The local test batch pulled through corrected commit `4f0b41c4dcd4886d206aec3169c19f5b526ecb7c`; the subsequent `12f121064e78b62b8df3d26776abb85a759893df` commit only records the log. Production commit: `d5d6ba46e8f4f6ed8d92eee53c9d5b8f0e753873`; corrected regression commit: `4d664eb089dbed78da9fcce1dce386b529d2da4b`. CI results are ignored.
 
 **Acceptance:** Reset work remains proportional to previous active contour X/Y ranges plus the number of explicit sparse anchors, rather than additionally scanning every touched flag in those contour ranges. The next tuple sees a clean touched set, correct fresh IUP values, unchanged phantom handling, and identical expanded deltas.
+
+
+## Font Stage 4953 — deduplicate previous sparse GVAR reset anchors (2026-12-31)
+
+- [x] Use the validated nondecreasing previous tuple point stream to detect consecutive duplicate sparse indices during workspace reset.
+- [x] Clear each previous explicit outline anchor's touched flag at most once, skipping repeated indices without allocating a deduplication buffer.
+- [x] Preserve repeated-index delta accumulation, phantom-point handling, out-of-domain validation, and the existing reusable workspace lifecycle.
+- [x] Extend the existing Stage 4952 two-tuple reset regression so the previous tuple contains duplicate explicit anchors; keep tests in `font_test.go`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run the focused GVAR tuple expansion, tuple application, and shared-IUP selectors.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the main-branch commits before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit: `e8662902b93ee809b7b51e2561800c342f0e4a5c`; regression commit: `d8d0fb7de1feff6a84138587e86aec6baba914a4`. The previous tuple point stream is already validated as nondecreasing, so duplicate detection is constant-work per repeated entry and requires no additional allocation.
+
+**Acceptance:** Resetting the prior tuple clears every explicit outline anchor exactly once, while preserving the same touched bitmap and expanded X/Y deltas for duplicate sparse indices; phantom points remain excluded from outline touched-flag clearing.
