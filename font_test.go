@@ -49990,6 +49990,16 @@ func TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP(t *testing.T) {
 }
 
 func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t *testing.T) {
+	t.Run("empty tuple set returns zero point domain", func(t *testing.T) {
+		got, err := applyGvarCompositeTupleVariations(3, nil, nil)
+		if err != nil {
+			t.Fatalf("apply empty composite tuple set: %v", err)
+		}
+		want := make([]GlyphPoint, 7)
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("empty composite varied point domain = %#v, want %#v", got, want)
+		}
+	})
 	tuples := []decodedGvarTupleVariation{
 		{peak: []float64{0.5}, allPoints: true,
 			xDeltas: []int16{1, 0, 0, 0, 2, 4},
