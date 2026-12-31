@@ -781,10 +781,10 @@ func interpolateGvarIUPDelta(x1, x2, x int, d1, d2 int32) int32 {
 // caller invokes this independently for X and Y and never across contour
 // boundaries. The input deltas at touched points are preserved.
 func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bool) error {
-	if len(points) != len(deltas) || len(deltas) != len(touched) {
+	if len(coordinates) != len(deltas) || len(deltas) != len(touched) {
 		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
 	}
-	pointCount := len(points)
+	pointCount := len(coordinates)
 	if pointCount == 0 {
 		return nil
 	}
@@ -859,10 +859,10 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 // iupInterpolateContourDeltasInt64 preserves duplicate sparse point sums
 // that exceed int32 while expanding a simple-glyph tuple.
 func iupInterpolateGlyphContourDeltasInt64(points []GlyphPoint, xAxis bool, deltas []int64, touched []bool) error {
-	if len(coordinates) != len(deltas) || len(deltas) != len(touched) {
+	if len(points) != len(deltas) || len(deltas) != len(touched) {
 		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
 	}
-	pointCount := len(coordinates)
+	pointCount := len(points)
 	if pointCount == 0 {
 		return nil
 	}
