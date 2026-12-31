@@ -42808,7 +42808,7 @@ func TestParseMVARTableAccumulatesRepeatedVariationRegionReferences(t *testing.T
 // consumers such as MVAR ValueRecords or ItemVariationStore evaluation.
 func TestVariationIndexSentinelsRemainScopedToDeltaSetIndexMaps(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name         string
 		outer, inner uint16
 	}{
 		{name: "exact no-variation pair", outer: 0xffff, inner: 0xffff},
@@ -42817,7 +42817,7 @@ func TestVariationIndexSentinelsRemainScopedToDeltaSetIndexMaps(t *testing.T) {
 	} {
 		t.Run("MVAR/"+tc.name, func(t *testing.T) {
 			data := makeMVARTable(makeHVARItemVariationStore(100), []struct {
-				tag string
+				tag          string
 				outer, inner uint16
 			}{{tag: "hasc", outer: tc.outer, inner: tc.inner}}, 8)
 			if _, err := parseMVARTable(data, 1); err == nil ||
@@ -42834,13 +42834,13 @@ func TestVariationIndexSentinelsRemainScopedToDeltaSetIndexMaps(t *testing.T) {
 		}},
 		Data: []itemVariationData{{
 			RegionIndices: []uint16{0},
-			Deltas: [][]int32{{100}},
+			Deltas:        [][]int32{{100}},
 		}},
 	}
 	for _, tc := range []struct {
-		name string
+		name         string
 		outer, inner uint16
-		want string
+		want         string
 	}{
 		{name: "exact no-variation pair", outer: 0xffff, inner: 0xffff, want: "outer index 65535 out of range"},
 		{name: "maximum outer near-sentinel", outer: 0xffff, inner: 0xfffe, want: "outer index 65535 out of range"},
