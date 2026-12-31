@@ -1340,18 +1340,28 @@ func interpolateGvarIUPDeltaWideInt64(x1, x2, x int, d1, d2 int64) (int64, bool)
 // explicit contribution. Callers must validate the point/delta domain first.
 // An all-zero sparse tuple interpolates only zero anchors, so its IUP result
 // is also zero and no sparse expansion workspace is required.
-func gvarTupleHasNonzeroDeltas(tuple *decodedGvarTupleVariation) bool {
-	// Malformed lengths must fall through to the normal validator rather
-	// than indexing a missing axis entry here.
-	if len(tuple.xDeltas) != len(tuple.yDeltas) {
-		return true
-	}
-	for i := range tuple.xDeltas {
-		if tuple.xDeltas[i] != 0 || tuple.yDeltas[i] != 0 {
-			return true
+func gvarTupleHasNonzeroCombinedSparseDeltas(tuple *decodedGvarTupleVariation) (bool, error) {
+	// The caller validates lengths and sorted point indices before reaching
+	// this helper. Combine duplicate-index runs exactly as sparse expansion
+	// does; duplicate anchors whose vectors cancel cannot affect IUP output.
+	maxInt := int64(^uint(0) >> 1)
+	minInt := -maxInt - 1
+	for i := 0; i < len(tuple.points); {
+		point := tuple.points[i]
+		var deltaX, deltaY int64
+		for i < len(tuple.points) && tuple.points[i] == point {
+			deltaX += int64(tuple.xDeltas[i])
+			deltaY += int64(tuple.yDeltas[i])
+			i++
+		}
+		if deltaX < minInt || deltaX > maxInt || deltaY < minInt || deltaY > maxInt {
+			return false, errors.New("goheadless: sparse gvar duplicate delta sum exceeds platform int range")
+		}
+		if deltaX != 0 || deltaY != 0 {
+			return true, nil
 		}
 	}
-	return false
+	return false, nil
 }
 
 func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariation) error {
@@ -2001,14 +2011,21 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
-		if !tuple.allPoints && !gvarTupleHasNonzeroDeltas(tuple) {
-			// Validate before skipping. Explicit zero anchors interpolate to
-			// zero throughout each contour, so this tuple cannot affect either
-			// outline or phantom points and needs no sparse IUP work buffers.
+		if !tuple.allPoints {
+			// Validate before inspecting sparse values. Duplicate point indices
+			// are combined before deciding whether this tuple can contribute.
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
-			continue
+			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(tuple)
+			if err != nil {
+				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
+			}
+			if !hasContribution {
+				// Duplicate anchors that cancel to zero interpolate to zero
+				// throughout each contour and cannot move phantom points.
+				continue
+			}
 		}
 		if tuple.allPoints {
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {

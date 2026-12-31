@@ -47834,6 +47834,36 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("all-zero sparse tuple phantom = %#v, want zero", phantom)
 		}
 	})
+	t.Run("sparse duplicate cancellation skips IUP work buffers", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 3, Y: 4, OnCurve: true},
+			{X: 8, Y: 9},
+		}}}
+		tuples := []decodedGvarTupleVariation{{
+			peak: []float64{1},
+			points: []uint16{0, 0, 1, 1},
+			xDeltas: []int16{7, -7, 11, -11},
+			yDeltas: []int16{-5, 5, 13, -13},
+		}}
+		var got GlyphOutline
+		var phantom [4]GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			got, phantom, err = applyGvarTupleVariationsToOutline(outline, tuples, []float64{1})
+			if err != nil {
+				t.Fatalf("apply duplicate-cancelled sparse tuple: %v", err)
+			}
+		})
+		if allocs != 2 {
+			t.Fatalf("duplicate-cancelled sparse tuple allocations = %v, want only flattened points and contour headers", allocs)
+		}
+		if !reflect.DeepEqual(got, outline) {
+			t.Fatalf("duplicate-cancelled sparse tuple outline = %#v, want %#v", got, outline)
+		}
+		if phantom != ([4]GlyphPoint{}) {
+			t.Fatalf("duplicate-cancelled sparse tuple phantom = %#v, want zero", phantom)
+		}
+	})
 	t.Run("all-inactive tuples preserve independently owned outline and zero phantom deltas", func(t *testing.T) {
 		inactive := []decodedGvarTupleVariation{{
 			peak: []float64{0.5}, allPoints: true,

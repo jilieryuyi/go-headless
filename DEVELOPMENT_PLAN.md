@@ -9190,10 +9190,24 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Skip IUP expansion and point-sized sparse work buffers because interpolation from all-zero anchors produces only zero deltas.
 - [x] Preserve the prior sparse tuple's touched-point/contour state when skipping a zero-only tuple, so the next active sparse tuple still resets the correct previous workspace.
 - [x] Add an allocation regression to the existing simple-outline GVAR tuple application test; do not add a test file.
-- [ ] Run gofmt and the focused simple-outline tuple application/shared-IUP selectors.
-- [ ] Inspect all root-level `debug*.log` and correlate test execution with the implementation commit; ignore CI.
+- [x] Run gofmt and focused GVAR tuple application, expansion, shared-IUP, and composite application selectors.
+- [x] Inspect root-level `debug*.log`; only `debug.log` exists. It checks out `9444758ecd54e798bd25e57830292d3a2e09b290`, runs the implementation tests, and exits 0. Log Blob SHA: `ab39ff843631f6292b1fe0b0f20353b0ef1041a5`. Ignore CI.
 
-**Status:** IN PROGRESS. A sparse tuple with only zero X/Y deltas now validates and exits before allocating contour ends, sparse delta vectors, touched flags, active-contour buffers, or tuple accumulators. Existing sparse workspace state is intentionally left untouched so a following active tuple can perform its normal reset.
+**Status:** COMPLETED. The all-zero sparse tuple allocation regression passes alongside the broader GVAR tuple expansion, shared-IUP, and Composite GVAR regressions.
 
 **Acceptance:** An active all-zero sparse tuple returns unchanged, independently owned outline points and zero phantom deltas with only the flattened-point and contour-header allocations. Invalid sparse indices/counts must still fail, and sequences containing active → zero-only → active sparse tuples must preserve exact results.
+
+## Font Stage 4966 — skip duplicate-cancelled sparse simple-outline GVAR tuples (2026-12-31)
+
+- [x] Combine each sorted duplicate-point run using the same wide integer arithmetic as sparse expansion before checking whether a sparse tuple contributes.
+- [x] Preserve platform-int overflow errors rather than silently treating an unrepresentable duplicate sum as a zero tuple.
+- [x] Skip contour/IUP workspaces when every combined sparse X/Y vector is zero, including explicit nonzero deltas that cancel at duplicate indices.
+- [x] Validate sparse tuple lengths and point ordering before the zero-contribution fast path.
+- [x] Add a duplicate-cancellation allocation regression to the existing simple-outline tuple application test.
+- [ ] Run gofmt and focused GVAR tuple application and sparse expansion tests.
+- [ ] Inspect root-level `debug*.log` and correlate execution with the implementation commit; ignore CI.
+
+**Status:** IN PROGRESS. Extends the zero-only sparse fast path to semantically zero tuples whose duplicate point entries cancel after aggregation. It retains the same overflow contract as sparse expansion.
+
+**Acceptance:** A tuple with duplicate nonzero entries that cancel on every point returns unchanged outline/phantom data without allocating sparse IUP workspaces; malformed metadata and duplicate-sum overflow remain errors.
 
