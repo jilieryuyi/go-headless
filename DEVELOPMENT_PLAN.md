@@ -7694,8 +7694,18 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add a regression to the existing `font_test.go` that sends positive and negative exact zero through `roundExactFloat64Sum` and checks the IEEE-754 sign bit.
 - [x] Preserve a negative-zero sign when the exact `big.Float` input is zero, without changing nonzero subnormal or normal rounding.
-- [ ] Run gofmt, the focused signed-zero regression, Stage 4859–4863 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused signed-zero regression, Stage 4859–4863 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production fix: `6a82d68643c9f77e00496762c35f690517b0d9d4`. Regression: `960e93d2b92e35f90355335dd39fbbe90d66f7f0`. No new test file or dependency was added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `20fa2332949608669285975c58994e4b6a27f503`, 25,219,436 bytes). Its `git pull` fast-forwarded from `a84544f0b` to `06ccf0347`, including production fix `6a82d68643c9f77e00496762c35f690517b0d9d4` and regression `960e93d2b92e35f90355335dd39fbbe90d66f7f0`. Gofmt, focused signed-zero test, combined Stage 4859–4863 rounding tests, correction-term/ItemVariationStore residual tests, `go vet ./...`, and full local JSONL suite all exited 0. Positive and negative zero subtests explicitly passed; full suite recorded 18,755 run events, 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 13:40:50–13:41:24 +08:00. CI ignored. No new test file or dependency was added.
 
 **Acceptance:** Exact negative zero remains negative zero through the final float64 conversion, while positive zero remains positive zero and all nonzero rounding behavior remains unchanged.
+
+
+## Font Stage 4865 — verify infinity pass-through in exact float64 conversion (2026-12-31)
+
+- [x] Extend the existing `font_test.go` conversion tests with positive and negative `big.Float` infinity inputs.
+- [ ] Run gofmt, the focused infinity regression, Stage 4859–4864 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Regression commit: `4579c4d92310ab67f38299bc469efdb4280e3a86`. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Positive and negative infinity inputs remain the corresponding signed float64 infinities through `roundExactFloat64Sum`, without changing finite-value rounding.
