@@ -1713,7 +1713,7 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		end := contourEnds[contourIndex]
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
-		firstTouched, touchedCount := summarizeGvarIUPTouchedPoints(contourTouched)
+		firstTouched, touchedCount := summarizeGvarSparseContourAnchors(tuple.points, start, end)
 		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(contourPoints, x[start:end], y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
 			return activeContours, err
 		}
