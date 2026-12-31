@@ -8748,14 +8748,28 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4935 — fill single-anchor IUP ranges directly (2026-12-31)
 
-- [ ] Use the summary's unique touched index to fill the prefix and suffix as two contiguous ranges.
-- [ ] Remove the per-point touched-bitmap check from the single-anchor propagation path.
-- [ ] Preserve the anchor's original delta and leave it untouched.
-- [ ] Keep zero-anchor, two-anchor, and multi-anchor paths unchanged; allocate no scratch storage.
-- [ ] Run `gofmt -w font_gvar.go`.
-- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
-- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+- [x] Use the unique touched index to fill the prefix and suffix as two contiguous ranges in the int32 contour helper.
+- [x] Remove the per-point touched-bitmap check from the int32 single-anchor propagation path.
+- [x] Preserve the anchor's original delta and leave it untouched.
+- [x] Keep zero-anchor, multi-anchor paths unchanged; allocate no scratch storage.
+- [x] Run `gofmt -w font_gvar.go`.
+- [x] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [x] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The exactly-one-anchor path now fills the ranges before and after the anchor directly, relying on the validated touched summary instead of testing every bitmap entry.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `d176beb7fa95c742c42c53eddbcf39750562359e`) pulled through `a4f820fe2`, including production commit `3010cffc1b3a6eeb7a48015a138c2375c903552d`; gofmt and all five focused selectors exited 0. The int32 contour helper now fills the two ranges around its sole touched anchor without re-reading the bitmap.
 
 **Acceptance:** The single explicit delta is propagated to every other point, the anchor remains unchanged, and focused GVAR regressions pass without additional allocations.
+
+
+## Font Stage 4936 — fill single-anchor int64 IUP ranges directly (2026-12-31)
+
+- [ ] Apply the unique touched-index prefix/suffix fill to the int64 IUP helper used by sparse tuple expansion.
+- [ ] Remove per-point touched-bitmap reads from this single-anchor hot path while preserving the anchor delta.
+- [ ] Keep zero-anchor, two-anchor, and multi-anchor interpolation behavior unchanged; allocate no scratch storage.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused GVAR IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The int64 helper now fills the prefix and suffix around the sole touched point directly, matching the already-validated int32 path and avoiding redundant bitmap reads during sparse tuple IUP.
+
+**Acceptance:** The sole explicit int64 delta is propagated to every other contour point, the anchor remains unchanged, and focused GVAR regressions pass without additional allocations.
