@@ -683,6 +683,28 @@ func (tuple *decodedGvarTupleVariation) scalarAt(coordinates []float64) (float64
 	return evaluateGvarTupleScalar(tuple.peak, tuple.start, tuple.end, coordinates, tuple.intermediateRegion)
 }
 
+// interpolateGvarIUPDelta evaluates the IUP linear interpolation as an exact
+// rational expression. Converting the coordinate ratio to float64 first can
+// move a value across a half-integer boundary when endpoint deltas are large.
+func interpolateGvarIUPDelta(x1, x2, x int, d1, d2 int32) int32 {
+	denominator := new(big.Int).Sub(big.NewInt(int64(x2)), big.NewInt(int64(x1)))
+	coordinateOffset := new(big.Int).Sub(big.NewInt(int64(x)), big.NewInt(int64(x1)))
+	deltaOffset := new(big.Int).Sub(big.NewInt(int64(d2)), big.NewInt(int64(d1)))
+	numerator := new(big.Int).Mul(big.NewInt(int64(d1)), denominator)
+	numerator.Add(numerator, new(big.Int).Mul(coordinateOffset, deltaOffset))
+
+	quotient, remainder := new(big.Int), new(big.Int)
+	quotient.QuoRem(numerator, denominator, remainder)
+	if new(big.Int).Lsh(new(big.Int).Abs(remainder), 1).Cmp(denominator) >= 0 {
+		if numerator.Sign() < 0 {
+			quotient.Sub(quotient, big.NewInt(1))
+		} else if numerator.Sign() > 0 {
+			quotient.Add(quotient, big.NewInt(1))
+		}
+	}
+	return int32(quotient.Int64())
+}
+
 // iupInterpolateContourDeltas fills untouched point deltas in one contour.
 // coordinates, deltas, and touched are parallel slices in contour order. The
 // caller invokes this independently for X and Y and never across contour
@@ -746,8 +768,7 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 			case x >= x2:
 				deltas[point] = d2
 			default:
-				ratio := float64(uint(x)-uint(x1)) / float64(uint(x2)-uint(x1))
-				deltas[point] = int32(math.Round(float64(d1) + ratio*(float64(d2)-float64(d1))))
+				deltas[point] = interpolateGvarIUPDelta(x1, x2, x, d1, d2)
 			}
 		}
 	}

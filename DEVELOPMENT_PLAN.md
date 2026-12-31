@@ -7977,16 +7977,29 @@ go test -p 1 ./... -json -timeout=300s
 
 **Status:** COMPLETED. Production/test commit: `14f67401929f4ce431b06d9ee1c1fc7dbe2f506c`. Local validation log commit: `2bbb3c3f3cc83a0a26e50eeaf331e138d4beddab`.
 
+## Font Stage 4890 — exact arithmetic for IUP contour delta interpolation (2026-12-31)
+
+- [x] Replace the float64 coordinate ratio and delta interpolation with exact integer/rational arithmetic.
+- [x] Preserve half-away-from-zero rounding while avoiding intermediate float64 precision loss and signed-int coordinate subtraction overflow.
+- [x] Reuse existing IUP contour interpolation coverage for full-range coordinates and signed 32-bit endpoint deltas.
+- [ ] Run gofmt on font_gvar.go and font_test.go.
+- [ ] Run only the IUP contour interpolation test and its tuple expansion/application caller regression.
+- [ ] Inspect every root-level debug*.log file and correlate local validation with the production commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. No new test file or dependency.
+
+**Acceptance:** IUP interpolated deltas are rounded from the exact linear value, with no float64 intermediate and no integer coordinate-difference overflow.
+
 ## Font Stage 4889 — preserve exact rational tuple-axis factors before cross-axis multiplication (2026-12-31)
 
 - [x] Compute ordinary and intermediate gvar axis factors from exact rational representations of their float64 inputs, including exact numerator and denominator differences.
 - [x] Keep the complete multi-axis scalar product rational until the single final float64 conversion.
 - [x] Add a one-ULP regression in the existing font_test.go where rounding an individual axis quotient first changes the final two-axis scalar.
-- [ ] Run gofmt on font_gvar.go and font_test.go.
-- [ ] Run the focused gvar scalar evaluation test and adjacent tuple application regressions.
-- [ ] Inspect every root-level debug*.log file and correlate local validation with the production commit. Ignore CI.
+- [x] Run gofmt on font_gvar.go and font_test.go; exit 0.
+- [x] Run the focused gvar scalar evaluation test and adjacent tuple application regressions; all selected tests passed, including both new exact-factor regressions.
+- [x] Inspect every root-level debug*.log file and correlate local validation with the production commit. Only debug.log exists (Blob SHA b22bfbf2d6591d5d55aa4f71a30cfcd2030fe2a3, 40,552 bytes); it pulled a0b23b3 and records the selected tests passing. go vet ./... also exited 0. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. No new test file or dependency.
+**Status:** COMPLETED. Production commit: a0b23b3a40443bd57373c0f68e3ab5fc90d597e0. Local log verifies both ordinary and intermediate exact-factor regressions.
 
 **Acceptance:** Ordinary and intermediate gvar support scalars are computed from exact rational axis factors and rounded only once after multiplying all active axes.
 
