@@ -6,11 +6,11 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   74de7acb4..f20ad13f5  main       -> origin/main
-Updating 74de7acb4..f20ad13f5
+   f3b8735b2..14cdd7712  main       -> origin/main
+Updating f3b8735b2..14cdd7712
 Fast-forward
- DEVELOPMENT_PLAN.md | 11 ++++++-----
- 1 file changed, 6 insertions(+), 5 deletions(-)
+ DEVELOPMENT_PLAN.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)
 
 ===== exit 0 =====
 
@@ -951,7 +951,12 @@ error: cannot use -w with standard input
 
 ===== exit 2 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go version =====
-go version go1.26.5 windows/amd64
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
+    page_test.go:6803: overlapped Eval error = goheadless: evaluate JavaScript: context deadline exceeded, want context.Canceled
+--- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	5.095s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
