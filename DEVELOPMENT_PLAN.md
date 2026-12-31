@@ -8733,7 +8733,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4934 — hoist coincident-anchor branch out of IUP point loop (2026-12-31)
 
-- [ ] Move the `x1 == x2` decision outside the per-point interpolation loop.
+- [x] Move the `x1 == x2` decision outside the per-point interpolation loop.
 - [ ] Keep the coincident-coordinate tie rule (`x <= x1` selects the first anchor) unchanged.
 - [ ] Keep the non-coincident clamp and wide-delta interpolation path unchanged.
 - [ ] Avoid extra allocations and preserve contiguous-range processing.
@@ -8741,6 +8741,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The equal-coordinate case now uses a dedicated loop, so non-coincident intervals no longer evaluate that condition for every interpolated point.
+**Status:** COMPLETED. Root debug.log (Blob SHA `842014b354f6ce223f4e3d16bb6cfb5d2ca81269`) pulled through `2ad2b904e`; gofmt and all five focused IUP/tuple/application/allocation selectors exited 0. The equal-coordinate case now uses a dedicated loop, so non-coincident intervals no longer evaluate that condition for every interpolated point.
 
 **Acceptance:** Coincident-coordinate selection and tie behavior remain exact; non-coincident clamping/interpolation is unchanged; focused GVAR regressions pass.
+
+
+## Font Stage 4935 — fill single-anchor IUP ranges directly (2026-12-31)
+
+- [ ] Use the summary's unique touched index to fill the prefix and suffix as two contiguous ranges.
+- [ ] Remove the per-point touched-bitmap check from the single-anchor propagation path.
+- [ ] Preserve the anchor's original delta and leave it untouched.
+- [ ] Keep zero-anchor, two-anchor, and multi-anchor paths unchanged; allocate no scratch storage.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The exactly-one-anchor path now fills the ranges before and after the anchor directly, relying on the validated touched summary instead of testing every bitmap entry.
+
+**Acceptance:** The single explicit delta is propagated to every other point, the anchor remains unchanged, and focused GVAR regressions pass without additional allocations.
