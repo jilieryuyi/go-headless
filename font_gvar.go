@@ -1846,7 +1846,7 @@ func newGvarSparseActiveContourBuffers(capacity int) ([]int, []int) {
 		return nil, nil
 	}
 	storage := make([]int, 2*capacity)
-	return storage[:0:capacity], storage[capacity:capacity:2*capacity]
+	return storage[:0:capacity], storage[capacity : capacity : 2*capacity]
 }
 
 // newGvarSparseDeltaBuffers stores the X and Y accumulators in disjoint
@@ -1858,7 +1858,7 @@ func newGvarSparseDeltaBuffers(pointCount int) ([]int64, []int64) {
 		return nil, nil
 	}
 	storage := make([]int64, 2*pointCount)
-	return storage[:pointCount:pointCount], storage[pointCount:2*pointCount:2*pointCount]
+	return storage[:pointCount:pointCount], storage[pointCount : 2*pointCount : 2*pointCount]
 }
 
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
