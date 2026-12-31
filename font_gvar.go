@@ -2028,6 +2028,22 @@ func newGvarSparseDeltaBuffers(pointCount int) ([]int64, []int64) {
 	return storage[:pointCount:pointCount], storage[pointCount : 2*pointCount : 2*pointCount]
 }
 
+// gvarTuplesCanUseCompactPhantomAccumulator reports whether every tuple
+// stays outside the outline point domain. Empty sparse tuples are harmless:
+// their validated point stream cannot contribute or require IUP workspaces.
+func gvarTuplesCanUseCompactPhantomAccumulator(tuples []decodedGvarTupleVariation, outlinePointCount int) bool {
+	if len(tuples) == 0 {
+		return false
+	}
+	for i := range tuples {
+		tuple := &tuples[i]
+		if tuple.allPoints || (len(tuple.points) > 0 && int(tuple.points[0]) < outlinePointCount) {
+			return false
+		}
+	}
+	return true
+}
+
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
 	if len(tuples) > maxGvarTupleCount {
@@ -2058,16 +2074,9 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		flatOffset += copy(flat[flatOffset:], contour)
 	}
 	// Keep the four-slot accumulator only when every tuple is sparse and
-	// begins in the phantom domain. Mixed outline/phantom tuple sequences
-	// must use the glyph-wide domain regardless of tuple order.
-	compactPhantomOnly := len(tuples) > 0
-	for i := range tuples {
-		tuple := &tuples[i]
-		if tuple.allPoints || len(tuple.points) == 0 || int(tuple.points[0]) < pointCount {
-			compactPhantomOnly = false
-			break
-		}
-	}
+	// begins in the phantom domain. Empty sparse tuples cannot contribute and
+	// must not disable the compact path for later phantom-only tuples.
+	compactPhantomOnly := gvarTuplesCanUseCompactPhantomAccumulator(tuples, pointCount)
 	var accumX, accumY, compensationX, compensationY []float64
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	compactPhantomAccumulators := false
