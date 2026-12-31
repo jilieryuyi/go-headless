@@ -355,6 +355,9 @@ var ErrPageLifecycleClosed = errors.New("goheadless: Page lifecycle is closed")
 // unknown lifecycle event type.
 var ErrInvalidPageLifecycleEvent = errors.New("goheadless: invalid Page lifecycle event type")
 
+// ErrNilPageLifecycleContext is returned when a lifecycle wait is given a nil context.
+var ErrNilPageLifecycleContext = errors.New("goheadless: lifecycle wait context must not be nil")
+
 // WaitForLifecycleEvent waits for the next matching lifecycle event. Waiting is
 // future-oriented: events emitted before the call are not replayed. The wait is
 // canceled when ctx is canceled, and returns ErrPageLifecycleClosed if PageClosed
@@ -364,7 +367,7 @@ func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycl
 		return PageLifecycleEvent{}, ErrPageLifecycleClosed
 	}
 	if ctx == nil {
-		return PageLifecycleEvent{}, errors.New("goheadless: lifecycle wait context must not be nil")
+		return PageLifecycleEvent{}, ErrNilPageLifecycleContext
 	}
 	switch eventType {
 	case PageLifecycleNavigationStarted,
