@@ -6,41 +6,32 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4394dbebb..c1d14e8b7  main       -> origin/main
-Updating 4394dbebb..c1d14e8b7
+   ac539b50e..8589a7a60  main       -> origin/main
+Updating ac539b50e..8589a7a60
 Fast-forward
- DEVELOPMENT_PLAN.md | 18 +++++++++--
- browser.go          |  1 +
- browser_test.go     | 89 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- page.go             | 37 ++++++++++++++++------
- 4 files changed, 133 insertions(+), 12 deletions(-)
+ DEVELOPMENT_PLAN.md |  30 ++++++++++-
+ browser_test.go     | 147 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ page.go             |   1 -
+ page_lifecycle.go   |  36 +++++++++++++
+ 4 files changed, 211 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageDonePublishesAfterLifecycleObserversFinish|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
-=== RUN   TestBrowserContextPageConcurrentCloseConverges
---- PASS: TestBrowserContextPageConcurrentCloseConverges (0.00s)
-=== RUN   TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver
---- PASS: TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
-=== RUN   TestBrowserCloseCanBeReenteredFromPageLifecycleObserver
---- PASS: TestBrowserCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
-=== RUN   TestBrowserContextCloseCanReenterBrowserClose
---- PASS: TestBrowserContextCloseCanReenterBrowserClose (0.00s)
-=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion
-=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion/context
-=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion/browser
---- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion (0.00s)
-    --- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion/context (0.00s)
-    --- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion/browser (0.00s)
-=== RUN   TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier
-=== RUN   TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/context
-=== RUN   TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/browser
---- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier (0.00s)
-    --- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/context (0.00s)
-    --- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/browser (0.00s)
-=== RUN   TestPageDonePublishesAfterLifecycleObserversFinish
---- PASS: TestPageDonePublishesAfterLifecycleObserversFinish (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.091s
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_lifecycle.go browser_test.go =====
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\page.go:4105:2: declared and not used: closeDone
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+# github.com/jilieryuyi/go-headless
+# [github.com/jilieryuyi/go-headless]
+vet.exe: .\page.go:4105:2: declared and not used: closeDone
+
+===== exit 1 =====

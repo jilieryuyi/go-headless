@@ -105,7 +105,6 @@ func TestBrowserContextPageConcurrentCloseConverges(t *testing.T) {
 	}
 }
 
-
 // TestBrowserContextCloseSerializesConcurrentPageCreation verifies that a
 // context close either observes each successfully created page or prevents
 // that page from being created. No page may remain live after Close returns.
@@ -200,7 +199,6 @@ func TestBrowserContextCloseSerializesConcurrentPageCreation(t *testing.T) {
 	}
 }
 
-
 // TestBrowserCloseSerializesConcurrentContextCreation verifies that a context
 // created before Browser.Close is included in shutdown, while later creations
 // are rejected. Every successful context must be fully closed on return.
@@ -285,7 +283,6 @@ func TestBrowserCloseSerializesConcurrentContextCreation(t *testing.T) {
 		}
 	}
 }
-
 
 // TestBrowserCloseSerializesConcurrentDefaultPageCreation verifies the
 // Browser.NewPage convenience path cannot publish a live page after shutdown.
@@ -377,7 +374,6 @@ func TestBrowserCloseSerializesConcurrentDefaultPageCreation(t *testing.T) {
 	}
 }
 
-
 // TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver verifies a
 // Page observer can safely call Close on the owning context during teardown.
 func TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver(t *testing.T) {
@@ -458,7 +454,6 @@ func TestBrowserCloseCanBeReenteredFromPageLifecycleObserver(t *testing.T) {
 		t.Fatal("PageClosing observer did not complete its reentrant Close call")
 	}
 }
-
 
 // TestBrowserContextCloseCanReenterBrowserClose verifies Browser.Close does
 // not wait on a context close that is currently dispatching a Page callback.
@@ -740,7 +735,6 @@ func TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier(t *testing.T) {
 	})
 }
 
-
 // TestPageDonePublishesAfterLifecycleObserversFinish verifies that Page.Done
 // is stable before shutdown, that repeated Close is non-blocking from inside
 // and outside lifecycle callbacks, and that completion follows observer dispatch.
@@ -829,7 +823,6 @@ func TestPageDonePublishesAfterLifecycleObserversFinish(t *testing.T) {
 	}
 }
 
-
 // TestPageDoneWaitsForQueuedPageClosedDispatch verifies that Page.Close cannot
 // publish completion while a different lifecycle dispatch still owns the queue.
 func TestPageDoneWaitsForQueuedPageClosedDispatch(t *testing.T) {
@@ -863,9 +856,9 @@ func TestPageDoneWaitsForQueuedPageClosedDispatch(t *testing.T) {
 	dispatchReturned := make(chan struct{})
 	go func() {
 		page.emitPageLifecycleEvent(PageLifecycleEvent{
-			Type: PageLifecycleNavigationStarted,
+			Type:         PageLifecycleNavigationStarted,
 			NavigationID: 1,
-			URL: "https://example.test/",
+			URL:          "https://example.test/",
 		})
 		close(dispatchReturned)
 	}()
@@ -914,7 +907,6 @@ func TestPageDoneWaitsForQueuedPageClosedDispatch(t *testing.T) {
 	}
 }
 
-
 // TestPageLifecycleObserverContextCancellationUnregisters verifies that a
 // context-bound observer receives events while active and is removed after
 // cancellation, without requiring callers to manage a watcher goroutine.
@@ -928,9 +920,9 @@ func TestPageLifecycleObserverContextCancellationUnregisters(t *testing.T) {
 		calls++
 	})
 	page.emitPageLifecycleEvent(PageLifecycleEvent{
-		Type: PageLifecycleNavigationStarted,
+		Type:         PageLifecycleNavigationStarted,
 		NavigationID: 1,
-		URL: "https://example.test/",
+		URL:          "https://example.test/",
 	})
 	if calls != 1 {
 		t.Fatalf("observer calls before cancellation = %d, want 1", calls)
@@ -954,9 +946,9 @@ func TestPageLifecycleObserverContextCancellationUnregisters(t *testing.T) {
 	unregister()
 
 	page.emitPageLifecycleEvent(PageLifecycleEvent{
-		Type: PageLifecycleDOMContentLoaded,
+		Type:         PageLifecycleDOMContentLoaded,
 		NavigationID: 1,
-		URL: "https://example.test/",
+		URL:          "https://example.test/",
 	})
 	if calls != 1 {
 		t.Fatalf("observer calls after cancellation = %d, want 1", calls)
@@ -969,8 +961,8 @@ func TestPageLifecycleObserverContextCancellationUnregisters(t *testing.T) {
 	})
 	noop()
 	page.emitPageLifecycleEvent(PageLifecycleEvent{
-		Type: PageLifecycleLoadCompleted,
+		Type:         PageLifecycleLoadCompleted,
 		NavigationID: 1,
-		URL: "https://example.test/",
+		URL:          "https://example.test/",
 	})
 }

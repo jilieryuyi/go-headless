@@ -23,12 +23,18 @@ const (
 
 func (s PageLifecycleState) String() string {
 	switch s {
-	case PageLifecycleCreated: return "created"
-	case PageLifecycleNavigating: return "navigating"
-	case PageLifecycleReady: return "ready"
-	case PageLifecycleClosing: return "closing"
-	case PageLifecycleClosed: return "closed"
-	default: return "unknown"
+	case PageLifecycleCreated:
+		return "created"
+	case PageLifecycleNavigating:
+		return "navigating"
+	case PageLifecycleReady:
+		return "ready"
+	case PageLifecycleClosing:
+		return "closing"
+	case PageLifecycleClosed:
+		return "closed"
+	default:
+		return "unknown"
 	}
 }
 
@@ -36,48 +42,48 @@ func (s PageLifecycleState) String() string {
 type PageLifecycleEventType string
 
 const (
-	PageLifecycleNavigationStarted PageLifecycleEventType = "navigation-started"
-	PageLifecycleDOMContentLoaded PageLifecycleEventType = "dom-content-loaded"
-	PageLifecycleLoadCompleted PageLifecycleEventType = "load-completed"
-	PageLifecycleNavigationFailed PageLifecycleEventType = "navigation-failed"
-	PageLifecycleNavigationCanceled PageLifecycleEventType = "navigation-canceled"
+	PageLifecycleNavigationStarted    PageLifecycleEventType = "navigation-started"
+	PageLifecycleDOMContentLoaded     PageLifecycleEventType = "dom-content-loaded"
+	PageLifecycleLoadCompleted        PageLifecycleEventType = "load-completed"
+	PageLifecycleNavigationFailed     PageLifecycleEventType = "navigation-failed"
+	PageLifecycleNavigationCanceled   PageLifecycleEventType = "navigation-canceled"
 	PageLifecycleNavigationSuperseded PageLifecycleEventType = "navigation-superseded"
-	PageLifecyclePageClosing PageLifecycleEventType = "page-closing"
-	PageLifecyclePageClosed PageLifecycleEventType = "page-closed"
+	PageLifecyclePageClosing          PageLifecycleEventType = "page-closing"
+	PageLifecyclePageClosed           PageLifecycleEventType = "page-closed"
 )
 
 // PageLifecycleEvent is an immutable snapshot delivered to lifecycle observers.
 // Err contains formatted error text rather than a mutable error value.
 type PageLifecycleEvent struct {
-	Type PageLifecycleEventType
+	Type         PageLifecycleEventType
 	NavigationID uint64
-	URL string
-	Err string
-	State PageLifecycleState
+	URL          string
+	Err          string
+	State        PageLifecycleState
 }
 
 type pageLifecycleObserver struct {
-	id uint64
+	id       uint64
 	callback func(PageLifecycleEvent)
 }
 
 type pageLifecycleDispatch struct {
-	event PageLifecycleEvent
+	event     PageLifecycleEvent
 	observers []pageLifecycleObserver
 }
 
 type pageLifecycleController struct {
-	mu sync.RWMutex
-	state PageLifecycleState
-	stableState PageLifecycleState
-	activeNavigation uint64
-	navigationEvents map[uint64]uint8
-	pageClosingEmitted bool
-	pageClosedEmitted bool
-	nextObserverID uint64
-	observers []pageLifecycleObserver
-	dispatching bool
-	pendingDispatches []pageLifecycleDispatch
+	mu                  sync.RWMutex
+	state               PageLifecycleState
+	stableState         PageLifecycleState
+	activeNavigation    uint64
+	navigationEvents    map[uint64]uint8
+	pageClosingEmitted  bool
+	pageClosedEmitted   bool
+	nextObserverID      uint64
+	observers           []pageLifecycleObserver
+	dispatching         bool
+	pendingDispatches   []pageLifecycleDispatch
 	pendingDispatchHead int
 }
 
@@ -89,7 +95,9 @@ const (
 
 // LifecycleState returns the current high-level Page lifecycle state.
 func (p *Page) LifecycleState() PageLifecycleState {
-	if p == nil { return PageLifecycleClosed }
+	if p == nil {
+		return PageLifecycleClosed
+	}
 	p.lifecycle.mu.RLock()
 	state := p.lifecycle.state
 	p.lifecycle.mu.RUnlock()
@@ -102,7 +110,9 @@ func (p *Page) LifecycleState() PageLifecycleState {
 // return after enqueueing while the active dispatcher delivers its event. Callbacks
 // run without Page or registry locks held, and each callback is panic-isolated.
 func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
-	if p == nil || callback == nil { return func() {} }
+	if p == nil || callback == nil {
+		return func() {}
+	}
 	p.lifecycle.mu.Lock()
 	p.lifecycle.nextObserverID++
 	id := p.lifecycle.nextObserverID
@@ -253,7 +263,7 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 	}
 	event.State = p.lifecycle.state
 	dispatch := pageLifecycleDispatch{
-		event: event,
+		event:     event,
 		observers: append([]pageLifecycleObserver(nil), p.lifecycle.observers...),
 	}
 	p.lifecycle.pendingDispatches = append(p.lifecycle.pendingDispatches, dispatch)
