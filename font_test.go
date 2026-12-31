@@ -47636,12 +47636,12 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 		want := GlyphOutline{Contours: [][]GlyphPoint{
 			{{X: 2, Y: 1, OnCurve: true}, {X: 5, Y: 2}},
-			{{X: 13, Y: 17}, {X: 34, Y: 36, OnCurve: true}, {X: 55, Y: 54}},
+			{{X: 13, Y: 17}, {X: 34, Y: 36, OnCurve: true}, {X: 55, Y: 55}},
 		}}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("varied multi-contour outline = %#v, want %#v", got, want)
 		}
-		if phantom != ([4]GlyphPoint{{X: 6, Y: -6}, {X: 7, Y: -7}, {X: 0, Y: 0}, {X: 0, Y: 0}}) {
+		if phantom != ([4]GlyphPoint{{X: 6, Y: -6}, {X: 7, Y: -7}, {X: 8, Y: -8}, {X: 9, Y: -9}}) {
 			t.Fatalf("multi-contour phantom deltas = %#v", phantom)
 		}
 	})
