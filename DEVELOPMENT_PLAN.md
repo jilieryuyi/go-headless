@@ -9460,10 +9460,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Reject malformed sparse tuple metadata from compact eligibility without changing the main application path's validation/error behavior.
 - [x] Extend the existing GVAR tuple-application tests for zero outline anchors, zero-only outline tuples, nonzero outline anchors, malformed metadata, phantom results, and compact-path allocation count; do not add a test file.
 - [x] Run `gofmt -w font_gvar.go font_test.go`; root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0` records exit 0.
-- [x] Run focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline
-
-**Acceptance:** Zero-valued sparse outline entries do not force glyph-wide accumulator allocation or contour/IUP workspaces when all effective contributions are phantom-only; nonzero outline entries and all-points tuples continue to select the glyph-wide domain.
- -count=1 -v -timeout=180s`; all parent/subtests passed with exit 0 after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`. Root listing contains only `debug.log`; no other root `debug*.log` files were present. Ignore CI.
+- [x] Run focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; all parent/subtests passed with exit 0 after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`. Root listing contains only `debug.log`; no other root `debug*.log` files were present. Ignore CI.
 
 **Status:** COMPLETED. Eligibility refinement commit `ee933e19a8398bd73a3534b2e0d84246970b3f49` ignores zero-valued outline anchors; integration commit `9030a2cacfbcf0ed5d351f6816cdeb9acc421c21` routes such tuples through the direct phantom path; predicate tests commit `99a2240cf8099f9caafd5bc62b919c3a97631dfc` and allocation/result regression commit `3a39074c5905c4e1d325159bb74af1c98c514995` cover the optimization in the existing `font_test.go`. Root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0` confirms gofmt and the full focused selector passed with exit 0 after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`.
 
