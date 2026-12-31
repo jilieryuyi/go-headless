@@ -1884,20 +1884,27 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	if len(tuples) > maxGvarTupleCount {
 		return GlyphOutline{}, phantom, errors.New("goheadless: gvar tuple count exceeds limit")
 	}
-	var flat []GlyphPoint
-	ends := make([]int, 0, len(outline.Contours))
+	// Count and validate first so the flattened point domain is allocated
+	// exactly once instead of growing geometrically as contours are appended.
+	pointCount := 0
 	for _, contour := range outline.Contours {
 		if len(contour) == 0 {
 			return GlyphOutline{}, phantom, errors.New("goheadless: empty contour in gvar outline")
 		}
-		if len(flat) > maxGlyphOutlinePoints-len(contour) {
+		if pointCount > maxGlyphOutlinePoints-len(contour) {
 			return GlyphOutline{}, phantom, errors.New("goheadless: gvar outline point budget exceeded")
 		}
-		flat = append(flat, contour...)
-		ends = append(ends, len(flat))
+		pointCount += len(contour)
 	}
-	if len(flat)+4 > maxGvarDecodedValues || len(flat)+4 > int(^uint16(0))+1 {
+	if pointCount+4 > maxGvarDecodedValues || pointCount+4 > int(^uint16(0))+1 {
 		return GlyphOutline{}, phantom, errors.New("goheadless: gvar outline point domain exceeds limit")
+	}
+	flat := make([]GlyphPoint, pointCount)
+	ends := make([]int, len(outline.Contours))
+	flatOffset := 0
+	for contourIndex, contour := range outline.Contours {
+		flatOffset += copy(flat[flatOffset:], contour)
+		ends[contourIndex] = flatOffset
 	}
 	accumX := make([]float64, len(flat)+4)
 	accumY := make([]float64, len(flat)+4)
