@@ -8842,11 +8842,11 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Summarize the contour's touched bitmap once and pass the same first-anchor/count metadata to the combined X/Y interpolation path.
 - [x] Preserve the existing sparse point accumulation, phantom-point handling, validation order, and returned result layout.
 - [x] Keep the change in `font_gvar.go`; reuse the existing contour equivalence and tuple application regression tests.
-- [ ] Run `gofmt -w font_gvar.go`.
-- [ ] Run the focused GVAR IUP interpolation and tuple expansion/application selectors.
-- [ ] Inspect the next root-level `debug*.log`, correlate its pulled commit, and verify command exit statuses. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go`; exit 0 in root `debug.log` (Blob SHA `8d35001c618699a42b0ed11d64e24cb45389540c`).
+- [x] Run focused GVAR IUP interpolation and tuple expansion/application selectors; all selected parent tests and subtests pass, exit 0.
+- [x] Inspect root `debug.log`; it confirms local pull through `5e0930193`, `go vet ./...` exit 0, formatting exit 0, and focused test command exit 0. Only `debug.log` exists at repository root. Ignore CI.
 
-**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The allocating sparse expansion path previously called the single-axis helper twice for every contour, repeating the touched-anchor summary scan and cyclic anchor traversal. It now computes the summary once and invokes the combined X/Y helper, aligning it with the reusable-workspace sparse expansion path.
+**Status:** COMPLETED. The user-local log verifies shared-axis sparse expansion together with IUP and tuple regressions. Log Blob SHA: `8d35001c618699a42b0ed11d64e24cb45389540c`. The allocating sparse expansion path previously called the single-axis helper twice for every contour, repeating the touched-anchor summary scan and cyclic anchor traversal. It now computes the summary once and invokes the combined X/Y helper, aligning it with the reusable-workspace sparse expansion path.
 
 **Acceptance:** Allocating and reusable sparse tuple expansion both share the touched-anchor scan and contour interval traversal across axes; interpolation values, validation behavior, phantom points, and allocation ownership remain unchanged.
 
@@ -8857,10 +8857,24 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Run touched-anchor summarization and combined X/Y IUP only for active contours; skip untouched contour ranges entirely.
 - [x] Preserve sparse duplicate accumulation, phantom-point handling, contour ordering, and the existing validation sequence.
 - [x] Add a regression case with untouched contours before and after one active contour to the existing `TestOpenTypeGvarTupleDeltaExpansion`; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run focused GVAR tuple expansion, tuple application, IUP interpolation, and shared-IUP selectors.
-- [ ] Inspect the next root-level `debug*.log`, correlate its pulled commit, and verify command exit statuses. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; exit 0 in root `debug.log` (Blob SHA `8d35001c618699a42b0ed11d64e24cb45389540c`).
+- [x] Run focused GVAR tuple expansion, tuple application, IUP interpolation, and shared-IUP selectors; all selected parent tests and subtests pass, exit 0.
+- [x] Inspect root `debug.log`; it confirms local pull through `5e0930193`, `go vet ./...` exit 0, formatting exit 0, and focused test command exit 0. Only `debug.log` exists at repository root. Ignore CI.
 
-**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The allocating sparse expansion path now uses the sorted sparse point stream to locate each active contour once and avoids scanning the touched bitmap or invoking IUP for contours with no explicit deltas.
+**Status:** COMPLETED. The user-local log verifies the new inactive-contour regression plus tuple expansion, tuple application, IUP interpolation, and shared-IUP tests. Log Blob SHA: `8d35001c618699a42b0ed11d64e24cb45389540c`. The allocating sparse expansion path now uses the sorted sparse point stream to locate each active contour once and avoids scanning the touched bitmap or invoking IUP for contours with no explicit deltas.
 
 **Acceptance:** Sparse tuple expansion produces identical X/Y interpolation for active contours, leaves untouched contours at zero, avoids per-contour summary scans for inactive contours, and preserves phantom-point and malformed-input behavior.
+
+
+## Font Stage 4943 — derive sparse IUP anchor summaries from the sorted point stream (2026-12-31)
+
+- [ ] Add a lower-bound-based helper that derives a contour's first touched point and unique touched-anchor count directly from sorted sparse tuple point indices.
+- [ ] Use the sparse summary in allocating tuple expansion instead of scanning the full contour touched bitmap.
+- [ ] Collapse repeated sparse point indices in the summary, matching the existing duplicate-delta accumulation semantics.
+- [ ] Keep the reusable workspace path unchanged in this stage; avoid introducing additional point-domain buffers or test files.
+- [ ] Add or extend focused regression coverage for duplicate sparse indices and contour-local anchor summaries in the existing GVAR tests.
+- [ ] Run gofmt and the narrow tuple-expansion/IUP selectors; inspect root `debug*.log` before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Stage 4941 and 4942 are now verified by the user's log (Blob SHA `8d35001c618699a42b0ed11d64e24cb45389540c`), which pulled `5e0930193` and shows formatting, `go vet ./...`, and the requested focused test command all exiting 0. The new optimization targets contours whose point count is much larger than the number of explicit sparse anchors.
+
+**Acceptance:** For every active contour, sparse-derived (first anchor, unique anchor count) matches the touched bitmap summary, including repeated point indices; interpolation output and existing validation behavior remain unchanged.
