@@ -76284,6 +76284,48 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	}
 }
 
+
+func TestExactFloat64SumRoundsAdjacentToZeroSubnormalTie(t *testing.T) {
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
+	for _, sign := range []int64{1, -1} {
+		for _, tc := range []struct {
+			name string
+			quarterUnits int64
+			wantUnits uint64
+		}{
+			{name: "below half minimum subnormal", quarterUnits: 1, wantUnits: 0},
+			{name: "above half minimum subnormal", quarterUnits: 3, wantUnits: 1},
+		} {
+			for _, mode := range modes {
+				t.Run(fmt.Sprintf("sign_%d/%s/%s", sign, tc.name, mode.name), func(t *testing.T) {
+					numerator := big.NewInt(tc.quarterUnits * sign)
+					exact := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(mode.mode)
+					exact.SetRat(new(big.Rat).SetFrac(numerator, big.NewInt(4)))
+					exact.SetMantExp(exact, -1074)
+
+					wantBits := tc.wantUnits
+					if sign < 0 {
+						wantBits |= uint64(1) << 63
+					}
+					got := exactFloat64Sum(0, 0, exact)
+					if gotBits := math.Float64bits(got); gotBits != wantBits {
+						t.Fatalf("value adjacent to zero/subnormal tie = %016x, want %016x (input=%s)",
+							gotBits, wantBits, exact.Text('p', 0))
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestExactFloat64SumRoundsSubnormalTiesToEven(t *testing.T) {
 	modes := []struct {
 		name string
