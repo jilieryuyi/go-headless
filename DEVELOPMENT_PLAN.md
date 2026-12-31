@@ -8916,7 +8916,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
 - [x] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. Reusable sparse expansion now advances its contour index monotonically as sorted sparse point indices cross contour ends; the prior exponential/binary search path is removed. A 128-contour regression verifies a sparse jump over 126 untouched contours.
+**Status:** COMPLETED. The user-local root `debug.log` (Blob SHA `83e91362a4083ee48cc03e513151cb21a93e1240`) confirms the focused GVAR tuple expansion/application/shared-IUP selectors pass with exit 0 after pulling through `ebf93bb0a`. The reusable path now advances its contour index monotonically across sparse point indices; the 128-contour gap regression passes. CI results are ignored.
 
 **Acceptance:** Contour discovery is O(number of sparse entries + contour boundaries crossed), with no repeated search for the containing contour; active contours and expanded deltas remain identical for sequential points, duplicates, large gaps, and phantom points.
 
@@ -8929,6 +8929,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
 - [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. Allocating sparse expansion now collects active contour indices in the same pass that accumulates sparse X/Y deltas, instead of traversing `tuple.points` again to discover active contours. The new regression covers a 128-contour outline with sparse anchors at opposite ends.
+**Status:** COMPLETED. The user-local root `debug.log` (Blob SHA `83e91362a4083ee48cc03e513151cb21a93e1240`) confirms formatting, `go vet ./...`, and the focused GVAR tuple expansion/application/shared-IUP selectors all exit 0 after pulling through `ebf93bb0a`. Allocating sparse expansion discovers active contours during delta accumulation, and the 128-contour sparse-gap regression passes. CI results are ignored.
 
 **Acceptance:** Active contour discovery requires no second sparse point-stream traversal; validation order, exact expanded deltas, duplicate handling, IUP interpolation, and phantom-point semantics remain unchanged.
+
+
+## Font Stage 4948 — bound allocating sparse active-contour capacity (2026-12-31)
+
+- [x] Bound the allocating path's active-contour slice capacity by the smaller of sparse point count and contour count, the maximum possible number of distinct active contours.
+- [x] Preserve the fused monotonic contour-discovery pass, duplicate-index handling, sorted contour order, and phantom-point exclusion.
+- [x] Reuse the existing 128-contour allocating sparse-gap and tuple expansion regressions; do not add a test file for a capacity-only allocation bound.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run the focused GVAR tuple expansion/application/shared-IUP regression command.
+- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. The allocating path now preallocates at most `min(len(tuple.points), len(contourEnds))` active-contour entries. This avoids repeated slice growth while preventing a sparse tuple with only a few points from reserving storage proportional to a large glyph contour count.
+
+**Acceptance:** The active-contour slice has enough capacity for every possible distinct active contour without exceeding either sparse point count or contour count; all existing sparse expansion behavior and focused GVAR regressions remain unchanged.
