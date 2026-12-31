@@ -384,10 +384,8 @@ func (p *Page) dispatchResourceTaskEvent(event ResourceTaskEvent) {
 }
 
 func cloneResourceTaskSnapshot(snapshot ResourceTaskSnapshot) ResourceTaskSnapshot {
-	snapshot.Request = cloneResourceRequest(snapshot.Request)
-	snapshot.Request.node = nil
-	snapshot.Request.nodes = nil
-	snapshot.FinalURL = cloneURL(snapshot.FinalURL)
+	snapshot.Request = cloneResourceTaskRequest(snapshot.Request)
+	snapshot.FinalURL = redactResourceTaskURL(snapshot.FinalURL)
 	return snapshot
 }
 
@@ -4544,7 +4542,7 @@ func resourceTaskSnapshotForPublic(navigationID uint64, internal resourceTaskSna
 		NavigationID: navigationID, ID: internal.ID,
 		Request: cloneResourceTaskRequest(internal.Request),
 		State:   internal.State.String(), Err: internal.Err,
-		FinalURL: cloneURL(internal.FinalURL), StatusCode: internal.StatusCode,
+		FinalURL: redactResourceTaskURL(internal.FinalURL), StatusCode: internal.StatusCode,
 		ContentType: internal.ContentType, BytesReceived: internal.BytesReceived,
 		ProcessingState: internal.ProcessingState, ProcessingErr: internal.ProcessingErr, ProcessorsRun: internal.ProcessorsRun,
 	}
@@ -4554,7 +4552,40 @@ func cloneResourceTaskRequest(request ResourceRequest) ResourceRequest {
 	request = cloneResourceRequest(request)
 	request.node = nil
 	request.nodes = nil
+	request.URL = redactResourceTaskURL(request.URL)
+	for name, values := range request.Header {
+		if isSensitiveResourceTaskHeader(name) {
+			redacted := make([]string, len(values))
+			for i := range redacted {
+				redacted[i] = "[REDACTED]"
+			}
+			request.Header[name] = redacted
+		}
+	}
 	return request
+}
+
+func redactResourceTaskURL(value *url.URL) *url.URL {
+	value = cloneURL(value)
+	if value != nil && value.User != nil {
+		if username, hasPassword := value.User.Password(); hasPassword {
+			value.User = url.UserPassword(username, "xxxxx")
+		}
+	}
+	return value
+}
+
+func isSensitiveResourceTaskHeader(name string) bool {
+	name = strings.ToLower(strings.TrimSpace(name))
+	switch name {
+	case "authorization", "proxy-authorization", "cookie", "cookie2":
+		return true
+	}
+	return strings.Contains(name, "auth") ||
+		strings.Contains(name, "token") ||
+		strings.Contains(name, "secret") ||
+		strings.Contains(name, "credential") ||
+		strings.Contains(name, "api-key")
 }
 
 type resourceTaskTracker struct {

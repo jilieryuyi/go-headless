@@ -39345,13 +39345,27 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Acceptance:** Consumers can distinguish a task whose transport never delivered a response from one that entered processing and completed, failed, or was canceled, without interpreting an empty string as an implicit state.
 
 
+
 ## Resource Loading Stage 2AP — redact credentials in canceled task diagnostics (2027-01-01)
 
 - [x] Apply the existing recursive resource-fetch error redaction to cancellation and deadline-exceeded task diagnostics, matching ordinary transport failures.
 - [x] Extend the existing resource task terminal-event regression with a canceled URL error containing user credentials; assert the password is redacted while the cancellation state remains intact.
 - [x] Keep the regression in page_pipeline_test.go; do not add a new test file.
-- [ ] Run gofmt and the focused task event, processor, snapshot, and wait regressions against this exact source commit; inspect all root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+- [x] Run gofmt and the focused task event, processor, snapshot, and wait regressions against source commit `a13ea3f1e89c1abe5952fc83d1e11aaaf6c4b149`; root debug.log Blob SHA `7783e039ddade1c2378a39036b5b93138606acf5` (2,847 bytes) records all 10 selected tests passing.
 
-**Status:** IN PROGRESS — cancellation diagnostics now pass through the established recursive redaction boundary; local verification pending.
+**Status:** VERIFIED — cancellation diagnostics use the established recursive redaction boundary, and the user-provided root debug.log confirms all 10 focused regressions passed.
 
 **Acceptance:** Resource task snapshots and terminal events never expose URL passwords through cancellation/deadline error strings, while preserving the canceled task state and skipped-processing marker.
+
+## Resource Loading Stage 2AQ — redact request credentials in public task snapshots and events (2027-01-01)
+
+- [x] Verify Stage 2AP against source commit `a13ea3f1e89c1abe5952fc83d1e11aaaf6c4b149`; root `debug.log` Blob SHA `7783e039ddade1c2378a39036b5b93138606acf5` (2,847 bytes) records gofmt exit 0 and all 10 focused task/event/snapshot/wait tests passing after pulling that exact source commit.
+- [x] Redact URL passwords and credential-bearing request headers when creating public ResourceTaskSnapshot copies.
+- [x] Redact response FinalURL passwords as well as request URL passwords.
+- [x] Apply the same sanitized-copy boundary to task event observer snapshots while preserving the original internal request and response URL metadata for the fetch pipeline.
+- [x] Add a regression to page_pipeline_test.go covering URL userinfo, Authorization, Cookie, API-key, refresh-token headers, preserved non-sensitive headers, redacted FinalURL, and unchanged internal tracker metadata.
+- [ ] Run gofmt and focused public task snapshot/event/credential-redaction/wait tests against this source commit; inspect all root debug*.log and correlate the log Blob SHA and tested source commit. Ignore CI.
+
+**Status:** IN PROGRESS — public task observation now uses credential-redacted copies of request and final URLs and common credential-bearing headers; local verification pending.
+
+**Acceptance:** Page.ResourceTasks, WaitForResourceTasks, and ResourceTaskEvent observers do not expose URL passwords or common credential-bearing request headers; internal fetch metadata remains unchanged.

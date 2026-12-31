@@ -27065,6 +27065,79 @@ func TestPageResourceTaskEventsReportStartedAndCompletedSnapshots(t *testing.T) 
 	}
 }
 
+func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{page: page, navigationID: 31}
+	requestURL, err := url.Parse("https://user:password@example.test/private.js")
+	if err != nil {
+		t.Fatalf("parse request URL: %v", err)
+	}
+	request := ResourceRequest{
+		URL: requestURL, Kind: ResourceKindClassicScript, Method: http.MethodGet,
+		Header: http.Header{
+			"Accept":             []string{"text/javascript"},
+			"Authorization":      []string{"Bearer access-secret"},
+			"Cookie":             []string{"session=private-cookie"},
+			"X-Api-Key":          []string{"private-api-key"},
+			"X-Refresh-Token":    []string{"private-refresh-token"},
+		},
+	}
+	var events []ResourceTaskEvent
+	page.OnResourceTaskEvent(func(event ResourceTaskEvent) { events = append(events, event) })
+	finish := tracker.startWithResponse(request)
+	page.navigation.mu.Lock()
+	page.navigation.sequence = 31
+	page.navigation.mu.Unlock()
+	if !page.publishResourceTaskTracker(31, tracker) {
+		t.Fatal("resource task tracker was not published")
+	}
+
+	assertRedacted := func(label string, snapshot ResourceTaskSnapshot) {
+		t.Helper()
+		if snapshot.Request.URL == nil || snapshot.Request.URL.String() != "https://user:xxxxx@example.test/private.js" {
+			t.Fatalf("%s request URL = %v, want password-redacted URL", label, snapshot.Request.URL)
+		}
+		for _, name := range []string{"Authorization", "Cookie", "X-Api-Key", "X-Refresh-Token"} {
+			for _, value := range snapshot.Request.Header.Values(name) {
+				if value != "[REDACTED]" {
+					t.Fatalf("%s %s = %q, want redacted", label, name, value)
+				}
+			}
+		}
+		if got := snapshot.Request.Header.Get("Accept"); got != "text/javascript" {
+			t.Fatalf("%s Accept = %q, want preserved non-sensitive header", label, got)
+		}
+	}
+	if len(events) != 1 || events[0].Type != ResourceTaskEventStarted {
+		t.Fatalf("started events = %#v", events)
+	}
+	assertRedacted("started event", events[0].Task)
+	assertRedacted("public snapshot", page.ResourceTasks()[0])
+
+	// Redaction is applied to public copies; internal fetch metadata remains intact.
+	internal := tracker.snapshot()[0]
+	if internal.Request.URL.String() != requestURL.String() ||
+		internal.Request.Header.Get("Authorization") != "Bearer access-secret" {
+		t.Fatalf("internal request metadata was unexpectedly modified: %#v", internal.Request)
+	}
+	finalURL, err := url.Parse("https://redirect-user:redirect-password@example.test/final.js")
+	if err != nil {
+		t.Fatalf("parse final URL: %v", err)
+	}
+	finish(&ResourceResponse{FinalURL: finalURL}, 0, nil, nil)
+	if len(events) != 2 {
+		t.Fatalf("event count = %d, want started and completed", len(events))
+	}
+	assertRedacted("completed event", events[1].Task)
+	if events[1].Task.FinalURL == nil || events[1].Task.FinalURL.String() != "https://redirect-user:xxxxx@example.test/final.js" {
+		t.Fatalf("completed event final URL = %v, want password-redacted URL", events[1].Task.FinalURL)
+	}
+	internal = tracker.snapshot()[0]
+	if internal.FinalURL == nil || internal.FinalURL.String() != finalURL.String() {
+		t.Fatalf("internal final URL was unexpectedly redacted: %v", internal.FinalURL)
+	}
+}
+
 func TestPageResourceTaskEventsReportFailureAndCancellation(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{page: page, navigationID: 5}
