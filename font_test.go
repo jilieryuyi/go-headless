@@ -47717,6 +47717,29 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
+	t.Run("sparse duplicate indices are combined before scalar multiplication", func(t *testing.T) {
+		tuple := decodedGvarTupleVariation{
+			peak:    []float64{0.5},
+			points:  []uint16{0, 0, 2, 2, 4},
+			xDeltas: []int16{2, -1, 1, 2, -3},
+			yDeltas: []int16{-2, 1, -1, -2, 3},
+		}
+		got, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tuple}, []float64{0.25})
+		if err != nil {
+			t.Fatalf("apply sparse composite tuple with duplicate point indices: %v", err)
+		}
+		want := []GlyphPoint{
+			{X: 1, Y: -1}, // Component pseudo-point 0: duplicate deltas sum to (1, -1).
+			{},
+			{X: 2, Y: -2}, // Phantom point 1.
+			{},
+			{X: -2, Y: 2}, // Phantom point 3.
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("sparse composite duplicate-index deltas = %#v, want %#v", got, want)
+		}
+	})
+
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
 		for i := range maximum {
