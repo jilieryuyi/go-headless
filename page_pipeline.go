@@ -4571,8 +4571,8 @@ func redactResourceTaskURL(value *url.URL) *url.URL {
 		return nil
 	}
 	if value.User != nil {
-		if username, hasPassword := value.User.Password(); hasPassword {
-			value.User = url.UserPassword(username, "xxxxx")
+		if _, hasPassword := value.User.Password(); hasPassword {
+			value.User = url.UserPassword(value.User.Username(), "xxxxx")
 		}
 	}
 	value.RawQuery = redactResourceTaskQuery(value.RawQuery)

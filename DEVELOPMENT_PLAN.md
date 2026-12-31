@@ -39382,3 +39382,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — production query-credential redaction and grouped regression coverage are committed; local verification is pending.
 
 **Acceptance:** Public Page.ResourceTasks, WaitForResourceTasks, and ResourceTaskEvent snapshots do not expose common credentials embedded in request or redirect-final URL query strings, while retaining non-sensitive query parameters and leaving internal fetch URLs unchanged.
+
+
+### Stage 2AR verification feedback correction (2027-01-01)
+
+- [x] Inspect root `debug.log` Blob SHA `6a0d3f8ff9b94b62c763cdef8af8116c5605fb6f` (2,852 bytes), associated with the user run after pulling source commit `7bbc034330b703c3d8cfd26e081d3081ec30e157`; the focused run reports 5 passes and 2 failures.
+- [x] Trace both failures to misuse of `url.Userinfo.Password()`: it returns the password, not the username. The previous code accidentally copied the password into the public URL username before replacing the password, and did the same in cancellation error diagnostics.
+- [x] Preserve `URL.User.Username()` and replace only the password when building the sanitized public URL. Existing snapshot and cancellation regressions already assert that usernames remain unchanged.
+- [ ] Re-run gofmt and the focused public task credential-redaction, event, snapshot, and wait regressions against this correction; inspect every root `debug*.log` and correlate its Blob SHA/time with the exact tested source commit. Ignore CI.
+
+**Status:** IN_PROGRESS — root debug.log exposed a username/password accessor mix-up; production code corrected, verification pending.
+
+**Acceptance:** Public URLs retain the original username, replace only URL passwords with `xxxxx`, redact credential-bearing query values, and leave internal fetch metadata untouched.
