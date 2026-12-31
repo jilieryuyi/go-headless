@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6556b5700..f971a0c1b  main       -> origin/main
-Updating 6556b5700..f971a0c1b
+   1f0b86021..15f05cc83  main       -> origin/main
+Updating 1f0b86021..15f05cc83
 Fast-forward
- DEVELOPMENT_PLAN.md | 32 +++++++++++++++++++++++++++++++-
- font_gvar.go        | 30 ++++++++++++++++++++++++++----
- font_test.go        | 32 ++++++++++++++++++++++++++++++++
- 3 files changed, 89 insertions(+), 5 deletions(-)
+ DEVELOPMENT_PLAN.md | 26 ++++++++++++++++++++++----
+ font_gvar.go        | 22 +++++++++++++++++-----
+ font_test.go        | 42 ++++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 79 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
@@ -66,6 +66,8 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags
+    font_test.go:48119: deltas after reset = X:[9 9 9 9] Y:[5 5 5 5], want only point 1 to retain (9, 5)
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours
@@ -77,11 +79,12 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain
---- PASS: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
+--- FAIL: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices (0.00s)
+    --- FAIL: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours (0.00s)
@@ -93,10 +96,11 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.083s
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.137s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
