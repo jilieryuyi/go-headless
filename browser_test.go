@@ -1136,4 +1136,31 @@ func TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose(t *testing
 			t.Fatal("WaitForLifecycleEvent did not return after PageClosed")
 		}
 	})
+
+	t.Run("first matching event wins", func(t *testing.T) {
+		page := &Page{}
+		type outcome struct {
+			event PageLifecycleEvent
+			err   error
+		}
+		done := make(chan outcome, 1)
+		go func() {
+			event, err := page.WaitForLifecycleEvent(context.Background(), PageLifecycleNavigationStarted)
+			done <- outcome{event: event, err: err}
+		}()
+		waitForObserver(page)
+		page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: 10})
+		page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: 11})
+		select {
+		case got := <-done:
+			if got.err != nil {
+				t.Fatalf("WaitForLifecycleEvent error = %v", got.err)
+			}
+			if got.event.NavigationID != 10 {
+				t.Fatalf("WaitForLifecycleEvent returned navigation %d, want first navigation 10", got.event.NavigationID)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("WaitForLifecycleEvent did not return after the first matching event")
+		}
+	})
 }
