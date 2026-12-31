@@ -1336,6 +1336,19 @@ func interpolateGvarIUPDeltaWideInt64(x1, x2, x int, d1, d2 int64) (int64, bool)
 
 // validateGvarTuplePointDomain checks the decoded point-index and delta shape
 // without allocating the expanded point domain or running IUP interpolation.
+// gvarTupleHasNonzeroDeltas reports whether a sparse tuple contains any
+// explicit contribution. Callers must validate the point/delta domain first.
+// An all-zero sparse tuple interpolates only zero anchors, so its IUP result
+// is also zero and no sparse expansion workspace is required.
+func gvarTupleHasNonzeroDeltas(tuple *decodedGvarTupleVariation) bool {
+	for i := range tuple.xDeltas {
+		if tuple.xDeltas[i] != 0 || tuple.yDeltas[i] != 0 {
+			return true
+		}
+	}
+	return false
+}
+
 func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariation) error {
 	if tuple == nil {
 		return errors.New("goheadless: nil decoded gvar tuple")
@@ -1978,6 +1991,15 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			previousScalarTuple, previousScalar, previousScalarValid = tuple, scalar, tuple != nil
 		}
 		if scalar == 0 {
+			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
+				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
+			}
+			continue
+		}
+		if !tuple.allPoints && !gvarTupleHasNonzeroDeltas(tuple) {
+			// Validate before skipping. Explicit zero anchors interpolate to
+			// zero throughout each contour, so this tuple cannot affect either
+			// outline or phantom points and needs no sparse IUP work buffers.
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}

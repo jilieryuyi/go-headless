@@ -9176,9 +9176,24 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Allocate composite point accumulators only after a nonzero all-points delta or nonzero combined sparse-point delta is found.
 - [x] Skip zero sparse sums after duplicate-index aggregation, preserving duplicate cancellation semantics and multiplication order for nonzero sums.
 - [x] Add all-zero all-points and sparse duplicate-cancellation allocation regressions to the existing composite tuple application test.
-- [ ] Run formatting and focused composite tuple application tests.
-- [ ] Inspect root-level `debug*.log` and correlate test execution with the implementation commit; ignore CI.
+- [x] Run formatting and focused GVAR tuple application, tuple expansion, shared-IUP, and composite tuple application tests.
+- [x] Inspect root-level `debug*.log`; `debug.log` is the only match. Its pull record checks out implementation commit `85989fefe3e7387febeb79fd7bbeddc2834c5317`, and the selected test batch exits 0. Log Blob SHA: `1dc0d88842d9feae91c63e61dc3950fa3984c01e`. Ignore CI.
 
-**Status:** IN PROGRESS. Composite GVAR now follows the simple-outline zero-contribution policy: a nonzero scalar with zero-valued deltas does not allocate point-domain accumulators. Sparse duplicate deltas are combined first, and a zero combined vector is skipped.
+**Status:** COMPLETED. Both new Composite GVAR allocation regressions pass: active all-zero all-points tuples and sparse duplicate cancellation allocate only the returned point domain. The same log confirms the selected Simple GVAR, IUP, and Composite GVAR regressions pass.
 
 **Acceptance:** Active all-zero all-points tuples and sparse tuples whose duplicate deltas cancel allocate only the returned point domain; validation and nonzero compensated/exact accumulation remain unchanged.
+
+## Font Stage 4965 — skip zero-only sparse simple-outline GVAR tuples (2026-12-31)
+
+- [x] Detect sparse tuples whose explicit X/Y deltas are all zero after tuple scalar evaluation.
+- [x] Validate the complete sparse point domain before skipping, retaining malformed metadata errors even when every delta is zero.
+- [x] Skip IUP expansion and point-sized sparse work buffers because interpolation from all-zero anchors produces only zero deltas.
+- [x] Preserve the prior sparse tuple's touched-point/contour state when skipping a zero-only tuple, so the next active sparse tuple still resets the correct previous workspace.
+- [x] Add an allocation regression to the existing simple-outline GVAR tuple application test; do not add a test file.
+- [ ] Run gofmt and the focused simple-outline tuple application/shared-IUP selectors.
+- [ ] Inspect all root-level `debug*.log` and correlate test execution with the implementation commit; ignore CI.
+
+**Status:** IN PROGRESS. A sparse tuple with only zero X/Y deltas now validates and exits before allocating contour ends, sparse delta vectors, touched flags, active-contour buffers, or tuple accumulators. Existing sparse workspace state is intentionally left untouched so a following active tuple can perform its normal reset.
+
+**Acceptance:** An active all-zero sparse tuple returns unchanged, independently owned outline points and zero phantom deltas with only the flattened-point and contour-header allocations. Invalid sparse indices/counts must still fail, and sequences containing active → zero-only → active sparse tuples must preserve exact results.
+

@@ -47803,6 +47803,37 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		{X: 10, Y: 10},
 		{X: 20, Y: 0, OnCurve: true},
 	}}}
+	t.Run("all-zero sparse tuple skips IUP work buffers", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 3, Y: 4, OnCurve: true},
+			{X: 8, Y: 9},
+		}}}
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1},
+			points: []uint16{0},
+			xDeltas: []int16{0},
+			yDeltas: []int16{0},
+		}
+		tuples := []decodedGvarTupleVariation{tuple}
+		var got GlyphOutline
+		var phantom [4]GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			got, phantom, err = applyGvarTupleVariationsToOutline(outline, tuples, []float64{1})
+			if err != nil {
+				t.Fatalf("apply all-zero sparse tuple: %v", err)
+			}
+		})
+		if allocs != 2 {
+			t.Fatalf("all-zero sparse tuple allocations = %v, want only flattened points and contour headers", allocs)
+		}
+		if !reflect.DeepEqual(got, outline) {
+			t.Fatalf("all-zero sparse tuple outline = %#v, want %#v", got, outline)
+		}
+		if phantom != ([4]GlyphPoint{}) {
+			t.Fatalf("all-zero sparse tuple phantom = %#v, want zero", phantom)
+		}
+	})
 	t.Run("all-inactive tuples preserve independently owned outline and zero phantom deltas", func(t *testing.T) {
 		inactive := []decodedGvarTupleVariation{{
 			peak: []float64{0.5}, allPoints: true,
