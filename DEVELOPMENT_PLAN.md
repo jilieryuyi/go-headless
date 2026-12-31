@@ -8279,3 +8279,13 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Inspect a fresh root-level debug log before updating Stage 4906 validation status.
 
 Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remains LOCAL VALIDATION PENDING.
+
+
+### Stage 4905/4906 allocation-regression diagnosis and correction
+
+- [x] Inspect root `debug.log` Blob SHA `72f6ee8233c309f586634f89486a91ac28af6f21`: both one-versus-eight tuple allocation regressions failed (all-points 47 vs 331 allocations; sparse 50 vs 334), while tuple application and IUP correctness tests passed.
+- [x] Replace pointer-to-slice exact-correction updates on the tuple hot path with caller-owned point-domain correction buffers; allocate those buffers once per outline/composite application and pass the slice directly.
+- [ ] Re-run the focused all-points/sparse allocation regressions and related GVAR tuple/IUP tests.
+- [ ] Inspect a fresh root-level `debug*.log`, verify the tested commit includes this correction, and only then update Stage 4905/4906 validation status. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Correction commit: `18022c49a9ff9c460ecf0b71e653bf1d8de887a8`. The preceding log confirms the earlier scope fix compiled but exposed per-tuple allocation growth; no validation claim is made for this correction.
