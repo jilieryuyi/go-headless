@@ -39416,6 +39416,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run gofmt on `page_pipeline.go` and `page_pipeline_test.go`.
 - [ ] Run the focused resource-task credential-redaction, event, snapshot, and wait regressions against the new source commit; inspect all root `debug*.log` files and correlate Blob SHA/time with the exact tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending. Production commit: `a02efb222aae2adb4e435caabf511e48b63b5687`; regression commit: `d8f4eb20135c40c7f8e7c7067e0dd698f9baeb1b`.
+**Status:** VERIFIED — root `debug.log` Blob SHA `f04f262fcf275f45fbe62c5c65942fb8ed9d112f` (4,470 bytes) records gofmt exit 0 and all eight focused resource-task snapshot/event/credential-redaction/wait tests passing after pulling tested source commit `15e12d3e238aa9f4113b6ff7fa8a4921c93e2a8d`.
 
 **Acceptance:** Public resource-task snapshots and events redact standard and custom cookie-bearing request headers, while preserving unrelated headers and leaving the internal fetch request unchanged.
+
+
+## Lifecycle Stage 1 — make concurrent Close callers observe teardown completion (2027-01-01)
+
+- [x] Inspect the root `debug.log` Blob SHA `f04f262fcf275f45fbe62c5c65942fb8ed9d112f` (4,470 bytes): the eight focused resource-task tests passed after source commit `15e12d3e238aa9f4113b6ff7fa8a4921c93e2a8d`; the broad package run separately reported 11 lifecycle/navigation concurrency failures.
+- [x] Change repeated Page.Close calls to wait for the first teardown's completion signal rather than returning as soon as `closed` is published.
+- [x] Close Page.Done's completion channel after PageClosed observers return, including the active-navigation path where the last navigation transaction publishes PageClosed.
+- [x] Change repeated Browser.Close and BrowserContext.Close calls to wait for their existing teardown completion channels.
+- [ ] Run gofmt on `page.go` and `browser.go`, then run focused Page/Browser/BrowserContext concurrent-close, Done-signal, nested-frame Runtime-retirement, and lifecycle reentrancy regressions against the new source commit.
+- [ ] Inspect all root `debug*.log` files and correlate Blob SHA/time with the exact tested commit. Ignore CI.
+- [ ] Separately investigate the remaining navigation failures: overlapping Page.Eval cancellation classification and child-frame CSS-import supersession.
+
+**Status:** IMPLEMENTED; local verification pending. Page implementation commit: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`; Browser/BrowserContext implementation commit: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`.
+
+**Acceptance:** Every concurrent Close caller returns only after the owning teardown has completed and its Done channel has closed; lifecycle callbacks, nested Runtime retirement, and active-navigation shutdown remain deadlock-free.
