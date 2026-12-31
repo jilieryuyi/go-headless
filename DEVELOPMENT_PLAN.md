@@ -39041,9 +39041,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Expose distinct errors for a closed Page and an invalid event type; reject nil contexts and closed Pages.
 - [x] Reuse the existing observer registry and context cancellation mechanism; always unregister the temporary observer on completion.
 - [x] Add focused matching-event, context-cancellation, and PageClosed tests to the existing `browser_test.go`.
-- [ ] Run the focused wait API regression and existing observer registration/unregistration regressions; inspect all root-level `debug*.log`. Ignore CI.
+- [x] Focused local verification passed; all four targeted lifecycle tests passed with exit code 0. Feedback log: `debug.log` (2094 bytes, blob `b50105c2a67a7e41741d1757bd8081f557d54c24`); tests ran after pulling source commit `7e2f90364e895344e81f55dfa3340a8b1e7b935a`. CI ignored.
 
-**Status:** IMPLEMENTED; focused local verification pending. Waits subscribe only to future events and do not replay lifecycle history. A temporary observer is removed on every return path.
+**Status:** VERIFIED. Waits subscribe only to future events and do not replay lifecycle history. A temporary observer is removed on every return path.
 
-**Next focused command:** `go test -p 1 . -run '^(TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose|TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored)
- -count=1 -v -timeout=180s`.
+## Page Lifecycle Stage 2T — one-shot lifecycle wait completion (2027-01-01)
+
+- [x] Make each lifecycle wait complete at most once, even if multiple matching/terminal notifications race before the waiting goroutine is scheduled.
+- [x] Atomically claim the first matching event or PageClosed outcome before publishing it; keep dispatcher delivery non-blocking.
+- [x] Add a first-matching-event regression to the existing `browser_test.go` without creating another test file.
+- [ ] Run the focused wait and observer regression tests locally; inspect all root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The wait callback uses an atomic one-shot gate, so later or concurrent notifications cannot replace its first accepted outcome.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose|TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored|TestPageLifecycleObserverContextCancellationUnregisters)$' -count=1 -v -timeout=180s`.
