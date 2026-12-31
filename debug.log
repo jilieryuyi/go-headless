@@ -6,60 +6,350 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   a457b40b6..9a5f89e18  main       -> origin/main
-Updating a457b40b6..9a5f89e18
+   99b5047c6..14f674019  main       -> origin/main
+Updating 99b5047c6..14f674019
 Fast-forward
- DEVELOPMENT_PLAN.md | 37 ++++++++++++++++++++-----
- font_test.go        | 74 ++++++++++++++++++++++++++++++--------------------
- font_variations.go  | 78 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 154 insertions(+), 35 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_variations.go font_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 ./... -run '^(TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows|TestItemVariationStorePreservesProductRoundingResidual|TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms)$' -count=1 -v -timeout=180s =====
-=== RUN   TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms
---- PASS: TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms (0.02s)
-=== RUN   TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows
-=== RUN   TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows/sign_1
-=== RUN   TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows/sign_-1
---- PASS: TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows (0.00s)
-    --- PASS: TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows/sign_1 (0.00s)
-    --- PASS: TestItemVariationStorePreservesContributionWhenMultiAxisScalarUnderflows/sign_-1 (0.00s)
-=== RUN   TestItemVariationStorePreservesProductRoundingResidual
-=== RUN   TestItemVariationStorePreservesProductRoundingResidual/positive_product_residual
-=== RUN   TestItemVariationStorePreservesProductRoundingResidual/negative_product_residual
---- PASS: TestItemVariationStorePreservesProductRoundingResidual (0.00s)
-    --- PASS: TestItemVariationStorePreservesProductRoundingResidual/positive_product_residual (0.00s)
-    --- PASS: TestItemVariationStorePreservesProductRoundingResidual/negative_product_residual (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.184s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.170s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.064s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.101s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.059s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.055s [no tests to run]
+ DEVELOPMENT_PLAN.md |  49 ++++++++++++-------------
+ font_gvar.go        | 100 +++++++++++++++++++++++++++++++++++++++++++++++++---
+ font_test.go        |  32 +++++++++++++++++
+ 3 files changed, 150 insertions(+), 31 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gvar.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^(TestOpenTypeGvarTupleApplicationPreservesProductResidualAcrossCancellation|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleScalarEvaluation|TestOpenTypeGvarTupleApplicationRoundsAfterAccumulation|TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero)$' -count=1 -v -timeout=180s =====
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationPreservesProductResidualAcrossCancellation
+--- PASS: TestOpenTypeGvarTupleApplicationPreservesProductResidualAcrossCancellation (0.00s)
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_mixed-sign_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_with_exact_peak_factor
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_within_peak_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_beyond_peak_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_opposite_sign
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_peak_ignores_axis
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_half
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_lower_boundary_interpolation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_half
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_two-axis_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_mixed-sign_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_lower_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_upper_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_asymmetric_axis_interpolation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_start_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_boundary_interpolation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_end_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_outside_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_zero_peak_ignores_axis
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_minimum_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_maximum_end
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_below_normalized_minimum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_above_normalized_maximum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_NaN
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_positive_infinity
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_end_negative_infinity
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_start_below_minimum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_end_above_maximum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/axis_count_mismatch
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/missing_intermediate_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_with_region_metadata
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/coordinate_outside_normalized_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/non-finite_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/peak_outside_normalized_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/reversed_intermediate_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_region_crossing_origin
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_rejects_negative_start_even_when_end_is_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_rejects_positive_end_even_when_start_is_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_accepts_zero_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_accepts_zero_end
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_still_validates_later_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_still_validates_later_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_above_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_below_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_start_above_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_end_below_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_start_above_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_end_below_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_underflowed_scalar_still_validates_later_zero-peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_start_below_normalized_minimum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_end_above_normalized_maximum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_subnormal_midpoint_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_subnormal_midpoint_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/decoded_tuple_uses_stored_region_metadata
+--- PASS: TestOpenTypeGvarTupleScalarEvaluation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_mixed-sign_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_with_exact_peak_factor (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_within_peak_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_beyond_peak_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_opposite_sign (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_peak_ignores_axis (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_half (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_lower_boundary_interpolation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_half (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_two-axis_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_mixed-sign_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_lower_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_upper_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_asymmetric_axis_interpolation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_start_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_boundary_interpolation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_end_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_outside_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_zero_peak_ignores_axis (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_minimum_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_maximum_end (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_below_normalized_minimum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_above_normalized_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_NaN (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_positive_infinity (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_end_negative_infinity (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_start_below_minimum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_end_above_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/axis_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/missing_intermediate_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_with_region_metadata (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/coordinate_outside_normalized_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/non-finite_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/peak_outside_normalized_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/reversed_intermediate_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_region_crossing_origin (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_rejects_negative_start_even_when_end_is_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_rejects_positive_end_even_when_start_is_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_accepts_zero_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_accepts_zero_end (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_still_validates_later_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_still_validates_later_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_above_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_below_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_start_above_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_end_below_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_start_above_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_end_below_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_underflowed_scalar_still_validates_later_zero-peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_start_below_normalized_minimum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_end_above_normalized_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_subnormal_midpoint_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_subnormal_midpoint_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/decoded_tuple_uses_stored_region_metadata (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationRoundsAfterAccumulation
+--- PASS: TestOpenTypeGvarTupleApplicationRoundsAfterAccumulation (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero
+--- PASS: TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	2.282s
 
 ===== exit 0 =====
