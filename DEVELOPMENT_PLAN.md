@@ -7564,9 +7564,12 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4853 — audit final compensated-sum combination (2026-12-31)
 
-- [ ] Analyze whether the final expression `(result + compensation) + compensationCompensation` can discard a representable residual because the intermediate combination rounds before the second correction is added.
-- [ ] Derive a deterministic sequence within the ItemVariationData 65,535-region-slot and int32-delta limits; verify the failure numerically before adding a regression.
-- [ ] If a failure is established, add the smallest counterexample to the existing ItemVariationStore test and use a justified final reduction strategy; otherwise record the numerical bound and proceed without speculative production changes.
+- [x] Analyze whether the final expression `(result + compensation) + compensationCompensation` can discard a representable residual because the intermediate combination rounds before the second correction is added.
+- [x] Derive a deterministic three-axis ItemVariationStore input: contributions `1`, `2^-53`, and `2^-106`. The first two sum to an exact halfway case at 1.0; the third positive tail must move the correctly rounded result to the next float64.
+- [x] Add the minimal three-region regression to the existing ItemVariationStore test in `font_test.go`.
+- [x] Replace the premature two-step final rounding when a second-level residual exists with an exact three-float reduction using 2200-bit `math/big.Float` precision. Keep the common zero-second-residual path allocation-free.
 - [ ] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate the tested baseline. Ignore CI.
 
-**Status:** IN PROGRESS — investigation only. Stage 4852 established that compensation terms need their own compensated accumulation. The final three-component reduction is now the next boundary to audit; no additional production change is justified until a reproducible case is derived.
+**Status:** IN PROGRESS — a reproducible midpoint-rounding defect was established by exact rational comparison: `(1 + 2^-53) + 2^-106` rounds prematurely to 1.0, while the exact sum rounds to `math.Nextafter(1, +Inf)`. The production path now performs a single correctly rounded conversion for the three accumulated components when the second-level residual is nonzero. The common path where that residual is zero avoids `math/big` allocations. Regression and production changes are committed to `main`; local validation is pending.
+
+**Acceptance:** The three valid region contributions `1`, `2^-53`, and `2^-106` evaluate to the next representable float64 above 1.0, with the exact reduction covering the full float64 exponent span including subnormals.
