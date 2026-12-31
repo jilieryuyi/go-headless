@@ -7868,8 +7868,19 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4880 — cover values adjacent to large subnormal ties (2026-12-31)
 
 - [x] Extend the existing `font_test.go` regression coverage with exact rational values one quarter of a minimum-subnormal unit below and above each of the two large Stage 4879 halfway points.
-- [ ] Run gofmt, the focused Stage 4880 regression, Stage 4859–4879 exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused Stage 4880 regression, Stage 4859–4879 exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Inspect the only root log, `debug.log` (Blob SHA `b5a81189c178eb88aae5b0c9a45d94f2cac73f90`, 25,782,915 bytes), in debug commit `1413286db28e2381ee543f80a0a337f3f634a768`. Its `git pull` fast-forwarded from `68747e8a9` to `eb5410229`, containing Stage 4880 code commit `becae9d637e7f0024df99eec284de8664ebfa766`. Gofmt, `go vet ./...`, focused Stage 4880, combined Stage 4859–4879 regressions, and full `go test -p 1 ./... -json -timeout=300s` all exited 0. JSONL recorded 19,150 run events, 19,154 pass events, 7 skips, 0 failures, and no malformed records. All 32 Stage 4880 leaf subtests ran and passed (33 events including the parent). The runner's gofmt normalized field alignment and removed one extra blank line; test behavior was unchanged. CI ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commits: `becae9d637e7f0024df99eec284de8664ebfa766` (test addition) and `10e40fb3f0cbc380a5e8eaf477b9e8523e514795` (gofmt field alignment). The new matrix covers 2 large tie significands × 2 adjacent sides × 2 signs × 4 input rounding modes = 32 leaf combinations. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED. Test commits: `becae9d637e7f0024df99eec284de8664ebfa766` (test addition) and `10e40fb3f0cbc380a5e8eaf477b9e8523e514795` (formatting attempt; runner gofmt subsequently normalized it); validation log commit: `1413286db28e2381ee543f80a0a337f3f634a768`. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Exact values immediately adjacent to large subnormal halfway points round to the expected lower or upper representable subnormal for both signs, independent of input rounding-mode metadata.
+
+
+## Font Stage 4881 — cover values adjacent to the zero/subnormal tie (2026-12-31)
+
+- [x] Extend the existing `font_test.go` exact-rounding tests with exact rational values one quarter of a minimum-subnormal unit below and above the zero/minimum-subnormal halfway point, for both signs and all four input rounding modes.
+- [ ] Run gofmt, the focused Stage 4881 regression, Stage 4859–4880 exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `869965641197a33fba51b1f8974ce15bbe9632cf`. The matrix covers 2 adjacent sides × 2 signs × 4 input rounding modes = 16 leaf combinations. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** Exact values immediately below and above half of the minimum subnormal round to signed zero or the signed minimum subnormal as expected, independently of input rounding-mode metadata.
