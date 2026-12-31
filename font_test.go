@@ -48104,6 +48104,30 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("zero-capacity buffers = (%v/%d, %v/%d), want empty buffers", emptyTouched, cap(emptyTouched), emptyPrevious, cap(emptyPrevious))
 		}
 	})
+	t.Run("tuple accumulator buffers use disjoint shared storage", func(t *testing.T) {
+		const pointCount = 5
+		accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(pointCount)
+		buffers := [][]float64{accumX, accumY, compensationX, compensationY}
+		for i, buffer := range buffers {
+			if len(buffer) != pointCount || cap(buffer) != pointCount {
+				t.Fatalf("buffer %d length/capacity = %d/%d, want %d/%d", i, len(buffer), cap(buffer), pointCount, pointCount)
+			}
+			for j := 0; j < i; j++ {
+				if &buffer[0] == &buffers[j][0] {
+					t.Fatalf("buffers %d and %d share their first element", i, j)
+				}
+			}
+			buffer[0] = float64(i + 1)
+		}
+		for i, buffer := range buffers {
+			if got, want := buffer[0], float64(i+1); got != want {
+				t.Fatalf("buffer %d first value = %v, want %v", i, got, want)
+			}
+		}
+		if x, y, cx, cy := newGvarTupleAccumulatorBuffers(0); x != nil || y != nil || cx != nil || cy != nil {
+			t.Fatalf("zero-domain buffers = %#v, %#v, %#v, %#v; want nil", x, y, cx, cy)
+		}
+	})
 	t.Run("sparse X and Y delta buffers use disjoint shared storage", func(t *testing.T) {
 		const pointCount = 7
 		x, y := newGvarSparseDeltaBuffers(pointCount)
