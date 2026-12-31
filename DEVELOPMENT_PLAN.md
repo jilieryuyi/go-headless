@@ -7056,6 +7056,19 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Check the ambiguous `minimumInstanceRecordSize + 1` case: reject a partial PostScriptNameID in fvar 1.0, but accept that byte as a compatible extension in a later minor version when the optional PostScriptNameID is absent.
 - [x] Add regression coverage to the existing `font_test.go`; do not create a new test file.
 - [x] Change production behavior only if the specification-backed compatibility case is currently rejected.
-- [ ] Run focused fvar tests, related variation normalization tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Run the focused fvar regression through the complete local JSONL suite, related malformed-fvar/variation tests, and `go vet ./...`; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — committed a narrow compatibility fix on `main`: fvar 1.0 still rejects a one-byte partial PostScriptNameID, while later minor versions may use that byte as an extension when the optional ID is absent. Added a regression to the existing `font_test.go`; local verification is pending. The Microsoft fvar specification explicitly permits compatible future minor-version extensions to axis and instance records and defines both optional-PostScriptID base sizes.
+**Status:** COMPLETE — the only root-level feedback file is `debug.log` (blob SHA `9bbc07a7f9275fea00ddef0b471a44bbc7cac243`, 25,100,496 bytes). Its runner fast-forwarded from `52cefe70f` to `2b1a5af69`, which contains the fvar compatibility fix and regression. The full local JSONL suite and `go vet ./...` both exited 0. The suite contains 18,631 run events, 18,635 pass events, 7 skips, and zero fail/build-fail events; no malformed JSONL, panic, fatal, or compile error was found. Explicit run/pass events confirm `TestFontVariationAxesAcceptsExtendedRecords`, including its future-minor extension fixture, and the malformed-fvar group including the fvar 1.0 partial-PostScriptNameID rejection. The related variation-coordinate tests also pass in the full suite. The run window was 08:11:06.888–08:11:40.016 +08:00. No additional root-level `debug*.log` files were present.
+
+**Acceptance:** fvar 1.0 retains strict partial PostScriptNameID rejection; later minor versions can append compatible extension bytes even when that optional field is absent. No new test file was added.
+
+## Font Stage 4817 — audit avar 1.0 segment-map semantics and parser boundaries (2026-12-31)
+
+- [ ] Compare avar 1.0 header, axis-map cardinality, point-count bounds, F2DOT14 coordinate limits, and segment-map ordering against the OpenType specification.
+- [ ] Verify strict input ordering, non-decreasing output mapping, required (-1,-1)/(1,1) endpoints, and the identity origin (0,0) for every axis.
+- [ ] Audit truncated per-axis maps, excessive point counts, and trailing bytes, including error precedence and source-table immutability.
+- [ ] Reuse and extend existing `font_test.go` coverage only where a concrete gap or defect is demonstrated; avoid new test files.
+- [ ] Fix only specification-backed defects; otherwise record the verified invariants without changing production behavior.
+- [ ] Run exact avar 1.0 regression tests, related normalization tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — initial source audit confirms the parser enforces per-axis map cardinality, bounded point counts, F2DOT14 range, strict input ordering, non-decreasing output values, required endpoints, identity origin, and no trailing data for version 1.0. Test-gap and specification review remain.
