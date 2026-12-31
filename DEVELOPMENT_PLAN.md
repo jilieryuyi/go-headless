@@ -7382,10 +7382,11 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing ItemVariationStore invalid-region regression function in `font_test.go`; do not add a test file.
 - [x] Cover a valid three-axis region containing two independently ignored cross-zero supports and one ordinary axis outside its support.
-- [x] Verify ItemVariationStore evaluation succeeds without error and contributes exactly zero delta.
+- [x] Verify ItemVariationStore evaluation succeeds without error and contributes exactly zero delta when the region has two independently ignored cross-zero axes and a later ordinary axis is outside support.
+- [x] Add a neighboring accumulation regression proving a zero-contribution region does not suppress a subsequent active region's delta.
 - [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — validates the successful zero-contribution path at the ItemVariationStore integration boundary after the indexed validation cases in Stage 4837. Test-only change; no new test file.
+**Status:** IN PROGRESS — the test-only integration coverage now checks both the zero-contribution path and continued accumulation from a later active region. Local validation remains pending for code commit `f461bb03a067493d4b41defcef870ddb389e9d86`; the available root log predates this commit. No new test file or production dependency was added.
 
-**Acceptance:** Two cross-zero axes remain neutral; a valid ordinary axis outside support makes the complete region contribution zero, and `evaluateDelta` returns zero without an error.
+**Acceptance:** Two cross-zero axes remain neutral; a valid ordinary axis outside support makes that region contribute zero, and a later active region still contributes its exact weighted delta.
 
