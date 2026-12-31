@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   8790c34f4..338fc29d0  main       -> origin/main
-Updating 8790c34f4..338fc29d0
+   dada6efa0..3a1ea0ef3  main       -> origin/main
+Updating dada6efa0..3a1ea0ef3
 Fast-forward
- DEVELOPMENT_PLAN.md | 19 +++++++++++++++++--
- font_gvar.go        | 19 ++++++++++---------
- font_test.go        | 39 +++++++++++++++++++++++++++++++++++++++
- 3 files changed, 66 insertions(+), 11 deletions(-)
+ DEVELOPMENT_PLAN.md | 18 +++++++++++++++++-
+ font_gvar.go        | 13 +++++++++++++
+ font_test.go        | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 76 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -64,7 +64,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget
 --- PASS: TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.098s
+ok  	github.com/jilieryuyi/go-headless	0.112s
 
 ===== exit 0 =====
 
