@@ -2619,6 +2619,10 @@ func (p *Page) Stop() bool {
 	}
 	p.navigation.mu.Lock()
 	cancel := p.navigation.cancel
+	// Claim the active cancellation while holding the navigation mutex. This
+	// makes Stop a one-shot request: concurrent or repeated callers cannot
+	// report success for the same navigation or invoke its cancel hook twice.
+	p.navigation.cancel = nil
 	p.navigation.mu.Unlock()
 	if cancel == nil {
 		return false

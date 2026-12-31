@@ -38837,3 +38837,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Next focused command:** `go test -p 1 . -run '^TestPageLifecycleEventsExposeNavigationAndShutdownMilestones$' -count=1 -v -timeout=180s`.
 
 **Next slice:** cover real navigation failure, caller cancellation, supersession, and reentrant callback behavior; then align BrowserContext/Browser shutdown semantics. Ignore CI.
+
+
+## Page Lifecycle Stage 2D — one-shot Stop cancellation ownership (2026-12-31)
+
+- [x] Claim and clear the active main-frame cancel function under the navigation mutex so repeated/concurrent Stop calls cannot claim the same cancellation more than once.
+- [x] Invoke the cancellation function only after releasing the navigation mutex, preserving the no-user-hook-under-navigation-lock rule.
+- [x] Add an integration regression in the existing `page_pipeline_test.go` proving Stop returns true once, the blocked navigation exits, exactly one NavigationCanceled terminal event is delivered, and the prior stable state is retained.
+- [ ] Run the focused Stop lifecycle regression against the exact commit and inspect all root-level `debug*.log`; ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Stop now atomically takes ownership of the active cancellation callback and clears the slot before invoking it outside the lock. This prevents duplicate Stop requests from reporting success for or invoking cancellation on the same in-flight navigation. Navigation terminal classification remains owned by the navigation transaction's deferred completion path.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleStopEmitsSingleCancellationEvent$' -count=1 -v -timeout=180s`.

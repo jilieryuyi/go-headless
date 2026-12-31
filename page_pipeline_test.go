@@ -24886,3 +24886,79 @@ func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) 
 	unsubscribe()
 	if err := browser.Close(); err != nil { t.Fatalf("Browser.Close: %v", err) }
 }
+
+
+func TestPageLifecycleStopEmitsSingleCancellationEvent(t *testing.T) {
+	requestStarted := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(requestStarted)
+		<-r.Context().Done()
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	defer page.Close()
+
+	var mu sync.Mutex
+	var events []PageLifecycleEvent
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		mu.Lock()
+		events = append(events, event)
+		mu.Unlock()
+	})
+
+	navigationDone := make(chan error, 1)
+	go func() {
+		navigationDone <- page.Navigate(context.Background(), server.URL+"/blocked")
+	}()
+	select {
+	case <-requestStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("navigation request did not reach the blocking handler")
+	}
+
+	if !page.Stop() {
+		t.Fatal("first Stop returned false for an active navigation")
+	}
+	if page.Stop() {
+		t.Fatal("second Stop returned true for an already claimed cancellation")
+	}
+	select {
+	case err := <-navigationDone:
+		if err == nil {
+			t.Fatal("canceled navigation unexpectedly succeeded")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("navigation did not return after Stop canceled its request")
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	var started, canceled, failed, superseded int
+	for _, event := range events {
+		switch event.Type {
+		case PageLifecycleNavigationStarted:
+			started++
+		case PageLifecycleNavigationCanceled:
+			canceled++
+		case PageLifecycleNavigationFailed:
+			failed++
+		case PageLifecycleNavigationSuperseded:
+			superseded++
+		}
+	}
+	if started != 1 || canceled != 1 || failed != 0 || superseded != 0 {
+		t.Fatalf("navigation lifecycle counts = started:%d canceled:%d failed:%d superseded:%d, want 1,1,0,0; events=%#v", started, canceled, failed, superseded, events)
+	}
+	if got := page.LifecycleState(); got != PageLifecycleCreated {
+		t.Fatalf("lifecycle state after canceled initial navigation = %s, want created", got)
+	}
+}
