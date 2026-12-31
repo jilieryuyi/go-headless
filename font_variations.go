@@ -1443,9 +1443,9 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 		}
 		if compensationCorrection != 0 {
 			// A float64 accumulator can lose a low-order residual when later
-			// correction terms cancel its rounded high part. Accumulate these
-			// rare residuals exactly; 2200 bits cover 65,535 float64 terms
-			// across the complete normal/subnormal exponent range.
+			// correction terms cancel its rounded high part. Accumulate product
+			// and summation residuals exactly; 2200 bits cover 65,535 float64
+			// terms across the complete normal/subnormal exponent range.
 			if !compensationCompensationInitialized {
 				compensationCompensation.SetPrec(exactFloat64SumPrecision).
 					SetMode(big.ToNearestEven).
