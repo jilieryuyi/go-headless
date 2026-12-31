@@ -5,7 +5,13 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-headless
+   e5fda2b11..209de5932  main       -> origin/main
+Updating e5fda2b11..209de5932
+Fast-forward
+ DEVELOPMENT_PLAN.md | 2 +-
+ font_gvar.go        | 8 ++++++--
+ 2 files changed, 7 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,27 +27,25 @@ Already up to date.
 panic: runtime error: index out of range [4] with length 4 [recovered, repanicked]
 
 goroutine 8 [running]:
-testing.tRunner.func1.2({0x7ff7137fa840, 0x151c67114750})
+testing.tRunner.func1.2({0x7ff6c388a840, 0xd20fd872750})
 	C:/Program Files/Go/src/testing/testing.go:1974 +0x239
 testing.tRunner.func1()
 	C:/Program Files/Go/src/testing/testing.go:1977 +0x349
-panic({0x7ff7137fa840?, 0x151c67114750?})
+panic({0x7ff6c388a840?, 0xd20fd872750?})
 	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
-github.com/jilieryuyi/go-headless.accumulateGvarTupleDelta({0x151c67117180, 0x4, 0x0?}, {0x151c671171c0, 0x4, 0x0?}, 0x151c673c0310, 0x4, 0x0?, 0x0?)
-	D:/github/go-headless/font_gvar.go:1889 +0x1a5
-github.com/jilieryuyi/go-headless.applyGvarTupleVariationsToOutline({{0x151c670e45d0?, 0x0?, 0x0?}}, {0x151c673c1ea0, 0x1, 0x1}, {0x151c673c05e0, 0x1, 0x1})
-	D:/github/go-headless/font_gvar.go:2145 +0x2e45
+github.com/jilieryuyi/go-headless.applyGvarTupleVariationsToOutline({{0xd20fd8425d0?, 0x0?, 0x0?}}, {0xd20fdb1fea0, 0x1, 0x1}, {0xd20fdb1e5e0, 0x1, 0x1})
+	D:/github/go-headless/font_gvar.go:2256 +0x173b
 github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5.1()
 	D:/github/go-headless/font_test.go:47714 +0x85
-testing.AllocsPerRun(0x64, 0x151c673c1e40)
+testing.AllocsPerRun(0x64, 0xd20fdb1fe40)
 	C:/Program Files/Go/src/testing/allocs.go:27 +0xaa
-github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5(0x151c670dc600)
+github.com/jilieryuyi/go-headless.TestOpenTypeGvarTupleApplicationToOutline.func5(0xd20fd83a600)
 	D:/github/go-headless/font_test.go:47712 +0x270
-testing.tRunner(0x151c670dc600, 0x7ff713ad3228)
+testing.tRunner(0xd20fd83a600, 0x7ff6c3b63228)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
 created by testing.(*T).Run in goroutine 7
 	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-headless	0.071s
+FAIL	github.com/jilieryuyi/go-headless	0.070s
 FAIL
 
 ===== exit 1 =====
