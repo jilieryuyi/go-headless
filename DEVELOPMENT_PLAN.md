@@ -7489,12 +7489,25 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4847 — preserve small fractional contributions through large signed cancellation (2026-12-31)
 
+- [x] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
+- [x] Add a bounded cancellation-heavy row with 32,767 maximum positive deltas, one small fractional contribution, and 32,767 matching negative deltas.
+- [x] Use distinct valid variation regions so the large contributions have scalar 1 and the small contribution has scalar 1/16,384; assert the final result remains exactly 1/16,384.
+- [x] Use compensated summation in `itemVariationStore.evaluateDelta` so a small contribution is not discarded while a large partial sum is present.
+- [x] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** VERIFIED — the only root `debug*.log` file is `debug.log` (Blob SHA `514f65c4b360c2f9992f10f2439bedfd0b9e909d`, 25,542,321 bytes). Its pull record fast-forwarded from `1a077c1bb` to tested commit `ec9756bf021568e48c338c26a5fc116ac886c9a1`, including production commit `de2f91d` and regression commit `f463709`. The focused test explicitly passed both `fractional_region_contributions_retain_signed_precision` and `compensated_accumulation_preserves_a_small_term_between_large_cancellations`. Related variation tests, `go vet ./...`, and gofmt exited 0. Full local JSONL suite: 18,705 run events, 18,709 pass events (including package-level pass events), 7 skips, zero failures. Test window: 2026-12-31 10:50:40.237–10:51:16.544 +08:00. CI results are ignored.
+
+**Acceptance:** The evaluation result retains a small representable fractional contribution even when it is surrounded by large opposite-signed region contributions that cancel exactly. No new test file or dependency was added.
+
+
+## Font Stage 4848 — preserve subnormal contributions through large signed cancellation (2026-12-31)
+
 - [ ] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
-- [ ] Add a bounded cancellation-heavy row with 32,767 maximum positive deltas, one small fractional contribution, and 32,767 matching negative deltas.
-- [ ] Use distinct valid variation regions so the large contributions have scalar 1 and the small contribution has scalar 1/16,384; assert the final result remains exactly 1/16,384.
-- [ ] Use compensated summation in `itemVariationStore.evaluateDelta` so a small contribution is not discarded while a large partial sum is present.
-- [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate logs with the tested commit. Ignore CI results.
+- [ ] Use the smallest positive float64 normalized coordinate as the residual region scalar while a separate valid region supplies scalar 1 for the large positive and negative deltas.
+- [ ] Surround one unit-delta subnormal contribution with 32,767 maximum positive and 32,767 matching negative int32 deltas; assert the exact smallest positive float64 survives.
+- [ ] Confirm the compensation path does not flush, round, or discard subnormal residuals and that the maximum ItemVariationData region-slot count remains bounded.
+- [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate log timestamps and tested commits. Ignore CI results.
 
-**Status:** IN PROGRESS — numerical-stability regression and compensated accumulation implementation prepared for direct `main` commit. No new test file or dependency; CI ignored.
+**Status:** TODO — planned numerical-boundary extension after Stage 4847 verification. Reuse `font_test.go`; no new test file or dependency. CI ignored.
 
-**Acceptance:** The evaluation result retains a small representable fractional contribution even when it is surrounded by large opposite-signed region contributions that cancel exactly.
+**Acceptance:** A valid smallest-subnormal variation contribution remains observable after exact cancellation of the surrounding large signed contributions.
