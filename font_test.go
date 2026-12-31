@@ -48054,6 +48054,22 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("zero-capacity buffers = (%v/%d, %v/%d), want empty buffers", emptyTouched, cap(emptyTouched), emptyPrevious, cap(emptyPrevious))
 		}
 	})
+	t.Run("sparse X and Y delta buffers use disjoint shared storage", func(t *testing.T) {
+		const pointCount = 7
+		x, y := newGvarSparseDeltaBuffers(pointCount)
+		if len(x) != pointCount || cap(x) != pointCount || len(y) != pointCount || cap(y) != pointCount {
+			t.Fatalf("delta buffer dimensions = (%d/%d, %d/%d), want (%d/%d, %d/%d)", len(x), cap(x), len(y), cap(y), pointCount, pointCount, pointCount, pointCount)
+		}
+		x[0], x[pointCount-1] = 11, 13
+		y[0], y[pointCount-1] = 17, 19
+		if x[0] != 11 || x[pointCount-1] != 13 || y[0] != 17 || y[pointCount-1] != 19 {
+			t.Fatalf("writing one axis corrupted the other: x=%v y=%v", x, y)
+		}
+		emptyX, emptyY := newGvarSparseDeltaBuffers(0)
+		if len(emptyX) != 0 || cap(emptyX) != 0 || len(emptyY) != 0 || cap(emptyY) != 0 {
+			t.Fatalf("zero-domain delta buffers = (%v/%d, %v/%d), want empty buffers", emptyX, cap(emptyX), emptyY, cap(emptyY))
+		}
+	})
 	t.Run("sparse contour anchor summary collapses duplicate indices", func(t *testing.T) {
 		points := []uint16{0, 2, 2, 5, 8, 8, 8, 11}
 		first, count := summarizeGvarSparseContourAnchors(points, 2, 9)
