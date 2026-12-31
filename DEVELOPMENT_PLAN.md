@@ -9614,13 +9614,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 ## Font Stage 4994 — avoid redundant sparse-anchor cursor seeking during active-contour IUP (2026-12-31)
 
 - [x] Separate the defensive arbitrary-start sparse-anchor summarizer from a positioned-cursor variant that assumes the sorted cursor already points at or beyond the current contour start.
-- [x] Route the active-contour expansion loop through the positioned-cursor helper; the ordered sparse stream and active-contour discovery guarantee that anchors in skipped contours have already been ruled out.
+- [x] Route both allocating and reusable active-contour expansion loops through the positioned-cursor helper; ordered active-contour traversal preserves the cursor invariant.
 - [x] Add focused multi-contour cursor coverage in the existing `font_test.go`, including duplicate anchors and gaps between contour ranges.
-- [ ] Run gofmt and the cursor plus sparse-expansion focused tests; inspect every root-level `debug*.log` and correlate the result with the exact commits. Ignore CI.
+- [x] Run the cursor plus sparse-expansion focused tests and correlate the log with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `7ce07f092d4da0cc9be5e5d87859ed4db6c06a6b` adds `summarizeGvarSparseContourAnchorsFromCursor` and removes the repeated lower-bound-by-linear-scan prelude from the active-contour loop. Test commit `274de4c07fda8a4189377b10f84c8f522dc2a449` covers successive contour windows, duplicate anchors, and a cursor that advances across gaps. Formatting and focused verification are pending.
+**Status:** COMPLETED. Production commit `67f81faa2a7abb7894af558855aad0d5afa0d5b0` routes the reusable expansion hot path directly through `summarizeGvarSparseContourAnchorsFromCursor`, eliminating the defensive seek loop per active contour. Root `debug.log` Blob SHA `632cf80b0e76cec61725305c955c93c729c0fb24`, recorded by runner commit `e3e8d6b06b6387cfece40a11135bb9724d20540d` at 2026-12-31 14:37:58 UTC, shows `git pull` fast-forwarding to `70bbedac4820d8a009bb713245f23e2ec6dd57e7`, which includes the production commit and plan reconciliation. The exact selector `TestGvarSparseContourAnchorCursor|TestOpenTypeGvarTupleDeltaExpansion` passed, including all 20 expansion subtests. The root directory listing contains only `debug.log`; no other root-level `debug*.log` files were present. Ignore CI.
 
 **Acceptance:** The active-contour caller uses a cursor positioned at the current contour start without a redundant seek loop, while the general helper retains its defensive behavior for arbitrary starting positions; anchor summaries and returned cursor positions remain identical.
 
-**Implementation reconciliation (2026-12-31):** The reusable sparse expansion path still called the defensive `summarizeGvarSparseContourAnchorsFrom` wrapper, so the positioned-cursor optimization was not applied on that hot path. The caller now invokes `summarizeGvarSparseContourAnchorsFromCursor` directly; its monotonically increasing active-contour traversal preserves the required cursor invariant. Fresh focused verification against the production commit is pending.
 
+## Font Stage 4995 — collect sparse GVAR IUP summaries during delta expansion (2026-12-31)
+
+- [x] Record each active contour's first explicit anchor and unique-anchor count during the existing sorted sparse-point accumulation pass.
+- [x] Reuse those summaries for IUP instead of traversing the tuple point stream a second time; retain the positioned-cursor fallback for standalone callers without summary workspaces.
+- [x] Add regression coverage in the existing `font_test.go` for duplicate anchors and independent summaries across multiple contours.
+- [ ] Run gofmt and the focused `TestOpenTypeGvarTupleDeltaExpansion` test; inspect every root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commits `d3230aae340ba50baaa1e611f6ee0d9a265dfb77` and `1d9f631b68180c54481fd6e3d98656a3c2be405e` add reusable per-active-contour summary buffers and collect summary data while each unique sparse anchor is already being accumulated. The IUP pass now consumes these summaries directly, avoiding a second scan of `tuple.points`; callers using the original helper retain the cursor-based fallback. Regression commit `dd2a5bcdf45083f2bdb8ed5b5c54ec3b570a42fe` verifies first-anchor offsets and unique-anchor counts for multiple contours with duplicate point indices. Formatting and focused verification are pending.
+
+**Acceptance:** The reusable GVAR path derives IUP's first-anchor offset and unique-anchor count from the original sparse expansion traversal, with no second traversal of the tuple point list; duplicate anchors count once, contour-local offsets remain correct, and standalone helper behavior remains unchanged.
