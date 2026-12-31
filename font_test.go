@@ -24928,6 +24928,30 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	if math.Abs(multiDelta-5) > 1e-9 {
 		t.Fatalf("multi-region ItemVariationStore delta = %v, want 5", multiDelta)
 	}
+
+	// The binary ItemVariationStore preflight must preserve a structurally
+	// readable cross-zero support tuple. During scalar evaluation, a
+	// non-zero-peak axis whose start/end straddle zero is ignored per the
+	// OpenType interpolation algorithm rather than used as a ramp.
+	storeData := make([]byte, 18)
+	binary.BigEndian.PutUint16(storeData[0:], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(storeData[2:], 8)
+	binary.BigEndian.PutUint16(storeData[8:], 1) // one axis
+	binary.BigEndian.PutUint16(storeData[10:], 1) // one region
+	binary.BigEndian.PutUint16(storeData[12:], uint16(int16(-16384)))
+	binary.BigEndian.PutUint16(storeData[14:], uint16(int16(8192)))
+	binary.BigEndian.PutUint16(storeData[16:], uint16(int16(16384)))
+	parsedStore, err := parseOpenTypeItemVariationStore(storeData)
+	if err != nil {
+		t.Fatalf("parse cross-zero VariationRegion support: %v", err)
+	}
+	crossZeroScalar, err := variationRegionScalar(parsedStore.Regions[0], []float64{0})
+	if err != nil {
+		t.Fatalf("evaluate cross-zero VariationRegion support: %v", err)
+	}
+	if crossZeroScalar != 1 {
+		t.Fatalf("cross-zero non-zero-peak axis scalar = %v, want ignored-axis scalar 1", crossZeroScalar)
+	}
 }
 
 func TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn(t *testing.T) {

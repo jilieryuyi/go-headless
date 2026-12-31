@@ -7270,3 +7270,16 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** VERIFIED — root debug.log (Blob SHA 5a16b78e839df35cd9394ed8bc471528ea674182, 25,367,875 bytes) records a pull through 8711980d, which includes the fvar 1.0 parser fix and regression tests. The focused malformed-fvar command was not separately recorded in this log; the complete local suite exercised the committed tests and exited 0. Related variation tests, go vet ./..., and the full local JSONL suite exited 0. Full suite: 18,674 run, 18,678 pass, 7 skip, 0 fail; 104,571 JSONL records parsed without malformed lines. Test window: 2026-12-31 09:18:19.468–09:18:54.408 +08:00. CI results ignored.
 
 **Acceptance:** fvar 1.0 accepts only its specified record sizes, while future-minor extension compatibility remains intact.
+
+
+## Font Stage 4829 — preserve OpenType VariationRegion cross-zero scalar semantics (2026-12-31)
+
+- [x] Audit ItemVariationStore VariationRegion preflight against the OpenType sign-domain rules and scalar algorithm.
+- [x] Extend the existing `TestOpenTypeVariationRegionScalarAndDeltaEvaluation` in `font_test.go` with a binary ItemVariationStore fixture whose non-zero-peak support spans negative and positive coordinates.
+- [ ] Run gofmt, the focused VariationRegion regression, related ItemVariationStore/avar/gvar tests, go vet ./..., and the full local JSONL suite; inspect every repository-root debug*.log. Ignore CI results.
+
+**Status:** IN PROGRESS — the OpenType VariationRegion record requires ordered in-range coordinates; the interpolation algorithm specifies that an axis whose non-zero-peak start/end cross zero is ignored for scalar calculation. The regression now verifies the encoded ItemVariationStore parser preserves that tuple and the evaluator returns the neutral axis scalar. No production behavior changed; no new test file.
+
+**Specification:** https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats and https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview.
+
+**Acceptance:** A structurally valid, ordered cross-zero support tuple with non-zero peak survives ItemVariationStore parsing and contributes scalar 1 for that axis, consistent with OpenType's ignore-axis rule.
