@@ -47619,7 +47619,7 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 				t.Fatalf("expanded simple-glyph duplicate sums = %#v, want %#v", got, want)
 			}
 			wideDeltas := []int64{int64(duplicateCount) * 32767, 0, int64(duplicateCount) * 32767 * 2}
-			if err := iupInterpolateContourDeltasInt64([]int{0, 5, 10}, wideDeltas, []bool{true, false, true}); err != nil {
+			if err := iupInterpolateGlyphContourDeltasInt64([]GlyphPoint{{X: 0}, {X: 5}, {X: 10}}, true, wideDeltas, []bool{true, false, true}); err != nil {
 				t.Fatalf("interpolate wide simple-glyph deltas: %v", err)
 			}
 			if wideDeltas[1] != 3440535000 {
