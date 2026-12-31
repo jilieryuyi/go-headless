@@ -1239,22 +1239,22 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			map[string]struct{}{rootKey: {}}, importCache, importSegments, 0, new(int),
 		)
 		childResources = append(childResources, importCandidate.loadedResources...)
+		if err := checkFrameNavigation(); err != nil {
+			return err
+		}
 		if importErr != nil {
-			if navigationCtx.Err() != nil {
-				return frameNavigationCancellationError(navigationCtx.Err())
-			}
 			return fmt.Errorf("goheadless: expand child frame stylesheet imports: %w", importErr)
+		}
+		if err := checkFrameNavigation(); err != nil {
+			return err
 		}
 		if expandedSource != source {
 			model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, stylesheetURL)
-			if parseErr != nil {
-				if navigationCtx.Err() != nil {
-					return frameNavigationCancellationError(navigationCtx.Err())
-				}
-				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
+			if err := checkFrameNavigation(); err != nil {
+				return err
 			}
-			if err := navigationCtx.Err(); err != nil {
-				return frameNavigationCancellationError(err)
+			if parseErr != nil {
+				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
 			}
 			if model == nil {
 				return fmt.Errorf("goheadless: parse expanded child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())

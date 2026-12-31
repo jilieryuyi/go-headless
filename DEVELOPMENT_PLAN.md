@@ -39521,4 +39521,10 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** IMPLEMENTED; follow-up local verification pending.
 
+- [x] Add a regression in `page_test.go` where a custom external stylesheet parser ignores cancellation, blocks, then returns an ordinary error after a replacement child navigation commits.
+- [x] Extend generation-first checks across stylesheet import expansion and the optional expanded-stylesheet reparse, not only the initial parse.
+- [ ] Run the late-parser regression plus the child-frame cancellation/import suite; inspect all root `debug*.log` files and correlate the tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
 **Acceptance:** Parser and observer callbacks may be non-cooperative or re-entrant, but once the Frame generation changes, their stale result must not escape as an ordinary parse result or allow the old candidate to continue.
