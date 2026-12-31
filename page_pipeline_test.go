@@ -26950,6 +26950,10 @@ func TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses(t *te
 func TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{page: page}
+	page.navigation.mu.Lock()
+	page.resourceTasks = tracker
+	page.resourceTaskNavigationID = tracker.navigationID
+	page.navigation.mu.Unlock()
 	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
 	calls := 0
 	unregister, err := page.RegisterResourceProcessor(ResourceKindImage, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {

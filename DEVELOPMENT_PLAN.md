@@ -39309,3 +39309,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — production and regression changes committed; local verification pending.
 
 **Acceptance:** A caller inspecting a ResourceTaskSnapshot can identify whether processing failed, how many processors ran, and the sanitized processing failure reason independently of the task's overall terminal error.
+
+
+## Resource Loading Stage 2AN — processor diagnostics verification correction (2027-01-01)
+
+- [x] Read the root debug.log and identify the single failing focused test: the tracker was only attached to the processing context, not published as the Page's latest-navigation tracker, so the public ResourceTasks accessor correctly returned nil.
+- [x] Correct the existing regression fixture to publish the tracker under navigation.mu before asserting the public snapshot; document the public diagnostic fields and processor count semantics.
+- [ ] Re-run gofmt and the same focused processor/event/snapshot/wait test set against the corrected source commit; inspect all root debug*.log and correlate Blob SHA and test timestamp. Ignore CI.
+
+**Status:** IN_PROGRESS — prior run had 7 passing tests and 1 fixture failure; fixture correction committed, rerun required.
+
+**Acceptance:** The test verifies ProcessingErr through Page.ResourceTasks after the tracker is published using the same synchronization boundary as production navigation.

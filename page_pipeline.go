@@ -4443,9 +4443,12 @@ type resourceTaskSnapshot struct {
 	StatusCode      int
 	ContentType     string
 	BytesReceived   int64
+	// ProcessingState reports the terminal outcome of registered resource processors.
 	ProcessingState string
-	ProcessingErr   string
-	ProcessorsRun   int
+	// ProcessingErr contains the sanitized processing failure, independently of Err.
+	ProcessingErr string
+	// ProcessorsRun counts processors invoked, including one that returned an error or panicked.
+	ProcessorsRun int
 }
 
 // ResourceTaskSnapshot is an immutable view of one resource fetch in the most
