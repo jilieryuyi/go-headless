@@ -27220,6 +27220,88 @@ func TestChildFrameNavigationClassifiesLateStylesheetParserErrorAfterSupersessio
 	}
 }
 
+
+// TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession
+// verifies a non-cooperative embedded stylesheet parser cannot leak a stale
+// parse error after a replacement child-frame navigation has committed.
+func TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+		case "/child":
+			_, _ = io.WriteString(w, "<html><head><style>p { color: red; }</style></head><body>old</body></html>")
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	parseErr := errors.New("late embedded stylesheet parse failure")
+	processor := &lateErrorStylesheetProcessor{
+		entered: make(chan struct{}),
+		release: make(chan struct{}),
+		err:     parseErr,
+	}
+	page.pipeline.stylesheetProcessor = processor
+
+	oldResult := make(chan error, 1)
+	go func() {
+		oldResult <- child.Navigate(context.Background(), server.URL+"/child")
+	}()
+	select {
+	case <-processor.entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("old navigation did not enter the embedded stylesheet parser")
+	}
+
+	replacementResult := make(chan error, 1)
+	go func() {
+		replacementResult <- child.Navigate(context.Background(), server.URL+"/replacement")
+	}()
+	select {
+	case err := <-replacementResult:
+		if err != nil {
+			close(processor.release)
+			t.Fatalf("replacement child navigation: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		close(processor.release)
+		t.Fatal("replacement navigation did not complete while old parser was blocked")
+	}
+	close(processor.release)
+
+	select {
+	case err := <-oldResult:
+		if err == nil || !strings.Contains(err.Error(), "superseded by a newer navigation") {
+			t.Fatalf("old child navigation error = %v, want superseded classification", err)
+		}
+		if strings.Contains(err.Error(), parseErr.Error()) {
+			t.Fatalf("old child navigation leaked stale parser error: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("old navigation did not return after releasing the embedded stylesheet parser")
+	}
+	if got := child.Document().QuerySelector("p").TextContent(); got != "replacement" {
+		t.Fatalf("committed child content = %q, want replacement", got)
+	}
+}
+
 func TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/parent" {

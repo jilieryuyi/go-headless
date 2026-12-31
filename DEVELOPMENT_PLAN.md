@@ -39528,3 +39528,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** Parser and observer callbacks may be non-cooperative or re-entrant, but once the Frame generation changes, their stale result must not escape as an ordinary parse result or allow the old candidate to continue.
+
+
+### Navigation Stage 6 — generation-first embedded stylesheet parser results (2027-01-01)
+
+- [x] Check the child Frame generation immediately after parsing an embedded stylesheet, before surfacing a custom parser error.
+- [x] Apply the same generation-first rule to the optional expanded embedded stylesheet reparse.
+- [x] Add a blocked, non-cooperative embedded stylesheet parser regression in `page_test.go`; verify replacement navigation commits and the stale parse error is suppressed.
+- [ ] Run the focused embedded-parser supersession regression and directly related child-frame stylesheet navigation tests. Inspect root `debug.log` and every `debug*.log`, and correlate their timestamps/blob SHAs with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A custom embedded stylesheet processor that returns an ordinary error after its child Frame generation has been superseded must produce the standard superseded-navigation outcome; the replacement document remains committed.

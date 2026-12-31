@@ -1305,12 +1305,14 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			return
 		}
 		model, parseErr := processor.ParseStylesheet(navigationCtx, source, finalURL)
+		// Custom stylesheet processors may ignore cancellation. Check the
+		// Frame generation before exposing either their result or parse error.
+		if err := checkFrameNavigation(); err != nil {
+			embeddedStyleErr = err
+			return
+		}
 		if parseErr != nil {
-			if navigationCtx.Err() != nil {
-				embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err())
-			} else {
-				embeddedStyleErr = fmt.Errorf("goheadless: parse child frame embedded stylesheet: %w", parseErr)
-			}
+			embeddedStyleErr = fmt.Errorf("goheadless: parse child frame embedded stylesheet: %w", parseErr)
 			return
 		}
 		if err := navigationCtx.Err(); err != nil {
@@ -1352,12 +1354,12 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		if expandedSource != source {
 			model, parseErr = processor.ParseStylesheet(navigationCtx, expandedSource, finalURL)
+			if err := checkFrameNavigation(); err != nil {
+				embeddedStyleErr = err
+				return
+			}
 			if parseErr != nil {
-				if navigationCtx.Err() != nil {
-					embeddedStyleErr = frameNavigationCancellationError(navigationCtx.Err())
-				} else {
-					embeddedStyleErr = fmt.Errorf("goheadless: parse expanded child frame embedded stylesheet: %w", parseErr)
-				}
+				embeddedStyleErr = fmt.Errorf("goheadless: parse expanded child frame embedded stylesheet: %w", parseErr)
 				return
 			}
 			if err := navigationCtx.Err(); err != nil {
