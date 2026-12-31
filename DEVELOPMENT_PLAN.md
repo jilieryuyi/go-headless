@@ -39435,6 +39435,6 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Inspect all root `debug*.log` files and correlate Blob SHA/time with the exact tested commit. Ignore CI.
 - [ ] Separately investigate the remaining navigation failures: overlapping Page.Eval cancellation classification and child-frame CSS-import supersession.
 
-**Status:** IMPLEMENTED; local verification pending. Page implementation commits: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`, `8dc662a6c7ed4cdab63847fca86af7b70118d8dc`; Browser/BrowserContext implementation commits: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`, `498d0b6cff8b4f9990cc4b3300c07b24365d3e37`, `e135355f6575076ef602046c22e38ff174fe4698`; lifecycle callback guard commit: `53e0e739e62633bf257217da70ce914ebfd75270`.
+**Status:** IMPLEMENTED; local verification pending. Page implementation commits: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`, `8dc662a6c7ed4cdab63847fca86af7b70118d8dc`, `76f7bc1ced0ec20217ff17d4b34c955d974043f2`; focused regression commit: `0438ec6630d27eae028dbc538adaf9578d11f2a4`. Browser/BrowserContext implementation commits: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`, `498d0b6cff8b4f9990cc4b3300c07b24365d3e37`, `e135355f6575076ef602046c22e38ff174fe4698`; lifecycle callback guard commit: `53e0e739e62633bf257217da70ce914ebfd75270`.
 
 **Acceptance:** Every concurrent Close caller returns only after the owning teardown has completed and its Done channel has closed; lifecycle callbacks, nested Runtime retirement, and active-navigation shutdown remain deadlock-free.
