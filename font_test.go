@@ -79099,3 +79099,46 @@ func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 		t.Fatalf("first-font selection = %#v, want %#v", latin, firstLatin)
 	}
 }
+
+func TestSFNTFontSetMixedScriptFallbackPreservesClusterFont(t *testing.T) {
+	first, err := ParseFontContainer(goregular.TTF)
+	if err != nil { t.Fatal(err) }
+	second, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil { t.Fatal(err) }
+	set, err := NewSFNTFontSet(first, second)
+	if err != nil { t.Fatal(err) }
+
+	// Locate a fallback-only scalar in the same bounded range as the existing
+	// font-set fixture, then surround it with primary-font Latin text.
+	var fallback rune
+	for candidate := rune(0x2000); candidate <= 0x2fff; candidate++ {
+		a, ea := first.GlyphIndex(candidate)
+		b, eb := second.GlyphIndex(candidate)
+		if ea == nil && eb == nil && a == 0 && b != 0 {
+			fallback = candidate
+			break
+		}
+	}
+	if fallback == 0 { t.Fatal("no fallback-only scalar found") }
+	input := "A" + string(fallback) + "B"
+	shaped, err := set.ShapeText(input, TextStyle{FontSize:"16px"})
+	if err != nil { t.Fatalf("ShapeText mixed run: %v", err) }
+	if err := ValidateShapedText(input, shaped); err != nil { t.Fatalf("ValidateShapedText: %v", err) }
+	if len(shaped.Clusters) != 3 { t.Fatalf("got %d clusters, want 3: %#v", len(shaped.Clusters), shaped.Clusters) }
+	if shaped.Clusters[0].Font != first || shaped.Clusters[1].Font != second || shaped.Clusters[2].Font != first {
+		t.Fatalf("cluster fonts = %p, %p, %p; want primary, fallback, primary", shaped.Clusters[0].Font, shaped.Clusters[1].Font, shaped.Clusters[2].Font)
+	}
+	if _, err := set.RasterizeShapedText(input, TextStyle{FontSize:"16px"}, shaped); err != nil {
+		t.Fatalf("RasterizeShapedText mixed run: %v", err)
+	}
+}
+
+func TestSFNTGraphemeFallbackKeepsCombiningAndJoinSequences(t *testing.T) {
+	inputs := []string{"e\u0301", "\u2764\ufe0f", "\U0001f469\u200d\U0001f4bb", "\U0001f1fa\U0001f1f8"}
+	for _, input := range inputs {
+		got := splitSFNTGraphemeClusters(input)
+		if len(got) != 1 || got[0] != input {
+			t.Errorf("splitSFNTGraphemeClusters(%q) = %#v, want one intact cluster", input, got)
+		}
+	}
+}
