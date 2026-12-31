@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"math/big"
-	"sort"
 )
 
 const (
@@ -975,6 +974,23 @@ func summarizeGvarSparseContourAnchors(points []uint16, start, end int) (firstTo
 // summarizeGvarSparseContourAnchorsFrom advances a shared cursor through the
 // sorted point stream. Callers visiting contours in order can summarize all
 // active contours in one linear pass rather than lower-bounding each contour.
+// gvarFirstContourEndingAfter returns the first contour whose exclusive
+// end offset is greater than point. Contour ends are validated as strictly
+// increasing, so a hand-written lower-bound search avoids sort.Search's
+// callback overhead in the sparse GVAR hot path.
+func gvarFirstContourEndingAfter(contourEnds []int, point int) int {
+	low, high := 0, len(contourEnds)
+	for low < high {
+		middle := low + (high-low)/2
+		if point < contourEnds[middle] {
+			high = middle
+		} else {
+			low = middle + 1
+		}
+	}
+	return low
+}
+
 func summarizeGvarSparseContourAnchorsFrom(points []uint16, pointIndex, start, end int) (firstTouched, touchedCount, nextPointIndex int) {
 	if pointIndex < 0 {
 		pointIndex = 0
@@ -1838,9 +1854,7 @@ func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contou
 		firstOutlinePoint := int(tuple.points[0])
 		// Start at the first contour that can contain this tuple's first
 		// outline anchor; subsequent sorted anchors advance linearly.
-		contourSearchStart = sort.Search(len(contourEnds), func(i int) bool {
-			return firstOutlinePoint < contourEnds[i]
-		})
+		contourSearchStart = gvarFirstContourEndingAfter(contourEnds, firstOutlinePoint)
 	}
 	previousContour := -1
 	for i := 0; i < len(tuple.points); {
@@ -2038,9 +2052,7 @@ func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contour
 		// Sparse points are sorted. Binary-search the first anchor once so
 		// tuples concentrated in late contours do not scan every preceding
 		// contour merely to establish their initial cursor.
-		contourSearchStart := sort.Search(len(contourEnds), func(i int) bool {
-			return firstOutlinePoint < contourEnds[i]
-		})
+		contourSearchStart := gvarFirstContourEndingAfter(contourEnds, firstOutlinePoint)
 		previousPoint := -1
 		previousContour := -1
 		for _, encodedPoint := range tuple.points {
