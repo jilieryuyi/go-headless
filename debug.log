@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   25b049cec..d10d87da6  main       -> origin/main
-Updating 25b049cec..d10d87da6
+   1d0007337..7a79c8f24  main       -> origin/main
+Updating 1d0007337..7a79c8f24
 Fast-forward
- DEVELOPMENT_PLAN.md | 14 ++++++++++++++
- font_gvar.go        | 10 ++++++----
- font_test.go        |  3 +++
- 3 files changed, 23 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md | 27 +++++++++++++++++++++
+ font_gvar.go        | 67 +++++++++++++++++++++++++++++++++++++++--------------
+ font_test.go        | 29 +++++++++++++++++++++++
+ 3 files changed, 106 insertions(+), 17 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,11 +20,93 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarTupleDeltaExpansion|TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms|TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples)$' -count=1 -v -timeout=180s =====
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/zero-delta_active_tuple_avoids_accumulator_allocation
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/all-inactive_tuples_preserve_independently_owned_outline_and_zero_phantom_deltas
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.01s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/zero-delta_active_tuple_avoids_accumulator_allocation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-inactive_tuples_preserve_independently_owned_outline_and_zero_phantom_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/phantom_points_receive_only_explicit_sparse_deltas
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain
+--- PASS: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/phantom_points_receive_only_explicit_sparse_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
+=== RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
+--- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain
 === RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation
@@ -50,6 +132,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.112s
+ok  	github.com/jilieryuyi/go-headless	0.177s
 
 ===== exit 0 =====

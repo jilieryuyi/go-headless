@@ -47797,7 +47797,7 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("zero-delta active tuple phantom = %#v, want zero", phantom)
 		}
 	})
- 
+
 	base := GlyphOutline{Contours: [][]GlyphPoint{{
 		{X: 0, Y: 0, OnCurve: true},
 		{X: 10, Y: 10},
