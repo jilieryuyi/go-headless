@@ -4551,6 +4551,12 @@ func (p *Page) Eval(ctx context.Context, source string) (any, error) {
 		// Export on the Runtime owner goroutine; no Goja value escapes.
 		return value.Export(), err
 	})
+	// The caller's context is the public cancellation contract for Eval. Prefer
+	// its terminal error over the per-script execution deadline when both have
+	// elapsed by the time the Runtime owner publishes the interrupted result.
+	if callerErr := ctx.Err(); callerErr != nil {
+		value, err = nil, callerErr
+	}
 	p.changeMu.Lock()
 	p.evalActive = false
 	p.changeMu.Unlock()
