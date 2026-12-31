@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4d544987f..7f8f5dc50  main       -> origin/main
-Updating 4d544987f..7f8f5dc50
+   90a393a5e..3a420654d  main       -> origin/main
+Updating 90a393a5e..3a420654d
 Fast-forward
- DEVELOPMENT_PLAN.md | 23 ++++++++++++++++-------
- page.go             | 15 +++++++++++++--
- 2 files changed, 29 insertions(+), 9 deletions(-)
+ DEVELOPMENT_PLAN.md | 11 +++++++++++
+ page.go             | 28 ++++++++++++++++++++++------
+ 2 files changed, 33 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,18 +19,18 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport|TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing|TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing|TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport|TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus|TestChildFrameNavigationSupersedesPreviousAttempt|TestChildFrameNavigationSupersedesCandidateDuringScriptExecution)$' -count=1 -v -timeout=180s =====
+=== RUN   TestChildFrameNavigationSupersedesPreviousAttempt
+--- PASS: TestChildFrameNavigationSupersedesPreviousAttempt (0.01s)
+=== RUN   TestChildFrameNavigationSupersedesCandidateDuringScriptExecution
+--- PASS: TestChildFrameNavigationSupersedesCandidateDuringScriptExecution (0.01s)
 === RUN   TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing
---- PASS: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.01s)
+--- PASS: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.00s)
 === RUN   TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport
---- PASS: TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport (0.01s)
+--- PASS: TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport (0.00s)
 === RUN   TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus
 --- PASS: TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.093s
+ok  	github.com/jilieryuyi/go-headless	0.098s
 
 ===== exit 0 =====
