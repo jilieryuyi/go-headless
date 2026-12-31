@@ -34568,6 +34568,46 @@ func buildTwoAxisAvar2TestFont() *FontContainer {
 	return &FontContainer{data: fontData, tables: tables}
 }
 
+func TestNormalizeVariationCoordinatesAvar2AllowsUnusedTrailingAxisIndexMapEntries(t *testing.T) {
+	font := buildTwoAxisAvar2TestFont()
+	avarOffset := int(font.tables["avar"].Offset)
+	oldAvar := font.data[avarOffset : avarOffset+int(font.tables["avar"].Length)]
+	axisMapOffset := int(binary.BigEndian.Uint32(oldAvar[36:40]))
+	storeOffset := int(binary.BigEndian.Uint32(oldAvar[40:44]))
+	const mapCount = 65
+	axisMap := []byte{0, 0, 0, mapCount}
+	axisMap = append(axisMap, 0, 1)
+	axisMap = append(axisMap, make([]byte, mapCount-2)...)
+	// The final entry is not consumed by this two-axis fvar table. It may
+	// therefore reference a nonexistent store row without affecting either
+	// axis; only the entries selected by the fvar-axis loop are evaluated.
+	axisMap[len(axisMap)-1] = 0xff
+
+	newStoreOffset := axisMapOffset + len(axisMap)
+	avar := make([]byte, len(oldAvar)+len(axisMap)-6)
+	copy(avar[:axisMapOffset], oldAvar[:axisMapOffset])
+	copy(avar[axisMapOffset:newStoreOffset], axisMap)
+	copy(avar[newStoreOffset:], oldAvar[storeOffset:])
+	binary.BigEndian.PutUint32(avar[36:40], uint32(axisMapOffset))
+	binary.BigEndian.PutUint32(avar[40:44], uint32(newStoreOffset))
+
+	font.data = append(append([]byte(nil), font.data[:avarOffset]...), avar...)
+	font.tables["avar"] = FontTable{Offset: uint32(avarOffset), Length: uint32(len(avar))}
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{
+		"wght": 125,
+		"wdth": 125,
+	})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 with unused trailing axis map entries: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("wght coordinate = %v, want 0.375", got)
+	}
+	if got := coordinates["wdth"]; math.Abs(got-0.25) > 1e-9 {
+		t.Fatalf("wdth coordinate = %v, want 0.25", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2RepeatsLastAxisIndexMapEntry(t *testing.T) {
 	font := buildTwoAxisAvar2TestFont()
 	avarOffset := int(font.tables["avar"].Offset)
@@ -34731,11 +34771,12 @@ func TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix(t *testing.T) {
 }
 
 // TestDeltaSetIndexMapCountLimitsMatchAvarDecoder checks that the
-// allocation-free avar map preflight and decoder enforce the same axis limit,
+// allocation-free avar map preflight and decoder enforce the shared encoded
+// entry limit,
 // including the full-width format 1 count field.
 func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 	for _, format := range []byte{0, 1} {
-		for _, count := range []uint32{maxFvarAxes, maxFvarAxes + 1, 1 << 16} {
+		for _, count := range []uint32{maxFvarAxes, maxFvarAxes + 1, maxDeltaSetIndexMapEntries, maxDeltaSetIndexMapEntries + 1} {
 			if format == 0 && count > (1<<16)-1 {
 				continue
 			}
@@ -34746,12 +34787,12 @@ func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 				} else {
 					data = append(data, byte(count>>24), byte(count>>16), byte(count>>8), byte(count))
 				}
-				if count <= maxFvarAxes {
+				if count <= maxDeltaSetIndexMapEntries {
 					data = append(data, make([]byte, int(count))...)
 				}
-				gotLength, preflightErr := deltaSetIndexMapEncodedLengthWithLimit(data, maxFvarAxes)
+				gotLength, preflightErr := deltaSetIndexMapEncodedLength(data)
 				_, decodedLength, decodeErr := parseOpenTypeDeltaSetIndexMap(data)
-				if count <= maxFvarAxes {
+				if count <= maxDeltaSetIndexMapEntries {
 					if preflightErr != nil || decodeErr != nil {
 						t.Fatalf("accepted boundary count %d: preflight=%v decoder=%v", count, preflightErr, decodeErr)
 					}
@@ -34768,7 +34809,7 @@ func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 	}
 
 	// The generic HVAR/VVAR reader retains the wider 16-bit glyph-map limit;
-	// only avar's axis-index map is constrained by maxFvarAxes. Use four-byte
+	// avar's axis-index map shares the same bounded encoded-entry limit. Use four-byte
 	// entries so the final glyph exercises both full-width packed indices.
 	generic := []byte{1, 0x3f, 0, 1, 0, 0}
 	generic = append(generic, make([]byte, (1<<16)*4)...)
