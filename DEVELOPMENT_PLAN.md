@@ -8062,3 +8062,20 @@ go test -p 1 ./... -json -timeout=300s
 **Acceptance:** Composite sparse tuples are accumulated in O(encoded sparse entries) rather than allocating and scanning a full component-plus-phantom delta slice per tuple. Duplicate point indices are summed before scalar multiplication, preserving the established composite tuple semantics and residual-preserving accumulator.
 
 **Log audit (2026-12-31):** The repository tree contains only one root-level `debug*.log`, `debug.log` (Blob SHA `32fb504dcc53bc1fd705f1b96e500e00942cdcbf`). Its recorded pull/test sequence predates Stage 4892 and Stage 4893 and does not validate either current commit. Local validation remains pending. CI ignored.
+
+
+## Font Stage 4894 — keep sparse composite GVAR duplicate sums architecture-safe (2026-12-31)
+
+- [x] Change the shared tuple accumulator delta input to int64 so sparse duplicate entries are summed without narrowing through platform-sized int.
+- [x] Convert decoded int16 deltas and existing simple-glyph int deltas explicitly at the accumulation boundary.
+- [x] Add a regression with 70,000 duplicate component pseudo-point entries whose X/Y sums exceed signed 32-bit range while the final scaled deltas remain in the supported output range.
+- [x] Reuse the existing composite tuple application test in `font_test.go`; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run only the composite tuple application test and its direct composite tuple domain regressions.
+- [ ] Inspect all root-level `debug*.log` files and correlate fresh local validation with the production and test commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `5a53fefed52f1949ce264a51efdb789291e849f5`; regression-test commit: `211f51bb4c4069a916bbc392d7b15ea0267e317f`. No new test file or dependency.
+
+**Acceptance:** Duplicate sparse delta sums remain exact in int64 until conversion to float64 for scalar multiplication, including on 32-bit Go targets. The regression keeps the final output within the existing safe design-unit bound.
+
+**Log audit (2026-12-31):** The current remote main tree contains exactly one root-level `debug*.log`: `debug.log` (Blob SHA `32fb504dcc53bc1fd705f1b96e500e00942cdcbf`). It records older scalar tests and does not contain the Stage 4893/4894 composite tuple selectors or validate these commits. No `debug/` directory or other debug-named log paths are present in the remote tree. The reported local `git push origin main` rejection indicates the local branch is behind or has diverged from remote; do not force-push. Reconcile with `git fetch origin` and inspect `git log --oneline --left-right main...origin/main` before any local push. The GitHub-backed main updates in this work were based on the inspected remote HEAD. CI ignored.
