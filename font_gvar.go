@@ -1889,8 +1889,12 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 				i++
 			}
 			touched[index] = true
-			x[index] += dx
-			y[index] += dy
+			if dx != 0 {
+				x[index] += dx
+			}
+			if dy != 0 {
+				y[index] += dy
+			}
 			if index >= len(outlinePoints) {
 				continue
 			}
@@ -1935,8 +1939,12 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 				i++
 			}
 			touched[index] = true
-			x[index] += dx
-			y[index] += dy
+			if dx != 0 {
+				x[index] += dx
+			}
+			if dy != 0 {
+				y[index] += dy
+			}
 			if index >= len(outlinePoints) {
 				continue
 			}
