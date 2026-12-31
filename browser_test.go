@@ -508,9 +508,6 @@ func TestBrowserContextCloseCanReenterBrowserClose(t *testing.T) {
 	}
 }
 
-// TestBrowserAndContextDoneChannelsPublishShutdownCompletion verifies the
-// stable Done channels are available before Close and close only after each
-// owner's synchronous teardown, including lifecycle observer callbacks.
 // TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic verifies one
 // observer invocation is reflected in each owning lifecycle counter and that
 // the counters are released even when a later observer panics.
@@ -584,6 +581,9 @@ func TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic(t *testing.T) {
 	}
 }
 
+// TestBrowserAndContextDoneChannelsPublishShutdownCompletion verifies the
+// stable Done channels are available before Close and close only after each
+// owner's synchronous teardown, including lifecycle observer callbacks.
 func TestBrowserAndContextDoneChannelsPublishShutdownCompletion(t *testing.T) {
 	t.Run("context", func(t *testing.T) {
 		browser, err := New()
