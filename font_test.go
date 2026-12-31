@@ -34733,6 +34733,42 @@ func TestNormalizeVariationCoordinatesAvar2RepeatsLastAxisIndexMapEntry(t *testi
 	}
 }
 
+// TestNormalizeVariationCoordinatesAvar2EvaluatesEveryAxisAgainstOneIntermediateVector
+// verifies an earlier axis delta cannot affect the region scalar used by a later
+// axis in the same avar 2.0 mapping pass.
+func TestNormalizeVariationCoordinatesAvar2EvaluatesEveryAxisAgainstOneIntermediateVector(t *testing.T) {
+	font := buildTwoAxisAvar2TestFont()
+	avarOffset := int(font.tables["avar"].Offset)
+	storeOffset := int(binary.BigEndian.Uint32(font.data[avarOffset+40 : avarOffset+44]))
+	store := font.data[avarOffset+storeOffset : avarOffset+storeOffset+40]
+
+	// Make the shared region depend only on the original wght coordinate.
+	// Both axes receive the same 8192-unit delta. If wdth's scalar were
+	// evaluated after applying wght's delta, it would incorrectly use 0.375
+	// instead of the common intermediate wght value 0.25.
+	binary.BigEndian.PutUint16(store[16:18], 0)
+	binary.BigEndian.PutUint16(store[18:20], 16384)
+	binary.BigEndian.PutUint16(store[20:22], 16384)
+	binary.BigEndian.PutUint16(store[22:24], 0)
+	binary.BigEndian.PutUint16(store[24:26], 0)
+	binary.BigEndian.PutUint16(store[26:28], 0)
+	binary.BigEndian.PutUint16(store[36:38], 8192)
+	binary.BigEndian.PutUint16(store[38:40], 8192)
+
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{
+		"wght": 125,
+		"wdth": 125,
+	})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 coordinates against shared intermediate vector: %v", err)
+	}
+	for _, tag := range []string{"wght", "wdth"} {
+		if got := coordinates[tag]; math.Abs(got-0.375) > 1e-9 {
+			t.Fatalf("%s mapped coordinate = %v, want 0.375 from the same 0.25 intermediate vector", tag, got)
+		}
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2UsesOtherAxisAsRegionInput(t *testing.T) {
 	font := buildTwoAxisAvar2TestFont()
 	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{
