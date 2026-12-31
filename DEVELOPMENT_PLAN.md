@@ -7502,12 +7502,24 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4848 — preserve subnormal contributions through large signed cancellation (2026-12-31)
 
-- [ ] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
+- [x] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
 - [ ] Use the smallest positive float64 normalized coordinate as the residual region scalar while a separate valid region supplies scalar 1 for the large positive and negative deltas.
 - [ ] Surround one unit-delta subnormal contribution with 32,767 maximum positive and 32,767 matching negative int32 deltas; assert the exact smallest positive float64 survives.
 - [ ] Confirm the compensation path does not flush, round, or discard subnormal residuals and that the maximum ItemVariationData region-slot count remains bounded.
 - [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate log timestamps and tested commits. Ignore CI results.
 
-**Status:** IN PROGRESS — added a bounded regression to the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` test in `font_test.go`; normalized its indentation in commit `954cff5`. The test surrounds one smallest-subnormal residual with the maximum number of matching positive/negative int32 contributions. The only root log (`debug.log`, Blob SHA `514f65c4b360c2f9992f10f2439bedfd0b9e909d`, 25,542,321 bytes) is not valid evidence for this stage: its test window ended at 2026-12-31 10:51:16 +08:00 and its log commit was created at 10:51:18, before the regression test commit `01133ea` at 10:54:14. The log contains no event for the new subtest. Stage 4848 remains unverified and must be rerun against the current `main` HEAD. Production compensated summation is unchanged pending validation. No new test file or dependency; CI ignored.
+**Status:** VERIFIED — the only root `debug*.log` file is `debug.log` (Blob SHA `6042d20cd53c6d73e81bf76f220b0f8c5efa04d8`, 25,542,894 bytes). The log pull record fast-forwarded from `66c7bdb51` to `cbc6aac04`, which contains the Stage 4848 regression and formatting correction. The focused ItemVariationStore test explicitly passed `compensated_accumulation_preserves_a_subnormal_term_between_large_cancellations`; related variation tests, `go vet ./...`, gofmt, and the full local JSONL suite all exited 0. Full suite: 18,706 run events, 18,710 pass events (including package-level PASS events), 7 skips, zero failures, and zero malformed JSONL records in the full-suite JSONL section. Test window: 2026-12-31 10:58:12.583–10:58:46.548 +08:00. The later log-collection commit is `5b861480d`; CI results are ignored. No production code or new test file was added.
 
 **Acceptance:** A valid smallest-subnormal variation contribution remains observable after exact cancellation of the surrounding large signed contributions.
+
+
+## Font Stage 4849 — preserve negative subnormal contributions through large signed cancellation (2026-12-31)
+
+- [ ] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
+- [ ] Mirror the Stage 4848 cancellation sequence with one negative unit-delta contribution whose region scalar is `math.SmallestNonzeroFloat64`.
+- [ ] Assert the exact negative smallest-subnormal result survives 32,767 maximum positive and 32,767 matching negative int32 contributions.
+- [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — added the negative-sign counterpart in the existing ItemVariationStore regression test in `font_test.go` (commit `011a0a5`). It uses the same bounded 65,535-slot pattern as Stage 4848 and expects exactly `-math.SmallestNonzeroFloat64`. Awaiting local test results. No production code or new test file; CI ignored.
+
+**Acceptance:** A valid negative smallest-subnormal variation contribution remains observable after exact cancellation of the surrounding large signed contributions.
