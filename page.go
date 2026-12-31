@@ -3186,6 +3186,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				return p.handleParserBlockingCheckpoint(checkpointCtx, checkpoint, parserExecution, candidate, navigationSeq, processor, cssImportCache, cssImportSegmentsCache)
 			},
 		)
+		if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+			return supersededErr
+		}
 		if err != nil {
 			if navigationCtx.Err() != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err())
@@ -3194,6 +3197,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		}
 	} else {
 		doc, err = documentParser.Parse(navigationCtx, strings.NewReader(string(body)))
+		if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+			return supersededErr
+		}
 		if err != nil {
 			return fmt.Errorf("goheadless: parse HTML document: %w", err)
 		}
