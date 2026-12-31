@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   8505f3aa7..c87677c05  main       -> origin/main
-Updating 8505f3aa7..c87677c05
+   e26dd0da3..4d0b0666f  main       -> origin/main
+Updating e26dd0da3..4d0b0666f
 Fast-forward
- DEVELOPMENT_PLAN.md | 10 ++++++++++
- font_gvar.go        | 41 ++++++++++++++++++++++-------------------
- 2 files changed, 32 insertions(+), 19 deletions(-)
+ DEVELOPMENT_PLAN.md | 12 ++++++++++++
+ font_gvar.go        | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 60 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
 --- FAIL: TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage (0.00s)
-    font_test.go:77578: all-points tuple allocations grew with tuple count: one=47, eight=331
---- FAIL: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.01s)
-    font_test.go:77625: sparse tuple allocations grew with tuple count: one=50, eight=334
+    font_test.go:77578: all-points tuple allocations grew with tuple count: one=7, eight=11
+--- FAIL: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
+    font_test.go:77625: sparse tuple allocations grew with tuple count: one=10, eight=14
 FAIL
 exit status 1
-FAIL	github.com/jilieryuyi/go-headless	32.952s
+FAIL	github.com/jilieryuyi/go-headless	32.157s
 
 ===== exit 1 =====
 
@@ -128,13 +128,13 @@ FAIL	github.com/jilieryuyi/go-headless	32.952s
 === RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 === RUN   TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage
-    font_test.go:77578: all-points tuple allocations grew with tuple count: one=47, eight=331
+    font_test.go:77578: all-points tuple allocations grew with tuple count: one=7, eight=11
 --- FAIL: TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage (0.00s)
 === RUN   TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage
-    font_test.go:77625: sparse tuple allocations grew with tuple count: one=50, eight=334
+    font_test.go:77625: sparse tuple allocations grew with tuple count: one=10, eight=14
 --- FAIL: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.094s
+FAIL	github.com/jilieryuyi/go-headless	0.119s
 FAIL
 
 ===== exit 1 =====
