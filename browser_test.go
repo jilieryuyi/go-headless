@@ -966,3 +966,38 @@ func TestPageLifecycleObserverContextCancellationUnregisters(t *testing.T) {
 		URL:          "https://example.test/",
 	})
 }
+
+// TestPageLifecycleObserverRegistrationAfterClosedIsIgnored verifies that
+// terminal Pages do not retain observers that can never receive another event.
+func TestPageLifecycleObserverRegistrationAfterClosedIsIgnored(t *testing.T) {
+	page := &Page{}
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+
+	calls := 0
+	unregister := page.OnLifecycleEvent(func(PageLifecycleEvent) {
+		calls++
+	})
+	unregister()
+	unregister()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	contextUnregister := page.OnLifecycleEventContext(ctx, func(PageLifecycleEvent) {
+		calls++
+	})
+	contextUnregister()
+
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: 1})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+
+	page.lifecycle.mu.RLock()
+	observerCount := len(page.lifecycle.observers)
+	page.lifecycle.mu.RUnlock()
+	if observerCount != 0 {
+		t.Fatalf("closed Page retained %d lifecycle observers, want 0", observerCount)
+	}
+	if calls != 0 {
+		t.Fatalf("post-close lifecycle observer calls = %d, want 0", calls)
+	}
+}
