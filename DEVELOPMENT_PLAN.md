@@ -39636,10 +39636,25 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Recheck the owning Page navigation candidate generation immediately after a resumable parser's parser-blocking execution returns, before surfacing its result/error.
 - [x] Recheck the owning Page navigation candidate generation immediately after a non-resumable document parser returns, before surfacing a late parser error.
 - [x] Add a deterministic non-cooperative document parser regression in the existing `page_test.go`: block the superseded candidate parser, commit a replacement document, then release the parser with an ordinary error; assert supersession classification and preservation of the replacement Document.
-- [ ] Run gofmt and the focused main-frame late-document-parser regression plus directly related navigation/parser supersession tests. Inspect root `debug*.log` files and correlate tested source SHA. Ignore CI.
+- [x] Run `gofmt -w page.go page_test.go`; root `debug.log` Blob SHA `a2d2d7d3e06dad57a4b3783edb3230c8ce45a659` records exit 0 after pulling tested source commit `ad1cfb7179fa6403170275a9cfa162c940ad388e`.
+- [x] Run the focused main-frame late-document-parser regression and seven directly related navigation/parser supersession regressions; all eight selected tests passed.
+- [x] Inspect the available root `debug.log` and correlate its pull target, gofmt exit, test command, and all PASS output with the tested commit. Numbered/variant filename probes returned 404; exhaustive wildcard enumeration could not be established. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** VERIFIED against `ad1cfb7179fa6403170275a9cfa162c940ad388e` for formatting and all eight focused regressions.
 
 **Code commits:** production guard `d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and resumable-session completion guard `c62f27403820b44ff182a08fb6b81ea80eab4031`; regression `d246d4ca8c7cc01ecbfe6e195d2c269aed3334fc`.
 
 **Acceptance:** A non-cooperative main-frame HTML parser that returns an ordinary error after its navigation candidate has been superseded must not leak that stale parser error; the replacement candidate remains authoritative.
+
+
+## Navigation Stage 15 — generation-first main-frame parser-script completion (2027-01-01)
+
+- [x] Reuse the established generation-first completion guard after parser-blocking script execution and add a main-frame-specific regression for a non-cooperative custom ScriptExecutor.
+- [x] Add a deterministic test in the existing `page_test.go`: block the first main-frame parser script, commit a replacement navigation with its own Runtime, release the stale executor with an ordinary error, and assert supersession classification plus preservation of the replacement Document, URL, and Runtime.
+- [ ] Run gofmt and the focused main-frame parser-script late-error regression together with the main-frame document parser, child-frame parser executor, and navigation observer supersession tests. Inspect root `debug*.log` and correlate the tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Code commit:** regression `eb2570f7c697d5fd264744274041a2250c0f6df7`; production completion guard is shared with Stage 14 (`d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and `c62f27403820b44ff182a08fb6b81ea80eab4031`).
+
+**Acceptance:** When a main-frame parser-blocking ScriptExecutor ignores cancellation and returns an ordinary error after a newer navigation commits, the old navigation reports supersession and cannot disturb the replacement Document or Runtime.
