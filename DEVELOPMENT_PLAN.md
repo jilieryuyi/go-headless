@@ -40135,3 +40135,25 @@ go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRun
 ```bash
 go test -p 1 . -run '^(TestPageLifecycle.*|TestPageClose.*Lifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Lifecycle wait cancellation arbitration — 2027-01-01
+
+- [x] Inspect the latest root `debug.log` (Blob SHA `3ec5583e34cbfd68bb31b968383a4d90472dd869`); it records the focused Page lifecycle observer/event-order/navigation-cancellation/close-barrier suite passing with exit code 0 after pulling source commit `9ffb09cdb58e9f9d6cbc454d1bd756adb70d0219`.
+- [x] Confirm the repository root currently exposes only `debug.log`; no additional `debug*.log` files are present.
+- [x] Close the preceding Page lifecycle observer validation stage; do not rerun its already successful command.
+- [x] Fix `WaitForLifecycleEvent` so event delivery and context cancellation arbitrate through the same one-shot completion flag. If the event callback has already claimed completion, the cancellation branch waits for and returns that buffered event rather than nondeterministically returning `ctx.Err()`.
+- [x] Add a 64-iteration regression to the existing `page_test.go`, with a later observer canceling the context during the same dispatch batch after the waiter observer receives the event.
+- [ ] Run the focused arbitration regression and the directly related lifecycle wait/observer tests.
+- [ ] Inspect every root `debug*.log` after local validation and correlate the log Blob SHA, test time, and tested source commit.
+- [ ] Update this stage to `COMPLETED` only after the required local regression evidence is available; ignore all CI results.
+
+**Status:** IN_PROGRESS — production fix and regression are committed; local validation is pending.
+
+**Acceptance:** If a matching lifecycle event callback wins the waiter's atomic completion claim before context cancellation, `WaitForLifecycleEvent` must return that event. If cancellation wins the claim first, it must return the context error. Neither outcome may overwrite the other.
+
+**Next focused command:**
+
+```bash
+go test -p 1 . -run '^(TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation|TestPageLifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
+```

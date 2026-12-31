@@ -490,6 +490,14 @@ func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycl
 	case outcome := <-result:
 		return outcome.event, outcome.err
 	case <-ctx.Done():
-		return PageLifecycleEvent{}, ctx.Err()
+		// The event callback claims completion before publishing to the buffered
+		// result channel. If it won that claim, wait for its guaranteed send
+		// rather than allowing select's random choice to replace the event with
+		// a simultaneously ready context cancellation.
+		if completed.CompareAndSwap(false, true) {
+			return PageLifecycleEvent{}, ctx.Err()
+		}
+		outcome := <-result
+		return outcome.event, outcome.err
 	}
 }

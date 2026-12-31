@@ -50263,3 +50263,64 @@ func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *t
 		t.Fatal("newer replacement Document was mutated by the stale candidate")
 	}
 }
+
+
+// TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation
+// verifies that an event delivered to the one-shot observer wins over a
+// cancellation triggered by a later observer in the same dispatch batch.
+func TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOverCancellation(t *testing.T) {
+	page := &Page{}
+	for navigationID := uint64(1); navigationID <= 64; navigationID++ {
+		ctx, cancel := context.WithCancel(context.Background())
+		type waitOutcome struct {
+			event PageLifecycleEvent
+			err   error
+		}
+		result := make(chan waitOutcome, 1)
+		go func() {
+			event, err := page.WaitForLifecycleEvent(ctx, PageLifecycleNavigationStarted)
+			result <- waitOutcome{event: event, err: err}
+		}()
+
+		// Register the cancellation observer after the waiter so dispatch order
+		// establishes that the event callback claims completion first.
+		deadline := time.Now().Add(time.Second)
+		for {
+			page.lifecycle.mu.RLock()
+			registered := len(page.lifecycle.observers) > 0
+			page.lifecycle.mu.RUnlock()
+			if registered {
+				break
+			}
+			if time.Now().After(deadline) {
+				cancel()
+				t.Fatal("lifecycle waiter did not register")
+			}
+			runtime.Gosched()
+		}
+		unregister := page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+			if event.Type == PageLifecycleNavigationStarted && event.NavigationID == navigationID {
+				cancel()
+			}
+		})
+		page.emitPageLifecycleEvent(PageLifecycleEvent{
+			Type:         PageLifecycleNavigationStarted,
+			NavigationID: navigationID,
+		})
+		unregister()
+
+		select {
+		case outcome := <-result:
+			if outcome.err != nil {
+				t.Fatalf("navigation %d: expected already-claimed event, got error %v", navigationID, outcome.err)
+			}
+			if outcome.event.Type != PageLifecycleNavigationStarted || outcome.event.NavigationID != navigationID {
+				t.Fatalf("navigation %d: unexpected event %+v", navigationID, outcome.event)
+			}
+		case <-time.After(time.Second):
+			cancel()
+			t.Fatalf("navigation %d: lifecycle wait did not complete", navigationID)
+		}
+		cancel()
+	}
+}
