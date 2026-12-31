@@ -1929,7 +1929,7 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 	// Only contours with explicit sparse points can receive IUP-generated
 	// deltas. The ordered active subset was collected during delta expansion.
 	sparseAnchorIndex := 0
-	for _, contourIndex := range activeContours {
+	for activeIndex, contourIndex := range activeContours {
 		if contourIndex < 0 || contourIndex >= len(contourEnds) {
 			return activeContours, errors.New("goheadless: invalid sparse gvar active contour")
 		}
@@ -1940,10 +1940,20 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 		end := contourEnds[contourIndex]
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
-		// Sparse expansion recorded the first anchor and unique-anchor count
-		// while it already traversed the sorted tuple, so IUP needs no second
-		// pass over tuple.points to rediscover the same contour summary.
-		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(contourPoints, x[start:end], y[start:end], contourTouched, sparseFirstTouched[activeIndex], sparseTouchedCounts[activeIndex]); err != nil {
+		firstTouched, touchedCount := 0, 0
+		if firstTouchedByActive != nil {
+			// Sparse expansion recorded this summary during the existing point
+			// traversal, avoiding a second scan of tuple.points before IUP.
+			firstTouched = firstTouchedByActive[activeIndex]
+			touchedCount = touchedCountByActive[activeIndex]
+		} else {
+			// Preserve the standalone helper path for callers without summary
+			// workspaces by using the positioned cursor across active contours.
+			var nextSparseAnchorIndex int
+			firstTouched, touchedCount, nextSparseAnchorIndex = summarizeGvarSparseContourAnchorsFromCursor(tuple.points, sparseAnchorIndex, start, end)
+			sparseAnchorIndex = nextSparseAnchorIndex
+		}
+		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(contourPoints, x[start:end], y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
 			return activeContours, err
 		}
 	}
@@ -2384,7 +2394,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
 		sparsePreviousPoints = tuple.points
-		for activeIndex, touchedContour := range sparseTouchedContours {
+		for _, touchedContour := range sparseTouchedContours {
 			start := 0
 			if touchedContour > 0 {
 				start = ends[touchedContour-1]
