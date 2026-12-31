@@ -38849,3 +38849,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. Stop now atomically takes ownership of the active cancellation callback and clears the slot before invoking it outside the lock. This prevents duplicate Stop requests from reporting success for or invoking cancellation on the same in-flight navigation. Navigation terminal classification remains owned by the navigation transaction's deferred completion path.
 
 **Next focused command:** `go test -p 1 . -run '^TestPageLifecycleStopEmitsSingleCancellationEvent$' -count=1 -v -timeout=180s`.
+
+
+## Page Lifecycle Stage 2E — atomic terminal classification and supersession (2026-12-31)
+
+- [x] Classify failed, canceled, and superseded navigation outcomes while holding the navigation mutex in the same critical section that releases the active cancellation slot.
+- [x] Avoid a race where a newer navigation could begin between clearing the old cancel slot and determining the old navigation's terminal reason.
+- [x] Add an end-to-end blocked-request regression proving a replacement navigation cancels the old candidate, emits exactly one `NavigationSuperseded` for the old navigation, and commits the replacement document.
+- [ ] Run the focused supersession lifecycle regression against this exact commit and inspect all root-level `debug*.log`; ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Terminal reason selection is now linearized against navigation-intent changes. A superseded candidate cannot be misreported as a caller cancellation or ordinary failure due to an interleaving new navigation. The integration regression reuses `page_pipeline_test.go`.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleSupersededNavigationEmitsTerminalEvent$' -count=1 -v -timeout=180s`.

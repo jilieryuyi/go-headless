@@ -2871,20 +2871,36 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		if candidate.progress.current() != NavigationPhaseCommitted {
 			_ = candidate.progress.advance(NavigationPhaseFailed)
 		}
-		p.navigation.mu.Lock()
-		if p.navigation.sequence == navigationSeq {
-			p.navigation.cancel = nil
-		}
-		p.navigation.mu.Unlock()
 		if candidate.progress.current() != NavigationPhaseCommitted {
-			terminalType := PageLifecycleNavigationFailed
+			// Decide the terminal reason and release the active cancel slot in
+			// one critical section. Otherwise a newer navigation can start
+			// between those operations and make a completed failure appear
+			// superseded (or vice versa) nondeterministically.
 			p.navigation.mu.Lock()
 			superseded := navigationSeq != p.navigation.sequence
+			if !superseded {
+				p.navigation.cancel = nil
+			}
+			canceled := navigationCtx.Err() != nil
 			p.navigation.mu.Unlock()
-			if superseded { terminalType = PageLifecycleNavigationSuperseded } else if navigationCtx.Err() != nil { terminalType = PageLifecycleNavigationCanceled }
+
+			terminalType := PageLifecycleNavigationFailed
+			if superseded {
+				terminalType = PageLifecycleNavigationSuperseded
+			} else if canceled {
+				terminalType = PageLifecycleNavigationCanceled
+			}
 			message := ""
-			if resultErr != nil { message = resultErr.Error() }
+			if resultErr != nil {
+				message = resultErr.Error()
+			}
 			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: terminalType, NavigationID: navigationSeq, URL: parsed.String(), Err: message})
+		} else {
+			p.navigation.mu.Lock()
+			if p.navigation.sequence == navigationSeq {
+				p.navigation.cancel = nil
+			}
+			p.navigation.mu.Unlock()
 		}
 		candidate.close()
 	}()

@@ -24962,3 +24962,92 @@ func TestPageLifecycleStopEmitsSingleCancellationEvent(t *testing.T) {
 		t.Fatalf("lifecycle state after canceled initial navigation = %s, want created", got)
 	}
 }
+
+
+func TestPageLifecycleSupersededNavigationEmitsTerminalEvent(t *testing.T) {
+	firstStarted := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/blocked":
+			close(firstStarted)
+			<-r.Context().Done()
+		case "/replacement":
+			_, _ = io.WriteString(w, "<!doctype html><html><body>replacement</body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	defer page.Close()
+
+	var mu sync.Mutex
+	var events []PageLifecycleEvent
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		mu.Lock()
+		events = append(events, event)
+		mu.Unlock()
+	})
+
+	firstDone := make(chan error, 1)
+	go func() {
+		firstDone <- page.Navigate(context.Background(), server.URL+"/blocked")
+	}()
+	select {
+	case <-firstStarted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("first navigation did not reach its blocking handler")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("replacement navigation: %v", err)
+	}
+	select {
+	case err := <-firstDone:
+		if err == nil {
+			t.Fatal("superseded navigation unexpectedly succeeded")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("superseded navigation did not stop after replacement")
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	var startedIDs []uint64
+	var supersededIDs []uint64
+	var failedIDs []uint64
+	var completedIDs []uint64
+	for _, event := range events {
+		switch event.Type {
+		case PageLifecycleNavigationStarted:
+			startedIDs = append(startedIDs, event.NavigationID)
+		case PageLifecycleNavigationSuperseded:
+			supersededIDs = append(supersededIDs, event.NavigationID)
+		case PageLifecycleNavigationFailed:
+			failedIDs = append(failedIDs, event.NavigationID)
+		case PageLifecycleLoadCompleted:
+			completedIDs = append(completedIDs, event.NavigationID)
+		}
+	}
+	if len(startedIDs) != 2 || len(supersededIDs) != 1 || supersededIDs[0] != startedIDs[0] {
+		t.Fatalf("started IDs = %v, superseded IDs = %v; want first navigation superseded exactly once", startedIDs, supersededIDs)
+	}
+	if len(failedIDs) != 0 {
+		t.Fatalf("failed navigation IDs = %v, want none for supersession", failedIDs)
+	}
+	if len(completedIDs) != 1 || completedIDs[0] != startedIDs[1] {
+		t.Fatalf("completed navigation IDs = %v, want replacement navigation %v", completedIDs, startedIDs[1])
+	}
+	if got := page.Document(); got == nil || !strings.Contains(got.TextContent(), "replacement") {
+		t.Fatalf("committed replacement document = %v, want replacement content", got)
+	}
+}
