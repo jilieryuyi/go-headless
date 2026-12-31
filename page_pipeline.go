@@ -325,9 +325,9 @@ func (p *Page) OnResourceTaskEvent(callback func(ResourceTaskEvent)) {
 	}
 	observer := &pageResourceTaskObserver{callback: callback}
 	observer.active.Store(true)
-	p.jsMu.Lock()
+	p.resourceTaskObserverMu.Lock()
 	p.onResourceTaskEvent = append(p.onResourceTaskEvent, observer)
-	p.jsMu.Unlock()
+	p.resourceTaskObserverMu.Unlock()
 }
 
 // OnResourceTaskEventContext registers an observer until ctx is canceled.
@@ -345,14 +345,14 @@ func (p *Page) OnResourceTaskEventContext(ctx context.Context, callback func(Res
 	remove := func() {
 		once.Do(func() {
 			observer.active.Store(false)
-			p.jsMu.Lock()
+			p.resourceTaskObserverMu.Lock()
 			for i, registered := range p.onResourceTaskEvent {
 				if registered == observer {
 					p.onResourceTaskEvent = append(p.onResourceTaskEvent[:i], p.onResourceTaskEvent[i+1:]...)
 					break
 				}
 			}
-			p.jsMu.Unlock()
+			p.resourceTaskObserverMu.Unlock()
 		})
 	}
 	stop := context.AfterFunc(ctx, remove)
@@ -367,9 +367,9 @@ func (p *Page) dispatchResourceTaskEvent(event ResourceTaskEvent) {
 	if p == nil {
 		return
 	}
-	p.jsMu.Lock()
+	p.resourceTaskObserverMu.RLock()
 	observers := append([]*pageResourceTaskObserver(nil), p.onResourceTaskEvent...)
-	p.jsMu.Unlock()
+	p.resourceTaskObserverMu.RUnlock()
 	for _, observer := range observers {
 		if observer == nil || !observer.active.Load() || observer.callback == nil {
 			continue
@@ -442,9 +442,9 @@ func (p *Page) dispatchNetworkEvent(event NetworkEvent) error {
 	if p == nil {
 		return nil
 	}
-	p.jsMu.Lock()
+	p.networkObserverMu.RLock()
 	callbacks := append([]*pageNetworkObserver(nil), p.onNetworkEvent...)
-	p.jsMu.Unlock()
+	p.networkObserverMu.RUnlock()
 	var callbackErrors []error
 	for _, observer := range callbacks {
 		if observer == nil || !observer.active.Load() || observer.callback == nil {

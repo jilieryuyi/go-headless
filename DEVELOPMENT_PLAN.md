@@ -39982,3 +39982,22 @@ Next focused command:
 ```bash
 go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s
 ```
+
+## Eval/navigation overlap — keep pre-fetch observer snapshots independent of the Runtime lock — 2027-01-01
+
+- [x] Read every root `debug*.log` file exposed by the repository root listing; only `debug.log` exists. The latest focused run reports the replacement HTTP handler starts at approximately 5.0004 seconds, exactly when the Eval execution deadline expires.
+- [x] Trace the delay to the resource-fetch preflight path: `fetchResource` synchronously starts a resource task, whose event dispatcher acquired `Page.jsMu`; the page network-hook fetcher then acquired the same mutex again to snapshot network observers. `Page.Eval` intentionally holds `jsMu` throughout JavaScript execution, so the replacement request was serialized behind the running script before the HTTP transport was invoked.
+- [x] Add dedicated observer-registry mutexes for network and resource-task observers. Registration, context-based unregistration, and dispatch snapshots now use their respective mutexes rather than the Runtime/Document serialization mutex.
+- [x] Preserve callback execution outside registry locks; only the observer-slice snapshot is protected. This allows callbacks to register/unregister observers without lock reentrancy and keeps the existing active flag semantics.
+- [x] Reuse the existing `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` regression; no new test file or redundant test case was added.
+- [ ] Run the focused Eval/navigation overlap regression and existing network/resource-task observer regressions. Confirm the replacement request reaches the HTTP handler while Eval still owns `jsMu`, and that the navigation waits only at the Document/Runtime commit boundary.
+- [ ] Re-read all root `debug*.log` files after the next local run; ignore CI results.
+
+Status: IN PROGRESS — production lock separation is committed; local verification is pending.
+
+Next focused command:
+
+```bash
+go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetwork.*|TestPageResourceTask.*)$' -count=1 -v -timeout=180s
+```
+
