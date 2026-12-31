@@ -48660,6 +48660,43 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("deltas after reset = X:%v Y:%v, want fresh two-anchor IUP values", x[:len(outline)], y[:len(outline)])
 		}
 	})
+	t.Run("adjacent previous contours share one reset range", func(t *testing.T) {
+		outline := make([]GlyphPoint, 8)
+		ends := []int{2, 4, 6, 8}
+		first := &decodedGvarTupleVariation{
+			points:  []uint16{0, 2, 4, 6},
+			xDeltas: []int16{10, 20, 30, 40},
+			yDeltas: []int16{-1, -2, -3, -4},
+		}
+		second := &decodedGvarTupleVariation{
+			points:  []uint16{1, 5},
+			xDeltas: []int16{7, 9},
+			yDeltas: []int16{3, 5},
+		}
+		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
+		touched := make([]bool, len(outline)+4)
+		previousContours, err := expandGvarSparseTupleDeltasInto(outline, ends, first, x, y, touched, nil, nil, nil)
+		if err != nil {
+			t.Fatalf("first sparse expansion: %v", err)
+		}
+		if !reflect.DeepEqual(previousContours, []int{0, 1, 2, 3}) {
+			t.Fatalf("first active contours = %v, want [0 1 2 3]", previousContours)
+		}
+		activeContours, err := expandGvarSparseTupleDeltasInto(outline, ends, second, x, y, touched, first.points, previousContours, nil)
+		if err != nil {
+			t.Fatalf("second sparse expansion after adjacent reset: %v", err)
+		}
+		if !reflect.DeepEqual(activeContours, []int{0, 2}) {
+			t.Fatalf("active contours after reset = %v, want [0 2]", activeContours)
+		}
+		if !reflect.DeepEqual(x[:len(outline)], []int64{7, 7, 0, 0, 9, 9, 0, 0}) ||
+			!reflect.DeepEqual(y[:len(outline)], []int64{3, 3, 0, 0, 5, 5, 0, 0}) {
+			t.Fatalf("outline deltas after coalesced reset = X:%v Y:%v", x[:len(outline)], y[:len(outline)])
+		}
+		if !reflect.DeepEqual(touched[:len(outline)], []bool{true, true, false, false, true, true, false, false}) {
+			t.Fatalf("touched flags after coalesced reset = %v", touched[:len(outline)])
+		}
+	})
 	t.Run("phantom-only previous tuple skips outline reset work", func(t *testing.T) {
 		outline := []GlyphPoint{{X: 0, Y: 0}, {X: 10, Y: 10}}
 		ends := []int{len(outline)}
