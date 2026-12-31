@@ -8592,6 +8592,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active-contour discovery now exits at the first phantom index, avoiding work proportional to the phantom suffix while preserving explicit phantom delta processing.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `d4e7fc4f95148f63b9e366013e5cec8b8e45bc58`) pulled through `e26cee80e`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Active-contour discovery stops at the phantom suffix while phantom delta processing remains intact.
 
 **Acceptance:** Outline contour discovery is identical for valid sorted sparse tuples; phantom deltas are still accumulated; malformed point ordering and out-of-range indices still return errors; focused application, IUP, and allocation tests pass.
+
+
+## Font Stage 4925 — combine sparse delta expansion and active-contour discovery (2026-12-31)
+
+- [x] Validate Stage 4924 from root `debug.log` (Blob SHA `d4e7fc4f95148f63b9e366013e5cec8b8e45bc58`); it pulled through `e26cee80e` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Confirm phantom suffix discovery exits early while explicit phantom deltas remain processed by the expansion path.
+- [x] Identify duplicate traversal: the caller scanned every sparse point to build active contours, then the expansion helper scanned the same point/delta pairs again to populate scratch buffers.
+- [x] Move ordered active-contour discovery into sparse delta expansion so each sparse point/delta pair is visited once.
+- [x] Keep point-domain validation before scratch mutation, reset behavior, duplicate-delta accumulation, phantom handling, ordered IUP processing, and reusable slices intact.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse point/delta expansion now builds the active contour list in the same pass that populates sparse work buffers, removing the separate discovery traversal.
+
+**Acceptance:** Valid sorted sparse tuples produce the same deltas and ordered active contour set; duplicate point deltas still accumulate; phantom deltas remain applied without IUP; validation errors occur before workspace mutation; focused application, IUP, and allocation tests pass.
