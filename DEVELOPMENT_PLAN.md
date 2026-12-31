@@ -8388,3 +8388,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Acceptance:** Sparse tuples mark only contours containing explicit sparse references without scanning all outline points for contour discovery; all points in each marked contour, including IUP-generated points, are accumulated; explicit phantom deltas and tuple accumulation semantics remain unchanged.
 
+
+
+
+### Stage 4912 validation feedback — sparse GVAR tuple allocation regression
+
+- [x] Inspect root directory listing: `debug.log` is the only root-level filename matching `debug*.log` in the current repository listing.
+- [x] Read `debug.log` Blob SHA `3d93698b3e7d9bb5bf33dff85fb29effab2e3e14`; its `git pull` advances from `3b7b384aa` to `c52d5b1c3`, so it includes Stage 4912 production commit `5cacfd1` and the prior plan-provenance commit.
+- [x] Confirm `TestOpenTypeGvarTupleApplicationToOutline`, shared multi-tuple IUP, and per-contour IUP tests pass.
+- [x] Confirm `TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage` still fails: one tuple = 11 allocations; eight tuples = 15 allocations.
+- [ ] Trace the four-allocation growth to a specific operation before claiming the sparse tuple allocation target is met.
+- [x] Apply a separate hot-path improvement: skip the IUP cyclic interpolation walk when every point in a contour is explicitly touched.
+- [ ] Run gofmt and the focused sparse GVAR correctness/allocation tests against production commit `f37a027`.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pull SHA with this production commit. Ignore CI.
+
+**Status:** PARTIALLY VALIDATED; ALLOCATION REGRESSION OPEN. Stage 4912's sparse contour discovery and IUP correctness are supported by the current focused test output, but the one-versus-eight allocation criterion remains failed. The follow-up no-op IUP fast path is a production hot-path optimization only; it is not represented as a fix for the four-allocation growth.
