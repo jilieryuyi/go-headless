@@ -1013,7 +1013,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	if page.pipeline.fetcher == nil {
 		return errors.New("goheadless: frame resource loader is not initialized")
 	}
-	navigationCtx, cancel := context.WithCancel(ctx)
+	navigationCtx, cancel := page.newTaskContext(ctx)
 	// Use the same frame.navigation.mu -> page.navigation.mu order as the
 	// commit path below. Taking these locks in the opposite order here would
 	// deadlock if a replacement navigation starts while an earlier candidate
@@ -2903,7 +2903,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 
 	// A newer valid navigation intent actively cancels the previous candidate.
 	// Keep navigation sequence as the final guard because cancellation may race with progress.
-	navigationCtx, cancelNavigation := context.WithCancel(ctx)
+	navigationCtx, cancelNavigation := p.newTaskContext(ctx)
 	p.navigation.mu.Lock()
 	if p.closed {
 		p.navigation.mu.Unlock()
