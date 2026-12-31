@@ -7606,6 +7606,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Audit the rounding error introduced by `float64(delta) * regionScalar` before compensated summation. The rounded product can sit exactly on a final-sum midpoint while its FMA residual decides the correct side.
 - [x] Derive an OpenType-valid deterministic case: 65,534 maximum int32 deltas establish an even-significand base; a final delta of 5 and scalar 1/640 produce a rounded 1/128 halfway contribution with a positive FMA residual, so the exact result must round to the next float64.
 - [x] Add the regression to the existing `font_test.go` and preserve each product residual in the exact correction accumulator alongside second-level summation residuals.
+- [x] Correct the fixture to use two valid regions: a zero-peak axis with scalar 1.0 for the 65,534-term base and a non-zero-peak axis with scalar 1/640 for the final product. The first log exposed that the original single-region fixture incorrectly scaled every large base term by 1/640; the implementation was not yet validated by that failing run.
 - [ ] Run focused and related Variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate with the tested commit. Ignore CI.
 
 **Acceptance:** Variation evaluation includes both product-rounding residuals and summation residuals before its final correctly rounded float64 conversion, with bounded memory/work and existing OpenType validation behavior preserved.
