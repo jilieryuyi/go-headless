@@ -27081,6 +27081,8 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 			"X-Api-Key":       []string{"private-api-key"},
 			"X-Refresh-Token": []string{"private-refresh-token"},
 			"X-Signature":     []string{"private-header-signature"},
+			"Set-Cookie":      []string{"session=private-set-cookie"},
+			"X-Cookie":        []string{"private-custom-cookie"},
 		},
 	}
 	var events []ResourceTaskEvent
@@ -27107,7 +27109,7 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 		if got := query.Get("theme"); got != "dark" {
 			t.Fatalf("%s non-sensitive query parameter theme = %q, want dark", label, got)
 		}
-		for _, name := range []string{"Authorization", "Cookie", "X-Api-Key", "X-Refresh-Token", "X-Signature"} {
+		for _, name := range []string{"Authorization", "Cookie", "X-Api-Key", "X-Refresh-Token", "X-Signature", "Set-Cookie", "X-Cookie"} {
 			for _, value := range snapshot.Request.Header.Values(name) {
 				if value != "[REDACTED]" {
 					t.Fatalf("%s %s = %q, want redacted", label, name, value)
@@ -27128,6 +27130,8 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 	internal := tracker.snapshot()[0]
 	if internal.Request.URL.String() != requestURL.String() ||
 		internal.Request.Header.Get("Authorization") != "Bearer access-secret" ||
+		internal.Request.Header.Get("Set-Cookie") != "session=private-set-cookie" ||
+		internal.Request.Header.Get("X-Cookie") != "private-custom-cookie" ||
 		internal.Request.URL.Query().Get("access_token") != "private-access" {
 		t.Fatalf("internal request metadata was unexpectedly modified: %#v", internal.Request)
 	}
@@ -27154,7 +27158,7 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 		internal.FinalURL.Query().Get("refresh_token") != "private-refresh" {
 		t.Fatalf("internal final URL was unexpectedly redacted: %v", internal.FinalURL)
 	}
-	for _, name := range []string{"X_API_KEY", "X-Amz-Signature", "X-Refresh-Token"} {
+	for _, name := range []string{"X_API_KEY", "X-Amz-Signature", "X-Refresh-Token", "Set-Cookie", "X-Cookie"} {
 		if !isSensitiveResourceTaskHeader(name) {
 			t.Errorf("sensitive header %q was not classified for redaction", name)
 		}
