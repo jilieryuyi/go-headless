@@ -76365,14 +76365,15 @@ func TestExactFloat64SumRoundsNormalRangeTiesToEven(t *testing.T) {
 			{name: "tie above odd lower significand rounds up", lowerBits: firstNormalBinadeBits + 1, wantBits: firstNormalBinadeBits + 2},
 		} {
 			t.Run(fmt.Sprintf("sign_%d/%s", sign, tc.name), func(t *testing.T) {
-				// At this exponent, adjacent normal values are two subnormal units apart.
-				units := new(big.Rat).SetFrac(
-					new(big.Int).Add(new(big.Int).Lsh(new(big.Int).SetUint64(tc.lowerBits), 1), big.NewInt(1)),
-					big.NewInt(2),
-				)
+				lower := math.Float64frombits(tc.lowerBits)
+				upper := math.Nextafter(lower, math.Inf(1))
+				lowerRat, _ := new(big.Rat).SetFloat64(lower)
+				upperRat, _ := new(big.Rat).SetFloat64(upper)
+				midpointRat := new(big.Rat).Add(lowerRat, upperRat)
+				midpointRat.Quo(midpointRat, big.NewRat(2, 1))
+
 				midpoint := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
-				midpoint.SetRat(units)
-				midpoint.SetMantExp(midpoint, -1074)
+				midpoint.SetRat(midpointRat)
 				if sign < 0 {
 					midpoint.Neg(midpoint)
 				}
