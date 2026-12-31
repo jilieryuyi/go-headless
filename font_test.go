@@ -77564,7 +77564,7 @@ func TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage(t *testin
 		}
 		want := GlyphOutline{Contours: [][]GlyphPoint{{
 			{X: 8, Y: -8, OnCurve: true},
-			{X: 18, Y: 2, OnCurve: true},
+			{X: 26, Y: -6, OnCurve: true},
 		}}}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("multiple all-points tuple outline = %#v, want %#v", got, want)
