@@ -4221,7 +4221,7 @@ func TestPageSetStylesheetProcessorConfiguresExternalAndImportedCSSParsing(t *te
 			t.Errorf("configured stylesheet processor did not parse %s; parsed URLs: %v", path, processor.parsedURLs)
 		}
 	}
-	style, err := page.Document().ComputedStyle(page.Document().QuerySelector(".target"))
+	style, err := page.Document().ComputedStyle(".target")
 	if err != nil {
 		t.Fatalf("ComputedStyle: %v", err)
 	}
