@@ -1159,44 +1159,51 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	if pointCount > int(^uint16(0))+1 {
 		return nil, errors.New("goheadless: gvar point domain exceeds packed point-number range")
 	}
-	x := make([]int64, pointCount)
-	y := make([]int64, pointCount)
+	maxInt := int64(^uint(0) >> 1)
+	minInt := -maxInt - 1
 	if tuple.allPoints {
 		if len(tuple.points) != 0 || len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
 			return nil, errors.New("goheadless: all-points gvar tuple delta count mismatch")
 		}
-		for i := 0; i < pointCount; i++ {
-			x[i], y[i] = int64(tuple.xDeltas[i]), int64(tuple.yDeltas[i])
-		}
-	} else {
-		if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
-			return nil, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
-		}
-		touched := make([]bool, pointCount)
-		for i, point := range tuple.points {
-			index := int(point)
-			if index >= pointCount || (i > 0 && point < tuple.points[i-1]) {
-				return nil, errors.New("goheadless: invalid sparse gvar point index order or range")
+		// All-points tuples need neither sparse touched-point tracking nor IUP
+		// work buffers. Convert directly into the owned result slice.
+		result := make([]GlyphPoint, pointCount)
+		for i := range result {
+			deltaX, deltaY := int64(tuple.xDeltas[i]), int64(tuple.yDeltas[i])
+			if deltaX < minInt || deltaX > maxInt || deltaY < minInt || deltaY > maxInt {
+				return nil, errors.New("goheadless: expanded gvar delta exceeds platform int range")
 			}
-			touched[index] = true
-			x[index] += int64(tuple.xDeltas[i])
-			y[index] += int64(tuple.yDeltas[i])
+			result[i] = GlyphPoint{X: int(deltaX), Y: int(deltaY)}
 		}
-		start := 0
-		for _, end := range contourEnds {
-			if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], true, x[start:end], touched[start:end]); err != nil {
-				return nil, err
-			}
-			if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], false, y[start:end], touched[start:end]); err != nil {
-				return nil, err
-			}
-			start = end
-		}
-		// The four phantom points are outside every contour. Their deltas
-		// are meaningful only when explicitly present in the sparse tuple.
+		return result, nil
 	}
-	maxInt := int64(^uint(0) >> 1)
-	minInt := -maxInt - 1
+	x := make([]int64, pointCount)
+	y := make([]int64, pointCount)
+	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+		return nil, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
+	}
+	touched := make([]bool, pointCount)
+	for i, point := range tuple.points {
+		index := int(point)
+		if index >= pointCount || (i > 0 && point < tuple.points[i-1]) {
+			return nil, errors.New("goheadless: invalid sparse gvar point index order or range")
+		}
+		touched[index] = true
+		x[index] += int64(tuple.xDeltas[i])
+		y[index] += int64(tuple.yDeltas[i])
+	}
+	start := 0
+	for _, end := range contourEnds {
+		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], true, x[start:end], touched[start:end]); err != nil {
+			return nil, err
+		}
+		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], false, y[start:end], touched[start:end]); err != nil {
+			return nil, err
+		}
+		start = end
+	}
+	// The four phantom points are outside every contour. Their deltas
+	// are meaningful only when explicitly present in the sparse tuple.
 	result := make([]GlyphPoint, pointCount)
 	for i := range result {
 		if x[i] < minInt || x[i] > maxInt || y[i] < minInt || y[i] > maxInt {
