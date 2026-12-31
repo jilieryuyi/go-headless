@@ -8156,6 +8156,20 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Re-run the composite GVAR selector to ensure no neighboring variation behavior regressed.
 - [ ] Inspect fresh root-level `debug*.log` output and correlate the tested commit with this stage. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `ca1b8dd918d066749a34dee306c591168cb75c58`; test commit: `499a8b7095c2c6cbea5e5df1382a98620038e807`.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PASSED. Production commit: `ca1b8dd918d066749a34dee306c591168cb75c58`; test commit: `499a8b7095c2c6cbea5e5df1382a98620038e807`. Verified by root `debug.log` Blob SHA `6d3dacdc7cdc417e4a7e264434d0994cd1bf34f9`; the log pulled through `56e4f7e` and passed both the focused simple-glyph/IUP selector (including the zero-allocation fast path and overflow fallback) and the composite-domain selector. The composite output does not include every composite wide-accumulation subtest; those remain separately unclaimed.
 
 **Acceptance:** Typical wide-delta IUP interpolation performs no heap allocations while retaining exact overflow fallback and existing rounding semantics.
+
+
+## Font Stage 4900 — remove per-contour coordinate copies from wide GVAR IUP expansion (2026-12-31)
+
+- [x] Change the wide IUP contour routine to read X/Y coordinates directly from the existing outline-point slice.
+- [x] Remove the temporary coordinate slices previously created separately for each contour axis during simple-glyph tuple expansion.
+- [x] Preserve cyclic contour traversal, touched-point behavior, wide arithmetic, and exact interpolation fallback.
+- [x] Add a zero-allocation regression to the existing `font_test.go` for point-backed wide IUP interpolation.
+- [x] Keep the implementation and regression in existing font files; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused IUP contour and GVAR tuple expansion tests.
+- [ ] Inspect fresh root-level `debug*.log` output and correlate it with this stage's commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This stage removes two temporary coordinate arrays per contour per sparse tuple while retaining the existing delta/touched arrays and result allocation.
