@@ -2077,8 +2077,18 @@ func gvarSparseTupleHasNonzeroOutlineDelta(tuple *decodedGvarTupleVariation, out
 	if tuple == nil || tuple.allPoints || len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
 		return true
 	}
-	for i, point := range tuple.points {
-		if int(point) < outlinePointCount && (tuple.xDeltas[i] != 0 || tuple.yDeltas[i] != 0) {
+	// Sparse point indices are sorted and duplicate entries are additive.
+	// Classify each unique outline anchor by its combined delta so cancelling
+	// duplicates do not force the glyph-wide IUP workspace in mixed sequences.
+	for i := 0; i < len(tuple.points); {
+		point := tuple.points[i]
+		var deltaX, deltaY int64
+		for i < len(tuple.points) && tuple.points[i] == point {
+			deltaX += int64(tuple.xDeltas[i])
+			deltaY += int64(tuple.yDeltas[i])
+			i++
+		}
+		if int(point) < outlinePointCount && (deltaX != 0 || deltaY != 0) {
 			return true
 		}
 	}
