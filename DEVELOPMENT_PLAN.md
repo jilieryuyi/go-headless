@@ -7639,6 +7639,10 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add a table-driven regression to the existing `font_test.go` that passes exact half-way corrections at 0.5, 1.5, and 2.5 units of `math.SmallestNonzeroFloat64` into `exactFloat64Sum`.
 - [x] Cover positive and negative signs and assert round-to-nearest, ties-to-even behavior at the zero/subnormal and adjacent-subnormal boundaries.
+- [x] Inspect the root `debug.log` feedback (Blob SHA `5f76b185743220703f00400cee5365ff227faaea`): the focused regression failed for both signs at 1.5 and 2.5 subnormal units, returning one unit instead of two. The 0.5-unit-to-zero cases passed. The log pull reached test commit `9aa9a5cc4b476aae4ae70095b514156afe1dfca2`; the later `64afad36b15b79ba0aaf3d3f0b6b2737eaa525e2` commit only records the log and formatting.
+- [x] Fix exact subnormal conversion in `font_variations.go`: retain the 2,200-bit exact sum, convert subnormal magnitudes to integer multiples of 2^-1074, and explicitly apply round-to-nearest, ties-to-even using quotient/remainder arithmetic. Preserve the sign when a negative nonzero value rounds to zero. Normal values continue through `big.Float.Float64`.
 - [ ] Run gofmt, the focused subnormal-tie regression, the Stage 4858 maximum-term test, signed product-residual and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate results with the tested commit. Ignore CI.
 
-**Acceptance:** Exact correction accumulation converts halfway subnormal results to float64 using ties-to-even for both signs, without adding a test file or changing production behavior.
+**Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. The failing feedback is confirmed by the current root `debug.log`; the source fix is commit `5880765d99285ab971b538128c54aab0bebb04dc`. Do not mark this stage complete until a fresh local run includes that commit and the full root-log set is checked. No new test file or dependency was added.
+
+**Acceptance:** Exact correction accumulation converts halfway subnormal results to float64 using ties-to-even for both signs, including signed zero, without adding a test file or changing normal-range rounding behavior.
