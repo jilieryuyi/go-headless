@@ -6,39 +6,39 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e09ef8e08..3f0d5ba1f  main       -> origin/main
-Updating e09ef8e08..3f0d5ba1f
+   8fdda0458..82f0869cf  main       -> origin/main
+Updating 8fdda0458..82f0869cf
 Fast-forward
- DEVELOPMENT_PLAN.md   |  3 ++-
- page.go               | 19 ++++++++++++-------
- page_pipeline_test.go | 21 +++++++++++++++++++++
- 3 files changed, 35 insertions(+), 8 deletions(-)
+ DEVELOPMENT_PLAN.md | 15 +++++++++++++--
+ page.go             | 38 ++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 49 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_pipeline_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageTaskContextIsCanceledWhenPageCloses|TestPageContextIsCanceledWhenPageCloses|TestNavigateCancellationStopsAndJoinsAsyncScriptFetch|TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate|TestPageLifecycleStopEmitsSingleCancellationEvent|TestPageLifecycleSupersededNavigationEmitsTerminalEvent)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageLifecycleSupersededNavigationEmitsTerminalEvent|TestPageLifecycleStopEmitsSingleCancellationEvent|TestPageDoneWaitsForQueuedPageClosedDispatch|TestPageDonePublishesAfterLifecycleObserversFinish|TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed|TestPageContextIsCanceledWhenPageCloses|TestPageTaskContextIsCanceledWhenPageCloses)$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageDonePublishesAfterLifecycleObserversFinish
+--- PASS: TestPageDonePublishesAfterLifecycleObserversFinish (0.00s)
+=== RUN   TestPageDoneWaitsForQueuedPageClosedDispatch
+--- PASS: TestPageDoneWaitsForQueuedPageClosedDispatch (0.00s)
 === RUN   TestPageTaskContextIsCanceledWhenPageCloses
 --- PASS: TestPageTaskContextIsCanceledWhenPageCloses (0.00s)
 === RUN   TestPageContextIsCanceledWhenPageCloses
 --- PASS: TestPageContextIsCanceledWhenPageCloses (0.00s)
-=== RUN   TestNavigateCancellationStopsAndJoinsAsyncScriptFetch
---- PASS: TestNavigateCancellationStopsAndJoinsAsyncScriptFetch (0.01s)
-=== RUN   TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate
---- PASS: TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate (0.00s)
 === RUN   TestPageCloseCancelsAndJoinsInFlightResourceFetch
-    page_pipeline_test.go:26165: navigation terminal events = canceled:0 superseded:0, want 1,0; events=[]goheadless.PageLifecycleEvent{goheadless.PageLifecycleEvent{Type:"navigation-started", NavigationID:0x1, URL:"http://127.0.0.1:53654/blocked", Err:"", State:0x1}, goheadless.PageLifecycleEvent{Type:"page-closing", NavigationID:0x0, URL:"", Err:"", State:0x3}, goheadless.PageLifecycleEvent{Type:"page-closed", NavigationID:0x0, URL:"", Err:"", State:0x4}}
---- FAIL: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.00s)
+    page_pipeline_test.go:26151: Page lifecycle state = closing, want closed
+--- FAIL: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.01s)
 === RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
 --- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.00s)
 === RUN   TestPageLifecycleSupersededNavigationEmitsTerminalEvent
-    page_pipeline_test.go:26319: started IDs = [1 2], superseded IDs = []; want first navigation superseded exactly once
---- FAIL: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.00s)
+--- PASS: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.01s)
+=== RUN   TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed
+--- PASS: TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.173s
+FAIL	github.com/jilieryuyi/go-headless	0.116s
 FAIL
 
 ===== exit 1 =====
