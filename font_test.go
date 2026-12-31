@@ -25482,6 +25482,7 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			t.Fatalf("evaluateDelta with active regions around a zero region = %v, want 16", got)
 		}
 
+	})
 		t.Run("zero intermediate sum does not stop later active regions", func(t *testing.T) {
 			store := &itemVariationStore{
 				AxisCount: 3,
@@ -25510,7 +25511,6 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 				t.Fatalf("evaluateDelta after active contributions cancel = %v, want 6", got)
 			}
 		})
-	})
 }
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
@@ -26722,6 +26722,26 @@ func TestGPOSPairLookupsIsolateVariationIndexCaches(t *testing.T) {
 	sourceCoordinates := []float64{0.25}
 	firstLookup := gposLookupDeviceContext(&gposDeviceContext{
 		Store: store, Coordinates: sourceCoordinates,
+	})
+
+	t.Run("repeated region indices accumulate each delta slot", func(t *testing.T) {
+		store := &itemVariationStore{
+			AxisCount: 1,
+			Regions: []variationRegion{{
+				Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}},
+			}},
+			Data: []itemVariationData{{
+				RegionIndices: []uint16{0, 0},
+				Deltas:        [][]int32{{8, 4}},
+			}},
+		}
+		got, err := store.evaluateDelta(0, 0, []float64{0.5})
+		if err != nil {
+			t.Fatalf("evaluateDelta with a repeated region index: %v", err)
+		}
+		if got != 6 {
+			t.Fatalf("evaluateDelta with repeated region index contributions = %v, want 6", got)
+		}
 	})
 	secondLookup := gposLookupDeviceContext(&gposDeviceContext{
 		Store: store, Coordinates: []float64{0.5},
