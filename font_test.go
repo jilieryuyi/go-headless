@@ -76287,9 +76287,9 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 func TestExactFloat64SumRoundsSubnormalTiesToEven(t *testing.T) {
 	for _, sign := range []int64{1, -1} {
 		for _, tc := range []struct {
-			name       string
-			magnitude  float64
-			wantUnits  int64
+			name      string
+			magnitude float64
+			wantUnits int64
 		}{
 			{name: "halfway to zero", magnitude: 0.5, wantUnits: 0},
 			{name: "halfway to two units", magnitude: 1.5, wantUnits: 2},
