@@ -6,20 +6,230 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   2b175a60c..3b579f8db  main       -> origin/main
-Updating 2b175a60c..3b579f8db
+   3c9492c38..ea090f562  main       -> origin/main
+Updating 3c9492c38..ea090f562
 Fast-forward
  DEVELOPMENT_PLAN.md | 1 +
  1 file changed, 1 insertion(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigate.CSSImport.|TestChildFrame.CSSImport.|TestPage.StylesheetImport.|TestBrowserCloseFromCSSImportObserver.*)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run 'CSSImport|StylesheetImport' -count=1 -v -timeout=180s =====
+=== RUN   TestCSSImportantCascadeAcrossNestedConditionalRules
+=== RUN   TestCSSImportantCascadeAcrossNestedConditionalRules/inactive_conditional_keeps_important_base_declaration
+=== RUN   TestCSSImportantCascadeAcrossNestedConditionalRules/later_nested_important_declaration_wins
+--- PASS: TestCSSImportantCascadeAcrossNestedConditionalRules (0.00s)
+    --- PASS: TestCSSImportantCascadeAcrossNestedConditionalRules/inactive_conditional_keeps_important_base_declaration (0.00s)
+    --- PASS: TestCSSImportantCascadeAcrossNestedConditionalRules/later_nested_important_declaration_wins (0.00s)
+=== RUN   TestCSSImportantCascadePrecedence
+--- PASS: TestCSSImportantCascadePrecedence (0.00s)
+=== RUN   TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements
+=== RUN   TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements/inactive_middle_stylesheet_leaves_first_important_declaration
+=== RUN   TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements/active_conditional_stylesheet_wins_over_earlier_important_declaration
+--- PASS: TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements (0.00s)
+    --- PASS: TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements/inactive_middle_stylesheet_leaves_first_important_declaration (0.00s)
+    --- PASS: TestCSSImportantCascadePreservesOrderAcrossConditionalStyleElements/active_conditional_stylesheet_wins_over_earlier_important_declaration (0.00s)
+=== RUN   TestCSSImportantCustomPropertyCascadeAcrossConditionalRules
+=== RUN   TestCSSImportantCustomPropertyCascadeAcrossConditionalRules/inactive_nested_condition_keeps_important_custom_property
+=== RUN   TestCSSImportantCustomPropertyCascadeAcrossConditionalRules/active_nested_important_custom_property_wins
+--- PASS: TestCSSImportantCustomPropertyCascadeAcrossConditionalRules (0.00s)
+    --- PASS: TestCSSImportantCustomPropertyCascadeAcrossConditionalRules/inactive_nested_condition_keeps_important_custom_property (0.00s)
+    --- PASS: TestCSSImportantCustomPropertyCascadeAcrossConditionalRules/active_nested_important_custom_property_wins (0.00s)
+=== RUN   TestCSSImportantCustomPropertyInheritanceDoesNotCarryPriority
+--- PASS: TestCSSImportantCustomPropertyInheritanceDoesNotCarryPriority (0.00s)
+=== RUN   TestCSSImportantInlineCustomPropertyCascadeFeedsVar
+--- PASS: TestCSSImportantInlineCustomPropertyCascadeFeedsVar (0.00s)
+=== RUN   TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching
+--- PASS: TestCSSImportantKeywordUsesASCIICaseInsensitiveMatching (0.00s)
+=== RUN   TestCSSImportantSuffixRequiresMatchingNestedDelimiters
+--- PASS: TestCSSImportantSuffixRequiresMatchingNestedDelimiters (0.00s)
+=== RUN   TestNavigateLoadsNestedCSSImports
+--- PASS: TestNavigateLoadsNestedCSSImports (0.01s)
+=== RUN   TestNavigateCSSImportsConsumeSharedNavigationBudget
+--- PASS: TestNavigateCSSImportsConsumeSharedNavigationBudget (0.00s)
+=== RUN   TestNavigateCSSImportFailuresAndLimits
+=== RUN   TestNavigateCSSImportFailuresAndLimits/http_failure
+=== RUN   TestNavigateCSSImportFailuresAndLimits/caller_cancellation
+=== RUN   TestNavigateCSSImportFailuresAndLimits/nesting_limit
+=== RUN   TestNavigateCSSImportFailuresAndLimits/maximum_allowed_nesting_depth
+=== RUN   TestNavigateCSSImportFailuresAndLimits/import_count_limit
+=== RUN   TestNavigateCSSImportFailuresAndLimits/cached_import_does_not_bypass_nesting_limit
+=== RUN   TestNavigateCSSImportFailuresAndLimits/maximum_allowed_import_count
+--- PASS: TestNavigateCSSImportFailuresAndLimits (0.05s)
+    --- PASS: TestNavigateCSSImportFailuresAndLimits/http_failure (0.00s)
+    --- PASS: TestNavigateCSSImportFailuresAndLimits/caller_cancellation (0.00s)
+    --- PASS: TestNavigateCSSImportFailuresAndLimits/nesting_limit (0.01s)
+    --- PASS: TestNavigateCSSImportFailuresAndLimits/maximum_allowed_nesting_depth (0.01s)
+    --- PASS: TestNavigateCSSImportFailuresAndLimits/import_count_limit (0.00s)
+    --- PASS: TestNavigateCSSImportFailuresAndLimits/cached_import_does_not_bypass_nesting_limit (0.01s)
+    --- PASS: TestNavigateCSSImportFailuresAndLimits/maximum_allowed_import_count (0.03s)
+=== RUN   TestNavigateCSSImportMediaUsesViewport
+--- PASS: TestNavigateCSSImportMediaUsesViewport (0.00s)
+=== RUN   TestNavigateDeduplicatesCSSImportsWithDifferentFragments
+--- PASS: TestNavigateDeduplicatesCSSImportsWithDifferentFragments (0.00s)
+=== RUN   TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets
+--- PASS: TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets (0.00s)
+=== RUN   TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects
+--- PASS: TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects (0.00s)
+=== RUN   TestNavigateCSSImportRedirectToAncestorStopsCycle
+--- PASS: TestNavigateCSSImportRedirectToAncestorStopsCycle (0.00s)
 === RUN   TestBrowserCloseFromCSSImportObserverStopsCandidate
---- PASS: TestBrowserCloseFromCSSImportObserverStopsCandidate (0.01s)
+--- PASS: TestBrowserCloseFromCSSImportObserverStopsCandidate (0.00s)
 === RUN   TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing
 --- PASS: TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing (0.00s)
+=== RUN   TestNavigateCSSImportFailurePreservesCommittedDocument
+--- PASS: TestNavigateCSSImportFailurePreservesCommittedDocument (0.00s)
+=== RUN   TestPageStylesheetImportFailureRedactsURLPassword
+--- PASS: TestPageStylesheetImportFailureRedactsURLPassword (0.00s)
+=== RUN   TestPageInlineStylesheetImportFailureRedactsURLPassword
+--- PASS: TestPageInlineStylesheetImportFailureRedactsURLPassword (0.00s)
+=== RUN   TestPageStylesheetImportRedirectFailureRedactsURLPassword
+--- PASS: TestPageStylesheetImportRedirectFailureRedactsURLPassword (0.00s)
+=== RUN   TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword
+--- PASS: TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword (0.00s)
+=== RUN   TestNavigateCSSImportDirectCycleStopsRecursion
+--- PASS: TestNavigateCSSImportDirectCycleStopsRecursion (0.00s)
+=== RUN   TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure
+--- PASS: TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure (0.00s)
+=== RUN   TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder
+--- PASS: TestNavigateFetchesSiblingCSSImportsConcurrentlyInSourceOrder (0.00s)
+=== RUN   TestNavigateDeduplicatesRepeatedSiblingCSSImports
+--- PASS: TestNavigateDeduplicatesRepeatedSiblingCSSImports (0.00s)
+=== RUN   TestNavigateStopsRecursiveCSSImportCycles
+--- PASS: TestNavigateStopsRecursiveCSSImportCycles (0.00s)
+=== RUN   TestNavigateStopsRedirectedCSSImportCycle
+--- PASS: TestNavigateStopsRedirectedCSSImportCycle (0.00s)
+=== RUN   TestNavigateEnforcesCSSImportCountBoundary
+=== RUN   TestNavigateEnforcesCSSImportCountBoundary/exact_limit_succeeds
+=== RUN   TestNavigateEnforcesCSSImportCountBoundary/one_beyond_limit_fails_before_fetching_imports
+--- PASS: TestNavigateEnforcesCSSImportCountBoundary (0.03s)
+    --- PASS: TestNavigateEnforcesCSSImportCountBoundary/exact_limit_succeeds (0.03s)
+    --- PASS: TestNavigateEnforcesCSSImportCountBoundary/one_beyond_limit_fails_before_fetching_imports (0.00s)
+=== RUN   TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting
+--- PASS: TestNavigateSkipsNonMatchingMediaCSSImportsBeforeBudgeting (0.01s)
+=== RUN   TestNavigateDeduplicatesCSSImportsSharedAcrossSiblingBranches
+--- PASS: TestNavigateDeduplicatesCSSImportsSharedAcrossSiblingBranches (0.00s)
+=== RUN   TestNavigateDeduplicatesCSSImportsThatDifferOnlyByFragment
+--- PASS: TestNavigateDeduplicatesCSSImportsThatDifferOnlyByFragment (0.00s)
+=== RUN   TestNavigateDeduplicatesRedirectedCSSImportByFinalURL
+--- PASS: TestNavigateDeduplicatesRedirectedCSSImportByFinalURL (0.00s)
+=== RUN   TestNavigateStopsCycleThroughRedirectedCSSImportAlias
+--- PASS: TestNavigateStopsCycleThroughRedirectedCSSImportAlias (0.00s)
+=== RUN   TestNavigateResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL
+--- PASS: TestNavigateResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL (0.00s)
+=== RUN   TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets
+=== RUN   TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets/aggregate_exact_limit_succeeds
+=== RUN   TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets/aggregate_one_beyond_limit_fails_before_nested_fetch
+--- PASS: TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets (0.04s)
+    --- PASS: TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets/aggregate_exact_limit_succeeds (0.03s)
+    --- PASS: TestNavigateEnforcesCSSImportCountAcrossNestedStylesheets/aggregate_one_beyond_limit_fails_before_nested_fetch (0.01s)
+=== RUN   TestNavigateDoesNotCountDuplicateCSSImportsAgainstLimit
+--- PASS: TestNavigateDoesNotCountDuplicateCSSImportsAgainstLimit (0.01s)
+=== RUN   TestNavigateEnforcesCSSImportDepthBoundary
+=== RUN   TestNavigateEnforcesCSSImportDepthBoundary/exact_limit_succeeds
+=== RUN   TestNavigateEnforcesCSSImportDepthBoundary/one_beyond_limit_fails_before_fetching_next_stylesheet
+--- PASS: TestNavigateEnforcesCSSImportDepthBoundary (0.01s)
+    --- PASS: TestNavigateEnforcesCSSImportDepthBoundary/exact_limit_succeeds (0.01s)
+    --- PASS: TestNavigateEnforcesCSSImportDepthBoundary/one_beyond_limit_fails_before_fetching_next_stylesheet (0.01s)
+=== RUN   TestNavigateResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects
+--- PASS: TestNavigateResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects (0.01s)
+=== RUN   TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL
+--- PASS: TestNavigateDeduplicatesMultiHopRedirectedCSSImportByFinalURL (0.01s)
+=== RUN   TestNavigateResolvesNestedCSSImportsFromRedirectedQueryURL
+--- PASS: TestNavigateResolvesNestedCSSImportsFromRedirectedQueryURL (0.00s)
+=== RUN   TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs
+--- PASS: TestNavigateNormalizesDotSegmentsInNestedCSSImportURLs (0.00s)
+=== RUN   TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs
+--- PASS: TestNavigateResolvesProtocolRelativeCSSImportsAndNestedURLs (0.00s)
+=== RUN   TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports
+--- PASS: TestNavigateResolvesPercentEncodedPathsInRecursiveCSSImports (0.00s)
+=== RUN   TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths
+--- PASS: TestNavigateResolvesEscapedReservedCharactersInRecursiveCSSImportPaths (0.00s)
+=== RUN   TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath
+--- PASS: TestNavigateResolvesQueryOnlyRecursiveCSSImportAgainstCurrentPath (0.00s)
+=== RUN   TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases
+--- PASS: TestNavigateDetectsIndirectCSSImportCyclesAcrossRedirectAliases (0.00s)
+=== RUN   TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel
+--- PASS: TestNavigateEvaluatesCSSImportMediaListsAtEveryRecursiveLevel (0.00s)
+=== RUN   TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports
+--- PASS: TestNavigateEvaluatesOnlyAndNotQualifiersForRecursiveCSSImports (0.00s)
+=== RUN   TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime
+--- PASS: TestChildFrameStylesheetImportFailurePreservesCommittedDocumentAndRuntime (0.00s)
+=== RUN   TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads
+=== RUN   TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads/detach
+=== RUN   TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads/close
+--- PASS: TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads (0.01s)
+    --- PASS: TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads/detach (0.00s)
+    --- PASS: TestChildFrameCSSImportObserverSuppressesCanceledDetachedAndClosedLoads/close (0.00s)
+=== RUN   TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing
+--- PASS: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.00s)
+=== RUN   TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport
+--- PASS: TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport (0.00s)
+=== RUN   TestChildFrameCSSImportObserverSuppressesSupersededNavigation
+--- PASS: TestChildFrameCSSImportObserverSuppressesSupersededNavigation (0.00s)
+=== RUN   TestChildFrameReplacementCancelsNestedDescendantStylesheetImport
+--- PASS: TestChildFrameReplacementCancelsNestedDescendantStylesheetImport (0.01s)
+=== RUN   TestMainFrameReplacementCancelsNestedDescendantRedirectedStylesheetImport
+--- PASS: TestMainFrameReplacementCancelsNestedDescendantRedirectedStylesheetImport (0.01s)
+=== RUN   TestPageCloseCancelsInFlightChildStylesheetImport
+--- PASS: TestPageCloseCancelsInFlightChildStylesheetImport (0.00s)
+=== RUN   TestPageCloseCancelsNestedFrameStylesheetImport
+--- PASS: TestPageCloseCancelsNestedFrameStylesheetImport (0.00s)
+=== RUN   TestPageCloseCancelsNestedFrameRedirectedStylesheetImport
+--- PASS: TestPageCloseCancelsNestedFrameRedirectedStylesheetImport (0.00s)
+=== RUN   TestPageCloseCancelsRedirectedMainFrameStylesheetImportAndPreservesSnapshot
+--- PASS: TestPageCloseCancelsRedirectedMainFrameStylesheetImportAndPreservesSnapshot (0.00s)
+=== RUN   TestChildFrameStylesheetImportFailureRedactsURLPassword
+--- PASS: TestChildFrameStylesheetImportFailureRedactsURLPassword (0.00s)
+=== RUN   TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword
+--- PASS: TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword (0.00s)
+=== RUN   TestChildFrameDirectCSSImportCycleStopsRecursion
+--- PASS: TestChildFrameDirectCSSImportCycleStopsRecursion (0.00s)
+=== RUN   TestChildFrameCSSImportCacheDoesNotBypassNestingLimit
+--- PASS: TestChildFrameCSSImportCacheDoesNotBypassNestingLimit (0.01s)
+=== RUN   TestChildFrameCSSImportCountLimitRejectsExcessImports
+--- PASS: TestChildFrameCSSImportCountLimitRejectsExcessImports (0.00s)
+=== RUN   TestChildFrameCSSImportCountLimitAllowsExactBudget
+--- PASS: TestChildFrameCSSImportCountLimitAllowsExactBudget (0.04s)
+=== RUN   TestChildFrameInlineCSSImportCountLimitRejectsExcessImports
+--- PASS: TestChildFrameInlineCSSImportCountLimitRejectsExcessImports (0.00s)
+=== RUN   TestNavigateInlineCSSImportCountLimitRejectsExcessImports
+--- PASS: TestNavigateInlineCSSImportCountLimitRejectsExcessImports (0.00s)
+=== RUN   TestNavigateInlineCSSImportCountLimitAllowsExactBudget
+--- PASS: TestNavigateInlineCSSImportCountLimitAllowsExactBudget (0.03s)
+=== RUN   TestChildFrameInlineCSSImportCountLimitAllowsExactBudget
+--- PASS: TestChildFrameInlineCSSImportCountLimitAllowsExactBudget (0.04s)
+=== RUN   TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL
+--- PASS: TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL (0.00s)
+=== RUN   TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL
+--- PASS: TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL (0.00s)
+=== RUN   TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects
+--- PASS: TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects (0.00s)
+=== RUN   TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL
+--- PASS: TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL (0.00s)
+=== RUN   TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs
+--- PASS: TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs (0.00s)
+=== RUN   TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports
+--- PASS: TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports (0.00s)
+=== RUN   TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths
+--- PASS: TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths (0.00s)
+=== RUN   TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs
+--- PASS: TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs (0.00s)
+=== RUN   TestChildFrameProtocolRelativeCSSImportsInheritHTTPS
+--- PASS: TestChildFrameProtocolRelativeCSSImportsInheritHTTPS (0.01s)
+=== RUN   TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect
+--- PASS: TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect (0.01s)
+=== RUN   TestChildFrameReplacementCancelsRedirectedStylesheetImport
+--- PASS: TestChildFrameReplacementCancelsRedirectedStylesheetImport (0.00s)
+=== RUN   TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources
+--- PASS: TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources (0.00s)
+=== RUN   TestNavigationStopsAfterCSSImportObserverStartsReplacement
+--- PASS: TestNavigationStopsAfterCSSImportObserverStartsReplacement (0.00s)
+=== RUN   TestChildFrameNavigationReleasesLateSerialCSSImportResponseAfterSupersession
+--- PASS: TestChildFrameNavigationReleasesLateSerialCSSImportResponseAfterSupersession (0.00s)
+=== RUN   TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession
+--- PASS: TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.084s
+ok  	github.com/jilieryuyi/go-headless	5.790s
 
 ===== exit 0 =====
