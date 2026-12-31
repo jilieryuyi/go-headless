@@ -47679,6 +47679,9 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		empty := decodedGvarTupleVariation{peak: []float64{1}}
 		phantom := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{2}, xDeltas: []int16{3}, yDeltas: []int16{-4}}
 		outline := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0}, xDeltas: []int16{3}, yDeltas: []int16{-4}}
+		zeroOutline := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0, 2}, xDeltas: []int16{0, 3}, yDeltas: []int16{0, -4}}
+		zeroOutlineOnly := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0, 1}, xDeltas: []int16{0, 0}, yDeltas: []int16{0, 0}}
+		malformed := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{2}, xDeltas: []int16{3}}
 		allPoints := decodedGvarTupleVariation{peak: []float64{1}, allPoints: true}
 		for _, tc := range []struct {
 			name   string
@@ -47687,7 +47690,10 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}{
 			{name: "empty before phantom", tuples: []decodedGvarTupleVariation{empty, phantom}, want: true},
 			{name: "empty after phantom", tuples: []decodedGvarTupleVariation{phantom, empty}, want: true},
-			{name: "outline tuple", tuples: []decodedGvarTupleVariation{empty, outline}, want: false},
+			{name: "zero outline anchors before phantom", tuples: []decodedGvarTupleVariation{zeroOutline, phantom}, want: true},
+			{name: "zero outline-only tuple", tuples: []decodedGvarTupleVariation{zeroOutlineOnly, phantom}, want: true},
+			{name: "nonzero outline tuple", tuples: []decodedGvarTupleVariation{empty, outline}, want: false},
+			{name: "malformed sparse tuple", tuples: []decodedGvarTupleVariation{malformed, phantom}, want: false},
 			{name: "all-points tuple", tuples: []decodedGvarTupleVariation{empty, allPoints}, want: false},
 			{name: "empty sequence", tuples: nil, want: false},
 		} {
