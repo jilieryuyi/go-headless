@@ -1368,23 +1368,22 @@ func interpolateGvarIUPDeltaWideInt64(x1, x2, x int, d1, d2 int64) (int64, bool)
 // determining whether any duplicate-index run contributes. Combining domain
 // validation and contribution detection avoids two full traversals before
 // sparse expansion. Duplicate anchors whose vectors cancel cannot affect IUP.
-func gvarTupleHasNonzeroCombinedSparseDeltas(pointCount int, tuple *decodedGvarTupleVariation, overflowMessage string) (bool, error) {
+func gvarTupleSparseDeltaSummary(pointCount, outlinePointCount int, tuple *decodedGvarTupleVariation, overflowMessage string) (hasContribution, hasNonzeroOutlineDelta bool, err error) {
 	if tuple == nil || tuple.allPoints {
-		return false, errors.New("goheadless: invalid sparse gvar tuple")
+		return false, false, errors.New("goheadless: invalid sparse gvar tuple")
 	}
-	if pointCount < 0 || pointCount > maxGvarDecodedValues || pointCount > int(^uint16(0))+1 {
-		return false, errors.New("goheadless: invalid gvar tuple point domain")
+	if pointCount < 0 || pointCount > maxGvarDecodedValues || pointCount > int(^uint16(0))+1 || outlinePointCount < 0 || outlinePointCount > pointCount {
+		return false, false, errors.New("goheadless: invalid gvar tuple point domain")
 	}
 	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
-		return false, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
+		return false, false, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
 	}
 	maxInt := int64(^uint(0) >> 1)
 	minInt := -maxInt - 1
-	hasContribution := false
 	for i := 0; i < len(tuple.points); {
 		point := tuple.points[i]
 		if int(point) >= pointCount || (i > 0 && point < tuple.points[i-1]) {
-			return false, errors.New("goheadless: invalid sparse gvar tuple point index order or range")
+			return false, false, errors.New("goheadless: invalid sparse gvar tuple point index order or range")
 		}
 		var deltaX, deltaY int64
 		for i < len(tuple.points) && tuple.points[i] == point {
@@ -1393,13 +1392,16 @@ func gvarTupleHasNonzeroCombinedSparseDeltas(pointCount int, tuple *decodedGvarT
 			i++
 		}
 		if deltaX < minInt || deltaX > maxInt || deltaY < minInt || deltaY > maxInt {
-			return false, errors.New(overflowMessage)
+			return false, false, errors.New(overflowMessage)
 		}
 		if deltaX != 0 || deltaY != 0 {
 			hasContribution = true
+			if int(point) < outlinePointCount {
+				hasNonzeroOutlineDelta = true
+			}
 		}
 	}
-	return hasContribution, nil
+	return hasContribution, hasNonzeroOutlineDelta, nil
 }
 
 func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariation) error {
@@ -2272,34 +2274,6 @@ func gvarTuplesCanUseCompactPhantomAccumulator(tuples []decodedGvarTupleVariatio
 	return true
 }
 
-func gvarSparseTupleHasNonzeroOutlineDelta(tuple *decodedGvarTupleVariation, outlinePointCount int) bool {
-	if tuple == nil || tuple.allPoints || len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
-		return true
-	}
-	// Sparse point indices are sorted and duplicate entries are additive.
-	// Classify each unique outline anchor by its combined delta so cancelling
-	// duplicates do not force the glyph-wide IUP workspace in mixed sequences.
-	for i := 0; i < len(tuple.points); {
-		point := tuple.points[i]
-		// The sorted phantom suffix cannot contain another outline anchor.
-		// Stop here instead of combining phantom deltas that this predicate
-		// does not need to inspect.
-		if int(point) >= outlinePointCount {
-			break
-		}
-		var deltaX, deltaY int64
-		for i < len(tuple.points) && tuple.points[i] == point {
-			deltaX += int64(tuple.xDeltas[i])
-			deltaY += int64(tuple.yDeltas[i])
-			i++
-		}
-		if int(point) < outlinePointCount && (deltaX != 0 || deltaY != 0) {
-			return true
-		}
-	}
-	return false
-}
-
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
 	var phantom [4]GlyphPoint
 	if len(tuples) > maxGvarTupleCount {
@@ -2363,10 +2337,13 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
+		hasNonzeroOutlineDelta := false
 		if !tuple.allPoints {
-			// Validate before inspecting sparse values. Duplicate point indices
-			// are combined before deciding whether this tuple can contribute.
-			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(len(flat)+4, tuple, "goheadless: sparse gvar duplicate delta sum exceeds platform int range")
+			// Validate sparse indices, combine duplicate runs, and classify
+			// outline contribution in one traversal. The classification is
+			// reused below to select the direct phantom path without rescanning
+			// the tuple's outline prefix.
+			hasContribution, hasOutlineDelta, err := gvarTupleSparseDeltaSummary(len(flat)+4, len(flat), tuple, "goheadless: sparse gvar duplicate delta sum exceeds platform int range")
 			if err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
@@ -2375,6 +2352,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				// throughout each contour and cannot move phantom points.
 				continue
 			}
+			hasNonzeroOutlineDelta = hasOutlineDelta
 		}
 		if tuple.allPoints {
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
@@ -2400,11 +2378,10 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
-		if compactPhantomOnly || !gvarSparseTupleHasNonzeroOutlineDelta(tuple, len(flat)) {
+		if compactPhantomOnly || !hasNonzeroOutlineDelta {
 			// The whole-sequence pre-scan already proves that compact-eligible
-			// tuples have no nonzero outline deltas. Reuse that result instead
-			// of scanning every sparse tuple a second time. In mixed sequences,
-			// retain this per-tuple check to keep phantom-only tuples direct.
+			// tuples have no nonzero outline deltas. Otherwise reuse the
+			// outline classification from sparse validation above.
 			for i := 0; i < len(tuple.points); {
 				encodedPoint := tuple.points[i]
 				point := int(encodedPoint)
