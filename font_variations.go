@@ -1020,12 +1020,16 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		return nil
 	}
 	coordinates := make([]float64, len(axes))
+	variationCoordinates := make([]float64, len(axes))
 	for i, axis := range axes {
 		coordinate, ok := normalized[axis.Tag]
 		if !ok {
 			return fmt.Errorf("goheadless: missing normalized coordinate for avar axis %q", axis.Tag)
 		}
-		coordinates[i] = coordinate
+		// HarfBuzz's 16.16 coordinate path rounds the intermediate avar
+		// result to 16.16, then converts it to F2DOT14 for region evaluation.
+		coordinates[i] = math.Round(coordinate*65536) / 65536
+		variationCoordinates[i] = math.Round(coordinates[i]*16384) / 16384
 	}
 	for axisIndex, axis := range axes {
 		index := variationIndex{outer: 0, inner: uint16(axisIndex)}
@@ -1036,14 +1040,15 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 			}
 			index = axisIndices[mapIndex]
 		}
-		delta, err := store.evaluateDelta(index.outer, index.inner, coordinates)
+		delta, err := store.evaluateDelta(index.outer, index.inner, variationCoordinates)
 		if err != nil {
 			return fmt.Errorf("goheadless: avar axis %q variation delta: %w", axis.Tag, err)
 		}
-		// avar 2.0 coordinates and deltas are F2DOT14 values. Round the
-		// interpolated delta to the nearest F2DOT14 unit before adding it,
-		// rather than retaining sub-unit precision that cannot be represented.
-		mapped := normalized[axis.Tag] + math.Round(delta)/16384
+		// ItemVariationStore interpolation consumes F2DOT14 coordinates,
+		// but its resulting delta is added to the 16.16 intermediate value.
+		// Convert the delta to 16.16 and round there; rounding it first to
+		// a whole F2DOT14 unit would discard valid interpolation precision.
+		mapped := coordinates[axisIndex] + math.Round(delta*4)/65536
 		if mapped < -1 {
 			mapped = -1
 		} else if mapped > 1 {
