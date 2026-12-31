@@ -7276,9 +7276,9 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Audit ItemVariationStore VariationRegion preflight against the OpenType sign-domain rules and scalar algorithm.
 - [x] Extend the existing `TestOpenTypeVariationRegionScalarAndDeltaEvaluation` in `font_test.go` with a binary ItemVariationStore fixture whose non-zero-peak support spans negative and positive coordinates.
-- [ ] Run gofmt, the focused VariationRegion regression, related ItemVariationStore/avar/gvar tests, go vet ./..., and the full local JSONL suite; inspect every repository-root debug*.log. Ignore CI results.
+- [x] Run gofmt, the focused VariationRegion regression, related ItemVariationStore/avar/gvar tests, go vet ./..., and the full local JSONL suite; inspect every repository-root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — the OpenType VariationRegion record requires ordered in-range coordinates; the interpolation algorithm specifies that an axis whose non-zero-peak start/end cross zero is ignored for scalar calculation. The regression now verifies the encoded ItemVariationStore parser preserves that tuple and the evaluator returns the neutral axis scalar. No production behavior changed; no new test file.
+**Status:** VERIFIED — the root `debug.log` (Blob SHA `85e9d74eda3df0a12d0af11377b64cbfb1b7105b`, 25,499,007 bytes) records checkout of `472e589621dc7bba432834f1d792b15132444f2d`, followed by gofmt and the focused VariationRegion regression, related variation groups, `go vet ./...`, and the full local JSONL suite. The focused test passed; the full suite recorded 18,681 run, 18,685 pass, 7 skip, 0 fail, and six package-level PASS events. The formatting-only `font_test.go` change in `7ae653a607c8bbfb1ee337606a56453cd2949cdc` matches the source formatted before those tests; the same commit stores this log. Test window: 2026-12-31 09:32:19.181–09:32:52.838 +08:00. Only root `debug.log` was present; CI ignored.
 
 **Specification:** https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats and https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview.
 
@@ -7291,8 +7291,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Verify a non-zero-peak support tuple that strictly crosses zero is ignored for coordinates on both normalized sides.
 - [x] Verify supports that start at zero or end at zero remain ordinary interpolation regions, including their exact zero boundaries.
 - [x] Retain the zero-peak ignored-axis case as a neighboring semantic boundary.
-- [ ] Run gofmt, the focused VariationRegion scalar/parser regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit.
+- [x] Run gofmt, the focused VariationRegion scalar/parser regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit.
 
-**Status:** IN PROGRESS — regression coverage is implemented in the existing font test module. No production change is indicated: the current evaluator uses strict `Start < 0 && End > 0` semantics, and this stage locks down both adjacent zero-boundary cases. Validation must be performed against the resulting commit; historical logs do not count.
+**Status:** VERIFIED — root `debug.log` Blob SHA `85e9d74eda3df0a12d0af11377b64cbfb1b7105b` records the seven binary ItemVariationStore/scalar subtests (cross-zero ignored on both sides, both zero-touching ramps and boundaries, and zero-peak ignored) passing. The focused command, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar groups, `go vet ./...`, and full local JSONL suite all exited 0. Full suite: 18,681 run, 18,685 pass, 7 skip, 0 fail; six package-level PASS events; no malformed JSONL lines. The log's gofmt step produced the exact `font_test.go` formatting-only diff committed in `7ae653a607c8bbfb1ee337606a56453cd2949cdc`, so test code matches that HEAD. Test window: 2026-12-31 09:32:19.181–09:32:52.838 +08:00. Only root `debug.log` was present; CI ignored.
 
 **Acceptance:** Only support intervals with a strictly negative start and strictly positive end are ignored for a non-zero peak. Intervals touching zero at exactly one endpoint continue to interpolate normally; zero-peak axes remain ignored.
+
+
+## Font Stage 4831 — ignore cross-zero axes independently in multi-axis regions (2026-12-31)
+
+- [x] Extend the existing TestOpenTypeVariationRegionScalarAndDeltaEvaluation in font_test.go; do not add a test file.
+- [x] Cover a cross-zero axis in the first and second axis positions while another axis contributes a non-zero interpolation scalar.
+- [x] Exercise both variationRegionScalar and itemVariationStore.evaluateDelta so the independent-axis rule is verified through delta accumulation.
+- [ ] Run gofmt, the focused VariationRegion scalar/parser regression, related ItemVariationStore/avar/gvar tests, go vet ./..., and the full local JSONL suite; inspect all repository-root debug*.log files and correlate the logs with this commit. Ignore CI results.
+
+**Status:** IN PROGRESS — the scalar evaluator skips only the cross-zero axis and continues multiplying the remaining axis scalars. New regressions cover both axis orders and verify an 8-unit delta contributes 4 units when the other axis has scalar 0.5. This is a test-only specification guard; no production change or new test file is needed.
+
+**Acceptance:** A cross-zero support tuple with non-zero peak is neutral for its own axis regardless of axis position, but does not neutralize the entire multi-axis region. Other active axes continue to contribute, and ItemVariationStore delta evaluation returns the corresponding weighted delta.

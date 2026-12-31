@@ -24905,6 +24905,57 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		t.Fatalf("multi-axis region scalar = %v, want 0.5", multiScalar)
 	}
 
+	// A cross-zero axis is ignored independently; it must not erase the
+	// contribution from another axis in the same region or delta row.
+	for _, tc := range []struct {
+		name        string
+		region      variationRegion
+		coordinates []float64
+		wantScalar  float64
+	}{
+		{
+			name: "cross-zero first axis ignored while second axis interpolates",
+			region: variationRegion{Axes: []variationRegionAxis{
+				{Start: -1, Peak: 0.5, End: 1},
+				{Start: 0, Peak: 0.5, End: 1},
+			}},
+			coordinates: []float64{-1, 0.25}, wantScalar: 0.5,
+		},
+		{
+			name: "cross-zero second axis ignored while first axis interpolates",
+			region: variationRegion{Axes: []variationRegionAxis{
+				{Start: -1, Peak: -0.5, End: 0},
+				{Start: -1, Peak: 0.5, End: 1},
+			}},
+			coordinates: []float64{-0.75, 1}, wantScalar: 0.5,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			gotScalar, err := variationRegionScalar(tc.region, tc.coordinates)
+			if err != nil {
+				t.Fatalf("evaluate multi-axis VariationRegion: %v", err)
+			}
+			if math.Abs(gotScalar-tc.wantScalar) > 1e-9 {
+				t.Fatalf("multi-axis VariationRegion scalar = %v, want %v", gotScalar, tc.wantScalar)
+			}
+			store := &itemVariationStore{
+				AxisCount: 2,
+				Regions:   []variationRegion{tc.region},
+				Data: []itemVariationData{{
+					RegionIndices: []uint16{0},
+					Deltas:        [][]int32{{8}},
+				}},
+			}
+			gotDelta, err := store.evaluateDelta(0, 0, tc.coordinates)
+			if err != nil {
+				t.Fatalf("evaluate multi-axis ItemVariationStore delta: %v", err)
+			}
+			if math.Abs(gotDelta-4) > 1e-9 {
+				t.Fatalf("multi-axis ItemVariationStore delta = %v, want 4", gotDelta)
+			}
+		})
+	}
+
 	multiStore := &itemVariationStore{
 		AxisCount: 2,
 		Regions: []variationRegion{
