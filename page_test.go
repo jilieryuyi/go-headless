@@ -49446,9 +49446,8 @@ func TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserErro
 type lateFailingChildCSSImportFetcher struct {
 	delegate ResourceFetcher
 	started  chan struct{}
-	release      chan struct{}
-	lateResponse *ResourceResponse
-	once         sync.Once
+	release  chan struct{}
+	once     sync.Once
 }
 
 func (f *lateFailingChildCSSImportFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
@@ -49634,10 +49633,11 @@ func TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure(t *te
 // lateFailingMainDocumentFetcher deliberately ignores cancellation so a
 // superseded main-frame document request can return an ordinary error late.
 type lateFailingMainDocumentFetcher struct {
-	delegate ResourceFetcher
-	started  chan struct{}
-	release  chan struct{}
-	once     sync.Once
+	delegate     ResourceFetcher
+	started      chan struct{}
+	release      chan struct{}
+	lateResponse *ResourceResponse
+	once         sync.Once
 }
 
 func (f *lateFailingMainDocumentFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
