@@ -7508,6 +7508,6 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Confirm the compensation path does not flush, round, or discard subnormal residuals and that the maximum ItemVariationData region-slot count remains bounded.
 - [ ] Run gofmt, the focused ItemVariationStore test, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate log timestamps and tested commits. Ignore CI results.
 
-**Status:** TODO — planned numerical-boundary extension after Stage 4847 verification. Reuse `font_test.go`; no new test file or dependency. CI ignored.
+**Status:** IN PROGRESS — added a bounded regression to the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` test in `font_test.go`. The test surrounds one smallest-subnormal residual with the maximum number of matching positive/negative int32 contributions. Production compensated summation is unchanged pending validation. No new test file or dependency; CI ignored.
 
 **Acceptance:** A valid smallest-subnormal variation contribution remains observable after exact cancellation of the surrounding large signed contributions.
