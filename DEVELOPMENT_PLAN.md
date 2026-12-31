@@ -7072,4 +7072,17 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Fix the demonstrated defect by accepting zero-record maps and skipping interpolation for those axes.
 - [ ] Run exact avar 1.0 regression tests, related normalization tests, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — Microsoft OpenType avar 1.9.1 specifies that axis maps are required only when normalization is modified; when records are present, the three identity anchors are required. The first implementation allowed zero-record maps but still indexed the first and last points unconditionally; the new regression exposed this as a panic in the local full suite and both avar-focused runs. `go vet ./...` passed. Corrected the parser to skip anchor validation for an empty map and preserve identity coordinates. The original fix, regression, and panic correction are committed directly to `main`; verification after the panic correction is pending.
+**Status:** COMPLETE — the current root `debug.log` confirms the runner fast-forwarded from `ed9723e37` to `d6479ead0`, including the second production correction. The exact `TestNormalizeVariationCoordinatesAllowsEmptyAvarSegmentMap` regression, the avar/DeltaSetIndexMap focused group, the related normalization group, `go vet ./...`, and the complete `go test -p 1 ./... -json -timeout=300s` suite all exited 0. The full JSONL stream contains 18,632 run events, 18,636 pass events, 7 skips, and zero fail/build-fail events; no panic, fatal, or compile diagnostics were found. The runner log spans 08:17:18–08:17:52 +08:00. The log contains 104,403 valid JSONL records plus expected plain-text runner/command framing; the initial 19 framing lines are not JSONL. Only root `debug.log` exists. All validation is local; CI results are ignored.
+
+**Verification commits:** `ee108634121d1a916427d23ce13c1c03ff680fa1` (empty-map parser/normalizer panic correction); `d6479ead00aa6104993f5737d0a79188854317c2` (plan status and feedback audit).
+
+## Font Stage 4818 — audit avar 2.0 F2DOT14 delta precision and coordinate updates (2026-12-31)
+
+- [x] Compare the avar 2.0 processing algorithm with the F2DOT14 representation used by normalized coordinates and ItemVariationStore deltas.
+- [x] Verify that all axis deltas are evaluated against the same intermediate coordinate vector, rather than coordinates partially modified by earlier axis iterations.
+- [x] Identify that the interpolated delta must be rounded to the nearest F2DOT14 unit before being added to an axis coordinate; retaining sub-unit precision can produce values the fixed-point representation cannot encode.
+- [x] Add positive and negative half-unit rounding regressions to the existing `font_test.go`; do not create a new test file.
+- [x] Round the interpolated avar 2.0 delta with `math.Round` before converting it from F2DOT14 units and adding it to the normalized coordinate.
+- [ ] Run the focused rounding regression, the avar 2.0 and variation-coordinate groups, `go vet ./...`, and the complete local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — implementation and regression are committed directly to `main`; verification is pending. The processing reference is the HarfBuzz avar 2.0 proposal, whose algorithm rounds the interpolated delta in F2DOT14 integer space before adding it to the coordinate (https://github.com/harfbuzz/boring-expansion-spec/blob/main/avar2.md).
