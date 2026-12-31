@@ -772,13 +772,14 @@ type cancelOnSecondStylesheetParse struct {
 	onSecondParse func()
 }
 
-func (p *cancelOnSecondStylesheetParse) ParseStylesheet(ctx context.Context, source string, _ *url.URL) (*StylesheetModel, error) {
+func (p *cancelOnSecondStylesheetParse) ParseStylesheet(ctx context.Context, source string, baseURL *url.URL) (*StylesheetModel, error) {
 	p.calls++
 	if p.calls == 2 {
 		p.onSecondParse()
 		return nil, ctx.Err()
 	}
-	return &StylesheetModel{Source: source}, nil
+	// Preserve built-in @import discovery so the regression reaches nested parsing.
+	return (cssStylesheetProcessor{}).ParseStylesheet(ctx, source, baseURL)
 }
 
 // observedErrContext exposes the first Navigate context preflight so a test

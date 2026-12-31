@@ -39460,3 +39460,13 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending. This stage closes the response-return/cancellation race without changing fetcher APIs or adding dependencies.
 
 **Acceptance:** A child-frame navigation canceled after a resource fetch has produced its response snapshot must stop before observer notification or HTTP-status handling, release the abandoned response through the existing candidate cleanup path, and return the frame cancellation/supersession classification.
+
+
+### Navigation Stage 2 regression fixture correction (2027-01-01)
+
+- [x] Inspect root debug.log (Blob SHA 47c75ad677842d65168a7a98f32a49bdfbd5ca5a, 1,210 bytes): the late-stylesheet cancellation regression passed, while TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing failed because the custom test processor returned a model without its parsed @import list; nested import parsing was never reached.
+- [x] Correct cancelOnSecondStylesheetParse to delegate ordinary parsing to cssStylesheetProcessor, retaining the real import graph and injecting supersession on the nested parse.
+- [x] Add a child-frame candidate-generation guard to CSS import expansion so stale candidates stop even if a custom parser returns successfully after supersession.
+- [ ] Re-run the Stage 2 and Stage 3 focused regressions against this source commit; inspect all root debug*.log files and correlate the tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local re-verification pending.

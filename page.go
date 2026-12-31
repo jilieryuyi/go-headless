@@ -4037,6 +4037,9 @@ func cssRulesFromStylesheetSources(sources []cssStylesheetSource) []cssRule {
 }
 
 func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, parsed *StylesheetModel, candidate *navigationCandidate, ancestors map[string]struct{}, cache map[string]string, segmentsCache map[string][]cssStylesheetSource, depth int, count *int) (string, error) {
+	if err := p.navigationCandidateSupersededError(candidate); err != nil {
+		return "", err
+	}
 	if err := ctx.Err(); err != nil {
 		return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 	}
@@ -4060,6 +4063,9 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			}
 			return "", fmt.Errorf("goheadless: inspect CSS imports in %s: %w", baseURL.Redacted(), parseErr)
 		}
+	}
+	if err := p.navigationCandidateSupersededError(candidate); err != nil {
+		return "", err
 	}
 	if err := ctx.Err(); err != nil {
 		return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
@@ -4278,13 +4284,23 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	return expanded.String(), nil
 }
 
+func (p *Page) navigationCandidateSupersededError(candidate *navigationCandidate) error {
+	if candidate == nil || candidate.observerFrame == nil {
+		return nil
+	}
+	candidate.observerFrame.navigation.mu.Lock()
+	superseded := candidate.observerSequence != candidate.observerFrame.navigation.sequence
+	candidate.observerFrame.navigation.mu.Unlock()
+	if superseded {
+		return errors.New("goheadless: frame navigation superseded by a newer navigation")
+	}
+	return nil
+}
+
 func (p *Page) navigationCandidateCancellationError(candidate *navigationCandidate, sequence uint64, displayURL string, cause error) error {
 	if candidate != nil && candidate.observerFrame != nil {
-		candidate.observerFrame.navigation.mu.Lock()
-		superseded := candidate.observerSequence != candidate.observerFrame.navigation.sequence
-		candidate.observerFrame.navigation.mu.Unlock()
-		if superseded {
-			return errors.New("goheadless: frame navigation superseded by a newer navigation")
+		if err := p.navigationCandidateSupersededError(candidate); err != nil {
+			return err
 		}
 		return fmt.Errorf("goheadless: frame navigation to %s canceled: %w", displayURL, cause)
 	}
