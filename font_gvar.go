@@ -2237,41 +2237,34 @@ func newGvarSparseActiveContourWorkspaceBuffers(capacity int) (touched, previous
 		storage[3*capacity : 4*capacity : 4*capacity]
 }
 
-// gvarTuplesCanUseCompactPhantomAccumulator reports whether every tuple
-// stays outside the outline point domain. Empty sparse tuples are harmless:
-// their validated point stream cannot contribute or require IUP workspaces.
-func gvarTuplesCanUseCompactPhantomAccumulator(tuples []decodedGvarTupleVariation, outlinePointCount int) bool {
-	if len(tuples) == 0 || outlinePointCount < 0 {
-		return false
-	}
-	for i := range tuples {
-		tuple := &tuples[i]
-		if tuple.allPoints || len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
-			return false
+// promoteGvarTupleAccumulatorBuffers expands a four-slot phantom accumulator
+// into the glyph-wide point domain. Existing phantom slots move to the suffix;
+// exact corrections are copied with big.Float.Set so their backing words are
+// not shared with the compact workspace.
+func promoteGvarTupleAccumulatorBuffers(
+	outlinePointCount int,
+	accumX, accumY, compensationX, compensationY []float64,
+	correctionX, correctionY *gvarExactCorrectionWorkspace,
+) ([]float64, []float64, []float64, []float64) {
+	pointCount := outlinePointCount + 4
+	wideX, wideY, wideCompensationX, wideCompensationY := newGvarTupleAccumulatorBuffers(pointCount)
+	copy(wideX[outlinePointCount:], accumX)
+	copy(wideY[outlinePointCount:], accumY)
+	copy(wideCompensationX[outlinePointCount:], compensationX)
+	copy(wideCompensationY[outlinePointCount:], compensationY)
+	for _, workspace := range []*gvarExactCorrectionWorkspace{correctionX, correctionY} {
+		if len(workspace.values) == 0 {
+			continue
 		}
-		// Sparse point numbers are ordered and duplicate runs are additive.
-		// Classify the combined anchor delta rather than individual entries:
-		// duplicate outline anchors that cancel cannot affect IUP and should
-		// not force a glyph-wide accumulator.
-		for pointIndex := 0; pointIndex < len(tuple.points); {
-			point := tuple.points[pointIndex]
-			// Sparse indices are sorted. Once the phantom suffix begins,
-			// no later entry can require an outline accumulator.
-			if int(point) >= outlinePointCount {
-				break
-			}
-			var deltaX, deltaY int64
-			for pointIndex < len(tuple.points) && tuple.points[pointIndex] == point {
-				deltaX += int64(tuple.xDeltas[pointIndex])
-				deltaY += int64(tuple.yDeltas[pointIndex])
-				pointIndex++
-			}
-			if int(point) < outlinePointCount && (deltaX != 0 || deltaY != 0) {
-				return false
+		wide := make([]big.Float, pointCount)
+		for i := 0; i < 4 && i < len(workspace.values); i++ {
+			if workspace.values[i].Prec() != 0 {
+				wide[outlinePointCount+i].Set(&workspace.values[i])
 			}
 		}
+		workspace.values = wide
 	}
-	return true
+	return wideX, wideY, wideCompensationX, wideCompensationY
 }
 
 func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
@@ -2303,10 +2296,9 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	for _, contour := range outline.Contours {
 		flatOffset += copy(flat[flatOffset:], contour)
 	}
-	// Keep the four-slot accumulator only when every tuple is sparse and
-	// begins in the phantom domain. Empty sparse tuples cannot contribute and
-	// must not disable the compact path for later phantom-only tuples.
-	compactPhantomOnly := gvarTuplesCanUseCompactPhantomAccumulator(tuples, pointCount)
+	// Start sparse phantom-only sequences with four accumulator slots. If a
+	// later tuple contributes to an outline point, promote the accumulated
+	// phantom state once instead of pre-scanning every tuple before application.
 	var accumX, accumY, compensationX, compensationY []float64
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	compactPhantomAccumulators := false
@@ -2358,6 +2350,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
+			if compactPhantomAccumulators {
+				accumX, accumY, compensationX, compensationY = promoteGvarTupleAccumulatorBuffers(
+					len(flat), accumX, accumY, compensationX, compensationY, &exactCorrectionX, &exactCorrectionY)
+				compactPhantomAccumulators = false
+			}
 			// All-points deltas already cover the complete point domain. Feed
 			// nonzero entries directly into the compensated accumulators; a
 			// structurally valid zero tuple needs no point-sized scratch arrays.
@@ -2378,10 +2375,9 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
-		if compactPhantomOnly || !hasNonzeroOutlineDelta {
-			// The whole-sequence pre-scan already proves that compact-eligible
-			// tuples have no nonzero outline deltas. Otherwise reuse the
-			// outline classification from sparse validation above.
+		if !hasNonzeroOutlineDelta {
+			// Sparse validation already established that duplicate outline
+			// anchors cancel or that this tuple touches only phantom points.
 			for i := 0; i < len(tuple.points); {
 				encodedPoint := tuple.points[i]
 				point := int(encodedPoint)
@@ -2396,15 +2392,14 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				}
 				if accumX == nil {
 					accumulatorPointCount := len(flat) + 4
-					if compactPhantomOnly {
+					if !hasNonzeroOutlineDelta {
 						accumulatorPointCount = 4
 						compactPhantomAccumulators = true
 					}
 					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(accumulatorPointCount)
 				}
-				// Sparse point numbers use the glyph-wide domain (outline
-				// points followed by four phantom points). Only a sequence
-				// proven phantom-only can use the compact local domain.
+				// Sparse point numbers use the glyph-wide domain. While the
+				// compact flag is set, only the four phantom suffix slots exist.
 				accumulatorPoint := point
 				if compactPhantomAccumulators {
 					accumulatorPoint -= len(flat)
@@ -2417,6 +2412,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				}
 			}
 			continue
+		}
+		if compactPhantomAccumulators {
+			accumX, accumY, compensationX, compensationY = promoteGvarTupleAccumulatorBuffers(
+				len(flat), accumX, accumY, compensationX, compensationY, &exactCorrectionX, &exactCorrectionY)
+			compactPhantomAccumulators = false
 		}
 		if sparseX == nil {
 			ends = make([]int, len(outline.Contours))
