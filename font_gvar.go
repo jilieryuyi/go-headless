@@ -2122,11 +2122,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
-		if len(flat) == 0 {
-			// Sparse phantom-only tuples have a four-point domain. The complete
-			// point stream was validated and duplicate sums range-checked above,
-			// so combine each run directly into the accumulators without
-			// allocating an intermediate four-point delta slice.
+		if len(flat) == 0 || (len(tuple.points) > 0 && int(tuple.points[0]) >= len(flat)) {
+			// A sparse tuple whose sorted point stream starts in the phantom
+			// domain cannot touch the outline or trigger IUP. The complete point
+			// stream was validated and duplicate sums range-checked above, so
+			// combine each run directly without allocating glyph-sized workspaces.
 			for i := 0; i < len(tuple.points); {
 				point := int(tuple.points[i])
 				var dx, dy int64
