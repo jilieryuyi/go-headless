@@ -76640,8 +76640,8 @@ func TestRoundExactFloat64SumNormalMidpointRoundingAcrossModes(t *testing.T) {
 	denominator := new(big.Int).Lsh(big.NewInt(1), 55)
 	base := new(big.Int).Lsh(big.NewInt(1), 55)
 	values := []struct {
-		name    string
-		num     *big.Int
+		name     string
+		num      *big.Int
 		wantBits uint64
 	}{
 		{name: "below even midpoint", num: new(big.Int).Add(new(big.Int).Set(base), big.NewInt(3)), wantBits: 0x3ff0000000000000},
