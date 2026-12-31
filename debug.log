@@ -5,7 +5,14 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-headless
+   dd966ba35..9bea8468d  main       -> origin/main
+Updating dd966ba35..9bea8468d
+Fast-forward
+ DEVELOPMENT_PLAN.md | 13 +++++++++++++
+ font_gvar.go        | 20 +++++++++++++++++++-
+ font_test.go        | 29 +++++++++++++++++++++++++++++
+ 3 files changed, 61 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -121,6 +128,6 @@ Already up to date.
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.096s
+ok  	github.com/jilieryuyi/go-headless	0.076s
 
 ===== exit 0 =====
