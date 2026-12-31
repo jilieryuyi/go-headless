@@ -2059,6 +2059,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	}
 	var accumX, accumY, compensationX, compensationY []float64
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
+	compactPhantomAccumulators := false
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
 	var sparseTouchedContours, sparsePreviousContours []int
@@ -2141,6 +2142,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				if accumX == nil {
 					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(4)
 				}
+				compactPhantomAccumulators = true
 				// Sparse point numbers use the glyph-wide domain (outline
 				// points followed by four phantom points), while these compact
 				// accumulators contain only the phantom-point domain.
@@ -2232,7 +2234,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		for range contour {
 			point := flat[pointIndex]
 			var dx, dy float64
-			if accumX != nil && len(accumX) != len(phantom) {
+			if accumX != nil && !compactPhantomAccumulators {
 				// Compact phantom-only accumulators have no outline-point
 				// entries; never interpret their first four slots as outline
 				// deltas when the glyph itself has contours.
@@ -2255,7 +2257,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	for i := range phantom {
 		index := len(flat) + i
 		accumulatorIndex := index
-		if accumX != nil && len(accumX) == len(phantom) {
+		if compactPhantomAccumulators {
 			// Phantom-only sparse tuples use compact four-element
 			// accumulators; all other paths retain the glyph-wide domain.
 			accumulatorIndex = i
