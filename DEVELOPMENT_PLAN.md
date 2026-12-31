@@ -38880,8 +38880,12 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Queue lifecycle notifications emitted reentrantly or concurrently while another notification is being delivered.
 - [x] Preserve per-event observer snapshot semantics and callback panic isolation without holding lifecycle locks during user callbacks.
 - [x] Add a regression proving a nested DOMContentLoaded event is delivered to every observer only after all observers receive NavigationStarted.
-- [ ] Run the focused reentrant-dispatch lifecycle regression against this exact commit and inspect all root-level `debug*.log`; ignore CI.
+- [x] Queue lifecycle notifications emitted reentrantly or concurrently while another notification is being delivered.
+- [x] Preserve per-event observer snapshot semantics and callback panic isolation without holding lifecycle locks during user callbacks.
+- [x] Add a regression proving a nested DOMContentLoaded event is delivered to every observer only after all observers receive NavigationStarted.
+- [ ] Re-run the focused regression after correcting initial-queue dispatch; inspect all root-level `debug*.log` and match the log to this exact commit. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. Lifecycle state transitions remain synchronous at emission time, while observer delivery is serialized through a per-Page queue. Reentrant callbacks append notifications instead of recursively interleaving the current observer fan-out.
+**Status:** IMPLEMENTATION CORRECTED; verification pending. The first focused run exposed that the initial event was both delivered from the local dispatch variable and left in the pending queue, causing duplicate observer delivery. The dispatcher now dequeues the initial event before invoking observers. State transitions remain synchronous at emission time; reentrant/concurrent emitters may return after enqueueing, while the active dispatcher drains notifications in FIFO order. Callbacks run outside lifecycle locks and remain panic-isolated.
 
-**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleReentrantEventsPreserveObserverOrder$' -count=1 -v -timeout=180s`.
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleReentrantEventsPreserveObserverOrder
+ -count=1 -v -timeout=180s`.

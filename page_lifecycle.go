@@ -95,8 +95,10 @@ func (p *Page) LifecycleState() PageLifecycleState {
 }
 
 // OnLifecycleEvent registers a Page lifecycle observer and returns an
-// idempotent function that unregisters it. Callbacks run synchronously without
-// Page or registry locks held. Each callback is panic-isolated.
+// idempotent function that unregisters it. The outermost event emitter drains
+// queued notifications before returning; a reentrant or concurrent emitter may
+// return after enqueueing while the active dispatcher delivers its event. Callbacks
+// run without Page or registry locks held, and each callback is panic-isolated.
 func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 	if p == nil || callback == nil { return func() {} }
 	p.lifecycle.mu.Lock()
@@ -229,6 +231,12 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 		return
 	}
 	p.lifecycle.dispatching = true
+	// The first dispatch is already in the queue. Remove it before delivery;
+	// otherwise it would be delivered once from the local variable and again
+	// when the queue is drained after the observer fan-out.
+	dispatch = p.lifecycle.pendingDispatches[0]
+	p.lifecycle.pendingDispatches[0] = pageLifecycleDispatch{}
+	p.lifecycle.pendingDispatches = p.lifecycle.pendingDispatches[1:]
 	p.lifecycle.mu.Unlock()
 
 	for {
