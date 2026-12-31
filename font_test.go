@@ -48021,6 +48021,23 @@ func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
 }
 
 func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
+	t.Run("reusable active contour capacity covers largest remaining sparse tuple", func(t *testing.T) {
+		tuples := []decodedGvarTupleVariation{
+			{points: []uint16{1}},
+			{allPoints: true, xDeltas: []int16{0}, yDeltas: []int16{0}},
+			{points: []uint16{0, 2, 4, 6, 8}},
+			{points: []uint16{3, 7, 11}},
+		}
+		if got := gvarSparseActiveContourCapacity(tuples, 4); got != 4 {
+			t.Fatalf("capacity with contour bound = %d, want 4", got)
+		}
+		if got := gvarSparseActiveContourCapacity(tuples[:2], 4); got != 1 {
+			t.Fatalf("capacity before larger sparse tuple = %d, want 1", got)
+		}
+		if got := gvarSparseActiveContourCapacity(tuples, 0); got != 0 {
+			t.Fatalf("capacity without contours = %d, want 0", got)
+		}
+	})
 	t.Run("sparse contour anchor summary collapses duplicate indices", func(t *testing.T) {
 		points := []uint16{0, 2, 2, 5, 8, 8, 8, 11}
 		first, count := summarizeGvarSparseContourAnchors(points, 2, 9)
