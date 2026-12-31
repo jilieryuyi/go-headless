@@ -26111,6 +26111,13 @@ func TestPageCloseCancelsAndJoinsInFlightResourceFetch(t *testing.T) {
 		t.Fatalf("NewPage: %v", err)
 	}
 
+	var lifecycleMu sync.Mutex
+	var lifecycleEvents []PageLifecycleEvent
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		lifecycleMu.Lock()
+		lifecycleEvents = append(lifecycleEvents, event)
+		lifecycleMu.Unlock()
+	})
 	navigationDone := make(chan error, 1)
 	go func() {
 		navigationDone <- page.Navigate(context.Background(), server.URL+"/blocked")
@@ -26142,6 +26149,20 @@ func TestPageCloseCancelsAndJoinsInFlightResourceFetch(t *testing.T) {
 	}
 	if got := page.LifecycleState(); got != PageLifecycleClosed {
 		t.Fatalf("Page lifecycle state = %s, want closed", got)
+	}
+	lifecycleMu.Lock()
+	defer lifecycleMu.Unlock()
+	var canceledNavigations, supersededNavigations int
+	for _, event := range lifecycleEvents {
+		switch event.Type {
+		case PageLifecycleNavigationCanceled:
+			canceledNavigations++
+		case PageLifecycleNavigationSuperseded:
+			supersededNavigations++
+		}
+	}
+	if canceledNavigations != 1 || supersededNavigations != 0 {
+		t.Fatalf("navigation terminal events = canceled:%d superseded:%d, want 1,0; events=%#v", canceledNavigations, supersededNavigations, lifecycleEvents)
 	}
 }
 
