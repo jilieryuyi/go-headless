@@ -1876,59 +1876,81 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 		contourSearchStart = gvarFirstContourEndingAfter(contourEnds, firstOutlinePoint)
 	}
 	previousContour := -1
-	for i := 0; i < len(tuple.points); {
-		index := int(tuple.points[i])
-		var dx, dy int64
-		// The validated point stream is sorted. Fold each duplicate run
-		// before touching the workspace so every unique point performs one
-		// touched write and one pair of accumulator updates.
-		for i < len(tuple.points) && int(tuple.points[i]) == index {
-			dx += int64(tuple.xDeltas[i])
-			dy += int64(tuple.yDeltas[i])
-			i++
-		}
-		touched[index] = true
-		x[index] += dx
-		y[index] += dy
-
-		// Sparse indices are ordered. Discover the active contour while
-		// applying each unique outline point, avoiding a second pass over
-		// the decoded point list. Phantom points receive deltas but do not
-		// participate in contour lookup or IUP.
-		if index >= len(outlinePoints) {
-			continue
-		}
-		// Sparse point indices are monotonically increasing, and contour
-		// ends are strictly increasing. Advance the contour cursor only
-		// forward; even a jump across many untouched contours is linear over
-		// the contours crossed rather than requiring a separate search.
-		for contourSearchStart < len(contourEnds) && index >= contourEnds[contourSearchStart] {
-			contourSearchStart++
-		}
-		contourIndex := contourSearchStart
-		if contourIndex < len(contourEnds) {
+	if firstTouchedByActive != nil {
+		// The reusable path has summary storage for every possible active
+		// contour. Keep this traversal separate so its per-anchor hot loop
+		// performs no workspace-mode branch.
+		for i := 0; i < len(tuple.points); {
+			index := int(tuple.points[i])
+			var dx, dy int64
+			for i < len(tuple.points) && int(tuple.points[i]) == index {
+				dx += int64(tuple.xDeltas[i])
+				dy += int64(tuple.yDeltas[i])
+				i++
+			}
+			touched[index] = true
+			x[index] += dx
+			y[index] += dy
+			if index >= len(outlinePoints) {
+				continue
+			}
+			for contourSearchStart < len(contourEnds) && index >= contourEnds[contourSearchStart] {
+				contourSearchStart++
+			}
+			contourIndex := contourSearchStart
+			if contourIndex >= len(contourEnds) {
+				continue
+			}
 			contourSearchStart = contourIndex
 			if contourIndex != previousContour {
 				activeContours = append(activeContours, contourIndex)
 				activeIndex := len(activeContours) - 1
-				if firstTouchedByActive != nil {
-					if activeIndex >= len(firstTouchedByActive) {
-						return activeContours, errors.New("goheadless: sparse gvar contour summary capacity exceeded")
-					}
-					contourStart := 0
-					if contourIndex > 0 {
-						contourStart = contourEnds[contourIndex-1]
-					}
-					firstTouchedByActive[activeIndex] = index - contourStart
-					touchedCountByActive[activeIndex] = 1
+				if activeIndex >= len(firstTouchedByActive) || activeIndex >= len(touchedCountByActive) {
+					return activeContours, errors.New("goheadless: sparse gvar contour summary capacity exceeded")
 				}
+				contourStart := 0
+				if contourIndex > 0 {
+					contourStart = contourEnds[contourIndex-1]
+				}
+				firstTouchedByActive[activeIndex] = index - contourStart
+				touchedCountByActive[activeIndex] = 1
 				previousContour = contourIndex
-			} else if firstTouchedByActive != nil {
+			} else {
 				activeIndex := len(activeContours) - 1
 				if activeIndex >= len(touchedCountByActive) {
 					return activeContours, errors.New("goheadless: sparse gvar contour summary capacity exceeded")
 				}
 				touchedCountByActive[activeIndex]++
+			}
+		}
+	} else {
+		// Standalone callers without summary buffers keep the same ordered
+		// contour discovery but avoid summary bookkeeping entirely.
+		for i := 0; i < len(tuple.points); {
+			index := int(tuple.points[i])
+			var dx, dy int64
+			for i < len(tuple.points) && int(tuple.points[i]) == index {
+				dx += int64(tuple.xDeltas[i])
+				dy += int64(tuple.yDeltas[i])
+				i++
+			}
+			touched[index] = true
+			x[index] += dx
+			y[index] += dy
+			if index >= len(outlinePoints) {
+				continue
+			}
+			for contourSearchStart < len(contourEnds) && index >= contourEnds[contourSearchStart] {
+				contourSearchStart++
+			}
+			contourIndex := contourSearchStart
+			if contourIndex >= len(contourEnds) {
+				continue
+			}
+			contourSearchStart = contourIndex
+			if contourIndex != previousContour {
+				activeContours = append(activeContours, contourIndex)
+				previousContour = contourIndex
 			}
 		}
 	}
