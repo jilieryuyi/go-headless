@@ -1084,6 +1084,11 @@ func encodeRasterJPEG(img image.Image, quality int) ([]byte, error) {
 
 // ScreenshotJPEG returns a JPEG screenshot using the page's configured quality.
 func (p *Page) ScreenshotJPEG() ([]byte, error) {
+	if p == nil { return nil, errors.New("goheadless: page is not initialized") }
+	if p.renderConfig.TextShaper != nil || p.renderConfig.TextRasterizer != nil {
+		if p.renderConfig.TextShaper == nil || p.renderConfig.TextRasterizer == nil { return nil, errors.New("goheadless: screenshot text renderer is incomplete") }
+		return p.ScreenshotJPEGWithText(p.renderConfig.TextShaper, p.renderConfig.TextRasterizer)
+	}
 	list, err := p.DisplayList()
 	if err != nil { return nil, err }
 	quality := p.renderConfig.JPEGQuality
@@ -1143,6 +1148,11 @@ func EncodePNG(list *DisplayList) ([]byte,error) {
 
 // ScreenshotPNG returns a PNG screenshot for pages without text paint commands.
 func (p *Page) ScreenshotPNG() ([]byte,error) {
+ if p == nil { return nil, errors.New("goheadless: page is not initialized") }
+ if p.renderConfig.TextShaper != nil || p.renderConfig.TextRasterizer != nil {
+  if p.renderConfig.TextShaper == nil || p.renderConfig.TextRasterizer == nil { return nil, errors.New("goheadless: screenshot text renderer is incomplete") }
+  return p.ScreenshotPNGWithText(p.renderConfig.TextShaper, p.renderConfig.TextRasterizer)
+ }
  list,err:=p.DisplayList(); if err!=nil{return nil,err}
  return EncodePNG(list)
 }
