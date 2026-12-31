@@ -729,7 +729,7 @@ func (b *textLineBuilder) emit(count int) {
 					Width: item.cluster.Advance,
 					GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
 					VerticalAdvance: item.cluster.YAdvance,
-					BreakAfter: item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph,
+					BreakAfter: item.cluster.BreakAfter, GlyphID: item.cluster.GlyphID, HasGlyph: item.cluster.HasGlyph, Font: item.cluster.Font,
 					LigatureComponents: append([]string(nil), item.cluster.LigatureComponents...),
 					LigatureSpanContinuation: item.cluster.LigatureSpanContinuation,
 					SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
