@@ -1590,8 +1590,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		previousPoint := -1
 		for _, point := range tuple.points {
 			pointIndex := int(point)
+			// Sparse point indices are validated as nondecreasing during
+			// expansion, so phantom points form a suffix and need no
+			// contour-discovery iterations.
 			if pointIndex >= len(flat) {
-				continue
+				break
 			}
 			// Duplicate indices still contribute deltas during expansion,
 			// but cannot add another active contour.
