@@ -843,6 +843,8 @@ func TestPageDoneWaitsForQueuedPageClosedDispatch(t *testing.T) {
 	done := page.Done()
 	started := make(chan struct{})
 	release := make(chan struct{})
+	var releaseOnce sync.Once
+	defer releaseOnce.Do(func() { close(release) })
 	closedEvent := make(chan struct{})
 	var startedOnce sync.Once
 	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
@@ -890,7 +892,7 @@ func TestPageDoneWaitsForQueuedPageClosedDispatch(t *testing.T) {
 	default:
 	}
 
-	close(release)
+	releaseOnce.Do(func() { close(release) })
 	select {
 	case <-dispatchReturned:
 	case <-time.After(2 * time.Second):
