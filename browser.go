@@ -188,9 +188,11 @@ func New(options ...Option) (*Browser, error) {
 	return b, nil
 }
 
-// Done returns a stable channel that is closed when Browser shutdown finishes.
-// The channel is available before Close is called, so callers can safely wait
-// for shutdown even when a repeated or reentrant Close returns immediately.
+// Done returns a stable channel that is closed when Browser.Close completes
+// its own shutdown work. It is available before Close is called, so callers
+// can safely wait even when a repeated or reentrant Close returns immediately.
+// Browser.Close does not wait for a BrowserContext whose Close was already in
+// progress independently; that context publishes its own completion via Done.
 func (b *Browser) Done() <-chan struct{} {
 	if b == nil {
 		return nil
@@ -336,7 +338,9 @@ func (c *BrowserContext) NewPage() (*Page, error) {
 	return page, nil
 }
 
-// Close closes every page owned by the context. It is safe to call repeatedly.
+// Close closes every page owned by the context. The first caller performs
+// teardown; repeated or reentrant calls return immediately. Use Done to wait
+// until the owning teardown has closed all pages and removed the context.
 func (c *BrowserContext) Close() error {
 	if c == nil {
 		return nil
