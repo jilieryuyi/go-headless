@@ -9303,9 +9303,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Apply independent X/Y zero checks to explicitly touched sparse phantom points, matching all-points, sparse contour, and phantom-only expansion paths.
 - [x] Add X-only and Y-only phantom-only application regressions to the existing `TestOpenTypeGvarTupleApplicationToOutline`; do not add a test file.
-- [ ] Run gofmt and focused GVAR tuple application tests.
-- [ ] Inspect every root-level `debug*.log` and correlate the test run with the implementation commit; ignore CI.
+- [x] Run gofmt and the focused GVAR tuple application, sparse expansion, contribution-scan, and accumulator-reuse selectors; root `debug.log` (Blob SHA `766b282497817e82d65c241d04b208a40bf2a1a8`) records all selected tests passing.
+- [x] Inspect the complete root listing for `debug*.log`; `debug.log` is the only match. Its pull record confirms commits through `3308e724774bc4b6a500135d140433036399886f`. Ignore CI.
 
-**Status:** IN PROGRESS. The remaining sparse phantom accumulator call site now skips the zero axis independently. Local verification is pending.
+**Status:** COMPLETED. All focused GVAR tests passed, including the new X-only and Y-only sparse phantom cases.
 
 **Acceptance:** Sparse phantom X-only and Y-only deltas preserve the exact untouched-axis value and avoid compensated/exact accumulator work for that axis.
+
+## Font Stage 4974 — accumulate phantom-only sparse GVAR runs without temporary slices (2026-12-31)
+
+- [x] Remove the per-tuple four-element GlyphPoint result allocation from the phantom-only sparse application branch.
+- [x] Reuse the validated sorted sparse point stream to aggregate duplicate-index runs directly into compensated/exact accumulators.
+- [x] Preserve duplicate-run aggregation before scalar multiplication, per-axis zero skipping, tuple ordering, and platform-int overflow validation performed by the preceding contribution scan.
+- [x] Add a multi-tuple phantom-only regression with duplicate runs and wide sums to the existing `TestOpenTypeGvarTupleApplicationToOutline`; no new test file.
+- [ ] Run gofmt and focused phantom-only/GVAR tuple application tests.
+- [ ] Inspect all root-level `debug*.log` and correlate the test run with implementation commit `667de0913431c15ab77c9630426df4f9bfd456a8`; ignore CI.
+
+**Status:** IN PROGRESS. Phantom-only sparse tuples now aggregate each validated duplicate run directly into the four-point accumulators, eliminating the intermediate expansion slice and its redundant second validation traversal. Local verification is pending.
+
+**Acceptance:** Phantom-only sparse application produces identical rounded phantom deltas and errors while avoiding one temporary four-element result allocation per contributing tuple.
