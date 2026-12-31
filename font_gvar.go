@@ -1624,7 +1624,7 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	return result, nil
 }
 
-func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetContours, activeContours []int) ([]int, error) {
+func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetPoints []uint16, resetContours, activeContours []int) ([]int, error) {
 	pointCount := len(outlinePoints) + 4
 	if tuple == nil || tuple.allPoints {
 		return activeContours, errors.New("goheadless: invalid sparse gvar tuple workspace request")
@@ -1636,8 +1636,9 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		return activeContours, err
 	}
 	// Only contours touched by the preceding tuple can contain stale
-	// interpolated values. Reset those ranges and the fixed phantom domain
-	// instead of clearing every point in the glyph for every sparse tuple.
+	// interpolated values. Reset their X/Y ranges, but clear touched flags only
+	// at the preceding tuple's explicit anchors instead of scanning every
+	// point in each active contour.
 	for _, contourIndex := range resetContours {
 		if contourIndex < 0 || contourIndex >= len(contourEnds) {
 			return activeContours, errors.New("goheadless: invalid sparse gvar reset contour")
@@ -1649,7 +1650,16 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		end := contourEnds[contourIndex]
 		clear(x[start:end])
 		clear(y[start:end])
-		clear(touched[start:end])
+	}
+	for _, point := range resetPoints {
+		index := int(point)
+		if index >= len(outlinePoints) {
+			if index >= pointCount {
+				return activeContours, errors.New("goheadless: invalid sparse gvar reset point")
+			}
+			continue
+		}
+		touched[index] = false
 	}
 	clear(x[len(outlinePoints):])
 	clear(y[len(outlinePoints):])
@@ -1889,6 +1899,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
 	var sparseTouchedContours, sparsePreviousContours []int
+	var sparsePreviousPoints []uint16
 	var previousScalarTuple *decodedGvarTupleVariation
 	var previousScalar float64
 	previousScalarValid := false
@@ -1949,10 +1960,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		// Expand sparse deltas and discover active contours in one pass.
 		// The contour-index slice is reused across tuples.
 		var err error
-		sparseTouchedContours, err = expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousContours, sparseTouchedContours)
+		sparseTouchedContours, err = expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousPoints, sparsePreviousContours, sparseTouchedContours)
 		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
+		sparsePreviousPoints = tuple.points
 		for _, touchedContour := range sparseTouchedContours {
 			start := 0
 			if touchedContour > 0 {
