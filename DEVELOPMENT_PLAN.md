@@ -39964,3 +39964,21 @@ Next focused command:
 ```bash
 go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s
 ```
+
+
+## Eval cancellation — distinguish late test cancellation from lost interrupt — 2027-01-01
+
+- [x] Read root `debug.log` (Blob SHA `5abbcac4a06a8653fc26e9ca6d12f6a6558951ca`); it pulled plan commit `a0df5c84ed4f02558a897e6153a7a12ea7c0be0a` and ran the focused test once.
+- [x] Confirmed the failure reports eight caller-context `Done()` subscriptions. The failure-time goroutine dump contains the idle Runtime owner but no Eval execution or interrupt-watcher goroutine, proving Eval had already returned before the dump.
+- [x] Noted the test has two independent five-second waits (request arrival and response write) while Eval itself has a five-second execution deadline. A late test-side cancellation can therefore arrive after Eval's deadline and produce the same observed error without proving the interrupt watcher is broken.
+- [x] Added stage timestamps and an early-result check to the existing overlap test, so the next run will distinguish “Eval deadline expired before test cancellation” from “caller cancellation happened first but failed to interrupt the VM”.
+- [ ] Based on the next timing evidence, either correct the test orchestration to cancel well before the execution deadline or continue tracing the production interrupt path. Do not alter production Runtime behavior until cancellation ordering is established.
+- [ ] Re-read all root `debug*.log` files on the next report; only `debug.log` is visible in this round.
+
+Status: IN_PROGRESS — current failure does not yet prove a production interrupt defect; timing of test orchestration is now instrumented.
+
+Next focused command:
+
+```bash
+go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s
+```
