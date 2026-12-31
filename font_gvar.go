@@ -1020,7 +1020,22 @@ func interpolateGvarIUPAnchorInterval(points []GlyphPoint, xAxis bool, deltas []
 	if x1 > x2 {
 		x1, x2, d1, d2 = x2, x1, d2, d1
 	}
-	for point := (previous + 1) % pointCount; point != end; point = (point + 1) % pointCount {
+	if previous < end {
+		interpolateGvarIUPAnchorIntervalPoints(points, xAxis, deltas, previous+1, end, x1, x2, d1, d2)
+		return
+	}
+	// A cyclic interval crossing point zero is split into two contiguous
+	// ranges, avoiding a modulo operation for every interpolated point.
+	if previous+1 < pointCount {
+		interpolateGvarIUPAnchorIntervalPoints(points, xAxis, deltas, previous+1, pointCount, x1, x2, d1, d2)
+	}
+	if end > 0 {
+		interpolateGvarIUPAnchorIntervalPoints(points, xAxis, deltas, 0, end, x1, x2, d1, d2)
+	}
+}
+
+func interpolateGvarIUPAnchorIntervalPoints(points []GlyphPoint, xAxis bool, deltas []int64, start, end, x1, x2 int, d1, d2 int64) {
+	for point := start; point < end; point++ {
 		x := gvarPointCoordinate(points[point], xAxis)
 		switch {
 		case x1 == x2:
