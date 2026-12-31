@@ -7671,9 +7671,9 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add exact midpoint cases immediately below powers of two at several normal exponents, including lower exponents and a high exponent, to exercise significand carry into the next binade.
 - [x] Cover positive and negative values and assert exact IEEE-754 result bits.
-- [ ] Run gofmt, the focused binade-transition test, the Stage 4859–4861 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused binade-transition test, the Stage 4859–4861 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Regression commit: `78d56452b102bd1974c586de3c4fde7f71eac321`. The test constructs exact rational midpoints between the largest representable value below each selected power of two and that power of two, then verifies ties-to-even chooses the upper binade boundary for both signs. No production code, new test file, or dependency was added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `340ea807c3bf2e82dda2263ddbf004510ff7af7c`, 25,215,804 bytes). The test log fast-forwarded to `d8863cb02fd71f5b7034badb056cf5d0fab66d0d`, which contains both Stage 4862 and Stage 4863 source changes. Gofmt, the focused overflow test, Stage 4859–4862 rounding regressions, related residual tests, `go vet ./...`, and the full local JSONL suite all exited 0. All signed binade-transition subtests passed; full suite recorded 18,752 run events, 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 13:36:00–13:36:34 +08:00. CI ignored. Regression commit: `78d56452b102bd1974c586de3c4fde7f71eac321`. The test constructs exact rational midpoints between the largest representable value below each selected power of two and that power of two, then verifies ties-to-even chooses the upper binade boundary for both signs. No production code, new test file, or dependency was added.
 
 **Acceptance:** Normal-range exponent transitions preserve ties-to-even when the significand carries into the next binade, for positive and negative values across the selected exponent ranges.
 
@@ -7683,8 +7683,19 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing `font_test.go` exact-rounding tests; do not create a new test file.
 - [x] Construct the exact midpoint between `math.MaxFloat64` and the overflow result using rational arithmetic, with representable offsets immediately below and above it.
 - [x] Cover positive and negative values and assert exact IEEE-754 result bits for the maximum-finite and infinity outcomes.
-- [ ] Run gofmt, the focused overflow-boundary regression, the Stage 4859–4862 exact-rounding regressions, related ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused overflow-boundary regression, the Stage 4859–4862 exact-rounding regressions, related ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The new regression uses exact `big.Rat` values to isolate the round-to-nearest overflow threshold, checks values on both sides and at the midpoint, and verifies sign symmetry. No production code, new test file, or dependency was added.
+**Status:** VERIFIED — same `debug.log` Blob SHA `340ea807c3bf2e82dda2263ddbf004510ff7af7c` validates regression commit `9c0e3b68a79f37807d5a844de76c6add66e86e40` and plan commit `d8863cb02fd71f5b7034badb056cf5d0fab66d0d`. Gofmt, the focused overflow-boundary test, the Stage 4859–4862 rounding regressions, related residual tests, `go vet ./...`, and the full local JSONL suite all exited 0. All six positive/negative overflow-boundary subtests passed; full suite recorded 18,752 run events, 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 13:36:00–13:36:34 +08:00. CI ignored. The new regression uses exact `big.Rat` values to isolate the round-to-nearest overflow threshold, checks values on both sides and at the midpoint, and verifies sign symmetry. No production code, new test file, or dependency was added.
 
 **Acceptance:** Exact values below the overflow midpoint round to the signed maximum finite float; the midpoint and values above it round to the corresponding signed infinity, for both signs.
+
+
+## Font Stage 4864 — preserve the sign of exact zero during float64 conversion (2026-12-31)
+
+- [x] Add a regression to the existing `font_test.go` that sends positive and negative exact zero through `roundExactFloat64Sum` and checks the IEEE-754 sign bit.
+- [x] Preserve a negative-zero sign when the exact `big.Float` input is zero, without changing nonzero subnormal or normal rounding.
+- [ ] Run gofmt, the focused signed-zero regression, Stage 4859–4863 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production fix and regression are being committed directly to `main`. No new test file or dependency is added.
+
+**Acceptance:** Exact negative zero remains negative zero through the final float64 conversion, while positive zero remains positive zero and all nonzero rounding behavior remains unchanged.
