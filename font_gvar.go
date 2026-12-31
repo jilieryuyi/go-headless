@@ -856,6 +856,69 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 	return nil
 }
 
+// iupInterpolateContourDeltasInt64 preserves duplicate sparse point sums
+// that exceed int32 while expanding a simple-glyph tuple.
+func iupInterpolateContourDeltasInt64(coordinates []int, deltas []int64, touched []bool) error {
+	if len(coordinates) != len(deltas) || len(deltas) != len(touched) {
+		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
+	}
+	pointCount := len(coordinates)
+	if pointCount == 0 { return nil }
+	firstTouched, touchedCount := -1, 0
+	for i, isTouched := range touched {
+		if !isTouched { continue }
+		if firstTouched < 0 { firstTouched = i }
+		touchedCount++
+	}
+	switch touchedCount {
+	case 0:
+		for i := range deltas { deltas[i] = 0 }
+		return nil
+	case 1:
+		value := deltas[firstTouched]
+		for i := range deltas { if !touched[i] { deltas[i] = value } }
+		return nil
+	}
+	previous := firstTouched
+	for step := 1; step <= pointCount; step++ {
+		end := (firstTouched + step) % pointCount
+		if !touched[end] { continue }
+		x1, x2 := coordinates[previous], coordinates[end]
+		d1, d2 := deltas[previous], deltas[end]
+		if x1 > x2 { x1, x2, d1, d2 = x2, x1, d2, d1 }
+		for point := (previous + 1) % pointCount; point != end; point = (point + 1) % pointCount {
+			if touched[point] { continue }
+			x := coordinates[point]
+			switch {
+			case x1 == x2:
+				if x <= x1 { deltas[point] = d1 } else { deltas[point] = d2 }
+			case x <= x1:
+				deltas[point] = d1
+			case x >= x2:
+				deltas[point] = d2
+			default:
+				deltas[point] = interpolateGvarIUPDeltaWide(x1, x2, x, d1, d2)
+			}
+		}
+		previous = end
+	}
+	return nil
+}
+
+func interpolateGvarIUPDeltaWide(x1, x2, x int, d1, d2 int64) int64 {
+	denominator := new(big.Int).Sub(big.NewInt(int64(x2)), big.NewInt(int64(x1)))
+	coordinateOffset := new(big.Int).Sub(big.NewInt(int64(x)), big.NewInt(int64(x1)))
+	deltaOffset := new(big.Int).Sub(big.NewInt(d2), big.NewInt(d1))
+	numerator := new(big.Int).Mul(big.NewInt(d1), denominator)
+	numerator.Add(numerator, new(big.Int).Mul(coordinateOffset, deltaOffset))
+	quotient, remainder := new(big.Int), new(big.Int)
+	quotient.QuoRem(numerator, denominator, remainder)
+	if new(big.Int).Lsh(new(big.Int).Abs(remainder), 1).Cmp(denominator) >= 0 {
+		if numerator.Sign() < 0 { quotient.Sub(quotient, big.NewInt(1)) } else if numerator.Sign() > 0 { quotient.Add(quotient, big.NewInt(1)) }
+	}
+	return quotient.Int64()
+}
+
 // validateGvarTuplePointDomain checks the decoded point-index and delta shape
 // without allocating the expanded point domain or running IUP interpolation.
 func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariation) error {
@@ -1026,14 +1089,14 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	if pointCount > int(^uint16(0))+1 {
 		return nil, errors.New("goheadless: gvar point domain exceeds packed point-number range")
 	}
-	x := make([]int32, pointCount)
-	y := make([]int32, pointCount)
+	x := make([]int64, pointCount)
+	y := make([]int64, pointCount)
 	if tuple.allPoints {
 		if len(tuple.points) != 0 || len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
 			return nil, errors.New("goheadless: all-points gvar tuple delta count mismatch")
 		}
 		for i := 0; i < pointCount; i++ {
-			x[i], y[i] = int32(tuple.xDeltas[i]), int32(tuple.yDeltas[i])
+			x[i], y[i] = int64(tuple.xDeltas[i]), int64(tuple.yDeltas[i])
 		}
 	} else {
 		if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
@@ -1046,15 +1109,15 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 				return nil, errors.New("goheadless: invalid sparse gvar point index order or range")
 			}
 			touched[index] = true
-			x[index] += int32(tuple.xDeltas[i])
-			y[index] += int32(tuple.yDeltas[i])
+			x[index] += int64(tuple.xDeltas[i])
+			y[index] += int64(tuple.yDeltas[i])
 		}
 		start := 0
 		for _, end := range contourEnds {
-			if err := iupInterpolateContourDeltas(glyphPointCoordinates(outlinePoints[start:end], true), x[start:end], touched[start:end]); err != nil {
+			if err := iupInterpolateContourDeltasInt64(glyphPointCoordinates(outlinePoints[start:end], true), x[start:end], touched[start:end]); err != nil {
 				return nil, err
 			}
-			if err := iupInterpolateContourDeltas(glyphPointCoordinates(outlinePoints[start:end], false), y[start:end], touched[start:end]); err != nil {
+			if err := iupInterpolateContourDeltasInt64(glyphPointCoordinates(outlinePoints[start:end], false), y[start:end], touched[start:end]); err != nil {
 				return nil, err
 			}
 			start = end
@@ -1062,8 +1125,13 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		// The four phantom points are outside every contour. Their deltas
 		// are meaningful only when explicitly present in the sparse tuple.
 	}
+	maxInt := int64(^uint(0) >> 1)
+	minInt := -maxInt - 1
 	result := make([]GlyphPoint, pointCount)
 	for i := range result {
+		if x[i] < minInt || x[i] > maxInt || y[i] < minInt || y[i] > maxInt {
+			return nil, errors.New("goheadless: expanded gvar delta exceeds platform int range")
+		}
 		result[i].X = int(x[i])
 		result[i].Y = int(y[i])
 	}
