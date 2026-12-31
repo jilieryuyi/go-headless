@@ -56,6 +56,8 @@ type Page struct {
 	lifecycle                        pageLifecycleController
 	closed                           bool
 	closeDone                        chan struct{}
+	lifetimeCtx                      context.Context
+	cancelLifetime                   context.CancelFunc
 	resources                        []*ResourceResponse
 	resourceErrors                   []error
 	current                          *url.URL
@@ -4356,6 +4358,9 @@ func (p *Page) Close() error {
 	// navigation lock. Late DOM/load milestones from the canceled candidate
 	// are now rejected while teardown proceeds.
 	p.beginPageLifecycleClosing()
+	if p.cancelLifetime != nil {
+		p.cancelLifetime()
+	}
 	if cancelNavigation != nil {
 		cancelNavigation()
 	}
