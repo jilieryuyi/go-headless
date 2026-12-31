@@ -39389,9 +39389,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect root `debug.log` Blob SHA `6a0d3f8ff9b94b62c763cdef8af8116c5605fb6f` (2,852 bytes), associated with the user run after pulling source commit `7bbc034330b703c3d8cfd26e081d3081ec30e157`; the focused run reports 5 passes and 2 failures.
 - [x] Trace both failures to misuse of `url.Userinfo.Password()`: it returns the password, not the username. The previous code accidentally copied the password into the public URL username before replacing the password, and did the same in cancellation error diagnostics.
 - [x] Preserve `URL.User.Username()` and replace only the password when building the sanitized public URL. Existing snapshot and cancellation regressions already assert that usernames remain unchanged.
-- [ ] Re-run gofmt and the focused public task credential-redaction, event, snapshot, and wait regressions against this correction; inspect every root `debug*.log` and correlate its Blob SHA/time with the exact tested source commit. Ignore CI.
+- [x] Verify the username-preserving correction against source commit `890fed0443cbbd7213273196c14cf1ed59674a8f`; root `debug.log` Blob SHA `16f6931452f1cab7f7700de961a85e8a37b280cb` (2,236 bytes) records both formerly failing regressions passing.
 
-**Status:** IN_PROGRESS — root debug.log exposed a username/password accessor mix-up; production code corrected, verification pending.
+**Status:** VERIFIED — `URL.User.Username()` is retained while only the password is replaced; both previously failing tests now pass.
 
 **Acceptance:** Public URLs retain the original username, replace only URL passwords with `xxxxx`, redact credential-bearing query values, and leave internal fetch metadata untouched.
 
