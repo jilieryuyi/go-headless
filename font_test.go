@@ -25323,10 +25323,10 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 	// multiple cross-zero axes have been ignored during scalar evaluation.
 	t.Run("multiple cross-zero axes preserve later region validation", func(t *testing.T) {
 		for _, tc := range []struct {
-			name        string
-			lastAxis    variationRegionAxis
-			coordinate  float64
-			wantError   string
+			name       string
+			lastAxis   variationRegionAxis
+			coordinate float64
+			wantError  string
 		}{
 			{
 				name:       "invalid later support",
