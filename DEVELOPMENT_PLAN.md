@@ -39054,4 +39054,5 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** IMPLEMENTED; focused local verification pending. The wait callback uses an atomic one-shot gate, so later or concurrent notifications cannot replace its first accepted outcome.
 
-**Next focused command:** `go test -p 1 . -run '^(TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose|TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored|TestPageLifecycleObserverContextCancellationUnregisters)$' -count=1 -v -timeout=180s`.
+**Next focused command:** `go test -p 1 . -run '^TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose
+ -count=1 -v -timeout=180s`.
