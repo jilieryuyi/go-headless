@@ -8497,6 +8497,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Discovery now costs logarithmic search per sparse outline point instead of linearly walking every contour between widely separated points. Active contour output remains ordered, and phantom-point indices remain excluded from contour lookup.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `78bc44304f57fb06170bad76af187ec9858b9df2`) pulled through `11b1fce6c`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Discovery now costs logarithmic search per sparse outline point instead of linearly walking every contour between widely separated points. Active contour output remains ordered, and phantom-point indices remain excluded from contour lookup.
 
 **Acceptance:** Sparse tuples that touch contours separated by large gaps discover the exact same ordered active-contour set without traversing all skipped contours; IUP output, workspace reset, phantom deltas, and allocation behavior remain unchanged.
+
+
+## Font Stage 4919 — skip redundant contour lookup for duplicate sparse points (2026-12-31)
+
+- [x] Validate Stage 4918 using root `debug.log` (Blob SHA `78bc44304f57fb06170bad76af187ec9858b9df2`); it pulled through `11b1fce6c` and records gofmt plus all focused sparse GVAR/IUP/allocation tests passing.
+- [x] Inspect duplicate sparse-index semantics: repeated point indices are valid and their deltas are accumulated by expansion, but repeated identical indices cannot add a new active contour.
+- [x] Skip repeated identical point indices during active-contour discovery while preserving their original entries for delta accumulation.
+- [x] Keep ordered contour discovery, phantom-point exclusion, and allocation-free behavior unchanged.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Repeated sparse point indices no longer trigger redundant lower-bound searches. The tuple payload remains untouched, so duplicate deltas continue to sum exactly as before.
+
+**Acceptance:** Duplicate point indices produce the same accumulated deltas and active contour set, with one contour lookup per distinct sparse outline point; focused correctness and allocation tests pass.
