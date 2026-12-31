@@ -25605,6 +25605,43 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 		}
 	})
 
+	t.Run("compensated accumulation preserves a small term between large cancellations", func(t *testing.T) {
+		const largeCount = 32767
+		regionIndices := make([]uint16, 0, largeCount*2+1)
+		deltas := make([]int32, 0, largeCount*2+1)
+		for i := 0; i < largeCount; i++ {
+			regionIndices = append(regionIndices, 0)
+			deltas = append(deltas, math.MaxInt32)
+		}
+		regionIndices = append(regionIndices, 1)
+		deltas = append(deltas, 1)
+		for i := 0; i < largeCount; i++ {
+			regionIndices = append(regionIndices, 0)
+			deltas = append(deltas, -math.MaxInt32)
+		}
+
+		store := &itemVariationStore{
+			AxisCount: 1,
+			Regions: []variationRegion{
+				{Axes: []variationRegionAxis{{Start: 0, Peak: 1.0 / 16384, End: 1}}},
+				{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
+			},
+			Data: []itemVariationData{{
+				RegionIndices: regionIndices,
+				Deltas:        [][]int32{deltas},
+			}},
+		}
+		coordinates := []float64{1.0 / 16384}
+		got, err := store.evaluateDelta(0, 0, coordinates)
+		if err != nil {
+			t.Fatalf("evaluateDelta with cancellation-heavy fractional contributions: %v", err)
+		}
+		want := 1.0 / 16384
+		if got != want {
+			t.Fatalf("evaluateDelta after large signed cancellation = %.17g, want %.17g", got, want)
+		}
+	})
+
 }
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
