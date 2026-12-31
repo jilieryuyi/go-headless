@@ -47749,7 +47749,7 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		tuple := decodedGvarTupleVariation{
 			peak: []float64{1}, points: points, xDeltas: deltasX, yDeltas: deltasY,
 		}
-		if gvarSparseTupleHasNonzeroOutlineDelta(&tuple, 2) {
+		if _, hasOutlineDelta, err := gvarTupleSparseDeltaSummary(6, 2, &tuple, "sparse duplicate delta sum exceeds platform int range"); err != nil || hasOutlineDelta {
 			t.Fatal("phantom-only suffix unexpectedly requires outline interpolation")
 		}
 		if !gvarTuplesCanUseCompactPhantomAccumulator([]decodedGvarTupleVariation{tuple}, 2) {
@@ -47815,7 +47815,7 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			peak: []float64{1}, points: []uint16{0, 0, 2},
 			xDeltas: []int16{7, -7, 5}, yDeltas: []int16{9, -9, -3},
 		}
-		if gvarSparseTupleHasNonzeroOutlineDelta(&sparse, 2) {
+		if _, hasOutlineDelta, err := gvarTupleSparseDeltaSummary(6, 2, &sparse, "sparse duplicate delta sum exceeds platform int range"); err != nil || hasOutlineDelta {
 			t.Fatal("cancelled duplicate outline anchors unexpectedly require IUP")
 		}
 		tuples := []decodedGvarTupleVariation{
@@ -78904,7 +78904,7 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			gotActive, err := gvarTupleHasNonzeroCombinedSparseDeltas(4, &tc.tuple, "sparse duplicate delta sum exceeds platform int range")
+			gotActive, _, err := gvarTupleSparseDeltaSummary(4, 0, &tc.tuple, "sparse duplicate delta sum exceeds platform int range")
 			if (err != nil) != tc.wantError {
 				t.Fatalf("scan error = %v, wantError %v", err, tc.wantError)
 			}
