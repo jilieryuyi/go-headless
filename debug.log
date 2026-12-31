@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c194e564b..28c4094ca  main       -> origin/main
-Updating c194e564b..28c4094ca
+   6a4131d08..a5f9ac3a8  main       -> origin/main
+Updating 6a4131d08..a5f9ac3a8
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 +++++++++++++++-----
- font_gvar.go        | 19 +++++++++++++------
- font_test.go        | 23 +++++++++++++++++++++++
- 3 files changed, 51 insertions(+), 11 deletions(-)
+ DEVELOPMENT_PLAN.md | 15 +++++++++++++--
+ font_gvar.go        |  7 ++++++-
+ font_test.go        |  6 ++++++
+ 3 files changed, 25 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -120,6 +120,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.080s
+ok  	github.com/jilieryuyi/go-headless	0.082s
 
 ===== exit 0 =====
