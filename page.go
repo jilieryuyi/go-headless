@@ -4297,6 +4297,10 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	// cleanup observes the final slice length, including serial child-frame
 	// batches appended below.
 	defer func() { closeResourceFetchResults(results) }()
+	// Keep an indexed read view for expansion after transferring ownership.
+	// Clearing result slots prevents local cleanup from closing candidate-owned
+	// bodies, but the second pass still needs the retained response snapshots.
+	loadedResponses := make([]*ResourceResponse, len(requests))
 	for i := range requests {
 		if err := p.navigationCandidateSupersededError(candidate); err != nil {
 			return "", err
@@ -4326,6 +4330,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			continue
 		}
 		loaded := result.response
+		loadedResponses[i] = loaded
 		if candidate != nil {
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
 			// The candidate now owns this response. Clearing the result slot
@@ -4380,7 +4385,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			}
 			return "", fmt.Errorf("goheadless: load CSS import %s: %w", plan.resolved.Redacted(), result.err)
 		}
-		loaded := result.response
+		loaded := loadedResponses[plan.requestIndex]
 		if loaded == nil {
 			return "", fmt.Errorf("goheadless: load CSS import %s: resource loader returned an empty response", plan.resolved.Redacted())
 		}
