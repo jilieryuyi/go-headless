@@ -7092,6 +7092,44 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Identify that rounding the interpolated delta to a whole F2DOT14 unit discards valid precision; use `round(delta * 4) / 65536` instead.
 - [x] Quantize the common intermediate coordinate vector to 16.16 and its VariationRegion evaluation copy to F2DOT14 before evaluating any axis delta.
 - [x] Add a regression where using an unquantized region coordinate changes the final rounded delta, and update positive/negative half-unit expectations to the 16.16 result in the existing `font_test.go`.
-- [ ] Run formatting, the focused avar2 precision tests, related variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
+- [x] Run formatting, the focused avar2 precision tests, related variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log`. Ignore CI results.
 
-**Status:** IN PROGRESS — production code and regressions are committed directly to `main`; local verification is pending. Reference: HarfBuzz `map_coords_16_16` first rounds avar v1 results to 16.16, converts the vector to F2DOT14 for ItemVariationStore scalar evaluation, then converts the interpolated delta back to 16.16 and rounds before addition (https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz/+/703e2d14419c3b4f3df091024611adfeded8c792/src/hb-ot-var-avar-table.hh, lines 509–556). The proposal text is also retained for algorithm context (https://github.com/harfbuzz/boring-expansion-spec/blob/main/avar2.md).
+**Status:** COMPLETE — the current root `debug.log` (Blob SHA `6dc07198b82ee67bf09ab93c9fd8601c1b9a81da`, 25,111,943 bytes) records the runner fast-forward to `f34c66e`, which contains the implementation and regression commits. Formatting, both focused avar2 precision regressions, the Avar/DeltaSetIndexMap group, the related variation-coordinate group, `go vet ./...`, and the complete `go test -p 1 ./... -json -timeout=300s` suite all exited 0. JSONL contains 18,636 run events, 18,640 pass events, 7 skips, and zero fail events. The run window is 08:24:57.845–08:25:31.007 +08:00. No panic, fatal, or compile diagnostic was found. CI results are ignored. Reference: HarfBuzz `map_coords_16_16` first rounds avar v1 results to 16.16, converts the vector to F2DOT14 for ItemVariationStore scalar evaluation, then converts the interpolated delta back to 16.16 and rounds before addition (https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz/+/703e2d14419c3b4f3df091024611adfeded8c792/src/hb-ot-var-avar-table.hh, lines 509–556). The proposal text is also retained for algorithm context (https://github.com/harfbuzz/boring-expansion-spec/blob/main/avar2.md).
+
+
+## Font Stage 4820 — prove avar 2.0 axis deltas share one intermediate coordinate vector (2026-12-31)
+
+- [x] Reuse the existing two-axis avar 2.0 fixture and existing `font_test.go`; do not add a test file.
+- [x] Add a regression where the first axis receives a delta and the second axis's region scalar depends on that first axis.
+- [x] Assert both deltas use the original common intermediate coordinate vector, rather than allowing the first axis's mapped result to affect the second axis's scalar.
+- [ ] Run formatting, the exact new regression, the related avar 2.0/cross-axis tests, `go vet ./...`, and the complete local JSONL suite; inspect every root `debug*.log`. Ignore CI results.
+
+**Status:** IN PROGRESS — regression committed directly to `main` as `7ebdeab27c92b665ab5e89c27917daff6e8130bf`; local verification is pending.
+
+**Acceptance:** With both input coordinates at 0.25, the first axis's delta must not change the region scalar used for the second axis. Both output coordinates must be 0.375; a sequentially mutated scalar input would incorrectly produce 0.4375 for the second axis.
+
+**Next local test commands (run independently, one command per line):**
+
+```sh
+gofmt -w font_test.go
+```
+
+```sh
+go test -p 1 ./... -run '^TestNormalizeVariationCoordinatesAvar2EvaluatesEveryAxisAgainstOneIntermediateVector$' -count=1 -v -timeout=300s
+```
+
+```sh
+go test -p 1 ./... -run 'Avar2|Avar|DeltaSetIndexMap' -count=1 -v -timeout=300s
+```
+
+```sh
+go test -p 1 ./... -run 'NormalizeVariationCoordinates|VariationCoordinates|VariationRegionScalar' -count=1 -v -timeout=300s
+```
+
+```sh
+go vet ./...
+```
+
+```sh
+go test -p 1 ./... -json -timeout=300s
+```
