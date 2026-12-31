@@ -7430,12 +7430,12 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4842 — accumulate repeated ItemVariationStore region indices (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; do not create another test file.
-- [ ] Add a row containing the same valid RegionIndex twice, with distinct deltas and a fractional region scalar.
-- [ ] Assert each slot contributes independently; for scalar 0.5 and deltas 8 and 4, the expected total is 6.
-- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it to the tested commit. Ignore CI results.
+- [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; do not create another test file.
+- [x] Add a row containing the same valid RegionIndex twice, with distinct deltas and a fractional region scalar.
+- [x] Assert each slot contributes independently; for scalar 0.5 and deltas 8 and 4, the expected total is 6.
+- [x] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it to the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — added `repeated region indices accumulate each delta slot` to the existing ItemVariationStore regression test. The initial insertion commit `38abbe56ea4468262d6052b5e576352f0cb7233d` placed it in an unrelated test; corrected its location in follow-up code commit `d01fe065ac4bc9052ffa999f739721b22bc279b5`. The same correction also normalized the preceding Stage 4841 subtest to a sibling under the intended parent test. Local validation pending. No production code or new test file was added; CI ignored.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `bc3233f490d7757eea2f316b258ebe88e947b93b`, 25,535,033 bytes; 108,298 lines). The log records fast-forward from `d5ac23061` to tested plan commit `00bdd2d52`, including correction commit `d01fe065ac4bc9052ffa999f739721b22bc279b5`. Gofmt, focused ItemVariationStore regression, related variation tests, `go vet ./...`, and full JSONL suite all exited 0. Both `repeated_region_indices_accumulate_each_delta_slot` and the late-invalid-slot case added in Stage 4843 passed. Full JSONL: 18,701 run events, 18,699 test-level pass events plus 6 package PASS events, 7 skips, 0 failures, 0 malformed JSONL records. Test window: 2026-12-31 10:31:45.312–10:32:19.177 +08:00. No production code or new test file was added; CI ignored.
 
 **Acceptance:** Repeated RegionIndex entries are evaluated independently and all their delta-slot contributions are included in the accumulated result.
 
@@ -7445,8 +7445,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing ItemVariationStore invalid-region table in `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences`; keep tests in `font_test.go`.
 - [x] Add a row with two valid repeated RegionIndex entries followed by an out-of-range index in slot 2.
 - [x] Assert the returned error identifies the actual invalid index and exact slot 2, after the preceding valid entries have been visited.
-- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+- [x] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — added the late-invalid-reference table case and explicit per-case delta fixtures in `font_test.go`, code commit `8368f8ae625c670227f21fa95ff2669b331e362f`. Local validation pending. No production code or new test file was added; CI ignored.
+**Status:** VERIFIED — the same root `debug.log` (Blob SHA `bc3233f490d7757eea2f316b258ebe88e947b93b`) tested plan commit `00bdd2d52`, which includes Stage 4843 code commit `8368f8ae625c670227f21fa95ff2669b331e362f`. The focused ItemVariationStore test explicitly passed `region_index_out_of_range_after_repeated_valid_indices`; the related variation suite, gofmt, vet, and full JSONL suite all exited 0. Full suite had 18,701 run events, 18,699 test-level passes plus 6 package PASS events, 7 skips, 0 failures, and no malformed JSONL. Test window: 2026-12-31 10:31:45.312–10:32:19.177 +08:00. No production code or new test file was added; CI ignored.
 
 **Acceptance:** A valid prefix of RegionIndex slots must not change error reporting for a later invalid slot; the diagnostic must retain the exact offending slot index.
+
+
+## Font Stage 4844 — continue repeated-region accumulation after signed deltas cancel (2026-12-31)
+
+- [x] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; keep all coverage in the existing test file.
+- [x] Add three repeated slots referencing one region with signed deltas `8, -8, 4` at scalar `0.5`.
+- [x] Assert that the first two slot contributions cancel but evaluation continues and returns the final contribution; expected total is `2`.
+- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — added `repeated region slots continue after signed deltas cancel` to the existing ItemVariationStore regression in code commit `1205b62f23e7be9715df273557cc13a5f8d0119b`. Local validation pending. No production code or new test file was added; CI ignored.
+
+**Acceptance:** Repeated region slots are independent delta contributions; cancellation of an intermediate sum must not terminate the iteration or suppress later slot contributions.
