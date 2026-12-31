@@ -7622,3 +7622,12 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Run gofmt, the signed product-residual regression, the maximum-slot and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate the results with the tested commit. Ignore CI.
 
 **Acceptance:** The exact correction path preserves both positive and negative multiplication residuals at the 65,535-slot boundary and rounds the final result to the correct adjacent float on either side of a midpoint, without adding a test file or changing production behavior.
+
+
+## Font Stage 4858 — exercise the full exact correction-term precision bound (2026-12-31)
+
+- [x] Audit the distinction between the 65,535 ItemVariationData region-slot limit and the maximum of two independently preserved correction terms per slot: one multiplication residual and one summation residual.
+- [x] Extend the existing `font_test.go` exact-sum tests with a 131,070-term cancellation sequence (65,534 maximum positive int32-domain terms, two smallest-subnormal residuals, and 65,534 matching negative terms).
+- [ ] Run gofmt, the focused 131,070-term and 65,535-term exact-sum tests, the signed product-residual and second-level-residual regressions, related ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate results with the tested commit. Ignore CI.
+
+**Acceptance:** The 2,200-bit exact accumulator preserves both smallest-subnormal residuals after cancellation across the full documented 131,070 correction-term budget, without adding a test file or changing production behavior.
