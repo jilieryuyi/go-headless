@@ -56,7 +56,7 @@ type Page struct {
 	lifecycle                        pageLifecycleController
 	closed                           bool
 	closeDone                        chan struct{}
-	closeTeardownDone                 chan struct{}
+	closeTeardownDone                chan struct{}
 	pageClosedEventEmitted           bool
 	lifetimeCtx                      context.Context
 	cancelLifetime                   context.CancelFunc
