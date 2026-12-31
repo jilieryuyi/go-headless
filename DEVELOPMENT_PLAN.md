@@ -7661,8 +7661,18 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add exact midpoint regressions to the existing `font_test.go` at the first exponent range handled by the normal `big.Float.Float64` conversion path.
 - [x] Cover a midpoint whose lower significand is even (round down) and one whose lower significand is odd (round up), for both positive and negative values.
-- [ ] Run gofmt, the focused normal-range tie test, the Stage 4859/4860 regressions, related exact-sum and variation-store tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused normal-range tie test, the Stage 4859/4860 regressions, related exact-sum and variation-store tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
 
-**Status:** FIXTURE API FIXED; LOCAL VALIDATION PENDING. Initial regression commit: `f43fa90ec78d22c98c6af37c69c373331a8c2943`. The first feedback log showed the odd-significand midpoint cases failing because the test treated normal IEEE-754 bit patterns as counts of 2^-1074 units; this is not a valid conversion outside the subnormal range. The fixture now obtains the exact rational values of adjacent floats with `big.Rat.SetFloat64` and averages them to construct the true midpoint. The next feedback log confirmed that this Go API returns one `*big.Rat`, not two values; the two erroneous blank-identifier assignments caused a compile failure before any font tests ran. Corrected fixture commit: `c8fd262ababc307441df1921745bbffc59e5b888`. No production code, new test file, or dependency was added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `bed5bf1f35c140d1cddbd7e8074402e094c627e2`, 25,387,529 bytes). The log fast-forwarded from `b4f3c2021` to `ce0e7e0d1`, including the SetFloat64 API correction. Gofmt, the focused normal-range tie test, combined Stage 4859/4860/4861 tie tests, correction-term and ItemVariationStore/HVAR/VVAR/MVAR regressions, `go vet ./...`, and the full local JSONL suite all exited 0. All four signed normal-range midpoint subtests passed; full suite recorded 18,734 run events, 18,738 pass events (including package-level passes), 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 12:32:06 +08:00. CI results ignored. No production code or new test file was added.
 
 **Acceptance:** Exact normal-range midpoints are converted using round-to-nearest, ties-to-even for both signs, with the expected IEEE-754 result bits at the normal conversion path boundary.
+
+## Font Stage 4862 — verify ties-to-even across normal exponent-binade transitions (2026-12-31)
+
+- [x] Add exact midpoint cases immediately below powers of two at several normal exponents, including lower exponents and a high exponent, to exercise significand carry into the next binade.
+- [x] Cover positive and negative values and assert exact IEEE-754 result bits.
+- [ ] Run gofmt, the focused binade-transition test, the Stage 4859–4861 rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Regression commit: `78d56452b102bd1974c586de3c4fde7f71eac321`. The test constructs exact rational midpoints between the largest representable value below each selected power of two and that power of two, then verifies ties-to-even chooses the upper binade boundary for both signs. No production code, new test file, or dependency was added.
+
+**Acceptance:** Normal-range exponent transitions preserve ties-to-even when the significand carries into the next binade, for positive and negative values across the selected exponent ranges.
