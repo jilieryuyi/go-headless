@@ -7523,3 +7523,15 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IN PROGRESS — added the negative-sign counterpart in the existing ItemVariationStore regression test in `font_test.go` (commit `011a0a5`). It uses the same bounded 65,535-slot pattern as Stage 4848 and expects exactly `-math.SmallestNonzeroFloat64`. Awaiting local test results. No production code or new test file; CI ignored.
 
 **Acceptance:** A valid negative smallest-subnormal variation contribution remains observable after exact cancellation of the surrounding large signed contributions.
+
+
+## Font Stage 4850 — accumulate mixed signed subnormal residuals (2026-12-31)
+
+- [x] Extend the existing ItemVariationStore subnormal cancellation regression in `font_test.go`; do not add a test file.
+- [x] Add two positive and one negative smallest-subnormal contributions between equal large positive and negative delta blocks.
+- [x] Use exactly 65,535 region slots, the maximum representable ItemVariationData region-slot count, and assert the three residual terms combine to exactly one positive smallest subnormal after the large cancellation.
+- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — added the mixed-sign subnormal regression in the existing nested ItemVariationStore test in `font_test.go` (commit `3be56ff6e`). The case uses 32,766 large positive and 32,766 matching negative deltas with three interleaved subnormal residual slots (+1, +1, -1), totaling exactly 65,535 slots. Expected result is `math.SmallestNonzeroFloat64`. Awaiting local validation; no production code or new test file was added. CI ignored.
+
+**Acceptance:** Compensated accumulation retains the net result of multiple signed subnormal residuals even when they are accumulated while a large partial sum is present and the surrounding large contributions later cancel.
