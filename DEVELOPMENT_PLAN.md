@@ -39121,7 +39121,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Correct the Page.Close terminal reason so it is reported as cancellation, not navigation supersession, in both returned errors and lifecycle events.
 - [ ] Run the focused Page.Close resource cancellation regression plus existing navigation cancellation and lifecycle tests; inspect all root debug*.log and correlate the result with the exact source commit. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. Page shutdown now takes precedence over supersession in returned errors and terminal event classification. The follow-up test exposed that PageClosed could overtake the active navigation's terminal notification; Stage 2AA closes that ordering gap.
+**Status:** VERIFIED. The 2027-01-01 user root `debug.log` pulled source commit `1a7c79cbfb1e19e03c5b9e724945b32cec3d4a42`; `TestPageCloseCancelsAndJoinsInFlightResourceFetch` passed, confirming Page.Close cancels the HTTP transport and Navigate returns `context.Canceled`. Stage 2AA also verifies the terminal-event ordering.
 
 
 ## Page Lifecycle Stage 2AA — join active navigation transactions before PageClosed (2027-01-01)
@@ -39132,4 +39132,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve FIFO lifecycle dispatch so PageClosing is delivered before navigation terminal events and PageClosed follows all accepted navigation terminal events.
 - [ ] Run the focused close-cancellation, supersession, Stop, and queued Page.Done lifecycle regressions against this source revision; inspect every root-level debug*.log and correlate feedback with the exact commit. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. The first local run passed 7/8 tests and exposed a return-order race: Navigate could return after transaction cleanup but before the detached PageClosed waiter dispatched the final milestone. The final active navigation now dispatches PageClosed before closing its completion signal, while Close remains non-blocking for active navigation callbacks.
+**Status:** VERIFIED. The 2027-01-01 user root `debug.log` pulled source commit `1a7c79cbfb1e19e03c5b9e724945b32cec3d4a42` and all eight focused tests passed, including close cancellation, supersession, Stop, queued Page.Done dispatch, observer completion, and PageClosed ordering.
+
+
+## Resource Loading Stage 2AB — navigation-owned resource task tracking (2027-01-01)
+
+- [x] Add a navigation-scoped task tracker to each navigation candidate without changing the public ResourceFetcher contract.
+- [x] Register every fetch at the central `fetchResource` boundary so document, stylesheet/import, image, module, media, and text-track loads share one accounting path.
+- [x] Preserve request identity/order metadata in task snapshots and assign stable monotonically increasing task IDs within a navigation.
+- [x] Record pending, completed, failed, and canceled outcomes; retain redacted error text for failed/canceled tasks.
+- [x] Add regressions in the existing `page_pipeline_test.go` for success, transport failure, and cancellation outcomes.
+- [ ] Run gofmt and the focused resource-task/lifecycle regressions; inspect all root `debug*.log` and correlate the run with the exact source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. The tracker is carried by the navigation context, so existing fetch paths automatically participate without duplicating task registration in each resource-kind branch. This is the first increment of the resource-task framework; the next increment will expose safe per-navigation task observation and completion coordination before parser/decoder adapters are added.
