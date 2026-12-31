@@ -1001,3 +1001,40 @@ func TestPageLifecycleObserverRegistrationAfterClosedIsIgnored(t *testing.T) {
 		t.Fatalf("post-close lifecycle observer calls = %d, want 0", calls)
 	}
 }
+
+
+// TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks verifies that
+// unregistering an observer suppresses callbacks already captured by a dispatch
+// snapshot when their invocation has not started yet.
+func TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks(t *testing.T) {
+	page := &Page{}
+	calls := 0
+	var unregisterSecond func()
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		if event.Type == PageLifecycleNavigationStarted {
+			unregisterSecond()
+		}
+	})
+	unregisterSecond = page.OnLifecycleEvent(func(PageLifecycleEvent) {
+		calls++
+	})
+
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type:         PageLifecycleNavigationStarted,
+		NavigationID: 1,
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type:         PageLifecycleDOMContentLoaded,
+		NavigationID: 1,
+	})
+
+	if calls != 0 {
+		t.Fatalf("unregistered observer callbacks = %d, want 0", calls)
+	}
+	page.lifecycle.mu.RLock()
+	observerCount := len(page.lifecycle.observers)
+	page.lifecycle.mu.RUnlock()
+	if observerCount != 1 {
+		t.Fatalf("remaining lifecycle observers = %d, want 1", observerCount)
+	}
+}
