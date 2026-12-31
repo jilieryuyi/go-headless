@@ -8173,3 +8173,13 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Inspect fresh root-level `debug*.log` output and correlate it with this stage's commits. Ignore CI.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commits: `29771e82b7ca3dfa50c5ca09f81eb632411e88f7` and corrective follow-up `7f3f3eb2b3806e4b18a24bffc7cd3c2ff23e213d`; regression-test commit: `bc0ce2297e22259519bf8e49a207f31426081e97`. This stage removes two temporary coordinate arrays per contour per sparse tuple while retaining the existing delta/touched arrays and result allocation.
+
+
+### Stage 4900 validation failure and correction
+
+- [x] Inspect root `debug.log` (Blob SHA `e8489270f16d523c38cb72a992249c6056ce29db`): both focused selectors failed at compile time because the existing wide-delta regression still called the removed `iupInterpolateContourDeltasInt64` helper.
+- [x] Update that regression to call `iupInterpolateGlyphContourDeltasInt64` with explicit outline points and the X axis.
+- [ ] Re-run gofmt and the focused IUP/simple-glyph GVAR tests; prior failure is not validation.
+- [ ] Inspect the next fresh root-level debug log before marking Stage 4900 complete.
+
+Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
