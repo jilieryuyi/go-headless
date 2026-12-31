@@ -47675,6 +47675,33 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("phantom-only accumulated deltas = %#v, want %#v", gotPhantom, want)
 		}
 	})
+	t.Run("phantom duplicate aggregation keeps adjacent encoded anchors separate", func(t *testing.T) {
+		points := make([]uint16, 0, 224)
+		xDeltas := make([]int16, 0, 224)
+		yDeltas := make([]int16, 0, 224)
+		for _, run := range []struct {
+			point uint16
+			count int
+			dx, dy int16
+		}{{0, 128, 1, -1}, {1, 64, -2, 0}, {3, 32, 3, 4}} {
+			for i := 0; i < run.count; i++ {
+				points = append(points, run.point)
+				xDeltas = append(xDeltas, run.dx)
+				yDeltas = append(yDeltas, run.dy)
+			}
+		}
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1}, points: points, xDeltas: xDeltas, yDeltas: yDeltas,
+		}
+		_, phantom, err := applyGvarTupleVariationsToOutline(GlyphOutline{}, []decodedGvarTupleVariation{tuple}, []float64{1})
+		if err != nil {
+			t.Fatalf("apply phantom tuple with long duplicate runs: %v", err)
+		}
+		want := [4]GlyphPoint{{X: 128, Y: -128}, {X: -128}, {}, {X: 96, Y: 128}}
+		if phantom != want {
+			t.Fatalf("long duplicate-run phantom deltas = %#v, want %#v", phantom, want)
+		}
+	})
 	t.Run("empty sparse tuples preserve compact phantom eligibility", func(t *testing.T) {
 		empty := decodedGvarTupleVariation{peak: []float64{1}}
 		phantom := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{2}, xDeltas: []int16{3}, yDeltas: []int16{-4}}
