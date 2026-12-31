@@ -1327,23 +1327,23 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	return result, nil
 }
 
-func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetContours, activeContours []int) error {
+func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetContours, activeContours []int) ([]int, error) {
 	pointCount := len(outlinePoints) + 4
 	if tuple == nil || tuple.allPoints {
-		return errors.New("goheadless: invalid sparse gvar tuple workspace request")
+		return activeContours, errors.New("goheadless: invalid sparse gvar tuple workspace request")
 	}
 	if len(x) != pointCount || len(y) != pointCount || len(touched) != pointCount {
-		return errors.New("goheadless: sparse gvar tuple workspace has incorrect point domain")
+		return activeContours, errors.New("goheadless: sparse gvar tuple workspace has incorrect point domain")
 	}
 	if err := validateGvarTuplePointDomain(pointCount, tuple); err != nil {
-		return err
+		return activeContours, err
 	}
 	// Only contours touched by the preceding tuple can contain stale
 	// interpolated values. Reset those ranges and the fixed phantom domain
 	// instead of clearing every point in the glyph for every sparse tuple.
 	for _, contourIndex := range resetContours {
 		if contourIndex < 0 || contourIndex >= len(contourEnds) {
-			return errors.New("goheadless: invalid sparse gvar reset contour")
+			return activeContours, errors.New("goheadless: invalid sparse gvar reset contour")
 		}
 		start := 0
 		if contourIndex > 0 {
@@ -1357,17 +1357,62 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 	clear(x[len(outlinePoints):])
 	clear(y[len(outlinePoints):])
 	clear(touched[len(outlinePoints):])
+
+	activeContours = activeContours[:0]
+	contourSearchStart := 0
+	previousContour := -1
+	previousPoint := -1
 	for i, point := range tuple.points {
 		index := int(point)
 		touched[index] = true
 		x[index] += int64(tuple.xDeltas[i])
 		y[index] += int64(tuple.yDeltas[i])
+
+		// Sparse indices are ordered. Discover the active contour while
+		// applying each outline delta, avoiding a second pass over the
+		// decoded point list. Phantom points still receive their deltas but
+		// do not participate in contour lookup or IUP.
+		if index >= len(outlinePoints) || index == previousPoint {
+			continue
+		}
+		previousPoint = index
+		contourIndex := contourSearchStart
+		if contourIndex < len(contourEnds) && index >= contourEnds[contourIndex] {
+			low := contourIndex + 1
+			probe := low
+			step := 1
+			for probe < len(contourEnds) && index >= contourEnds[probe] {
+				low = probe + 1
+				step *= 2
+				probe = contourSearchStart + step
+			}
+			high := probe + 1
+			if high > len(contourEnds) {
+				high = len(contourEnds)
+			}
+			for low < high {
+				mid := low + (high-low)/2
+				if index < contourEnds[mid] {
+					high = mid
+				} else {
+					low = mid + 1
+				}
+			}
+			contourIndex = low
+		}
+		if contourIndex < len(contourEnds) {
+			contourSearchStart = contourIndex
+			if contourIndex != previousContour {
+				activeContours = append(activeContours, contourIndex)
+				previousContour = contourIndex
+			}
+		}
 	}
 	// Only contours with explicit sparse points can receive IUP-generated
-	// deltas. Visit that ordered subset instead of scanning every contour.
+	// deltas. The ordered active subset was collected during delta expansion.
 	for _, contourIndex := range activeContours {
 		if contourIndex < 0 || contourIndex >= len(contourEnds) {
-			return errors.New("goheadless: invalid sparse gvar active contour")
+			return activeContours, errors.New("goheadless: invalid sparse gvar active contour")
 		}
 		start := 0
 		if contourIndex > 0 {
@@ -1375,13 +1420,13 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		}
 		end := contourEnds[contourIndex]
 		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], true, x[start:end], touched[start:end]); err != nil {
-			return err
+			return activeContours, err
 		}
 		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], false, y[start:end], touched[start:end]); err != nil {
-			return err
+			return activeContours, err
 		}
 	}
-	return nil
+	return activeContours, nil
 }
 
 func gvarPointCoordinate(point GlyphPoint, xAxis bool) int {
@@ -1577,65 +1622,11 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			sparseTouchedContours = make([]int, 0, contourCapacity)
 			sparsePreviousContours = make([]int, 0, contourCapacity)
 		}
-		// The decoded sparse point list is monotonic. Record each touched
-		// contour before expansion so the previous tuple's touched ranges
-		// can be reset without clearing the entire glyph point domain.
-		sparseTouchedContours = sparseTouchedContours[:0]
-		// Sparse point indices are monotonic. Reuse the current contour
-		// for points within it, then use exponential bracketing followed by
-		// binary search when a point crosses a contour boundary. This keeps
-		// dense runs cheap without walking large gaps between touched contours.
-		contourSearchStart := 0
-		previousContour := -1
-		previousPoint := -1
-		for _, point := range tuple.points {
-			pointIndex := int(point)
-			// Sparse point indices are validated as nondecreasing during
-			// expansion, so phantom points form a suffix and need no
-			// contour-discovery iterations.
-			if pointIndex >= len(flat) {
-				break
-			}
-			// Duplicate indices still contribute deltas during expansion,
-			// but cannot add another active contour.
-			if pointIndex == previousPoint {
-				continue
-			}
-			previousPoint = pointIndex
-
-			contourIndex := contourSearchStart
-			if contourIndex < len(ends) && pointIndex >= ends[contourIndex] {
-				low := contourIndex + 1
-				probe := low
-				step := 1
-				for probe < len(ends) && pointIndex >= ends[probe] {
-					low = probe + 1
-					step *= 2
-					probe = contourSearchStart + step
-				}
-				high := probe + 1
-				if high > len(ends) {
-					high = len(ends)
-				}
-				for low < high {
-					mid := low + (high-low)/2
-					if pointIndex < ends[mid] {
-						high = mid
-					} else {
-						low = mid + 1
-					}
-				}
-				contourIndex = low
-			}
-			if contourIndex < len(ends) {
-				contourSearchStart = contourIndex
-				if contourIndex != previousContour {
-					sparseTouchedContours = append(sparseTouchedContours, contourIndex)
-					previousContour = contourIndex
-				}
-			}
-		}
-		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousContours, sparseTouchedContours); err != nil {
+		// Expand sparse deltas and discover active contours in one pass.
+		// The contour-index slice is reused across tuples.
+		var err error
+		sparseTouchedContours, err = expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousContours, sparseTouchedContours)
+		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
 		for _, touchedContour := range sparseTouchedContours {
