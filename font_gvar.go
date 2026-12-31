@@ -963,7 +963,7 @@ func summarizeGvarIUPTouchedPoints(touched []bool) (firstTouched, touchedCount i
 	return firstTouched, touchedCount
 }
 
- // summarizeGvarSparseContourAnchors derives the IUP anchor summary from the
+// summarizeGvarSparseContourAnchors derives the IUP anchor summary from the
 // sorted sparse point stream. Repeated indices represent accumulated deltas
 // for one anchor and therefore count only once.
 func summarizeGvarSparseContourAnchors(points []uint16, start, end int) (firstTouched, touchedCount int) {
