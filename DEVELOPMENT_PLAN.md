@@ -38996,19 +38996,27 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Reuse the existing observer registration and idempotent unregistration path; use `context.AfterFunc` rather than creating a dedicated watcher goroutine per subscription.
 - [x] Handle nil inputs, an already-canceled context, and cancellation racing with registration; keep callback dispatch outside lifecycle locks.
 - [x] Add cancellation, post-cancellation suppression, and idempotent unregister coverage to the existing `browser_test.go`; do not create a new test file.
-- [ ] Run the focused context-subscription regression against the exact commit and inspect root `debug.log` plus all discoverable root `debug*.log` feedback files. Ignore CI.
+- [x] Run the focused context-subscription regression against the exact commit and inspect root `debug.log` plus all discoverable root `debug*.log` feedback files. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. The API returns an idempotent unregister function, and cancellation automatically removes the observer using the existing registration contract. The implementation does not spawn a dedicated goroutine per observer. No external dependency was added.
+**Status:** COMPLETED; the focused local regression passed after the obsolete `closeDone` local was removed. The feedback log records a successful run after pulling commit `3023a4ce5`; no other root-level `debug*.log` files were present. The API returns an idempotent unregister function and uses `context.AfterFunc`, without a dedicated watcher goroutine per observer.
 
-**Next focused command:** `go test -p 1 . -run TestPageLifecycleObserverContextCancellationUnregisters -count=1 -v -timeout=180s`.
+**Verified command:** `go test -p 1 . -run TestPageLifecycleObserverContextCancellationUnregisters -count=1 -v -timeout=180s`.
 
 ### Stage 2P feedback correction — remove obsolete Close local (2027-01-01)
 
 - [x] Inspect the root-level test feedback: the focused lifecycle observer test did not compile because `Page.Close` retained an obsolete `closeDone` local after completion publication moved into the lifecycle dispatcher.
 - [x] Remove the unused local without changing the dispatcher-owned Done publication barrier.
-- [ ] Re-run the focused context-subscription regression against this fix; do not mark Stage 2P verified until the exact commit passes. Ignore CI.
+- [x] Re-run the focused context-subscription regression against the fix and inspect the resulting root feedback. Ignore CI.
 
-**Status:** BUILD BLOCKER FIXED IN SOURCE; focused local verification pending. The only discovered root-level feedback file was `debug.log`; it records the compile failure at `page.go:4105` after pulling `8589a7a`. No other root-level `debug*.log` files were present in the repository listing.
+**Status:** VERIFIED. The subsequent `debug.log` records the focused test passing after pulling `3023a4ce5`.
 
-**Next focused command:** `go test -p 1 . -run TestPageLifecycleObserverContextCancellationUnregisters -count=1 -v -timeout=180s`.
+## Page Lifecycle Stage 2Q — reject subscriptions after terminal close (2027-01-01)
 
+- [x] Make lifecycle observer registration atomic with the terminal PageClosed state transition by checking state while holding the lifecycle controller lock.
+- [x] Return a no-op unregister function when registration is attempted after PageClosed, avoiding retention of callbacks that can never run.
+- [x] Cover both ordinary and context-bound registration after closure in the existing `browser_test.go`; assert no observer is retained and no callback is delivered.
+- [ ] Run the focused post-close registration regression against the exact commit. Inspect root `debug*.log` feedback and ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Registrations accepted before PageClosed remain governed by the existing queued-dispatch snapshot semantics; registrations after the terminal state are rejected.
+
+**Next focused command:** `go test -p 1 . -run TestPageLifecycleObserverRegistrationAfterClosedIsIgnored -count=1 -v -timeout=180s`.
