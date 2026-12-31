@@ -48520,6 +48520,35 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("capacity for many anchors in one contour = %d, want 1", got)
 		}
 	})
+	t.Run("sparse anchors seek directly to a late active contour", func(t *testing.T) {
+		outline := make([]GlyphPoint, 24)
+		contourEnds := []int{3, 6, 9, 12, 15, 18, 21, 24}
+		tuple := &decodedGvarTupleVariation{
+			points:  []uint16{21, 23},
+			xDeltas: []int16{5, 9},
+			yDeltas: []int16{2, 6},
+		}
+		if got := gvarSparseActiveContourCapacity([]decodedGvarTupleVariation{*tuple}, contourEnds); got != 1 {
+			t.Fatalf("late-contour capacity = %d, want 1", got)
+		}
+		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
+		touched := make([]bool, len(outline)+4)
+		active, err := expandGvarSparseTupleDeltasInto(outline, contourEnds, tuple, x, y, touched, nil, nil, nil)
+		if err != nil {
+			t.Fatalf("expand late-contour sparse tuple: %v", err)
+		}
+		if !reflect.DeepEqual(active, []int{7}) {
+			t.Fatalf("active contours = %v, want [7]", active)
+		}
+		if x[21] != 5 || x[23] != 9 || y[21] != 2 || y[23] != 6 {
+			t.Fatalf("late-contour anchor deltas = X:%v Y:%v, want X:[5 9] Y:[2 6]", x[21:24], y[21:24])
+		}
+		for point := 0; point < 21; point++ {
+			if touched[point] || x[point] != 0 || y[point] != 0 {
+				t.Fatalf("preceding point %d was unexpectedly touched: flag=%v delta=(%d,%d)", point, touched[point], x[point], y[point])
+			}
+		}
+	})
 	t.Run("reusable active contour buffers use disjoint shared storage", func(t *testing.T) {
 		touched, previous := newGvarSparseActiveContourBuffers(3)
 		if cap(touched) != 3 || cap(previous) != 3 {
