@@ -1473,6 +1473,15 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 const exactFloat64SumPrecision = 2200
 
 func exactFloat64Sum(a, b float64, correction *big.Float) float64 {
+	// Preserve negative zero only when every exact-zero input is negative.
+	// Exact cancellation of nonzero terms (or mixed-signed zero terms) rounds
+	// to positive zero under the nearest-even summation semantics used here.
+	if a == 0 && b == 0 && correction.Sign() == 0 {
+		if math.Signbit(a) && math.Signbit(b) && correction.Signbit() {
+			return math.Copysign(0, -1)
+		}
+		return 0
+	}
 	var sum, term big.Float
 	sum.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(a)
 	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(b)

@@ -76650,6 +76650,34 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 	}
 }
 
+func TestExactFloat64SumPreservesZeroSignAcrossInputs(t *testing.T) {
+	negativeZero := math.Copysign(0, -1)
+	cases := []struct {
+		name       string
+		a, b       float64
+		correction float64
+		want       uint64
+	}{
+		{name: "all positive zeros", want: 0},
+		{name: "all negative zeros", a: negativeZero, b: negativeZero, correction: negativeZero, want: uint64(1) << 63},
+		{name: "mixed zero signs", a: negativeZero, b: negativeZero, correction: 0, want: 0},
+		{name: "positive and negative zero", a: negativeZero, want: 0},
+		{name: "positive cancellation", a: 1, b: -1, want: 0},
+		{name: "negative cancellation", a: -1, b: 1, want: 0},
+		{name: "correction cancels accumulators", a: 3, b: -1, correction: -2, want: 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			correction := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetFloat64(tc.correction)
+			got := exactFloat64Sum(tc.a, tc.b, correction)
+			if bits := math.Float64bits(got); bits != tc.want {
+				t.Fatalf("exact sum zero = %016x, want %016x (a=%016x b=%016x correction=%016x)",
+					bits, tc.want, math.Float64bits(tc.a), math.Float64bits(tc.b), math.Float64bits(tc.correction))
+			}
+		})
+	}
+}
+
 func TestExactFloat64SumRoundsAdjacentToZeroSubnormalTieAcrossPrecisions(t *testing.T) {
 	modes := []struct {
 		name string

@@ -7919,3 +7919,14 @@ go test -p 1 ./... -json -timeout=300s
 **Sixth follow-up local validation evidence (2026-12-31):** Rechecked every root-level debug*.log; the only match is debug.log (Blob SHA add0e7c4a8ea430e8ddcbf93cdeabfe0419be690, Git tree size 25,827,333 bytes), committed at debug-log HEAD 6eab238be96576908060bb5d2ba376407671ad8. Its initial git pull fast-forwarded from 296ee06e3 to 48ca1a71f, which is the plan revision immediately preceding the test run; the later HEAD adds the debug log only. All five recorded validation commands exited 0: focused go test -p 1 ./... -run '^TestExactFloat64Sum' -count=1 -v -timeout=180s, full go test -p 1 ./... -json -timeout=300s, gofmt -w font_test.go, go vet ./..., and combined go test -p 1 ./... -run '^TestExactFloat64SumRoundsAdjacentToZeroSubnormalTie(AcrossPrecisions)?$' -count=1 -v -timeout=180s. The combined selector emitted 66 RUN events and 66 PASS events: both parent tests plus all 16 Stage 4881 leaves and all 48 Stage 4882 leaves. The full JSONL test section contains 0 malformed records, 19,216 run events, 19,220 pass events, 7 skips, 0 failures, and 0 panic/fatal/compiler-error indicators; event timestamps span 2026-12-31 15:19:18.9044945–15:19:21.262102 +08:00. The focused exact-rounding selector also exited 0. This evidence closes the remaining Stage 4882 validation checklist. CI ignored.
 
 **Stage 4882 status update:** COMPLETED. Formatting, static analysis, focused tests, the explicit Stage 4881–4882 combined selector, and the full local suite are all verified against the revision pulled before execution.
+
+
+## Font Stage 4883 — exact-zero sign propagation through exactFloat64Sum
+
+- [x] Define the zero-sign contract for the three exact-sum inputs: preserve negative zero only when both float64 accumulators and the exact correction are all negative zero; mixed-signed zero inputs and exact cancellation of nonzero terms produce positive zero under nearest-even semantics.
+- [x] Add focused regression coverage in the existing `font_test.go`; no new test file.
+- [x] Implement the explicit all-zero sign handling in `exactFloat64Sum`.
+- [ ] Run gofmt, focused zero-sign tests, the adjacent-zero/subnormal regression selector, `go vet ./...`, and the full local test suite. Record and inspect every root-level `debug*.log` before closing the stage.
+- [ ] Review whether zero-sign propagation through ItemVariationStore's outer return path requires an additional integration case after focused validation.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. Production/test commit is recorded separately from validation evidence. CI ignored.
