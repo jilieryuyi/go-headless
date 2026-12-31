@@ -8234,6 +8234,22 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Run the focused sparse metadata, tuple expansion/application, and IUP tests.
 - [ ] Inspect fresh root-level `debug.log` and all `debug*.log` files; correlate the test run with this stage's production/test commits. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The sparse expansion path now rejects cardinality, ordering, and range errors before allocating buffers sized to the full glyph point domain.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PASSED. Verified by root `debug.log` Blob SHA `92980ec86ccd66b32a33a4dd248d2d8b64defe52`: the focused GVAR selector passed the malformed sparse metadata subtests (count mismatch, out-of-range index, descending indices) and the sparse point-budget regression; `gofmt` also exited 0. The log pulled through `338fc29`.
 
 **Acceptance:** Malformed sparse tuples cannot trigger outline-sized temporary allocations before rejection; valid sparse tuples preserve exact expansion, IUP, duplicate-index, and phantom-point behavior.
+
+
+## Font Stage 4905 — accumulate all-points GVAR tuples without per-tuple result allocations (2026-12-31)
+
+- [x] Add a direct all-points accumulation path in simple-glyph GVAR application.
+- [x] Validate the complete tuple point domain before consuming all-points X/Y deltas.
+- [x] Feed deltas directly into the existing compensated/exact accumulators, preserving tuple order and rounding semantics.
+- [x] Add an allocation regression comparing one versus eight active all-points tuples and verify exact outline plus phantom results in the existing `font_test.go`.
+- [x] Keep changes in the existing font source and test files; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run the focused all-points allocation/application test and the broader GVAR tuple/IUP selector.
+- [ ] Inspect fresh root-level `debug.log` and all `debug*.log` files; correlate test output with this stage's commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Active all-points simple-glyph tuples no longer allocate an intermediate expanded `[]GlyphPoint`; the shared accumulation buffers are reused across the entire tuple loop.
+
+**Acceptance:** Applying additional all-points tuples does not add per-tuple point-domain result allocations, and exact accumulated outline/phantom deltas remain unchanged.
