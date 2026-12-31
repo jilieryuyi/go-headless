@@ -38923,3 +38923,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. The original repeated-close branches waited on closeDone. Because Page lifecycle callbacks are synchronous and execute inside the first close operation, a callback that re-entered its owner’s Close waited for the very callback to return, producing a self-deadlock. Repeated calls now return once shutdown is already claimed; the original caller continues teardown and closes the completion channel. This preserves a single teardown owner while making the documented reentrant callback behavior safe.
 
 **Next focused command:** `go test -p 1 . -run '^(TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
+
+
+## Page Lifecycle Stage 2K — avoid cross-owner shutdown self-waits (2027-01-01)
+
+- [x] Trace the nested shutdown path where BrowserContext.Close owns a Page teardown and a PageClosing observer re-enters Browser.Close.
+- [x] Remove Browser.Close's wait on an already-closing BrowserContext completion channel; Browser.Close already snapshots and closes all Pages from the Browser registry, while the owning context close completes its final registry cleanup after the callback returns.
+- [x] Add a regression in the existing `browser_test.go` proving Context.Close → PageClosing observer → Browser.Close completes without a self-wait and the context completion channel is eventually published.
+- [ ] Run the focused cross-owner reentrancy regression together with the Stage 2J reentrancy/concurrent-close regressions against this commit; inspect all root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Waiting for an already-claimed context close from Browser.Close is unsafe because that context may be the synchronous caller currently dispatching the Page lifecycle callback. The Browser owns and closes every Page in its registry; the context's remaining work is final registry removal and completion publication after the callback unwinds. Browser.Close therefore no longer blocks on another context close's completion channel. It still claims and completes contexts that were not already closing.
+
+**Next focused command:** `go test -p 1 . -run '^(TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
