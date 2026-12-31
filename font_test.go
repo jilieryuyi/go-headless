@@ -48032,6 +48032,39 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("sparse contour anchor summary for final contour = (%d, %d), want (2, 1)", first, count)
 		}
 	})
+	t.Run("reusable sparse expansion matches allocating path with duplicate anchors", func(t *testing.T) {
+		outline := []GlyphPoint{
+			{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10},
+			{X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10},
+			{X: 40, Y: 0}, {X: 45, Y: 5}, {X: 50, Y: 10},
+		}
+		ends := []int{3, 6, 9}
+		tuple := &decodedGvarTupleVariation{
+			points:  []uint16{1, 1, 4, 7, 7},
+			xDeltas: []int16{2, 3, 10, -4, 9},
+			yDeltas: []int16{1, 2, 5, 6, -1},
+		}
+		want, err := expandGvarTupleDeltas(outline, ends, tuple)
+		if err != nil {
+			t.Fatalf("allocating sparse expansion: %v", err)
+		}
+		x, y := make([]int64, len(outline)+4), make([]int64, len(outline)+4)
+		touched := make([]bool, len(outline)+4)
+		active, err := expandGvarSparseTupleDeltasInto(outline, ends, tuple, x, y, touched, nil, nil)
+		if err != nil {
+			t.Fatalf("reusable sparse expansion: %v", err)
+		}
+		got := make([]GlyphPoint, len(outline)+4)
+		for i := range got {
+			got[i] = GlyphPoint{X: int(x[i]), Y: int(y[i])}
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("reusable expansion = %#v, allocating expansion = %#v", got, want)
+		}
+		if !reflect.DeepEqual(active, []int{0, 1, 2}) {
+			t.Fatalf("active contours = %v, want [0 1 2]", active)
+		}
+	})
 	tests := []struct {
 		name    string
 		points  []GlyphPoint
