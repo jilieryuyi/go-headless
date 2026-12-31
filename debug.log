@@ -5,31 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   83ca6a788..6eacfa459  main       -> origin/main
-Updating 83ca6a788..6eacfa459
-Fast-forward
- DEVELOPMENT_PLAN.md | 19 +++++++++++++++++++
- page.go             | 10 ++++++----
- page_pipeline.go    | 16 ++++++++--------
- 3 files changed, 33 insertions(+), 12 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_pipeline.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEventsCoverDocumentAndReferencedResources|TestPageNetworkEventsReportFetchFailures|TestPageNetworkEventContextSubscriptionUnregisters|TestPageResourceTaskEvents.|TestPageResourceTasks.|TestPageWaitForResourceTasks.|TestResourceTaskTracker.)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageNetworkEventsCoverDocumentAndReferencedResources
---- PASS: TestPageNetworkEventsCoverDocumentAndReferencedResources (0.01s)
-=== RUN   TestPageNetworkEventsReportFetchFailures
---- PASS: TestPageNetworkEventsReportFetchFailures (0.00s)
-=== RUN   TestPageNetworkEventContextSubscriptionUnregisters
---- PASS: TestPageNetworkEventContextSubscriptionUnregisters (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s =====
 === RUN   TestPageEvalOverlapsNavigationAndUsesCommittedDocument
---- PASS: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (0.05s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.154s
+    page_test.go:6824: Eval completed before caller cancellation: goheadless: evaluate JavaScript: context deadline exceeded (since Eval start=5.0256394s, watcher signal=0s, request started=5.000433s, response written=5.000433s)
+--- FAIL: TestPageEvalOverlapsNavigationAndUsesCommittedDocument (5.03s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	5.096s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====

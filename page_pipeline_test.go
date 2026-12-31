@@ -27409,3 +27409,49 @@ func TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot(t *testin
 		t.Fatalf("WaitForResourceTasks without navigation = %#v, %v; want nil, nil", tasks, err)
 	}
 }
+
+func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testing.T) {
+	page := &Page{}
+	var networkCalls atomic.Int32
+	var resourceTaskCalls atomic.Int32
+	page.OnNetworkEvent(func(NetworkEvent) {
+		networkCalls.Add(1)
+	})
+	page.OnResourceTaskEvent(func(ResourceTaskEvent) {
+		resourceTaskCalls.Add(1)
+	})
+
+	// Eval owns jsMu for the duration of JavaScript execution. Observer
+	// snapshots must use their dedicated registry locks so resource startup
+	// and the network fetch preflight can proceed without waiting for Eval.
+	page.jsMu.Lock()
+	defer page.jsMu.Unlock()
+
+	done := make(chan error, 1)
+	go func() {
+		page.dispatchResourceTaskEvent(ResourceTaskEvent{
+			Type: ResourceTaskEventStarted,
+			Task: ResourceTaskSnapshot{ID: 1, State: "pending"},
+		})
+		done <- page.dispatchNetworkEvent(NetworkEvent{
+			Type:    NetworkEventRequestStarted,
+			Request: ResourceRequest{Kind: ResourceKindImage},
+		})
+	}()
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("dispatchNetworkEvent: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("observer dispatch blocked behind the Runtime lock")
+	}
+	if got := networkCalls.Load(); got != 1 {
+		t.Fatalf("network observer calls = %d, want 1", got)
+	}
+	if got := resourceTaskCalls.Load(); got != 1 {
+		t.Fatalf("resource task observer calls = %d, want 1", got)
+	}
+}
+

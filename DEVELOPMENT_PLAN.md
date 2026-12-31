@@ -40001,3 +40001,20 @@ Next focused command:
 go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetwork.*|TestPageResourceTask.*)$' -count=1 -v -timeout=180s
 ```
 
+## Eval/navigation observer-lock regression coverage — 2027-01-01
+
+- [x] Inspect the latest root listing: only `debug.log` is present (Blob SHA `606a29496d0ee50ef6b03b670a6698691c1fee2f`).
+- [x] Verify the overlap regression now passes in 0.05s after the dedicated observer locks were introduced; the entire actually matched subset passed in 0.154s.
+- [x] Correctly classify the prior command's coverage: its single-dot patterns for resource-task tests matched none of those tests, so resource-task observer behavior is not yet accepted as verified.
+- [x] Add a deterministic regression in the existing `page_pipeline_test.go` that holds `Page.jsMu` (the lock owned throughout Eval) while dispatching both resource-task and network observer events. It asserts both dispatch paths complete and invoke their callbacks without waiting for the Runtime lock.
+- [ ] Run the new lock-independence regression with all existing network observer, resource-task observer, tracker, and wait API tests using explicit wildcard patterns (`.*`, not a single dot).
+- [ ] Inspect all root `debug*.log` files after the run and correlate the log with the exact tested source commit. Ignore CI results.
+
+**Status:** IN PROGRESS — overlap behavior is verified; dedicated resource-task observer regression coverage is added but awaits local execution.
+
+**Next focused command:**
+
+```bash
+go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEvents.*|TestPageNetworkEventContext.*|TestPageResourceTask.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s
+```
+

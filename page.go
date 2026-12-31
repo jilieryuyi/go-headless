@@ -71,8 +71,6 @@ type Page struct {
 	onChange                         []func(*Document)
 	onRequest                        []func(*http.Request, *http.Response)
 	onRequestError                   []func(*http.Request, error)
-	networkObserverMu                sync.RWMutex
-	resourceTaskObserverMu           sync.RWMutex
 	onNetworkEvent                   []*pageNetworkObserver
 	onResourceTaskEvent              []*pageResourceTaskObserver
 	resourceProcessors               map[ResourceKind][]*pageResourceProcessor
@@ -5066,9 +5064,9 @@ func (p *Page) OnNetworkEvent(callback func(NetworkEvent)) {
 	}
 	observer := &pageNetworkObserver{callback: callback}
 	observer.active.Store(true)
-	p.networkObserverMu.Lock()
+	p.jsMu.Lock()
 	p.onNetworkEvent = append(p.onNetworkEvent, observer)
-	p.networkObserverMu.Unlock()
+	p.jsMu.Unlock()
 }
 
 // OnNetworkEventContext registers a network observer until ctx is canceled.
@@ -5089,14 +5087,14 @@ func (p *Page) OnNetworkEventContext(ctx context.Context, callback func(NetworkE
 	remove := func() {
 		once.Do(func() {
 			observer.active.Store(false)
-			p.networkObserverMu.Lock()
+			p.jsMu.Lock()
 			for i, registered := range p.onNetworkEvent {
 				if registered == observer {
 					p.onNetworkEvent = append(p.onNetworkEvent[:i], p.onNetworkEvent[i+1:]...)
 					break
 				}
 			}
-			p.networkObserverMu.Unlock()
+			p.jsMu.Unlock()
 		})
 	}
 	stop := context.AfterFunc(ctx, remove)
