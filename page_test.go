@@ -27032,6 +27032,7 @@ func TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing(t *tes
 		t.Fatalf("committed child content = %q, want replacement", got)
 	}
 }
+
 // cancelOnCloseResourceBody cancels a navigation after fetchResource has
 // snapshotted a response but before it returns control to the frame loader.
 type cancelOnCloseResourceBody struct {

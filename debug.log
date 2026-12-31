@@ -6,22 +6,28 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4dac98ec2..1e2d6327d  main       -> origin/main
-Updating 4dac98ec2..1e2d6327d
+   73ec0f6b1..a154c65d2  main       -> origin/main
+Updating 73ec0f6b1..a154c65d2
 Fast-forward
- DEVELOPMENT_PLAN.md | 9 +++++++++
- page.go             | 6 ++++++
- page_test.go        | 9 +++++++--
- 3 files changed, 22 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 12 ++++++++++++
+ page.go             |  6 +++++-
+ page_test.go        | 51 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 68 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing|TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport|TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing|TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus)$' -count=1 -v -timeout=180s =====
 === RUN   TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing
 --- PASS: TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing (0.01s)
+=== RUN   TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport
+--- PASS: TestChildFrameNavigationClassifiesCancellationDuringEmbeddedCSSImport (0.01s)
 === RUN   TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus
 --- PASS: TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.080s
+ok  	github.com/jilieryuyi/go-headless	0.085s
 
 ===== exit 0 =====
