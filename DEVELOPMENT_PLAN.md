@@ -7532,6 +7532,16 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Use exactly 65,535 region slots, the maximum representable ItemVariationData region-slot count, and assert the three residual terms combine to exactly one positive smallest subnormal after the large cancellation.
 - [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — added the mixed-sign subnormal regression in the existing nested ItemVariationStore test in `font_test.go` (commit `3be56ff6e`). The case uses 32,766 large positive and 32,766 matching negative deltas with three interleaved subnormal residual slots (+1, +1, -1), totaling exactly 65,535 slots. Expected result is `math.SmallestNonzeroFloat64`. Awaiting local validation; no production code or new test file was added. CI ignored.
+**Status:** VERIFIED — the only root `debug*.log` file was `debug.log` (Blob SHA `b824fcc70cc20b7ab2861a41b8d717c43e8cf310`, 25,551,247 bytes), collected by commit `839f44f30`. The log pull fast-forwarded from `76e4ef3c9` to `c321dc28b`; that commit includes Stage 4850 regression commit `3be56ff6e`. The focused ItemVariationStore test explicitly ran and passed `compensated_accumulation_combines_signed_subnormal_residuals_before_large_cancellation`. Gofmt, `go vet ./...`, focused and related Variation tests, and the full local JSONL suite all exited 0. Full suite: 18,708 run events, 18,712 pass events (including package-level pass events), 7 skips, 0 failures, and 0 malformed JSONL records. Full-suite window: 2026-12-31 11:06:34.592–11:07:09.209 +08:00. CI results ignored. No production code or new test file was added.
 
 **Acceptance:** Compensated accumulation retains the net result of multiple signed subnormal residuals even when they are accumulated while a large partial sum is present and the surrounding large contributions later cancel.
+
+
+## Font Stage 4851 — preserve negative net subnormal across mixed-sign accumulation (2026-12-31)
+
+- [ ] Add the complementary mixed-sign sequence (+1, -1, -1) to the existing ItemVariationStore cancellation regression in `font_test.go`.
+- [ ] Keep the same exact 65,535 region-slot boundary and large positive/negative cancellation blocks.
+- [ ] Assert the final result is exactly `-math.SmallestNonzeroFloat64`.
+- [ ] Run gofmt, focused and related Variation tests, `go vet ./...`, and the full local JSONL suite; inspect root `debug*.log` files and correlate test baseline. Ignore CI.
+
+**Status:** IN PROGRESS — coverage plan only; no Stage 4851 code has been committed yet. Reuses the existing test file and targets the opposite net sign from Stage 4850.
