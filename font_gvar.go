@@ -807,6 +807,9 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 	}
 	accumX := make([]float64, pointCount)
 	accumY := make([]float64, pointCount)
+	compensationX := make([]float64, pointCount)
+	compensationY := make([]float64, pointCount)
+	var exactCorrectionX, exactCorrectionY []big.Float
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
 		scalar, err := tuple.scalarAt(coordinates)
@@ -824,13 +827,13 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 			return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
 		}
 		for point, delta := range deltas {
-			accumX[point] += float64(delta.X) * scalar
-			accumY[point] += float64(delta.Y) * scalar
+			accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, delta.X, scalar)
+			accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, delta.Y, scalar)
 		}
 	}
 	result := make([]GlyphPoint, pointCount)
 	for point := range result {
-		dx, dy := math.Round(accumX[point]), math.Round(accumY[point])
+		dx, dy := roundGvarTupleDelta(accumX[point], compensationX[point], gvarCorrectionAt(exactCorrectionX, point)), roundGvarTupleDelta(accumY[point], compensationY[point], gvarCorrectionAt(exactCorrectionY, point))
 		if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
 			dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
 			return nil, errors.New("goheadless: accumulated composite gvar delta exceeds safe range")

@@ -49383,6 +49383,33 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 		t.Fatalf("composite varied point domain = %#v, want %#v", got, want)
 	}
 
+	t.Run("product residual survives cancellation in composite component points", func(t *testing.T) {
+		coordinate := 1.0 / 3.0
+		tuples := []decodedGvarTupleVariation{
+			{
+				peak: []float64{1}, allPoints: true,
+				xDeltas: []int16{3, 0, 0, 0, 0}, yDeltas: []int16{0, 0, 0, 0, 0},
+			},
+			{
+				peak: []float64{2 * coordinate}, start: []float64{0}, end: []float64{1},
+				intermediateRegion: true, allPoints: true,
+				xDeltas: []int16{1, 0, 0, 0, 0}, yDeltas: []int16{0, 0, 0, 0, 0},
+			},
+			{
+				peak: []float64{coordinate}, start: []float64{0}, end: []float64{1},
+				intermediateRegion: true, allPoints: true,
+				xDeltas: []int16{-1, 0, 0, 0, 0}, yDeltas: []int16{0, 0, 0, 0, 0},
+			},
+		}
+		got, err := applyGvarCompositeTupleVariations(1, tuples, []float64{coordinate})
+		if err != nil {
+			t.Fatalf("apply composite tuple deltas: %v", err)
+		}
+		if got[0].X != 0 {
+			t.Fatalf("composite component X delta = %d, want 0: exact accumulated delta is just below 0.5", got[0].X)
+		}
+	})
+
 	t.Run("shared decoded point indices remain read-only during composite application", func(t *testing.T) {
 		sharedPoints := []uint16{0, 2, 4, 5}
 		tuples := []decodedGvarTupleVariation{

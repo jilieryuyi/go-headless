@@ -7970,10 +7970,22 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Reproduce a half-integer rounding error where a rounded tuple product hides a residual that changes the final integer delta after cancellation.
 - [x] Add per-point X/Y Neumaier compensation and exact second-level residual accumulators, including FMA product residuals.
 - [x] Reuse the existing `font_test.go`; no new test file or dependency.
+- [x] Run `gofmt -w font_gvar.go font_test.go`; exit 0.
+- [x] Run the focused gvar tuple application and scalar regression tests; all selected tests passed, including the cancellation regression.
+- [x] Inspect every root-level `debug*.log` file and correlate the result with the tested commit. Only `debug.log` exists (Blob SHA `8e94efb68dab398e47444166df11eb692cb5751f`, 40,098 bytes); its pull advanced to `14f674019`, and the focused test passed. `go vet ./...` also exited 0.
+- [x] Ignore CI results.
+
+**Status:** COMPLETED. Production/test commit: `14f67401929f4ce431b06d9ee1c1fc7dbe2f506c`. Local validation log commit: `2bbb3c3f3cc83a0a26e50eeaf331e138d4beddab`.
+
+## Font Stage 4888 — preserve composite gvar tuple product and summation residuals (2026-12-31)
+
+- [x] Reuse the per-point compensation and exact residual helpers for composite component pseudo-points and phantom points.
+- [x] Round composite tuple accumulations only after combining product and summation residuals.
+- [x] Add a regression in the existing composite gvar integration test for cancellation-sensitive component-point deltas.
 - [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
-- [ ] Run the focused gvar tuple application and scalar regression tests.
-- [ ] Inspect all root-level `debug*.log` files and correlate the local result with the production commit. Ignore CI.
+- [ ] Run only the composite tuple application regression and its adjacent composite domain tests.
+- [ ] Inspect every root-level `debug*.log` file and correlate local validation with the production commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production code and regression test are ready for focused local validation.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. No new test file or dependency.
 
-**Acceptance:** For each gvar point coordinate, the tuple products and summation residuals are retained through cancellation and rounded directly to the final integer, so a residual cannot silently change a half-integer tie.
+**Acceptance:** Composite component pseudo-point and phantom-point deltas use the same residual-preserving accumulation contract as simple glyph outline points.
