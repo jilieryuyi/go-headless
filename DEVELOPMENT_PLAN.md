@@ -39403,6 +39403,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Extend the existing `page_pipeline_test.go` public task snapshot regression with an `X-Signature` secret and direct classification checks for underscore API-key, signature, token, and ordinary non-sensitive headers.
 - [ ] Run gofmt and focused task snapshot/event/credential-redaction/wait regressions against this source commit; inspect all root `debug*.log` and correlate Blob SHA/time with the exact tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** VERIFIED — root `debug.log` Blob SHA `69d043c9d3d61ccf9abaf7fb4413eb7012994e33` (4,578 bytes) records the source update through `e1ae8390209a07ce0272318f15d840a3d7f53dd4`, formatting exit 0, and all eight focused resource-task snapshot/event/credential-redaction/wait tests passing. The same log separately records 11 failures in a broad `go test -timeout=60s` run across page navigation cancellation and concurrent Page/Browser/BrowserContext cleanup tests; those are not attributed to this resource-header change and remain separate regressions to investigate.
 
 **Acceptance:** Public resource-task snapshots and events redact signature-bearing and underscore-form API-key request headers without redacting unrelated headers; internal request headers remain unchanged.
+
+
+## Resource Loading Stage 2AT — redact cookie-bearing request header variants (2027-01-01)
+
+- [x] Extend sensitive resource-task request-header classification to redact any header name containing `cookie`, including `Set-Cookie` and custom `X-Cookie` variants.
+- [x] Preserve underscore normalization and the existing authorization, token, secret, credential, signature, and API-key checks.
+- [x] Extend the existing `page_pipeline_test.go` public snapshot regression with Set-Cookie and X-Cookie values; assert both are redacted in public snapshots/events while the internal tracker retains their original values.
+- [ ] Run gofmt on `page_pipeline.go` and `page_pipeline_test.go`.
+- [ ] Run the focused resource-task credential-redaction, event, snapshot, and wait regressions against the new source commit; inspect all root `debug*.log` files and correlate Blob SHA/time with the exact tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. Production commit: `a02efb222aae2adb4e435caabf511e48b63b5687`; regression commit: `d8f4eb20135c40c7f8e7c7067e0dd698f9baeb1b`.
+
+**Acceptance:** Public resource-task snapshots and events redact standard and custom cookie-bearing request headers, while preserving unrelated headers and leaving the internal fetch request unchanged.
