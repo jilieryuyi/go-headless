@@ -40372,3 +40372,22 @@ go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLo
 gofmt -w browser.go page_pipeline_test.go
 go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
 ```
+
+
+## WithHeaders 校验器语法修复 — 2027-01-01
+
+- [x] 根据用户本地 gofmt/编译错误定位上一轮校验器生成时引号转义损坏，导致 `browser.go` 出现未终止 rune literal。
+- [x] 重写字段名 token 字符判断，使用 ASCII 数值表示 apostrophe 和 backtick，避免生成代码时再次发生模板字符串转义冲突。
+- [x] 保留 RFC 9110 token 字符集合、Header 值 CR/LF/NUL 拒绝、输入 map 拷贝和请求 Header 覆盖优先级。
+- [ ] 本地执行 gofmt 和 WithHeaders/资源 Header 聚焦测试。
+- [ ] 检查根目录 debug*.log（如有），忽略所有 CI 结果。
+
+**Status:** SYNTAX FIX COMMITTED; local validation pending.
+
+**Next focused command:**
+
+```bash
+git pull
+gofmt -w browser.go page_pipeline_test.go
+go test -p 1 . -run '^(TestWithHeadersCopiesAndValidatesInput|TestHTTPResourceLoaderAppliesConfiguredHeaders|TestHTTPResourceLoaderUsesChromeDefaultHeaders)$' -count=1 -v -timeout=120s
+```
