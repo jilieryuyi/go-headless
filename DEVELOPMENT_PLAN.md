@@ -39649,12 +39649,13 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Navigation Stage 15 — generation-first main-frame parser-script completion (2027-01-01)
 
+- [x] Recheck the navigation candidate generation after both resumable and non-resumable parser Runtime-session initialization returns; transfer any created Runtime owner to candidate cleanup before rejecting a superseded candidate.
 - [x] Reuse the established generation-first completion guard after parser-blocking script execution and add a main-frame-specific regression for a non-cooperative custom ScriptExecutor.
 - [x] Add a deterministic test in the existing `page_test.go`: block the first main-frame parser script, commit a replacement navigation with its own Runtime, release the stale executor with an ordinary error, and assert supersession classification plus preservation of the replacement Document, URL, and Runtime.
 - [ ] Run gofmt and the focused main-frame parser-script late-error regression together with the main-frame document parser, child-frame parser executor, and navigation observer supersession tests. Inspect root `debug*.log` and correlate the tested source SHA. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Code commits:** regression `eb2570f7c697d5fd264744274041a2250c0f6df7`; deterministic cleanup correction `145dbd0c67a1990cfcda72c7932b0486ec6f550e`; production completion guard is shared with Stage 14 (`d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and `c62f27403820b44ff182a08fb6b81ea80eab4031`).
+**Code commits:** production Runtime-session completion guard `20813e521705461a2061ae82db70a118ed0bcf58`; regression `eb2570f7c697d5fd264744274041a2250c0f6df7`; deterministic cleanup correction `145dbd0c67a1990cfcda72c7932b0486ec6f550e`; parser-blocking completion guard shared with Stage 14 (`d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and `c62f27403820b44ff182a08fb6b81ea80eab4031`).
 
 **Acceptance:** When a main-frame parser-blocking ScriptExecutor ignores cancellation and returns an ordinary error after a newer navigation commits, the old navigation reports supersession and cannot disturb the replacement Document or Runtime.
