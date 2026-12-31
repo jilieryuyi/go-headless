@@ -1937,11 +1937,13 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		return GlyphOutline{}, phantom, errors.New("goheadless: gvar outline point domain exceeds limit")
 	}
 	flat := make([]GlyphPoint, pointCount)
-	ends := make([]int, len(outline.Contours))
+	// Contour-end offsets are needed only by sparse tuples for IUP. All-points
+	// tuples and phantom-only sparse tuples can use the flattened point domain
+	// without allocating a contour-index workspace.
+	var ends []int
 	flatOffset := 0
-	for contourIndex, contour := range outline.Contours {
+	for _, contour := range outline.Contours {
 		flatOffset += copy(flat[flatOffset:], contour)
-		ends[contourIndex] = flatOffset
 	}
 	var accumX, accumY, compensationX, compensationY []float64
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
@@ -2001,6 +2003,12 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			continue
 		}
 		if sparseX == nil {
+			ends = make([]int, len(outline.Contours))
+			contourEnd := 0
+			for contourIndex, contour := range outline.Contours {
+				contourEnd += len(contour)
+				ends[contourIndex] = contourEnd
+			}
 			sparseX, sparseY = newGvarSparseDeltaBuffers(len(flat) + 4)
 			sparseTouched = make([]bool, len(flat)+4)
 			// A tuple cannot activate more contours than it has point

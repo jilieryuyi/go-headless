@@ -9148,3 +9148,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. The final output now exposes contour slices over the flattened copy and applies deltas in place to that copy. This removes one full outline-point allocation while preserving a separate owned result and the clipped contour boundaries. Stage 4960 remains IN PROGRESS: the currently inspected root log only ran the composite selector and did not execute its new simple-outline inactive-tuple regression.
 
 **Acceptance:** Varied outlines have one contiguous point allocation rather than separate flattened-input and output-point allocations; each contour remains capacity-clipped, returned points remain independent of caller input, and numerical/phantom results are unchanged.
+
+
+## Font Stage 4962 — defer GVAR contour-end workspace until sparse IUP is required (2026-12-31)
+
+- [x] Remove unconditional per-contour end-offset allocation from simple-outline tuple setup.
+- [x] Build contour-end offsets lazily only when a non-phantom sparse tuple needs contour lookup and IUP.
+- [x] Preserve the no-contour phantom-only expansion path with a nil contour-end slice and retain all-points tuple behavior.
+- [ ] Run formatting and focused outline/shared-IUP/composite tuple tests.
+- [ ] Inspect root-level `debug*.log` and correlate the run with the implementation commit; do not infer success from CI.
+
+**Status:** IN PROGRESS. All-points tuples no longer allocate or populate a contour-end workspace. Sparse tuples that need IUP still construct the same strictly increasing contour-end offsets immediately before their first sparse expansion. Phantom-only sparse tuples continue through the fixed-size path without contour metadata.
+
+**Acceptance:** Existing all-points, sparse-IUP, phantom-only, contour-boundary, and validation behavior remains unchanged; contour-end storage is allocated only for sparse tuples operating on a non-empty outline.
