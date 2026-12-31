@@ -34772,8 +34772,7 @@ func TestDeltaSetIndexMapReadersRejectEveryTruncatedEntrySuffix(t *testing.T) {
 
 // TestDeltaSetIndexMapCountLimitsMatchAvarDecoder checks that the
 // allocation-free avar map preflight and decoder enforce the shared encoded
-// entry limit,
-// including the full-width format 1 count field.
+// entry limit, including the full-width format 1 count field.
 func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 	for _, format := range []byte{0, 1} {
 		for _, count := range []uint32{maxFvarAxes, maxFvarAxes + 1, maxDeltaSetIndexMapEntries, maxDeltaSetIndexMapEntries + 1} {
@@ -34809,8 +34808,8 @@ func TestDeltaSetIndexMapCountLimitsMatchAvarDecoder(t *testing.T) {
 	}
 
 	// The generic HVAR/VVAR reader retains the wider 16-bit glyph-map limit;
-	// avar's axis-index map shares the same bounded encoded-entry limit. Use four-byte
-	// entries so the final glyph exercises both full-width packed indices.
+	// avar's axis-index map shares the same bounded encoded-entry limit. Use
+	// four-byte entries so the final glyph exercises both full-width packed indices.
 	generic := []byte{1, 0x3f, 0, 1, 0, 0}
 	generic = append(generic, make([]byte, (1<<16)*4)...)
 	lastEntry := len(generic) - 4
