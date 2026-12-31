@@ -76534,6 +76534,35 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumDoesNotMutateInput(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		value *big.Rat
+	}{
+		{name: "normal", value: new(big.Rat).SetFrac(big.NewInt(7), big.NewInt(3))},
+		{name: "subnormal", value: new(big.Rat).SetFrac(big.NewInt(-3), new(big.Int).Lsh(big.NewInt(1), 1076))},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+			input.SetRat(tc.value)
+			before := new(big.Float).Copy(input)
+			beforeAccuracy := input.Acc()
+
+			_ = roundExactFloat64Sum(input)
+
+			if input.Cmp(before) != 0 ||
+				input.Signbit() != before.Signbit() ||
+				input.Prec() != before.Prec() ||
+				input.Mode() != before.Mode() ||
+				input.Acc() != beforeAccuracy {
+				t.Fatalf("roundExactFloat64Sum mutated input: got %s (prec=%d mode=%v accuracy=%v), want %s (prec=%d mode=%v accuracy=%v)",
+					input.Text('p', 0), input.Prec(), input.Mode(), input.Acc(),
+					before.Text('p', 0), before.Prec(), before.Mode(), beforeAccuracy)
+			}
+		})
+	}
+}
+
 func TestRoundExactFloat64SumRoundsNonzeroSubnormalUnderflow(t *testing.T) {
 	for _, sign := range []int64{1, -1} {
 		for _, tc := range []struct {
