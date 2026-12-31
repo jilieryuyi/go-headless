@@ -1988,7 +1988,12 @@ func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, outline
 		previousPoint := -1
 		for _, encodedPoint := range tuple.points {
 			point := int(encodedPoint)
-			if point >= outlinePointCount || point == previousPoint {
+			// Sparse point indices are sorted. Once the phantom domain
+			// begins, no later entry can contribute another active contour.
+			if point >= outlinePointCount {
+				break
+			}
+			if point == previousPoint {
 				continue
 			}
 			uniqueOutlinePoints++
