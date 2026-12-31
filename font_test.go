@@ -48726,9 +48726,9 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 		if !reflect.DeepEqual(touched[:len(outline)], []bool{false, false, false, false, false, true}) {
 			t.Fatalf("touched flags after contiguous reset = %v", touched[:len(outline)])
 		}
-		if !reflect.DeepEqual(x[:len(outline)], []int64{0, 0, 0, 0, 9, 9}) ||
-			!reflect.DeepEqual(y[:len(outline)], []int64{0, 0, 0, 0, 7, 7}) {
-			t.Fatalf("deltas after contiguous reset = X:%v Y:%v", x[:len(outline)], y[:len(outline)])
+		if !reflect.DeepEqual(x[:len(outline)], []int64{9, 9, 9, 9, 9, 9}) ||
+			!reflect.DeepEqual(y[:len(outline)], []int64{7, 7, 7, 7, 7, 7}) {
+			t.Fatalf("deltas after contiguous reset and single-anchor IUP = X:%v Y:%v", x[:len(outline)], y[:len(outline)])
 		}
 	})
 	t.Run("phantom-only previous tuple skips outline reset work", func(t *testing.T) {
