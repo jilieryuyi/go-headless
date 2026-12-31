@@ -48037,6 +48037,22 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			want:   []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10}, {X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10}, {}, {}, {}, {}},
 		},
 		{
+			name: "sparse tuple skips untouched contours while interpolating the active contour",
+			points: []GlyphPoint{
+				{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10},
+				{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10},
+				{X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10},
+			},
+			ends:  []int{3, 6, 9},
+			tuple: &decodedGvarTupleVariation{points: []uint16{3, 5}, xDeltas: []int16{0, 20}, yDeltas: []int16{0, 10}},
+			want: []GlyphPoint{
+				{}, {}, {},
+				{X: 0, Y: 0}, {X: 10, Y: 5}, {X: 20, Y: 10},
+				{}, {}, {},
+				{}, {}, {}, {},
+			},
+		},
+		{
 			name: "X and Y interpolate against their own original coordinates",
 			points: []GlyphPoint{
 				{X: 0, Y: 0}, {X: 5, Y: 30}, {X: 20, Y: 40},
