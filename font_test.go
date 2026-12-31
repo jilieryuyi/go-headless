@@ -24862,10 +24862,17 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 
 	// Use a non-zero peak: a zero-peak axis is intentionally ignored by
 	// OpenType VariationRegion scalar evaluation.
-	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
+	// Keep the large base contributions at scalar 1.0, and use a
+	// separate region whose scalar is 1/640 for the final halfway product.
+	regions := []variationRegion{
+		{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}},
+		{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
+	}
+	regionIndices := make([]uint16, baseSlots+1)
+	deltas := make([]int32, baseSlots+1)
 	store := &itemVariationStore{
 		AxisCount: 1,
-		Regions:   []variationRegion{region},
+		Regions:   regions,
 		Data: []itemVariationData{{
 			RegionIndices: []uint16{0},
 			Deltas:        [][]int32{{-3}},
@@ -76294,7 +76301,7 @@ func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 		regionIndices[i] = 0
 		deltas[i] = maxDelta
 	}
-	regionIndices[baseSlots] = 0
+	regionIndices[baseSlots] = 1
 	deltas[baseSlots] = 5
 
 	store := &itemVariationStore{
