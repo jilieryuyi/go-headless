@@ -6,22 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   aaea6a1b9..246bf2380  main       -> origin/main
-Updating aaea6a1b9..246bf2380
+   ee6a55a28..86d6cd6fe  main       -> origin/main
+Updating ee6a55a28..86d6cd6fe
 Fast-forward
- DEVELOPMENT_PLAN.md   | 12 ++++++++++++
- page_lifecycle.go     | 44 ++++++++++++++++++++++++++++++++++++++------
- page_pipeline_test.go | 38 ++++++++++++++++++++++++++++++++++++++
- 3 files changed, 88 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md |  4 ++--
+ page_lifecycle.go   | 12 ++++++++++--
+ 2 files changed, 12 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestPageLifecycleReentrantEventsPreserveObserverOrder$' -count=1 -v -timeout=180s =====
 === RUN   TestPageLifecycleReentrantEventsPreserveObserverOrder
-    page_pipeline_test.go:25126: lifecycle callback order = [first:navigation-started second:navigation-started first:navigation-started second:navigation-started first:dom-content-loaded second:dom-content-loaded], want [first:navigation-started second:navigation-started first:dom-content-loaded second:dom-content-loaded]
---- FAIL: TestPageLifecycleReentrantEventsPreserveObserverOrder (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.109s
-FAIL
+--- PASS: TestPageLifecycleReentrantEventsPreserveObserverOrder (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.116s
 
-===== exit 1 =====
+===== exit 0 =====
