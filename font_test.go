@@ -79030,3 +79030,73 @@ func TestWithSFNTFontConfiguresMatchedTextBackends(t *testing.T) {
 		t.Fatalf("configured TextRasterizer = %#v; want SFNTRasterizer using supplied font", cfg.renderConfig.TextRasterizer)
 	}
 }
+
+
+func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
+	if _, err := NewSFNTFontSet(); err == nil {
+		t.Fatal("NewSFNTFontSet accepted an empty font list")
+	}
+	if _, err := NewSFNTFontSet(nil); err == nil {
+		t.Fatal("NewSFNTFontSet accepted a nil font")
+	}
+	first, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	second, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(DejaVu Sans): %v", err)
+	}
+	set, err := NewSFNTFontSet(first, second)
+	if err != nil {
+		t.Fatalf("NewSFNTFontSet: %v", err)
+	}
+
+	// Find a scalar that the first font does not cover but the second does,
+	// rather than baking a font-version-specific Unicode coverage assumption
+	// into the regression.
+	var fallbackRune rune
+	for candidate := rune(0x80); candidate <= 0x10ffff; candidate++ {
+		if candidate >= 0xd800 && candidate <= 0xdfff {
+			continue
+		}
+		firstGlyph, firstErr := first.GlyphIndex(candidate)
+		secondGlyph, secondErr := second.GlyphIndex(candidate)
+		if firstErr == nil && secondErr == nil && firstGlyph == 0 && secondGlyph != 0 {
+			fallbackRune = candidate
+			break
+		}
+	}
+	if fallbackRune == 0 {
+		t.Fatal("font fixtures have no discoverable fallback-only Unicode scalar")
+	}
+
+	text := string(fallbackRune)
+	got, err := set.ShapeText(text, TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText fallback rune U+%04X: %v", fallbackRune, err)
+	}
+	want, err := (SFNTShaper{Font: second}).ShapeText(text, TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("shape fallback reference: %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("fallback shaping = %#v, want second-font shaping %#v", got, want)
+	}
+	if _, err := set.RasterizeShapedText(text, TextStyle{FontSize: "16px"}, got); err != nil {
+		t.Fatalf("RasterizeShapedText fallback rune U+%04X: %v", fallbackRune, err)
+	}
+
+	// Earlier candidates retain priority whenever they cover the complete run.
+	latin, err := set.ShapeText("Go", TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText with first font: %v", err)
+	}
+	firstLatin, err := (SFNTShaper{Font: first}).ShapeText("Go", TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("shape first-font reference: %v", err)
+	}
+	if !reflect.DeepEqual(latin, firstLatin) {
+		t.Fatalf("first-font selection = %#v, want %#v", latin, firstLatin)
+	}
+}
