@@ -7884,3 +7884,14 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `869965641197a33fba51b1f8974ce15bbe9632cf`. The matrix covers 2 adjacent sides × 2 signs × 4 input rounding modes = 16 leaf combinations. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Exact values immediately below and above half of the minimum subnormal round to signed zero or the signed minimum subnormal as expected, independently of input rounding-mode metadata.
+
+**Local validation:** VERIFIED from root `debug.log` (Blob `0e062c44e1e720e6c854679ed12b24ab60e4dec2`, 25,803,192 bytes), recorded in debug commit `38057d21fd6c4efd8efef364a88118b438533449`. The log pulled `main` from `1413286db` to `b0e93512d`, which includes test commit `869965641197a33fba51b1f8974ce15bbe9632cf`. `gofmt -w font_test.go`, `go vet ./...`, and the full `go test -p 1 ./... -json -timeout=300s` each exited 0. The full JSONL suite recorded 19,167 run events, 19,171 pass events, 7 skips, and 0 failures. The Stage 4881 parent and all 16 leaf cases appeared and passed in the full-suite run. A separate Stage 4881 focused command and a combined command including Stage 4881 were not present in this log; full-suite coverage is the validation basis. CI ignored.
+
+## Font Stage 4882 — verify zero/subnormal neighbors across input precisions (2026-12-31)
+
+- [x] Extend the existing `font_test.go` exact-rounding coverage for quarter- and three-quarter-minimum-subnormal values across input precisions 53, 64, and `exactFloat64SumPrecision`, both signs, and all four input rounding modes.
+- [ ] Run gofmt, the focused Stage 4882 regression, combined Stage 4881–4882 and earlier exact-rounding regressions, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `7cfdbc23258cce8314f75b591819bfdd56e71b27`. The matrix covers 3 input precisions × 2 adjacent values × 2 signs × 4 input rounding modes = 48 leaf combinations. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** The exact quarter- and three-quarter-unit values round to signed zero or signed minimum subnormal consistently at every tested precision, independently of input rounding-mode metadata.
