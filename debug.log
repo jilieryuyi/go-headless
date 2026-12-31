@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ae0b0a2db..280ab5f7a  main       -> origin/main
-Updating ae0b0a2db..280ab5f7a
+   9f13f8337..b99ea7353  main       -> origin/main
+Updating 9f13f8337..b99ea7353
 Fast-forward
- DEVELOPMENT_PLAN.md | 30 +++++++++++++++++++------
- font_gvar.go        | 64 ++++++++++++++++++++++++++++++++++++++++++++++++-----
- 2 files changed, 82 insertions(+), 12 deletions(-)
+ DEVELOPMENT_PLAN.md | 23 +++++++++++++++++++----
+ font_gvar.go        | 15 +++++++++++----
+ 2 files changed, 30 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
@@ -44,7 +44,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.01s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
@@ -133,7 +133,7 @@ Fast-forward
 === RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	5.968s
+ok  	github.com/jilieryuyi/go-headless	1.395s
 
 ===== exit 0 =====
 
