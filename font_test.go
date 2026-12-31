@@ -78969,6 +78969,8 @@ func TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples(t *testin
 	var correctionX, correctionY gvarExactCorrectionWorkspace
 	addGvarExactCorrection(&correctionX, 4, 2, math.Ldexp(1, -54))
 	addGvarExactCorrection(&correctionY, 4, 3, -math.Ldexp(1, -55))
+	compactCorrectionX := correctionX.values
+	compactCorrectionY := correctionY.values
 	wideX, wideY, wideCompX, wideCompY := promoteGvarTupleAccumulatorBuffers(
 		2, compactX, compactY, compactCompX, compactCompY, &correctionX, &correctionY)
 	if len(wideX) != 6 || len(wideY) != 6 || len(wideCompX) != 6 || len(wideCompY) != 6 {
@@ -78977,9 +78979,9 @@ func TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples(t *testin
 	if correctionX.values[4].Sign() == 0 || correctionY.values[5].Sign() == 0 {
 		t.Fatal("promotion did not preserve exact phantom corrections at glyph-wide indices")
 	}
-	correctionX.values[4].SetInt64(0)
-	correctionY.values[5].SetInt64(0)
-	if wideCorrectionX := gvarCorrectionAt(correctionX.values, 4); wideCorrectionX != nil && wideCorrectionX.Sign() != 0 {
-		t.Fatal("mutating compact correction unexpectedly changed promoted correction storage")
+	compactCorrectionX[2].SetInt64(0)
+	compactCorrectionY[3].SetInt64(0)
+	if correctionX.values[4].Sign() == 0 || correctionY.values[5].Sign() == 0 {
+		t.Fatal("promoted exact corrections share mutable storage with compact corrections")
 	}
 }
