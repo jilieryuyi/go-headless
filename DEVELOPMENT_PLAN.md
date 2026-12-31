@@ -39142,6 +39142,10 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve request identity/order metadata in task snapshots and assign stable monotonically increasing task IDs within a navigation.
 - [x] Record pending, completed, failed, and canceled outcomes; retain redacted error text for failed/canceled tasks.
 - [x] Add regressions in the existing `page_pipeline_test.go` for success, transport failure, and cancellation outcomes.
-- [ ] Run gofmt and the focused resource-task/lifecycle regressions; inspect all root `debug*.log` and correlate the run with the exact source commit. Ignore CI.
+- [x] Verify the first task-tracking increment against source commit `59181e8a084fd3be0aa6a9f0592c9d035855f135`: the 2027-01-01 root `debug.log` shows all five focused resource/lifecycle tests passing.
+- [x] Add context-aware idle coordination with a pending-task counter and change-notification channel; ensure each task completion decrements exactly once.
+- [x] Make the main navigation wait for all registered resource fetch tasks to finish before entering ReadyToCommit.
+- [x] Add wait-all, partial-completion, and context-cancellation regressions in the existing `page_pipeline_test.go`.
+- [ ] Run gofmt and the focused resource-task/lifecycle regressions against the current source revision; inspect all root `debug*.log` and correlate the run with the exact commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending. The tracker is carried by the navigation context, so existing fetch paths automatically participate without duplicating task registration in each resource-kind branch. This is the first increment of the resource-task framework; the next increment will expose safe per-navigation task observation and completion coordination before parser/decoder adapters are added.
+**Status:** IMPLEMENTED; second-increment local verification pending. The first increment is verified. Task completion is now coordinated at the navigation commit boundary, providing a stable point for subsequent resource decoding/parsing stages.
