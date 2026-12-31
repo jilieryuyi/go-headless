@@ -1651,8 +1651,16 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		clear(x[start:end])
 		clear(y[start:end])
 	}
+	previousResetPoint := -1
 	for _, point := range resetPoints {
 		index := int(point)
+		// Decoded sparse indices are nondecreasing. Repeated indices are
+		// valid and their deltas were already combined during expansion, so
+		// clear each previous explicit anchor's touched flag only once.
+		if index == previousResetPoint {
+			continue
+		}
+		previousResetPoint = index
 		if index >= len(outlinePoints) {
 			if index >= pointCount {
 				return activeContours, errors.New("goheadless: invalid sparse gvar reset point")
