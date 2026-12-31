@@ -47756,6 +47756,38 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("cancelled duplicate anchor phantom deltas = %#v, want %#v", phantom, wantPhantom)
 		}
 	})
+	t.Run("mixed sequences classify cancelled duplicate outline anchors as phantom-only", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 10, Y: 20, OnCurve: true},
+			{X: 30, Y: 40},
+		}}}
+		sparse := decodedGvarTupleVariation{
+			peak: []float64{1}, points: []uint16{0, 0, 2},
+			xDeltas: []int16{7, -7, 5}, yDeltas: []int16{9, -9, -3},
+		}
+		if gvarSparseTupleHasNonzeroOutlineDelta(&sparse, 2) {
+			t.Fatal("cancelled duplicate outline anchors unexpectedly require IUP")
+		}
+		tuples := []decodedGvarTupleVariation{
+			{
+				peak: []float64{0.5}, allPoints: true,
+				xDeltas: []int16{0, 0, 0, 0, 0, 0},
+				yDeltas: []int16{0, 0, 0, 0, 0, 0},
+			},
+			sparse,
+		}
+		got, phantom, err := applyGvarTupleVariationsToOutline(outline, tuples, []float64{1})
+		if err != nil {
+			t.Fatalf("apply mixed tuples with cancelled duplicate anchors: %v", err)
+		}
+		if !reflect.DeepEqual(got, outline) {
+			t.Fatalf("cancelled duplicate anchors changed outline: got %#v, want %#v", got, outline)
+		}
+		wantPhantom := [4]GlyphPoint{{X: 5, Y: -3}, {}, {}, {}}
+		if phantom != wantPhantom {
+			t.Fatalf("phantom deltas = %#v, want %#v", phantom, wantPhantom)
+		}
+	})
 	t.Run("mixed all-points and phantom-only sparse tuples keep the glyph-wide accumulator", func(t *testing.T) {
 		outline := GlyphOutline{Contours: [][]GlyphPoint{{
 			{X: 10, Y: 20, OnCurve: true},
