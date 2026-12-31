@@ -24953,7 +24953,7 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 			storeData := make([]byte, 18)
 			binary.BigEndian.PutUint16(storeData[0:], itemVariationStoreFormat)
 			binary.BigEndian.PutUint32(storeData[2:], 8)
-			binary.BigEndian.PutUint16(storeData[8:], 1) // one axis
+			binary.BigEndian.PutUint16(storeData[8:], 1)  // one axis
 			binary.BigEndian.PutUint16(storeData[10:], 1) // one region
 			binary.BigEndian.PutUint16(storeData[12:], uint16(tc.start))
 			binary.BigEndian.PutUint16(storeData[14:], uint16(tc.peak))
