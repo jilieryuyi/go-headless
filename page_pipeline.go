@@ -4101,6 +4101,21 @@ const (
 	resourceTaskCanceled
 )
 
+func (state resourceTaskState) String() string {
+	switch state {
+	case resourceTaskPending:
+		return "pending"
+	case resourceTaskCompleted:
+		return "completed"
+	case resourceTaskFailed:
+		return "failed"
+	case resourceTaskCanceled:
+		return "canceled"
+	default:
+		return "unknown"
+	}
+}
+
 type resourceTaskSnapshot struct {
 	ID      uint64
 	Request ResourceRequest
