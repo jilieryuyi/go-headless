@@ -8958,6 +8958,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run only `TestOpenTypeGvarTupleDeltaExpansion` and the closely related tuple-application test.
 - [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. Reusable sparse workspaces now size both active-contour slices for the largest sparse tuple remaining from the first sparse expansion, rather than using only that first tuple's sparse point count. The capacity is bounded by the number of glyph contours and excludes all-points tuples.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `2c6ec841d0ce713d2ae171101aaa3becd9d5a489`) confirms the local pull through `6e65b9d0f`, formatting, `go vet ./...`, and the focused GVAR tuple expansion/application/shared-IUP selectors all exit 0. The reusable buffers are sized for the largest remaining sparse tuple, bounded by contour count and excluding all-points tuples.
 
 **Acceptance:** The reusable active-contour buffers can hold every possible active contour for any remaining sparse tuple without growth, while reserving no more than the glyph contour count. Existing sparse expansion, tuple ordering, IUP, duplicate-index, and phantom-point behavior remain unchanged.
+
+
+## Font Stage 4950 — share backing storage between reusable active-contour lists (2026-12-31)
+
+- [x] Inspect the reusable sparse tuple lifecycle and confirm the previous-tuple reset list and current-tuple active list must remain disjoint while alternating.
+- [x] Allocate one bounded integer backing array and partition it into two non-overlapping capacity windows, replacing two independent backing allocations.
+- [x] Preserve the existing maximum-remaining-sparse-tuple capacity bound and slice-swap lifecycle.
+- [x] Add coverage in the existing `TestOpenTypeGvarTupleDeltaExpansion` for independent contents, capacity bounds, and zero-capacity behavior.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only the focused GVAR tuple expansion and tuple-application selectors.
+- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. The reusable active-contour buffers now occupy separate windows in one backing allocation. The two lists remain non-overlapping so the reset list can be read while the current tuple's active contours are collected; the existing slice swap remains unchanged.
+
+**Acceptance:** The two reusable contour lists each retain the full computed capacity, never overlap, and can be swapped without corrupting previous/current tuple state. Zero-capacity glyph domains remain safe, and GVAR expansion and IUP behavior remain unchanged.
