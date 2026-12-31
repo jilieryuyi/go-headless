@@ -8132,7 +8132,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Change simple-glyph tuple expansion delta work arrays from int32 to int64 so repeated sparse point entries cannot wrap before IUP interpolation.
 - [x] Add a wide-delta IUP contour path that retains the existing cyclic interval behavior and uses exact big.Int interpolation for the wide endpoint values.
 - [x] Check platform-int bounds before converting expanded deltas into GlyphPoint values.
-- [x] Add a 70,000-entry repeated-point regression in the existing `font_test.go`, covering exact 64-bit output and deterministic 32-bit range rejection.
+- [x] Add a 70,000-entry repeated-point regression in the existing `font_test.go`, covering exact 64-bit output, deterministic 32-bit range rejection, and a wide IUP midpoint interpolation.
 - [x] Keep changes in the existing font implementation and test files; no new test file.
 - [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
 - [ ] Run `TestOpenTypeGvarTupleApplicationToOutline` and the focused IUP contour interpolation test.
