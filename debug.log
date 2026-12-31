@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e27384f93..f25e88f91  main       -> origin/main
-Updating e27384f93..f25e88f91
+   4343a5d79..fd4071efa  main       -> origin/main
+Updating 4343a5d79..fd4071efa
 Fast-forward
- DEVELOPMENT_PLAN.md | 17 ++++++++++++++++-
- font_gvar.go        | 15 ++++++---------
- 2 files changed, 22 insertions(+), 10 deletions(-)
+ DEVELOPMENT_PLAN.md | 20 +++++++++++++++++---
+ font_gvar.go        |  9 +++++----
+ 2 files changed, 22 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
@@ -142,6 +142,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.087s
+ok  	github.com/jilieryuyi/go-headless	0.083s
 
 ===== exit 0 =====
