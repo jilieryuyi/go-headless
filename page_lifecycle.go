@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"sync/atomic"
 )
@@ -112,16 +113,21 @@ func (p *Page) LifecycleState() PageLifecycleState {
 // return after enqueueing while the active dispatcher delivers its event. Callbacks
 // run without Page or registry locks held, and each callback is panic-isolated.
 func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
+	unregister, _ := p.addLifecycleObserver(callback)
+	return unregister
+}
+
+// addLifecycleObserver reports whether the observer was accepted. Keeping the
+// acceptance result lets wait APIs distinguish a closed Page from a live Page
+// whose next event has not arrived yet.
+func (p *Page) addLifecycleObserver(callback func(PageLifecycleEvent)) (func(), bool) {
 	if p == nil || callback == nil {
-		return func() {}
+		return func() {}, false
 	}
 	p.lifecycle.mu.Lock()
 	if p.lifecycle.state == PageLifecycleClosed {
-		// PageClosed is terminal. A subscription created after the terminal
-		// event has been accepted cannot observe any future lifecycle event,
-		// so do not retain an unreachable callback on the closed Page.
 		p.lifecycle.mu.Unlock()
-		return func() {}
+		return func() {}, false
 	}
 	p.lifecycle.nextObserverID++
 	id := p.lifecycle.nextObserverID
@@ -132,8 +138,6 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 	var once sync.Once
 	return func() {
 		once.Do(func() {
-			// Deactivate before taking the registry lock so callbacks already
-			// captured by a queued dispatch can be skipped immediately.
 			observer.active.Store(false)
 			p.lifecycle.mu.Lock()
 			for i := range p.lifecycle.observers {
@@ -144,7 +148,7 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 			}
 			p.lifecycle.mu.Unlock()
 		})
-	}
+	}, true
 }
 
 // OnLifecycleEventContext registers a lifecycle observer until ctx is canceled.
@@ -339,5 +343,70 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 			p.lifecycle.pendingDispatchHead = 0
 		}
 		p.lifecycle.mu.Unlock()
+	}
+}
+
+
+// ErrPageLifecycleClosed is returned when a lifecycle wait cannot be satisfied
+// because the Page has already reached its terminal PageClosed state.
+var ErrPageLifecycleClosed = errors.New("goheadless: Page lifecycle is closed")
+
+// ErrInvalidPageLifecycleEvent is returned when a wait is requested for an
+// unknown lifecycle event type.
+var ErrInvalidPageLifecycleEvent = errors.New("goheadless: invalid Page lifecycle event type")
+
+// WaitForLifecycleEvent waits for the next matching lifecycle event. Waiting is
+// future-oriented: events emitted before the call are not replayed. The wait is
+// canceled when ctx is canceled, and returns ErrPageLifecycleClosed if PageClosed
+// occurs before the requested event. A nil context is rejected.
+func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycleEventType) (PageLifecycleEvent, error) {
+	if p == nil {
+		return PageLifecycleEvent{}, ErrPageLifecycleClosed
+	}
+	if ctx == nil {
+		return PageLifecycleEvent{}, errors.New("goheadless: lifecycle wait context must not be nil")
+	}
+	switch eventType {
+	case PageLifecycleNavigationStarted,
+		PageLifecycleDOMContentLoaded,
+		PageLifecycleLoadCompleted,
+		PageLifecycleNavigationFailed,
+		PageLifecycleNavigationCanceled,
+		PageLifecycleNavigationSuperseded,
+		PageLifecyclePageClosing,
+		PageLifecyclePageClosed:
+	default:
+		return PageLifecycleEvent{}, ErrInvalidPageLifecycleEvent
+	}
+	if err := ctx.Err(); err != nil {
+		return PageLifecycleEvent{}, err
+	}
+	type waitResult struct {
+		event PageLifecycleEvent
+		err   error
+	}
+	result := make(chan waitResult, 1)
+	unregister, accepted := p.addLifecycleObserver(func(event PageLifecycleEvent) {
+		if event.Type == eventType {
+			result <- waitResult{event: event}
+			return
+		}
+		if event.Type == PageLifecyclePageClosed {
+			result <- waitResult{err: ErrPageLifecycleClosed}
+		}
+	})
+	if !accepted {
+		return PageLifecycleEvent{}, ErrPageLifecycleClosed
+	}
+	stop := context.AfterFunc(ctx, unregister)
+	defer func() {
+		stop()
+		unregister()
+	}()
+	select {
+	case outcome := <-result:
+		return outcome.event, outcome.err
+	case <-ctx.Done():
+		return PageLifecycleEvent{}, ctx.Err()
 	}
 }
