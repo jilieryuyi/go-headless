@@ -6,26 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   366e51d47..bb23196ad  main       -> origin/main
-Updating 366e51d47..bb23196ad
+   e29a1e1f5..1867e4220  main       -> origin/main
+Updating e29a1e1f5..1867e4220
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 ++++++++++++++++++++
- font_raster.go      |  8 +++++++-
- font_test.go        |  7 +++++++
- 3 files changed, 34 insertions(+), 1 deletion(-)
+ DEVELOPMENT_PLAN.md | 18 ++++++++++++++++++
+ font_test.go        |  2 +-
+ 2 files changed, 19 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.|TestSFNTShaper.)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTRasterizer
-    font_test.go:4110: positioned mask=<nil> err=goheadless: invalid glyph location data
---- FAIL: TestSFNTRasterizer (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.089s
-FAIL
+--- PASS: TestSFNTRasterizer (0.11s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.186s
 
-===== exit 1 =====
+===== exit 0 =====
