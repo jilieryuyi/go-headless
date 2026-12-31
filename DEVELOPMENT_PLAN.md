@@ -39946,3 +39946,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Next focused command:**
 `go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
+
+
+## Eval cancellation — capture Runtime interruption diagnostics — 2027-01-01
+
+- [x] Read the latest root `debug.log`: the focused Eval/navigation test still returned `context deadline exceeded` after about 5.03 seconds, despite the watcher-readiness handshake in `c1ce39f`.
+- [x] Confirmed `Page.Eval` passes the original caller context separately from the five-second execution-deadline context, and the Runtime owner subscribes directly to the caller's `Done` channel.
+- [x] Confirmed the JavaScript VM checks its atomic interruption flag during instruction execution and returns an uncatchable interruption error.
+- [x] Added failure-only diagnostics to the existing `page_test.go` test: caller-context subscription count and a bounded goroutine dump. Kept the test in its existing file.
+- [ ] Use the next local failure's goroutine stacks and subscription count to identify whether cancellation is not reaching the owner watcher, whether `Runtime.Interrupt` is not being delivered, or whether the VM is not observing it. Do not change production interruption semantics without distinguishing these cases.
+- [ ] Re-read all root `debug*.log` files after the next run; only `debug.log` was visible in this round.
+
+Status: IN_PROGRESS — root cause not yet isolated; no production fix is claimed.
+
+Next focused command:
+
+```bash
+go test -p 1 . -run '^TestPageEvalOverlapsNavigationAndUsesCommittedDocument$' -count=1 -v -timeout=180s
+```
