@@ -76534,6 +76534,37 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumRoundsNonzeroSubnormalUnderflow(t *testing.T) {
+	for _, sign := range []int64{1, -1} {
+		for _, tc := range []struct {
+			name      string
+			numerator int64
+			wantBits  uint64
+		}{
+			{name: "below half minimum subnormal rounds to signed zero", numerator: 1, wantBits: 0},
+			{name: "above half minimum subnormal rounds to minimum subnormal", numerator: 3, wantBits: 1},
+		} {
+			t.Run(fmt.Sprintf("sign_%d/%s", sign, tc.name), func(t *testing.T) {
+				// Express one-quarter and three-quarters of the minimum
+				// subnormal as exact rationals, avoiding float64 fixture rounding.
+				units := new(big.Rat).SetFrac(big.NewInt(tc.numerator), big.NewInt(4))
+				exact := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+				exact.SetRat(units)
+				exact.SetMantExp(exact, -1074)
+				wantBits := tc.wantBits
+				if sign < 0 {
+					exact.Neg(exact)
+					wantBits |= uint64(1) << 63
+				}
+				got := roundExactFloat64Sum(exact)
+				if bits := math.Float64bits(got); bits != wantBits {
+					t.Fatalf("nonzero underflow result = %016x, want %016x", bits, wantBits)
+				}
+			})
+		}
+	}
+}
+
 func TestRoundExactFloat64SumPreservesInfinity(t *testing.T) {
 	for _, tc := range []struct {
 		name string
