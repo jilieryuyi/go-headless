@@ -39027,9 +39027,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Deactivate an observer before removing it from the registry; queued snapshots skip callbacks that have not started.
 - [x] Preserve FIFO dispatch, observer registration order, panic isolation, and lock-free callback execution.
 - [x] Add a regression to the existing `browser_test.go` where an earlier observer unregisters a later observer during the same event; the removed observer must not run from the already-captured snapshot.
-- [ ] Run the focused unregistration regression and the existing post-close/context-cancellation observer regressions against this commit; inspect all root-level `debug*.log`. Ignore CI.
+- [x] Run the focused unregistration, post-close, and context-cancellation regressions against commit `4691e13464d88bab55168618f01082ac8a46fe16d`; root `debug.log` (1250 bytes, Blob SHA `61125b4b438b845c42cab2c46a8e0d2407c8ca83`) records all three tests passing with exit code 0 after pulling that exact source commit. The following `cf49c6f7191068c3aad7b6288e13e400de00d302` commit only updates the feedback log. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. Unregistration suppresses callbacks that have not begun, including those retained in queued event snapshots. A callback that has already passed the active check and started may finish; unregistration does not wait for in-flight callbacks.
+**Status:** VERIFIED. Unregistration prevents callbacks still pending in dispatch snapshots; an invocation that has already passed its atomic active check may complete.
 
-**Next focused command:** `go test -p 1 . -run '^(TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored|TestPageLifecycleObserverContextCancellationUnregisters)
+**Verified command:** `go test -p 1 . -run '^(TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored|TestPageLifecycleObserverContextCancellationUnregisters)
+ -count=1 -v -timeout=180s`.
+
+## Page Lifecycle Stage 2S — wait for typed lifecycle events (2027-01-01)
+
+- [x] Add `Page.WaitForLifecycleEvent(ctx, eventType)` for future-oriented waits without requiring callers to build their own observer/channel lifecycle.
+- [x] Return the matching immutable event snapshot; stop waiting on context cancellation or terminal PageClosed before the requested event.
+- [x] Expose distinct errors for a closed Page and an invalid event type; reject nil contexts and closed Pages.
+- [x] Reuse the existing observer registry and context cancellation mechanism; always unregister the temporary observer on completion.
+- [x] Add focused matching-event, context-cancellation, and PageClosed tests to the existing `browser_test.go`.
+- [ ] Run the focused wait API regression and existing observer registration/unregistration regressions; inspect all root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Waits subscribe only to future events and do not replay lifecycle history. A temporary observer is removed on every return path.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageWaitForLifecycleEventHandlesDeliveryCancellationAndClose|TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored)
  -count=1 -v -timeout=180s`.
