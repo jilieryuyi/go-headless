@@ -47680,8 +47680,8 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		xDeltas := make([]int16, 0, 224)
 		yDeltas := make([]int16, 0, 224)
 		for _, run := range []struct {
-			point uint16
-			count int
+			point  uint16
+			count  int
 			dx, dy int16
 		}{{0, 128, 1, -1}, {1, 64, -2, 0}, {3, 32, 3, 4}} {
 			for i := 0; i < run.count; i++ {
@@ -47712,8 +47712,8 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		allPoints := decodedGvarTupleVariation{peak: []float64{1}, allPoints: true, xDeltas: make([]int16, 6), yDeltas: make([]int16, 6)}
 		outline := GlyphOutline{Contours: [][]GlyphPoint{{{X: 10, Y: 20, OnCurve: true}, {X: 30, Y: 40, OnCurve: true}}}}
 		for _, tc := range []struct {
-			name string
-			tuples []decodedGvarTupleVariation
+			name      string
+			tuples    []decodedGvarTupleVariation
 			wantError bool
 		}{
 			{name: "empty before phantom", tuples: []decodedGvarTupleVariation{empty, phantom}},
@@ -78991,7 +78991,6 @@ func TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples(t *testin
 		t.Fatal("promoted exact corrections share mutable storage with compact corrections")
 	}
 }
-
 
 func TestWithSFNTFontConfiguresMatchedTextBackends(t *testing.T) {
 	if err := WithSFNTFont(nil)(&browserConfig{}); err == nil {

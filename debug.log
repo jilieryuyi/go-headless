@@ -1,48 +1,41 @@
 
 ===== git checkout . =====
-Updated 0 paths from the index
+Updated 4 paths from the index
 
 ===== exit 0 =====
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   990e2b21e..929d1c26f  main       -> origin/main
-Updating 990e2b21e..929d1c26f
+   b01269610..70ef80b8f  main       -> origin/main
+Updating b01269610..70ef80b8f
 Fast-forward
- DEVELOPMENT_PLAN.md | 18 ++++++++++++++++++
- browser.go          | 18 ++++++++++++++++--
- 2 files changed, 34 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md  | 42 ++++++++++++++++++++++++++++++++++++++++++
+ browser.go           | 35 +++++++++++++++++++++++++++++++++++
+ display_list_test.go | 24 ++++++++++++++++++++++++
+ font_test.go         | 23 +++++++++++++++++++++++
+ raster.go            | 13 ++++++++++++-
+ 5 files changed, 136 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page_lifecycle.go browser_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w browser.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier)$' -count=1 -v -timeout=180s =====
-=== RUN   TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver
---- PASS: TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
-=== RUN   TestBrowserCloseCanBeReenteredFromPageLifecycleObserver
---- PASS: TestBrowserCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
-=== RUN   TestBrowserContextCloseCanReenterBrowserClose
---- PASS: TestBrowserContextCloseCanReenterBrowserClose (0.00s)
-=== RUN   TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic
---- PASS: TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic (0.00s)
-=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion
-=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion/context
-=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion/browser
---- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion (0.00s)
-    --- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion/context (0.00s)
-    --- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion/browser (0.00s)
-=== RUN   TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier
-=== RUN   TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/context
-=== RUN   TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/browser
---- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier (0.00s)
-    --- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/context (0.00s)
-    --- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/browser (0.00s)
-=== RUN   TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState
---- PASS: TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState (0.02s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestWithSFNTFontConfiguresMatchedTextBackends|TestSFNTShaper|TestSFNTRasterizer.*|TestPageScreenshotUsesConfiguredTextRenderer)$' -count=1 -v -timeout=180s =====
+=== RUN   TestPageScreenshotUsesConfiguredTextRenderer
+--- PASS: TestPageScreenshotUsesConfiguredTextRenderer (0.00s)
+=== RUN   TestSFNTShaper
+--- PASS: TestSFNTShaper (0.00s)
+=== RUN   TestSFNTRasterizer
+--- PASS: TestSFNTRasterizer (0.11s)
+=== RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
+--- PASS: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
+=== RUN   TestSFNTRasterizerAccountsForSupersamplingInWorkBudget
+--- PASS: TestSFNTRasterizerAccountsForSupersamplingInWorkBudget (0.00s)
+=== RUN   TestWithSFNTFontConfiguresMatchedTextBackends
+--- PASS: TestWithSFNTFontConfiguresMatchedTextBackends (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.297s
+ok  	github.com/jilieryuyi/go-headless	0.182s
 
 ===== exit 0 =====

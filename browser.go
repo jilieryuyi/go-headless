@@ -40,7 +40,7 @@ type RenderConfig struct {
 	JPEGQuality    int
 	// TextShaper and TextRasterizer are an optional matched pair used by
 	// ordinary screenshot methods to include DOM text.
-	TextShaper TextShaper
+	TextShaper     TextShaper
 	TextRasterizer TextRasterizer
 }
 
@@ -90,14 +90,15 @@ func WithUnhandledPromiseRejectionHandler(handler func(reason any)) Option {
 // backends used by ordinary screenshot methods. Both backends are required.
 func WithTextRenderer(shaper TextShaper, rasterizer TextRasterizer) Option {
 	return func(cfg *browserConfig) error {
-		if shaper == nil || rasterizer == nil { return errors.New("goheadless: text shaper and rasterizer must not be nil") }
+		if shaper == nil || rasterizer == nil {
+			return errors.New("goheadless: text shaper and rasterizer must not be nil")
+		}
 		cfg.renderConfig.TextShaper = shaper
 		cfg.renderConfig.TextRasterizer = rasterizer
 		return nil
 	}
 }
 
- 
 // WithSFNTFont configures the built-in OpenType shaping and rasterization
 // backends with one parsed TrueType/OpenType font. The font must contain the
 // tables required by SFNTShaper and SFNTRasterizer. This option does not
@@ -333,14 +334,14 @@ func publishAfterPageDone(pages []*Page, publish func()) {
 // by later browser-framework stages; this initial contract owns page creation
 // and deterministic context shutdown.
 type BrowserContext struct {
-	browser      *Browser
-	client       *http.Client
-	cookieJar    http.CookieJar
-	localStorage map[string]*Storage
-	mu           sync.Mutex
-	pages        map[*Page]struct{}
-	closed       bool
-	closeDone    chan struct{}
+	browser                  *Browser
+	client                   *http.Client
+	cookieJar                http.CookieJar
+	localStorage             map[string]*Storage
+	mu                       sync.Mutex
+	pages                    map[*Page]struct{}
+	closed                   bool
+	closeDone                chan struct{}
 	activeLifecycleCallbacks atomic.Int32
 }
 
