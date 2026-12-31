@@ -928,6 +928,9 @@ func iupInterpolateContourDeltasInt64(coordinates []int, deltas []int64, touched
 }
 
 func interpolateGvarIUPDeltaWide(x1, x2, x int, d1, d2 int64) int64 {
+	if value, ok := interpolateGvarIUPDeltaWideInt64(x1, x2, x, d1, d2); ok {
+		return value
+	}
 	denominator := new(big.Int).Sub(big.NewInt(int64(x2)), big.NewInt(int64(x1)))
 	coordinateOffset := new(big.Int).Sub(big.NewInt(int64(x)), big.NewInt(int64(x1)))
 	deltaOffset := new(big.Int).Sub(big.NewInt(d2), big.NewInt(d1))
@@ -943,6 +946,47 @@ func interpolateGvarIUPDeltaWide(x1, x2, x int, d1, d2 int64) int64 {
 		}
 	}
 	return quotient.Int64()
+}
+
+// interpolateGvarIUPDeltaWideInt64 keeps the common wide-delta path allocation
+// free; callers fall back to big.Int when any exact intermediate would overflow.
+func interpolateGvarIUPDeltaWideInt64(x1, x2, x int, d1, d2 int64) (int64, bool) {
+	denominator, ok := subtractGvarInt64(int64(x2), int64(x1))
+	if !ok || denominator <= 0 {
+		return 0, false
+	}
+	offset, ok := subtractGvarInt64(int64(x), int64(x1))
+	if !ok {
+		return 0, false
+	}
+	deltaOffset, ok := subtractGvarInt64(d2, d1)
+	if !ok {
+		return 0, false
+	}
+	scaled, ok := multiplyGvarInt64(offset, deltaOffset)
+	if !ok {
+		return 0, false
+	}
+	base, ok := multiplyGvarInt64(d1, denominator)
+	if !ok {
+		return 0, false
+	}
+	numerator, ok := addGvarInt64(base, scaled)
+	if !ok {
+		return 0, false
+	}
+	quotient, remainder := numerator/denominator, numerator%denominator
+	if remainder < 0 {
+		remainder = -remainder
+	}
+	if remainder >= denominator/2+denominator%2 {
+		if numerator < 0 {
+			quotient--
+		} else if numerator > 0 {
+			quotient++
+		}
+	}
+	return quotient, true
 }
 
 // validateGvarTuplePointDomain checks the decoded point-index and delta shape
