@@ -25318,6 +25318,59 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			t.Fatalf("evaluateDelta error = %v, want coordinate error identifying outer index 1 and inner index 1", err)
 		}
 	})
+
+	// ItemVariationStore must retain region-axis validation errors after
+	// multiple cross-zero axes have been ignored during scalar evaluation.
+	t.Run("multiple cross-zero axes preserve later region validation", func(t *testing.T) {
+		for _, tc := range []struct {
+			name        string
+			lastAxis    variationRegionAxis
+			coordinate  float64
+			wantError   string
+		}{
+			{
+				name:       "invalid later support",
+				lastAxis:   variationRegionAxis{Start: 0.5, Peak: 0, End: 1},
+				coordinate: 0.75,
+				wantError:  "invalid variation support coordinates at axis 2",
+			},
+			{
+				name:       "invalid later normalized coordinate",
+				lastAxis:   variationRegionAxis{Start: 0, Peak: 0.5, End: 1},
+				coordinate: math.NaN(),
+				wantError:  "invalid normalized variation coordinate at axis 2",
+			},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				store := &itemVariationStore{
+					AxisCount: 3,
+					Regions: []variationRegion{{
+						Axes: []variationRegionAxis{
+							{Start: -1, Peak: 0.5, End: 1},
+							{Start: -1, Peak: -0.5, End: 1},
+							tc.lastAxis,
+						},
+					}},
+					Data: []itemVariationData{
+						{
+							RegionIndices: []uint16{0},
+							Deltas:        [][]int32{{5}},
+						},
+						{
+							RegionIndices: []uint16{0},
+							Deltas:        [][]int32{{5}, {5}},
+						},
+					},
+				}
+				_, err := store.evaluateDelta(1, 1, []float64{-1, 1, tc.coordinate})
+				if err == nil ||
+					!strings.Contains(err.Error(), "ItemVariationData outer index 1 inner index 1") ||
+					!strings.Contains(err.Error(), tc.wantError) {
+					t.Fatalf("evaluateDelta error = %v, want indexed axis validation error containing %q", err, tc.wantError)
+				}
+			})
+		}
+	})
 }
 
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {

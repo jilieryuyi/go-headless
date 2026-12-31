@@ -7352,7 +7352,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Assert both `variationRegionScalar` and `itemVariationStore.evaluateDelta` return zero for both axis orders.
 - [ ] Run gofmt, the focused VariationRegion scalar/delta regression, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
 
-**Status:** IN PROGRESS — strengthens Stage 4833's outside-support rule when more than one cross-zero axis is ignored. Test-only change; no new test file.
+**Status:** VERIFIED — root `debug.log` Blob SHA `61376d0ca89fe6bebb0714df5ee7054f31d8e5fa` (25,518,507 bytes) records checkout from `f946ac927391cb41e7768f0903dfb12dcac6370a` to source commit `fc774a169d806188f44c700302d1eb30b009e233`, followed by gofmt, `go vet ./...`, the focused VariationRegion scalar/delta test, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, and the full JSONL suite. Both new outside-support axis-order subtests passed in the focused test and full suite. All five command boundaries exited 0. Full suite: 18,691 run events, 18,695 pass events, 7 skip events, 0 failures, 0 malformed JSONL records. Test window: 2026-12-31 09:59:04.232–09:59:38.049 +08:00. Only root `debug.log` was present; CI ignored.
 
 **Acceptance:** An ordinary axis outside its support forces the complete region scalar and delta contribution to zero regardless of whether it appears before or after multiple ignored cross-zero axes.
 
@@ -7363,7 +7363,18 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Verify two independently ignored cross-zero axes cannot hide malformed support coordinates on a subsequent axis.
 - [ ] Run gofmt, the focused VariationRegion scalar validation test, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — extends Stage 4832's complete-axis-validation guarantee to regions containing multiple ignored cross-zero axes. Test-only change; no new test file.
+**Status:** VERIFIED — the same root `debug.log` Blob SHA `61376d0ca89fe6bebb0714df5ee7054f31d8e5fa` records source commit `fc774a169d806188f44c700302d1eb30b009e233`; the related VariationRegion test command and full JSONL suite both exited 0. The full suite explicitly ran and passed `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` and both new subtests for invalid normalized coordinates and malformed support after two cross-zero axes. `gofmt` and `go vet ./...` also exited 0. Full suite statistics and test window are recorded under Stage 4835. CI ignored.
 
 **Acceptance:** Ignoring multiple cross-zero axes affects only scalar contribution; it must not bypass validation of any later normalized coordinate or support tuple.
+
+## Font Stage 4837 — preserve indexed ItemVariationStore validation after multiple cross-zero axes (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; do not add a test file.
+- [x] Verify malformed support on axis 2 is reported through the ItemVariationStore outer/inner/region-slot error context after two cross-zero axes.
+- [x] Verify an invalid normalized coordinate on axis 2 retains the same indexed ItemVariationStore context.
+- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — checks the ItemVariationStore integration boundary for the multi-axis validation rules covered in Stages 4832 and 4836. Test-only change; no new test file.
+
+**Acceptance:** ItemVariationStore evaluation must reject malformed later-axis support and invalid normalized coordinates after multiple ignored cross-zero axes, while preserving outer index, inner index, and axis-index diagnostics.
 
