@@ -9666,6 +9666,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add regression coverage in the existing `font_test.go` for mixed zero/nonzero axes, preserved prior accumulator values, active contours, and touched flags.
 - [ ] Run gofmt and the focused sparse GVAR cursor/expansion tests; inspect every root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `173030b354d328d0f4009b381d51863fc43cb106` skips redundant X/Y accumulator writes independently when a folded sparse anchor delta for that axis is zero. Both traversal modes retain the explicit touched-flag write, so a zero-delta anchor still participates in IUP as required. Regression commit `f2b22abd970fb3936de166d10b9d052c2d6b722a` adds a focused mixed-axis test in the existing `font_test.go`. Formatting and local focused verification are pending.
+**Status:** COMPLETED. Production commit `173030b354d328d0f4009b381d51863fc43cb106` skips redundant X/Y accumulator writes independently when a folded sparse anchor delta for that axis is zero. Both traversal modes retain the explicit touched-flag write, so a zero-delta anchor still participates in IUP as required. Regression commit `f2b22abd970fb3936de166d10b9d052c2d6b722a` adds a focused mixed-axis test in the existing `font_test.go`. Root `debug.log` Blob SHA `23ebb115498c79ebdabda889e1548a079f619936` pulled `main` through `3c2469799c2fd3a6941c85d37effffeca0ab38af`, ran gofmt successfully, and passed `TestOpenTypeGvarTupleDeltaExpansion` including all 22 subtests and the zero-axis regression. The log does not include `TestGvarSparseContourAnchorCursor`; Stage 4997's separate cursor-selector verification remains pending. Ignore go vet and CI.
 
 **Acceptance:** For each unique sparse anchor, a zero folded axis delta leaves that axis's existing accumulator value untouched, a nonzero axis accumulates normally, and the anchor remains marked touched; summary-enabled and standalone paths retain identical contour discovery and IUP semantics.
+
+
+## Font Stage 4999 — combine sparse GVAR active-contour workspaces into one allocation (2026-12-31)
+
+- [x] Add a combined workspace constructor that lays out the current/previous active-contour lists and their first-anchor/count summaries in four non-overlapping capacity windows.
+- [x] Replace the two production allocations with the combined constructor, reducing the sparse reusable contour workspace from two backing allocations to one.
+- [x] Add coverage in the existing `font_test.go` proving all four windows retain independent storage and zero-capacity behavior.
+- [ ] Run gofmt and the focused sparse GVAR expansion regression; inspect every root-level `debug*.log` and correlate the result with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `d1560b4223769a5220a3a4ee7508454386a4334f` introduces `newGvarSparseActiveContourWorkspaceBuffers` and uses it in the reusable GVAR path. Test commit `cb79b151af500b55308107ee2d1cc6238061928c` adds four-window disjointness and zero-capacity coverage to the existing `font_test.go`. The prior separate constructors remain available for existing focused tests and standalone callers. Formatting and local focused verification are pending.
+
+**Acceptance:** The reusable sparse GVAR path allocates one backing array for all four contour workspace slices; each slice has the expected capacity, slices cannot overwrite each other, and the tuple expansion/IUP results remain unchanged.
