@@ -8337,3 +8337,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `27a352409aa14697fb2fb6f5e332ea7604723c02`. The preceding log establishes the allocation failure before this change; it does not validate Stage 4909.
 
 **Acceptance:** Valid single-axis ordinary tuples with arbitrary nonzero peak values avoid per-tuple rational allocations without changing the correctly rounded scalar result. Multi-axis and intermediate-region exact-rational behavior remains unchanged.
+
+### Stage 4909 validation result and follow-up
+
+- [x] Inspect root `debug.log` Blob SHA `c36ccdf749fb049574ccf57c07567005e0476057`: it pulled through plan commit `f0f7eab4`, including production commit `27a3524`.
+- [x] Confirm the focused GVAR tuple application and IUP correctness selectors passed.
+- [x] Confirm both allocation regressions still failed at 7 → 11 (all-points) and 10 → 14 (sparse). The focused command did not include `TestOpenTypeGvarTupleScalarEvaluation`, so scalar boundary coverage remains pending.
+- [ ] Do not claim the arbitrary-peak scalar optimization resolves tuple-count allocation growth; investigate the remaining allocation source independently.
+
+## Font Stage 4910 — avoid accumulating untouched sparse GVAR points (2026-12-31)
+
+- [x] Inspect the sparse tuple workspace contract: `expandGvarSparseTupleDeltasInto` already returns a reusable touched-point bitmap after sparse expansion and IUP.
+- [x] Change sparse tuple accumulation to visit only touched points rather than scanning and feeding every zero-filled outline/phantom slot through the compensated exact accumulator.
+- [x] Preserve the existing sparse point validation, duplicate-index summation, IUP-filled contour deltas, and phantom-point handling; untouched phantom slots remain zero in the accumulators.
+- [ ] Run gofmt on `font_gvar.go`.
+- [ ] Run focused sparse tuple expansion/application, IUP, and sparse allocation regression tests.
+- [ ] Inspect fresh root-level `debug*.log` and correlate with commit `ea914b0`; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `ea914b0e66e43d39f15739182266a593d9fa1622`. This optimization reduces accumulator work to the sparse touched domain; it is not claimed to fix the separate all-points allocation regression.
