@@ -9431,12 +9431,24 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4980 — preserve glyph-wide GVAR accumulators for mixed tuple sequences (2026-12-31)
 
-- [ ] Determine whether the complete tuple sequence is eligible for compact phantom-only accumulation before allocating the first accumulator.
+- [x] Determine whether the complete tuple sequence is eligible for compact phantom-only accumulation before allocating the first accumulator.
 - [ ] Keep compact four-point storage only when every tuple is sparse and begins in the phantom-point domain; otherwise retain the glyph-wide point domain for all tuples.
 - [ ] Preserve tuple-order independence when all-points and phantom-only sparse tuples are interleaved.
 - [ ] Add both tuple-order regressions to the existing `TestOpenTypeGvarTupleApplicationToOutline`; do not add a test file.
 - [ ] Run gofmt and the focused GVAR tuple-application selector; inspect all root-level `debug*.log` and correlate the test log with the production/test commits. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `4cbc77fe3a6bbba26528f1b3c3c20651dd4f6c6a` now pre-classifies the full tuple sequence and selects compact storage only for an entirely phantom-only sparse sequence. Test commit `fab434cfd2b634827f50bf27b97ab79793b5aec3` adds all-points-first and phantom-only-first regressions. This prevents a later phantom-only tuple from incorrectly switching an already allocated glyph-wide accumulator into compact-index interpretation, and prevents a prior compact accumulator from being reused for a later full-domain tuple.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `9b79ea2d51923b0cc1fc62135680b33883df6904` records a successful focused run after pulling through plan commit `3949a5c800e2ba933a0a8daea36b9e940a7e355a`; both mixed tuple orders and the existing phantom-only allocation regression pass. Production commit `4cbc77fe3a6bbba26528f1b3c3c20651dd4f6c6a` now pre-classifies the full tuple sequence and selects compact storage only for an entirely phantom-only sparse sequence. Test commit `fab434cfd2b634827f50bf27b97ab79793b5aec3` adds all-points-first and phantom-only-first regressions. This prevents a later phantom-only tuple from incorrectly switching an already allocated glyph-wide accumulator into compact-index interpretation, and prevents a prior compact accumulator from being reused for a later full-domain tuple.
 
 **Acceptance:** Mixed all-points/phantom-only sparse tuples produce identical outline and phantom deltas in either tuple order, while the existing single-path phantom-only allocation regression retains its compact fast path.
+
+
+## Font Stage 4981 — retain compact phantom accumulation across empty sparse tuples (2026-12-31)
+
+- [ ] Extract and use a single eligibility predicate for compact phantom-only accumulation.
+- [ ] Treat empty sparse tuples as non-contributing entries that do not force glyph-wide accumulator allocation; all-points and outline-point sparse tuples must still disable compact mode.
+- [ ] Add focused predicate cases to the existing `TestOpenTypeGvarTupleApplicationToOutline` test; do not add a new test file.
+- [ ] Run gofmt and the focused GVAR tuple-application selector; inspect every root-level `debug*.log`, recording Blob SHAs and the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `8af66fcfa565fadbff240673bcd2e4c9c20ea8de` extracts `gvarTuplesCanUseCompactPhantomAccumulator` and no longer lets empty sparse tuples disable the four-slot phantom fast path. Test commit `14a23dad5e309970ad5fd168f7447936e607bd3a` covers empty sparse tuples before/after phantom tuples and confirms outline/all-points tuples still require glyph-wide storage. Formatting and focused local verification are pending.
+
+**Acceptance:** Empty sparse tuples do not disable compact phantom-only accumulation; any all-points or outline-domain sparse tuple still selects glyph-wide accumulation, preserving mixed-tuple order correctness.
