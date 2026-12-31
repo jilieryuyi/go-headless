@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -51,6 +52,7 @@ type Browser struct {
 	defaultContext                   *BrowserContext
 	closed                           bool
 	closeDone                        chan struct{}
+	activeLifecycleCallbacks         atomic.Int32
 }
 
 // Option configures a Browser.
@@ -231,6 +233,7 @@ type BrowserContext struct {
 	pages        map[*Page]struct{}
 	closed       bool
 	closeDone    chan struct{}
+	activeLifecycleCallbacks atomic.Int32
 }
 
 // newBrowserContext creates an isolated HTTP cookie jar while reusing the
@@ -357,7 +360,7 @@ func (c *BrowserContext) Close() error {
 	if c.closed {
 		done := c.closeDone
 		c.mu.Unlock()
-		if pageLifecycleCallbacksActive() {
+		if c.activeLifecycleCallbacks.Load() > 0 {
 			return nil
 		}
 		if done != nil {
@@ -408,7 +411,7 @@ func (b *Browser) Close() error {
 	if b.closed {
 		done := b.closeDone
 		b.mu.Unlock()
-		if pageLifecycleCallbacksActive() {
+		if b.activeLifecycleCallbacks.Load() > 0 {
 			return nil
 		}
 		if done != nil {

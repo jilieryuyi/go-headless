@@ -353,8 +353,20 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 			}
 			func() {
 				p.lifecycle.activeCallbacks.Add(1)
+				if p.browser != nil {
+					p.browser.activeLifecycleCallbacks.Add(1)
+				}
+				if p.browserContext != nil {
+					p.browserContext.activeLifecycleCallbacks.Add(1)
+				}
 				defer func() {
 					p.lifecycle.activeCallbacks.Add(-1)
+					if p.browser != nil {
+						p.browser.activeLifecycleCallbacks.Add(-1)
+					}
+					if p.browserContext != nil {
+						p.browserContext.activeLifecycleCallbacks.Add(-1)
+					}
 					_ = recover()
 				}()
 				observer.callback(dispatch.event)

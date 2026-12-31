@@ -40178,3 +40178,22 @@ go test -p 1 . -run '^(TestPageWaitForLifecycleEventPrefersAlreadyClaimedEventOv
 gofmt -w page.go page_lifecycle.go page_test.go
 go test -p 1 . -run '^(TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestPageClose.*|TestPageLifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Page-scoped lifecycle callback isolation — compile fix and owner barriers — 2027-01-01
+
+- [x] Read all root `debug*.log` files; only `debug.log` exists (Blob SHA `a17c0c355687e9fba3d6f054b8a796937120c0f9`).
+- [x] Correlate the log with source commit `0532927f92e4f47dbc703958b8cf2b38e532f713`; the checkout pulled that commit, formatted successfully, then the focused package build failed with exit code 1.
+- [x] Identify both stale global helper references in `browser.go` (BrowserContext.Close and Browser.Close).
+- [x] Replace global callback detection with Page, BrowserContext, and Browser scoped active-callback counters. Callback entry/exit updates only the owning Page and its immutable owner references; repeated Close checks the matching owner's counter.
+- [ ] Run focused Page, BrowserContext, and Browser close reentrancy/isolation tests and the cross-Page regression in `page_test.go`.
+- [ ] Inspect all root `debug*.log` files and correlate the new test run with the exact source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local validation pending.
+
+**Next focused command:**
+
+```bash
+gofmt -w browser.go page_lifecycle.go page.go page_test.go
+go test -p 1 . -run '^(TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestPageClose.*|TestBrowserClose.*|TestBrowserContextClose.*|TestPageLifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
+```
