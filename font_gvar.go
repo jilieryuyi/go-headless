@@ -1881,9 +1881,10 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 		// contour. Keep this traversal separate so its per-anchor hot loop
 		// performs no workspace-mode branch.
 		for i := 0; i < len(tuple.points); {
-			index := int(tuple.points[i])
+			encodedIndex := tuple.points[i]
+			index := int(encodedIndex)
 			var dx, dy int64
-			for i < len(tuple.points) && int(tuple.points[i]) == index {
+			for i < len(tuple.points) && tuple.points[i] == encodedIndex {
 				dx += int64(tuple.xDeltas[i])
 				dy += int64(tuple.yDeltas[i])
 				i++
@@ -1931,9 +1932,10 @@ func expandGvarSparseTupleDeltasIntoValidatedWithSummaries(outlinePoints []Glyph
 		// Standalone callers without summary buffers keep the same ordered
 		// contour discovery but avoid summary bookkeeping entirely.
 		for i := 0; i < len(tuple.points); {
-			index := int(tuple.points[i])
+			encodedIndex := tuple.points[i]
+			index := int(encodedIndex)
 			var dx, dy int64
-			for i < len(tuple.points) && int(tuple.points[i]) == index {
+			for i < len(tuple.points) && tuple.points[i] == encodedIndex {
 				dx += int64(tuple.xDeltas[i])
 				dy += int64(tuple.yDeltas[i])
 				i++
