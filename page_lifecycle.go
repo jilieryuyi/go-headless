@@ -192,6 +192,13 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 			p.lifecycle.stableState = PageLifecycleReady
 		}
 	case PageLifecycleNavigationFailed, PageLifecycleNavigationCanceled, PageLifecycleNavigationSuperseded:
+		// A navigation may finish unwinding after Page.Close has already
+		// published PageClosed. Preserve terminal cancellation during Closing,
+		// but never deliver navigation notifications after the terminal state.
+		if p.lifecycle.state == PageLifecycleClosed {
+			p.lifecycle.mu.Unlock()
+			return
+		}
 		flags := p.lifecycle.navigationEvents[event.NavigationID]
 		if flags&pageLifecycleStarted == 0 || flags&pageLifecycleNavigationTerminal != 0 {
 			p.lifecycle.mu.Unlock()
