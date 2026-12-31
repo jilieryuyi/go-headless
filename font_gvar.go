@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"sort"
 )
 
 const (
@@ -1808,6 +1809,14 @@ func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contou
 
 	activeContours = activeContours[:0]
 	contourSearchStart := 0
+	if len(tuple.points) > 0 && int(tuple.points[0]) < len(outlinePoints) {
+		firstOutlinePoint := int(tuple.points[0])
+		// Start at the first contour that can contain this tuple's first
+		// outline anchor; subsequent sorted anchors advance linearly.
+		contourSearchStart = sort.Search(len(contourEnds), func(i int) bool {
+			return firstOutlinePoint < contourEnds[i]
+		})
+	}
 	previousContour := -1
 	for i := 0; i < len(tuple.points); {
 		index := int(tuple.points[i])
@@ -1996,8 +2005,17 @@ func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contour
 		if len(tuple.points) <= maxActiveContours {
 			continue
 		}
+		firstOutlinePoint := int(tuple.points[0])
+		if firstOutlinePoint >= outlinePointCount {
+			continue
+		}
 		activeContours := 0
-		contourSearchStart := 0
+		// Sparse points are sorted. Binary-search the first anchor once so
+		// tuples concentrated in late contours do not scan every preceding
+		// contour merely to establish their initial cursor.
+		contourSearchStart := sort.Search(len(contourEnds), func(i int) bool {
+			return firstOutlinePoint < contourEnds[i]
+		})
 		previousPoint := -1
 		previousContour := -1
 		for _, encodedPoint := range tuple.points {
