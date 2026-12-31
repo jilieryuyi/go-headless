@@ -56,6 +56,7 @@ type Page struct {
 	lifecycle                        pageLifecycleController
 	closed                           bool
 	closeDone                        chan struct{}
+	pageClosedEventEmitted           bool
 	lifetimeCtx                      context.Context
 	cancelLifetime                   context.CancelFunc
 	resources                        []*ResourceResponse
@@ -3003,8 +3004,18 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		// event has been accepted and candidate-owned resources are released.
 		p.navigation.mu.Lock()
 		delete(p.navigation.active, navigationSeq)
-		close(navigationDone)
+		publishPageClosed := p.closed && len(p.navigation.active) == 0 && !p.pageClosedEventEmitted
+		if publishPageClosed {
+			p.pageClosedEventEmitted = true
+		}
 		p.navigation.mu.Unlock()
+		if publishPageClosed {
+			// The last active navigation owns the final shutdown milestone.
+			// Dispatch before releasing its completion signal so Navigate
+			// cannot return while the Page is observably still Closing.
+			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+		}
+		close(navigationDone)
 	}()
 	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil {
 		return err
@@ -4485,19 +4496,17 @@ func (p *Page) Close() error {
 	}
 	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
 	if len(activeNavigations) == 0 {
-		p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
-	} else {
-		// Navigation goroutines own their terminal notifications and resource
-		// cleanup. Queue PageClosed only after every transaction has unwound,
-		// preserving NavigationTerminal -> PageClosed ordering without making
-		// Close wait on callbacks that may be reentrant with Navigate.
-		go func() {
-			for _, done := range activeNavigations {
-				<-done
-			}
+		p.navigation.mu.Lock()
+		publishPageClosed := !p.pageClosedEventEmitted
+		p.pageClosedEventEmitted = true
+		p.navigation.mu.Unlock()
+		if publishPageClosed {
 			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
-		}()
+		}
 	}
+	// When navigations are active, the last transaction to unwind publishes
+	// PageClosed itself before signaling its caller. This avoids a detached
+	// waiter racing the navigation return while keeping Close callback-safe.
 	return nil
 }
 
