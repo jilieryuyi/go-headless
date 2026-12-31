@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net"
