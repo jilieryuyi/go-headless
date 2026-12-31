@@ -386,13 +386,23 @@ func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycl
 		err   error
 	}
 	result := make(chan waitResult, 1)
+	var completed atomic.Bool
 	unregister, accepted := p.addLifecycleObserver(func(event PageLifecycleEvent) {
+		if completed.Load() {
+			return
+		}
 		var outcome waitResult
 		if event.Type == eventType {
 			outcome.event = event
 		} else if event.Type == PageLifecyclePageClosed {
 			outcome.err = ErrPageLifecycleClosed
 		} else {
+			return
+		}
+		// Claim the one-shot completion before publishing the outcome. This
+		// also makes concurrent terminal notifications deterministic: only the
+		// first matching event can complete this wait.
+		if !completed.CompareAndSwap(false, true) {
 			return
 		}
 		// The wait may already have selected another simultaneous terminal
