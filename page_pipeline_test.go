@@ -27068,7 +27068,7 @@ func TestPageResourceTaskEventsReportStartedAndCompletedSnapshots(t *testing.T) 
 func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{page: page, navigationID: 31}
-	requestURL, err := url.Parse("https://user:password@example.test/private.js")
+	requestURL, err := url.Parse("https://user:password@example.test/private.js?access_token=private-access&theme=dark&X-Amz-Signature=private-signature&client_secret=private-client-secret")
 	if err != nil {
 		t.Fatalf("parse request URL: %v", err)
 	}
@@ -27094,8 +27094,17 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 
 	assertRedacted := func(label string, snapshot ResourceTaskSnapshot) {
 		t.Helper()
-		if snapshot.Request.URL == nil || snapshot.Request.URL.String() != "https://user:xxxxx@example.test/private.js" {
-			t.Fatalf("%s request URL = %v, want password-redacted URL", label, snapshot.Request.URL)
+		if snapshot.Request.URL == nil || snapshot.Request.URL.String() != "https://user:xxxxx@example.test/private.js?access_token=%5BREDACTED%5D&theme=dark&X-Amz-Signature=%5BREDACTED%5D&client_secret=%5BREDACTED%5D" {
+			t.Fatalf("%s request URL = %v, want password- and query-credential-redacted URL", label, snapshot.Request.URL)
+		}
+		query := snapshot.Request.URL.Query()
+		for _, name := range []string{"access_token", "X-Amz-Signature", "client_secret"} {
+			if got := query.Get(name); got != "[REDACTED]" {
+				t.Fatalf("%s query parameter %s = %q, want redacted", label, name, got)
+			}
+		}
+		if got := query.Get("theme"); got != "dark" {
+			t.Fatalf("%s non-sensitive query parameter theme = %q, want dark", label, got)
 		}
 		for _, name := range []string{"Authorization", "Cookie", "X-Api-Key", "X-Refresh-Token"} {
 			for _, value := range snapshot.Request.Header.Values(name) {
@@ -27117,10 +27126,11 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 	// Redaction is applied to public copies; internal fetch metadata remains intact.
 	internal := tracker.snapshot()[0]
 	if internal.Request.URL.String() != requestURL.String() ||
-		internal.Request.Header.Get("Authorization") != "Bearer access-secret" {
+		internal.Request.Header.Get("Authorization") != "Bearer access-secret" ||
+		internal.Request.URL.Query().Get("access_token") != "private-access" {
 		t.Fatalf("internal request metadata was unexpectedly modified: %#v", internal.Request)
 	}
-	finalURL, err := url.Parse("https://redirect-user:redirect-password@example.test/final.js")
+	finalURL, err := url.Parse("https://redirect-user:redirect-password@example.test/final.js?refresh_token=private-refresh&download=1")
 	if err != nil {
 		t.Fatalf("parse final URL: %v", err)
 	}
@@ -27129,11 +27139,18 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 		t.Fatalf("event count = %d, want started and completed", len(events))
 	}
 	assertRedacted("completed event", events[1].Task)
-	if events[1].Task.FinalURL == nil || events[1].Task.FinalURL.String() != "https://redirect-user:xxxxx@example.test/final.js" {
-		t.Fatalf("completed event final URL = %v, want password-redacted URL", events[1].Task.FinalURL)
+	if events[1].Task.FinalURL == nil || events[1].Task.FinalURL.String() != "https://redirect-user:xxxxx@example.test/final.js?refresh_token=%5BREDACTED%5D&download=1" {
+		t.Fatalf("completed event final URL = %v, want password- and query-credential-redacted URL", events[1].Task.FinalURL)
+	}
+	if got := events[1].Task.FinalURL.Query().Get("refresh_token"); got != "[REDACTED]" {
+		t.Fatalf("completed event refresh_token = %q, want redacted", got)
+	}
+	if got := events[1].Task.FinalURL.Query().Get("download"); got != "1" {
+		t.Fatalf("completed event non-sensitive query download = %q, want 1", got)
 	}
 	internal = tracker.snapshot()[0]
-	if internal.FinalURL == nil || internal.FinalURL.String() != finalURL.String() {
+	if internal.FinalURL == nil || internal.FinalURL.String() != finalURL.String() ||
+		internal.FinalURL.Query().Get("refresh_token") != "private-refresh" {
 		t.Fatalf("internal final URL was unexpectedly redacted: %v", internal.FinalURL)
 	}
 }

@@ -4567,12 +4567,56 @@ func cloneResourceTaskRequest(request ResourceRequest) ResourceRequest {
 
 func redactResourceTaskURL(value *url.URL) *url.URL {
 	value = cloneURL(value)
-	if value != nil && value.User != nil {
+	if value == nil {
+		return nil
+	}
+	if value.User != nil {
 		if username, hasPassword := value.User.Password(); hasPassword {
 			value.User = url.UserPassword(username, "xxxxx")
 		}
 	}
+	value.RawQuery = redactResourceTaskQuery(value.RawQuery)
 	return value
+}
+
+// redactResourceTaskQuery removes values from query parameters commonly used
+// to carry credentials while preserving unrelated parameters and their order.
+func redactResourceTaskQuery(rawQuery string) string {
+	if rawQuery == "" {
+		return rawQuery
+	}
+	parts := strings.Split(rawQuery, "&")
+	for i, part := range parts {
+		key, _, hasValue := strings.Cut(part, "=")
+		decodedKey, err := url.QueryUnescape(key)
+		if err != nil || !isSensitiveResourceTaskQueryParameter(decodedKey) {
+			continue
+		}
+		if hasValue {
+			parts[i] = key + "=%5BREDACTED%5D"
+		} else {
+			parts[i] = key + "=%5BREDACTED%5D"
+		}
+	}
+	return strings.Join(parts, "&")
+}
+
+func isSensitiveResourceTaskQueryParameter(name string) bool {
+	name = strings.ToLower(strings.TrimSpace(name))
+	name = strings.ReplaceAll(name, "-", "_")
+	switch name {
+	case "access_token", "refresh_token", "id_token", "token",
+		"api_key", "apikey", "key", "password", "passwd",
+		"secret", "client_secret", "credential", "authorization",
+		"auth", "signature", "sig", "code":
+		return true
+	}
+	for _, suffix := range []string{"_token", "_key", "_secret", "_password", "_credential", "_signature"} {
+		if strings.HasSuffix(name, suffix) {
+			return true
+		}
+	}
+	return false
 }
 
 func isSensitiveResourceTaskHeader(name string) bool {

@@ -39369,3 +39369,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS — public task observation now uses credential-redacted copies of request and final URLs and common credential-bearing headers; local verification pending.
 
 **Acceptance:** Page.ResourceTasks, WaitForResourceTasks, and ResourceTaskEvent observers do not expose URL passwords or common credential-bearing request headers; internal fetch metadata remains unchanged.
+
+## Resource Loading Stage 2AR — redact credentials in public resource URL queries (2027-01-01)
+
+- [x] Preserve the original request and final response URLs internally while sanitizing public task snapshot and event URL copies.
+- [x] Redact common credential-bearing query keys, including access/refresh tokens, API keys, client secrets, signatures, passwords, and OAuth codes; preserve unrelated query parameters and their order.
+- [x] Extend the existing public resource-task snapshot regression to cover request and redirect-final URL query credentials, event snapshots, preserved non-sensitive parameters, and unchanged internal tracker metadata.
+- [ ] Run gofmt and the focused public task credential-redaction, task event/snapshot, and public wait regressions against the resulting source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact tested commit. Ignore CI.
+
+**Status:** IN_PROGRESS — production query-credential redaction and grouped regression coverage are committed; local verification is pending.
+
+**Acceptance:** Public Page.ResourceTasks, WaitForResourceTasks, and ResourceTaskEvent snapshots do not expose common credentials embedded in request or redirect-final URL query strings, while retaining non-sensitive query parameters and leaving internal fetch URLs unchanged.
