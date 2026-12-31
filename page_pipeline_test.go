@@ -26746,23 +26746,34 @@ func TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors(t *testing.T) 
 func TestPageResourceProcessorStopsOnContextCancellation(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{page: page}
-	ctx, cancel := context.WithCancel(context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker))
+	baseCtx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	calls := 0
+	ctx := context.WithValue(baseCtx, resourceTaskTrackerContextKey{}, tracker)
+	firstCalls, secondCalls := 0, 0
 	_, err := page.RegisterResourceProcessor(ResourceKindFont, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {
-		calls++
+		firstCalls++
+		cancel()
 		return nil
 	}))
 	if err != nil {
-		t.Fatalf("register processor: %v", err)
+		t.Fatalf("register first processor: %v", err)
 	}
-	cancel()
+	_, err = page.RegisterResourceProcessor(ResourceKindFont, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {
+		secondCalls++
+		return nil
+	}))
+	if err != nil {
+		t.Fatalf("register second processor: %v", err)
+	}
 	_, err = fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{Kind: ResourceKindFont}, 1024, NewResourceBudget(2048))
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("fetch error = %v, want context.Canceled", err)
 	}
-	if calls != 0 {
-		t.Fatalf("processor calls = %d after cancellation, want 0", calls)
+	if firstCalls != 1 || secondCalls != 0 {
+		t.Fatalf("processor calls = (%d, %d), want first=1 second=0 after cancellation", firstCalls, secondCalls)
+	}
+	if tasks := tracker.snapshot(); len(tasks) != 1 || tasks[0].State != resourceTaskCanceled {
+		t.Fatalf("resource task after processor cancellation = %#v, want canceled", tasks)
 	}
 }
 
