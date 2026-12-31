@@ -39149,3 +39149,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run gofmt and the focused resource-task/lifecycle regressions against the current source revision; inspect all root `debug*.log` and correlate the run with the exact commit. Ignore CI.
 
 **Status:** IMPLEMENTED; second-increment local verification pending. The first increment is verified. Task completion is now coordinated at the navigation commit boundary, providing a stable point for subsequent resource decoding/parsing stages.
+
+
+## Resource Loading Stage 2AC — expose immutable per-navigation task snapshots (2027-01-01)
+
+- [x] Publish the current navigation's tracker under the navigation mutex, without allowing a superseded navigation to replace a newer tracker.
+- [x] Add the public `Page.ResourceTasks()` snapshot API with stable navigation/task IDs, request metadata, state, and redacted error text.
+- [x] Deep-copy mutable URL/header metadata and omit parser-owned DOM node references from public snapshots.
+- [x] Retain the latest navigation snapshot after completion and Page.Close; return nil before any navigation has started.
+- [x] Add focused coverage to the existing `page_pipeline_test.go` for pending/completed state, request isolation, and post-close access.
+- [ ] Run gofmt and focused resource-task snapshot/lifecycle tests against the resulting source commit; inspect every root `debug*.log`, record Blob SHA/time, and correlate the log with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local validation pending. This makes the existing navigation-owned task tracker observable to callers without exposing mutable tracker internals or parser-owned DOM nodes. The API reports the latest navigation only; historical navigation retention and push subscriptions remain separate future work.
+
+**Acceptance:** Callers can obtain a race-safe, mutation-isolated snapshot of all resource tasks registered by the latest navigation, including their terminal outcomes, even after navigation completion or Page.Close.

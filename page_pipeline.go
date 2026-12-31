@@ -4108,6 +4108,49 @@ type resourceTaskSnapshot struct {
 	Err     string
 }
 
+// ResourceTaskSnapshot is an immutable view of one resource fetch in the most
+// recently started Page navigation. Request URL and headers are copied; parser
+// node references are intentionally omitted.
+type ResourceTaskSnapshot struct {
+	NavigationID uint64
+	ID           uint64
+	Request      ResourceRequest
+	State        string
+	Err          string
+}
+
+// ResourceTasks returns an isolated snapshot of resource fetches registered by
+// the most recently started navigation. The snapshot remains available after
+// navigation completion or Page.Close and is replaced when a newer navigation
+// starts. An empty or not-yet-started navigation returns a nil slice.
+func (p *Page) ResourceTasks() []ResourceTaskSnapshot {
+	if p == nil {
+		return nil
+	}
+	p.navigation.mu.Lock()
+	tracker := p.resourceTasks
+	navigationID := p.resourceTaskNavigationID
+	p.navigation.mu.Unlock()
+	if tracker == nil {
+		return nil
+	}
+	internal := tracker.snapshot()
+	result := make([]ResourceTaskSnapshot, len(internal))
+	for i := range internal {
+		request := cloneResourceRequest(internal[i].Request)
+		request.node = nil
+		request.nodes = nil
+		result[i] = ResourceTaskSnapshot{
+			NavigationID: navigationID,
+			ID:           internal[i].ID,
+			Request:      request,
+			State:        internal[i].State.String(),
+			Err:          internal[i].Err,
+		}
+	}
+	return result
+}
+
 type resourceTaskTracker struct {
 	mu      sync.Mutex
 	nextID  uint64

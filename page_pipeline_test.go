@@ -26663,3 +26663,66 @@ func TestResourceTaskTrackerWaitIdleHonorsContextCancellation(t *testing.T) {
 		t.Fatal("waitIdle accepted nil context")
 	}
 }
+
+func TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{}
+	requestURL, err := url.Parse("https://example.test/assets/site.css")
+	if err != nil {
+		t.Fatalf("parse resource URL: %v", err)
+	}
+	request := ResourceRequest{
+		URL: requestURL, Kind: ResourceKindStylesheet, Initiator: "link",
+		Order: 4, Method: http.MethodGet, Header: http.Header{"Accept": []string{"text/css"}},
+	}
+	finish := tracker.start(request)
+	page.navigation.mu.Lock()
+	page.resourceTasks = tracker
+	page.resourceTaskNavigationID = 17
+	page.navigation.mu.Unlock()
+
+	first := page.ResourceTasks()
+	if len(first) != 1 {
+		t.Fatalf("resource task snapshot count = %d, want 1", len(first))
+	}
+	if first[0].NavigationID != 17 || first[0].ID != 1 || first[0].State != "pending" {
+		t.Fatalf("initial task snapshot = %#v", first[0])
+	}
+	if first[0].Request.URL == nil || first[0].Request.URL.String() != requestURL.String() {
+		t.Fatalf("snapshot request URL = %v, want %s", first[0].Request.URL, requestURL)
+	}
+	first[0].Request.URL.Path = "/mutated"
+	first[0].Request.Header.Set("Accept", "application/json")
+	first[0].Request.Kind = ResourceKindImage
+
+	finish(nil)
+	second := page.ResourceTasks()
+	if len(second) != 1 || second[0].State != "completed" {
+		t.Fatalf("completed task snapshot = %#v", second)
+	}
+	if second[0].Request.URL == nil || second[0].Request.URL.String() != requestURL.String() {
+		t.Fatalf("mutating a returned URL changed tracker state: %#v", second[0].Request.URL)
+	}
+	if got := second[0].Request.Header.Get("Accept"); got != "text/css" {
+		t.Fatalf("mutating returned headers changed tracker state: Accept = %q", got)
+	}
+	if second[0].Request.Kind != ResourceKindStylesheet {
+		t.Fatalf("mutating returned request changed tracker state: kind = %s", second[0].Request.Kind)
+	}
+}
+
+func TestPageResourceTasksRetainsSnapshotAfterPageClose(t *testing.T) {
+	page := &Page{}
+	tracker := &resourceTaskTracker{}
+	finish := tracker.start(ResourceRequest{Kind: ResourceKindImage})
+	finish(nil)
+	page.navigation.mu.Lock()
+	page.resourceTasks = tracker
+	page.resourceTaskNavigationID = 4
+	page.closed = true
+	page.navigation.mu.Unlock()
+	got := page.ResourceTasks()
+	if len(got) != 1 || got[0].NavigationID != 4 || got[0].State != "completed" {
+		t.Fatalf("resource task snapshot after close = %#v, want retained completed task", got)
+	}
+}
