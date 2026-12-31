@@ -39427,10 +39427,12 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Change repeated Page.Close calls to wait for the first teardown's completion signal rather than returning as soon as `closed` is published.
 - [x] Close Page.Done's completion channel after PageClosed observers return, including the active-navigation path where the last navigation transaction publishes PageClosed.
 - [x] Change repeated Browser.Close and BrowserContext.Close calls to wait for their existing teardown completion channels.
+- [x] Make Browser.Close join independently initiated BrowserContext cleanup, while publishing completion only for contexts whose close it claimed.
+- [x] Preserve lifecycle-observer reentrancy: repeated Close calls invoked from an active lifecycle callback remain non-blocking, while ordinary concurrent callers join the completion barrier.
 - [ ] Run gofmt on `page.go` and `browser.go`, then run focused Page/Browser/BrowserContext concurrent-close, Done-signal, nested-frame Runtime-retirement, and lifecycle reentrancy regressions against the new source commit.
 - [ ] Inspect all root `debug*.log` files and correlate Blob SHA/time with the exact tested commit. Ignore CI.
 - [ ] Separately investigate the remaining navigation failures: overlapping Page.Eval cancellation classification and child-frame CSS-import supersession.
 
-**Status:** IMPLEMENTED; local verification pending. Page implementation commit: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`; Browser/BrowserContext implementation commit: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`.
+**Status:** IMPLEMENTED; local verification pending. Page implementation commits: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`, `8dc662a6c7ed4cdab63847fca86af7b70118d8dc`; Browser/BrowserContext implementation commits: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`, `498d0b6cff8b4f9990cc4b3300c07b24365d3e37`, `e135355f6575076ef602046c22e38ff174fe4698`; lifecycle callback guard commit: `53e0e739e62633bf257217da70ce914ebfd75270`.
 
 **Acceptance:** Every concurrent Close caller returns only after the owning teardown has completed and its Done channel has closed; lifecycle callbacks, nested Runtime retirement, and active-navigation shutdown remain deadlock-free.
