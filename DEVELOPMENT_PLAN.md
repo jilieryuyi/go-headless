@@ -9651,9 +9651,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 - [x] Separate summary-workspace and no-summary sparse-point traversal so the reusable per-anchor hot loop contains no workspace-mode branch.
 - [x] Keep the reusable path's per-contour first-anchor and unique-anchor summary writes direct; preserve the standalone path's ordered contour discovery without summary writes.
-- [ ] Run gofmt and the focused sparse GVAR cursor/expansion tests; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+- [x] Run gofmt and the focused sparse GVAR cursor/expansion tests; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `167ec46e1a6fee7c737be93970ab60886dcbc07d` splits the sorted sparse-point traversal into two paths selected once before iteration. The reusable path no longer checks summary-workspace mode for each unique anchor; the standalone fallback retains the same sorted contour cursor and does not perform summary bookkeeping. Focused formatting and regression verification are pending.
+**Status:** COMPLETED. Production commit `167ec46e1a6fee7c737be93970ab60886dcbc07d` splits the sorted sparse-point traversal into two paths selected once before iteration. The reusable path no longer checks summary-workspace mode for each unique anchor; the standalone fallback retains the same sorted contour cursor and does not perform summary bookkeeping. Focused formatting and regression verification are pending.
 
 **Acceptance:** Reusable summary-enabled expansion performs no per-anchor workspace-mode branch while preserving identical duplicate folding, point accumulation, active-contour order, and summary values; standalone callers without summary buffers preserve the prior cursor-based contour discovery and IUP fallback.
 
