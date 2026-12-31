@@ -76329,7 +76329,6 @@ func TestExactFloat64SumRoundsSubnormalTiesToEven(t *testing.T) {
 	}
 }
 
-
 func TestExactFloat64SumRoundsAdjacentToLargeSubnormalTies(t *testing.T) {
 	modes := []struct {
 		name string
@@ -76354,9 +76353,9 @@ func TestExactFloat64SumRoundsAdjacentToLargeSubnormalTies(t *testing.T) {
 			{name: "odd lower significand", lower: 2251799813685249, wantBelow: 2251799813685249, wantAbove: 2251799813685250},
 		} {
 			for _, side := range []struct {
-				name              string
+				name             string
 				quarterNumerator int64
-				wantUnits         int64
+				wantUnits        int64
 			}{
 				{name: "below midpoint", quarterNumerator: 1, wantUnits: tie.wantBelow},
 				{name: "above midpoint", quarterNumerator: 3, wantUnits: tie.wantAbove},
