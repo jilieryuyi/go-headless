@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+	"math/big"
 	"sort"
 )
 
@@ -1423,7 +1424,25 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 		compensation = nextCompensation
 		result = next
 	}
-	return (result + compensation) + compensationCompensation, nil
+	if compensationCompensation == 0 {
+		return result + compensation, nil
+	}
+	return exactFloat64Sum(result, compensation, compensationCompensation), nil
+}
+
+// exactFloat64Sum rounds the exact sum of three finite float64 values once.
+// 2200 bits cover the full binary exponent span of float64 (including
+// subnormals), plus the carry bits required when adding three values.
+func exactFloat64Sum(a, b, c float64) float64 {
+	const precision = 2200
+	var sum, term big.Float
+	sum.SetPrec(precision).SetMode(big.ToNearestEven).SetFloat64(a)
+	term.SetPrec(precision).SetMode(big.ToNearestEven).SetFloat64(b)
+	sum.Add(&sum, &term)
+	term.SetFloat64(c)
+	sum.Add(&sum, &term)
+	result, _ := sum.Float64()
+	return result
 }
 
 // normalizedVariationCoordinatesInAxisOrder returns normalized coordinates in
