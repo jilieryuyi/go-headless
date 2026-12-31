@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   588e78db3..5966d3f80  main       -> origin/main
-Updating 588e78db3..5966d3f80
+   bf044a0d2..a66b62df2  main       -> origin/main
+Updating bf044a0d2..a66b62df2
 Fast-forward
- DEVELOPMENT_PLAN.md |  6 ++++--
- page_test.go        | 16 ++++++++++------
- 2 files changed, 14 insertions(+), 8 deletions(-)
+ DEVELOPMENT_PLAN.md | 16 ++++++++--
+ page.go             |  6 ++++
+ page_test.go        | 90 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 110 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,24 +20,16 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession|TestNavigationClassifiesLateDocumentParserErrorAfterSupersession|TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorError|TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess|TestNavigationStopsAfterStylesheetObserverStartsReplacement|TestNavigationStopsAfterImageObserverStartsReplacement|TestNavigationStopsAfterCSSImportObserverStartsReplacement|TestNavigationCandidateSupersededErrorUsesOwningGeneration)$' -count=1 -v -timeout=180s =====
-=== RUN   TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorError
---- PASS: TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorError (0.01s)
-=== RUN   TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess
---- PASS: TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess (0.01s)
-=== RUN   TestNavigationStopsAfterStylesheetObserverStartsReplacement
---- PASS: TestNavigationStopsAfterStylesheetObserverStartsReplacement (0.00s)
-=== RUN   TestNavigationStopsAfterImageObserverStartsReplacement
---- PASS: TestNavigationStopsAfterImageObserverStartsReplacement (0.00s)
-=== RUN   TestNavigationStopsAfterCSSImportObserverStartsReplacement
---- PASS: TestNavigationStopsAfterCSSImportObserverStartsReplacement (0.00s)
-=== RUN   TestNavigationCandidateSupersededErrorUsesOwningGeneration
---- PASS: TestNavigationCandidateSupersededErrorUsesOwningGeneration (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestNavigationClassifiesLateDocumentParserErrorAfterSupersession|TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession)$' -count=1 -v -timeout=180s =====
+=== RUN   TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure
+--- PASS: TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure (0.01s)
+=== RUN   TestNavigationKeepsReplacementAfterLateDocumentFetchFailure
+--- PASS: TestNavigationKeepsReplacementAfterLateDocumentFetchFailure (0.00s)
 === RUN   TestNavigationClassifiesLateDocumentParserErrorAfterSupersession
 --- PASS: TestNavigationClassifiesLateDocumentParserErrorAfterSupersession (0.00s)
 === RUN   TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession
 --- PASS: TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.108s
+ok  	github.com/jilieryuyi/go-headless	0.122s
 
 ===== exit 0 =====
