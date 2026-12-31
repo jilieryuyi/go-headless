@@ -34214,8 +34214,8 @@ func TestNormalizeVariationCoordinatesAvar2RoundsDeltasToF2DOT14(t *testing.T) {
 		delta int16
 		want  float64
 	}{
-		{name: "positive half unit rounds away from zero", delta: 1, want: 0.5 + 1.0/16384},
-		{name: "negative half unit rounds away from zero", delta: -1, want: 0.5 - 1.0/16384},
+		{name: "positive half unit rounds in 16.16", delta: 1, want: 0.5 + 1.0/32768},
+		{name: "negative half unit rounds in 16.16", delta: -1, want: 0.5 - 1.0/32768},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			font := buildAvarNormalizationTestFont(makeAvar2Table(tc.delta, true))
@@ -34227,6 +34227,23 @@ func TestNormalizeVariationCoordinatesAvar2RoundsDeltasToF2DOT14(t *testing.T) {
 				t.Fatalf("avar 2.0 mapped wght coordinate = %.12f, want %.12f", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestNormalizeVariationCoordinatesAvar2UsesF2DOT14RegionCoordinates(t *testing.T) {
+	// The intermediate coordinate is 0.100067138671875 in 16.16. Its
+	// F2DOT14 representation rounds to 1640/16384 before region evaluation.
+	// Using the unquantized value would produce a different rounded delta.
+	font := buildAvarNormalizationTestFont(makeAvar2Table(16383, true))
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{
+		"wght": 110.0067138671875,
+	})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 coordinate: %v", err)
+	}
+	const want = 13118.0 / 65536
+	if got := coordinates["wght"]; math.Abs(got-want) > 1e-12 {
+		t.Fatalf("F2DOT14-quantized avar 2.0 coordinate = %.12f, want %.12f", got, want)
 	}
 }
 
