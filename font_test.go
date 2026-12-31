@@ -47620,6 +47620,31 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("phantom-only expanded deltas = %#v, want %#v", result, want)
 		}
 	})
+	t.Run("outline flattening preserves exact contour boundaries", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{
+			{{X: 1, Y: 2, OnCurve: true}, {X: 3, Y: 4}},
+			{{X: 10, Y: 20}, {X: 30, Y: 40, OnCurve: true}, {X: 50, Y: 60}},
+		}}
+		tuples := []decodedGvarTupleVariation{{
+			peak: []float64{1}, allPoints: true,
+			xDeltas: []int16{1, 2, 3, 4, 5, 6, 7},
+			yDeltas: []int16{-1, -2, -3, -4, -5, -6, -7},
+		}}
+		got, phantom, err := applyGvarTupleVariationsToOutline(outline, tuples, []float64{1})
+		if err != nil {
+			t.Fatalf("apply tuple to multi-contour outline: %v", err)
+		}
+		want := GlyphOutline{Contours: [][]GlyphPoint{
+			{{X: 2, Y: 1, OnCurve: true}, {X: 5, Y: 2}},
+			{{X: 13, Y: 17}, {X: 34, Y: 36, OnCurve: true}, {X: 55, Y: 54}},
+		}}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("varied multi-contour outline = %#v, want %#v", got, want)
+		}
+		if phantom != ([4]GlyphPoint{{X: 6, Y: -6}, {X: 7, Y: -7}, {X: 0, Y: 0}, {X: 0, Y: 0}}) {
+			t.Fatalf("multi-contour phantom deltas = %#v", phantom)
+		}
+	})
 	t.Run("all-points expansion allocates only its result", func(t *testing.T) {
 		outline := []GlyphPoint{{X: 1, Y: 2}, {X: 3, Y: 4}}
 		tuple := &decodedGvarTupleVariation{
