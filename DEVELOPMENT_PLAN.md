@@ -8269,3 +8269,13 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Stage 4905 remains LOCAL VALIDATION PENDING because the available log did not execute its new allocation regression. Stage 4906 reuses three point-domain scratch buffers across sparse tuples and accumulates their interpolated deltas directly into the compensated accumulators. Production commit: `6d29850085d93c3cd88c2132d3f4534cb577115a`; regression-test commits: `407729786a22c5f9ec2185d3696268ffba71f7a6` and `ac62bdb115a4752b3d22365e59c7798b0e058a99`.
 
 **Acceptance:** Active sparse tuple count no longer increases point-domain scratch/result allocations, while sparse duplicate accumulation, IUP interpolation, phantom deltas, tuple order, and existing rounding behavior remain intact.
+
+
+### Stage 4906 compile-failure correction
+
+- [x] Inspect root `debug.log` Blob SHA `636fce381676e1f1a5fe41b760af2c5c97e51505`: the focused test build failed because sparse scratch buffers were accidentally declared in the composite GVAR function, leaving them unused there and undefined in simple-glyph application.
+- [x] Move the three scratch-buffer declarations into `applyGvarTupleVariationsToOutline`, where the sparse tuple reuse path consumes them.
+- [ ] Re-run gofmt and the focused sparse/all-points GVAR allocation and application tests; the previous compile failure is not validation.
+- [ ] Inspect a fresh root-level debug log before updating Stage 4906 validation status.
+
+Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remains LOCAL VALIDATION PENDING.
