@@ -76690,9 +76690,9 @@ func TestRoundExactFloat64SumSubnormalNormalBoundaryMidpointAcrossModes(t *testi
 	midpointNumerator := new(big.Int).Sub(new(big.Int).Set(minimumNormalNumerator), big.NewInt(4))
 	denominator := new(big.Int).Lsh(big.NewInt(1), 1077)
 	values := []struct {
-		name     string
+		name      string
 		numerator *big.Int
-		wantBits uint64
+		wantBits  uint64
 	}{
 		{name: "below midpoint", numerator: new(big.Int).Sub(new(big.Int).Set(midpointNumerator), big.NewInt(1)), wantBits: 0x000fffffffffffff},
 		{name: "at midpoint", numerator: new(big.Int).Set(midpointNumerator), wantBits: 0x0010000000000000},
