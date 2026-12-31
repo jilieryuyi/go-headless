@@ -3,11 +3,11 @@ package goheadless
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
-	"crypto/rsa"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/rsa"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
@@ -36,8 +36,8 @@ import (
 	"testing"
 	"time"
 
-	headlessjs "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
 func TestNavigationProgressTransitions(t *testing.T) {
@@ -52,10 +52,16 @@ func TestNavigationProgressTransitions(t *testing.T) {
 		NavigationPhaseReadyToCommit,
 		NavigationPhaseCommitted,
 	} {
-		if err := progress.advance(phase); err != nil { t.Fatalf("advance to %s: %v", phase, err) }
+		if err := progress.advance(phase); err != nil {
+			t.Fatalf("advance to %s: %v", phase, err)
+		}
 	}
-	if got := progress.current(); got != NavigationPhaseCommitted { t.Fatalf("phase = %s, want committed", got) }
-	if err := progress.advance(NavigationPhaseFailed); err == nil { t.Fatal("terminal navigation accepted another transition") }
+	if got := progress.current(); got != NavigationPhaseCommitted {
+		t.Fatalf("phase = %s, want committed", got)
+	}
+	if err := progress.advance(NavigationPhaseFailed); err == nil {
+		t.Fatal("terminal navigation accepted another transition")
+	}
 }
 
 func TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource(t *testing.T) {
@@ -113,11 +119,21 @@ func TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource(t *testing.T) {
 
 func TestNavigationProgressRejectsBackwardAndRepeatedPhases(t *testing.T) {
 	var progress navigationProgress
-	if err := progress.advance(NavigationPhaseParsingDocument); err != nil { t.Fatalf("forward phase skip should remain possible for staged implementations: %v", err) }
-	if err := progress.advance(NavigationPhaseFetchingDocument); err == nil { t.Fatal("accepted backward phase") }
-	if err := progress.advance(NavigationPhaseParsingDocument); err == nil { t.Fatal("accepted repeated phase") }
-	if err := progress.advance(NavigationPhaseFailed); err != nil { t.Fatal(err) }
-	if err := progress.advance(NavigationPhaseParsingDocument); err == nil { t.Fatal("accepted transition after failure") }
+	if err := progress.advance(NavigationPhaseParsingDocument); err != nil {
+		t.Fatalf("forward phase skip should remain possible for staged implementations: %v", err)
+	}
+	if err := progress.advance(NavigationPhaseFetchingDocument); err == nil {
+		t.Fatal("accepted backward phase")
+	}
+	if err := progress.advance(NavigationPhaseParsingDocument); err == nil {
+		t.Fatal("accepted repeated phase")
+	}
+	if err := progress.advance(NavigationPhaseFailed); err != nil {
+		t.Fatal(err)
+	}
+	if err := progress.advance(NavigationPhaseParsingDocument); err == nil {
+		t.Fatal("accepted transition after failure")
+	}
 }
 
 func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
@@ -130,10 +146,14 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 <script type="module" src="/module.js"></script>
 <script type="application/json">{"data":true}</script>
 </head><body><img src="/images/a.png"><img src="//cdn.example/b.png"></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	base, _ := url.Parse("https://example.test/path/index.html")
 	got := doc.DiscoverResources(base)
-	if len(got.Resources) != 6 { t.Fatalf("resource count = %d, want 6: %#v", len(got.Resources), got.Resources) }
+	if len(got.Resources) != 6 {
+		t.Fatalf("resource count = %d, want 6: %#v", len(got.Resources), got.Resources)
+	}
 	wantURLs := []string{
 		"https://example.test/path/css/site.css",
 		"https://example.test/async.js",
@@ -143,10 +163,18 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 		"https://cdn.example/b.png",
 	}
 	gotURLs := make([]string, len(got.Resources))
-	for i, resource := range got.Resources { gotURLs[i] = resource.URL.String() }
-	if !reflect.DeepEqual(gotURLs, wantURLs) { t.Fatalf("resource URLs = %#v, want %#v", gotURLs, wantURLs) }
-	if len(got.Scripts) != 5 { t.Fatalf("script count = %d, want 5", len(got.Scripts)) }
-	if got.Scripts[0].InlineSource != "window.inline = true;" || got.Scripts[0].External { t.Fatalf("inline script = %#v", got.Scripts[0]) }
+	for i, resource := range got.Resources {
+		gotURLs[i] = resource.URL.String()
+	}
+	if !reflect.DeepEqual(gotURLs, wantURLs) {
+		t.Fatalf("resource URLs = %#v, want %#v", gotURLs, wantURLs)
+	}
+	if len(got.Scripts) != 5 {
+		t.Fatalf("script count = %d, want 5", len(got.Scripts))
+	}
+	if got.Scripts[0].InlineSource != "window.inline = true;" || got.Scripts[0].External {
+		t.Fatalf("inline script = %#v", got.Scripts[0])
+	}
 	if got.Scripts[1].Scheduling != ScriptSchedulingAsync || got.Scripts[2].Scheduling != ScriptSchedulingDefer {
 		t.Fatalf("async/defer scheduling not preserved: %#v", got.Scripts)
 	}
@@ -305,8 +333,8 @@ func TestDiscoverResourcesIncludesVideoPosterAsImage(t *testing.T) {
 	}
 	discovery := doc.DiscoverResources(base)
 	want := []struct {
-		url string
-		kind ResourceKind
+		url       string
+		kind      ResourceKind
 		initiator string
 	}{
 		{"https://example.test/images/poster.jpg", ResourceKindImage, "video-poster"},
@@ -359,7 +387,7 @@ func TestDiscoverResourcesSelectsSingleDirectMediaSourceCandidate(t *testing.T) 
 	}
 	discovery := doc.DiscoverResources(base)
 	want := []struct {
-		url string
+		url       string
 		initiator string
 	}{
 		{"https://example.test/media/first.ogg", "source"},
@@ -401,7 +429,6 @@ func (r *cancelOnEOFReadCloser) Close() error {
 	return r.ReadCloser.Close()
 }
 
-
 type resourceRoundTripperFunc func(*http.Request) (*http.Response, error)
 
 func (f resourceRoundTripperFunc) RoundTrip(request *http.Request) (*http.Response, error) {
@@ -410,31 +437,35 @@ func (f resourceRoundTripperFunc) RoundTrip(request *http.Request) (*http.Respon
 
 func TestCloneRequestSnapshotPreservesAndIsolatesMutableMetadata(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/path?source=original")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	request := &http.Request{
-		Method: http.MethodPost,
-		URL: requestURL,
-		Host: "virtual.example",
-		Proto: "HTTP/2.0",
-		ProtoMajor: 2,
-		ProtoMinor: 0,
-		Header: http.Header{"X-Request": {"original"}},
-		Trailer: http.Header{"X-Trailer": {"original"}},
+		Method:           http.MethodPost,
+		URL:              requestURL,
+		Host:             "virtual.example",
+		Proto:            "HTTP/2.0",
+		ProtoMajor:       2,
+		ProtoMinor:       0,
+		Header:           http.Header{"X-Request": {"original"}},
+		Trailer:          http.Header{"X-Trailer": {"original"}},
 		TransferEncoding: []string{"chunked"},
-		Form: url.Values{"form": {"original"}},
-		PostForm: url.Values{"post": {"original"}},
+		Form:             url.Values{"form": {"original"}},
+		PostForm:         url.Values{"post": {"original"}},
 		MultipartForm: &multipart.Form{
 			Value: map[string][]string{"field": {"original"}},
 			File: map[string][]*multipart.FileHeader{
 				"upload": {{
 					Filename: "original.txt",
-					Header: textproto.MIMEHeader{"X-File": {"original"}},
+					Header:   textproto.MIMEHeader{"X-File": {"original"}},
 				}},
 			},
 		},
 	}
 	got := cloneRequestSnapshot(request)
-	if got == nil { t.Fatal("snapshot is nil") }
+	if got == nil {
+		t.Fatal("snapshot is nil")
+	}
 	if got.Method != request.Method || got.Host != request.Host || got.Proto != request.Proto || got.ProtoMajor != 2 || got.ProtoMinor != 0 {
 		t.Fatalf("request scalar metadata was not preserved: %#v", got)
 	}
@@ -464,15 +495,14 @@ func TestCloneRequestSnapshotPreservesAndIsolatesMutableMetadata(t *testing.T) {
 	}
 }
 
-
 func TestCloneRequestSnapshotDetachesTLSConnectionState(t *testing.T) {
 	certificate := &x509.Certificate{DNSNames: []string{"original.example"}}
 	request := &http.Request{TLS: &tls.ConnectionState{
-		PeerCertificates: []*x509.Certificate{certificate},
-		VerifiedChains: [][]*x509.Certificate{{certificate}},
+		PeerCertificates:            []*x509.Certificate{certificate},
+		VerifiedChains:              [][]*x509.Certificate{{certificate}},
 		SignedCertificateTimestamps: [][]byte{{1, 2}},
-		OCSPResponse: []byte{3, 4},
-		TLSUnique: []byte{5, 6},
+		OCSPResponse:                []byte{3, 4},
+		TLSUnique:                   []byte{5, 6},
 	}}
 	first, second := cloneRequestSnapshot(request), cloneRequestSnapshot(request)
 	if first.TLS == nil || second.TLS == nil || first.TLS == request.TLS || second.TLS == request.TLS || first.TLS == second.TLS {
@@ -498,18 +528,20 @@ func TestCloneRequestSnapshotDetachesTLSConnectionState(t *testing.T) {
 
 func TestCloneTLSConnectionStatePreservesNilAndEmptyCollections(t *testing.T) {
 	empty := &tls.ConnectionState{
-		PeerCertificates: []*x509.Certificate{},
-		VerifiedChains: [][]*x509.Certificate{},
+		PeerCertificates:            []*x509.Certificate{},
+		VerifiedChains:              [][]*x509.Certificate{},
 		SignedCertificateTimestamps: [][]byte{},
-		OCSPResponse: []byte{},
-		TLSUnique: []byte{},
+		OCSPResponse:                []byte{},
+		TLSUnique:                   []byte{},
 	}
 	cloned := cloneTLSConnectionState(empty)
 	if cloned == nil || cloned.PeerCertificates == nil || cloned.VerifiedChains == nil ||
 		cloned.SignedCertificateTimestamps == nil || cloned.OCSPResponse == nil || cloned.TLSUnique == nil {
 		t.Fatalf("non-nil empty TLS collections were not preserved: %#v", cloned)
 	}
-	if cloneTLSConnectionState(nil) != nil { t.Fatal("nil TLS state must remain nil") }
+	if cloneTLSConnectionState(nil) != nil {
+		t.Fatal("nil TLS state must remain nil")
+	}
 }
 
 type resourceFetcherFunc func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error)
@@ -604,7 +636,6 @@ func TestPageResourceErrorsPreserveDiscoveryOrderAcrossConcurrentFetches(t *test
 	}
 }
 
-
 func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 	fetchCause := errors.New("custom image fetch failure")
 	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
@@ -618,11 +649,11 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 			return nil, errResourceBudgetExceeded
 		}
 		return &ResourceResponse{
-			Request: request,
-			FinalURL: cloneURL(request.URL),
+			Request:    request,
+			FinalURL:   cloneURL(request.URL),
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: body,
+			Header:     make(http.Header),
+			Body:       body,
 		}, nil
 	})
 
@@ -667,7 +698,6 @@ func TestPageResourceErrorSnapshotsPreserveFetcherCauseIdentity(t *testing.T) {
 	}
 }
 
-
 func TestChildFrameResourceErrorSnapshotsPreserveCauseIdentity(t *testing.T) {
 	fetchCause := errors.New("custom child resource failure")
 	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
@@ -684,11 +714,11 @@ func TestChildFrameResourceErrorSnapshotsPreserveCauseIdentity(t *testing.T) {
 			return nil, errResourceBudgetExceeded
 		}
 		return &ResourceResponse{
-			Request: request,
-			FinalURL: cloneURL(request.URL),
+			Request:    request,
+			FinalURL:   cloneURL(request.URL),
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: body,
+			Header:     make(http.Header),
+			Body:       body,
 		}, nil
 	})
 
@@ -807,7 +837,7 @@ func TestCloseResourceFetchResultsReleasesUnclaimedResponses(t *testing.T) {
 
 type reentrantResourceResponseBody struct {
 	closeCalls int
-	onClose func()
+	onClose    func()
 }
 
 func (body *reentrantResourceResponseBody) Read([]byte) (int, error) {
@@ -845,7 +875,7 @@ func TestCloseResourceResponseBodyDetachesBeforeClosing(t *testing.T) {
 
 type errorResourceResponseBody struct {
 	closeCalls int
-	closeErr error
+	closeErr   error
 }
 
 func (body *errorResourceResponseBody) Read([]byte) (int, error) {
@@ -900,7 +930,7 @@ func TestNavigationCandidateCloseReleasesOnlyUncommittedResources(t *testing.T) 
 	const committedPayload = "committed resource snapshot"
 	committedBody := &closeTrackingResourceBody{Reader: bytes.NewReader([]byte(committedPayload))}
 	committedResource := &ResourceResponse{
-		Body: []byte(committedPayload),
+		Body:     []byte(committedPayload),
 		Response: &http.Response{Body: committedBody},
 	}
 	committed := &navigationCandidate{loadedResources: []*ResourceResponse{committedResource}}
@@ -928,7 +958,7 @@ func TestNavigationCandidateCloseReleasesOnlyUncommittedResources(t *testing.T) 
 
 func TestFetchResourceClosesFetcherOwnedResponseBody(t *testing.T) {
 	for _, test := range []struct {
-		name string
+		name     string
 		fetchErr error
 	}{
 		{name: "snapshot success"},
@@ -938,7 +968,7 @@ func TestFetchResourceClosesFetcherOwnedResponseBody(t *testing.T) {
 			const payload = "snapshot response body"
 			body := &closeTrackingResourceBody{Reader: bytes.NewReader([]byte(payload))}
 			response := &ResourceResponse{
-				Body: []byte(payload),
+				Body:     []byte(payload),
 				Response: &http.Response{Body: body},
 			}
 			fetcher := resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
@@ -946,16 +976,26 @@ func TestFetchResourceClosesFetcherOwnedResponseBody(t *testing.T) {
 			})
 			got, err := fetchResource(context.Background(), fetcher, ResourceRequest{}, 128, NewResourceBudget(128))
 			if test.fetchErr != nil {
-				if !errors.Is(err, test.fetchErr) { t.Fatalf("fetch error = %v, want %v", err, test.fetchErr) }
-				if got != nil { t.Fatalf("fetch result = %#v, want nil on error", got) }
+				if !errors.Is(err, test.fetchErr) {
+					t.Fatalf("fetch error = %v, want %v", err, test.fetchErr)
+				}
+				if got != nil {
+					t.Fatalf("fetch result = %#v, want nil on error", got)
+				}
 			} else {
-				if err != nil { t.Fatalf("fetchResource: %v", err) }
+				if err != nil {
+					t.Fatalf("fetchResource: %v", err)
+				}
 				if got == nil || got.Response == nil || got.Response.Body == nil {
 					t.Fatal("successful fetch did not retain an independent response body")
 				}
 				retained, readErr := io.ReadAll(got.Response.Body)
-				if readErr != nil { t.Fatalf("read retained response body: %v", readErr) }
-				if string(retained) != payload { t.Fatalf("retained body = %q, want %q", retained, payload) }
+				if readErr != nil {
+					t.Fatalf("read retained response body: %v", readErr)
+				}
+				if string(retained) != payload {
+					t.Fatalf("retained body = %q, want %q", retained, payload)
+				}
 			}
 			if body.closeCalls != 1 {
 				t.Errorf("fetcher-owned response body Close calls = %d, want 1", body.closeCalls)
@@ -966,19 +1006,25 @@ func TestFetchResourceClosesFetcherOwnedResponseBody(t *testing.T) {
 
 func TestFetchResourceIsolatesMutableRequestMetadata(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/original")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	node := &xhtml.Node{Type: xhtml.ElementNode}
 	request := ResourceRequest{
-		URL: requestURL,
-		Kind: ResourceKindStylesheet,
+		URL:    requestURL,
+		Kind:   ResourceKindStylesheet,
 		Method: http.MethodGet,
 		Header: http.Header{"X-Request": []string{"original"}},
-		node: node,
-		nodes: []*xhtml.Node{node},
+		node:   node,
+		nodes:  []*xhtml.Node{node},
 	}
 	fetcher := resourceFetcherFunc(func(_ context.Context, got ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
-		if got.URL == request.URL { t.Fatal("fetcher received the caller-owned URL pointer") }
-		if got.Header == nil || got.Header.Get("X-Request") != "original" { t.Fatalf("fetcher header = %#v", got.Header) }
+		if got.URL == request.URL {
+			t.Fatal("fetcher received the caller-owned URL pointer")
+		}
+		if got.Header == nil || got.Header.Get("X-Request") != "original" {
+			t.Fatalf("fetcher header = %#v", got.Header)
+		}
 		if got.node != node || len(got.nodes) != 1 || got.nodes[0] != node {
 			t.Fatal("isolating request metadata changed parser-owned node identity")
 		}
@@ -1003,37 +1049,45 @@ func TestFetchResourceIsolatesMutableRequestMetadata(t *testing.T) {
 
 func TestFetchResourceSnapshotsMutableResponseMetadata(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/request")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	finalURL, err := url.Parse("https://example.test/final")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	responseURL, err := url.Parse("https://example.test/response-request")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	responseRequest := &http.Request{
 		Method: http.MethodPost,
-		URL: responseURL,
+		URL:    responseURL,
 		Header: http.Header{"X-Request": []string{"original"}},
 	}
 	body := []byte("original body")
 	response := &ResourceResponse{
-		Request: ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Input": []string{"original"}}},
-		FinalURL: finalURL,
+		Request:    ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Input": []string{"original"}}},
+		FinalURL:   finalURL,
 		StatusCode: http.StatusOK,
-		Header: http.Header{"X-Response": []string{"original"}},
-		Body: body,
+		Header:     http.Header{"X-Response": []string{"original"}},
+		Body:       body,
 		Response: &http.Response{
-			StatusCode: http.StatusOK,
-			Header: http.Header{"X-Http": []string{"original"}},
-			Trailer: http.Header{"X-Trailer": []string{"original"}},
+			StatusCode:       http.StatusOK,
+			Header:           http.Header{"X-Http": []string{"original"}},
+			Trailer:          http.Header{"X-Trailer": []string{"original"}},
 			TransferEncoding: []string{"chunked"},
-			Request: responseRequest,
-			Body: io.NopCloser(bytes.NewReader(body)),
+			Request:          responseRequest,
+			Body:             io.NopCloser(bytes.NewReader(body)),
 		},
 	}
 	fetcher := resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
 		return response, nil
 	})
 	got, err := fetchResource(context.Background(), fetcher, ResourceRequest{}, 128, NewResourceBudget(128))
-	if err != nil { t.Fatalf("fetchResource: %v", err) }
+	if err != nil {
+		t.Fatalf("fetchResource: %v", err)
+	}
 	if got == response || got.Response == response.Response {
 		t.Fatal("fetchResource retained fetcher-owned response pointers")
 	}
@@ -1061,7 +1115,9 @@ func TestFetchResourceSnapshotsMutableResponseMetadata(t *testing.T) {
 		t.Fatal("fetcher mutation changed retained response request metadata")
 	}
 	copiedBody, err := io.ReadAll(got.Response.Body)
-	if err != nil { t.Fatalf("read copied response body: %v", err) }
+	if err != nil {
+		t.Fatalf("read copied response body: %v", err)
+	}
 	if string(copiedBody) != "original body" {
 		t.Fatalf("copied response body = %q, want original body", copiedBody)
 	}
@@ -1081,14 +1137,26 @@ func TestCloneRequestSnapshotUsesGetBodyForIndependentReader(t *testing.T) {
 		t.Fatal("replayable request snapshots must own independent body readers")
 	}
 	firstBody, err := io.ReadAll(first.Body)
-	if err != nil { t.Fatalf("read first snapshot body: %v", err) }
-	if string(firstBody) != payload { t.Fatalf("first snapshot body = %q, want %q", firstBody, payload) }
+	if err != nil {
+		t.Fatalf("read first snapshot body: %v", err)
+	}
+	if string(firstBody) != payload {
+		t.Fatalf("first snapshot body = %q, want %q", firstBody, payload)
+	}
 	secondBody, err := io.ReadAll(second.Body)
-	if err != nil { t.Fatalf("read second snapshot body: %v", err) }
-	if string(secondBody) != payload { t.Fatalf("second snapshot body = %q, want %q", secondBody, payload) }
+	if err != nil {
+		t.Fatalf("read second snapshot body: %v", err)
+	}
+	if string(secondBody) != payload {
+		t.Fatalf("second snapshot body = %q, want %q", secondBody, payload)
+	}
 	originalBody, err := io.ReadAll(request.Body)
-	if err != nil { t.Fatalf("read original request body: %v", err) }
-	if string(originalBody) != payload { t.Fatalf("original request body = %q, want %q", originalBody, payload) }
+	if err != nil {
+		t.Fatalf("read original request body: %v", err)
+	}
+	if string(originalBody) != payload {
+		t.Fatalf("original request body = %q, want %q", originalBody, payload)
+	}
 }
 
 func TestCloneRequestSnapshotKeepsNonReplayableBodyWithoutConsumingIt(t *testing.T) {
@@ -1104,8 +1172,12 @@ func TestCloneRequestSnapshotKeepsNonReplayableBodyWithoutConsumingIt(t *testing
 		t.Fatal("non-replayable request body should retain the documented shallow-copy behavior")
 	}
 	got, err := io.ReadAll(request.Body)
-	if err != nil { t.Fatalf("read original request body: %v", err) }
-	if string(got) != payload { t.Fatalf("original request body = %q, want %q", got, payload) }
+	if err != nil {
+		t.Fatalf("read original request body: %v", err)
+	}
+	if string(got) != payload {
+		t.Fatalf("original request body = %q, want %q", got, payload)
+	}
 }
 
 type closeTrackingRequestBody struct {
@@ -1196,17 +1268,18 @@ func TestCloneRequestSnapshotKeepsBodyWhenGetBodyReturnsNilWithoutError(t *testi
 	}
 }
 
-
 // TestResolveModuleSpecifier resolves URL-like module references against the
 // importing module and rejects bare names until import maps are supported.
 func TestResolveModuleSpecifier(t *testing.T) {
 	referrer, err := url.Parse("https://example.test/assets/modules/entry.js?version=1")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	tests := []struct {
-		name string
+		name      string
 		specifier string
-		want string
-		wantErr bool
+		want      string
+		wantErr   bool
 	}{
 		{name: "same directory", specifier: "./dependency.js", want: "https://example.test/assets/modules/dependency.js"},
 		{name: "parent directory", specifier: "../shared.js", want: "https://example.test/assets/shared.js"},
@@ -1221,11 +1294,17 @@ func TestResolveModuleSpecifier(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			got, err := resolveModuleSpecifier(referrer, test.specifier)
 			if test.wantErr {
-				if err == nil { t.Fatalf("resolveModuleSpecifier(%q) unexpectedly succeeded: %v", test.specifier, got) }
+				if err == nil {
+					t.Fatalf("resolveModuleSpecifier(%q) unexpectedly succeeded: %v", test.specifier, got)
+				}
 				return
 			}
-			if err != nil { t.Fatalf("resolveModuleSpecifier(%q): %v", test.specifier, err) }
-			if got.String() != test.want { t.Fatalf("resolved URL = %q, want %q", got, test.want) }
+			if err != nil {
+				t.Fatalf("resolveModuleSpecifier(%q): %v", test.specifier, err)
+			}
+			if got.String() != test.want {
+				t.Fatalf("resolved URL = %q, want %q", got, test.want)
+			}
 		})
 	}
 	if _, err := resolveModuleSpecifier(nil, "./dependency.js"); err == nil {
@@ -1242,14 +1321,14 @@ func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 	defer cancel()
 	body := &cancelOnEOFReadCloser{
 		ReadCloser: io.NopCloser(strings.NewReader("complete body")),
-		cancel: cancel,
+		cancel:     cancel,
 	}
 	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		return &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: body,
-			Request: request,
+			Header:     make(http.Header),
+			Body:       body,
+			Request:    request,
 		}, nil
 	})}
 	loader := &HTTPResourceLoader{Client: client}
@@ -1275,7 +1354,6 @@ func TestHTTPResourceLoaderRejectsCancellationAtFinalEOF(t *testing.T) {
 	}
 }
 
-
 func TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot(t *testing.T) {
 	const payload = "successful resource payload"
 	requestURL, err := url.Parse("https://example.test/successful-body-close")
@@ -1286,9 +1364,9 @@ func TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot(t *testing
 	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		return &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: body,
-			Request: request,
+			Header:     make(http.Header),
+			Body:       body,
+			Request:    request,
 		}, nil
 	})}
 
@@ -1322,7 +1400,6 @@ func TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot(t *testing
 	}
 }
 
-
 func TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient(t *testing.T) {
 	const fetchCount = 8
 	jar, err := cookiejar.New(nil)
@@ -1342,9 +1419,9 @@ func TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient(t *testing.T
 		transportMu.Unlock()
 		return &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: body,
-			Request: request,
+			Header:     make(http.Header),
+			Body:       body,
+			Request:    request,
 		}, nil
 	})
 	client := &http.Client{Transport: transport, Jar: jar, CheckRedirect: redirectPolicy}
@@ -1433,9 +1510,9 @@ func TestHTTPResourceLoaderConcurrentRedirectDowngradesRemainFetchScoped(t *test
 			mu.Unlock()
 			return &http.Response{
 				StatusCode: http.StatusFound,
-				Header: http.Header{"Location": []string{"http://example.test/after"}},
-				Body: io.NopCloser(strings.NewReader("redirect")),
-				Request: request,
+				Header:     http.Header{"Location": []string{"http://example.test/after"}},
+				Body:       io.NopCloser(strings.NewReader("redirect")),
+				Request:    request,
 			}, nil
 		case request.URL.Scheme == "http" && request.URL.Path == "/after":
 			mu.Lock()
@@ -1451,9 +1528,9 @@ func TestHTTPResourceLoaderConcurrentRedirectDowngradesRemainFetchScoped(t *test
 		}
 		return &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: io.NopCloser(strings.NewReader("ok")),
-			Request: request,
+			Header:     make(http.Header),
+			Body:       io.NopCloser(strings.NewReader("ok")),
+			Request:    request,
 		}, nil
 	})
 	client := &http.Client{Transport: transport, Jar: jar}
@@ -1508,7 +1585,9 @@ func TestHTTPResourceLoaderConcurrentRedirectDowngradesRemainFetchScoped(t *test
 
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var responseRequest *http.Request
 	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		responseRequest = request.Clone(request.Context())
@@ -1521,23 +1600,27 @@ func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T
 		responseRequest.TransferEncoding = []string{"chunked"}
 		responseRequest.Header.Set("X-Transport-Metadata", "complete")
 		return &http.Response{
-			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: io.NopCloser(strings.NewReader("ok")),
+			StatusCode:    http.StatusOK,
+			Header:        make(http.Header),
+			Body:          io.NopCloser(strings.NewReader("ok")),
 			ContentLength: 2,
-			Request: responseRequest,
+			Request:       responseRequest,
 		}, nil
 	})}
 	loader := &HTTPResourceLoader{Client: client}
 	result, err := loader.Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
 	}, 16, NewResourceBudget(16))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !result.ResponseRequestMetadataComplete {
 		t.Fatal("HTTP loader did not mark response request metadata complete")
 	}
 	got := result.Response.Request
-	if got == nil { t.Fatal("response request snapshot is nil") }
+	if got == nil {
+		t.Fatal("response request snapshot is nil")
+	}
 	if got.Host != "virtual.example" || got.Proto != "HTTP/2.0" || got.ProtoMajor != 2 || got.ProtoMinor != 0 {
 		t.Fatalf("protocol/host metadata = host %q proto %q %d.%d", got.Host, got.Proto, got.ProtoMajor, got.ProtoMinor)
 	}
@@ -1571,7 +1654,7 @@ func TestHTTPResourceLoaderAcceptsCaseInsensitiveURLScheme(t *testing.T) {
 	}
 	requestURL.Scheme = strings.ToUpper(requestURL.Scheme)
 	result, err := (&HTTPResourceLoader{Client: server.Client()}).Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
+		URL:  requestURL,
 		Kind: ResourceKindDocument,
 	}, 16, NewResourceBudget(16))
 	if err != nil {
@@ -1585,7 +1668,6 @@ func TestHTTPResourceLoaderAcceptsCaseInsensitiveURLScheme(t *testing.T) {
 	}
 }
 
-
 func TestHTTPResourceLoaderAcceptsUppercaseHTTPSURLScheme(t *testing.T) {
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "secure")
@@ -1598,7 +1680,7 @@ func TestHTTPResourceLoaderAcceptsUppercaseHTTPSURLScheme(t *testing.T) {
 	}
 	requestURL.Scheme = strings.ToUpper(requestURL.Scheme)
 	result, err := (&HTTPResourceLoader{Client: server.Client()}).Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
+		URL:  requestURL,
 		Kind: ResourceKindDocument,
 	}, 16, NewResourceBudget(16))
 	if err != nil {
@@ -1620,7 +1702,7 @@ func TestHTTPResourceLoaderRejectsUnicodeCaseFoldLookalikeScheme(t *testing.T) {
 	})}
 	requestURL := &url.URL{Scheme: "httpſ", Host: "example.test", Path: "/resource"}
 	_, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
+		URL:  requestURL,
 		Kind: ResourceKindDocument,
 	}, 16, NewResourceBudget(16))
 	if err == nil || !strings.Contains(err.Error(), "absolute HTTP(S)") {
@@ -1639,11 +1721,11 @@ func TestHTTPResourceLoaderRejectsOpaqueURLWithConflictingHost(t *testing.T) {
 	})}
 	requestURL := &url.URL{
 		Scheme: "http",
-		Host: "expected.example",
+		Host:   "expected.example",
 		Opaque: "//unexpected.example/private",
 	}
 	_, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
+		URL:  requestURL,
 		Kind: ResourceKindDocument,
 	}, 16, NewResourceBudget(16))
 	if err == nil || !strings.Contains(err.Error(), "absolute HTTP(S)") {
@@ -1656,9 +1738,9 @@ func TestHTTPResourceLoaderRejectsOpaqueURLWithConflictingHost(t *testing.T) {
 
 func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testing.T) {
 	for _, test := range []struct {
-		name string
-		path string
-		method string
+		name         string
+		path         string
+		method       string
 		wantCategory string
 	}{
 		{name: "malformed URL authority", path: "/resource", wantCategory: "invalid request URL"},
@@ -1672,15 +1754,17 @@ func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testi
 			})}
 			requestURL := &url.URL{
 				Scheme: "http",
-				Host: "alice:super-secret@example.test",
-				Path: test.path,
+				Host:   "alice:super-secret@example.test",
+				Path:   test.path,
 			}
 			_, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
-				URL: requestURL,
-				Kind: ResourceKindDocument,
+				URL:    requestURL,
+				Kind:   ResourceKindDocument,
 				Method: test.method,
 			}, 16, NewResourceBudget(16))
-			if err == nil { t.Fatal("Fetch unexpectedly succeeded") }
+			if err == nil {
+				t.Fatal("Fetch unexpectedly succeeded")
+			}
 			message := err.Error()
 			if strings.Contains(message, "super-secret") {
 				t.Fatalf("request construction diagnostic leaked URL password: %q", message)
@@ -1714,27 +1798,43 @@ func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	loader := &HTTPResourceLoader{Client: redirect.Client(), UserAgent: "pipeline-test"}
 	budget := NewResourceBudget(128)
 	result, err := loader.Fetch(context.Background(), ResourceRequest{URL: parsed, Kind: ResourceKindStylesheet}, 64, budget)
-	if err != nil { t.Fatal(err) }
-	if string(result.Body) != "body { color: red }" { t.Fatalf("body = %q", result.Body) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(result.Body) != "body { color: red }" {
+		t.Fatalf("body = %q", result.Body)
+	}
 	if result.FinalURL == nil || result.FinalURL.Host != strings.TrimPrefix(final.URL, "http://") {
 		// Host comparison is kept explicit below for clearer diagnostics.
 		if result.FinalURL == nil || result.FinalURL.String() != final.URL+"/style.css" {
 			t.Fatalf("final URL = %v, want %s/style.css", result.FinalURL, final.URL)
 		}
 	}
-	if result.StatusCode != http.StatusOK || result.Header.Get("Content-Type") != "text/css" { t.Fatalf("response metadata = %d %v", result.StatusCode, result.Header) }
+	if result.StatusCode != http.StatusOK || result.Header.Get("Content-Type") != "text/css" {
+		t.Fatalf("response metadata = %d %v", result.StatusCode, result.Header)
+	}
 	if result.Response == nil || result.Response.StatusCode != result.StatusCode || result.Response.Header.Get("Content-Type") != result.Header.Get("Content-Type") {
 		t.Fatalf("HTTP response snapshot disagrees with canonical metadata: top-level=%d %v response=%#v", result.StatusCode, result.Header, result.Response)
 	}
-	if result.Request.URL == nil || result.Request.URL.String() != parsed.String() { t.Fatalf("original request URL = %v, want %s", result.Request.URL, parsed) }
+	if result.Request.URL == nil || result.Request.URL.String() != parsed.String() {
+		t.Fatalf("original request URL = %v, want %s", result.Request.URL, parsed)
+	}
 	if result.Response.Request == nil || result.Response.Request.URL == nil || result.Response.Request.URL.String() != result.FinalURL.String() {
 		t.Fatalf("response request URL = %#v, want final URL %s", result.Response.Request, result.FinalURL)
 	}
 	responseBody, readErr := io.ReadAll(result.Response.Body)
-	if readErr != nil { t.Fatalf("read response snapshot body: %v", readErr) }
-	if string(responseBody) != string(result.Body) { t.Fatalf("response snapshot body = %q, want %q", responseBody, result.Body) }
-	if budget.Used() != int64(len(result.Body)) { t.Fatalf("budget used = %d, want %d", budget.Used(), len(result.Body)) }
-	if finalHits != 1 { t.Fatalf("final endpoint hits = %d, want 1", finalHits) }
+	if readErr != nil {
+		t.Fatalf("read response snapshot body: %v", readErr)
+	}
+	if string(responseBody) != string(result.Body) {
+		t.Fatalf("response snapshot body = %q, want %q", responseBody, result.Body)
+	}
+	if budget.Used() != int64(len(result.Body)) {
+		t.Fatalf("budget used = %d, want %d", budget.Used(), len(result.Body))
+	}
+	if finalHits != 1 {
+		t.Fatalf("final endpoint hits = %d, want 1", finalHits)
+	}
 }
 
 func TestHTTPResourceLoaderRedirectPreservesResponseProducingMethod(t *testing.T) {
@@ -1755,15 +1855,19 @@ func TestHTTPResourceLoaderRedirectPreservesResponseProducingMethod(t *testing.T
 	defer redirect.Close()
 
 	requestURL, err := url.Parse(redirect.URL + "/start")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	loader := &HTTPResourceLoader{Client: redirect.Client()}
 	result, err := loader.Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
-		Kind: ResourceKindDocument,
+		URL:    requestURL,
+		Kind:   ResourceKindDocument,
 		Method: http.MethodPost,
 		Header: http.Header{"X-Redirect-Metadata": []string{"preserved"}},
 	}, 128, NewResourceBudget(128))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if finalMethod != http.MethodGet {
 		t.Fatalf("final server method = %q, want GET after 302 redirect", finalMethod)
 	}
@@ -1808,30 +1912,60 @@ func TestHTTPResourceLoaderRedirectDoesNotRestoreStrippedAuthorization(t *testin
 	}))
 	defer redirect.Close()
 	requestURL, err := url.Parse(redirect.URL + "/start")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	result, err := (&HTTPResourceLoader{Client: redirect.Client()}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
 		Header: http.Header{
-			"Authorization": []string{"Bearer secret"},
-			"Cookie": []string{"session=secret"},
+			"Authorization":       []string{"Bearer secret"},
+			"Cookie":              []string{"session=secret"},
 			"X-Redirect-Metadata": []string{"still-present"},
 		},
 	}, 128, NewResourceBudget(128))
-	if err != nil { t.Fatal(err) }
-	if finalAuthorization != "" { t.Fatalf("cross-origin final Authorization = %q, want stripped", finalAuthorization) }
-	if finalCookie != "" { t.Fatalf("cross-origin final Cookie = %q, want stripped", finalCookie) }
-	if finalCustomHeader != "still-present" { t.Fatalf("non-sensitive final header = %q, want still-present", finalCustomHeader) }
-	if result.Response == nil || result.Response.Request == nil { t.Fatal("final response request snapshot is missing") }
-	if got := result.Response.Request.Header.Get("Authorization"); got != "" { t.Fatalf("final response retained Authorization: %q", got) }
-	if got := result.Response.Request.Header.Get("Cookie"); got != "" { t.Fatalf("final response retained Cookie: %q", got) }
-	if got := result.Response.Request.Header.Get("X-Redirect-Metadata"); got != "still-present" { t.Fatalf("final response lost non-sensitive header: %q", got) }
-	if !result.ResponseRequestMetadataComplete { t.Fatal("HTTP loader did not mark final request metadata complete") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if finalAuthorization != "" {
+		t.Fatalf("cross-origin final Authorization = %q, want stripped", finalAuthorization)
+	}
+	if finalCookie != "" {
+		t.Fatalf("cross-origin final Cookie = %q, want stripped", finalCookie)
+	}
+	if finalCustomHeader != "still-present" {
+		t.Fatalf("non-sensitive final header = %q, want still-present", finalCustomHeader)
+	}
+	if result.Response == nil || result.Response.Request == nil {
+		t.Fatal("final response request snapshot is missing")
+	}
+	if got := result.Response.Request.Header.Get("Authorization"); got != "" {
+		t.Fatalf("final response retained Authorization: %q", got)
+	}
+	if got := result.Response.Request.Header.Get("Cookie"); got != "" {
+		t.Fatalf("final response retained Cookie: %q", got)
+	}
+	if got := result.Response.Request.Header.Get("X-Redirect-Metadata"); got != "still-present" {
+		t.Fatalf("final response lost non-sensitive header: %q", got)
+	}
+	if !result.ResponseRequestMetadataComplete {
+		t.Fatal("HTTP loader did not mark final request metadata complete")
+	}
 	observer := resourceHTTPResponseSnapshot(result)
-	if got := observer.Request.Header.Get("Authorization"); got != "" { t.Fatalf("observer restored stripped Authorization = %q", got) }
-	if got := observer.Request.Header.Get("Cookie"); got != "" { t.Fatalf("observer restored stripped Cookie = %q", got) }
-	if got := observer.Request.Header.Get("X-Redirect-Metadata"); got != "still-present" { t.Fatalf("observer lost non-sensitive header = %q", got) }
-	if got := result.Request.Header.Get("Authorization"); got != "Bearer secret" { t.Fatalf("original request Authorization = %q, want original credential", got) }
-	if got := result.Request.Header.Get("Cookie"); got != "session=secret" { t.Fatalf("original request Cookie = %q, want original cookie", got) }
+	if got := observer.Request.Header.Get("Authorization"); got != "" {
+		t.Fatalf("observer restored stripped Authorization = %q", got)
+	}
+	if got := observer.Request.Header.Get("Cookie"); got != "" {
+		t.Fatalf("observer restored stripped Cookie = %q", got)
+	}
+	if got := observer.Request.Header.Get("X-Redirect-Metadata"); got != "still-present" {
+		t.Fatalf("observer lost non-sensitive header = %q", got)
+	}
+	if got := result.Request.Header.Get("Authorization"); got != "Bearer secret" {
+		t.Fatalf("original request Authorization = %q, want original credential", got)
+	}
+	if got := result.Request.Header.Get("Cookie"); got != "session=secret" {
+		t.Fatalf("original request Cookie = %q, want original cookie", got)
+	}
 }
 
 func TestHTTPResourceLoaderCookieJarPersistsAcrossHTTPSRedirects(t *testing.T) {
@@ -1848,20 +1982,30 @@ func TestHTTPResourceLoaderCookieJarPersistsAcrossHTTPSRedirects(t *testing.T) {
 	defer server.Close()
 
 	jar, err := cookiejar.New(nil)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	client := server.Client()
 	client.Jar = jar
 	requestURL, err := url.Parse(server.URL + "/start")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
 	}, 128, NewResourceBudget(128))
-	if err != nil { t.Fatal(err) }
-	if client.Jar != jar { t.Fatal("Fetch mutated the shared HTTP client CookieJar") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if client.Jar != jar {
+		t.Fatal("Fetch mutated the shared HTTP client CookieJar")
+	}
 	if !strings.Contains(nextCookie, "session=persisted") {
 		t.Fatalf("same-origin HTTPS redirect Cookie = %q, want session=persisted", nextCookie)
 	}
-	if string(result.Body) != "ok" { t.Fatalf("body = %q, want ok", result.Body) }
+	if string(result.Body) != "ok" {
+		t.Fatalf("body = %q, want ok", result.Body)
+	}
 }
 
 func TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPolicy(t *testing.T) {
@@ -1897,12 +2041,16 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPol
 		return nil
 	}
 	requestURL, err := url.Parse(tlsServer.URL + "/start")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument,
 		Header: http.Header{"Authorization": {"Bearer original"}, "Cookie": {"session=original"}},
 	}, 128, NewResourceBudget(128))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if intermediateAuthorization != "" || intermediateCookie != "" {
 		t.Fatalf("first downgraded request credentials = Authorization %q Cookie %q, want both empty", intermediateAuthorization, intermediateCookie)
 	}
@@ -1912,7 +2060,9 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPol
 	if finalMetadata != "preserved" {
 		t.Fatalf("non-sensitive redirect metadata = %q, want preserved", finalMetadata)
 	}
-	if string(result.Body) != "ok" { t.Fatalf("body = %q, want ok", result.Body) }
+	if string(result.Body) != "ok" {
+		t.Fatalf("body = %q, want ok", result.Body)
+	}
 }
 
 type testRoundTripperFunc func(*http.Request) (*http.Response, error)
@@ -1931,30 +2081,38 @@ func TestDowngradeAwareRoundTripperStripsCredentialsAtSendBoundary(t *testing.T)
 			sent = req
 			return &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Body: io.NopCloser(strings.NewReader("ok")),
-				Request: req,
+				Header:     make(http.Header),
+				Body:       io.NopCloser(strings.NewReader("ok")),
+				Request:    req,
 			}, nil
 		}),
 	}
 	target, err := url.Parse("http://example.test/final")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	original := &http.Request{
 		Method: http.MethodGet,
-		URL: target,
+		URL:    target,
 		Header: http.Header{
-			"Authorization": {"Bearer secret"},
+			"Authorization":       {"Bearer secret"},
 			"Proxy-Authorization": {"Basic secret"},
-			"Cookie": {"session=secret"},
-			"Cookie2": {"legacy=secret"},
-			"X-Request-Metadata": {"preserved"},
+			"Cookie":              {"session=secret"},
+			"Cookie2":             {"legacy=secret"},
+			"X-Request-Metadata":  {"preserved"},
 		},
 	}
 	response, err := transport.RoundTrip(original)
-	if err != nil { t.Fatal(err) }
-	if response == nil { t.Fatal("transport returned nil response") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if response == nil {
+		t.Fatal("transport returned nil response")
+	}
 	_ = response.Body.Close()
-	if sent == nil { t.Fatal("base transport did not receive a request") }
+	if sent == nil {
+		t.Fatal("base transport did not receive a request")
+	}
 	for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
 		if got := sent.Header.Get(header); got != "" {
 			t.Errorf("sent %s = %q, want stripped", header, got)
@@ -1993,7 +2151,7 @@ func TestHTTPResourceLoaderRedirectPolicyErrorStopsRedirect(t *testing.T) {
 		t.Fatal(err)
 	}
 	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
+		URL:  requestURL,
 		Kind: ResourceKindDocument,
 	}, 128, NewResourceBudget(128))
 	if !errors.Is(err, policyErr) {
@@ -2030,13 +2188,17 @@ func TestHTTPResourceLoaderRedirectPolicyCanReturnUseLastResponse(t *testing.T) 
 		return http.ErrUseLastResponse
 	}
 	requestURL, err := url.Parse(redirect.URL + "/start")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
-		Kind: ResourceKindDocument,
+		URL:    requestURL,
+		Kind:   ResourceKindDocument,
 		Header: http.Header{"Authorization": {"Bearer original"}},
 	}, 128, NewResourceBudget(128))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if destinationHits != 0 {
 		t.Fatalf("redirect destination hits = %d, want 0 when CheckRedirect returns ErrUseLastResponse", destinationHits)
 	}
@@ -2084,30 +2246,52 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	defer redirect.Close()
 
 	requestURL, err := url.Parse(redirect.URL + "/start")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	jar, err := cookiejar.New(nil)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	jarURL, err := url.Parse(redirect.URL)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	jar.SetCookies(jarURL, []*http.Cookie{{Name: "jar-session", Value: "secret", Path: "/"}})
 	client := redirect.Client()
 	client.Jar = jar
 	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
 		Header: http.Header{
-			"Authorization": []string{"Bearer secret"},
-			"Cookie": []string{"session=secret"},
+			"Authorization":       []string{"Bearer secret"},
+			"Cookie":              []string{"session=secret"},
 			"X-Redirect-Metadata": []string{"preserved"},
 		},
 	}, 128, NewResourceBudget(128))
-	if err != nil { t.Fatal(err) }
-	if client.Jar != jar { t.Fatal("Fetch mutated the shared HTTP client CookieJar") }
-	if intermediateAuthorization != "" { t.Fatalf("first downgraded HTTP Authorization = %q, want stripped", intermediateAuthorization) }
-	if intermediateCookie != "" { t.Fatalf("first downgraded HTTP Cookie = %q, want stripped", intermediateCookie) }
-	if finalAuthorization != "" { t.Fatalf("subsequent HTTP Authorization = %q, want stripped", finalAuthorization) }
-	if finalCookie != "" { t.Fatalf("subsequent HTTP Cookie = %q, want stripped", finalCookie) }
-	if finalCustomHeader != "preserved" { t.Fatalf("non-sensitive header = %q, want preserved", finalCustomHeader) }
-	if result.Response == nil || result.Response.Request == nil { t.Fatal("final response request snapshot is missing") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if client.Jar != jar {
+		t.Fatal("Fetch mutated the shared HTTP client CookieJar")
+	}
+	if intermediateAuthorization != "" {
+		t.Fatalf("first downgraded HTTP Authorization = %q, want stripped", intermediateAuthorization)
+	}
+	if intermediateCookie != "" {
+		t.Fatalf("first downgraded HTTP Cookie = %q, want stripped", intermediateCookie)
+	}
+	if finalAuthorization != "" {
+		t.Fatalf("subsequent HTTP Authorization = %q, want stripped", finalAuthorization)
+	}
+	if finalCookie != "" {
+		t.Fatalf("subsequent HTTP Cookie = %q, want stripped", finalCookie)
+	}
+	if finalCustomHeader != "preserved" {
+		t.Fatalf("non-sensitive header = %q, want preserved", finalCustomHeader)
+	}
+	if result.Response == nil || result.Response.Request == nil {
+		t.Fatal("final response request snapshot is missing")
+	}
 	for _, header := range []string{"Authorization", "Cookie"} {
 		if got := result.Response.Request.Header.Get(header); got != "" {
 			t.Errorf("final response request retained %s = %q", header, got)
@@ -2126,37 +2310,57 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 
 func TestResourceHTTPResponseSnapshotUsesCanonicalResourceFields(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/original.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	finalURL, err := url.Parse("https://cdn.example.test/final.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	staleURL, err := url.Parse("https://stale.example.test/wrong.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	resource := &ResourceResponse{
-		Request: ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"canonical"}}},
-		FinalURL: finalURL,
+		Request:    ResourceRequest{URL: requestURL, Method: http.MethodGet, Header: http.Header{"X-Request": []string{"canonical"}}},
+		FinalURL:   finalURL,
 		StatusCode: http.StatusCreated,
-		Header: http.Header{"X-Source": []string{"canonical"}},
-		Body: []byte("canonical body"),
+		Header:     http.Header{"X-Source": []string{"canonical"}},
+		Body:       []byte("canonical body"),
 		Response: &http.Response{
 			StatusCode: http.StatusInternalServerError,
-			Header: http.Header{"X-Source": []string{"stale"}},
-			Request: &http.Request{Method: http.MethodPost, URL: staleURL},
-			Body: io.NopCloser(strings.NewReader("stale body")),
+			Header:     http.Header{"X-Source": []string{"stale"}},
+			Request:    &http.Request{Method: http.MethodPost, URL: staleURL},
+			Body:       io.NopCloser(strings.NewReader("stale body")),
 		},
 	}
 
 	snapshot := resourceHTTPResponseSnapshot(resource)
-	if snapshot.StatusCode != http.StatusCreated { t.Errorf("status = %d, want %d", snapshot.StatusCode, http.StatusCreated) }
-	if snapshot.Status != "201 Created" { t.Errorf("status text = %q, want %q", snapshot.Status, "201 Created") }
-	if got := snapshot.Header.Get("X-Source"); got != "canonical" { t.Errorf("header = %q, want canonical", got) }
+	if snapshot.StatusCode != http.StatusCreated {
+		t.Errorf("status = %d, want %d", snapshot.StatusCode, http.StatusCreated)
+	}
+	if snapshot.Status != "201 Created" {
+		t.Errorf("status text = %q, want %q", snapshot.Status, "201 Created")
+	}
+	if got := snapshot.Header.Get("X-Source"); got != "canonical" {
+		t.Errorf("header = %q, want canonical", got)
+	}
 	if snapshot.Request == nil || snapshot.Request.URL == nil || snapshot.Request.URL.String() != finalURL.String() {
 		t.Errorf("response request URL = %#v, want %s", snapshot.Request, finalURL)
 	}
-	if snapshot.Request.Method != http.MethodGet { t.Errorf("response request method = %q, want GET", snapshot.Request.Method) }
-	if got := snapshot.Request.Header.Get("X-Request"); got != "canonical" { t.Errorf("request header = %q, want canonical", got) }
+	if snapshot.Request.Method != http.MethodGet {
+		t.Errorf("response request method = %q, want GET", snapshot.Request.Method)
+	}
+	if got := snapshot.Request.Header.Get("X-Request"); got != "canonical" {
+		t.Errorf("request header = %q, want canonical", got)
+	}
 	body, err := io.ReadAll(snapshot.Body)
-	if err != nil { t.Fatal(err) }
-	if string(body) != "canonical body" { t.Errorf("snapshot body = %q, want canonical body", body) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(body) != "canonical body" {
+		t.Errorf("snapshot body = %q, want canonical body", body)
+	}
 }
 
 func TestHTTPResourceLoaderEnforcesResourceAndAggregateLimits(t *testing.T) {
@@ -2171,10 +2375,10 @@ func TestHTTPResourceLoaderEnforcesResourceAndAggregateLimits(t *testing.T) {
 	if _, err := loader.Fetch(context.Background(), ResourceRequest{URL: parsed, Kind: ResourceKindImage}, 32, budget); err == nil {
 		t.Fatal("aggregate budget was not enforced")
 	}
-	if budget.Used() > 5 { t.Fatalf("budget over-reserved: %d", budget.Used()) }
+	if budget.Used() > 5 {
+		t.Fatalf("budget over-reserved: %d", budget.Used())
+	}
 }
-
-
 
 func TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2191,10 +2395,10 @@ func TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks(t *testing.T) {
 
 	loader := &HTTPResourceLoader{Client: server.Client()}
 	for _, tc := range []struct {
-		name string
-		path string
+		name     string
+		path     string
 		wantBody string
-		wantErr bool
+		wantErr  bool
 		wantUsed int64
 	}{
 		{name: "exact limit", path: "/exact", wantBody: "12345", wantUsed: 5},
@@ -2235,15 +2439,14 @@ func TestHTTPResourceLoaderReservesOnlyAcceptedResponseChunks(t *testing.T) {
 	}
 }
 
-
 type resourceBodyNoProgress struct{}
 
 func (resourceBodyNoProgress) Read([]byte) (int, error) { return 0, nil }
-func (resourceBodyNoProgress) Close() error { return nil }
+func (resourceBodyNoProgress) Close() error             { return nil }
 
 type resourceBodyDataAndEOF struct {
-	data []byte
-	done bool
+	data   []byte
+	done   bool
 	closed bool
 }
 
@@ -2259,7 +2462,7 @@ func (r *resourceBodyDataAndEOF) Close() error { r.closed = true; return nil }
 
 type resourceBodyChunks struct {
 	chunks [][]byte
-	next int
+	next   int
 	closed bool
 }
 
@@ -2278,7 +2481,7 @@ func (r *resourceBodyChunks) Close() error {
 }
 
 type resourceBodyReadError struct {
-	done bool
+	done   bool
 	closed bool
 }
 
@@ -2291,8 +2494,6 @@ func (r *resourceBodyReadError) Read(buffer []byte) (int, error) {
 }
 
 func (r *resourceBodyReadError) Close() error { r.closed = true; return nil }
-
-
 
 type cancelOnNoProgressReadCloser struct {
 	cancel context.CancelFunc
@@ -2309,11 +2510,10 @@ func (r *cancelOnNoProgressReadCloser) Close() error {
 	return nil
 }
 
-
 type cancelOnBodyDataEOF struct {
-	data []byte
+	data   []byte
 	cancel context.CancelFunc
-	done bool
+	done   bool
 	closed bool
 }
 
@@ -2332,15 +2532,16 @@ func (r *cancelOnBodyDataEOF) Close() error {
 	return nil
 }
 
-
 type cancelOnBodyReadError struct {
 	cancel context.CancelFunc
-	done bool
+	done   bool
 	closed bool
 }
 
 func (r *cancelOnBodyReadError) Read(buffer []byte) (int, error) {
-	if r.done { return 0, io.EOF }
+	if r.done {
+		return 0, io.EOF
+	}
 	r.done = true
 	n := copy(buffer, []byte("partial"))
 	r.cancel()
@@ -2356,7 +2557,6 @@ func (r *cancelOnBodyReadError) Close() error { r.closed = true; return nil }
 // TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure
 // verifies cancellation wins when a body reader returns a transport error
 // after the request context has been canceled, without refunding consumed bytes.
-
 
 func TestHTTPResourceLoaderPrefersCancellationOverNoProgress(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/canceled-no-progress")
@@ -2393,7 +2593,6 @@ func TestHTTPResourceLoaderPrefersCancellationOverNoProgress(t *testing.T) {
 		t.Errorf("budget used = %d, want 0 because no response bytes were consumed", got)
 	}
 }
-
 
 func TestHTTPResourceLoaderPreservesAccountingWhenCanceledWithDataAndEOF(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/canceled-data-and-eof")
@@ -2437,10 +2636,11 @@ func TestHTTPResourceLoaderPreservesAccountingWhenCanceledWithDataAndEOF(t *test
 	}
 }
 
-
 func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/canceled-read")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	body := &cancelOnBodyReadError{cancel: cancel}
@@ -2448,9 +2648,9 @@ func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *t
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Body: body,
-				Request: request,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
 			}, nil
 		}),
 	}}
@@ -2458,8 +2658,12 @@ func TestHTTPResourceLoaderPrefersCancellationOverConcurrentBodyReadFailure(t *t
 	response, fetchErr := loader.Fetch(ctx, ResourceRequest{
 		URL: requestURL, Kind: ResourceKindStylesheet,
 	}, 16, budget)
-	if response != nil { t.Fatalf("response = %#v, want nil after cancellation", response) }
-	if !body.closed { t.Fatal("HTTP response body was not closed after cancellation") }
+	if response != nil {
+		t.Fatalf("response = %#v, want nil after cancellation", response)
+	}
+	if !body.closed {
+		t.Fatal("HTTP response body was not closed after cancellation")
+	}
 	if !errors.Is(fetchErr, context.Canceled) {
 		t.Fatalf("fetch error = %v, want context.Canceled to take precedence over body read error", fetchErr)
 	}
@@ -2481,9 +2685,9 @@ func TestHTTPResourceLoaderRejectsResponseBodyWithoutProgress(t *testing.T) {
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Body: resourceBodyNoProgress{},
-				Request: request,
+				Header:     make(http.Header),
+				Body:       resourceBodyNoProgress{},
+				Request:    request,
 			}, nil
 		}),
 	}}
@@ -2516,9 +2720,9 @@ func TestHTTPResourceLoaderAcceptsDataReturnedWithEOF(t *testing.T) {
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Body: &resourceBodyDataAndEOF{data: []byte(body)},
-				Request: request,
+				Header:     make(http.Header),
+				Body:       &resourceBodyDataAndEOF{data: []byte(body)},
+				Request:    request,
 			}, nil
 		}),
 	}}
@@ -2541,8 +2745,6 @@ func TestHTTPResourceLoaderAcceptsDataReturnedWithEOF(t *testing.T) {
 		t.Errorf("navigation budget used = %d, want %d", got, wantUsed)
 	}
 }
-
-
 
 func TestHTTPResourceLoaderAcceptsDataAndEOFAtExactBudgetLimits(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/exact-budget-data-and-eof")
@@ -2632,9 +2834,9 @@ func TestHTTPResourceLoaderClosesBodyAndPreservesBudgetOnResponseSizeLimit(t *te
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Body: body,
-				Request: request,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
 			}, nil
 		}),
 	}}
@@ -2659,7 +2861,6 @@ func TestHTTPResourceLoaderClosesBodyAndPreservesBudgetOnResponseSizeLimit(t *te
 		t.Errorf("navigation budget used = %d, want bytes consumed before oversized chunk %d", got, want)
 	}
 }
-
 
 func TestHTTPResourceLoaderClosesBodyWhenFirstChunkExceedsResponseLimit(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/initial-oversized")
@@ -2699,7 +2900,6 @@ func TestHTTPResourceLoaderClosesBodyWhenFirstChunkExceedsResponseLimit(t *testi
 	}
 }
 
-
 func TestHTTPResourceLoaderPrioritizesResponseLimitWhenReadReturnsDataAndError(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/oversized-read-error")
 	if err != nil {
@@ -2738,7 +2938,6 @@ func TestHTTPResourceLoaderPrioritizesResponseLimitWhenReadReturnsDataAndError(t
 	}
 }
 
-
 func TestHTTPResourceLoaderPrioritizesBudgetRejectionWhenReadReturnsDataAndError(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/budget-read-error")
 	if err != nil {
@@ -2776,7 +2975,6 @@ func TestHTTPResourceLoaderPrioritizesBudgetRejectionWhenReadReturnsDataAndError
 		t.Errorf("navigation budget used = %d, want 0 after atomic reservation rejection", got)
 	}
 }
-
 
 func TestHTTPResourceLoaderPrioritizesBudgetRejectionWhenReadReturnsDataAndEOF(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/budget-data-and-eof")
@@ -2826,9 +3024,9 @@ func TestHTTPResourceLoaderChargesBytesReadBeforeBodyFailure(t *testing.T) {
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Body: body,
-				Request: request,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
 			}, nil
 		}),
 	}}
@@ -2869,16 +3067,21 @@ func TestHTTPResourceLoaderHonorsCancellation(t *testing.T) {
 	}()
 	<-started
 	cancel()
-	if err := <-done; err == nil { t.Fatal("canceled resource fetch returned nil error") }
+	if err := <-done; err == nil {
+		t.Fatal("canceled resource fetch returned nil error")
+	}
 }
 
 func TestNavigationCandidateOwnsCancelableContext(t *testing.T) {
 	candidate, err := newNavigationCandidate(context.Background(), 42)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	candidate.close()
-	if candidate.ctx.Err() == nil { t.Fatal("candidate close did not cancel its context") }
+	if candidate.ctx.Err() == nil {
+		t.Fatal("candidate close did not cancel its context")
+	}
 }
-
 
 // TestResourceBudgetConcurrentReservationsStayWithinLimit protects the
 // aggregate navigation cap when independent resource fetches reserve bytes
@@ -2895,35 +3098,55 @@ func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *test
 		go func(childReservation bool) {
 			defer wg.Done()
 			budget := parent
-			if childReservation { budget = child }
+			if childReservation {
+				budget = child
+			}
 			if budget.Reserve(1) {
 				mu.Lock()
-				if childReservation { acceptedChild++ } else { acceptedParent++ }
+				if childReservation {
+					acceptedChild++
+				} else {
+					acceptedParent++
+				}
 				mu.Unlock()
 			}
 		}(i%2 == 0)
 	}
 	wg.Wait()
-	if acceptedChild > 17 { t.Fatalf("child reservations = %d, exceed local limit 17", acceptedChild) }
+	if acceptedChild > 17 {
+		t.Fatalf("child reservations = %d, exceed local limit 17", acceptedChild)
+	}
 	if acceptedChild+acceptedParent != 20 {
 		t.Fatalf("accepted child/parent reservations = %d/%d, want aggregate 20", acceptedChild, acceptedParent)
 	}
 	if got := child.Used(); got != int64(acceptedChild) {
 		t.Fatalf("child used = %d, want %d", got, acceptedChild)
 	}
-	if got := parent.Used(); got != 20 { t.Fatalf("parent used = %d, want 20", got) }
-	if child.Reserve(1) { t.Fatal("child accepted bytes beyond its local or parent limit") }
-	if parent.Reserve(1) { t.Fatal("parent accepted bytes beyond navigation limit") }
+	if got := parent.Used(); got != 20 {
+		t.Fatalf("parent used = %d, want 20", got)
+	}
+	if child.Reserve(1) {
+		t.Fatal("child accepted bytes beyond its local or parent limit")
+	}
+	if parent.Reserve(1) {
+		t.Fatal("parent accepted bytes beyond navigation limit")
+	}
 	// A parent rejection must not publish usage in the child budget.
 	limitedParent := NewResourceBudget(2)
 	limitedChild := newChildResourceBudget(5, limitedParent)
-	if !limitedChild.Reserve(2) { t.Fatal("child reservation within parent limit failed") }
-	if limitedChild.Reserve(1) { t.Fatal("child accepted reservation rejected by parent") }
-	if got := limitedChild.Used(); got != 2 { t.Fatalf("child usage after parent rejection = %d, want 2", got) }
-	if got := limitedParent.Used(); got != 2 { t.Fatalf("parent usage after rejected reservation = %d, want 2", got) }
+	if !limitedChild.Reserve(2) {
+		t.Fatal("child reservation within parent limit failed")
+	}
+	if limitedChild.Reserve(1) {
+		t.Fatal("child accepted reservation rejected by parent")
+	}
+	if got := limitedChild.Used(); got != 2 {
+		t.Fatalf("child usage after parent rejection = %d, want 2", got)
+	}
+	if got := limitedParent.Used(); got != 2 {
+		t.Fatalf("parent usage after rejected reservation = %d, want 2", got)
+	}
 }
-
-
 
 // TestResourceBudgetRejectsNegativeReservations verifies invalid negative
 // byte counts cannot reduce usage in a budget or any of its ancestors.
@@ -2932,10 +3155,10 @@ func TestChildResourceBudgetEnforcesLocalAndNavigationLimitsConcurrently(t *test
 // against both their shared resource-class budget and the navigation budget.
 func TestNestedSiblingResourceBudgetsShareEveryAncestorLimit(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		navigationLimit int64
+		name               string
+		navigationLimit    int64
 		resourceClassLimit int64
-		wantAccepted int64
+		wantAccepted       int64
 	}{
 		{name: "navigation ancestor limit", navigationLimit: 37, resourceClassLimit: 41, wantAccepted: 37},
 		{name: "resource class ancestor limit", navigationLimit: 43, resourceClassLimit: 29, wantAccepted: 29},
@@ -3015,8 +3238,6 @@ func TestResourceBudgetRejectsNegativeReservations(t *testing.T) {
 	}
 }
 
-
-
 func TestResourceBudgetNonPositiveLimitsAreUnlimited(t *testing.T) {
 	for _, limit := range []int64{0, -1, -64} {
 		t.Run(fmt.Sprintf("limit_%d", limit), func(t *testing.T) {
@@ -3065,7 +3286,6 @@ func TestResourceBudgetNonPositiveLimitsAreUnlimited(t *testing.T) {
 		t.Errorf("usage after overflow rejection = %d, want %d", got, maxInt64)
 	}
 }
-
 
 func TestResourceBudgetConcurrentUnlimitedChildrenShareFiniteAncestor(t *testing.T) {
 	const rootLimit int64 = 257
@@ -3116,13 +3336,12 @@ func TestResourceBudgetConcurrentUnlimitedChildrenShareFiniteAncestor(t *testing
 	}
 }
 
-
 func TestResourceBudgetConcurrentUsageSnapshotsAreMonotonic(t *testing.T) {
 	const (
-		limit = int64(512)
-		writers = 8
+		limit                 = int64(512)
+		writers               = 8
 		reservationsPerWriter = 64
-		readers = 4
+		readers               = 4
 	)
 	budget := NewResourceBudget(limit)
 	start := make(chan struct{})
@@ -3179,13 +3398,12 @@ func TestResourceBudgetConcurrentUsageSnapshotsAreMonotonic(t *testing.T) {
 	}
 }
 
-
 func TestResourceBudgetConcurrentHierarchySnapshotsAreMonotonic(t *testing.T) {
 	const (
-		limit = int64(384)
-		writers = 6
+		limit                 = int64(384)
+		writers               = 6
 		reservationsPerWriter = 64
-		readers = 3
+		readers               = 3
 	)
 	root := NewResourceBudget(limit)
 	branch := newChildResourceBudget(0, root)
@@ -3403,7 +3621,6 @@ func TestNestedChildResourceBudgetsAccountForEveryAncestor(t *testing.T) {
 	}
 }
 
-
 func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 	const limit = int64(17)
 	const workers = 128
@@ -3437,14 +3654,12 @@ func TestResourceBudgetConcurrentReservationsStayWithinLimit(t *testing.T) {
 	}
 }
 
-
-
 // TestSiblingChildResourceBudgetsShareTheNavigationLimit verifies independent
 // resource classes cannot each consume the full navigation allowance.
 func TestSiblingChildResourceBudgetsShareTheNavigationLimit(t *testing.T) {
 	const (
 		navigationLimit = int64(37)
-		childLimit = int64(20)
+		childLimit      = int64(20)
 		workersPerChild = 64
 	)
 	parent := NewResourceBudget(navigationLimit)
@@ -3490,7 +3705,6 @@ func TestSiblingChildResourceBudgetsShareTheNavigationLimit(t *testing.T) {
 	}
 }
 
-
 // TestExternalScriptFetchUsesNavigationResourceBudget verifies external script
 // bytes flow through the same loader and aggregate budget as the document.
 func TestExternalScriptFetchUsesNavigationResourceBudget(t *testing.T) {
@@ -3504,14 +3718,22 @@ func TestExternalScriptFetchUsesNavigationResourceBudget(t *testing.T) {
 	defer server.Close()
 
 	scriptURL, err := url.Parse(server.URL + "/app.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	client := server.Client()
 	page := newInitializedPipelineTestPage(t, client, "pipeline-test")
 	budget := NewResourceBudget(int64(len(source) + 1))
 	got, finalURL, err := page.fetchScript(context.Background(), scriptURL, 0, budget)
-	if err != nil { t.Fatalf("fetch external script: %v", err) }
-	if got != source { t.Fatalf("script source = %q, want %q", got, source) }
-	if finalURL != scriptURL.String() { t.Fatalf("final URL = %q, want %q", finalURL, scriptURL) }
+	if err != nil {
+		t.Fatalf("fetch external script: %v", err)
+	}
+	if got != source {
+		t.Fatalf("script source = %q, want %q", got, source)
+	}
+	if finalURL != scriptURL.String() {
+		t.Fatalf("final URL = %q, want %q", finalURL, scriptURL)
+	}
 	if used := budget.Used(); used != int64(len(source)) {
 		t.Fatalf("navigation budget used = %d, want %d", used, len(source))
 	}
@@ -3524,7 +3746,6 @@ func TestExternalScriptFetchUsesNavigationResourceBudget(t *testing.T) {
 		t.Fatalf("failed script fetch exceeded navigation budget: %d", used)
 	}
 }
-
 
 // TestNavigateLoadsExternalStylesheetsIntoDocumentCascade verifies relative
 // stylesheet URLs, redirects, document-order cascade, and request observation.
@@ -3561,13 +3782,19 @@ func TestNavigateLoadsExternalStylesheetsIntoDocumentCascade(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if stylesheetHits != 1 { t.Fatalf("stylesheet requests = %d, want 1", stylesheetHits) }
-	if !observedStylesheet { t.Fatal("OnRequest did not observe the redirected stylesheet response") }
+	if stylesheetHits != 1 {
+		t.Fatalf("stylesheet requests = %d, want 1", stylesheetHits)
+	}
+	if !observedStylesheet {
+		t.Fatal("OnRequest did not observe the redirected stylesheet response")
+	}
 	if got := len(page.Document().parsedStyleSheets); got != 2 {
 		t.Fatalf("parsed stylesheet models = %d, want external and embedded styles parsed during navigation", got)
 	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	if got, _ := style.Get("color"); got != "blue" {
 		t.Fatalf("cascade color = %q, want later embedded stylesheet blue", got)
 	}
@@ -3599,7 +3826,6 @@ func TestNavigateFailsWhenExternalStylesheetCannotBeLoaded(t *testing.T) {
 		t.Fatal("failed stylesheet navigation replaced the previously active document")
 	}
 }
-
 
 // TestNavigateExternalStylesheetConsumesSharedNavigationBudget verifies that
 // stylesheet bytes count against the same aggregate cap as the HTML response.
@@ -3635,7 +3861,6 @@ func TestNavigateExternalStylesheetConsumesSharedNavigationBudget(t *testing.T) 
 	}
 }
 
-
 func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -3665,7 +3890,9 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 		t.Fatalf("initial navigation: %v", err)
 	}
 	committed := page.Document()
-	if committed == nil { t.Fatal("initial navigation did not commit a document") }
+	if committed == nil {
+		t.Fatal("initial navigation did not commit a document")
+	}
 	committedErrors := page.ResourceErrors()
 	if len(committedErrors) != 1 || committedErrors[0] == nil {
 		t.Fatalf("initial resource errors = %v, want one retained image failure", committedErrors)
@@ -3702,7 +3929,6 @@ func TestFailedStylesheetNavigationPreservesCommittedDocument(t *testing.T) {
 		t.Fatalf("caller-held prior resource-error snapshot changed after replacement: %v", committedErrors)
 	}
 }
-
 
 func TestNavigateFailsAfterParserBlockingScriptException(t *testing.T) {
 	var laterScriptFetched atomic.Bool
@@ -3821,14 +4047,20 @@ Promise.reject("async-script-rejection");`)
 	release()
 	select {
 	case err := <-navigationDone:
-		if err != nil { t.Fatalf("Navigate: %v", err) }
+		if err != nil {
+			t.Fatalf("Navigate: %v", err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("Navigate did not finish after async fetch was released")
 	}
 	for _, expression := range []string{"window.slowAsyncScriptRan", "window.failedAsyncErrorObserved", "window.domContentLoadedObserved", "window.asyncObservedDOMContentLoaded", "window.asyncMicrotaskObserved", "window.asyncNestedMicrotaskObserved", "window.asyncUnhandledRejectionObserved", "window.asyncRejectionHandledObserved", "window.loadObserved"} {
 		value, err := page.Eval(context.Background(), expression)
-		if err != nil { t.Fatalf("evaluate %s: %v", expression, err) }
-		if value != true { t.Errorf("%s = %v, want true", expression, value) }
+		if err != nil {
+			t.Fatalf("evaluate %s: %v", expression, err)
+		}
+		if value != true {
+			t.Errorf("%s = %v, want true", expression, value)
+		}
 	}
 }
 
@@ -3863,8 +4095,12 @@ func TestNavigateCancellationStopsAndJoinsAsyncScriptFetch(t *testing.T) {
 	cancel()
 	select {
 	case err := <-navigationDone:
-		if err == nil { t.Fatal("Navigate succeeded after its context was canceled") }
-		if !errors.Is(err, context.Canceled) { t.Fatalf("Navigate error = %v, want context.Canceled", err) }
+		if err == nil {
+			t.Fatal("Navigate succeeded after its context was canceled")
+		}
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("Navigate error = %v, want context.Canceled", err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("Navigate did not return after cancellation")
 	}
@@ -3878,7 +4114,7 @@ func TestNavigateCancellationStopsAndJoinsAsyncScriptFetch(t *testing.T) {
 func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	const source = "window.pipelineHook = 'called';"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte("<html><head><style>.pipeline { color: red; }</style></head><body><div class=\"pipeline\"></div><script>"+source+"</script></body></html>"))
+		_, _ = w.Write([]byte("<html><head><style>.pipeline { color: red; }</style></head><body><div class=\"pipeline\"></div><script>" + source + "</script></body></html>"))
 	}))
 	defer server.Close()
 
@@ -3887,7 +4123,9 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	calls := 0
 	page.pipeline.scriptExecutor = ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 		calls++
-		if execution.Source != source { t.Errorf("executor source = %q, want %q", execution.Source, source) }
+		if execution.Source != source {
+			t.Errorf("executor source = %q, want %q", execution.Source, source)
+		}
 		if execution.Record.Kind != ScriptKindClassic || execution.Record.External {
 			t.Errorf("executor record = %#v, want inline classic script", execution.Record)
 		}
@@ -3898,7 +4136,8 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 				t.Errorf("parsed stylesheets visible to script executor = %d, want 1", len(execution.Document.parsedStyleSheets))
 			}
 			style, err := execution.Document.ComputedStyle(".pipeline")
-			if err != nil { t.Errorf("computed style before script execution: %v", err)
+			if err != nil {
+				t.Errorf("computed style before script execution: %v", err)
 			} else if got, ok := style.Get("color"); !ok || got != "red" {
 				t.Errorf("style visible before script execution = %q (present %v), want red", got, ok)
 			}
@@ -3908,9 +4147,10 @@ func TestNavigateUsesConfiguredScriptExecutorBoundary(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if calls != 1 { t.Fatalf("script executor calls = %d, want 1", calls) }
+	if calls != 1 {
+		t.Fatalf("script executor calls = %d, want 1", calls)
+	}
 }
-
 
 // TestDiscoverResourcesHonorsBasicStylesheetActivation verifies disabled,
 // alternate, and non-screen stylesheets are not fetched by the current engine.
@@ -3924,9 +4164,13 @@ func TestDiscoverResourcesHonorsBasicStylesheetActivation(t *testing.T) {
 <link rel="stylesheet" href="/mixed.css" media="print, screen">
 <link rel="stylesheet" href="/feature-query.css" media="screen and (min-width: 600px)">
 </head><body></body></html>`))
-	if err != nil { t.Fatalf("parse document: %v", err) }
+	if err != nil {
+		t.Fatalf("parse document: %v", err)
+	}
 	base, err := url.Parse("https://example.test/index.html")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	discovery := doc.DiscoverResources(base)
 	if len(discovery.Resources) != 3 {
 		t.Fatalf("discovered stylesheets = %d, want 3", len(discovery.Resources))
@@ -3943,12 +4187,13 @@ func TestDiscoverResourcesHonorsBasicStylesheetActivation(t *testing.T) {
 	}
 }
 
-
 // TestCSSStylesheetProcessorExtractsImportPrelude verifies quoted and url()
 // imports are exposed without performing network I/O and only from the prelude.
 func TestCSSStylesheetProcessorExtractsImportPrelude(t *testing.T) {
 	href, err := url.Parse("https://example.test/css/main.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	source := `@charset "UTF-8";
 @import "theme/base.css" screen;
 @import url("../shared/colors.css") all;
@@ -3956,9 +4201,15 @@ func TestCSSStylesheetProcessorExtractsImportPrelude(t *testing.T) {
 .target { color: red; }
 @import "late.css";`
 	model, err := (cssStylesheetProcessor{}).ParseStylesheet(context.Background(), source, href)
-	if err != nil { t.Fatalf("ParseStylesheet: %v", err) }
-	if model == nil { t.Fatal("ParseStylesheet returned nil model") }
-	if len(model.Imports) != 3 { t.Fatalf("imports = %#v, want 3 entries", model.Imports) }
+	if err != nil {
+		t.Fatalf("ParseStylesheet: %v", err)
+	}
+	if model == nil {
+		t.Fatal("ParseStylesheet returned nil model")
+	}
+	if len(model.Imports) != 3 {
+		t.Fatalf("imports = %#v, want 3 entries", model.Imports)
+	}
 	want := []CSSImport{
 		{URL: "theme/base.css", Media: "screen"},
 		{URL: "../shared/colors.css", Media: "all"},
@@ -3971,7 +4222,6 @@ func TestCSSStylesheetProcessorExtractsImportPrelude(t *testing.T) {
 		t.Fatalf("processor changed stylesheet source: %q", got)
 	}
 }
-
 
 // TestNavigateLoadsNestedCSSImports verifies relative import resolution,
 // document cascade integration, cycle protection, and request deduplication.
@@ -4005,13 +4255,17 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 	for path, want := range map[string]int{
 		"/css/main.css": 1, "/css/theme.css": 1, "/static/theme.css": 1, "/static/nested/colors.css": 1,
 	} {
-		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+		if hits[path] != want {
+			t.Errorf("requests for %s = %d, want %d", path, hits[path], want)
+		}
 	}
 	if got := len(collectCSSRules(page.Document())); got != 5 {
 		t.Fatalf("expanded CSS rule count = %d, want 5 (duplicate imports retain both cascade positions)", got)
 	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	for property, want := range map[string]string{
 		"color": "red", "background-color": "blue", "font-size": "20px",
 	} {
@@ -4020,7 +4274,6 @@ func TestNavigateLoadsNestedCSSImports(t *testing.T) {
 		}
 	}
 }
-
 
 // TestNavigateCSSImportsConsumeSharedNavigationBudget verifies imported CSS
 // bytes are charged to the same aggregate budget as the HTML and parent CSS.
@@ -4035,7 +4288,11 @@ func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
 			_, _ = w.Write([]byte(html))
 		case "/main.css", "/imported.css":
 			w.Header().Set("Content-Type", "text/css")
-			if r.URL.Path == "/main.css" { _, _ = w.Write([]byte(mainCSS)) } else { _, _ = w.Write([]byte(importedCSS)) }
+			if r.URL.Path == "/main.css" {
+				_, _ = w.Write([]byte(mainCSS))
+			} else {
+				_, _ = w.Write([]byte(importedCSS))
+			}
 		default:
 			http.NotFound(w, r)
 		}
@@ -4058,17 +4315,20 @@ func TestNavigateCSSImportsConsumeSharedNavigationBudget(t *testing.T) {
 	}
 }
 
-
 // TestNavigateCSSImportFailuresAndLimits verifies import errors, cancellation,
 // nesting limits, and per-stylesheet import-count limits fail closed.
 func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 	newTestPage := func(t *testing.T, client *http.Client, userAgent string) *Page {
 		t.Helper()
 		browser, err := New(WithHTTPClient(client))
-		if err != nil { t.Fatalf("New: %v", err) }
+		if err != nil {
+			t.Fatalf("New: %v", err)
+		}
 		t.Cleanup(func() { _ = browser.Close() })
 		page, err := browser.NewPage()
-		if err != nil { t.Fatalf("NewPage: %v", err) }
+		if err != nil {
+			t.Fatalf("NewPage: %v", err)
+		}
 		page.pipeline = newPagePipeline(client, userAgent)
 		return page
 	}
@@ -4124,7 +4384,9 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 		go func() { done <- page.Navigate(ctx, server.URL+"/") }()
 		<-started
 		cancel()
-		if err := <-done; err == nil { t.Fatal("Navigate succeeded after caller canceled an imported CSS request") }
+		if err := <-done; err == nil {
+			t.Fatal("Navigate succeeded after caller canceled an imported CSS request")
+		}
 		if got := page.Document(); got != previous {
 			t.Fatal("canceled import navigation replaced the previously active document")
 		}
@@ -4137,9 +4399,12 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 				return
 			}
 			n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/css/"), ".css"))
-			if err != nil { http.NotFound(w, r); return }
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
 			if n < maxCSSImportDepth+2 {
-				_, _ = w.Write([]byte(`@import "`+strconv.Itoa(n+1)+`.css";`))
+				_, _ = w.Write([]byte(`@import "` + strconv.Itoa(n+1) + `.css";`))
 				return
 			}
 			_, _ = w.Write([]byte(".target { color: red; }"))
@@ -4160,10 +4425,13 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 				return
 			}
 			n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/css/"), ".css"))
-			if err != nil { http.NotFound(w, r); return }
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
 			hits.Add(1)
 			if n < maxCSSImportDepth {
-				_, _ = w.Write([]byte(`@import "`+strconv.Itoa(n+1)+`.css";`))
+				_, _ = w.Write([]byte(`@import "` + strconv.Itoa(n+1) + `.css";`))
 				return
 			}
 			_, _ = w.Write([]byte(`.depth-boundary { color: green; }`))
@@ -4193,7 +4461,10 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 				_, _ = w.Write([]byte(`<link rel="stylesheet" href="/main.css">`))
 				return
 			}
-			if r.URL.Path == "/main.css" { _, _ = w.Write([]byte(imports.String())); return }
+			if r.URL.Path == "/main.css" {
+				_, _ = w.Write([]byte(imports.String()))
+				return
+			}
 			_, _ = w.Write([]byte(`.target { color: red; }`))
 		}))
 		defer server.Close()
@@ -4219,9 +4490,12 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 				if strings.HasPrefix(r.URL.Path, "/branch/") {
 					branchHits.Add(1)
 					n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/branch/"), ".css"))
-					if err != nil { http.NotFound(w, r); return }
+					if err != nil {
+						http.NotFound(w, r)
+						return
+					}
 					if n < maxCSSImportDepth-1 {
-						_, _ = w.Write([]byte(`@import "`+strconv.Itoa(n+1)+`.css";`))
+						_, _ = w.Write([]byte(`@import "` + strconv.Itoa(n+1) + `.css";`))
 						return
 					}
 					// At this depth, importing /shared.css would hit the cache
@@ -4280,7 +4554,6 @@ func TestNavigateCSSImportFailuresAndLimits(t *testing.T) {
 	})
 }
 
- 
 func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	var imageHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -4305,7 +4578,9 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if got := imageHits.Load(); got != 2 { t.Fatalf("image requests = %d, want 2", got) }
+	if got := imageHits.Load(); got != 2 {
+		t.Fatalf("image requests = %d, want 2", got)
+	}
 	resourceErrors := page.ResourceErrors()
 	if len(resourceErrors) != 2 {
 		t.Fatalf("resource errors = %v, want one HTTP failure and one malformed-image decode error", resourceErrors)
@@ -4327,11 +4602,17 @@ func TestNavigateLoadsAndRetainsImageResourcesWithNonFatalErrors(t *testing.T) {
 	for _, resource := range page.resources {
 		if resource.Request.Kind == ResourceKindImage && resource.FinalURL != nil && resource.FinalURL.Path == "/ok.png" {
 			found = true
-			if string(resource.Body) != "image-bytes" { t.Errorf("retained image bytes = %q", resource.Body) }
+			if string(resource.Body) != "image-bytes" {
+				t.Errorf("retained image bytes = %q", resource.Body)
+			}
 		}
 	}
-	if !found { t.Fatal("successful image resource was not retained on the committed page") }
-	if page.Document() == nil { t.Fatal("non-fatal image failure prevented document commit") }
+	if !found {
+		t.Fatal("successful image resource was not retained on the committed page")
+	}
+	if page.Document() == nil {
+		t.Fatal("non-fatal image failure prevented document commit")
+	}
 }
 
 func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
@@ -4405,277 +4686,275 @@ func TestNavigateLoadsVideoPosterAsImageResource(t *testing.T) {
 	}
 }
 
-
-
 func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		name, source, separator string
-		want []string
-		valid bool
+		want                    []string
+		valid                   bool
 	}{
 		{
-			name: "comma inside quoted string and nested close parenthesis",
-			source: "(feature: \"close ) , screen\"), print",
+			name:      "comma inside quoted string and nested close parenthesis",
+			source:    "(feature: \"close ) , screen\"), print",
 			separator: ",",
-			want: []string{"(feature: \"close ) , screen\")", "print"},
-			valid: true,
+			want:      []string{"(feature: \"close ) , screen\")", "print"},
+			valid:     true,
 		},
 		{
-			name: "comma inside comment",
-			source: "screen /* , print ) */ , all",
+			name:      "comma inside comment",
+			source:    "screen /* , print ) */ , all",
 			separator: ",",
-			want: []string{"screen /* , print ) */", "all"},
-			valid: true,
+			want:      []string{"screen /* , print ) */", "all"},
+			valid:     true,
 		},
 		{
-			name: "escaped quote inside string",
-			source: "(feature: \"escaped \\\" ) , screen\"), print",
+			name:      "escaped quote inside string",
+			source:    "(feature: \"escaped \\\" ) , screen\"), print",
 			separator: ",",
-			want: []string{"(feature: \"escaped \\\" ) , screen\")", "print"},
-			valid: true,
+			want:      []string{"(feature: \"escaped \\\" ) , screen\")", "print"},
+			valid:     true,
 		},
 		{
-			name: "escaped quote outside string does not open a string",
-			source: `screen\" and print`,
+			name:      "escaped quote outside string does not open a string",
+			source:    `screen\" and print`,
 			separator: "and",
-			want: []string{`screen\"`, "print"},
-			valid: true,
+			want:      []string{`screen\"`, "print"},
+			valid:     true,
 		},
 		{
-			name: "escaped backslash before quote leaves quote structural",
-			source: `screen\\" and print", all`,
+			name:      "escaped backslash before quote leaves quote structural",
+			source:    `screen\\" and print", all`,
 			separator: ",",
-			want: []string{`screen\\" and print"`, "all"},
-			valid: true,
+			want:      []string{`screen\\" and print"`, "all"},
+			valid:     true,
 		},
 		{
-			name: "and inside string",
-			source: "screen and (feature: \"word and )\")",
+			name:      "and inside string",
+			source:    "screen and (feature: \"word and )\")",
 			separator: "and",
-			want: []string{"screen", "(feature: \"word and )\")"},
-			valid: true,
+			want:      []string{"screen", "(feature: \"word and )\")"},
+			valid:     true,
 		},
 		{
-			name: "and inside comment",
-			source: "screen /* and print ) */ and (min-width: 1px)",
+			name:      "and inside comment",
+			source:    "screen /* and print ) */ and (min-width: 1px)",
 			separator: "and",
-			want: []string{"screen /* and print ) */", "(min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen /* and print ) */", "(min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "unterminated string",
-			source: "screen and (feature: \"unterminated)",
+			name:      "unterminated string",
+			source:    "screen and (feature: \"unterminated)",
 			separator: ",",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "unmatched close parenthesis",
-			source: "screen)",
+			name:      "unmatched close parenthesis",
+			source:    "screen)",
 			separator: ",",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "escaped comma does not split media list",
-			source: "screen\\,print, all",
+			name:      "escaped comma does not split media list",
+			source:    "screen\\,print, all",
 			separator: ",",
-			want: []string{"screen\\,print", "all"},
-			valid: true,
+			want:      []string{"screen\\,print", "all"},
+			valid:     true,
 		},
 		{
-			name: "escaped opening parenthesis does not change depth",
-			source: "screen\\( and print",
+			name:      "escaped opening parenthesis does not change depth",
+			source:    "screen\\( and print",
 			separator: "and",
-			want: []string{"screen\\(", "print"},
-			valid: true,
+			want:      []string{"screen\\(", "print"},
+			valid:     true,
 		},
 		{
-			name: "escaped closing parenthesis does not change depth",
-			source: "screen\\) and print",
+			name:      "escaped closing parenthesis does not change depth",
+			source:    "screen\\) and print",
 			separator: "and",
-			want: []string{"screen\\)", "print"},
-			valid: true,
+			want:      []string{"screen\\)", "print"},
+			valid:     true,
 		},
 		{
-			name: "escaped closing parenthesis inside nested group stays escaped",
-			source: "(feature: \\)) and print",
+			name:      "escaped closing parenthesis inside nested group stays escaped",
+			source:    "(feature: \\)) and print",
 			separator: "and",
-			want: []string{"(feature: \\))", "print"},
-			valid: true,
+			want:      []string{"(feature: \\))", "print"},
+			valid:     true,
 		},
 		{
-			name: "hex escape optional whitespace does not create conjunction",
-			source: "screen\\61 nd and (min-width: 1px)",
+			name:      "hex escape optional whitespace does not create conjunction",
+			source:    "screen\\61 nd and (min-width: 1px)",
 			separator: "and",
-			want: []string{"screen\\61 nd", "(min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen\\61 nd", "(min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "hex escape terminating whitespace is not a conjunction boundary",
-			source: "screen\\20 and (min-width: 1px)",
+			name:      "hex escape terminating whitespace is not a conjunction boundary",
+			source:    "screen\\20 and (min-width: 1px)",
 			separator: "and",
-			want: []string{"screen\\20 and (min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen\\20 and (min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "escaped newline is not a conjunction boundary",
-			source: "screen\\\nand (min-width: 1px)",
+			name:      "escaped newline is not a conjunction boundary",
+			source:    "screen\\\nand (min-width: 1px)",
 			separator: "and",
-			want: []string{"screen\\\nand (min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen\\\nand (min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "comment after conjunction preserves following whitespace boundary",
-			source: "screen and/**/ (min-width: 1px)",
+			name:      "comment after conjunction preserves following whitespace boundary",
+			source:    "screen and/**/ (min-width: 1px)",
 			separator: "and",
-			want: []string{"screen", "/**/ (min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen", "/**/ (min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "conjunction without whitespace before opening parenthesis is invalid",
-			source: "screen and(min-width: 1px)",
+			name:      "conjunction without whitespace before opening parenthesis is invalid",
+			source:    "screen and(min-width: 1px)",
 			separator: "and",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "comment cannot replace whitespace before opening parenthesis",
-			source: "screen and/** comment */(min-width: 1px)",
+			name:      "comment cannot replace whitespace before opening parenthesis",
+			source:    "screen and/** comment */(min-width: 1px)",
 			separator: "and",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "disjunction without whitespace before opening parenthesis is invalid",
-			source: "((min-width: 1px) or(orientation: landscape))",
+			name:      "disjunction without whitespace before opening parenthesis is invalid",
+			source:    "((min-width: 1px) or(orientation: landscape))",
 			separator: "or",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "comment between preceding whitespace and conjunction preserves boundary",
-			source: "screen /**/and (min-width: 1px)",
+			name:      "comment between preceding whitespace and conjunction preserves boundary",
+			source:    "screen /**/and (min-width: 1px)",
 			separator: "and",
-			want: []string{"screen /**/", "(min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen /**/", "(min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "unterminated comment is invalid",
-			source: "screen and /* unterminated",
+			name:      "unterminated comment is invalid",
+			source:    "screen and /* unterminated",
 			separator: "and",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "comma inside deeply nested quoted content",
-			source: `((feature: "comma, and ) or (") and (min-width: 1px)), print`,
+			name:      "comma inside deeply nested quoted content",
+			source:    `((feature: "comma, and ) or (") and (min-width: 1px)), print`,
 			separator: ",",
-			want: []string{`((feature: "comma, and ) or (") and (min-width: 1px))`, "print"},
-			valid: true,
+			want:      []string{`((feature: "comma, and ) or (") and (min-width: 1px))`, "print"},
+			valid:     true,
 		},
 		{
-			name: "logical operators inside nested group do not split outer query",
-			source: "screen and ((min-width: 1px) or (orientation: landscape))",
+			name:      "logical operators inside nested group do not split outer query",
+			source:    "screen and ((min-width: 1px) or (orientation: landscape))",
 			separator: "and",
-			want: []string{"screen", "((min-width: 1px) or (orientation: landscape))"},
-			valid: true,
+			want:      []string{"screen", "((min-width: 1px) or (orientation: landscape))"},
+			valid:     true,
 		},
 		{
-			name: "comma after closed comment is a list separator",
-			source: "screen/* hidden comma , */ , print",
+			name:      "comma after closed comment is a list separator",
+			source:    "screen/* hidden comma , */ , print",
 			separator: ",",
-			want: []string{"screen/* hidden comma , */", "print"},
-			valid: true,
+			want:      []string{"screen/* hidden comma , */", "print"},
+			valid:     true,
 		},
 		{
-			name: "comment between escaped token and comma does not swallow separator",
-			source: `screen\2c /**/ , print`,
+			name:      "comment between escaped token and comma does not swallow separator",
+			source:    `screen\2c /**/ , print`,
 			separator: ",",
-			want: []string{`screen\2c /**/`, "print"},
-			valid: true,
+			want:      []string{`screen\2c /**/`, "print"},
+			valid:     true,
 		},
 		{
-			name: "escaped comma and escaped parentheses remain lexical content",
-			source: `screen\2c \28 feature\29, print`,
+			name:      "escaped comma and escaped parentheses remain lexical content",
+			source:    `screen\2c \28 feature\29, print`,
 			separator: ",",
-			want: []string{`screen\2c \28 feature\29`, "print"},
-			valid: true,
+			want:      []string{`screen\2c \28 feature\29`, "print"},
+			valid:     true,
 		},
 		{
-			name: "nested comments cannot alter parenthesis depth",
-			source: "((feature: value/* ) , and */)) and print",
+			name:      "nested comments cannot alter parenthesis depth",
+			source:    "((feature: value/* ) , and */)) and print",
 			separator: "and",
-			want: []string{"((feature: value/* ) , and */))", "print"},
-			valid: true,
+			want:      []string{"((feature: value/* ) , and */))", "print"},
+			valid:     true,
 		},
 		{
-			name: "unterminated comment after valid separator invalidates entire input",
-			source: "screen, print/* unterminated",
+			name:      "unterminated comment after valid separator invalidates entire input",
+			source:    "screen, print/* unterminated",
 			separator: ",",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "escaped operator spelling remains unsplit inside nested group",
-			source: `screen and ((min-width: 1px) o\72 (orientation: landscape))`,
+			name:      "escaped operator spelling remains unsplit inside nested group",
+			source:    `screen and ((min-width: 1px) o\72 (orientation: landscape))`,
 			separator: "and",
-			want: []string{"screen", `((min-width: 1px) o\72 (orientation: landscape))`},
-			valid: true,
+			want:      []string{"screen", `((min-width: 1px) o\72 (orientation: landscape))`},
+			valid:     true,
 		},
 		{
-			name: "comment does not create left operator whitespace after media type",
-			source: "screen/**/or (min-width: 1px)",
+			name:      "comment does not create left operator whitespace after media type",
+			source:    "screen/**/or (min-width: 1px)",
 			separator: "or",
-			valid: false,
+			valid:     false,
 		},
 		{
-			name: "real whitespace before comment preserves operator boundary",
-			source: "screen /**/or (min-width: 1px)",
+			name:      "real whitespace before comment preserves operator boundary",
+			source:    "screen /**/or (min-width: 1px)",
 			separator: "or",
-			want: []string{"screen /**/", "(min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen /**/", "(min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "comments after operator preserve required following whitespace",
-			source: "screen and/**/ (min-width: 1px)",
+			name:      "comments after operator preserve required following whitespace",
+			source:    "screen and/**/ (min-width: 1px)",
 			separator: "and",
-			want: []string{"screen", "/**/ (min-width: 1px)"},
-			valid: true,
+			want:      []string{"screen", "/**/ (min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "comment joined identifier is not a logical operator",
-			source: "col/**/or (min-width: 1px)",
+			name:      "comment joined identifier is not a logical operator",
+			source:    "col/**/or (min-width: 1px)",
 			separator: "or",
-			want: []string{"col/**/or (min-width: 1px)"},
-			valid: true,
+			want:      []string{"col/**/or (min-width: 1px)"},
+			valid:     true,
 		},
 		{
-			name: "escaped media type cannot gain operator boundary through comment",
-			source: `s\63 reen/**/and (min-width: 1px)`,
+			name:      "escaped media type cannot gain operator boundary through comment",
+			source:    `s\63 reen/**/and (min-width: 1px)`,
 			separator: "and",
-			valid: true,
-			want: []string{`s\63 reen/**/and (min-width: 1px)`},
+			valid:     true,
+			want:      []string{`s\63 reen/**/and (min-width: 1px)`},
 		},
 		{
-			name: "escaped media type cannot gain disjunction boundary through adjacent comments",
-			source: `s\63 reen/**//**/or (min-width: 1px)`,
+			name:      "escaped media type cannot gain disjunction boundary through adjacent comments",
+			source:    `s\63 reen/**//**/or (min-width: 1px)`,
 			separator: "or",
-			valid: true,
-			want: []string{`s\63 reen/**//**/or (min-width: 1px)`},
+			valid:     true,
+			want:      []string{`s\63 reen/**//**/or (min-width: 1px)`},
 		},
 		{
-			name: "real whitespace before comment preserves escaped media type operator boundary",
-			source: `s\63 reen /**/and (min-width: 1px)`,
+			name:      "real whitespace before comment preserves escaped media type operator boundary",
+			source:    `s\63 reen /**/and (min-width: 1px)`,
 			separator: "and",
-			valid: true,
-			want: []string{`s\63 reen /**/`, "(min-width: 1px)"},
+			valid:     true,
+			want:      []string{`s\63 reen /**/`, "(min-width: 1px)"},
 		},
 		{
-			name: "comment separated escaped identifier fragment is not operator",
-			source: `col\6f /**/or (min-width: 1px)`,
+			name:      "comment separated escaped identifier fragment is not operator",
+			source:    `col\6f /**/or (min-width: 1px)`,
 			separator: "or",
-			want: []string{`col\6f /**/or (min-width: 1px)`},
-			valid: true,
+			want:      []string{`col\6f /**/or (min-width: 1px)`},
+			valid:     true,
 		},
 		{
-			name: "comment before operator cannot hide missing whitespace after keyword",
-			source: "screen and/**/(min-width: 1px)",
+			name:      "comment before operator cannot hide missing whitespace after keyword",
+			source:    "screen and/**/(min-width: 1px)",
 			separator: "and",
-			valid: false,
+			valid:     false,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -4696,7 +4975,10 @@ func TestSplitCSSMediaTopLevelRespectsCSSLexicalBoundaries(t *testing.T) {
 }
 
 func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"", true}, {"screen", true}, {"all", true},
 		{",print", false}, {"print,", false}, {"print,,", false},
 		{"print,,screen", true}, {",screen", true}, {"screen,,print", true},
@@ -4738,13 +5020,12 @@ func TestStylesheetMediaAppliesHandlesOnlyAndNotModifiers(t *testing.T) {
 	}
 }
 
-
 // TestStylesheetMediaAppliesForViewport evaluates supported CSS viewport
 // media features using the same dimensions supplied to page rendering.
 func TestCSSViewportDisplayFeatureMatchers(t *testing.T) {
 	for _, tc := range []struct {
 		feature string
-		want bool
+		want    bool
 	}{
 		{"(min-color: 8)", true},
 		{"(min-monochrome: 0)", true},
@@ -4779,15 +5060,14 @@ func TestCSSViewportDisplayFeatureMatchers(t *testing.T) {
 	}
 }
 
-
 func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 	for _, tc := range []struct {
 		feature string
 		valid   bool
 	}{
-        {`(min-width: 40p\78)`, true},
-        {`(min-width: 40\70 x)`, true},
-        {`(min-width: 900p\78)`, true},
+		{`(min-width: 40p\78)`, true},
+		{`(min-width: 40\70 x)`, true},
+		{`(min-width: 900p\78)`, true},
 		{"(-1px < width < 900px)", true},
 		{`(40p\78 < width < 900px)`, true},
 		{`(900px > width > 40p\78)`, true},
@@ -4822,7 +5102,7 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 			if got, ok := cssViewportRangeLength("40p\\78"); !ok || got != 40 {
 				t.Fatalf("cssViewportRangeLength(%q) = %v, %v, want 40, true", "40p\\78", got, ok)
 			}
-			body := strings.TrimSpace(tc.feature[1:len(tc.feature)-1])
+			body := strings.TrimSpace(tc.feature[1 : len(tc.feature)-1])
 			fields := strings.Fields(cssViewportDecodeRangeFeatureIdentifiers(body))
 			if len(fields) != 5 || fields[2] != "width" {
 				t.Fatalf("escaped range tokenization = %#v, want five tokens with width in the feature position", fields)
@@ -4836,8 +5116,6 @@ func TestCSSViewportRangeChainOperatorValidation(t *testing.T) {
 		}
 	}
 }
-
-
 
 func TestCSSViewportIntegerDisplayRangeChainsWithNegativeBounds(t *testing.T) {
 	for _, tc := range []struct {
@@ -4864,8 +5142,6 @@ func TestCSSViewportIntegerDisplayRangeChainsWithNegativeBounds(t *testing.T) {
 		}
 	}
 }
-
-
 
 func TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries(t *testing.T) {
 	for _, tc := range []struct {
@@ -4897,7 +5173,6 @@ func TestCSSViewportIntegerDisplayRangeIntegerTokenBoundaries(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSViewportIntegerDisplayFeatureColonSignedOperands(t *testing.T) {
 	for _, tc := range []struct {
@@ -4961,7 +5236,6 @@ func TestCSSViewportIntegerDisplayFeatureColonSignedOperands(t *testing.T) {
 	}
 }
 
-
 func TestCSSViewportEscapedMediaFeatureIdentifiersAndValues(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -5021,7 +5295,7 @@ func TestCSSViewportEscapedMediaFeatureIdentifiersAndValues(t *testing.T) {
 
 func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
-		feature string
+		feature   string
 		wantValid bool
 		wantMatch bool
 	}{
@@ -5046,7 +5320,7 @@ func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		media string
-		want bool
+		want  bool
 	}{
 		{"not (color-gamut: p3)", true},
 		{"not (color-gamut: invalid)", false},
@@ -5061,7 +5335,7 @@ func TestCSSViewportColorGamutMediaFeature(t *testing.T) {
 
 func TestCSSViewportDynamicRangeMediaFeatures(t *testing.T) {
 	for _, tc := range []struct {
-		feature string
+		feature   string
 		wantValid bool
 		wantMatch bool
 	}{
@@ -5090,7 +5364,7 @@ func TestCSSViewportDynamicRangeMediaFeatures(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		media string
-		want bool
+		want  bool
 	}{
 		{"not (dynamic-range: high)", true},
 		{"not (dynamic-range: invalid)", false},
@@ -5105,7 +5379,7 @@ func TestCSSViewportDynamicRangeMediaFeatures(t *testing.T) {
 
 func TestCSSViewportScriptingMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
-		feature string
+		feature   string
 		wantValid bool
 		wantMatch bool
 	}{
@@ -5130,7 +5404,7 @@ func TestCSSViewportScriptingMediaFeature(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		media string
-		want bool
+		want  bool
 	}{
 		{"not (scripting: initial-only)", true},
 		{"not (scripting: invalid)", false},
@@ -5145,7 +5419,7 @@ func TestCSSViewportScriptingMediaFeature(t *testing.T) {
 
 func TestCSSViewportUpdateMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
-		feature string
+		feature   string
 		wantValid bool
 		wantMatch bool
 	}{
@@ -5168,7 +5442,10 @@ func TestCSSViewportUpdateMediaFeature(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (update: slow)", true},
 		{"not (update: invalid)", false},
 		{"screen and (update: fast)", true},
@@ -5182,7 +5459,7 @@ func TestCSSViewportUpdateMediaFeature(t *testing.T) {
 
 func TestCSSViewportOverflowMediaFeatures(t *testing.T) {
 	for _, tc := range []struct {
-		feature string
+		feature   string
 		wantValid bool
 		wantMatch bool
 	}{
@@ -5209,7 +5486,10 @@ func TestCSSViewportOverflowMediaFeatures(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.feature, got, tc.wantMatch)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (overflow-block: none)", true},
 		{"not (overflow-inline: none)", true},
 		{"screen and (overflow-block: scroll)", true},
@@ -5250,7 +5530,10 @@ func TestCSSViewportDisplayModeMediaFeature(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (display-mode: minimal-ui)", true},
 		{"not (display-mode: browser)", false},
 		{"screen and (display-mode: browser)", true},
@@ -5287,7 +5570,10 @@ func TestCSSViewportEnvironmentBlendingMediaFeature(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (environment-blending: additive)", true},
 		{"not (environment-blending: opaque)", false},
 		{"screen and (environment-blending: opaque)", true},
@@ -5323,7 +5609,10 @@ func TestCSSViewportDevicePostureMediaFeature(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (device-posture: folded)", true},
 		{"not (device-posture: continuous)", false},
 		{"screen and (device-posture: continuous)", true},
@@ -5383,7 +5672,10 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"(horizontal-viewport-segments >= 1)", true},
 		{"(horizontal-viewport-segments > -1)", true},
 		{"(-1 < horizontal-viewport-segments)", true},
@@ -5402,9 +5694,6 @@ func TestCSSViewportSegmentCountMediaFeatures(t *testing.T) {
 		}
 	}
 }
-
-
-
 
 func TestCSSViewportResolutionNegativeRange(t *testing.T) {
 	for _, tc := range []struct {
@@ -5523,7 +5812,7 @@ func TestCSSViewportResolutionNegativeRange(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		media string
-		want bool
+		want  bool
 	}{
 		{"not (resolution = -1dppx)", true},
 		{"not (resolution < -1dppx)", true},
@@ -5616,7 +5905,6 @@ func TestCSSViewportDisplayFeatureRangeNegation(t *testing.T) {
 		}
 	}
 }
-
 
 func TestCSSViewportShapeMediaFeature(t *testing.T) {
 	for _, tc := range []struct {
@@ -5761,7 +6049,10 @@ func TestCSSViewportNotWithUnavailableViewportDimensions(t *testing.T) {
 }
 
 func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
-	for _, tc := range []struct { media string; valid, match bool }{
+	for _, tc := range []struct {
+		media        string
+		valid, match bool
+	}{
 		{"(device-width: 800px)", true, true},
 		{"(DEVICE-WIDTH: 800PX)", true, true},
 		{"(min-device-width: 700px)", true, true},
@@ -5788,7 +6079,10 @@ func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"(device-width >= 800px)", true},
 		{"(600px < device-width)", true},
 		{"(600px < device-width < 900px)", true},
@@ -5804,7 +6098,11 @@ func TestCSSViewportLegacyDeviceDimensionMediaFeatures(t *testing.T) {
 }
 
 func TestCSSViewportLightLevelMediaFeature(t *testing.T) {
-	for _, tc := range []struct { media string; valid bool; match bool }{
+	for _, tc := range []struct {
+		media string
+		valid bool
+		match bool
+	}{
 		{"(light-level: normal)", true, true},
 		{"(LIGHT-LEVEL: NORMAL)", true, true},
 		{"(light-level: dim)", true, false},
@@ -5824,7 +6122,10 @@ func TestCSSViewportLightLevelMediaFeature(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (light-level: dim)", true},
 		{"not (light-level: normal)", false},
 		{"screen and (light-level: normal)", true},
@@ -5837,7 +6138,10 @@ func TestCSSViewportLightLevelMediaFeature(t *testing.T) {
 }
 
 func TestCSSViewportVideoColorGamutMediaFeature(t *testing.T) {
-	for _, tc := range []struct { media string; valid, match bool }{
+	for _, tc := range []struct {
+		media        string
+		valid, match bool
+	}{
 		{"(video-color-gamut: srgb)", true, true},
 		{"(VIDEO-COLOR-GAMUT: SRGB)", true, true},
 		{"(video-color-gamut: p3)", true, false},
@@ -5857,7 +6161,10 @@ func TestCSSViewportVideoColorGamutMediaFeature(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (video-color-gamut: p3)", true},
 		{"not (video-color-gamut: srgb)", false},
 		{"screen and (video-color-gamut: srgb)", true},
@@ -5871,10 +6178,10 @@ func TestCSSViewportVideoColorGamutMediaFeature(t *testing.T) {
 
 func TestCSSViewportReversedNegativeRangeComparisons(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		media string
+		name          string
+		media         string
 		width, height int
-		want bool
+		want          bool
 	}{
 		{"width less-than negative lower bound", "(-1px < width)", 800, 600, true},
 		{"width less-than-or-equal negative lower bound", "(-1px <= width)", 800, 600, true},
@@ -5897,10 +6204,10 @@ func TestCSSViewportReversedNegativeRangeComparisons(t *testing.T) {
 
 func TestCSSViewportNegativeLowerBoundRangeChains(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		media string
+		name          string
+		media         string
 		width, height int
-		valid, want bool
+		valid, want   bool
 	}{
 		{"width ascending negative lower bound", "(-1px < width < 900px)", 800, 600, true, true},
 		{"width descending negative lower bound", "(900px > width > -1px)", 800, 600, true, true},
@@ -5964,9 +6271,9 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		t.Fatal("reversed negative width range should match an 800px viewport")
 	}
 	for _, tc := range []struct {
-		media string
+		media         string
 		width, height int
-		want bool
+		want          bool
 	}{
 		{"screen and (min-width: 600px)", 800, 600, true},
 		{"(min-width: 900px) or (max-width: 900px)", 800, 600, true},
@@ -6097,7 +6404,6 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 		{"(700PX > HEIGHT > 500PX)", 800, 600, true},
 		{"(600PX >= HEIGHT >= 600PX)", 800, 600, true},
 		{"(700PX > HEIGHT > 600PX)", 800, 600, false},
-
 
 		// Reversed one-sided MQ4 ranges preserve the source operand order
 		// for every comparison operator, including exact equality boundaries.
@@ -6353,9 +6659,9 @@ func TestStylesheetMediaAppliesForViewport(t *testing.T) {
 // syntax and CSS absolute/relative viewport length units.
 func TestStylesheetMediaAppliesViewportRangesAndUnits(t *testing.T) {
 	for _, tc := range []struct {
-		media string
+		media         string
 		width, height int
-		want bool
+		want          bool
 	}{
 		{"(width)", 800, 600, true},
 		{"(height)", 800, 600, true},
@@ -6460,7 +6766,9 @@ func TestDiscoverBackgroundImageResources(t *testing.T) {
 		<div class="print-only"></div>
 		<template><div style="background-image:url('/inert.png')"></div></template>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	base, _ := url.Parse("https://example.test/pages/index.html")
 	requests := doc.DiscoverBackgroundImageResources(base)
 	if len(requests) != 2 {
@@ -6485,7 +6793,9 @@ func TestDiscoverBackgroundImageResourcesUsesWinningStylesheetOrigin(t *testing.
 		<div class="external" id="external"></div>
 		<div class="external" id="inline" style="background-image:url('../inline.png')"></div>
 	</body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	documentURL, _ := url.Parse("https://example.test/pages/index.html")
 	stylesheetURL, _ := url.Parse("https://cdn.example/assets/css/site.css")
 	link := doc.QuerySelector("link").node
@@ -6495,7 +6805,9 @@ func TestDiscoverBackgroundImageResourcesUsesWinningStylesheetOrigin(t *testing.
 	doc.stylesheetBaseURLs = map[*xhtml.Node]*url.URL{link: stylesheetURL}
 
 	requests := doc.DiscoverBackgroundImageResources(documentURL)
-	if len(requests) != 2 { t.Fatalf("background requests = %#v, want external and inline URLs", requests) }
+	if len(requests) != 2 {
+		t.Fatalf("background requests = %#v, want external and inline URLs", requests)
+	}
 	if got, want := requests[0].URL.String(), "https://cdn.example/assets/images/bg.png"; got != want {
 		t.Errorf("external stylesheet background URL = %q, want %q", got, want)
 	}
@@ -6506,7 +6818,9 @@ func TestDiscoverBackgroundImageResourcesUsesWinningStylesheetOrigin(t *testing.
 
 func TestDiscoverBackgroundImageResourcesSkipsInvalidAndUnsupportedURLs(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<div style="background-image:linear-gradient(red, blue), url(data:image/png;base64,AAAA), url(javascript:alert(1)), url(https://example.test/a.png)"></div>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	base, _ := url.Parse("https://example.test/index.html")
 	requests := doc.DiscoverBackgroundImageResources(base)
 	if len(requests) != 1 || requests[0].URL.String() != "https://example.test/a.png" {
@@ -6527,9 +6841,13 @@ func TestDiscoverResourcesForViewport(t *testing.T) {
 <link rel="stylesheet" href="/contrast-default.css" media="(prefers-contrast: no-preference)">
 <link rel="stylesheet" href="/data-negated.css" media="not (prefers-reduced-data: reduce)">
 </head><body></body></html>`))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	base, err := url.Parse("https://example.test/")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	got := doc.DiscoverResourcesForViewport(base, 800, 600)
 	wantPaths := []string{"/wide.css", "/data-default.css", "/contrast-default.css", "/data-negated.css"}
 	if len(got.Resources) != len(wantPaths) {
@@ -6541,7 +6859,6 @@ func TestDiscoverResourcesForViewport(t *testing.T) {
 		}
 	}
 }
-
 
 // TestNavigateCSSImportMediaUsesViewport verifies @import media conditions
 // are evaluated against the same viewport as linked stylesheet discovery.
@@ -6628,21 +6945,20 @@ func TestNavigateCSSImportMediaUsesViewport(t *testing.T) {
 	hitsMu.Lock()
 	defer hitsMu.Unlock()
 	for path, want := range map[string]int{
-		"/wide.css": 1,
-		"/nested-motion.css": 1,
-		"/nested-data.css": 0,
-		"/motion-default.css": 1,
-		"/scheme-light.css": 1,
+		"/wide.css":                 1,
+		"/nested-motion.css":        1,
+		"/nested-data.css":          0,
+		"/motion-default.css":       1,
+		"/scheme-light.css":         1,
 		"/transparency-default.css": 1,
-		"/narrow.css": 0,
-		"/data-reduced.css": 0,
+		"/narrow.css":               0,
+		"/data-reduced.css":         0,
 	} {
 		if hits[path] != want {
 			t.Errorf("requests for %s = %d, want %d", path, hits[path], want)
 		}
 	}
 }
-
 
 func TestNavigateLoadsImportsFromEmbeddedStylesheets(t *testing.T) {
 	var importHits int
@@ -6665,9 +6981,13 @@ func TestNavigateLoadsImportsFromEmbeddedStylesheets(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if importHits != 1 { t.Fatalf("inline stylesheet import hits = %d, want 1", importHits) }
+	if importHits != 1 {
+		t.Fatalf("inline stylesheet import hits = %d, want 1", importHits)
+	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	if got, ok := style.Get("color"); !ok || got != "red" {
 		t.Fatalf("imported inline style color = %q (present %v), want red", got, ok)
 	}
@@ -6675,7 +6995,6 @@ func TestNavigateLoadsImportsFromEmbeddedStylesheets(t *testing.T) {
 		t.Fatalf("inline style background-color = %q (present %v), want blue", got, ok)
 	}
 }
-
 
 // TestNavigatePreservesInterleavedStylesheetDocumentOrder verifies that
 // external stylesheet loading does not reorder the CSS cascade relative to
@@ -6761,13 +7080,17 @@ func TestNavigatePreservesInlineImportCascadePositions(t *testing.T) {
 	}
 	for path, want := range map[string]int{
 		"/pages/styles/first.css": 1,
-		"/styles/middle.css": 1,
-		"/pages/styles/last.css": 1,
+		"/styles/middle.css":      1,
+		"/pages/styles/last.css":  1,
 	} {
-		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+		if hits[path] != want {
+			t.Errorf("requests for %s = %d, want %d", path, hits[path], want)
+		}
 	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	if got, ok := style.Get("color"); !ok || got != "purple" {
 		t.Fatalf("computed color = %q (present %v), want purple from the last embedded import", got, ok)
 	}
@@ -6780,7 +7103,9 @@ func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing
 	var imageData bytes.Buffer
 	pixel := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	pixel.Set(0, 0, color.RGBA{R: 255, A: 255})
-	if err := png.Encode(&imageData, pixel); err != nil { t.Fatal(err) }
+	if err := png.Encode(&imageData, pixel); err != nil {
+		t.Fatal(err)
+	}
 	hits := make(map[string]int)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits[r.URL.Path]++
@@ -6816,17 +7141,21 @@ func TestNavigateResolvesNestedImportsFromEachRedirectedStylesheetURL(t *testing
 		t.Fatalf("Navigate: %v", err)
 	}
 	for path, want := range map[string]int{
-		"/assets/entry.css": 1,
-		"/cdn/v3/main.css": 1,
-		"/cdn/v3/parts/colors.css": 1,
-		"/shared/v4/colors.css": 1,
+		"/assets/entry.css":          1,
+		"/cdn/v3/main.css":           1,
+		"/cdn/v3/parts/colors.css":   1,
+		"/shared/v4/colors.css":      1,
 		"/shared/v4/tokens/base.css": 1,
-		"/shared/v4/img/bg.png": 1,
+		"/shared/v4/img/bg.png":      1,
 	} {
-		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+		if hits[path] != want {
+			t.Errorf("requests for %s = %d, want %d", path, hits[path], want)
+		}
 	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	for property, want := range map[string]string{
 		"color": "blue", "background-color": "yellow", "font-size": "21px",
 	} {
@@ -6866,10 +7195,14 @@ func TestNavigateReusesImportedStylesheetAcrossDocumentStylesheets(t *testing.T)
 		t.Fatalf("Navigate: %v", err)
 	}
 	for path, want := range map[string]int{"/one.css": 1, "/two.css": 1, "/shared.css": 1} {
-		if hits[path] != want { t.Errorf("requests for %s = %d, want %d", path, hits[path], want) }
+		if hits[path] != want {
+			t.Errorf("requests for %s = %d, want %d", path, hits[path], want)
+		}
 	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	if got, ok := style.Get("color"); !ok || got != "purple" {
 		t.Errorf("computed color = %q (present %v), want purple from the last importing style block", got, ok)
 	}
@@ -6904,7 +7237,9 @@ func TestNavigateDeduplicatesCSSImportsWithDifferentFragments(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if hits != 1 { t.Fatalf("shared stylesheet requests = %d, want 1", hits) }
+	if hits != 1 {
+		t.Fatalf("shared stylesheet requests = %d, want 1", hits)
+	}
 	if got := len(collectCSSRules(page.Document())); got != 2 {
 		t.Fatalf("expanded CSS rule count = %d, want 2 (both import positions retained)", got)
 	}
@@ -6944,7 +7279,9 @@ func TestNavigateSharesCSSImportCacheAcrossTopLevelStylesheets(t *testing.T) {
 		t.Fatalf("shared stylesheet requests = %d, want 1 across top-level stylesheets", got)
 	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	for property, want := range map[string]string{
 		"color": "red", "background-color": "blue", "font-size": "18px",
 	} {
@@ -6999,10 +7336,14 @@ func TestNavigateReusesCanonicalCSSImportExpansionAfterRedirects(t *testing.T) {
 		// stylesheet must only be traversed and fetched once.
 		"canonical stylesheet": {canonical.Load(), 2}, "nested stylesheet": {nested.Load(), 1},
 	} {
-		if check.got != check.want { t.Errorf("%s requests = %d, want %d", name, check.got, check.want) }
+		if check.got != check.want {
+			t.Errorf("%s requests = %d, want %d", name, check.got, check.want)
+		}
 	}
 	style, err := page.Document().ComputedStyle(".target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	for property, want := range map[string]string{
 		"color": "red", "background-color": "blue", "font-size": "18px", "line-height": "1.5",
 	} {
@@ -7044,21 +7385,25 @@ func TestNavigateCSSImportRedirectToAncestorStopsCycle(t *testing.T) {
 	}
 	for name, check := range map[string]struct{ got, want int32 }{
 		"root stylesheet (initial plus redirect target)": {rootHits.Load(), 2},
-		"first redirect alias": {aliasAHits.Load(), 1},
-		"nested stylesheet": {nestedHits.Load(), 1},
-		"ancestor redirect alias": {aliasRootHits.Load(), 1},
+		"first redirect alias":                           {aliasAHits.Load(), 1},
+		"nested stylesheet":                              {nestedHits.Load(), 1},
+		"ancestor redirect alias":                        {aliasRootHits.Load(), 1},
 	} {
 		if check.got != check.want {
 			t.Errorf("%s requests = %d, want %d", name, check.got, check.want)
 		}
 	}
 	style, err := page.Document().ComputedStyle(".root")
-	if err != nil { t.Fatalf("ComputedStyle(.root): %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle(.root): %v", err)
+	}
 	if got, ok := style.Get("color"); !ok || got != "green" {
 		t.Errorf("root color = %q (present %v), want green", got, ok)
 	}
 	style, err = page.Document().ComputedStyle(".nested")
-	if err != nil { t.Fatalf("ComputedStyle(.nested): %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle(.nested): %v", err)
+	}
 	if got, ok := style.Get("font-size"); !ok || got != "17px" {
 		t.Errorf("nested font-size = %q (present %v), want 17px", got, ok)
 	}
@@ -7088,7 +7433,9 @@ func TestNavigateKeepsActiveDocumentWhenNextStylesheetFails(t *testing.T) {
 		t.Fatalf("initial Navigate: %v", err)
 	}
 	previous := page.Document()
-	if previous == nil { t.Fatal("initial navigation did not commit a document") }
+	if previous == nil {
+		t.Fatal("initial navigation did not commit a document")
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/bad"); err == nil {
 		t.Fatal("second navigation succeeded despite stylesheet HTTP 503")
 	}
@@ -7112,16 +7459,22 @@ func TestPlanPageScriptExecutionPreservesOrderWithinSchedulingClasses(t *testing
 	plan := planPageScriptExecution(scripts)
 	assertSources := func(name string, got []pageScript, want []string) {
 		t.Helper()
-		if len(got) != len(want) { t.Fatalf("%s script count = %d, want %d", name, len(got), len(want)) }
+		if len(got) != len(want) {
+			t.Fatalf("%s script count = %d, want %d", name, len(got), len(want))
+		}
 		for i := range want {
-			if got[i].src != want[i] { t.Errorf("%s[%d] = %q, want %q", name, i, got[i].src, want[i]) }
+			if got[i].src != want[i] {
+				t.Errorf("%s[%d] = %q, want %q", name, i, got[i].src, want[i])
+			}
 		}
 	}
 	assertSources("ordered", plan.ordered, []string{"/blocking-a.js", "/async-a.js", "/async-b.js", "/blocking-b.js", "/defer-b.js", "/defer-c.js"})
 	assertSources("parser-blocking", plan.parserBlocking, []string{"/blocking-a.js", "/blocking-b.js"})
 	assertSources("async", plan.async, []string{"/async-a.js", "/async-b.js"})
 	assertSources("defer", plan.deferScripts, []string{"/defer-b.js", "/defer-c.js"})
-	if scripts[0].src != "/defer-b.js" { t.Fatal("execution planning mutated caller's script slice") }
+	if scripts[0].src != "/defer-b.js" {
+		t.Fatal("execution planning mutated caller's script slice")
+	}
 }
 
 func TestPageScriptExecutionPlanRunsDeferPhaseLast(t *testing.T) {
@@ -7134,9 +7487,13 @@ func TestPageScriptExecutionPlanRunsDeferPhaseLast(t *testing.T) {
 	})
 	got := plan.executionOrder()
 	want := []string{"/blocking.js", "/async-first.js", "/async-second.js", "/defer-first.js", "/defer-second.js"}
-	if len(got) != len(want) { t.Fatalf("execution order count = %d, want %d", len(got), len(want)) }
+	if len(got) != len(want) {
+		t.Fatalf("execution order count = %d, want %d", len(got), len(want))
+	}
 	for i, src := range want {
-		if got[i].src != src { t.Errorf("execution order[%d] = %q, want %q", i, got[i].src, src) }
+		if got[i].src != src {
+			t.Errorf("execution order[%d] = %q, want %q", i, got[i].src, src)
+		}
 	}
 	if len(plan.ordered) != len(want) || plan.ordered[0].src != "/defer-first.js" {
 		t.Fatal("execution phase ordering mutated the original document-order plan")
@@ -7146,24 +7503,46 @@ func TestPageScriptExecutionPlanRunsDeferPhaseLast(t *testing.T) {
 func TestScriptParserLifecyclePauseResumeAndTerminalStates(t *testing.T) {
 	var lifecycle scriptParserLifecycle
 	blocking := pageScript{order: 7, scheduling: ScriptSchedulingParserBlocking}
-	if err := lifecycle.pauseForBlockingScript(blocking); err != nil { t.Fatalf("pause: %v", err) }
-	if lifecycle.state != scriptParserStatePausedForBlockingScript || lifecycle.pausedOrder != 7 { t.Fatalf("paused lifecycle = %#v", lifecycle) }
-	if err := lifecycle.complete(); err == nil { t.Fatal("completed while paused") }
-	if err := lifecycle.resumeAfterBlockingScript(); err != nil { t.Fatalf("resume: %v", err) }
-	if err := lifecycle.complete(); err != nil { t.Fatalf("complete: %v", err) }
-	if lifecycle.state != scriptParserStateCompleted { t.Fatalf("state = %d, want completed", lifecycle.state) }
+	if err := lifecycle.pauseForBlockingScript(blocking); err != nil {
+		t.Fatalf("pause: %v", err)
+	}
+	if lifecycle.state != scriptParserStatePausedForBlockingScript || lifecycle.pausedOrder != 7 {
+		t.Fatalf("paused lifecycle = %#v", lifecycle)
+	}
+	if err := lifecycle.complete(); err == nil {
+		t.Fatal("completed while paused")
+	}
+	if err := lifecycle.resumeAfterBlockingScript(); err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	if err := lifecycle.complete(); err != nil {
+		t.Fatalf("complete: %v", err)
+	}
+	if lifecycle.state != scriptParserStateCompleted {
+		t.Fatalf("state = %d, want completed", lifecycle.state)
+	}
 	lifecycle.fail()
-	if lifecycle.state != scriptParserStateCompleted { t.Fatal("failure changed completed lifecycle") }
+	if lifecycle.state != scriptParserStateCompleted {
+		t.Fatal("failure changed completed lifecycle")
+	}
 }
 
 func TestScriptParserLifecycleRejectsNonBlockingPauseAndInvalidResume(t *testing.T) {
 	var lifecycle scriptParserLifecycle
 	async := pageScript{order: 2, scheduling: ScriptSchedulingAsync}
-	if err := lifecycle.pauseForBlockingScript(async); err == nil { t.Fatal("async script paused parser") }
-	if err := lifecycle.resumeAfterBlockingScript(); err == nil { t.Fatal("resumed parser that was not paused") }
+	if err := lifecycle.pauseForBlockingScript(async); err == nil {
+		t.Fatal("async script paused parser")
+	}
+	if err := lifecycle.resumeAfterBlockingScript(); err == nil {
+		t.Fatal("resumed parser that was not paused")
+	}
 	lifecycle.fail()
-	if lifecycle.state != scriptParserStateFailed { t.Fatalf("state = %d, want failed", lifecycle.state) }
-	if err := lifecycle.complete(); err == nil { t.Fatal("completed failed parser") }
+	if lifecycle.state != scriptParserStateFailed {
+		t.Fatalf("state = %d, want failed", lifecycle.state)
+	}
+	if err := lifecycle.complete(); err == nil {
+		t.Fatal("completed failed parser")
+	}
 }
 
 func TestBrowserEventLoopDrainsPromiseAndQueueMicrotaskJobsAfterScript(t *testing.T) {
@@ -7184,12 +7563,16 @@ func TestBrowserEventLoopDrainsPromiseAndQueueMicrotaskJobsAfterScript(t *testin
 	}
 	if err := loop.enqueueTask(func(ctx context.Context) error {
 		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
-	}); err != nil { t.Fatalf("enqueue script task: %v", err) }
+	}); err != nil {
+		t.Fatalf("enqueue script task: %v", err)
+	}
 	if ran, err := loop.runNextTask(context.Background()); err != nil || !ran {
 		t.Fatalf("run script task: ran=%v err=%v", ran, err)
 	}
 	value, err := runtime.RunString(`order.join(",")`)
-	if err != nil { t.Fatalf("read script order: %v", err) }
+	if err != nil {
+		t.Fatalf("read script order: %v", err)
+	}
 	if got, want := value.String(), "script,queued,promise,nested"; got != want {
 		t.Fatalf("microtask order = %q, want %q", got, want)
 	}
@@ -7209,22 +7592,36 @@ func TestBrowserEventLoopRunsTasksAndMicrotaskCheckpointsFIFO(t *testing.T) {
 				got = append(got, "microtask-2")
 				return nil
 			})
-		}); err != nil { return err }
+		}); err != nil {
+			return err
+		}
 		return loop.enqueueTask(func(context.Context) error {
 			got = append(got, "task-2")
 			return nil
 		})
-	}); err != nil { t.Fatalf("enqueue first task: %v", err) }
-	if err := loop.runUntilIdle(context.Background()); err != nil { t.Fatalf("runUntilIdle: %v", err) }
+	}); err != nil {
+		t.Fatalf("enqueue first task: %v", err)
+	}
+	if err := loop.runUntilIdle(context.Background()); err != nil {
+		t.Fatalf("runUntilIdle: %v", err)
+	}
 	want := []string{"task-1", "microtask-1", "microtask-2", "task-2"}
-	if !reflect.DeepEqual(got, want) { t.Fatalf("execution order = %#v, want %#v", got, want) }
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("execution order = %#v, want %#v", got, want)
+	}
 }
 
 func TestBrowserEventLoopRejectsInvalidAndClosedScheduling(t *testing.T) {
 	var loop browserEventLoop
-	if err := loop.enqueueTask(nil); err == nil { t.Fatal("accepted nil task") }
-	if err := loop.enqueueMicrotask(nil); err == nil { t.Fatal("accepted nil microtask") }
-	if _, err := loop.runNextTask(nil); err == nil { t.Fatal("accepted nil context") }
+	if err := loop.enqueueTask(nil); err == nil {
+		t.Fatal("accepted nil task")
+	}
+	if err := loop.enqueueMicrotask(nil); err == nil {
+		t.Fatal("accepted nil microtask")
+	}
+	if _, err := loop.runNextTask(nil); err == nil {
+		t.Fatal("accepted nil context")
+	}
 	loop.close()
 	if err := loop.enqueueTask(func(context.Context) error { return nil }); err == nil {
 		t.Fatal("accepted task after close")
@@ -7244,7 +7641,9 @@ func TestBrowserEventLoopHonorsCancellationAndTaskErrors(t *testing.T) {
 
 	wantErr := errors.New("task failure")
 	var failed browserEventLoop
-	if err := failed.enqueueTask(func(context.Context) error { return wantErr }); err != nil { t.Fatalf("enqueue failing task: %v", err) }
+	if err := failed.enqueueTask(func(context.Context) error { return wantErr }); err != nil {
+		t.Fatalf("enqueue failing task: %v", err)
+	}
 	if _, err := failed.runNextTask(context.Background()); !errors.Is(err, wantErr) {
 		t.Fatalf("task error = %v, want wrapped %v", err, wantErr)
 	}
@@ -7254,11 +7653,21 @@ func TestScanHTMLScriptTokensDiscoversScriptsIncrementally(t *testing.T) {
 	input := `<!doctype html><html><head><script>window.first = 1;</script><script async src="/async.js"></script><script defer src="/defer.js"></script></head><body><p>after</p></body></html>`
 	var got []pageScript
 	err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error { got = append(got, script); return nil })
-	if err != nil { t.Fatalf("scanHTMLScriptTokens: %v", err) }
-	if len(got) != 3 { t.Fatalf("script count = %d, want 3", len(got)) }
-	if got[0].order != 0 || got[0].code != "window.first = 1;" || got[0].scheduling != ScriptSchedulingParserBlocking { t.Errorf("inline script = %#v", got[0]) }
-	if got[1].order != 1 || got[1].src != "/async.js" || got[1].scheduling != ScriptSchedulingAsync { t.Errorf("async script = %#v", got[1]) }
-	if got[2].order != 2 || got[2].src != "/defer.js" || got[2].scheduling != ScriptSchedulingDefer { t.Errorf("defer script = %#v", got[2]) }
+	if err != nil {
+		t.Fatalf("scanHTMLScriptTokens: %v", err)
+	}
+	if len(got) != 3 {
+		t.Fatalf("script count = %d, want 3", len(got))
+	}
+	if got[0].order != 0 || got[0].code != "window.first = 1;" || got[0].scheduling != ScriptSchedulingParserBlocking {
+		t.Errorf("inline script = %#v", got[0])
+	}
+	if got[1].order != 1 || got[1].src != "/async.js" || got[1].scheduling != ScriptSchedulingAsync {
+		t.Errorf("async script = %#v", got[1])
+	}
+	if got[2].order != 2 || got[2].src != "/defer.js" || got[2].scheduling != ScriptSchedulingDefer {
+		t.Errorf("defer script = %#v", got[2])
+	}
 }
 
 func TestScanHTMLScriptTokensKeepsInlineAsyncAndDeferInParserOrder(t *testing.T) {
@@ -7272,7 +7681,9 @@ func TestScanHTMLScriptTokensKeepsInlineAsyncAndDeferInParserOrder(t *testing.T)
 	}); err != nil {
 		t.Fatalf("scanHTMLScriptTokens: %v", err)
 	}
-	if len(got) != 3 { t.Fatalf("script count = %d, want 3", len(got)) }
+	if len(got) != 3 {
+		t.Fatalf("script count = %d, want 3", len(got))
+	}
 	for i := 0; i < 2; i++ {
 		if got[i].scheduling != ScriptSchedulingParserBlocking {
 			t.Errorf("inline script %d scheduling = %v, want parser-blocking", i, got[i].scheduling)
@@ -7285,22 +7696,34 @@ func TestScanHTMLScriptTokensKeepsInlineAsyncAndDeferInParserOrder(t *testing.T)
 
 func TestScanHTMLScriptTokensRejectsUnterminatedScript(t *testing.T) {
 	err := scanHTMLScriptTokens(strings.NewReader(`<script>unfinished`), func(pageScript) error { return nil })
-	if err == nil { t.Fatal("unterminated script accepted") }
+	if err == nil {
+		t.Fatal("unterminated script accepted")
+	}
 }
 
 func TestScanHTMLScriptTokensTreatsSelfClosingFlagAsHTMLScriptStart(t *testing.T) {
 	input := `<script/>window.after = true;</script><script src="/next.js"></script>`
 	var got []pageScript
-	if err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error { got = append(got, script); return nil }); err != nil { t.Fatalf("scanHTMLScriptTokens: %v", err) }
-	if len(got) != 2 { t.Fatalf("script count = %d, want 2", len(got)) }
-	if got[0].code != "window.after = true;" { t.Fatalf("self-closing-flag script source = %q", got[0].code) }
-	if got[1].src != "/next.js" { t.Fatalf("following script src = %q", got[1].src) }
+	if err := scanHTMLScriptTokens(strings.NewReader(input), func(script pageScript) error { got = append(got, script); return nil }); err != nil {
+		t.Fatalf("scanHTMLScriptTokens: %v", err)
+	}
+	if len(got) != 2 {
+		t.Fatalf("script count = %d, want 2", len(got))
+	}
+	if got[0].code != "window.after = true;" {
+		t.Fatalf("self-closing-flag script source = %q", got[0].code)
+	}
+	if got[1].src != "/next.js" {
+		t.Fatalf("following script src = %q", got[1].src)
+	}
 }
 
 func TestScanHTMLScriptTokensPropagatesVisitorError(t *testing.T) {
 	want := context.Canceled
 	err := scanHTMLScriptTokens(strings.NewReader(`<script>1</script><script>2</script>`), func(pageScript) error { return want })
-	if err != want { t.Fatalf("error = %v, want identical error %v", err, want) }
+	if err != want {
+		t.Fatalf("error = %v, want identical error %v", err, want)
+	}
 }
 
 // TestScanHTMLScriptTokensSkipsNonClassicScriptTypes verifies token discovery
@@ -7344,13 +7767,17 @@ func TestNavigateUsesConfiguredHTMLDocumentParser(t *testing.T) {
 	calls := 0
 	page.pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
 		calls++
-		if err := ctx.Err(); err != nil { return nil, err }
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		return parseDocument(reader)
 	})
 	if err := page.Navigate(context.Background(), server.URL); err != nil {
 		t.Fatalf("Navigate: %v", err)
 	}
-	if calls != 1 { t.Fatalf("document parser calls = %d, want 1", calls) }
+	if calls != 1 {
+		t.Fatalf("document parser calls = %d, want 1", calls)
+	}
 	if got := page.Document().Title(); got != "parser boundary" {
 		t.Fatalf("document title = %q, want parser boundary", got)
 	}
@@ -7373,13 +7800,15 @@ func TestHTML5DocumentParserHonorsCancellationBeforeTreeConstruction(t *testing.
 type cancelOnFirstRead struct {
 	reader io.Reader
 	cancel context.CancelFunc
-	reads int
+	reads  int
 }
 
 func (r *cancelOnFirstRead) Read(buffer []byte) (int, error) {
 	n, err := r.reader.Read(buffer)
 	r.reads++
-	if r.reads == 1 { r.cancel() }
+	if r.reads == 1 {
+		r.cancel()
+	}
 	return n, err
 }
 
@@ -7391,14 +7820,18 @@ func TestHTML5DocumentParserHonorsCancellationDuringTreeConstruction(t *testing.
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("Parse error = %v, want context.Canceled", err)
 	}
-	if reader.reads < 1 { t.Fatal("parser did not read the document") }
+	if reader.reads < 1 {
+		t.Fatal("parser did not read the document")
+	}
 }
 
 func TestScanHTMLScriptTokensContextRejectsPreCanceledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	err := scanHTMLScriptTokensContext(ctx, strings.NewReader(`<script>1</script>`), func(pageScript) error { return nil })
-	if !errors.Is(err, context.Canceled) { t.Fatalf("scan error = %v, want context.Canceled", err) }
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("scan error = %v, want context.Canceled", err)
+	}
 }
 
 func TestScanHTMLScriptTokensContextStopsAfterCancellation(t *testing.T) {
@@ -7407,9 +7840,15 @@ func TestScanHTMLScriptTokensContextStopsAfterCancellation(t *testing.T) {
 	reader := &cancelOnFirstRead{reader: strings.NewReader(strings.Repeat(`<div>buffered content</div>`, 4096) + `<script>window.late = true;</script>`), cancel: cancel}
 	visited := 0
 	err := scanHTMLScriptTokensContext(ctx, reader, func(pageScript) error { visited++; return nil })
-	if !errors.Is(err, context.Canceled) { t.Fatalf("scan error = %v, want context.Canceled", err) }
-	if visited != 0 { t.Fatalf("visitor calls = %d, want 0 after early cancellation", visited) }
-	if reader.reads == 0 { t.Fatal("scanner did not read input") }
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("scan error = %v, want context.Canceled", err)
+	}
+	if visited != 0 {
+		t.Fatalf("visitor calls = %d, want 0 after early cancellation", visited)
+	}
+	if reader.reads == 0 {
+		t.Fatal("scanner did not read input")
+	}
 }
 
 func TestScanHTMLScriptTokensEnforcesInlineScriptLimit(t *testing.T) {
@@ -7467,8 +7906,12 @@ func TestBoundedScriptTextContentEnforcesAggregateLimit(t *testing.T) {
 	total := 0
 	for i, node := range scripts {
 		_, size, err := boundedScriptTextContent(node, maxScriptBytes, maxTotalScriptBytes-total)
-		if i < 4 && err != nil { t.Fatalf("extract script %d: %v", i, err) }
-		if i == 4 && (err == nil || !strings.Contains(err.Error(), "total inline script source exceeds")) { t.Fatalf("extract final script error = %v, want aggregate limit error", err) }
+		if i < 4 && err != nil {
+			t.Fatalf("extract script %d: %v", i, err)
+		}
+		if i == 4 && (err == nil || !strings.Contains(err.Error(), "total inline script source exceeds")) {
+			t.Fatalf("extract final script error = %v, want aggregate limit error", err)
+		}
 		total += size
 	}
 }
@@ -7476,14 +7919,22 @@ func TestBoundedScriptTextContentEnforcesAggregateLimit(t *testing.T) {
 func TestBoundedScriptTextContentPreservesTextAndCountsBytes(t *testing.T) {
 	source := "alpha & beta — 页面"
 	got, size, err := boundedScriptTextContent(newScriptTextNode(source), maxScriptBytes, maxTotalScriptBytes)
-	if err != nil { t.Fatalf("extract script: %v", err) }
-	if got != source { t.Fatalf("script text = %q, want %q", got, source) }
-	if size != len(got) { t.Fatalf("source bytes = %d, want %d", size, len(got)) }
+	if err != nil {
+		t.Fatalf("extract script: %v", err)
+	}
+	if got != source {
+		t.Fatalf("script text = %q, want %q", got, source)
+	}
+	if size != len(got) {
+		t.Fatalf("source bytes = %d, want %d", size, len(got))
+	}
 }
 
 func TestExecuteDocumentScriptsRejectsOversizedInlineSourceBeforeRuntime(t *testing.T) {
 	candidate, err := newNavigationCandidate(context.Background(), 1)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	script := newScriptTextNode(strings.Repeat("x", maxScriptBytes+1))
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: script}
@@ -7492,69 +7943,104 @@ func TestExecuteDocumentScriptsRejectsOversizedInlineSourceBeforeRuntime(t *test
 	body.Parent = html
 	doc := &Document{root: html}
 	owner, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 1, candidate)
-	if err == nil || !strings.Contains(err.Error(), "inline script exceeds") { t.Fatalf("execution error = %v, want inline source limit error", err) }
-	if owner != nil { t.Fatal("JavaScript Runtime owner was initialized for rejected source") }
-	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
+	if err == nil || !strings.Contains(err.Error(), "inline script exceeds") {
+		t.Fatalf("execution error = %v, want inline source limit error", err)
+	}
+	if owner != nil {
+		t.Fatal("JavaScript Runtime owner was initialized for rejected source")
+	}
+	if len(candidate.scripts) != 0 {
+		t.Fatalf("recorded executions = %d, want none", len(candidate.scripts))
+	}
 }
 
 func TestExecuteDocumentScriptsRejectsAggregateInlineSourceBeforeRuntime(t *testing.T) {
 	candidate, err := newNavigationCandidate(context.Background(), 2)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	var first, last *xhtml.Node
 	for i := 0; i < 5; i++ {
 		source := strings.Repeat("x", maxScriptBytes)
-		if i == 4 { source = "y" }
+		if i == 4 {
+			source = "y"
+		}
 		script := newScriptTextNode(source)
-		if first == nil { first = script } else { last.NextSibling = script; script.PrevSibling = last }
+		if first == nil {
+			first = script
+		} else {
+			last.NextSibling = script
+			script.PrevSibling = last
+		}
 		last = script
 	}
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
-	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	for node := first; node != nil; node = node.NextSibling {
+		node.Parent = body
+	}
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
 	owner, err := (&Page{}).executeDocumentScripts(context.Background(), doc, nil, 2, candidate)
-	if err == nil || !strings.Contains(err.Error(), "total inline script source exceeds") { t.Fatalf("execution error = %v, want aggregate inline source limit error", err) }
-	if owner != nil { t.Fatal("JavaScript Runtime owner was initialized for aggregate-rejected source") }
-	if len(candidate.scripts) != 0 { t.Fatalf("recorded executions = %d, want none", len(candidate.scripts)) }
+	if err == nil || !strings.Contains(err.Error(), "total inline script source exceeds") {
+		t.Fatalf("execution error = %v, want aggregate inline source limit error", err)
+	}
+	if owner != nil {
+		t.Fatal("JavaScript Runtime owner was initialized for aggregate-rejected source")
+	}
+	if len(candidate.scripts) != 0 {
+		t.Fatalf("recorded executions = %d, want none", len(candidate.scripts))
+	}
 }
 
 func TestExecuteDocumentScriptsRejectsNilContext(t *testing.T) {
 	_, err := (&Page{}).executeDocumentScripts(nil, nil, nil, 0, nil)
-	if err == nil || !strings.Contains(err.Error(), "context must not be nil") { t.Fatalf("execution error = %v, want nil-context error", err) }
+	if err == nil || !strings.Contains(err.Error(), "context must not be nil") {
+		t.Fatalf("execution error = %v, want nil-context error", err)
+	}
 }
 
 type recordingScriptFetcher struct {
-	maxBytes int64
-	calls int
+	maxBytes   int64
+	calls      int
 	statusCode int
-	finalURL *url.URL
-	fetchErr error
+	finalURL   *url.URL
+	fetchErr   error
 }
 
 func (f *recordingScriptFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	f.calls++
 	f.maxBytes = maxBytes
-	if err := ctx.Err(); err != nil { return nil, err }
-	if f.fetchErr != nil { return nil, f.fetchErr }
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if f.fetchErr != nil {
+		return nil, f.fetchErr
+	}
 	body := []byte("external")
 	if maxBytes <= 0 || int64(len(body)) > maxBytes {
 		return nil, fmt.Errorf("%w: test response exceeds %d byte resource limit", errResourceBudgetExceeded, maxBytes)
 	}
-	if !budget.Reserve(int64(len(body))) { return nil, fmt.Errorf("%w: resource budget exhausted", errResourceBudgetExceeded) }
+	if !budget.Reserve(int64(len(body))) {
+		return nil, fmt.Errorf("%w: resource budget exhausted", errResourceBudgetExceeded)
+	}
 	status := f.statusCode
-	if status == 0 { status = http.StatusOK }
+	if status == 0 {
+		status = http.StatusOK
+	}
 	finalURL := f.finalURL
-	if finalURL == nil { finalURL = request.URL }
+	if finalURL == nil {
+		finalURL = request.URL
+	}
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(finalURL), StatusCode: status, Header: make(http.Header), Body: body}, nil
 }
 
-
-
 func TestRecordingScriptFetcherHonorsResourceFetcherLimits(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test/script.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	request := ResourceRequest{URL: baseURL, Kind: ResourceKindClassicScript}
 
 	t.Run("cancellation", func(t *testing.T) {
@@ -7562,28 +8048,45 @@ func TestRecordingScriptFetcherHonorsResourceFetcherLimits(t *testing.T) {
 		cancel()
 		budget := NewResourceBudget(32)
 		response, fetchErr := (&recordingScriptFetcher{}).Fetch(ctx, request, 32, budget)
-		if !errors.Is(fetchErr, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", fetchErr) }
-		if response != nil { t.Fatalf("canceled fetch returned response: %#v", response) }
-		if got := budget.Used(); got != 0 { t.Fatalf("budget used after canceled fetch = %d, want 0", got) }
+		if !errors.Is(fetchErr, context.Canceled) {
+			t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+		}
+		if response != nil {
+			t.Fatalf("canceled fetch returned response: %#v", response)
+		}
+		if got := budget.Used(); got != 0 {
+			t.Fatalf("budget used after canceled fetch = %d, want 0", got)
+		}
 	})
 
 	t.Run("per-response limit", func(t *testing.T) {
 		budget := NewResourceBudget(32)
 		response, fetchErr := (&recordingScriptFetcher{}).Fetch(context.Background(), request, 7, budget)
-		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want resource-limit error", fetchErr) }
-		if response != nil { t.Fatalf("oversized fetch returned response: %#v", response) }
-		if got := budget.Used(); got != 0 { t.Fatalf("budget used after oversized fetch = %d, want 0", got) }
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+			t.Fatalf("fetch error = %v, want resource-limit error", fetchErr)
+		}
+		if response != nil {
+			t.Fatalf("oversized fetch returned response: %#v", response)
+		}
+		if got := budget.Used(); got != 0 {
+			t.Fatalf("budget used after oversized fetch = %d, want 0", got)
+		}
 	})
 
 	t.Run("aggregate budget", func(t *testing.T) {
 		budget := NewResourceBudget(7)
 		response, fetchErr := (&recordingScriptFetcher{}).Fetch(context.Background(), request, 32, budget)
-		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want aggregate-budget error", fetchErr) }
-		if response != nil { t.Fatalf("budget-rejected fetch returned response: %#v", response) }
-		if got := budget.Used(); got != 0 { t.Fatalf("budget used after rejected fetch = %d, want 0", got) }
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+			t.Fatalf("fetch error = %v, want aggregate-budget error", fetchErr)
+		}
+		if response != nil {
+			t.Fatalf("budget-rejected fetch returned response: %#v", response)
+		}
+		if got := budget.Used(); got != 0 {
+			t.Fatalf("budget used after rejected fetch = %d, want 0", got)
+		}
 	})
 }
-
 
 // installScriptOnErrorHandler configures a script EventTarget on its owning
 // Runtime goroutine. Tests must not create or mutate bridge-backed JS objects
@@ -7618,21 +8121,21 @@ func (f *gatedConcurrentScriptTestFetcher) SupportsConcurrentFetch() bool {
 }
 
 type concurrentScriptTestFetcher struct {
-	mu sync.Mutex
-	active int
-	maxActive int
-	supportsCalls int
-	delays map[string]time.Duration
-	bodies map[string][]byte
-	failures map[string]error
+	mu                 sync.Mutex
+	active             int
+	maxActive          int
+	supportsCalls      int
+	delays             map[string]time.Duration
+	bodies             map[string][]byte
+	failures           map[string]error
 	ignoreCancellation map[string]bool
-	statusCodes map[string]int
-	fetchStarted chan struct{}
-	fetchStartedOnce sync.Once
-	fetchRelease chan struct{}
+	statusCodes        map[string]int
+	fetchStarted       chan struct{}
+	fetchStartedOnce   sync.Once
+	fetchRelease       chan struct{}
 	fetchReleaseByPath map[string]<-chan struct{}
-	fetchCompleted chan string
-	fetchStartedPaths []string
+	fetchCompleted     chan string
+	fetchStartedPaths  []string
 }
 
 func (f *concurrentScriptTestFetcher) SupportsConcurrentFetch() bool {
@@ -7720,11 +8223,11 @@ func (f *concurrentScriptTestFetcher) Fetch(ctx context.Context, request Resourc
 	return &ResourceResponse{Request: request, FinalURL: cloneURL(request.URL), StatusCode: statusCode, Header: make(http.Header), Body: body}, nil
 }
 
-
-
 func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 	resourceURL, err := url.Parse("https://example.test/resource.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	request := ResourceRequest{URL: resourceURL, Kind: ResourceKindClassicScript}
 
 	t.Run("canceled after release becomes available", func(t *testing.T) {
@@ -7735,9 +8238,15 @@ func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 		budget := NewResourceBudget(64)
 		fetcher := &concurrentScriptTestFetcher{fetchRelease: release}
 		response, fetchErr := fetcher.Fetch(ctx, request, 64, budget)
-		if !errors.Is(fetchErr, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", fetchErr) }
-		if response != nil { t.Fatalf("canceled fetch returned response: %#v", response) }
-		if got := budget.Used(); got != 0 { t.Fatalf("budget used after cancellation = %d, want 0", got) }
+		if !errors.Is(fetchErr, context.Canceled) {
+			t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+		}
+		if response != nil {
+			t.Fatalf("canceled fetch returned response: %#v", response)
+		}
+		if got := budget.Used(); got != 0 {
+			t.Fatalf("budget used after cancellation = %d, want 0", got)
+		}
 	})
 
 	t.Run("canceled while waiting for release", func(t *testing.T) {
@@ -7793,18 +8302,30 @@ func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 		budget := NewResourceBudget(64)
 		fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{resourceURL.Path: []byte("123456")}}
 		response, fetchErr := fetcher.Fetch(context.Background(), request, 5, budget)
-		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want resource-limit error", fetchErr) }
-		if response != nil { t.Fatalf("oversized fetch returned response: %#v", response) }
-		if got := budget.Used(); got != 0 { t.Fatalf("budget used after size rejection = %d, want 0", got) }
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+			t.Fatalf("fetch error = %v, want resource-limit error", fetchErr)
+		}
+		if response != nil {
+			t.Fatalf("oversized fetch returned response: %#v", response)
+		}
+		if got := budget.Used(); got != 0 {
+			t.Fatalf("budget used after size rejection = %d, want 0", got)
+		}
 	})
 
 	t.Run("aggregate budget", func(t *testing.T) {
 		budget := NewResourceBudget(5)
 		fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{resourceURL.Path: []byte("123456")}}
 		response, fetchErr := fetcher.Fetch(context.Background(), request, 64, budget)
-		if !errors.Is(fetchErr, errResourceBudgetExceeded) { t.Fatalf("fetch error = %v, want aggregate-budget error", fetchErr) }
-		if response != nil { t.Fatalf("budget-rejected fetch returned response: %#v", response) }
-		if got := budget.Used(); got != 0 { t.Fatalf("budget used after aggregate rejection = %d, want 0", got) }
+		if !errors.Is(fetchErr, errResourceBudgetExceeded) {
+			t.Fatalf("fetch error = %v, want aggregate-budget error", fetchErr)
+		}
+		if response != nil {
+			t.Fatalf("budget-rejected fetch returned response: %#v", response)
+		}
+		if got := budget.Used(); got != 0 {
+			t.Fatalf("budget used after aggregate rejection = %d, want 0", got)
+		}
 	})
 }
 
@@ -7812,13 +8333,12 @@ func TestStartAsyncScriptResourceFetchesDeliversEveryResultWhenOwnerCloses(t *te
 	fetcher := &concurrentScriptTestFetcher{
 		fetchRelease: make(chan struct{}),
 		bodies: map[string][]byte{
-			"/one.js": []byte("one"),
-			"/two.js": []byte("two"),
+			"/one.js":   []byte("one"),
+			"/two.js":   []byte("two"),
 			"/three.js": []byte("three"),
 		},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1017, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -7930,20 +8450,19 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 	siblingRelease := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
 		fetchReleaseByPath: map[string]<-chan struct{}{
-			"/first.js": firstRelease,
-			"/second.js": secondRelease,
-			"/cancelled-sibling.js": siblingRelease,
+			"/first.js":               firstRelease,
+			"/second.js":              secondRelease,
+			"/cancelled-sibling.js":   siblingRelease,
 			"/cancelled-sibling-2.js": siblingRelease,
 		},
 		bodies: map[string][]byte{
-			"/first.js": []byte("12345678"),
-			"/second.js": []byte("abcdefgh"),
-			"/cancelled-sibling.js": []byte("sibling!"),
+			"/first.js":               []byte("12345678"),
+			"/second.js":              []byte("abcdefgh"),
+			"/cancelled-sibling.js":   []byte("sibling!"),
 			"/cancelled-sibling-2.js": []byte("sibling2"),
 		},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1008, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -8050,8 +8569,7 @@ func TestStartAsyncScriptResourceFetchesTreatsAggregateBudgetAsFatal(t *testing.
 
 func TestStartAsyncScriptResourceFetchesReturnsQueuedJobsAfterParentCancellation(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{fetchRelease: make(chan struct{})}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1009, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -8124,46 +8642,62 @@ func TestStartAsyncScriptResourceFetchesStreamsBeforeSlowSiblingCompletes(t *tes
 		"/slow.js": 180 * time.Millisecond,
 		"/fast.js": 15 * time.Millisecond,
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 77, nil)
-	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
 	defer owner.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
 		{src: "/slow.js", order: 0}, {src: "/fast.js", order: 1},
 	}, baseURL, NewResourceBudget(1024), 1024)
-	if err != nil { t.Fatalf("start async fetches: %v", err) }
+	if err != nil {
+		t.Fatalf("start async fetches: %v", err)
+	}
 	select {
 	case result, open := <-results:
-		if !open { t.Fatal("results closed before first completion") }
-		if result.err != nil { t.Fatalf("fast fetch error: %v", result.err) }
-		if result.script.src != "/fast.js" { t.Fatalf("first streamed result = %q, want fast.js", result.script.src) }
+		if !open {
+			t.Fatal("results closed before first completion")
+		}
+		if result.err != nil {
+			t.Fatalf("fast fetch error: %v", result.err)
+		}
+		if result.script.src != "/fast.js" {
+			t.Fatalf("first streamed result = %q, want fast.js", result.script.src)
+		}
 	case <-time.After(120 * time.Millisecond):
 		t.Fatal("fast result was not streamed before slow sibling completed")
 	}
 	select {
 	case result := <-results:
-		if result.err != nil { t.Fatalf("slow fetch error: %v", result.err) }
-		if result.script.src != "/slow.js" { t.Fatalf("second streamed result = %q, want slow.js", result.script.src) }
+		if result.err != nil {
+			t.Fatalf("slow fetch error: %v", result.err)
+		}
+		if result.script.src != "/slow.js" {
+			t.Fatalf("second streamed result = %q, want slow.js", result.script.src)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("slow result was not delivered")
 	}
-	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
+	if err := <-done; err != nil {
+		t.Fatalf("fetch coordinator: %v", err)
+	}
 }
 
 func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
 		// Keep the intervals wide enough to remain distinguishable on
 		// platforms with coarse timer resolution and scheduler jitter.
-		"/slow.js": 500 * time.Millisecond,
-		"/fast.js": 50 * time.Millisecond,
+		"/slow.js":   500 * time.Millisecond,
+		"/fast.js":   50 * time.Millisecond,
 		"/middle.js": 250 * time.Millisecond,
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	candidate, err := newNavigationCandidate(context.Background(), 31)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	scripts := []pageScript{
@@ -8172,12 +8706,20 @@ func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *test
 		{src: "/middle.js", order: 2, scheduling: ScriptSchedulingAsync},
 	}
 	completed, err := page.fetchAsyncScriptResources(context.Background(), scripts, baseURL, candidate.budget, maxTotalScriptBytes)
-	if err != nil { t.Fatalf("fetch async scripts: %v", err) }
+	if err != nil {
+		t.Fatalf("fetch async scripts: %v", err)
+	}
 	want := []string{"/fast.js", "/middle.js", "/slow.js"}
-	if len(completed) != len(want) { t.Fatalf("completed fetches = %d, want %d", len(completed), len(want)) }
+	if len(completed) != len(want) {
+		t.Fatalf("completed fetches = %d, want %d", len(completed), len(want))
+	}
 	for i, path := range want {
-		if got := completed[i].script.src; got != path { t.Errorf("completion[%d] = %q, want %q", i, got, path) }
-		if completed[i].err != nil { t.Errorf("completion[%d] error = %v", i, completed[i].err) }
+		if got := completed[i].script.src; got != path {
+			t.Errorf("completion[%d] = %q, want %q", i, got, path)
+		}
+		if completed[i].err != nil {
+			t.Errorf("completion[%d] error = %v", i, completed[i].err)
+		}
 	}
 	fetcher.mu.Lock()
 	maxActive := fetcher.maxActive
@@ -8185,7 +8727,9 @@ func TestFetchAsyncScriptResourcesReturnsCompletionOrderAndBoundsWorkers(t *test
 	if maxActive < 2 || maxActive > maxConcurrentScriptFetches {
 		t.Fatalf("maximum concurrent fetches = %d, want 2..%d", maxActive, maxConcurrentScriptFetches)
 	}
-	if len(candidate.loadedResources) != 0 { t.Fatalf("fetch workers mutated candidate resources: %d", len(candidate.loadedResources)) }
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("fetch workers mutated candidate resources: %d", len(candidate.loadedResources))
+	}
 }
 
 func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *testing.T) {
@@ -8199,7 +8743,9 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 		}),
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 33)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 
 	first := newScriptTextNode(`globalThis.order = ["script-1"]; queueMicrotask(function () { order.push("microtask-1"); });`)
@@ -8213,15 +8759,23 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 33, candidate)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
 	defer owner.close()
-	if len(executions) != 2 { t.Fatalf("executed scripts = %d, want 2", len(executions)) }
+	if len(executions) != 2 {
+		t.Fatalf("executed scripts = %d, want 2", len(executions))
+	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join(",")`)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		return result.String(), nil
 	})
-	if err != nil { t.Fatalf("read final script order: %v", err) }
+	if err != nil {
+		t.Fatalf("read final script order: %v", err)
+	}
 	if got, want := value.(string), "script-1,microtask-1,script-2"; got != want {
 		t.Fatalf("final script order = %q, want %q", got, want)
 	}
@@ -8229,8 +8783,8 @@ func TestExecuteDocumentScriptsPerformsMicrotaskCheckpointBetweenScripts(t *test
 
 func TestRecoverableClassicScriptFailureClassification(t *testing.T) {
 	cases := []struct {
-		name string
-		err error
+		name        string
+		err         error
 		recoverable bool
 	}{
 		{name: "network", err: errors.New("connection reset"), recoverable: true},
@@ -8270,14 +8824,20 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 		if strings.Contains(execution.Source, "laterScriptRan") {
 			laterScriptExecutions++
 		}
-		if strings.Contains(execution.Source, "script execution failed") { return errors.New("script execution failed") }
+		if strings.Contains(execution.Source, "script execution failed") {
+			return errors.New("script execution failed")
+		}
 		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 	})
 	candidate, err := newNavigationCandidate(context.Background(), 35)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 35)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
@@ -8287,9 +8847,15 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 	if err == nil || !strings.Contains(err.Error(), "script execution failed") {
 		t.Fatalf("execute document scripts error = %v, want parser-blocking execution failure", err)
 	}
-	if owner != nil { t.Fatal("failed document scripts returned an active Runtime owner") }
-	if errorEvents != 0 { t.Fatalf("script error events = %d, want no recovery event for fatal parser-blocking exception", errorEvents) }
-	if len(candidate.scripts) != 0 { t.Fatalf("successful script records = %d, want 0", len(candidate.scripts)) }
+	if owner != nil {
+		t.Fatal("failed document scripts returned an active Runtime owner")
+	}
+	if errorEvents != 0 {
+		t.Fatalf("script error events = %d, want no recovery event for fatal parser-blocking exception", errorEvents)
+	}
+	if len(candidate.scripts) != 0 {
+		t.Fatalf("successful script records = %d, want 0", len(candidate.scripts))
+	}
 	if laterScriptExecutions != 0 {
 		t.Fatalf("later script executions = %d, want 0 after the fatal parser-blocking exception", laterScriptExecutions)
 	}
@@ -8297,8 +8863,8 @@ func TestExecuteDocumentScriptsDoesNotRecordFailedScriptAsExecuted(t *testing.T)
 
 func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{"/bad.js": 5 * time.Millisecond, "/good.js": 20 * time.Millisecond},
-		bodies: map[string][]byte{"/good.js": []byte("globalThis.asyncSiblingRan = true")},
+		delays:   map[string]time.Duration{"/bad.js": 5 * time.Millisecond, "/good.js": 20 * time.Millisecond},
+		bodies:   map[string][]byte{"/good.js": []byte("globalThis.asyncSiblingRan = true")},
 		failures: map[string]error{"/bad.js": errors.New("network unavailable")},
 	}
 	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad.js"}, {Key: "async", Val: ""}}}
@@ -8313,34 +8879,50 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncFetchFailure(t *testing.T) {
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-async-fetch-failure-test")
 	page.pipeline.fetcher = fetcher
 	candidate, err := newNavigationCandidate(context.Background(), 1008)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1008)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1008, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
-	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
-	if badErrorEvents != 1 { t.Fatalf("failed async script error events = %d, want 1", badErrorEvents) }
-	if len(candidate.scripts) != 1 { t.Fatalf("successful script records = %d, want 1", len(candidate.scripts)) }
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
+	if owner != session.owner {
+		t.Fatal("document scripts returned a different Runtime owner")
+	}
+	if badErrorEvents != 1 {
+		t.Fatalf("failed async script error events = %d, want 1", badErrorEvents)
+	}
+	if len(candidate.scripts) != 1 {
+		t.Fatalf("successful script records = %d, want 1", len(candidate.scripts))
+	}
 	if got := candidate.scripts[0].Record.SourceURL.Path; got != "/good.js" {
 		t.Fatalf("successful async script URL = %q, want /good.js", got)
 	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("asyncSiblingRan").ToBoolean(), nil
 	})
-	if err != nil { t.Fatalf("read async sibling state: %v", err) }
-	if !value.(bool) { t.Fatal("successful async sibling did not execute") }
+	if err != nil {
+		t.Fatalf("read async sibling state: %v", err)
+	}
+	if !value.(bool) {
+		t.Fatal("successful async sibling did not execute")
+	}
 }
 
 func TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		failures: map[string]error{"/bad-defer.js": errors.New("deferred network unavailable")},
-		bodies: map[string][]byte{"/good-defer.js": []byte("globalThis.deferredSiblingRan = true")},
+		bodies:   map[string][]byte{"/good-defer.js": []byte("globalThis.deferredSiblingRan = true")},
 	}
 	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad-defer.js"}, {Key: "defer", Val: ""}}}
 	good := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/good-defer.js"}, {Key: "defer", Val: ""}}}
@@ -8354,28 +8936,44 @@ func TestExecuteDocumentScriptsContinuesAfterDeferredFetchFailure(t *testing.T) 
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-defer-fetch-failure-test")
 	page.pipeline.fetcher = fetcher
 	candidate, err := newNavigationCandidate(context.Background(), 1009)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1009)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1009, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
-	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
-	if badErrorEvents != 1 { t.Fatalf("failed defer script error events = %d, want 1", badErrorEvents) }
-	if len(candidate.scripts) != 1 { t.Fatalf("successful defer script records = %d, want 1", len(candidate.scripts)) }
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
+	if owner != session.owner {
+		t.Fatal("document scripts returned a different Runtime owner")
+	}
+	if badErrorEvents != 1 {
+		t.Fatalf("failed defer script error events = %d, want 1", badErrorEvents)
+	}
+	if len(candidate.scripts) != 1 {
+		t.Fatalf("successful defer script records = %d, want 1", len(candidate.scripts))
+	}
 	if got := candidate.scripts[0].Record.SourceURL.Path; got != "/good-defer.js" {
 		t.Fatalf("successful defer script URL = %q, want /good-defer.js", got)
 	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("deferredSiblingRan").ToBoolean(), nil
 	})
-	if err != nil { t.Fatalf("read deferred sibling state: %v", err) }
-	if !value.(bool) { t.Fatal("successful defer sibling did not execute") }
+	if err != nil {
+		t.Fatalf("read deferred sibling state: %v", err)
+	}
+	if !value.(bool) {
+		t.Fatal("successful defer sibling did not execute")
+	}
 }
 
 func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing.T) {
@@ -8389,7 +8987,9 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-script-error-event-test")
 	page.pipeline.fetcher = &recordingScriptFetcher{}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 36)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 
 	_, err = session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
@@ -8410,20 +9010,28 @@ func TestParserScriptExecutionSessionDispatchesNonBubblingScriptError(t *testing
 		`)
 		return nil, runErr
 	})
-	if err != nil { t.Fatalf("install script error listeners: %v", err) }
+	if err != nil {
+		t.Fatalf("install script error listeners: %v", err)
+	}
 
 	if err := session.dispatchScriptError(context.Background(), script); err != nil {
 		t.Fatalf("dispatch script error: %v", err)
 	}
 	value, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, runErr := runtime.RunString(`JSON.stringify({event: scriptErrorEvent, parentCount: parentErrorCount})`)
-		if runErr != nil { return nil, runErr }
+		if runErr != nil {
+			return nil, runErr
+		}
 		return result.String(), nil
 	})
-	if err != nil { t.Fatalf("read script error event result: %v", err) }
+	if err != nil {
+		t.Fatalf("read script error event result: %v", err)
+	}
 	got := value.(string)
 	want := `{"event":{"targetIsScript":true,"currentTargetIsScript":true,"bubbles":false,"cancelable":false},"parentCount":0}`
-	if got != want { t.Fatalf("script error event result = %s, want %s", got, want) }
+	if got != want {
+		t.Fatalf("script error event result = %s, want %s", got, want)
+	}
 }
 
 func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
@@ -8437,7 +9045,9 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-script-error-listener-test")
 	page.pipeline.fetcher = &recordingScriptFetcher{}
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 37)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 
 	_, err = session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
@@ -8449,14 +9059,18 @@ func TestParserScriptErrorListenerExceptionDoesNotAbortDispatch(t *testing.T) {
 		`)
 		return nil, runErr
 	})
-	if err != nil { t.Fatalf("install script error listeners: %v", err) }
+	if err != nil {
+		t.Fatalf("install script error listeners: %v", err)
+	}
 	if err := session.dispatchScriptError(context.Background(), script); err != nil {
 		t.Fatalf("dispatch script error after listener exception: %v", err)
 	}
 	value, err := session.owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("afterThrowingErrorListener").ToInteger(), nil
 	})
-	if err != nil { t.Fatalf("read subsequent listener count: %v", err) }
+	if err != nil {
+		t.Fatalf("read subsequent listener count: %v", err)
+	}
 	if got := value.(int64); got != 1 {
 		t.Fatalf("listener after throwing error listener ran %d times, want 1", got)
 	}
@@ -8522,25 +9136,37 @@ func TestDocumentLifecycleEventsAdvanceReadyStateInOrder(t *testing.T) {
 		return (headlessJSScriptExecutor{}).Execute(ctx, execution)
 	})
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 34)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate, err := newNavigationCandidate(context.Background(), 34)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	candidate.runtimeOwner = session.owner
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 34, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
-	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
+	if owner != session.owner {
+		t.Fatal("document scripts returned a different Runtime owner")
+	}
 	if err := session.dispatchLifecycleEvent(context.Background(), "window", "load", "complete"); err != nil {
 		t.Fatalf("dispatch window load: %v", err)
 	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`lifecycle.join("|") + "|" + document.readyState`)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		return result.String(), nil
 	})
-	if err != nil { t.Fatalf("read lifecycle sequence: %v", err) }
+	if err != nil {
+		t.Fatalf("read lifecycle sequence: %v", err)
+	}
 	want := "document:interactive|defer:interactive|DOMContentLoaded:interactive|DOMContentLoaded:microtask|document:complete|load:complete|complete"
 	if got := value.(string); got != want {
 		t.Fatalf("lifecycle sequence = %q, want %q", got, want)
@@ -8552,7 +9178,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	var releaseDeferOnce sync.Once
 	fetcher := &concurrentScriptTestFetcher{
 		delays: map[string]time.Duration{
-			"/async.js": 15 * time.Millisecond,
+			"/async.js":       15 * time.Millisecond,
 			"/async-later.js": 45 * time.Millisecond,
 		},
 		fetchReleaseByPath: map[string]<-chan struct{}{
@@ -8564,9 +9190,11 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	asyncFirstExecuted, asyncLaterExecuted := false, false
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch")
 	page.pipeline = pagePipeline{
-			fetcher: fetcher,
-			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			if !execution.Record.External {
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}
 			mu.Lock()
 			executed = append(executed, execution.Record.SourceURL.Path)
 			mu.Unlock()
@@ -8596,7 +9224,9 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 		}),
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 1007)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 
 	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
@@ -8613,7 +9243,9 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1007, candidate)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
 
 	mu.Lock()
 	gotExecutions := append([]string(nil), executed...)
@@ -8623,10 +9255,14 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join("|")`)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		return result.String(), nil
 	})
-	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
+	if err != nil {
+		t.Fatalf("read lifecycle order: %v", err)
+	}
 	if got, want := value.(string), "async-first|async-microtask|async-second|defer|DOMContentLoaded"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
@@ -8675,14 +9311,18 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 			switch path {
 			case "/async.js":
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
-				if !ok || runtime == nil { return fmt.Errorf("async script Runtime is unavailable") }
+				if !ok || runtime == nil {
+					return fmt.Errorf("async script Runtime is unavailable")
+				}
 				if err := runtime.Set("notifyInitialAsyncMicrotask", func() {
 					mu.Lock()
 					asyncFirstMicrotaskCompleted = true
 					mu.Unlock()
 					signalFirstAsyncMicrotaskOnce.Do(func() { close(firstAsyncMicrotaskCompleted) })
 					releaseDeferIfReady()
-				}); err != nil { return err }
+				}); err != nil {
+					return err
+				}
 				execution.Source = `order.push("async-first"); Promise.resolve().then(function() { order.push("async-first-microtask"); notifyInitialAsyncMicrotask(); })`
 			case "/async-later.js":
 				execution.Source = `order.push("async-second")`
@@ -8859,7 +9499,9 @@ func TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches(t *testing.T) {
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-invalid-async-url-test")
 	page.pipeline.fetcher = fetcher
 	candidate, err := newNavigationCandidate(context.Background(), 1008)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 
 	listener := newScriptTextNode(`globalThis.executedDuringCancel = false;`)
@@ -8884,8 +9526,13 @@ func TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches(t *testing.T) {
 		fetcher.mu.Lock()
 		active := fetcher.active
 		fetcher.mu.Unlock()
-		if active >= 2 { break }
-		if time.Now().After(deadline) { cancel(); t.Fatal("required and async fetches did not overlap") }
+		if active >= 2 {
+			break
+		}
+		if time.Now().After(deadline) {
+			cancel()
+			t.Fatal("required and async fetches did not overlap")
+		}
 		time.Sleep(time.Millisecond)
 	}
 	cancel()
@@ -8900,8 +9547,12 @@ func TestExecuteDocumentScriptsCancelsRequiredAndAsyncFetches(t *testing.T) {
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Fatalf("fetches still active after cancellation returned: %d", active) }
-	if len(candidate.loadedResources) != 0 { t.Fatalf("cancelled fetches committed %d resources", len(candidate.loadedResources)) }
+	if active != 0 {
+		t.Fatalf("fetches still active after cancellation returned: %d", active)
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("cancelled fetches committed %d resources", len(candidate.loadedResources))
+	}
 }
 
 func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testing.T) {
@@ -8912,7 +9563,9 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-async-http-status-test")
 	page.pipeline.fetcher = fetcher
 	candidate, err := newNavigationCandidate(context.Background(), 1009)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	listener := newScriptTextNode(`globalThis.ownerCloseScriptRan = false;`)
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""}}}
@@ -8935,8 +9588,13 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 		fetcher.mu.Lock()
 		active := fetcher.active
 		fetcher.mu.Unlock()
-		if active >= 2 { break }
-		if time.Now().After(deadline) { candidate.runtimeOwner.close(); t.Fatal("required and async fetches did not overlap") }
+		if active >= 2 {
+			break
+		}
+		if time.Now().After(deadline) {
+			candidate.runtimeOwner.close()
+			t.Fatal("required and async fetches did not overlap")
+		}
 		time.Sleep(time.Millisecond)
 	}
 	candidate.runtimeOwner.close()
@@ -8951,8 +9609,12 @@ func TestExecuteDocumentScriptsStopsRequiredFetchWhenRuntimeOwnerCloses(t *testi
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Fatalf("fetches still active after owner close returned: %d", active) }
-	if len(candidate.loadedResources) != 0 { t.Fatalf("owner-closed fetches committed %d resources", len(candidate.loadedResources)) }
+	if active != 0 {
+		t.Fatalf("fetches still active after owner close returned: %d", active)
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("owner-closed fetches committed %d resources", len(candidate.loadedResources))
+	}
 }
 
 func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t *testing.T) {
@@ -8971,14 +9633,14 @@ func TestExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal(t 
 	var externalExecutions atomic.Int32
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsKeepsAsyncResourceBudgetFailureNavigationFatal")
 	page.pipeline = pagePipeline{
-			fetcher: fetcher,
-			scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
-				if execution.Record.External {
-					externalExecutions.Add(1)
-				}
-				return nil
-			}),
-		}
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+			if execution.Record.External {
+				externalExecutions.Add(1)
+			}
+			return nil
+		}),
+	}
 	candidate, err := newNavigationCandidate(context.Background(), 1018)
 	if err != nil {
 		t.Fatalf("create navigation candidate: %v", err)
@@ -9339,9 +10001,9 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	var deferredOnce sync.Once
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded")
 	page.pipeline = pagePipeline{
-			fetcher: fetcher,
-			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-						mu.Lock()
+		fetcher: fetcher,
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+			mu.Lock()
 			executed = append(executed, execution.Source)
 			mu.Unlock()
 			isFast := execution.Record.SourceURL != nil && execution.Record.SourceURL.Path == "/fast.js"
@@ -9366,12 +10028,19 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 		}),
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 32)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 
 	var first, last *xhtml.Node
 	appendNode := func(node *xhtml.Node) {
-		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
+		if first == nil {
+			first = node
+		} else {
+			last.NextSibling = node
+			node.PrevSibling = last
+		}
 		last = node
 	}
 	listenerScript := newScriptTextNode(`globalThis.order = []; globalThis.domContentLoadedReached = false; document.addEventListener("DOMContentLoaded", function() { globalThis.domContentLoadedReached = true; order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`)
@@ -9387,7 +10056,9 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	appendNode(newScriptTextNode(`order.push("deferred")`))
 	last.Attr = []xhtml.Attribute{{Key: "defer", Val: ""}}
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
-	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	for node := first; node != nil; node = node.NextSibling {
+		node.Parent = body
+	}
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
@@ -9410,7 +10081,9 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 			startedFast = startedFast || path == "/fast.js"
 		}
 		fetcher.mu.Unlock()
-		if startedSlow && startedFast { break }
+		if startedSlow && startedFast {
+			break
+		}
 		select {
 		case err := <-executionDone:
 			t.Fatalf("script execution returned before both async fetches started: %v", err)
@@ -9479,7 +10152,9 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	releaseSlow()
 	select {
 	case err := <-executionDone:
-		if err != nil { t.Fatalf("execute document scripts: %v", err) }
+		if err != nil {
+			t.Fatalf("execute document scripts: %v", err)
+		}
 	case <-fetchDeadline.C:
 		t.Fatal("document script execution did not finish")
 	}
@@ -9487,24 +10162,34 @@ func TestExecuteDocumentScriptsRunsAsyncScriptsWithoutBlockingDOMContentLoaded(t
 	got := append([]string(nil), executed...)
 	mu.Unlock()
 	want := []string{`globalThis.order = []; globalThis.domContentLoadedReached = false; document.addEventListener("DOMContentLoaded", function() { globalThis.domContentLoadedReached = true; order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`, `order.push("inline-async")`, `order.push("deferred")`, "/fast.js", "/slow.js"}
-	if !reflect.DeepEqual(got, want) { t.Fatalf("script execution order = %#v, want %#v", got, want) }
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("script execution order = %#v, want %#v", got, want)
+	}
 	owner := candidate.runtimeOwner
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join("|")`)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		return result.String(), nil
 	})
-	if err != nil { t.Fatalf("read async lifecycle order: %v", err) }
+	if err != nil {
+		t.Fatalf("read async lifecycle order: %v", err)
+	}
 	wantLifecycle := "inline-async|deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|fast|fast-microtask|fast-nested-microtask|slow"
-	if got := value.(string); got != wantLifecycle { t.Fatalf("lifecycle order = %q, want %q", got, wantLifecycle) }
-	if len(candidate.loadedResources) != 2 { t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources)) }
+	if got := value.(string); got != wantLifecycle {
+		t.Fatalf("lifecycle order = %q, want %q", got, wantLifecycle)
+	}
+	if len(candidate.loadedResources) != 2 {
+		t.Fatalf("committed async resources = %d, want 2", len(candidate.loadedResources))
+	}
 }
 
 func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded(t *testing.T) {
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoaded")
 	page.pipeline = pagePipeline{
-			fetcher: &recordingScriptFetcher{},
-			scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
+		fetcher: &recordingScriptFetcher{},
+		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
 			if execution.Record.External {
 				execution.Source = `order.push("async")`
 			}
@@ -9512,7 +10197,9 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 		}),
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 35)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 
 	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); Promise.resolve().then(function() { order.push("DOMContentLoaded-microtask"); Promise.resolve().then(function() { order.push("DOMContentLoaded-nested-microtask"); }); }); });`)
@@ -9530,13 +10217,19 @@ func TestExecuteDocumentScriptsSequentialAsyncFallbackDoesNotBlockDOMContentLoad
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 35, candidate)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		result, err := runtime.RunString(`order.join("|")`)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		return result.String(), nil
 	})
-	if err != nil { t.Fatalf("read lifecycle order: %v", err) }
+	if err != nil {
+		t.Fatalf("read lifecycle order: %v", err)
+	}
 	if got, want := value.(string), "deferred|DOMContentLoaded|DOMContentLoaded-microtask|DOMContentLoaded-nested-microtask|async"; got != want {
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
@@ -9548,8 +10241,8 @@ func TestFetchAsyncScriptResourcesStopsAfterCancellationDuringCapabilityCheck(t 
 	}
 	fetcher := &gatedConcurrentScriptTestFetcher{
 		concurrentScriptTestFetcher: baseFetcher,
-		supportsEntered: make(chan struct{}),
-		supportsRelease: make(chan struct{}),
+		supportsEntered:             make(chan struct{}),
+		supportsRelease:             make(chan struct{}),
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -9557,7 +10250,7 @@ func TestFetchAsyncScriptResourcesStopsAfterCancellationDuringCapabilityCheck(t 
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	type fetchResult struct {
 		completed []completedScriptFetch
-		err error
+		err       error
 	}
 	returned := make(chan fetchResult, 1)
 	go func() {
@@ -9606,10 +10299,10 @@ func TestFetchAsyncScriptResourcesDoesNotStartQueuedJobsAfterWorkerFailure(t *te
 	fetcher := &concurrentScriptTestFetcher{
 		failures: map[string]error{"/one.js": errors.New("first fetch failed")},
 		fetchReleaseByPath: map[string]<-chan struct{}{
-			"/one.js": firstRelease,
-			"/two.js": blockedRelease,
+			"/one.js":   firstRelease,
+			"/two.js":   blockedRelease,
 			"/three.js": blockedRelease,
-			"/four.js": blockedRelease,
+			"/four.js":  blockedRelease,
 		},
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
@@ -9620,7 +10313,7 @@ func TestFetchAsyncScriptResourcesDoesNotStartQueuedJobsAfterWorkerFailure(t *te
 	}
 	type fetchResult struct {
 		completed []completedScriptFetch
-		err error
+		err       error
 	}
 	returned := make(chan fetchResult, 1)
 	go func() {
@@ -9672,29 +10365,33 @@ func TestFetchAsyncScriptResourcesDoesNotStartQueuedJobsAfterWorkerFailure(t *te
 
 func TestFetchAsyncScriptResourcesJoinsWorkersAfterBudgetFailure(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{bodies: map[string][]byte{
-		"/one.js": []byte("one"),
-		"/two.js": []byte("two"),
+		"/one.js":   []byte("one"),
+		"/two.js":   []byte("two"),
 		"/three.js": []byte("three"),
-		"/four.js": []byte("four"),
+		"/four.js":  []byte("four"),
 	}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	scripts := []pageScript{
 		{src: "/one.js"}, {src: "/two.js"}, {src: "/three.js"}, {src: "/four.js"},
 	}
 	completed, err := page.fetchAsyncScriptResources(context.Background(), scripts, baseURL, NewResourceBudget(1), 64)
-	if err == nil { t.Fatal("budget exhaustion did not fail async fetch batch") }
-	if len(completed) == 0 { t.Fatal("async fetch batch returned no failure completion") }
+	if err == nil {
+		t.Fatal("budget exhaustion did not fail async fetch batch")
+	}
+	if len(completed) == 0 {
+		t.Fatal("async fetch batch returned no failure completion")
+	}
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Fatalf("async fetch workers still active after return: %d", active) }
+	if active != 0 {
+		t.Fatalf("async fetch workers still active after return: %d", active)
+	}
 }
 
 func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
-	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: &recordingScriptFetcher{}}}
 	baseURL, _ := url.Parse("https://example.test/")
 	_, err := page.fetchAsyncScriptResources(context.Background(), []pageScript{{src: "/async.js"}}, baseURL, NewResourceBudget(1024), 1024)
 	if err == nil || !strings.Contains(err.Error(), "does not opt in") {
@@ -9702,15 +10399,14 @@ func TestFetchAsyncScriptResourcesRequiresConcurrentFetcherOptIn(t *testing.T) {
 	}
 }
 
-
 func TestNotifyRequestDetachesTLSConnectionStatePerObserver(t *testing.T) {
 	certificate := &x509.Certificate{DNSNames: []string{"original.example"}}
 	sourceTLS := &tls.ConnectionState{
-		PeerCertificates: []*x509.Certificate{certificate},
-		VerifiedChains: [][]*x509.Certificate{{certificate}},
+		PeerCertificates:            []*x509.Certificate{certificate},
+		VerifiedChains:              [][]*x509.Certificate{{certificate}},
 		SignedCertificateTimestamps: [][]byte{{1, 2}},
-		OCSPResponse: []byte{3, 4},
-		TLSUnique: []byte{5, 6},
+		OCSPResponse:                []byte{3, 4},
+		TLSUnique:                   []byte{5, 6},
 	}
 	page := &Page{}
 	request := &http.Request{Method: http.MethodGet, URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/"}}
@@ -9749,21 +10445,20 @@ func TestNotifyRequestDetachesTLSConnectionStatePerObserver(t *testing.T) {
 	}
 }
 
-
 func TestCloneRequestSnapshotDetachesRedirectResponseMetadata(t *testing.T) {
 	request := &http.Request{
 		Method: http.MethodGet,
-		URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/redirected"},
+		URL:    &url.URL{Scheme: "https", Host: "example.test", Path: "/redirected"},
 		Header: http.Header{"X-Request": {"source"}},
 	}
 	redirectResponse := &http.Response{
-		StatusCode: http.StatusFound,
-		Header: http.Header{"Location": {"/redirected"}},
-		Trailer: http.Header{"X-Trailer": {"source"}},
+		StatusCode:       http.StatusFound,
+		Header:           http.Header{"Location": {"/redirected"}},
+		Trailer:          http.Header{"X-Trailer": {"source"}},
 		TransferEncoding: []string{"chunked"},
-		TLS: &tls.ConnectionState{OCSPResponse: []byte{1, 2}},
-		Request: request,
-		Body: io.NopCloser(strings.NewReader("redirect body")),
+		TLS:              &tls.ConnectionState{OCSPResponse: []byte{1, 2}},
+		Request:          request,
+		Body:             io.NopCloser(strings.NewReader("redirect body")),
 	}
 	request.Response = redirectResponse
 
@@ -9789,24 +10484,23 @@ func TestCloneRequestSnapshotDetachesRedirectResponseMetadata(t *testing.T) {
 	}
 }
 
-
 func TestCloneResourceResponsePreservesMultiRequestRedirectGraph(t *testing.T) {
 	firstRequest := &http.Request{Method: http.MethodGet, Header: http.Header{"X-Request": {"first"}}}
 	secondRequest := &http.Request{Method: http.MethodPost, Header: http.Header{"X-Request": {"second"}}}
 	rootResponse := &http.Response{
-		StatusCode: http.StatusOK,
-		Header: http.Header{"X-Response": {"root"}},
-		Trailer: make(http.Header),
+		StatusCode:       http.StatusOK,
+		Header:           http.Header{"X-Response": {"root"}},
+		Trailer:          make(http.Header),
 		TransferEncoding: []string{},
-		Body: io.NopCloser(strings.NewReader("root body")),
-		Request: firstRequest,
+		Body:             io.NopCloser(strings.NewReader("root body")),
+		Request:          firstRequest,
 	}
 	redirectResponse := &http.Response{
-		StatusCode: http.StatusTemporaryRedirect,
-		Header: http.Header{"Location": {"/next"}},
-		Trailer: http.Header{"X-Trailer": {"redirect"}},
+		StatusCode:       http.StatusTemporaryRedirect,
+		Header:           http.Header{"Location": {"/next"}},
+		Trailer:          http.Header{"X-Trailer": {"redirect"}},
 		TransferEncoding: []string{"chunked"},
-		Request: secondRequest,
+		Request:          secondRequest,
 	}
 	firstRequest.Response = redirectResponse
 	secondRequest.Response = rootResponse
@@ -9847,8 +10541,7 @@ func TestCloneResourceResponsePreservesMultiRequestRedirectGraph(t *testing.T) {
 
 func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T) {
 	fetcher := &recordingScriptFetcher{}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	var observed int
 	page.onRequest = []func(*http.Request, *http.Response){func(request *http.Request, response *http.Response) {
 		observed++
@@ -9860,24 +10553,42 @@ func TestFetchScriptResourceDefersNavigationSideEffectsUntilCommit(t *testing.T)
 		}
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	scriptURL, _ := url.Parse("https://example.test/external.js")
 
 	fetched, err := page.fetchScriptResource(context.Background(), scriptURL, candidate.budget, maxScriptBytes)
-	if err != nil { t.Fatalf("fetch script resource: %v", err) }
-	if observed != 0 { t.Fatalf("request callbacks before commit = %d, want 0", observed) }
-	if len(candidate.loadedResources) != 0 { t.Fatalf("candidate resources before commit = %d, want 0", len(candidate.loadedResources)) }
+	if err != nil {
+		t.Fatalf("fetch script resource: %v", err)
+	}
+	if observed != 0 {
+		t.Fatalf("request callbacks before commit = %d, want 0", observed)
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("candidate resources before commit = %d, want 0", len(candidate.loadedResources))
+	}
 	if fetched == nil || fetched.resource == nil || string(fetched.resource.Body) != "external" {
 		t.Fatalf("fetched resource = %#v, want external body", fetched)
 	}
 
 	source, sourceURL, err := page.commitFetchedScriptResource(context.Background(), fetched, 0, candidate)
-	if err != nil { t.Fatalf("commit fetched script resource: %v", err) }
-	if source != "external" { t.Fatalf("source = %q, want external", source) }
-	if sourceURL != scriptURL.String() { t.Fatalf("source URL = %q, want %q", sourceURL, scriptURL) }
-	if observed != 1 { t.Fatalf("request callbacks after commit = %d, want 1", observed) }
-	if len(candidate.loadedResources) != 1 { t.Fatalf("candidate resources after commit = %d, want 1", len(candidate.loadedResources)) }
+	if err != nil {
+		t.Fatalf("commit fetched script resource: %v", err)
+	}
+	if source != "external" {
+		t.Fatalf("source = %q, want external", source)
+	}
+	if sourceURL != scriptURL.String() {
+		t.Fatalf("source URL = %q, want %q", sourceURL, scriptURL)
+	}
+	if observed != 1 {
+		t.Fatalf("request callbacks after commit = %d, want 1", observed)
+	}
+	if len(candidate.loadedResources) != 1 {
+		t.Fatalf("candidate resources after commit = %d, want 1", len(candidate.loadedResources))
+	}
 }
 
 func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testing.T) {
@@ -9886,30 +10597,51 @@ func TestExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget(t *testi
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsCapsExternalFetchByRemainingSourceBudget")
 	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error { executions++; return nil })}
 	candidate, err := newNavigationCandidate(context.Background(), 3)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	var first, last *xhtml.Node
 	appendScript := func(node *xhtml.Node) {
-		if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }
+		if first == nil {
+			first = node
+		} else {
+			last.NextSibling = node
+			node.PrevSibling = last
+		}
 		last = node
 	}
-	for i := 0; i < 3; i++ { appendScript(newScriptTextNode(strings.Repeat("x", maxScriptBytes))) }
+	for i := 0; i < 3; i++ {
+		appendScript(newScriptTextNode(strings.Repeat("x", maxScriptBytes)))
+	}
 	appendScript(newScriptTextNode(strings.Repeat("y", 3<<20)))
 	external := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/external.js"}}}
 	appendScript(external)
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
-	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
+	for node := first; node != nil; node = node.NextSibling {
+		node.Parent = body
+	}
 	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
 	body.Parent = html
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 3, candidate)
-	if err != nil { t.Fatalf("execute document scripts: %v", err) }
+	if err != nil {
+		t.Fatalf("execute document scripts: %v", err)
+	}
 	wantLimit := int64(1 << 20)
-	if fetcher.calls != 1 { t.Fatalf("external fetch calls = %d, want 1", fetcher.calls) }
-	if fetcher.maxBytes != wantLimit { t.Fatalf("external fetch maxBytes = %d, want remaining budget %d", fetcher.maxBytes, wantLimit) }
-	if executions != 5 { t.Fatalf("script executions = %d, want 5", executions) }
-	if len(candidate.scripts) != 5 || !candidate.scripts[4].Record.External { t.Fatalf("external execution record missing: %#v", candidate.scripts) }
+	if fetcher.calls != 1 {
+		t.Fatalf("external fetch calls = %d, want 1", fetcher.calls)
+	}
+	if fetcher.maxBytes != wantLimit {
+		t.Fatalf("external fetch maxBytes = %d, want remaining budget %d", fetcher.maxBytes, wantLimit)
+	}
+	if executions != 5 {
+		t.Fatalf("script executions = %d, want 5", executions)
+	}
+	if len(candidate.scripts) != 5 || !candidate.scripts[4].Record.External {
+		t.Fatalf("external execution record missing: %#v", candidate.scripts)
+	}
 }
 
 func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(t *testing.T) {
@@ -9917,19 +10649,38 @@ func TestExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted(
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSkipsExternalFetchWhenAggregateBudgetIsExhausted")
 	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}
 	candidate, err := newNavigationCandidate(context.Background(), 4)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	var first, last *xhtml.Node
-	appendScript := func(node *xhtml.Node) { if first == nil { first = node } else { last.NextSibling = node; node.PrevSibling = last }; last = node }
-	for i := 0; i < 4; i++ { appendScript(newScriptTextNode(strings.Repeat("x", maxScriptBytes))) }
+	appendScript := func(node *xhtml.Node) {
+		if first == nil {
+			first = node
+		} else {
+			last.NextSibling = node
+			node.PrevSibling = last
+		}
+		last = node
+	}
+	for i := 0; i < 4; i++ {
+		appendScript(newScriptTextNode(strings.Repeat("x", maxScriptBytes)))
+	}
 	appendScript(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/external.js"}}})
 	body := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", FirstChild: first, LastChild: last}
-	for node := first; node != nil; node = node.NextSibling { node.Parent = body }
-	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}; body.Parent = html
+	for node := first; node != nil; node = node.NextSibling {
+		node.Parent = body
+	}
+	html := &xhtml.Node{Type: xhtml.ElementNode, Data: "html", FirstChild: body}
+	body.Parent = html
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), &Document{root: html}, baseURL, 4, candidate)
-	if err == nil || !strings.Contains(err.Error(), "script source budget exceeded") { t.Fatalf("execution error = %v, want exhausted aggregate budget error", err) }
-	if fetcher.calls != 0 { t.Fatalf("external fetch calls = %d, want 0", fetcher.calls) }
+	if err == nil || !strings.Contains(err.Error(), "script source budget exceeded") {
+		t.Fatalf("execution error = %v, want exhausted aggregate budget error", err)
+	}
+	if fetcher.calls != 0 {
+		t.Fatalf("external fetch calls = %d, want 0", fetcher.calls)
+	}
 }
 
 func TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL(t *testing.T) {
@@ -9937,40 +10688,69 @@ func TestExecuteDocumentScriptsRecordsRedirectedExternalScriptURL(t *testing.T) 
 	fetcher := &recordingScriptFetcher{finalURL: fetchedURL}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRecordsRedirectedExternalScriptURL")
 	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}
-	candidate, err := newNavigationCandidate(context.Background(), 5); if err != nil { t.Fatal(err) }; defer candidate.close()
+	candidate, err := newNavigationCandidate(context.Background(), 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer candidate.close()
 	script := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "https://origin.example.test/app.js"}}}
 	doc := scriptDocument(script)
 	baseURL, _ := url.Parse("https://origin.example.test/index.html")
-	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 5, candidate); if err != nil { t.Fatalf("execute scripts: %v", err) }
-	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL == nil { t.Fatalf("script record missing final URL: %#v", candidate.scripts) }
-	if got := candidate.scripts[0].Record.SourceURL.String(); got != fetchedURL.String() { t.Fatalf("record source URL = %q, want final URL %q", got, fetchedURL) }
-	if len(candidate.loadedResources) != 1 { t.Fatalf("loaded resources = %d, want 1", len(candidate.loadedResources)) }
+	_, err = page.executeDocumentScripts(context.Background(), doc, baseURL, 5, candidate)
+	if err != nil {
+		t.Fatalf("execute scripts: %v", err)
+	}
+	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL == nil {
+		t.Fatalf("script record missing final URL: %#v", candidate.scripts)
+	}
+	if got := candidate.scripts[0].Record.SourceURL.String(); got != fetchedURL.String() {
+		t.Fatalf("record source URL = %q, want final URL %q", got, fetchedURL)
+	}
+	if len(candidate.loadedResources) != 1 {
+		t.Fatalf("loaded resources = %d, want 1", len(candidate.loadedResources))
+	}
 }
 
 func TestExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource(t *testing.T) {
 	fetcher := &recordingScriptFetcher{statusCode: http.StatusNotFound}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsDoesNotRecordHTTPErrorAsLoadedResource")
 	page.pipeline = pagePipeline{fetcher: fetcher, scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { t.Fatal("executor called for HTTP error"); return nil })}
-	candidate, err := newNavigationCandidate(context.Background(), 6); if err != nil { t.Fatal(err) }; defer candidate.close()
+	candidate, err := newNavigationCandidate(context.Background(), 6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/missing.js"}}}), baseURL, 6, candidate)
 	// Classic script HTTP failures dispatch an error event without aborting navigation.
-	if err != nil { t.Fatalf("recoverable HTTP 404 aborted execution: %v", err) }
-	if len(candidate.loadedResources) != 0 { t.Fatalf("failed response polluted loaded resources: %d", len(candidate.loadedResources)) }
-	if len(candidate.scripts) != 0 { t.Fatalf("failed response created script executions: %d", len(candidate.scripts)) }
+	if err != nil {
+		t.Fatalf("recoverable HTTP 404 aborted execution: %v", err)
+	}
+	if len(candidate.loadedResources) != 0 {
+		t.Fatalf("failed response polluted loaded resources: %d", len(candidate.loadedResources))
+	}
+	if len(candidate.scripts) != 0 {
+		t.Fatalf("failed response created script executions: %d", len(candidate.scripts))
+	}
 }
 
 func TestFetchScriptResourceRejectsCanceledContextBeforeFetcherCall(t *testing.T) {
 	resourceURL, err := url.Parse("https://example.test/already-canceled.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	fetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	budget := NewResourceBudget(64)
 
 	fetched, fetchErr := fetchScriptResourceWithHost(ctx, fetcher, 64, resourceURL, budget, 64)
-	if fetched != nil { t.Fatalf("fetched resource = %#v, want nil", fetched) }
-	if !errors.Is(fetchErr, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", fetchErr) }
+	if fetched != nil {
+		t.Fatalf("fetched resource = %#v, want nil", fetched)
+	}
+	if !errors.Is(fetchErr, context.Canceled) {
+		t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
+	}
 	select {
 	case <-fetcher.fetchStarted:
 		t.Fatal("resource fetcher was invoked after context cancellation")
@@ -9983,25 +10763,29 @@ func TestFetchScriptResourceRejectsCanceledContextBeforeFetcherCall(t *testing.T
 	if len(started) != 0 || active != 0 {
 		t.Fatalf("fetcher activity after pre-cancellation = paths %v, active %d; want no work", started, active)
 	}
-	if got := budget.Used(); got != 0 { t.Fatalf("budget used = %d, want 0", got) }
+	if got := budget.Used(); got != 0 {
+		t.Fatalf("budget used = %d, want 0", got)
+	}
 }
 
 func TestFetchScriptResourceDiscardsSuccessReturnedAfterCancellation(t *testing.T) {
 	resourceURL, err := url.Parse("https://example.test/late-success.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	release := make(chan struct{})
 	fetcher := &concurrentScriptTestFetcher{
-		fetchStarted: make(chan struct{}),
-		fetchRelease: release,
+		fetchStarted:       make(chan struct{}),
+		fetchRelease:       release,
 		ignoreCancellation: map[string]bool{resourceURL.Path: true},
-		bodies: map[string][]byte{resourceURL.Path: []byte("late-script")},
+		bodies:             map[string][]byte{resourceURL.Path: []byte("late-script")},
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	budget := NewResourceBudget(64)
 	type fetchResult struct {
 		fetched *fetchedScriptResource
-		err error
+		err     error
 	}
 	resultCh := make(chan fetchResult, 1)
 	go func() {
@@ -10018,8 +10802,12 @@ func TestFetchScriptResourceDiscardsSuccessReturnedAfterCancellation(t *testing.
 	close(release)
 	select {
 	case result := <-resultCh:
-		if result.fetched != nil { t.Fatalf("fetched resource = %#v, want nil after cancellation", result.fetched) }
-		if !errors.Is(result.err, context.Canceled) { t.Fatalf("fetch error = %v, want context.Canceled", result.err) }
+		if result.fetched != nil {
+			t.Fatalf("fetched resource = %#v, want nil after cancellation", result.fetched)
+		}
+		if !errors.Is(result.err, context.Canceled) {
+			t.Fatalf("fetch error = %v, want context.Canceled", result.err)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("script fetch did not return after late successful response")
 	}
@@ -10029,16 +10817,20 @@ func TestFetchScriptResourceDiscardsSuccessReturnedAfterCancellation(t *testing.
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Fatalf("fetch workers still active = %d, want 0", active) }
+	if active != 0 {
+		t.Fatalf("fetch workers still active = %d, want 0", active)
+	}
 }
 
 func TestCommitFetchedScriptResourceSkipsNotificationWhenAlreadyCanceled(t *testing.T) {
 	finalURL, err := url.Parse("https://example.test/canceled-before-commit.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	request := &http.Request{Method: http.MethodGet, URL: finalURL, Header: make(http.Header)}
 	fetched := &fetchedScriptResource{
 		resource: &ResourceResponse{
-			Request: ResourceRequest{URL: finalURL, Method: http.MethodGet},
+			Request:  ResourceRequest{URL: finalURL, Method: http.MethodGet},
 			FinalURL: finalURL, StatusCode: http.StatusOK,
 			Header: make(http.Header), Body: []byte("must-not-commit"),
 		},
@@ -10046,7 +10838,9 @@ func TestCommitFetchedScriptResourceSkipsNotificationWhenAlreadyCanceled(t *test
 		response: &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Request: request},
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 3037)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
@@ -10068,11 +10862,13 @@ func TestCommitFetchedScriptResourceSkipsNotificationWhenAlreadyCanceled(t *test
 
 func TestCommitFetchedScriptResourceDoesNotPublishAfterObserverCancels(t *testing.T) {
 	finalURL, err := url.Parse("https://example.test/observer-canceled-commit.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	request := &http.Request{Method: http.MethodGet, URL: finalURL, Header: make(http.Header)}
 	fetched := &fetchedScriptResource{
 		resource: &ResourceResponse{
-			Request: ResourceRequest{URL: finalURL, Method: http.MethodGet},
+			Request:  ResourceRequest{URL: finalURL, Method: http.MethodGet},
 			FinalURL: finalURL, StatusCode: http.StatusOK,
 			Header: make(http.Header), Body: []byte("must-not-commit"),
 		},
@@ -10080,7 +10876,9 @@ func TestCommitFetchedScriptResourceDoesNotPublishAfterObserverCancels(t *testin
 		response: &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Request: request},
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 3038)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -10102,16 +10900,24 @@ func TestCommitFetchedScriptResourceDoesNotPublishAfterObserverCancels(t *testin
 		t.Fatalf("observer-canceled commit appended %d candidate resources, want 0", len(candidate.loadedResources))
 	}
 }
- 
+
 func TestExecuteDocumentScriptsPreservesFetchCancellation(t *testing.T) {
 	fetcher := &recordingScriptFetcher{fetchErr: context.Canceled}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsPreservesFetchCancellation")
 	page.pipeline = pagePipeline{fetcher: fetcher}
-	candidate, err := newNavigationCandidate(context.Background(), 7); if err != nil { t.Fatal(err) }; defer candidate.close()
+	candidate, err := newNavigationCandidate(context.Background(), 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer candidate.close()
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	_, err = page.executeDocumentScripts(context.Background(), scriptDocument(&xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/cancel.js"}}}), baseURL, 7, candidate)
-	if !errors.Is(err, context.Canceled) { t.Fatalf("execution error = %v, want context.Canceled", err) }
-	if len(candidate.loadedResources) != 0 || len(candidate.scripts) != 0 { t.Fatalf("cancelled fetch changed candidate state: resources=%d scripts=%d", len(candidate.loadedResources), len(candidate.scripts)) }
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("execution error = %v, want context.Canceled", err)
+	}
+	if len(candidate.loadedResources) != 0 || len(candidate.scripts) != 0 {
+		t.Fatalf("cancelled fetch changed candidate state: resources=%d scripts=%d", len(candidate.loadedResources), len(candidate.scripts))
+	}
 }
 
 func scriptDocument(script *xhtml.Node) *Document {
@@ -10122,7 +10928,6 @@ func scriptDocument(script *xhtml.Node) *Document {
 	return &Document{root: html}
 }
 
-
 // TestAsyncSchedulingTakesPrecedenceOverDefer protects the HTML script
 // scheduling rule when both boolean attributes are present.
 func TestAsyncSchedulingTakesPrecedenceOverDefer(t *testing.T) {
@@ -10132,10 +10937,14 @@ func TestAsyncSchedulingTakesPrecedenceOverDefer(t *testing.T) {
 <script defer src="/defer.js"></script>
 </head><body></body></html>`
 	doc, err := parseDocument(strings.NewReader(markup))
-	if err != nil { t.Fatalf("parse document: %v", err) }
+	if err != nil {
+		t.Fatalf("parse document: %v", err)
+	}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	discovery := doc.DiscoverResources(baseURL)
-	if len(discovery.Scripts) != 3 { t.Fatalf("discovered scripts = %d, want 3", len(discovery.Scripts)) }
+	if len(discovery.Scripts) != 3 {
+		t.Fatalf("discovered scripts = %d, want 3", len(discovery.Scripts))
+	}
 	want := []ScriptScheduling{ScriptSchedulingAsync, ScriptSchedulingAsync, ScriptSchedulingDefer}
 	for i, script := range discovery.Scripts {
 		if script.Scheduling != want[i] {
@@ -10147,7 +10956,9 @@ func TestAsyncSchedulingTakesPrecedenceOverDefer(t *testing.T) {
 	if err := coordinator.Parse(context.Background(), strings.NewReader(markup), func(context.Context, pageScript) error {
 		t.Fatal("async/defer scripts must not execute at parser-blocking pauses")
 		return nil
-	}); err != nil { t.Fatalf("scan script scheduling: %v", err) }
+	}); err != nil {
+		t.Fatalf("scan script scheduling: %v", err)
+	}
 	async := coordinator.AsyncScripts()
 	deferred := coordinator.DeferredScripts()
 	if len(async) != 2 || async[0].src != "/async-first.js" || async[1].src != "/async-second.js" {
@@ -10167,7 +10978,9 @@ func TestScriptParserCoordinatorExecutesBlockingScriptsAndQueuesOthers(t *testin
 	var coordinator scriptParserCoordinator
 	var executed []string
 	if err := coordinator.Parse(context.Background(), strings.NewReader(input), func(ctx context.Context, script pageScript) error {
-		if err := ctx.Err(); err != nil { return err }
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		executed = append(executed, script.code)
 		if coordinator.lifecycle.state != scriptParserStatePausedForBlockingScript {
 			t.Fatalf("blocking script callback observed parser state %d, want paused", coordinator.lifecycle.state)
@@ -10262,14 +11075,19 @@ func TestScriptParserCoordinatorRejectsInvalidInputsAndCancellation(t *testing.T
 	}
 }
 
-
 func TestHTML5TreeBuilderPreservesTableInsertionModes(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><table id="grid">before<tr><td id="cell">value</td></tr>after</table>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	table := doc.GetElementByID("grid")
 	cell := doc.GetElementByID("cell")
-	if table == nil || cell == nil { t.Fatal("HTML5 tree builder lost table or cell") }
-	if cell.node.Parent == nil || cell.node.Parent.Data != "tr" { t.Fatalf("cell parent = %#v, want tr", cell.node.Parent) }
+	if table == nil || cell == nil {
+		t.Fatal("HTML5 tree builder lost table or cell")
+	}
+	if cell.node.Parent == nil || cell.node.Parent.Data != "tr" {
+		t.Fatalf("cell parent = %#v, want tr", cell.node.Parent)
+	}
 	if cell.node.Parent.Parent == nil || cell.node.Parent.Parent.Data != "tbody" {
 		t.Fatalf("row parent = %#v, want implied tbody", cell.node.Parent.Parent)
 	}
@@ -10284,34 +11102,48 @@ func TestHTML5TreeBuilderPreservesTableInsertionModes(t *testing.T) {
 
 func TestHTML5TreeBuilderKeepsScriptRawTextOutOfDOMMarkup(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><script id="raw">if (a < b) { value = "<p>"; }</script><p id="after">visible</p>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	script := doc.GetElementByID("raw")
 	after := doc.GetElementByID("after")
-	if script == nil || after == nil { t.Fatal("HTML5 tree builder lost script or following paragraph") }
+	if script == nil || after == nil {
+		t.Fatal("HTML5 tree builder lost script or following paragraph")
+	}
 	if script.node.FirstChild == nil || script.node.FirstChild.Type != xhtml.TextNode {
 		t.Fatalf("script first child = %#v, want raw-text node", script.node.FirstChild)
 	}
 	if got := textContent(script.node); got != `if (a < b) { value = "<p>"; }` {
 		t.Fatalf("script raw text = %q", got)
 	}
-	if doc.GetElementByID("p") != nil { t.Fatal("parsed markup-like script text as a DOM paragraph") }
+	if doc.GetElementByID("p") != nil {
+		t.Fatal("parsed markup-like script text as a DOM paragraph")
+	}
 }
 
 func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><p id="formatting"><b>one<i>two</b>three</i>four`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	paragraph := doc.GetElementByID("formatting")
-	if paragraph == nil { t.Fatal("HTML5 tree builder lost paragraph after misnested formatting markup") }
+	if paragraph == nil {
+		t.Fatal("HTML5 tree builder lost paragraph after misnested formatting markup")
+	}
 	bold := findFirst(paragraph.node, func(node *xhtml.Node) bool {
 		return node.Type == xhtml.ElementNode && node.Data == "b"
 	})
-	if bold == nil || bold.Parent != paragraph.node { t.Fatal("HTML5 adoption-agency recovery lost the expected bold element") }
+	if bold == nil || bold.Parent != paragraph.node {
+		t.Fatal("HTML5 adoption-agency recovery lost the expected bold element")
+	}
 	boldItalic := findFirst(bold, func(node *xhtml.Node) bool {
 		return node.Type == xhtml.ElementNode && node.Data == "i"
 	})
 	if boldItalic == nil || textContent(boldItalic) != "two" {
 		got := ""
-		if boldItalic != nil { got = textContent(boldItalic) }
+		if boldItalic != nil {
+			got = textContent(boldItalic)
+		}
 		t.Fatalf("bold's recovered italic content = %q, want two", got)
 	}
 	var reconstructedItalic *xhtml.Node
@@ -10322,7 +11154,9 @@ func TestHTML5TreeBuilderRecoversMisnestedFormattingElements(t *testing.T) {
 		}
 	}
 	reconstructedItalicText := ""
-	if reconstructedItalic != nil { reconstructedItalicText = textContent(reconstructedItalic) }
+	if reconstructedItalic != nil {
+		reconstructedItalicText = textContent(reconstructedItalic)
+	}
 	if reconstructedItalic == nil || reconstructedItalicText != "three" {
 		t.Fatalf("reconstructed italic sibling content = %q, want three", reconstructedItalicText)
 	}
@@ -10334,20 +11168,30 @@ func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 	source := `<!doctype html><html><body><p id="before">before</p><table id="grid">before<tr><td>cell</td></tr>after</table><p id="formatting"><b>one<i>two</b>three</i>four</p><svg><title>vector</title></svg><script id="blocking">window.flag = 1;</script><p id="after-first">after first</p><script id="second">window.second = 2;</script><table id="later">x<tr><td>y</td></tr></table><p id="after">after</p></body></html>`
 	session := xhtml.NewParserSession(strings.NewReader(source))
 	script, err := session.NextScript()
-	if err != nil { t.Fatalf("NextScript: %v", err) }
-	if script == nil || script.Data != "script" { t.Fatalf("script = %#v, want completed script node", script) }
+	if err != nil {
+		t.Fatalf("NextScript: %v", err)
+	}
+	if script == nil || script.Data != "script" {
+		t.Fatalf("script = %#v, want completed script node", script)
+	}
 	if script.FirstChild == nil || script.FirstChild.Type != xhtml.TextNode || script.FirstChild.Data != "window.flag = 1;" {
 		t.Fatalf("script text node = %#v, want complete script source", script.FirstChild)
 	}
 	hasID := func(root *xhtml.Node, id string) bool {
 		var visit func(*xhtml.Node) bool
 		visit = func(node *xhtml.Node) bool {
-			if node == nil { return false }
+			if node == nil {
+				return false
+			}
 			for _, attr := range node.Attr {
-				if attr.Key == "id" && attr.Val == id { return true }
+				if attr.Key == "id" && attr.Val == id {
+					return true
+				}
 			}
 			for child := node.FirstChild; child != nil; child = child.NextSibling {
-				if visit(child) { return true }
+				if visit(child) {
+					return true
+				}
 			}
 			return false
 		}
@@ -10361,7 +11205,9 @@ func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 		t.Fatal("parser consumed markup after the first script before yielding control")
 	}
 	next, err := session.NextScript()
-	if err != nil { t.Fatalf("resume NextScript: %v", err) }
+	if err != nil {
+		t.Fatalf("resume NextScript: %v", err)
+	}
 	if next == nil || next.Data != "script" || next.FirstChild == nil || next.FirstChild.Data != "window.second = 2;" {
 		t.Fatalf("second script = %#v, want the next complete script in document order", next)
 	}
@@ -10378,83 +11224,124 @@ func TestIncrementalHTML5ParserPausesAfterCompletedScript(t *testing.T) {
 		t.Fatalf("NextScript after EOF = (%#v, %v), want (nil, nil)", next, err)
 	}
 	want, err := xhtml.Parse(strings.NewReader(source))
-	if err != nil { t.Fatalf("one-shot HTML5 parse: %v", err) }
+	if err != nil {
+		t.Fatalf("one-shot HTML5 parse: %v", err)
+	}
 	var gotMarkup, wantMarkup bytes.Buffer
-	if err := xhtml.Render(&gotMarkup, session.Document()); err != nil { t.Fatalf("render resumed tree: %v", err) }
-	if err := xhtml.Render(&wantMarkup, want); err != nil { t.Fatalf("render one-shot tree: %v", err) }
+	if err := xhtml.Render(&gotMarkup, session.Document()); err != nil {
+		t.Fatalf("render resumed tree: %v", err)
+	}
+	if err := xhtml.Render(&wantMarkup, want); err != nil {
+		t.Fatalf("render one-shot tree: %v", err)
+	}
 	if !bytes.Equal(gotMarkup.Bytes(), wantMarkup.Bytes()) {
 		t.Fatalf("resumed HTML5 tree differs from one-shot tree\nresumed: %s\none-shot: %s", gotMarkup.String(), wantMarkup.String())
 	}
 }
 
-
 func TestHTMLDocumentParserSessionSharesLiveDocument(t *testing.T) {
 	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
 	ctx := context.Background()
 	session, err := parser.NewSession(ctx, strings.NewReader(`<!doctype html><html><body><p id="before">before</p><script id="blocking">window.flag = 1;</script><p id="after">after</p></body></html>`))
-	if err != nil { t.Fatalf("NewSession: %v", err) }
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
 	first, err := session.NextScript()
-	if err != nil { t.Fatalf("NextScript: %v", err) }
-	if first == nil || first.node == nil || first.node.Data != "script" { t.Fatalf("first script = %#v", first) }
-	if first.document != session.Document() { t.Fatal("script element is not attached to the session's live Document wrapper") }
+	if err != nil {
+		t.Fatalf("NextScript: %v", err)
+	}
+	if first == nil || first.node == nil || first.node.Data != "script" {
+		t.Fatalf("first script = %#v", first)
+	}
+	if first.document != session.Document() {
+		t.Fatal("script element is not attached to the session's live Document wrapper")
+	}
 	if session.Document().GetElementByID("before") == nil || session.Document().GetElementByID("after") != nil {
 		t.Fatal("live Document does not reflect the parser pause boundary")
 	}
 	first.node.Attr = append(first.node.Attr, xhtml.Attribute{Key: "data-executed", Val: "true"})
 	next, err := session.NextScript()
-	if err != nil { t.Fatalf("resume NextScript: %v", err) }
-	if next != nil { t.Fatalf("next script = %#v, want EOF", next) }
+	if err != nil {
+		t.Fatalf("resume NextScript: %v", err)
+	}
+	if next != nil {
+		t.Fatalf("next script = %#v, want EOF", next)
+	}
 	blocking := session.Document().GetElementByID("blocking")
-	if blocking == nil { t.Fatal("resumed document lost the paused script element") }
+	if blocking == nil {
+		t.Fatal("resumed document lost the paused script element")
+	}
 	foundMutation := false
 	for _, attr := range blocking.node.Attr {
-		if attr.Key == "data-executed" && attr.Val == "true" { foundMutation = true }
+		if attr.Key == "data-executed" && attr.Val == "true" {
+			foundMutation = true
+		}
 	}
-	if !foundMutation { t.Fatal("script-side DOM mutation was not retained by the resumed parser document") }
-	if session.Document().GetElementByID("after") == nil { t.Fatal("resumed parser did not finish the live document") }
+	if !foundMutation {
+		t.Fatal("script-side DOM mutation was not retained by the resumed parser document")
+	}
+	if session.Document().GetElementByID("after") == nil {
+		t.Fatal("resumed parser did not finish the live document")
+	}
 }
 
 func TestHTMLDocumentParserSessionHonorsCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
 	session, err := parser.NewSession(ctx, strings.NewReader(`<script>1</script><p>later</p>`))
-	if err != nil { t.Fatalf("NewSession: %v", err) }
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
 	cancel()
 	if _, err := session.NextScript(); !errors.Is(err, context.Canceled) {
 		t.Fatalf("NextScript error = %v, want context.Canceled", err)
 	}
 }
 
-
 func TestIncrementalHTML5ParserDistinguishesTemplateAndForeignScripts(t *testing.T) {
 	session := xhtml.NewParserSession(strings.NewReader(`<!doctype html><template id="template"><script id="inert">template()</script></template><svg><script>foreign()</script></svg><script id="active">active()</script>`))
 	first, err := session.NextScript()
-	if err != nil { t.Fatalf("first NextScript: %v", err) }
+	if err != nil {
+		t.Fatalf("first NextScript: %v", err)
+	}
 	if first == nil || first.Data != "script" || first.Namespace != "" {
 		t.Fatalf("first script = %#v, want HTML-namespace template script", first)
 	}
 	insideTemplate := false
 	for ancestor := first.Parent; ancestor != nil; ancestor = ancestor.Parent {
-		if ancestor.Type == xhtml.ElementNode && ancestor.Data == "template" { insideTemplate = true }
+		if ancestor.Type == xhtml.ElementNode && ancestor.Data == "template" {
+			insideTemplate = true
+		}
 	}
-	if !insideTemplate { t.Fatal("first yielded script is not inside the template; caller cannot classify it as inert") }
+	if !insideTemplate {
+		t.Fatal("first yielded script is not inside the template; caller cannot classify it as inert")
+	}
 	second, err := session.NextScript()
-	if err != nil { t.Fatalf("second NextScript: %v", err) }
-	if second == nil || second.Data != "script" { t.Fatalf("second script = %#v, want active HTML script", second) }
+	if err != nil {
+		t.Fatalf("second NextScript: %v", err)
+	}
+	if second == nil || second.Data != "script" {
+		t.Fatalf("second script = %#v, want active HTML script", second)
+	}
 	activeID := ""
 	for _, attr := range second.Attr {
-		if attr.Key == "id" { activeID = attr.Val }
+		if attr.Key == "id" {
+			activeID = attr.Val
+		}
 	}
-	if activeID != "active" { t.Fatalf("second script id = %q, want active (foreign SVG script must not pause HTML parsing)", activeID) }
+	if activeID != "active" {
+		t.Fatalf("second script id = %q, want active (foreign SVG script must not pause HTML parsing)", activeID)
+	}
 	if third, err := session.NextScript(); err != nil || third != nil {
 		t.Fatalf("third NextScript = (%#v, %v), want (nil, nil)", third, err)
 	}
 }
 
-
 func TestResourceDiscoveryIgnoresTemplateAndForeignScripts(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><link rel="stylesheet" href="/inert.css"><img src="/inert.png"><script src="/inert.js">inert()</script></template><svg><script src="/foreign.js">foreign()</script></svg><script src="/active.js">active()</script>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	base, _ := url.Parse("https://example.test/index.html")
 	discovery := doc.DiscoverResources(base)
 	if len(discovery.Scripts) != 1 {
@@ -10470,12 +11357,14 @@ func TestResourceDiscoveryIgnoresTemplateAndForeignScripts(t *testing.T) {
 
 func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><template><script>template()</script></template><svg><script>foreign()</script></svg><script>active()</script>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	var executed []string
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsSkipsTemplateAndForeignScripts")
 	page.pipeline = pagePipeline{
-			scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
-				executed = append(executed, execution.Source)
+		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
+			executed = append(executed, execution.Source)
 			return nil
 		}),
 	}
@@ -10492,11 +11381,19 @@ func TestExecuteDocumentScriptsSkipsTemplateAndForeignScripts(t *testing.T) {
 
 func TestResourceDiscoveryClassifiesScriptKindsAndScheduling(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><script id="blocking">blocking()</script><script id="async" async src="/async.js"></script><script id="defer" defer src="/defer.js"></script><script id="module" type="module" src="/module.js"></script><script id="json" type="application/json">{"ok":true}</script>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	base, _ := url.Parse("https://example.test/index.html")
 	discovery := doc.DiscoverResources(base)
-	if len(discovery.Scripts) != 5 { t.Fatalf("script records = %d, want 5: %#v", len(discovery.Scripts), discovery.Scripts) }
-	want := []struct { kind ScriptKind; scheduling ScriptScheduling; external bool }{
+	if len(discovery.Scripts) != 5 {
+		t.Fatalf("script records = %d, want 5: %#v", len(discovery.Scripts), discovery.Scripts)
+	}
+	want := []struct {
+		kind       ScriptKind
+		scheduling ScriptScheduling
+		external   bool
+	}{
 		{ScriptKindClassic, ScriptSchedulingParserBlocking, false},
 		{ScriptKindClassic, ScriptSchedulingAsync, true},
 		{ScriptKindClassic, ScriptSchedulingDefer, true},
@@ -10519,10 +11416,14 @@ func TestResourceDiscoveryClassifiesScriptKindsAndScheduling(t *testing.T) {
 
 func TestResourceDiscoveryCapturesPrecedingStylesheetBlockers(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><link rel="stylesheet" href="/before.css"><script id="blocking">blocking()</script><script async src="/async.js"></script><link rel="stylesheet" href="/after.css"><script id="later">later()</script>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	base, _ := url.Parse("https://example.test/index.html")
 	discovery := doc.DiscoverResources(base)
-	if len(discovery.Scripts) != 3 { t.Fatalf("scripts = %d, want 3", len(discovery.Scripts)) }
+	if len(discovery.Scripts) != 3 {
+		t.Fatalf("scripts = %d, want 3", len(discovery.Scripts))
+	}
 	want := [][]int{{0}, nil, {0, 3}}
 	for i, expected := range want {
 		if !reflect.DeepEqual(discovery.Scripts[i].BlockingStylesheetOrders, expected) {
@@ -10541,7 +11442,9 @@ func TestResourceDiscoveryCapturesPrecedingStylesheetBlockers(t *testing.T) {
 
 func TestBuildScriptResourceCheckpointsResolveOnlyPrecedingStylesheets(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<!doctype html><link rel="stylesheet" href="/before.css"><script src="/blocking.js">ignored</script><link id="after-style" rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script defer>deferred()</script>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	base, _ := url.Parse("https://example.test/index.html")
 	discovery := doc.DiscoverResources(base)
 	checkpoints := BuildScriptResourceCheckpoints(discovery)
@@ -10565,20 +11468,26 @@ func TestRunParserBlockingScriptSessionHandlesScriptsBeforeResuming(t *testing.T
 	base, _ := url.Parse("https://example.test/index.html")
 	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
 	session, err := parser.NewSession(ctx, strings.NewReader(`<!doctype html><html><head><link rel="stylesheet" href="/before.css"><script src="/first.js"></script><link id="after-style" rel="stylesheet" href="/after.css"><script async src="/async.js"></script><script>inline()</script></head><body><p id="after">after</p></body></html>`))
-	if err != nil { t.Fatalf("NewSession: %v", err) }
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
 
 	var gotOrders []int
 	var gotStylesheets []int
 	liveDocument := session.Document()
 	err = runParserBlockingScriptSession(ctx, session, base, 1024, 768, func(_ context.Context, element *Element, checkpoint ScriptResourceCheckpoint) error {
-		if session.Document() != liveDocument { t.Fatal("parser replaced the live document between pauses") }
+		if session.Document() != liveDocument {
+			t.Fatal("parser replaced the live document between pauses")
+		}
 		if len(gotOrders) == 0 && liveDocument.GetElementByID("after-style") != nil {
 			t.Fatal("parser consumed content after the first script before its checkpoint handler ran")
 		}
 		if len(gotOrders) == 1 && liveDocument.GetElementByID("after-style") == nil {
 			t.Fatal("parser did not resume through the stylesheet after the first script")
 		}
-		if element == nil || element.node == nil { t.Fatal("handler received an empty script element") }
+		if element == nil || element.node == nil {
+			t.Fatal("handler received an empty script element")
+		}
 		gotOrders = append(gotOrders, checkpoint.Script.Order)
 		gotStylesheets = append(gotStylesheets, len(checkpoint.Stylesheets))
 		if checkpoint.Script.External && checkpoint.ExternalScript == nil {
@@ -10589,7 +11498,9 @@ func TestRunParserBlockingScriptSessionHandlesScriptsBeforeResuming(t *testing.T
 		}
 		return nil
 	})
-	if err != nil { t.Fatalf("runParserBlockingScriptSession: %v", err) }
+	if err != nil {
+		t.Fatalf("runParserBlockingScriptSession: %v", err)
+	}
 	if !reflect.DeepEqual(gotStylesheets, []int{1, 2}) {
 		t.Fatalf("stylesheet checkpoint sizes = %#v, want [1 2]", gotStylesheets)
 	}
@@ -10606,20 +11517,28 @@ func TestRunParserBlockingScriptSessionStopsOnHandlerError(t *testing.T) {
 	base, _ := url.Parse("https://example.test/index.html")
 	var parser ResumableHTMLDocumentParser = html5DocumentParser{}
 	session, err := parser.NewSession(ctx, strings.NewReader(`<script>first()</script><script>second()</script>`))
-	if err != nil { t.Fatalf("NewSession: %v", err) }
+	if err != nil {
+		t.Fatalf("NewSession: %v", err)
+	}
 	wantErr := errors.New("script execution failed")
 	calls := 0
 	err = runParserBlockingScriptSession(ctx, session, base, 0, 0, func(context.Context, *Element, ScriptResourceCheckpoint) error {
 		calls++
 		return wantErr
 	})
-	if !errors.Is(err, wantErr) { t.Fatalf("error = %v, want handler error", err) }
-	if calls != 1 { t.Fatalf("handler calls = %d, want 1", calls) }
+	if !errors.Is(err, wantErr) {
+		t.Fatalf("error = %v, want handler error", err)
+	}
+	if calls != 1 {
+		t.Fatalf("handler calls = %d, want 1", calls)
+	}
 }
 
 func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><body><p id="target">before</p></body></html>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	base, _ := url.Parse("https://example.test/index.html")
 	var runtimes []any
 	var documents []*Document
@@ -10632,14 +11551,20 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 		return nil
 	})
 	session, err := page.newParserScriptExecutionSession(doc, base)
-	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	if err != nil {
+		t.Fatalf("newParserScriptExecutionSession: %v", err)
+	}
 	defer session.owner.close()
 	candidate := &navigationCandidate{}
 	defer candidate.close()
 	first := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 1}
 	second := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 2}
-	if err := session.Execute(context.Background(), candidate, first, "window.first = true;"); err != nil { t.Fatalf("execute first: %v", err) }
-	if err := session.Execute(context.Background(), candidate, second, "window.second = true;"); err != nil { t.Fatalf("execute second: %v", err) }
+	if err := session.Execute(context.Background(), candidate, first, "window.first = true;"); err != nil {
+		t.Fatalf("execute first: %v", err)
+	}
+	if err := session.Execute(context.Background(), candidate, second, "window.second = true;"); err != nil {
+		t.Fatalf("execute second: %v", err)
+	}
 	if len(runtimes) != 2 || runtimes[0] == nil || runtimes[0] != runtimes[1] {
 		t.Fatalf("runtime handles = %#v, want the same non-nil runtime", runtimes)
 	}
@@ -10659,14 +11584,18 @@ func TestParserScriptExecutionSessionReusesRuntimeAndDocument(t *testing.T) {
 
 func TestParserScriptExecutionSessionDoesNotRecordFailedScript(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
-		return errors.New("parser script execution failed")
-	})}}
+		sessionStorage: NewStorage(), pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error {
+			return errors.New("parser script execution failed")
+		})}}
 	session, err := page.newParserScriptExecutionSession(doc, nil, 1)
-	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	if err != nil {
+		t.Fatalf("newParserScriptExecutionSession: %v", err)
+	}
 	defer session.owner.close()
 	candidate := &navigationCandidate{sequence: 1}
 	record := ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: 1}
@@ -10680,12 +11609,16 @@ func TestParserScriptExecutionSessionDoesNotRecordFailedScript(t *testing.T) {
 
 func TestParserScriptExecutionSessionRejectsNonBlockingAndOversizedScripts(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<html><body></body></html>"))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	page := &Page{
 		browserContext: &BrowserContext{browser: &Browser{}, localStorage: make(map[string]*Storage)},
-		sessionStorage: NewStorage(),pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
+		sessionStorage: NewStorage(), pipeline: pagePipeline{scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { return nil })}}
 	session, err := page.newParserScriptExecutionSession(doc, nil)
-	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	if err != nil {
+		t.Fatalf("newParserScriptExecutionSession: %v", err)
+	}
 	defer session.owner.close()
 	if err := session.Execute(context.Background(), nil, ScriptRecord{Kind: ScriptKindClassic, Scheduling: ScriptSchedulingAsync}, "1"); err == nil {
 		t.Fatal("async script was accepted by parser-blocking execution session")
@@ -10700,17 +11633,23 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests = append(requests, r.URL.Path)
 		switch r.URL.Path {
-		case "/a.css": _, _ = io.WriteString(w, `@import url("/import.css"); .a { color: red; }`)
-		case "/import.css": _, _ = io.WriteString(w, `.imported { display: block; }`)
-		case "/a.js": _, _ = io.WriteString(w, `window.checkpointRan = true;`)
-		default: http.NotFound(w, r)
+		case "/a.css":
+			_, _ = io.WriteString(w, `@import url("/import.css"); .a { color: red; }`)
+		case "/import.css":
+			_, _ = io.WriteString(w, `.imported { display: block; }`)
+		case "/a.js":
+			_, _ = io.WriteString(w, `window.checkpointRan = true;`)
+		default:
+			http.NotFound(w, r)
 		}
 	}))
 	defer server.Close()
 
 	markup := `<html><head><link rel="stylesheet" href="/a.css"><style>.inline { color: blue; }</style><script src="/a.js"></script><style>.later { color: green; }</style></head><body></body></html>`
 	doc, err := parseDocument(strings.NewReader(markup))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	base, _ := url.Parse(server.URL + "/index.html")
 	discovery := doc.DiscoverResourcesForViewport(base, 1024, 768)
 	checkpoints := BuildScriptResourceCheckpoints(discovery)
@@ -10719,13 +11658,17 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 	}
 	var executed ScriptExecution
 	browser, err := New(WithHTTPClient(server.Client()))
-	if err != nil { t.Fatalf("New: %v", err) }
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatalf("NewPage: %v", err) }
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
 	page.renderConfig = RenderConfig{ViewportWidth: 1024, ViewportHeight: 768}
 	page.pipeline = pagePipeline{
-		fetcher: &HTTPResourceLoader{Client: server.Client()},
+		fetcher:          &HTTPResourceLoader{Client: server.Client()},
 		maxResourceBytes: 1 << 20,
 		scriptExecutor: ScriptExecutorFunc(func(_ context.Context, execution ScriptExecution) error {
 			executed = execution
@@ -10733,7 +11676,9 @@ func TestHandleParserBlockingCheckpointLoadsDependenciesBeforeExecuting(t *testi
 		}),
 	}
 	scriptSession, err := page.newParserScriptExecutionSession(doc, base)
-	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	if err != nil {
+		t.Fatalf("newParserScriptExecutionSession: %v", err)
+	}
 	defer scriptSession.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(4 << 20)}
 	defer candidate.close()
@@ -10766,29 +11711,43 @@ func TestHandleParserBlockingCheckpointStopsOnStylesheetFailure(t *testing.T) {
 	}))
 	defer server.Close()
 	doc, err := parseDocument(strings.NewReader(`<html><head><link rel="stylesheet" href="/missing.css"><script>window.shouldNotRun = true;</script></head></html>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	base, _ := url.Parse(server.URL + "/index.html")
 	discovery := doc.DiscoverResourcesForViewport(base, 800, 600)
 	checkpoints := BuildScriptResourceCheckpoints(discovery)
-	if len(checkpoints) != 1 { t.Fatalf("checkpoints = %d", len(checkpoints)) }
+	if len(checkpoints) != 1 {
+		t.Fatalf("checkpoints = %d", len(checkpoints))
+	}
 	executed := false
 	browser, err := New(WithHTTPClient(server.Client()))
-	if err != nil { t.Fatalf("New: %v", err) }
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatalf("NewPage: %v", err) }
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
 	page.pipeline = pagePipeline{
-		fetcher: &HTTPResourceLoader{Client: server.Client()},
+		fetcher:        &HTTPResourceLoader{Client: server.Client()},
 		scriptExecutor: ScriptExecutorFunc(func(context.Context, ScriptExecution) error { executed = true; return nil }),
 	}
 	session, err := page.newParserScriptExecutionSession(doc, base)
-	if err != nil { t.Fatalf("newParserScriptExecutionSession: %v", err) }
+	if err != nil {
+		t.Fatalf("newParserScriptExecutionSession: %v", err)
+	}
 	defer session.owner.close()
 	candidate := &navigationCandidate{budget: NewResourceBudget(1 << 20)}
 	defer candidate.close()
 	err = page.handleParserBlockingCheckpoint(context.Background(), checkpoints[0], session, candidate, 1, cssStylesheetProcessor{}, nil, nil)
-	if err == nil { t.Fatal("expected stylesheet HTTP status error") }
-	if executed { t.Fatal("script executed after preceding stylesheet failed") }
+	if err == nil {
+		t.Fatal("expected stylesheet HTTP status error")
+	}
+	if executed {
+		t.Fatal("script executed after preceding stylesheet failed")
+	}
 }
 
 func TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM(t *testing.T) {
@@ -10853,19 +11812,24 @@ func TestNavigateUsesResumableParserAndExecutesBlockingScriptsBeforeLaterDOM(t *
 
 func TestComputedStyleHonorsExplicitlySkippedInlineStylesheet(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style media="print">#target { color: red; }</style></head><body><div id="target">content</div></body></html>`))
-	if err != nil { t.Fatalf("parseDocument: %v", err) }
+	if err != nil {
+		t.Fatalf("parseDocument: %v", err)
+	}
 	styleNode := findFirst(doc.root, func(node *xhtml.Node) bool {
 		return node.Type == xhtml.ElementNode && node.Data == "style"
 	})
-	if styleNode == nil { t.Fatal("style element not found") }
+	if styleNode == nil {
+		t.Fatal("style element not found")
+	}
 	doc.parsedStyleSheets = map[*xhtml.Node][]cssRule{styleNode: nil}
 	computed, err := doc.ComputedStyle("#target")
-	if err != nil { t.Fatalf("ComputedStyle: %v", err) }
+	if err != nil {
+		t.Fatalf("ComputedStyle: %v", err)
+	}
 	if color, _ := computed.Get("color"); color != "black" {
 		t.Fatalf("color = %q, want initial black because print stylesheet is inactive", color)
 	}
 }
-
 
 func TestBrowserEventLoopRuntimeNotifierWakesNavigationOwner(t *testing.T) {
 	var loop browserEventLoop
@@ -10895,7 +11859,6 @@ func TestBrowserEventLoopRuntimeNotifierCoalescesSignals(t *testing.T) {
 		t.Fatalf("consume coalesced runtime notification: %v", err)
 	}
 }
-
 
 func TestBrowserEventLoopDrainsAtomicsWaitAsyncAfterWake(t *testing.T) {
 	runtime := headlessjs.New()
@@ -10928,7 +11891,6 @@ func TestBrowserEventLoopDrainsAtomicsWaitAsyncAfterWake(t *testing.T) {
 		t.Fatalf("waitAsync result = %#v, want timed-out", got)
 	}
 }
-
 
 func TestRuntimeJobNotifierCloseWaitsForInFlightSignal(t *testing.T) {
 	entered := make(chan struct{})
@@ -11081,7 +12043,6 @@ func TestBrowserEventLoopRuntimeWaitHonorsContextCancellation(t *testing.T) {
 	}
 }
 
-
 func TestBrowserEventLoopQueueMicrotaskReportsExceptionWithoutPromiseRejection(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -11117,7 +12078,6 @@ func TestBrowserEventLoopQueueMicrotaskReportsExceptionWithoutPromiseRejection(t
 		t.Fatalf("reported exception = %v, want original callback error", loop.reportedErrors[0])
 	}
 }
-
 
 func TestBrowserEventLoopStopsRejectionFlushWhenClosedDuringDispatch(t *testing.T) {
 	runtime := headlessjs.New()
@@ -11222,7 +12182,6 @@ func TestBrowserEventLoopTracksPromiseRejectionLifecycle(t *testing.T) {
 	}
 }
 
-
 func TestBrowserEventLoopClearsHandledPromiseFromPendingOrderBackingArray(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -11301,7 +12260,6 @@ func TestBrowserEventLoopBoundsPromiseRejectionDiagnostics(t *testing.T) {
 		t.Fatalf("pending rejections after checkpoint = %d, want 0", got)
 	}
 }
-
 
 func TestPageRuntimeOwnerSerializesRequests(t *testing.T) {
 	owner, err := newPageRuntimeOwner(context.Background(), func(runtime *headlessjs.Runtime) error {
@@ -11396,7 +12354,6 @@ func TestPageRuntimeOwnerRejectsCancelledRequestsAndCloses(t *testing.T) {
 		t.Fatalf("request after close error = %v, want owner-closed error", err)
 	}
 }
-
 
 func TestPageRuntimeOwnerDoesNotStartQueuedRequestAfterParentCancellation(t *testing.T) {
 	for attempt := 0; attempt < 64; attempt++ {
@@ -11503,7 +12460,6 @@ func TestPageRuntimeOwnerInterruptsActiveScriptOnCancellation(t *testing.T) {
 	}
 }
 
-
 func TestPageRuntimeOwnerRejectsStaleGeneration(t *testing.T) {
 	if _, err := newPageRuntimeOwnerForGeneration(context.Background(), 0, nil); err == nil {
 		t.Fatal("generation zero must be rejected")
@@ -11537,7 +12493,6 @@ func TestPageRuntimeOwnerRejectsStaleGeneration(t *testing.T) {
 		t.Fatalf("current-generation request failed: %v", err)
 	}
 }
-
 
 func TestPageRuntimeOwnerContextCancellationInterruptsActiveScript(t *testing.T) {
 	ownerCtx, cancelOwner := context.WithCancel(context.Background())
@@ -11614,7 +12569,6 @@ func TestPageRuntimeOwnerCloseInterruptsActiveScript(t *testing.T) {
 	}
 }
 
-
 func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
 	loop := &browserEventLoop{}
 	wakeHandled := make(chan struct{}, 1)
@@ -11665,7 +12619,6 @@ func TestPageRuntimeOwnerWakeRunsBrowserMicrotaskCheckpoint(t *testing.T) {
 	}
 }
 
-
 func TestPageRuntimeOwnerCloseInterruptsWakeCheckpoint(t *testing.T) {
 	started := make(chan struct{})
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 34, nil, func(runtime *headlessjs.Runtime) {
@@ -11692,7 +12645,6 @@ func TestPageRuntimeOwnerCloseInterruptsWakeCheckpoint(t *testing.T) {
 		t.Fatal("owner close did not interrupt an active async checkpoint")
 	}
 }
-
 
 // Host completion delivery is generation-bound, non-blocking, and serialized
 // with all other Runtime access on the owner goroutine.
@@ -11803,7 +12755,6 @@ func TestPageRuntimeOwnerHostCompletionQueueDoesNotBlockAndBoundsCapacity(t *tes
 		t.Fatal("owner did not resume after releasing request")
 	}
 }
-
 
 func TestPageRuntimeOwnerContextCancellationInterruptsInitialization(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -11935,7 +12886,6 @@ func TestPageRuntimeOwnerCloseInterruptsHostCompletion(t *testing.T) {
 	}
 }
 
-
 func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 54, nil)
 	if err != nil {
@@ -12024,7 +12974,6 @@ func TestPageRuntimeOwnerHostCompletionConcurrentDuplicateDelivery(t *testing.T)
 	}
 }
 
-
 func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -12075,7 +13024,6 @@ func TestBrowserEventLoopIgnoresDuplicatePromiseRejectionNotifications(t *testin
 		t.Fatalf("handled rejection count = %d, want 1", got)
 	}
 }
-
 
 func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12153,7 +13101,6 @@ func TestBrowserEventLoopDispatchesPromiseRejectionEvents(t *testing.T) {
 	}
 }
 
-
 func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -12194,7 +13141,6 @@ func TestBrowserEventLoopAllowsHandlingDuringUnhandledEvent(t *testing.T) {
 		t.Fatalf("handled Promise rejections = %d, want 1", got)
 	}
 }
-
 
 func TestBrowserEventLoopDispatchesUnhandledRejectionsInTrackerOrder(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12267,7 +13213,6 @@ func TestBrowserEventLoopDefersRejectionHandledUntilCheckpointFlush(t *testing.T
 	}
 }
 
-
 func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -12306,7 +13251,6 @@ func TestBrowserEventLoopPreservesRejectionsQueuedDuringDispatch(t *testing.T) {
 		t.Fatalf("events after second checkpoint = %#v, want [first second]", all)
 	}
 }
-
 
 func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12358,7 +13302,6 @@ func TestWindowRejectionEventTargetListenerSemantics(t *testing.T) {
 	}
 }
 
-
 func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -12395,7 +13338,6 @@ func TestWindowRejectionEventSkipsListenerRemovedDuringDispatch(t *testing.T) {
 		t.Fatalf("removed listener calls = %d, want 0", got)
 	}
 }
-
 
 func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12447,7 +13389,6 @@ func TestSharedEventTargetRegistrationAndDispatch(t *testing.T) {
 	}
 }
 
-
 func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -12481,7 +13422,6 @@ func TestSharedEventTargetContinuesAfterListenerException(t *testing.T) {
 	}
 }
 
-
 func TestSharedEventTargetPropertyHandler(t *testing.T) {
 	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
@@ -12507,7 +13447,6 @@ func TestSharedEventTargetPropertyHandler(t *testing.T) {
 		t.Fatalf("property handler targets = %#v, want [true true]", got)
 	}
 }
-
 
 func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12538,7 +13477,6 @@ func TestEventTargetOnceAndCaptureListenerIdentity(t *testing.T) {
 		t.Fatalf("capture-aware listener calls = %d, want 1", got)
 	}
 }
-
 
 func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12589,7 +13527,6 @@ func TestEventTargetPassiveListenerCannotCancelEvent(t *testing.T) {
 		t.Fatal("non-cancelable event was canceled")
 	}
 }
-
 
 func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12650,17 +13587,16 @@ func TestEventTargetAbortSignalRemovesListenersAndDetachesHooks(t *testing.T) {
 	}
 	for name, want := range map[string]int64{
 		"abortHookCountBefore": 1,
-		"abortHookCountAfter": 0,
+		"abortHookCountAfter":  0,
 		"manualHookCountAfter": 0,
-		"onceHookCountAfter": 0,
-		"preAbortedHookCount": 0,
+		"onceHookCountAfter":   0,
+		"preAbortedHookCount":  0,
 	} {
 		if got := runtime.Get(name).ToInteger(); got != want {
 			t.Errorf("%s = %d, want %d", name, got, want)
 		}
 	}
 }
-
 
 func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12751,7 +13687,6 @@ func TestDOMEventConstructorReadonlyStateAndDispatch(t *testing.T) {
 	}
 }
 
-
 func TestDOMEventCaptureTargetBubblePropagation(t *testing.T) {
 	runtime := headlessjs.New()
 	bridge := newJSDOMBridge(runtime, newDocument(), NewStorage(), NewStorage())
@@ -12803,9 +13738,6 @@ globalThis.stoppedOrder = [];
 	assertOrder("stoppedOrder", []interface{}{"parent-capture"})
 	assertOrder("immediateOrder", []interface{}{"first-capture"})
 }
-
-
-
 
 func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 	runtime := headlessjs.New()
@@ -12863,8 +13795,6 @@ func TestDOMAbortControllerSignalListenerLifecycle(t *testing.T) {
 	}
 }
 
-
-
 func TestPageRuntimeOwnerRunsCleanupOnClose(t *testing.T) {
 	cleaned := make(chan struct{}, 1)
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 7, nil, nil, func(runtime *headlessjs.Runtime) {
@@ -12889,7 +13819,6 @@ func TestPageRuntimeOwnerRunsCleanupOnClose(t *testing.T) {
 	default:
 	}
 }
-
 
 func TestPageRuntimeOwnerRunsCleanupAfterInitializationFailure(t *testing.T) {
 	cleaned := false
@@ -12947,7 +13876,6 @@ func TestDOMBridgeCloseReleasesEventTargetAndAbortHooks(t *testing.T) {
 		t.Fatalf("closed bridge accepted new listeners: %d targets", len(bridge.eventListeners))
 	}
 }
-
 
 func TestDOMEventComposedPathSnapshot(t *testing.T) {
 	runtime := headlessjs.New()
@@ -13086,7 +14014,6 @@ func TestDOMEventConnectedPathAndPropagationSnapshot(t *testing.T) {
 	assertOrder("nonBubblingOrder", []interface{}{"window-capture", "parent-capture", "target"})
 	assertOrder("snapshotOrder", []interface{}{"old-parent-capture", "old-parent-bubble"})
 }
-
 
 func TestDOMEventListenerMutationUsesDispatchSnapshot(t *testing.T) {
 	runtime := headlessjs.New()
@@ -13408,7 +14335,8 @@ func TestDOMEventListenerGetterExceptionsDoNotAbortDispatch(t *testing.T) {
 			get() { throw new Error("property handler getter failure"); }
 		});
 		target.dispatchEvent(new Event("getter-error"));
-	`); if err != nil {
+	`)
+	if err != nil {
 		t.Fatalf("dispatch with throwing listener getters: %v", err)
 	}
 	got, ok := runtime.Get("getterExceptionOrder").Export().([]interface{})
@@ -13688,7 +14616,6 @@ func TestDOMEventSignalSynchronousAbortDuringRegistration(t *testing.T) {
 	}
 }
 
-
 // TestEventListenerRemovalReleasesBackingArrayReferences ensures removing a
 // listener clears the old slice slot as well as shortening the visible list.
 func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
@@ -13750,7 +14677,6 @@ func TestEventListenerRemovalReleasesBackingArrayReferences(t *testing.T) {
 	}
 }
 
-
 func TestBrowserEventLoopReportsUnhandledRejectionOnlyWhenNotCanceled(t *testing.T) {
 	runtime := headlessjs.New()
 	loop := &browserEventLoop{}
@@ -13811,7 +14737,6 @@ func TestBrowserUnhandledPromiseRejectionHandlerOptionValidationAndWiring(t *tes
 		t.Fatalf("handler calls during setup = %d, want 0", calls)
 	}
 }
-
 
 func TestParserScriptSessionIsolatesUnhandledPromiseHandlerPanic(t *testing.T) {
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-promise-isolation-test")
@@ -13899,18 +14824,18 @@ func TestParserScriptSessionBoundsUnhandledPromiseHandlerPanicDiagnostics(t *tes
 
 func TestBrowserEventLoopCloseReleasesRetainedRuntimeState(t *testing.T) {
 	loop := &browserEventLoop{
-		tasks: []func(context.Context) error{func(context.Context) error { return nil }},
-		microtasks: []func(context.Context) error{func(context.Context) error { return nil }},
-		runRuntimeJobs: func() {},
-		reportedErrors: []error{context.Canceled},
-		pendingPromiseRejections: map[*headlessjs.Promise]headlessjs.Value{nil: headlessjs.Undefined()},
-		pendingPromiseRejectionOrder: []*headlessjs.Promise{nil},
+		tasks:                           []func(context.Context) error{func(context.Context) error { return nil }},
+		microtasks:                      []func(context.Context) error{func(context.Context) error { return nil }},
+		runRuntimeJobs:                  func() {},
+		reportedErrors:                  []error{context.Canceled},
+		pendingPromiseRejections:        map[*headlessjs.Promise]headlessjs.Value{nil: headlessjs.Undefined()},
+		pendingPromiseRejectionOrder:    []*headlessjs.Promise{nil},
 		pendingHandledPromiseRejections: []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
-		reportedPromiseRejections: map[*headlessjs.Promise]headlessjs.Value{nil: headlessjs.Undefined()},
-		handledPromiseSet: map[*headlessjs.Promise]struct{}{nil: {}},
-		unhandledPromiseRejections: []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
-		handledPromiseRejections: []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
-		dispatchPromiseRejection: func(string, browserPromiseRejection) bool { return false },
+		reportedPromiseRejections:       map[*headlessjs.Promise]headlessjs.Value{nil: headlessjs.Undefined()},
+		handledPromiseSet:               map[*headlessjs.Promise]struct{}{nil: {}},
+		unhandledPromiseRejections:      []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
+		handledPromiseRejections:        []browserPromiseRejection{{Reason: headlessjs.Undefined()}},
+		dispatchPromiseRejection:        func(string, browserPromiseRejection) bool { return false },
 		reportUnhandledPromiseRejection: func(browserPromiseRejection) {},
 	}
 	loop.close()
@@ -13940,7 +14865,6 @@ func TestBrowserEventLoopCloseReleasesRetainedRuntimeState(t *testing.T) {
 	}
 }
 
-
 func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 	started := make(chan struct{})
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 55, nil)
@@ -13949,8 +14873,8 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 	}
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 		generation: 55,
-		id: 1,
-		kind: "blocking-shutdown",
+		id:         1,
+		kind:       "blocking-shutdown",
 		apply: func(runtime *headlessjs.Runtime, _ any, _ error) {
 			close(started)
 			_, _ = runtime.RunString("while (true) {}")
@@ -13973,10 +14897,10 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 			defer producers.Done()
 			err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 				generation: 55,
-				id: id,
-				kind: "pending-shutdown",
-				data: &struct{ value int }{value: int(id)},
-				apply: func(*headlessjs.Runtime, any, error) { applied.Add(1) },
+				id:         id,
+				kind:       "pending-shutdown",
+				data:       &struct{ value int }{value: int(id)},
+				apply:      func(*headlessjs.Runtime, any, error) { applied.Add(1) },
 			})
 			if err != nil && !errors.Is(err, errPageRuntimeOwnerCompletionQueueFull) &&
 				!errors.Is(err, errPageRuntimeOwnerClosed) {
@@ -14010,7 +14934,6 @@ func TestPageRuntimeOwnerShutdownDrainsPendingHostCompletions(t *testing.T) {
 	}
 }
 
-
 func TestFetchResourceBatchRejectsCancellationDuringCapabilityCheck(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil {
@@ -14019,8 +14942,8 @@ func TestFetchResourceBatchRejectsCancellationDuringCapabilityCheck(t *testing.T
 	baseFetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
 	fetcher := &gatedConcurrentScriptTestFetcher{
 		concurrentScriptTestFetcher: baseFetcher,
-		supportsEntered: make(chan struct{}),
-		supportsRelease: make(chan struct{}),
+		supportsEntered:             make(chan struct{}),
+		supportsRelease:             make(chan struct{}),
 	}
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/one.png"}, Kind: ResourceKindImage},
@@ -14082,7 +15005,7 @@ func TestFetchResourceBatchDiscardsLateResponsesAfterCancellation(t *testing.T) 
 			ignoreCancellation := make(map[string]bool, len(paths))
 			for i, path := range paths {
 				requests[i] = ResourceRequest{
-					URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: path},
+					URL:  &url.URL{Scheme: base.Scheme, Host: base.Host, Path: path},
 					Kind: ResourceKindImage,
 				}
 				ignoreCancellation[path] = true
@@ -14096,7 +15019,7 @@ func TestFetchResourceBatchDiscardsLateResponsesAfterCancellation(t *testing.T) 
 				}
 			}()
 			fetcher := &concurrentScriptTestFetcher{
-				fetchRelease: release,
+				fetchRelease:       release,
 				ignoreCancellation: ignoreCancellation,
 			}
 			ctx, cancel := context.WithCancel(context.Background())
@@ -14150,7 +15073,7 @@ func TestFetchResourceBatchSkipsConcurrencyNegotiationForSingleRequest(t *testin
 		bodies: map[string][]byte{"/only.png": []byte("image")},
 	}
 	requests := []ResourceRequest{{
-		URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/only.png"},
+		URL:  &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/only.png"},
 		Kind: ResourceKindImage,
 	}}
 	results := fetchResourceBatch(context.Background(), fetcher, requests, 1024, NewResourceBudget(1024))
@@ -14172,13 +15095,15 @@ func TestFetchResourceBatchSkipsConcurrencyNegotiationForSingleRequest(t *testin
 
 func TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder(t *testing.T) {
 	base, err := url.Parse("https://example.test")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	requests := make([]ResourceRequest, 9)
 	delays := make(map[string]time.Duration, len(requests))
 	for i := range requests {
 		path := fmt.Sprintf("/image-%02d.png", i)
 		requests[i] = ResourceRequest{
-			URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: path},
+			URL:  &url.URL{Scheme: base.Scheme, Host: base.Host, Path: path},
 			Kind: ResourceKindImage, Order: i,
 		}
 		delays[path] = 25 * time.Millisecond
@@ -14195,8 +15120,12 @@ func TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder(t *testing.T)
 		t.Fatalf("maximum concurrent fetches = %d, limit = %d", maxActive, maxConcurrentSubresourceFetches)
 	}
 	for i, result := range results {
-		if result.err != nil { t.Fatalf("fetch result %d: %v", i, result.err) }
-		if result.response == nil { t.Fatalf("fetch result %d is nil", i) }
+		if result.err != nil {
+			t.Fatalf("fetch result %d: %v", i, result.err)
+		}
+		if result.response == nil {
+			t.Fatalf("fetch result %d is nil", i)
+		}
 		if got, want := result.response.Request.URL.Path, requests[i].URL.Path; got != want {
 			t.Fatalf("result[%d] URL = %q, want %q", i, got, want)
 		}
@@ -14206,10 +15135,11 @@ func TestFetchResourceBatchUsesBoundedConcurrencyAndPreservesOrder(t *testing.T)
 	}
 }
 
-
 func TestFetchResourceBatchPreservesSlotsWhenSomeConcurrentFetchesFail(t *testing.T) {
 	baseURL, err := url.Parse("https://example.test")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: baseURL.Scheme, Host: baseURL.Host, Path: "/slow.js"}, Kind: ResourceKindClassicScript},
 		{URL: &url.URL{Scheme: baseURL.Scheme, Host: baseURL.Host, Path: "/failed.js"}, Kind: ResourceKindClassicScript},
@@ -14229,7 +15159,9 @@ func TestFetchResourceBatchPreservesSlotsWhenSomeConcurrentFetchesFail(t *testin
 	}
 	budget := NewResourceBudget(64)
 	results := fetchResourceBatch(context.Background(), fetcher, requests, 16, budget)
-	if len(results) != len(requests) { t.Fatalf("result count = %d, want %d", len(results), len(requests)) }
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
 	if results[0].err != nil || results[0].response == nil || string(results[0].response.Body) != "slow" {
 		t.Fatalf("slow result = (%#v, %v), want successful slow response", results[0].response, results[0].err)
 	}
@@ -14241,7 +15173,9 @@ func TestFetchResourceBatchPreservesSlotsWhenSomeConcurrentFetchesFail(t *testin
 	}
 	for i, want := range []string{"/slow.js", "/fast.js"} {
 		index := i
-		if i == 1 { index = 2 }
+		if i == 1 {
+			index = 2
+		}
 		if got := results[index].response.Request.URL.Path; got != want {
 			t.Errorf("result[%d] request path = %q, want %q", index, got, want)
 		}
@@ -14252,14 +15186,16 @@ func TestFetchResourceBatchPreservesSlotsWhenSomeConcurrentFetchesFail(t *testin
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Errorf("active fetches after batch = %d, want 0", active) }
+	if active != 0 {
+		t.Errorf("active fetches after batch = %d, want 0", active)
+	}
 }
-
-
 
 func TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending(t *testing.T) {
 	base, err := url.Parse("https://example.test")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/completed.js"}, Kind: ResourceKindClassicScript},
 		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/pending-one.js"}, Kind: ResourceKindClassicScript},
@@ -14272,13 +15208,13 @@ func TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending
 	completed := make(chan string, len(requests))
 	fetcher := &concurrentScriptTestFetcher{
 		delays: map[string]time.Duration{
-			"/completed.js": time.Millisecond,
-			"/pending-one.js": time.Hour,
-			"/pending-two.js": time.Hour,
+			"/completed.js":     time.Millisecond,
+			"/pending-one.js":   time.Hour,
+			"/pending-two.js":   time.Hour,
 			"/pending-three.js": time.Hour,
-			"/queued.js": time.Hour,
+			"/queued.js":        time.Hour,
 		},
-		bodies: map[string][]byte{"/completed.js": []byte("done")},
+		bodies:         map[string][]byte{"/completed.js": []byte("done")},
 		fetchCompleted: completed,
 	}
 	budget := NewResourceBudget(64)
@@ -14287,7 +15223,10 @@ func TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending
 
 	select {
 	case path := <-completed:
-		if path != "/completed.js" { cancel(); t.Fatalf("first completed path = %q, want /completed.js", path) }
+		if path != "/completed.js" {
+			cancel()
+			t.Fatalf("first completed path = %q, want /completed.js", path)
+		}
 	case <-time.After(time.Second):
 		cancel()
 		t.Fatal("successful request did not complete before cancellation")
@@ -14300,7 +15239,9 @@ func TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending
 	case <-time.After(time.Second):
 		t.Fatal("batch did not drain workers after cancellation")
 	}
-	if len(results) != len(requests) { t.Fatalf("result count = %d, want %d", len(results), len(requests)) }
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
 	for i, result := range results {
 		if !errors.Is(result.err, context.Canceled) {
 			t.Errorf("result %d error = %v, want context.Canceled", i, result.err)
@@ -14315,10 +15256,10 @@ func TestFetchResourceBatchCancellationDiscardsCompletedResultsAndCancelsPending
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Errorf("active fetches after canceled batch = %d, want 0", active) }
+	if active != 0 {
+		t.Errorf("active fetches after canceled batch = %d, want 0", active)
+	}
 }
-
-
 
 type emptyResponseResourceFetcher struct {
 	concurrent bool
@@ -14362,18 +15303,18 @@ type valueResourceFetcher struct {
 func (f valueResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
 	*f.calls++
 	return &ResourceResponse{
-		Request: request,
-		FinalURL: cloneURL(request.URL),
+		Request:    request,
+		FinalURL:   cloneURL(request.URL),
 		StatusCode: http.StatusOK,
-		Header: make(http.Header),
-		Body: []byte("value-fetcher"),
+		Header:     make(http.Header),
+		Body:       []byte("value-fetcher"),
 	}, nil
 }
 
 type valueConcurrentResourceFetcher struct {
-	calls *atomic.Int32
+	calls           *atomic.Int32
 	capabilityCalls *atomic.Int32
-	failures map[string]error
+	failures        map[string]error
 	budgetOverrides map[string]*ResourceBudget
 }
 
@@ -14398,11 +15339,11 @@ func (f valueConcurrentResourceFetcher) Fetch(_ context.Context, request Resourc
 		return nil, errResourceBudgetExceeded
 	}
 	return &ResourceResponse{
-		Request: request,
-		FinalURL: cloneURL(request.URL),
+		Request:    request,
+		FinalURL:   cloneURL(request.URL),
 		StatusCode: http.StatusOK,
-		Header: make(http.Header),
-		Body: body,
+		Header:     make(http.Header),
+		Body:       body,
 	}, nil
 }
 
@@ -14417,11 +15358,11 @@ func (f valueLateConcurrentResourceFetcher) Fetch(_ context.Context, request Res
 	f.started <- struct{}{}
 	<-f.release // Deliberately return after cancellation to exercise batch cleanup.
 	return &ResourceResponse{
-		Request: request,
-		FinalURL: cloneURL(request.URL),
+		Request:    request,
+		FinalURL:   cloneURL(request.URL),
 		StatusCode: http.StatusOK,
-		Header: make(http.Header),
-		Body: []byte("late-value-response"),
+		Header:     make(http.Header),
+		Body:       []byte("late-value-response"),
 	}, nil
 }
 
@@ -14481,10 +15422,10 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	secondChild := newChildResourceBudget(1024, parent)
 	var calls, capabilityCalls atomic.Int32
 	fetcher := valueConcurrentResourceFetcher{
-		calls: &calls,
+		calls:           &calls,
 		capabilityCalls: &capabilityCalls,
 		budgetOverrides: map[string]*ResourceBudget{
-			"/first": firstChild,
+			"/first":  firstChild,
 			"/second": secondChild,
 		},
 	}
@@ -14592,11 +15533,11 @@ func TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot(t *t
 
 func TestResourceBudgetConcurrentSiblingLocalExhaustionPreservesSharedCapacity(t *testing.T) {
 	const (
-		rootLimit = int64(100)
-		narrowLimit = int64(10)
-		wideLimit = int64(90)
+		rootLimit     = int64(100)
+		narrowLimit   = int64(10)
+		wideLimit     = int64(90)
 		narrowWorkers = 40
-		wideWorkers = 120
+		wideWorkers   = 120
 	)
 	root := NewResourceBudget(rootLimit)
 	narrowBranch := newChildResourceBudget(narrowLimit, root)
@@ -14659,8 +15600,8 @@ func TestResourceBudgetConcurrentSiblingLocalExhaustionPreservesSharedCapacity(t
 
 func TestResourceBudgetConcurrentVariableSizeReservationsKeepHierarchyAccounting(t *testing.T) {
 	const (
-		rootLimit = int64(101)
-		branchLimit = int64(73)
+		rootLimit        = int64(101)
+		branchLimit      = int64(73)
 		workersPerBranch = 256
 	)
 	root := NewResourceBudget(rootLimit)
@@ -14756,7 +15697,7 @@ func TestResourceBudgetConcurrentVariableSizeReservationsKeepHierarchyAccounting
 
 func TestResourceBudgetConcurrentDirectAndNestedReservationsShareRootCapacity(t *testing.T) {
 	const (
-		rootLimit = int64(97)
+		rootLimit        = int64(97)
 		workersPerSource = 128
 	)
 	root := NewResourceBudget(rootLimit)
@@ -15017,11 +15958,11 @@ func TestFetchResourceBatchChildLocalBudgetRejectionDoesNotConsumeParentCapacity
 	admittedChild := newChildResourceBudget(1024, parent)
 	var calls, capabilityCalls atomic.Int32
 	fetcher := valueConcurrentResourceFetcher{
-		calls: &calls,
+		calls:           &calls,
 		capabilityCalls: &capabilityCalls,
 		budgetOverrides: map[string]*ResourceBudget{
 			"/too-large-for-child": rejectedChild,
-			"/admitted": admittedChild,
+			"/admitted":            admittedChild,
 		},
 	}
 
@@ -15119,9 +16060,9 @@ func TestFetchResourceBatchPreservesValueConcurrentFetcherErrors(t *testing.T) {
 	expectedFailure := errors.New("value concurrent fetch failed")
 	var calls, capabilityCalls atomic.Int32
 	fetcher := valueConcurrentResourceFetcher{
-		calls: &calls,
+		calls:           &calls,
 		capabilityCalls: &capabilityCalls,
-		failures: map[string]error{"/failure": expectedFailure},
+		failures:        map[string]error{"/failure": expectedFailure},
 	}
 	results := fetchResourceBatch(context.Background(), fetcher, requests, 1024, NewResourceBudget(1024))
 	if got := calls.Load(); got != int32(len(requests)) {
@@ -15224,7 +16165,7 @@ func TestFetchResourceBatchRejectsNilAbleFetcherImplementations(t *testing.T) {
 		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/two"}, Kind: ResourceKindImage},
 	}
 	fetchers := []struct {
-		name string
+		name    string
 		fetcher ResourceFetcher
 	}{
 		{name: "channel", fetcher: nilChannelResourceFetcher(nil)},
@@ -15310,31 +16251,40 @@ func TestFetchResourceBatchRejectsNilContext(t *testing.T) {
 
 func TestFetchResourceBatchRejectsEmptyFetcherResponses(t *testing.T) {
 	base, err := url.Parse("https://example.test")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/one"}, Kind: ResourceKindImage},
 		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/two"}, Kind: ResourceKindImage},
 	}
 	for _, concurrent := range []bool{false, true} {
 		name := "sequential"
-		if concurrent { name = "concurrent" }
+		if concurrent {
+			name = "concurrent"
+		}
 		t.Run(name, func(t *testing.T) {
 			results := fetchResourceBatch(context.Background(), &emptyResponseResourceFetcher{concurrent: concurrent}, requests, 1024, NewResourceBudget(1024))
-			if len(results) != len(requests) { t.Fatalf("result count = %d, want %d", len(results), len(requests)) }
+			if len(results) != len(requests) {
+				t.Fatalf("result count = %d, want %d", len(results), len(requests))
+			}
 			for i, result := range results {
 				if !errors.Is(result.err, errResourceFetcherEmptyResponse) {
 					t.Errorf("result %d error = %v, want errResourceFetcherEmptyResponse", i, result.err)
 				}
-				if result.response != nil { t.Errorf("result %d unexpectedly returned response: %#v", i, result.response) }
+				if result.response != nil {
+					t.Errorf("result %d unexpectedly returned response: %#v", i, result.response)
+				}
 			}
 		})
 	}
 }
 
-
 func TestFetchResourceBatchFallsBackToSequentialFetcher(t *testing.T) {
 	base, err := url.Parse("https://example.test")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	fetcher := &recordingScriptFetcher{}
 	requests := []ResourceRequest{
 		{URL: base, Kind: ResourceKindImage},
@@ -15355,7 +16305,9 @@ func TestFetchResourceBatchMarksUnstartedWorkCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	base, err := url.Parse("https://example.test")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	requests := []ResourceRequest{
 		{URL: base, Kind: ResourceKindImage},
 		{URL: &url.URL{Scheme: base.Scheme, Host: base.Host, Path: "/second"}, Kind: ResourceKindImage},
@@ -15368,12 +16320,11 @@ func TestFetchResourceBatchMarksUnstartedWorkCanceled(t *testing.T) {
 	}
 }
 
-
-
-
 func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 79, nil)
-	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
 	started := make(chan struct{})
 	release := make(chan struct{})
 	operationDone := make(chan error, 1)
@@ -15385,7 +16336,11 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 		})
 		operationDone <- runErr
 	}()
-	select { case <-started: case <-time.After(time.Second): t.Fatal("Runtime owner operation did not start") }
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner operation did not start")
+	}
 	var applied atomic.Bool
 	discarded := make(chan error, 1)
 	reentrantEnqueue := make(chan error, 1)
@@ -15400,29 +16355,59 @@ func TestPageRuntimeOwnerCloseDrainsQueuedHostCompletions(t *testing.T) {
 			})
 		},
 	}
-	if err := owner.enqueueHostCompletion(completion); err != nil { t.Fatalf("enqueue completion: %v", err) }
+	if err := owner.enqueueHostCompletion(completion); err != nil {
+		t.Fatalf("enqueue completion: %v", err)
+	}
 	closed := make(chan struct{})
 	go func() { owner.close(); close(closed) }()
 	deadline := time.After(time.Second)
-	for !isClosed(owner.stop) { select { case <-deadline: t.Fatal("owner close did not signal stop"); default: time.Sleep(time.Millisecond) } }
+	for !isClosed(owner.stop) {
+		select {
+		case <-deadline:
+			t.Fatal("owner close did not signal stop")
+		default:
+			time.Sleep(time.Millisecond)
+		}
+	}
 	close(release)
-	select { case err := <-operationDone: if err != nil { t.Fatalf("owner operation: %v", err) }; case <-time.After(time.Second): t.Fatal("owner operation did not finish") }
-	select { case <-closed: case <-time.After(time.Second): t.Fatal("owner close deadlocked while invoking a reentrant discard callback") }
+	select {
+	case err := <-operationDone:
+		if err != nil {
+			t.Fatalf("owner operation: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("owner operation did not finish")
+	}
+	select {
+	case <-closed:
+	case <-time.After(time.Second):
+		t.Fatal("owner close deadlocked while invoking a reentrant discard callback")
+	}
 	select {
 	case discardErr := <-discarded:
-		if !errors.Is(discardErr, errPageRuntimeOwnerClosed) { t.Fatalf("discard error = %v, want owner closed", discardErr) }
+		if !errors.Is(discardErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("discard error = %v, want owner closed", discardErr)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("queued completion discard callback was not invoked")
 	}
 	select {
 	case enqueueErr := <-reentrantEnqueue:
-		if !errors.Is(enqueueErr, errPageRuntimeOwnerClosed) { t.Fatalf("reentrant enqueue error = %v, want owner closed", enqueueErr) }
+		if !errors.Is(enqueueErr, errPageRuntimeOwnerClosed) {
+			t.Fatalf("reentrant enqueue error = %v, want owner closed", enqueueErr)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("discard callback did not finish its reentrant enqueue")
 	}
-	if applied.Load() { t.Fatal("queued completion was applied after shutdown began") }
-	if got := len(owner.completions); got != 0 { t.Fatalf("pending completion queue length = %d, want 0", got) }
-	if err := owner.enqueueHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerClosed) { t.Fatalf("enqueue after close error = %v, want owner closed", err) }
+	if applied.Load() {
+		t.Fatal("queued completion was applied after shutdown began")
+	}
+	if got := len(owner.completions); got != 0 {
+		t.Fatalf("pending completion queue length = %d, want 0", got)
+	}
+	if err := owner.enqueueHostCompletion(completion); !errors.Is(err, errPageRuntimeOwnerClosed) {
+		t.Fatalf("enqueue after close error = %v, want owner closed", err)
+	}
 }
 func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *testing.T) {
 	releaseByPath := map[string]chan struct{}{
@@ -15431,17 +16416,24 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 		"/fast-c.js": make(chan struct{}),
 	}
 	var releaseOnce sync.Once
-	releaseAll := func() { releaseOnce.Do(func() {
-		for _, release := range releaseByPath { close(release) }
-	}) }
+	releaseAll := func() {
+		releaseOnce.Do(func() {
+			for _, release := range releaseByPath {
+				close(release)
+			}
+		})
+	}
 	defer releaseAll()
 	fetchReleases := make(map[string]<-chan struct{}, len(releaseByPath))
-	for path, release := range releaseByPath { fetchReleases[path] = release }
-	fetcher := &concurrentScriptTestFetcher{fetchReleaseByPath: fetchReleases}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
+	for path, release := range releaseByPath {
+		fetchReleases[path] = release
 	}
+	fetcher := &concurrentScriptTestFetcher{fetchReleaseByPath: fetchReleases}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1011, nil)
-	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 
 	entered := make(chan struct{})
@@ -15465,14 +16457,20 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
 		{src: "/fast-a.js", order: 0}, {src: "/fast-b.js", order: 1}, {src: "/fast-c.js", order: 2},
 	}, baseURL, NewResourceBudget(1024), 1024)
-	if err != nil { close(release); owner.close(); t.Fatalf("start async fetches: %v", err) }
+	if err != nil {
+		close(release)
+		owner.close()
+		t.Fatalf("start async fetches: %v", err)
+	}
 
 	deadline := time.After(time.Second)
 	for {
 		fetcher.mu.Lock()
 		started := len(fetcher.fetchStartedPaths)
 		fetcher.mu.Unlock()
-		if started == len(releaseByPath) { break }
+		if started == len(releaseByPath) {
+			break
+		}
 		select {
 		case <-deadline:
 			close(release)
@@ -15503,7 +16501,9 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 	close(release)
 	select {
 	case err := <-requestDone:
-		if err != nil { t.Fatalf("blocking Runtime owner request: %v", err) }
+		if err != nil {
+			t.Fatalf("blocking Runtime owner request: %v", err)
+		}
 	case <-time.After(time.Second):
 		t.Fatal("blocking Runtime owner request did not finish")
 	}
@@ -15516,7 +16516,9 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 	for i := 0; i < 3; i++ {
 		select {
 		case result, open := <-results:
-			if !open { t.Fatal("async results closed before delivering every queued fetch") }
+			if !open {
+				t.Fatal("async results closed before delivering every queued fetch")
+			}
 			if !errors.Is(result.err, errPageRuntimeOwnerClosed) {
 				t.Fatalf("async completion error for %s = %v, want Runtime owner closed", result.script.src, result.err)
 			}
@@ -15525,25 +16527,34 @@ func TestStartAsyncScriptResourceFetchesDeliversWhenOwnerClosesAfterEnqueue(t *t
 			t.Fatal("one or more queued async fetch results were lost when Runtime owner closed")
 		}
 	}
-	if len(seen) != 3 { t.Fatalf("distinct async results delivered = %d, want 3", len(seen)) }
-	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
+	if len(seen) != 3 {
+		t.Fatalf("distinct async results delivered = %d, want 3", len(seen))
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("fetch coordinator: %v", err)
+	}
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Fatalf("active fetch workers after owner shutdown = %d, want 0", active) }
+	if active != 0 {
+		t.Fatalf("active fetch workers after owner shutdown = %d, want 0", active)
+	}
 }
 
 func TestStartAsyncScriptResourceFetchesReportsClosedRuntimeOwner(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{"/fast.js": 10 * time.Millisecond}}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 78, nil)
-	if err != nil { t.Fatalf("create Runtime owner: %v", err) }
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	results, done, err := page.startAsyncScriptResourceFetches(context.Background(), owner, []pageScript{
 		{src: "/fast.js", order: 0},
 	}, baseURL, NewResourceBudget(1024), 1024)
-	if err != nil { t.Fatalf("start async fetches: %v", err) }
+	if err != nil {
+		t.Fatalf("start async fetches: %v", err)
+	}
 	owner.close()
 	select {
 	case result := <-results:
@@ -15553,7 +16564,9 @@ func TestStartAsyncScriptResourceFetchesReportsClosedRuntimeOwner(t *testing.T) 
 	case <-time.After(time.Second):
 		t.Fatal("closed Runtime owner did not release async script fetch result")
 	}
-	if err := <-done; err != nil { t.Fatalf("fetch coordinator: %v", err) }
+	if err := <-done; err != nil {
+		t.Fatalf("fetch coordinator: %v", err)
+	}
 }
 
 func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
@@ -15569,27 +16582,41 @@ func TestExecuteDocumentScriptsRecoversInvalidExternalScriptURL(t *testing.T) {
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-invalid-script-url-test")
 	page.pipeline.fetcher = &recordingScriptFetcher{}
 	candidate, err := newNavigationCandidate(context.Background(), 1010)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1010)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1010, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts after invalid URL: %v", err) }
-	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
-	if errorEvents != 1 { t.Fatalf("invalid-URL error events = %d, want 1", errorEvents) }
+	if err != nil {
+		t.Fatalf("execute document scripts after invalid URL: %v", err)
+	}
+	if owner != session.owner {
+		t.Fatal("document scripts returned a different Runtime owner")
+	}
+	if errorEvents != 1 {
+		t.Fatalf("invalid-URL error events = %d, want 1", errorEvents)
+	}
 	if len(candidate.scripts) != 1 || candidate.scripts[0].Source != "globalThis.afterInvalidScriptURL = true" {
 		t.Fatalf("successful scripts after invalid URL = %#v", candidate.scripts)
 	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("afterInvalidScriptURL").ToBoolean(), nil
 	})
-	if err != nil { t.Fatalf("read later script state: %v", err) }
-	if !value.(bool) { t.Fatal("later script did not execute after invalid external URL") }
+	if err != nil {
+		t.Fatalf("read later script state: %v", err)
+	}
+	if !value.(bool) {
+		t.Fatal("later script did not execute after invalid external URL")
+	}
 }
 
 func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *testing.T) {
@@ -15612,33 +16639,47 @@ func TestExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling(t *
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsRecoversInvalidAsyncScriptURLAlongsideSibling")
 	page.pipeline = pagePipeline{fetcher: fetcher}
 	candidate, err := newNavigationCandidate(context.Background(), 1011)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1011)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var errorEvents int
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { errorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1011, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts with invalid async URL: %v", err) }
-	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
-	if errorEvents != 1 { t.Fatalf("invalid async URL error events = %d, want 1", errorEvents) }
+	if err != nil {
+		t.Fatalf("execute document scripts with invalid async URL: %v", err)
+	}
+	if owner != session.owner {
+		t.Fatal("document scripts returned a different Runtime owner")
+	}
+	if errorEvents != 1 {
+		t.Fatalf("invalid async URL error events = %d, want 1", errorEvents)
+	}
 	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL.Path != "/good-async.js" {
 		t.Fatalf("successful async scripts = %#v", candidate.scripts)
 	}
 	value, err := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 		return runtime.Get("afterInvalidAsyncURL").ToBoolean(), nil
 	})
-	if err != nil { t.Fatalf("read sibling async script state: %v", err) }
-	if !value.(bool) { t.Fatal("valid async sibling did not execute after invalid URL") }
+	if err != nil {
+		t.Fatalf("read sibling async script state: %v", err)
+	}
+	if !value.(bool) {
+		t.Fatal("valid async sibling did not execute after invalid URL")
+	}
 }
 
 func TestIsRecoverableClassicScriptFailureSeparatesScriptAndNavigationErrors(t *testing.T) {
 	tests := []struct {
 		name string
-		err error
+		err  error
 		want bool
 	}{
 		{name: "network failure", err: errors.New("connection reset"), want: true},
@@ -15701,19 +16742,29 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-ExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure")
 	page.pipeline = pagePipeline{fetcher: fetcher}
 	candidate, err := newNavigationCandidate(context.Background(), 1012)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1012)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	var badErrorEvents int
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value { badErrorEvents++; return headlessjs.Undefined() })
 
 	owner, err := page.executeDocumentScripts(context.Background(), doc, baseURL, 1012, candidate, session)
-	if err != nil { t.Fatalf("execute document scripts after async HTTP error: %v", err) }
-	if owner != session.owner { t.Fatal("document scripts returned a different Runtime owner") }
-	if badErrorEvents != 1 { t.Fatalf("HTTP-failed async script error events = %d, want 1", badErrorEvents) }
+	if err != nil {
+		t.Fatalf("execute document scripts after async HTTP error: %v", err)
+	}
+	if owner != session.owner {
+		t.Fatal("document scripts returned a different Runtime owner")
+	}
+	if badErrorEvents != 1 {
+		t.Fatalf("HTTP-failed async script error events = %d, want 1", badErrorEvents)
+	}
 	if len(candidate.scripts) != 1 || candidate.scripts[0].Record.SourceURL.Path != "/good-status.js" {
 		t.Fatalf("successful async scripts = %#v, want only /good-status.js", candidate.scripts)
 	}
@@ -15725,10 +16776,16 @@ func TestExecuteDocumentScriptsContinuesAfterAsyncHTTPStatusFailure(t *testing.T
 			asyncSibling != nil && asyncSibling.ToBoolean(),
 		}, nil
 	})
-	if err != nil { t.Fatalf("read async HTTP sibling state: %v", err) }
+	if err != nil {
+		t.Fatalf("read async HTTP sibling state: %v", err)
+	}
 	states := value.([]bool)
-	if states[0] { t.Fatal("script with unsuccessful HTTP status executed") }
-	if !states[1] { t.Fatal("valid async sibling did not execute after HTTP status failure") }
+	if states[0] {
+		t.Fatal("script with unsuccessful HTTP status executed")
+	}
+	if !states[1] {
+		t.Fatal("valid async sibling did not execute after HTTP status failure")
+	}
 }
 
 func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testing.T) {
@@ -15744,7 +16801,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	fetcher := &concurrentStatusScriptTestFetcher{
 		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{
 			delays: map[string]time.Duration{
-				"/bad-async.js": 15 * time.Millisecond,
+				"/bad-async.js":  15 * time.Millisecond,
 				"/slow-defer.js": 180 * time.Millisecond,
 			},
 			bodies: map[string][]byte{
@@ -15758,7 +16815,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External {
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}
 			if execution.Record.SourceURL.Path == "/slow-defer.js" && badErrorEvents != 1 {
 				return fmt.Errorf("deferred script began before async HTTP error was dispatched: %d", badErrorEvents)
 			}
@@ -15766,7 +16825,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		}),
 	}
 	candidate, err := newNavigationCandidate(context.Background(), 1013)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	listener := newScriptTextNode(`globalThis.lifecycle = []; document.addEventListener("DOMContentLoaded", function() { lifecycle.push("DOMContentLoaded"); });`)
 	bad := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/bad-async.js"}, {Key: "async", Val: ""}}}
@@ -15780,7 +16841,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	session, err := page.newParserScriptExecutionSession(doc, baseURL, 1013)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	installScriptOnErrorHandler(t, session, bad, func(headlessjs.FunctionCall) headlessjs.Value {
@@ -15799,7 +16862,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 
 	type executionResult struct {
 		owner *pageRuntimeOwner
-		err error
+		err   error
 	}
 	executionDone := make(chan executionResult, 1)
 	go func() {
@@ -15810,20 +16873,26 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	select {
 	case result := <-executionDone:
 		owner = result.owner
-		if result.err != nil { t.Fatalf("execute document scripts: %v", result.err) }
+		if result.err != nil {
+			t.Fatalf("execute document scripts: %v", result.err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatalf("executeDocumentScripts stalled while pumping async HTTP failure during deferred fetch\n%s", diagnostics("executeDocumentScripts"))
 	}
-	if badErrorEvents != 1 { t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents) }
+	if badErrorEvents != 1 {
+		t.Fatalf("async HTTP error events = %d, want 1", badErrorEvents)
+	}
 	type lifecycleResult struct {
 		value any
-		err error
+		err   error
 	}
 	lifecycleDone := make(chan lifecycleResult, 1)
 	go func() {
 		value, readErr := owner.do(context.Background(), func(runtime *headlessjs.Runtime) (any, error) {
 			result, runErr := runtime.RunString(`lifecycle.join("|")`)
-			if runErr != nil { return nil, runErr }
+			if runErr != nil {
+				return nil, runErr
+			}
 			return result.String(), nil
 		})
 		lifecycleDone <- lifecycleResult{value: value, err: readErr}
@@ -15832,7 +16901,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 	select {
 	case result := <-lifecycleDone:
 		value = result.value
-		if result.err != nil { t.Fatalf("read lifecycle order: %v", result.err) }
+		if result.err != nil {
+			t.Fatalf("read lifecycle order: %v", result.err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatalf("Runtime owner stalled while reading lifecycle order after deferred fetch\n%s", diagnostics("lifecycle-read"))
 	}
@@ -15840,7 +16911,6 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringDeferredFetch(t *testi
 		t.Fatalf("lifecycle order = %q, want %q", got, want)
 	}
 }
-
 
 func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T) {
 	// Repeatedly release the Runtime owner and begin shutdown at the same
@@ -15852,8 +16922,7 @@ func TestStartAsyncScriptResourceFetchesRacesOwnerApplyAndShutdown(t *testing.T)
 			fetchStarted: make(chan struct{}),
 			fetchRelease: fetchRelease,
 		}
-		page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+		page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 		owner, err := newPageRuntimeOwnerForGeneration(context.Background(), uint64(1100+iteration), nil)
 		if err != nil {
 			t.Fatalf("iteration %d: create Runtime owner: %v", iteration, err)
@@ -15979,14 +17048,12 @@ func TestNavigationPhaseStringNames(t *testing.T) {
 	}
 }
 
-
-
 // TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch
 // verifies that a ready async script runs while the navigation waits for a
 // later parser-blocking external script, without advancing parser completion.
 func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{delays: map[string]time.Duration{
-		"/async.js": 15 * time.Millisecond,
+		"/async.js":    15 * time.Millisecond,
 		"/blocking.js": 180 * time.Millisecond,
 	}}
 	var mu sync.Mutex
@@ -15995,7 +17062,9 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External {
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}
 			mu.Lock()
 			executed = append(executed, execution.Record.SourceURL.Path)
 			mu.Unlock()
@@ -16053,7 +17122,6 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringParserBlockingFetch(t *
 	}
 }
 
-
 // TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch
 // verifies recoverable async failures are dispatched while a required
 // parser-blocking external script is still being fetched.
@@ -16061,7 +17129,7 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	fetcher := &concurrentStatusScriptTestFetcher{
 		concurrentScriptTestFetcher: &concurrentScriptTestFetcher{
 			delays: map[string]time.Duration{
-				"/bad-async.js": 15 * time.Millisecond,
+				"/bad-async.js":     15 * time.Millisecond,
 				"/slow-blocking.js": 180 * time.Millisecond,
 			},
 			bodies: map[string][]byte{
@@ -16075,7 +17143,9 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External {
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}
 			if execution.Record.SourceURL.Path == "/slow-blocking.js" && badErrorEvents != 1 {
 				return fmt.Errorf("parser-blocking script began before async HTTP error was dispatched: %d", badErrorEvents)
 			}
@@ -16144,7 +17214,6 @@ func TestExecuteDocumentScriptsPumpsAsyncHTTPFailureDuringParserBlockingFetch(t 
 	}
 }
 
-
 // TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringParserBlockingFetch
 // verifies script exceptions are isolated and error-listener microtasks are
 // checkpointed before the waiting parser-blocking script executes.
@@ -16158,7 +17227,7 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 			"/slow-blocking.js": blockingFetchRelease,
 		},
 		bodies: map[string][]byte{
-			"/throw-async.js": []byte(`throw new Error("async boom")`),
+			"/throw-async.js":   []byte(`throw new Error("async boom")`),
 			"/slow-blocking.js": []byte(`globalThis.blockingScriptRan = true`),
 		},
 	}
@@ -16169,7 +17238,9 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
 		scriptExecutor: ScriptExecutorFunc(func(ctx context.Context, execution ScriptExecution) error {
-			if !execution.Record.External { return (headlessJSScriptExecutor{}).Execute(ctx, execution) }
+			if !execution.Record.External {
+				return (headlessJSScriptExecutor{}).Execute(ctx, execution)
+			}
 			// Script records can lack a resolved URL on error/partial pipeline paths.
 			// Keep this diagnostic test executor nil-safe instead of panicking while
 			// trying to classify the script being executed.
@@ -16183,15 +17254,21 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 			if path == "/slow-blocking.js" {
 				diagnosticPhase.Store("parser-blocking executor entered")
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
-				if !ok || runtime == nil { return errors.New("unexpected or nil runtime") }
+				if !ok || runtime == nil {
+					return errors.New("unexpected or nil runtime")
+				}
 				microtaskState := runtime.Get("asyncErrorMicrotask")
 				eventState := runtime.Get("asyncErrorEvents")
 				// Runtime.Get returns a Go nil Value for an absent global binding.
 				// Preserve both observations in the failure so the next local run
 				// distinguishes a missed error event from a missed microtask job.
 				eventCount, microtaskValue := "<missing>", "<missing>"
-				if eventState != nil { eventCount = eventState.String() }
-				if microtaskState != nil { microtaskValue = microtaskState.String() }
+				if eventState != nil {
+					eventCount = eventState.String()
+				}
+				if microtaskState != nil {
+					microtaskValue = microtaskState.String()
+				}
 				if microtaskState == nil || !microtaskState.ToBoolean() {
 					return fmt.Errorf("parser-blocking script began before async error-listener microtask (error events=%s, microtask=%s)", eventCount, microtaskValue)
 				}
@@ -16327,11 +17404,10 @@ func TestExecuteDocumentScriptsPumpsAsyncExecutionFailureAndMicrotasksDuringPars
 	}
 }
 
-
 func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
-		fetchStarted: make(chan struct{}),
-		fetchRelease: make(chan struct{}),
+		fetchStarted:   make(chan struct{}),
+		fetchRelease:   make(chan struct{}),
 		fetchCompleted: make(chan string, 1),
 		bodies: map[string][]byte{
 			"/async.js": []byte(`globalThis.cancelledAsyncScriptRan = true`),
@@ -16426,14 +17502,12 @@ func TestExecuteDocumentScriptsDoesNotCommitReadyAsyncResultAfterCancellation(t 
 	}
 }
 
-
 func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
-		bodies: map[string][]byte{"/queue-full.js": []byte("globalThis.shouldNotRun = true")},
+		bodies:       map[string][]byte{"/queue-full.js": []byte("globalThis.shouldNotRun = true")},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1018, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -16465,9 +17539,9 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 		id := owner.completionSequence.Add(1)
 		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 			generation: owner.generation,
-			id: id,
-			kind: "queue-saturation-test",
-			apply: func(*headlessjs.Runtime, any, error) {},
+			id:         id,
+			kind:       "queue-saturation-test",
+			apply:      func(*headlessjs.Runtime, any, error) {},
 		}); err != nil {
 			t.Fatalf("fill completion queue at slot %d: %v", i, err)
 		}
@@ -16531,12 +17605,10 @@ func TestStartAsyncScriptResourceFetchesTreatsCompletionQueueFullAsFatal(t *test
 	owner.close()
 }
 
-
-
 func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
-		bodies: map[string][]byte{"/queue-full-navigation.js": []byte("globalThis.mustNotExecute = true")},
+		bodies:       map[string][]byte{"/queue-full-navigation.js": []byte("globalThis.mustNotExecute = true")},
 	}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-completion-queue-full-test")
 	page.pipeline.fetcher = fetcher
@@ -16584,8 +17656,8 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 	for i := 0; i < cap(session.owner.completions); i++ {
 		if err := session.owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 			generation: session.owner.generation,
-			kind: "queue-saturation-test",
-			apply: func(*headlessjs.Runtime, any, error) {},
+			kind:       "queue-saturation-test",
+			apply:      func(*headlessjs.Runtime, any, error) {},
 		}); err != nil {
 			t.Fatalf("fill completion queue at slot %d: %v", i, err)
 		}
@@ -16593,7 +17665,7 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 
 	type executionResult struct {
 		owner *pageRuntimeOwner
-		err error
+		err   error
 	}
 	executionDone := make(chan executionResult, 1)
 	go func() {
@@ -16642,7 +17714,6 @@ func TestExecuteDocumentScriptsTreatsCompletionQueueFullAsNavigationFatal(t *tes
 	}
 }
 
-
 func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1023, nil)
 	if err != nil {
@@ -16674,9 +17745,9 @@ func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 	for _, id := range []uint64{1, 256, 1, 257, 1} {
 		if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 			generation: 1023,
-			id: id,
-			kind: "dedup-window-boundary",
-			apply: func(*headlessjs.Runtime, any, error) { applied.Add(1) },
+			id:         id,
+			kind:       "dedup-window-boundary",
+			apply:      func(*headlessjs.Runtime, any, error) { applied.Add(1) },
 		}); err != nil {
 			t.Fatalf("enqueue completion %d: %v", id, err)
 		}
@@ -16708,7 +17779,6 @@ func TestPageRuntimeOwnerCompletionDeduplicationWindowBoundary(t *testing.T) {
 		t.Fatalf("completion apply count = %d, want 3 (IDs 1, 256, and 257 exactly once)", got)
 	}
 }
-
 
 func TestPageRuntimeOwnerCompletionDeduplicationNearUint64Maximum(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1024, nil)
@@ -16810,8 +17880,8 @@ func TestStartAsyncScriptResourceFetchesRejectsCancellationDuringCapabilityCheck
 	baseFetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
 	fetcher := &gatedConcurrentScriptTestFetcher{
 		concurrentScriptTestFetcher: baseFetcher,
-		supportsEntered: make(chan struct{}),
-		supportsRelease: make(chan struct{}),
+		supportsEntered:             make(chan struct{}),
+		supportsRelease:             make(chan struct{}),
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1031, nil)
@@ -16824,8 +17894,8 @@ func TestStartAsyncScriptResourceFetchesRejectsCancellationDuringCapabilityCheck
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	type startResult struct {
 		results <-chan completedScriptFetch
-		done <-chan error
-		err error
+		done    <-chan error
+		err     error
 	}
 	started := make(chan startResult, 1)
 	go func() {
@@ -16872,8 +17942,8 @@ func TestStartAsyncScriptResourceFetchesRejectsOwnerShutdownDuringCapabilityChec
 	baseFetcher := &concurrentScriptTestFetcher{fetchStarted: make(chan struct{})}
 	fetcher := &gatedConcurrentScriptTestFetcher{
 		concurrentScriptTestFetcher: baseFetcher,
-		supportsEntered: make(chan struct{}),
-		supportsRelease: make(chan struct{}),
+		supportsEntered:             make(chan struct{}),
+		supportsRelease:             make(chan struct{}),
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1032, nil)
@@ -16883,8 +17953,8 @@ func TestStartAsyncScriptResourceFetchesRejectsOwnerShutdownDuringCapabilityChec
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	type startResult struct {
 		results <-chan completedScriptFetch
-		done <-chan error
-		err error
+		done    <-chan error
+		err     error
 	}
 	started := make(chan startResult, 1)
 	go func() {
@@ -16969,10 +18039,10 @@ func TestStartAsyncScriptResourceFetchesRejectsCanceledContextBeforeStartingFetc
 
 func TestStartAsyncScriptResourceFetchesOverridesLateFetcherErrorAfterOwnerCloses(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
-		fetchStarted: make(chan struct{}),
-		fetchRelease: make(chan struct{}),
+		fetchStarted:       make(chan struct{}),
+		fetchRelease:       make(chan struct{}),
 		ignoreCancellation: map[string]bool{"/late-error.js": true},
-		failures: map[string]error{"/late-error.js": errors.New("late transport failure")},
+		failures:           map[string]error{"/late-error.js": errors.New("late transport failure")},
 	}
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1021, nil)
@@ -17172,8 +18242,7 @@ func TestStartAsyncScriptResourceFetchesDeliversCanceledFetchResult(t *testing.T
 		fetchStarted: make(chan struct{}),
 		fetchRelease: make(chan struct{}),
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1025, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -17241,8 +18310,7 @@ func TestStartAsyncScriptResourceFetchesPreservesQueuedResultAfterCancellation(t
 		fetchReleases[path] = release
 	}
 	fetcher := &concurrentScriptTestFetcher{fetchReleaseByPath: fetchReleases}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1026, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -17427,8 +18495,8 @@ func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 			defer producerGroup.Done()
 			if err := owner.enqueueNextHostCompletion(pageRuntimeHostCompletion{
 				generation: owner.generation,
-				kind: "ordered-producer",
-				apply: func(*headlessjs.Runtime, any, error) {},
+				kind:       "ordered-producer",
+				apply:      func(*headlessjs.Runtime, any, error) {},
 			}); err != nil {
 				producerErrors <- err
 			}
@@ -17464,7 +18532,6 @@ func TestPageRuntimeOwnerAssignsCompletionIDsInQueueOrder(t *testing.T) {
 		t.Fatal("owner did not resume after release")
 	}
 }
-
 
 func TestPageRuntimeOwnerCompletionIDSequenceExhaustion(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1020, nil)
@@ -17561,13 +18628,12 @@ func TestPageRuntimeOwnerContextCancellationInterruptsWakeCheckpoint(t *testing.
 	}
 	if err := owner.enqueueHostCompletion(pageRuntimeHostCompletion{
 		generation: 1052,
-		kind: "after-wake-cancellation",
-		apply: func(*headlessjs.Runtime, any, error) {},
+		kind:       "after-wake-cancellation",
+		apply:      func(*headlessjs.Runtime, any, error) {},
 	}); !errors.Is(err, errPageRuntimeOwnerClosed) {
 		t.Fatalf("completion after wake cancellation error = %v, want owner-closed error", err)
 	}
 }
-
 
 func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFailure(t *testing.T) {
 	acceptedRelease := make(chan struct{})
@@ -17578,8 +18644,7 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 			"/rejected-after-full.js":  rejectedRelease,
 		},
 	}
-	page := &Page{pipeline: pagePipeline{fetcher: fetcher},
-	}
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher}}
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1120, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -17744,7 +18809,6 @@ func TestStartAsyncScriptResourceFetchesReleasesCoordinatorAfterPartialHandoffFa
 	}
 }
 
-
 // TestBrowserCloseFromCSSImportObserverStopsCandidate verifies closing the
 // Browser while an imported stylesheet response is being observed aborts the
 // uncommitted navigation and preserves the previous document snapshot.
@@ -17766,28 +18830,40 @@ func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
 	committed := page.Document()
-	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+	if committed == nil {
+		t.Fatal("initial navigation did not commit a Document")
+	}
 
 	firstTheme, secondTheme := 0, 0
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		if request.URL.Path == "/theme.css" {
 			firstTheme++
-			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in CSS OnRequest callback: %v", err) }
+			if err := browser.Close(); err != nil {
+				t.Errorf("Browser.Close in CSS OnRequest callback: %v", err)
+			}
 		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL.Path == "/theme.css" { secondTheme++ }
+		if request.URL.Path == "/theme.css" {
+			secondTheme++
+		}
 	})
 
 	err = page.Navigate(context.Background(), server.URL+"/candidate")
-	if err == nil { t.Fatal("candidate Navigate succeeded after Browser.Close during CSS import") }
+	if err == nil {
+		t.Fatal("candidate Navigate succeeded after Browser.Close during CSS import")
+	}
 	if firstTheme != 1 || secondTheme != 0 {
 		t.Fatalf("CSS import observers = (%d, %d), want (1, 0)", firstTheme, secondTheme)
 	}
@@ -17796,14 +18872,15 @@ func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
 	}
 }
 
-
 type recordingStylesheetProcessor struct {
-	delegate StylesheetProcessor
+	delegate   StylesheetProcessor
 	parsedURLs []string
 }
 
 func (p *recordingStylesheetProcessor) ParseStylesheet(ctx context.Context, source string, href *url.URL) (*StylesheetModel, error) {
-	if href != nil { p.parsedURLs = append(p.parsedURLs, href.Path) }
+	if href != nil {
+		p.parsedURLs = append(p.parsedURLs, href.Path)
+	}
 	return p.delegate.ParseStylesheet(ctx, source, href)
 }
 
@@ -17828,9 +18905,13 @@ func TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing(t *test
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
@@ -17840,12 +18921,16 @@ func TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing(t *test
 
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		if request.URL.Path == "/theme.css" {
-			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in CSS OnRequest callback: %v", err) }
+			if err := browser.Close(); err != nil {
+				t.Errorf("Browser.Close in CSS OnRequest callback: %v", err)
+			}
 		}
 	})
 
 	err = page.Navigate(context.Background(), server.URL+"/candidate")
-	if err == nil { t.Fatal("candidate Navigate succeeded after Browser.Close during CSS import") }
+	if err == nil {
+		t.Fatal("candidate Navigate succeeded after Browser.Close during CSS import")
+	}
 	if len(processor.parsedURLs) != 1 || processor.parsedURLs[0] != "/main.css" {
 		t.Fatalf("stylesheet parse URLs = %v, want only [/main.css]; canceled /theme.css must not be parsed", processor.parsedURLs)
 	}
@@ -17853,7 +18938,6 @@ func TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing(t *test
 		t.Fatal("CSS import cancellation replaced the previously committed Document")
 	}
 }
-
 
 // TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing
 // covers both top-level stylesheets and images: once an observer closes the
@@ -17874,10 +18958,16 @@ func TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing(t *tes
 		}))
 		defer server.Close()
 		browser, err := New()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		page, err := browser.NewPage()
-		if err != nil { t.Fatal(err) }
-		if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatalf("initial Navigate: %v", err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+			t.Fatalf("initial Navigate: %v", err)
+		}
 		committed := page.Document()
 		processor := &recordingStylesheetProcessor{delegate: cssStylesheetProcessor{}}
 		page.pipeline.stylesheetProcessor = processor
@@ -17885,17 +18975,29 @@ func TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing(t *tes
 		page.OnRequest(func(request *http.Request, _ *http.Response) {
 			if request.URL.Path == "/main.css" {
 				first++
-				if err := browser.Close(); err != nil { t.Errorf("Browser.Close in stylesheet observer: %v", err) }
+				if err := browser.Close(); err != nil {
+					t.Errorf("Browser.Close in stylesheet observer: %v", err)
+				}
 			}
 		})
 		page.OnRequest(func(request *http.Request, _ *http.Response) {
-			if request.URL.Path == "/main.css" { second++ }
+			if request.URL.Path == "/main.css" {
+				second++
+			}
 		})
 		err = page.Navigate(context.Background(), server.URL+"/candidate")
-		if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from stylesheet observer") }
-		if first != 1 || second != 0 { t.Fatalf("stylesheet observers = (%d, %d), want (1, 0)", first, second) }
-		if len(processor.parsedURLs) != 0 { t.Fatalf("parsed stylesheets = %v, want none after observer cancellation", processor.parsedURLs) }
-		if page.Document() != committed { t.Fatal("stylesheet cancellation replaced committed Document") }
+		if err == nil {
+			t.Fatal("candidate navigation succeeded after Browser.Close from stylesheet observer")
+		}
+		if first != 1 || second != 0 {
+			t.Fatalf("stylesheet observers = (%d, %d), want (1, 0)", first, second)
+		}
+		if len(processor.parsedURLs) != 0 {
+			t.Fatalf("parsed stylesheets = %v, want none after observer cancellation", processor.parsedURLs)
+		}
+		if page.Document() != committed {
+			t.Fatal("stylesheet cancellation replaced committed Document")
+		}
 	})
 
 	t.Run("image observer stops candidate", func(t *testing.T) {
@@ -17914,28 +19016,43 @@ func TestBrowserCloseFromTopLevelResourceObserverStopsCandidateProcessing(t *tes
 		}))
 		defer server.Close()
 		browser, err := New()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		page, err := browser.NewPage()
-		if err != nil { t.Fatal(err) }
-		if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil { t.Fatalf("initial Navigate: %v", err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
+			t.Fatalf("initial Navigate: %v", err)
+		}
 		committed := page.Document()
 		first, second := 0, 0
 		page.OnRequest(func(request *http.Request, _ *http.Response) {
 			if request.URL.Path == "/pixel.png" {
 				first++
-				if err := browser.Close(); err != nil { t.Errorf("Browser.Close in image observer: %v", err) }
+				if err := browser.Close(); err != nil {
+					t.Errorf("Browser.Close in image observer: %v", err)
+				}
 			}
 		})
 		page.OnRequest(func(request *http.Request, _ *http.Response) {
-			if request.URL.Path == "/pixel.png" { second++ }
+			if request.URL.Path == "/pixel.png" {
+				second++
+			}
 		})
 		err = page.Navigate(context.Background(), server.URL+"/candidate")
-		if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from image observer") }
-		if first != 1 || second != 0 { t.Fatalf("image observers = (%d, %d), want (1, 0)", first, second) }
-		if page.Document() != committed { t.Fatal("image cancellation replaced committed Document") }
+		if err == nil {
+			t.Fatal("candidate navigation succeeded after Browser.Close from image observer")
+		}
+		if first != 1 || second != 0 {
+			t.Fatalf("image observers = (%d, %d), want (1, 0)", first, second)
+		}
+		if page.Document() != committed {
+			t.Fatal("image cancellation replaced committed Document")
+		}
 	})
 }
-
 
 func TestNavigateStopsDocumentParsingWhenRequestObserverCancelsContext(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -17949,9 +19066,13 @@ func TestNavigateStopsDocumentParsingWhenRequestObserverCancelsContext(t *testin
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	parseCalls := 0
 	page.pipeline.documentParser = HTMLDocumentParserFunc(func(ctx context.Context, reader io.Reader) (*Document, error) {
 		parseCalls++
@@ -17961,7 +19082,9 @@ func TestNavigateStopsDocumentParsingWhenRequestObserverCancelsContext(t *testin
 		t.Fatalf("initial Navigate: %v", err)
 	}
 	committed := page.Document()
-	if parseCalls != 1 { t.Fatalf("initial parse calls = %d, want 1", parseCalls) }
+	if parseCalls != 1 {
+		t.Fatalf("initial parse calls = %d, want 1", parseCalls)
+	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -17976,11 +19099,16 @@ func TestNavigateStopsDocumentParsingWhenRequestObserverCancelsContext(t *testin
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("candidate Navigate error = %v, want context.Canceled", err)
 	}
-	if observerCalls != 1 { t.Fatalf("document observer calls = %d, want 1", observerCalls) }
-	if parseCalls != 1 { t.Fatalf("document parser calls = %d, want no parse after cancellation", parseCalls) }
-	if page.Document() != committed { t.Fatal("canceled candidate replaced the committed Document") }
+	if observerCalls != 1 {
+		t.Fatalf("document observer calls = %d, want 1", observerCalls)
+	}
+	if parseCalls != 1 {
+		t.Fatalf("document parser calls = %d, want no parse after cancellation", parseCalls)
+	}
+	if page.Document() != committed {
+		t.Fatal("canceled candidate replaced the committed Document")
+	}
 }
-
 
 func TestBrowserCloseFromParserBlockingStylesheetObserverSkipsParsing(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -17997,9 +19125,13 @@ func TestBrowserCloseFromParserBlockingStylesheetObserverSkipsParsing(t *testing
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
@@ -18010,19 +19142,30 @@ func TestBrowserCloseFromParserBlockingStylesheetObserverSkipsParsing(t *testing
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		if request.URL.Path == "/blocking.css" {
 			first++
-			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in parser-blocking stylesheet observer: %v", err) }
+			if err := browser.Close(); err != nil {
+				t.Errorf("Browser.Close in parser-blocking stylesheet observer: %v", err)
+			}
 		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL.Path == "/blocking.css" { second++ }
+		if request.URL.Path == "/blocking.css" {
+			second++
+		}
 	})
 	err = page.Navigate(context.Background(), server.URL+"/candidate")
-	if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from parser-blocking stylesheet observer") }
-	if first != 1 || second != 0 { t.Fatalf("stylesheet observers = (%d, %d), want (1, 0)", first, second) }
-	if len(processor.parsedURLs) != 0 { t.Fatalf("parsed stylesheets = %v, want none after observer cancellation", processor.parsedURLs) }
-	if page.Document() != committed { t.Fatal("parser-blocking stylesheet cancellation replaced committed Document") }
+	if err == nil {
+		t.Fatal("candidate navigation succeeded after Browser.Close from parser-blocking stylesheet observer")
+	}
+	if first != 1 || second != 0 {
+		t.Fatalf("stylesheet observers = (%d, %d), want (1, 0)", first, second)
+	}
+	if len(processor.parsedURLs) != 0 {
+		t.Fatalf("parsed stylesheets = %v, want none after observer cancellation", processor.parsedURLs)
+	}
+	if page.Document() != committed {
+		t.Fatal("parser-blocking stylesheet cancellation replaced committed Document")
+	}
 }
-
 
 func TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -18039,9 +19182,13 @@ func TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution(t *testing.T
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
@@ -18055,19 +19202,30 @@ func TestBrowserCloseFromParserBlockingScriptObserverSkipsExecution(t *testing.T
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
 		if request.URL.Path == "/blocking.js" {
 			first++
-			if err := browser.Close(); err != nil { t.Errorf("Browser.Close in parser-blocking script observer: %v", err) }
+			if err := browser.Close(); err != nil {
+				t.Errorf("Browser.Close in parser-blocking script observer: %v", err)
+			}
 		}
 	})
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request.URL.Path == "/blocking.js" { second++ }
+		if request.URL.Path == "/blocking.js" {
+			second++
+		}
 	})
 	err = page.Navigate(context.Background(), server.URL+"/candidate")
-	if err == nil { t.Fatal("candidate navigation succeeded after Browser.Close from parser-blocking script observer") }
-	if first != 1 || second != 0 { t.Fatalf("script observers = (%d, %d), want (1, 0)", first, second) }
-	if executions != 0 { t.Fatalf("script executions = %d, want 0 after observer cancellation", executions) }
-	if page.Document() != committed { t.Fatal("parser-blocking script cancellation replaced committed Document") }
+	if err == nil {
+		t.Fatal("candidate navigation succeeded after Browser.Close from parser-blocking script observer")
+	}
+	if first != 1 || second != 0 {
+		t.Fatalf("script observers = (%d, %d), want (1, 0)", first, second)
+	}
+	if executions != 0 {
+		t.Fatalf("script executions = %d, want 0 after observer cancellation", executions)
+	}
+	if page.Document() != committed {
+		t.Fatal("parser-blocking script cancellation replaced committed Document")
+	}
 }
-
 
 func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T) {
 	fetcher := &concurrentScriptTestFetcher{
@@ -18128,7 +19286,9 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 		}
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
 		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
@@ -18146,7 +19306,9 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	session, err = page.newParserScriptExecutionSession(doc, baseURL, 1)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 
@@ -18166,7 +19328,9 @@ func TestExecuteDocumentScriptsStopsAsyncCommitWhenObserverCancels(t *testing.T)
 	fetcher.mu.Lock()
 	active := fetcher.active
 	fetcher.mu.Unlock()
-	if active != 0 { t.Fatalf("async fetch workers still active after cancellation: %d", active) }
+	if active != 0 {
+		t.Fatalf("async fetch workers still active after cancellation: %d", active)
+	}
 }
 
 func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t *testing.T) {
@@ -18175,7 +19339,7 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 	fetcher := &concurrentScriptTestFetcher{
 		fetchStarted: make(chan struct{}),
 		fetchReleaseByPath: map[string]<-chan struct{}{
-			"/async.js": firstFetchRelease,
+			"/async.js":   firstFetchRelease,
 			"/sibling.js": siblingFetchRelease,
 		},
 		statusCodes: map[string]int{"/async.js": http.StatusNotFound},
@@ -18228,7 +19392,9 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 		}
 	}}
 	candidate, err := newNavigationCandidate(context.Background(), 1)
-	if err != nil { t.Fatalf("create navigation candidate: %v", err) }
+	if err != nil {
+		t.Fatalf("create navigation candidate: %v", err)
+	}
 	defer candidate.close()
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{
 		{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""},
@@ -18246,7 +19412,9 @@ func TestExecuteDocumentScriptsStopsAsyncHTTPStatusRecoveryWhenObserverCancels(t
 	doc := &Document{root: html}
 	baseURL, _ := url.Parse("https://example.test/index.html")
 	session, err = page.newParserScriptExecutionSession(doc, baseURL, 1)
-	if err != nil { t.Fatalf("create parser script session: %v", err) }
+	if err != nil {
+		t.Fatalf("create parser script session: %v", err)
+	}
 	defer session.owner.close()
 	candidate.runtimeOwner = session.owner
 	for _, scriptNode := range []*xhtml.Node{async, sibling} {
@@ -18319,7 +19487,10 @@ func TestCSSViewportGridMediaFeature(t *testing.T) {
 			t.Errorf("stylesheetMediaAppliesForViewport(%q) = %v, want %v", tc.media, got, tc.match)
 		}
 	}
-	for _, tc := range []struct { media string; want bool }{
+	for _, tc := range []struct {
+		media string
+		want  bool
+	}{
 		{"not (grid)", true},
 		{"not (grid: 0)", false},
 		{"not (grid: 1)", true},
@@ -18330,7 +19501,6 @@ func TestCSSViewportGridMediaFeature(t *testing.T) {
 		}
 	}
 }
-
 
 // TestCSSViewportNestedNotRequiresAvailableFeatureValues ensures nested MQ4
 // negation cannot turn an unavailable viewport feature into a matching query.
@@ -18361,7 +19531,6 @@ func TestCSSViewportNestedNotRequiresAvailableFeatureValues(t *testing.T) {
 	}
 }
 
-
 func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
@@ -18381,7 +19550,7 @@ func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
 			if !cssViewportMediaConditionCanEvaluate(strings.TrimPrefix(tc.query, "not "), tc.width, tc.height) {
 				t.Fatalf("operand of %q should be syntactically valid", tc.query)
 			}
-		if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
+			if got := stylesheetMediaAppliesForViewport(tc.query, tc.width, tc.height); got != tc.want {
 				t.Fatalf("stylesheetMediaAppliesForViewport(%q, %d, %d) = %v, want %v",
 					tc.query, tc.width, tc.height, got, tc.want)
 			}
@@ -18389,13 +19558,12 @@ func TestCSSViewportTopLevelNotRequiresAvailableNestedValues(t *testing.T) {
 	}
 }
 
-
 func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 	// Keep the lexical, syntax-validation, and runtime-matching stages
 	// observable independently when an escaped range identifier regresses.
 	for _, tc := range []struct {
-		name string
-		body string
+		name    string
+		body    string
 		decoded string
 	}{
 		{name: "forward", body: `min-\77 idth >= 600px`, decoded: "min-width >= 600px"},
@@ -18478,7 +19646,6 @@ func TestCSSViewportMediaTypeWithNestedConditions(t *testing.T) {
 	}
 }
 
-
 func TestCSSViewportNestedMediaConditionOperatorPrecedence(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -18510,7 +19677,6 @@ func TestCSSViewportNestedMediaConditionOperatorPrecedence(t *testing.T) {
 	}
 }
 
-
 func TestCSSViewportNegatedMediaTypeRejectsInvalidConditions(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
@@ -18533,7 +19699,6 @@ func TestCSSViewportNegatedMediaTypeRejectsInvalidConditions(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 	for _, tc := range []struct {
@@ -18589,7 +19754,6 @@ func TestCSSViewportMediaListModifierCombinations(t *testing.T) {
 	}
 }
 
-
 func TestCSSViewportNestedUnaryNotConditions(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
@@ -18613,7 +19777,6 @@ func TestCSSViewportNestedUnaryNotConditions(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 	for _, tc := range []struct {
@@ -18672,7 +19835,7 @@ func TestCSSViewportMediaCommentsAroundModifiersAndOperators(t *testing.T) {
 // chained ranges use one consistent direction and reject equality/mixed chains.
 func TestCSSViewportRangeChainOperatorDirection(t *testing.T) {
 	for _, tc := range []struct {
-		name  string
+		name      string
 		query     string
 		condition string
 		valid     bool
@@ -19156,8 +20319,8 @@ func TestCSSViewportLengthNumericRangeBoundaries(t *testing.T) {
 		{"1e-320px", true},
 		{"1e308px", true},
 		{"1e308q", true},
-		{"1e308in", false}, // finite input overflows during px conversion.
-		{"1e309px", false}, // numeric token overflows float64.
+		{"1e308in", false},  // finite input overflows during px conversion.
+		{"1e309px", false},  // numeric token overflows float64.
 		{"1e-400px", false}, // non-zero input underflows during parsing.
 		{"-1px", false},
 		{"NaNpx", false},
@@ -19364,7 +20527,9 @@ func TestNavigateFetchesDecodesAndPaintsCSSBackgroundImage(t *testing.T) {
 	source := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	source.Set(0, 0, color.RGBA{R: 255, A: 255})
 	source.Set(1, 0, color.RGBA{B: 255, A: 255})
-	if err := png.Encode(&imageData, source); err != nil { t.Fatal(err) }
+	if err := png.Encode(&imageData, source); err != nil {
+		t.Fatal(err)
+	}
 
 	var imageHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -19386,32 +20551,53 @@ func TestNavigateFetchesDecodesAndPaintsCSSBackgroundImage(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New(WithViewport(4, 2))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatalf("Navigate: %v", err) }
-	if got := imageHits.Load(); got != 1 { t.Fatalf("background image requests = %d, want 1", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := imageHits.Load(); got != 1 {
+		t.Fatalf("background image requests = %d, want 1", got)
+	}
 
 	var retained bool
 	for _, resource := range page.resources {
 		if resource.Request.Kind == ResourceKindImage && resource.Request.Initiator == "css-background-image" &&
 			resource.FinalURL != nil && resource.FinalURL.Path == "/background.png" {
 			retained = true
-			if len(resource.Body) == 0 { t.Error("retained CSS background resource has an empty body") }
+			if len(resource.Body) == 0 {
+				t.Error("retained CSS background resource has an empty body")
+			}
 		}
 	}
-	if !retained { t.Fatal("CSS background image response was not retained on the committed page") }
+	if !retained {
+		t.Fatal("CSS background image response was not retained on the committed page")
+	}
 
 	list, err := page.DisplayList()
-	if err != nil { t.Fatalf("DisplayList: %v", err) }
+	if err != nil {
+		t.Fatalf("DisplayList: %v", err)
+	}
 	var found bool
 	for _, command := range list.Items {
-		if command.Kind == PaintImage { found = true; break }
+		if command.Kind == PaintImage {
+			found = true
+			break
+		}
 	}
-	if !found { t.Fatalf("display list has no CSS background image paint command: %#v", list.Items) }
+	if !found {
+		t.Fatalf("display list has no CSS background image paint command: %#v", list.Items)
+	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatalf("RasterizeDisplayList: %v", err) }
+	if err != nil {
+		t.Fatalf("RasterizeDisplayList: %v", err)
+	}
 	if got := color.RGBAModel.Convert(pixels.At(0, 0)).(color.RGBA); got.R != 255 || got.B != 0 {
 		t.Fatalf("first CSS background pixel = %#v, want red", got)
 	}
@@ -19422,40 +20608,61 @@ func TestNavigateFetchesDecodesAndPaintsCSSBackgroundImage(t *testing.T) {
 
 func TestNavigateDecodesAndPaintsLoadedBlockImage(t *testing.T) {
 	var imageData bytes.Buffer
-	source := image.NewRGBA(image.Rect(0,0,2,1))
-	source.Set(0,0,color.RGBA{R:255,A:255})
-	source.Set(1,0,color.RGBA{G:255,A:255})
-	if err := png.Encode(&imageData, source); err != nil { t.Fatal(err) }
+	source := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	source.Set(0, 0, color.RGBA{R: 255, A: 255})
+	source.Set(1, 0, color.RGBA{G: 255, A: 255})
+	if err := png.Encode(&imageData, source); err != nil {
+		t.Fatal(err)
+	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/":
-			w.Header().Set("Content-Type","text/html")
+			w.Header().Set("Content-Type", "text/html")
 			_, _ = w.Write([]byte("<html><head><style>html,body{margin:0} img{display:block;width:2px;height:1px;margin:0}</style></head><body><img id='photo' src='/photo.png'></body></html>"))
 		case "/photo.png":
-			w.Header().Set("Content-Type","image/png")
+			w.Header().Set("Content-Type", "image/png")
 			_, _ = w.Write(imageData.Bytes())
 		default:
-			http.NotFound(w,r)
+			http.NotFound(w, r)
 		}
 	}))
 	defer server.Close()
-	browser, err := New(WithViewport(4,2))
-	if err != nil { t.Fatal(err) }
+	browser, err := New(WithViewport(4, 2))
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
-	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatal(err)
+	}
 	list, err := page.DisplayList()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var found bool
-	for _, command := range list.Items { if command.Kind == PaintImage { found = true } }
-	if !found { t.Fatalf("navigation display list has no image paint command: %#v", list.Items) }
+	for _, command := range list.Items {
+		if command.Kind == PaintImage {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("navigation display list has no image paint command: %#v", list.Items)
+	}
 	pixels, err := RasterizeDisplayList(list)
-	if err != nil { t.Fatal(err) }
-	if got := color.RGBAModel.Convert(pixels.At(0,0)).(color.RGBA); got.R != 255 || got.G != 0 { t.Fatalf("first image pixel = %#v", got) }
-	if got := color.RGBAModel.Convert(pixels.At(1,0)).(color.RGBA); got.G != 255 || got.R != 0 { t.Fatalf("second image pixel = %#v", got) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := color.RGBAModel.Convert(pixels.At(0, 0)).(color.RGBA); got.R != 255 || got.G != 0 {
+		t.Fatalf("first image pixel = %#v", got)
+	}
+	if got := color.RGBAModel.Convert(pixels.At(1, 0)).(color.RGBA); got.G != 255 || got.R != 0 {
+		t.Fatalf("second image pixel = %#v", got)
+	}
 }
-
 
 // TestNavigationRepresentativePageCorpus exercises a compact set of real
 // navigation fixtures through shared CSS/script/image loading and PNG output.
@@ -19511,10 +20718,14 @@ func TestNavigationRepresentativePageCorpus(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New(WithViewport(16, 12), WithOutputFormat(FormatPNG))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, fixture := range fixtures {
 		t.Run(fixture.name, func(t *testing.T) {
@@ -19531,9 +20742,13 @@ func TestNavigationRepresentativePageCorpus(t *testing.T) {
 				t.Fatal("shared fixture panel is missing from committed DOM")
 			}
 			shot, err := page.Screenshot()
-			if err != nil { t.Fatalf("Screenshot: %v", err) }
+			if err != nil {
+				t.Fatalf("Screenshot: %v", err)
+			}
 			decoded, err := png.Decode(bytes.NewReader(shot))
-			if err != nil { t.Fatalf("decode PNG screenshot: %v", err) }
+			if err != nil {
+				t.Fatalf("decode PNG screenshot: %v", err)
+			}
 			if got := decoded.Bounds().Size(); got != image.Pt(16, 12) {
 				t.Fatalf("screenshot dimensions = %v, want 16x12", got)
 			}
@@ -19574,22 +20789,30 @@ func TestNavigateStylesheetFailurePreservesCommittedDocument(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatalf("New: %v", err) }
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatalf("NewPage: %v", err) }
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
 
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
 	committed := page.Document()
-	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+	if committed == nil {
+		t.Fatal("initial navigation did not commit a Document")
+	}
 	if got := page.StatusCode(); got != http.StatusOK {
 		t.Fatalf("initial StatusCode = %d, want %d", got, http.StatusOK)
 	}
 
 	err = page.Navigate(context.Background(), server.URL+"/candidate")
-	if err == nil { t.Fatal("candidate navigation succeeded despite stylesheet HTTP 503") }
+	if err == nil {
+		t.Fatal("candidate navigation succeeded despite stylesheet HTTP 503")
+	}
 	if !strings.Contains(err.Error(), "unexpected HTTP status 503") {
 		t.Fatalf("candidate navigation error = %v, want stylesheet HTTP 503 diagnostic", err)
 	}
@@ -19606,8 +20829,6 @@ func TestNavigateStylesheetFailurePreservesCommittedDocument(t *testing.T) {
 		t.Fatal("uncommitted candidate DOM leaked into the committed Document")
 	}
 }
-
-
 
 // TestNavigateCSSImportFailurePreservesCommittedDocument verifies that a
 // nested @import HTTP failure rolls back the candidate navigation just like
@@ -19635,19 +20856,27 @@ func TestNavigateCSSImportFailurePreservesCommittedDocument(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatalf("New: %v", err) }
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatalf("NewPage: %v", err) }
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
 
 	if err := page.Navigate(context.Background(), server.URL+"/initial"); err != nil {
 		t.Fatalf("initial Navigate: %v", err)
 	}
 	committed := page.Document()
-	if committed == nil { t.Fatal("initial navigation did not commit a Document") }
+	if committed == nil {
+		t.Fatal("initial navigation did not commit a Document")
+	}
 
 	err = page.Navigate(context.Background(), server.URL+"/candidate")
-	if err == nil { t.Fatal("candidate navigation succeeded despite nested CSS import HTTP 503") }
+	if err == nil {
+		t.Fatal("candidate navigation succeeded despite nested CSS import HTTP 503")
+	}
 	if !strings.Contains(err.Error(), "unexpected HTTP status 503") {
 		t.Fatalf("candidate navigation error = %v, want nested import HTTP 503 diagnostic", err)
 	}
@@ -19667,7 +20896,6 @@ func TestNavigateCSSImportFailurePreservesCommittedDocument(t *testing.T) {
 		t.Fatal("uncommitted candidate DOM leaked after nested import failure")
 	}
 }
-
 
 func TestResourceResponseOpenBodyProvidesIndependentConcurrentReaders(t *testing.T) {
 	const payload = "resource snapshot with an independent reader position"
@@ -19714,11 +20942,10 @@ func TestResourceResponseOpenBodyProvidesIndependentConcurrentReaders(t *testing
 	}
 }
 
-
 func TestResourceResponseOpenBodyCloseIsIndependent(t *testing.T) {
 	const payload = "resource snapshot lifecycle"
 	resource := &ResourceResponse{
-		Body: []byte(payload),
+		Body:     []byte(payload),
 		Response: &http.Response{Body: io.NopCloser(bytes.NewReader([]byte("legacy response body")))},
 	}
 	first := resource.OpenBody()
@@ -19764,23 +20991,22 @@ func TestResourceResponseOpenBodyHandlesEmptySnapshot(t *testing.T) {
 	}
 }
 
-
 func TestCloneResourceResponseDetachesTLSMetadata(t *testing.T) {
 	certificate := &x509.Certificate{
-		Raw: []byte("synthetic-certificate"),
+		Raw:          []byte("synthetic-certificate"),
 		SerialNumber: big.NewInt(42),
-		DNSNames: []string{"original.example"},
+		DNSNames:     []string{"original.example"},
 	}
 	response := &ResourceResponse{
 		Body: []byte("body"),
 		Response: &http.Response{
 			Body: io.NopCloser(strings.NewReader("body")),
 			TLS: &tls.ConnectionState{
-				PeerCertificates: []*x509.Certificate{certificate},
-				VerifiedChains: [][]*x509.Certificate{{certificate}},
+				PeerCertificates:            []*x509.Certificate{certificate},
+				VerifiedChains:              [][]*x509.Certificate{{certificate}},
 				SignedCertificateTimestamps: [][]byte{{1, 2, 3}},
-				OCSPResponse: []byte{4, 5, 6},
-				TLSUnique: []byte{7, 8, 9},
+				OCSPResponse:                []byte{4, 5, 6},
+				TLSUnique:                   []byte{7, 8, 9},
 			},
 		},
 	}
@@ -19814,7 +21040,6 @@ func TestCloneResourceResponseDetachesTLSMetadata(t *testing.T) {
 	}
 }
 
-
 func TestCloneResourceResponsePreservesTLSNilAndEmptyCollections(t *testing.T) {
 	source := &ResourceResponse{Response: &http.Response{
 		Body: io.NopCloser(strings.NewReader("body")),
@@ -19831,7 +21056,7 @@ func TestCloneResourceResponsePreservesTLSNilAndEmptyCollections(t *testing.T) {
 				{1, 2, 3},
 			},
 			OCSPResponse: []byte{},
-			TLSUnique: []byte{},
+			TLSUnique:    []byte{},
 		},
 	}}
 	cloned := cloneResourceResponse(source)
@@ -19885,7 +21110,6 @@ func TestCloneResourceResponsePreservesTLSNilAndEmptyCollections(t *testing.T) {
 		t.Fatalf("nil TLS state changed during clone: %#v", nilTLS.Response.TLS)
 	}
 }
-
 
 func TestCloneResourceResponsePreservesTLSCertificateEntryShape(t *testing.T) {
 	certificate := &x509.Certificate{
@@ -19946,31 +21170,30 @@ func TestCloneResourceResponsePreservesTLSCertificateEntryShape(t *testing.T) {
 	}
 }
 
-
 func TestCloneResourceResponseDetachesSyntheticCertificateCollections(t *testing.T) {
 	uri, err := url.Parse("https://original.example/certificate")
 	if err != nil {
 		t.Fatal(err)
 	}
 	certificate := &x509.Certificate{
-		Subject: pkix.Name{Organization: []string{"Original Org"}},
-		IPAddresses: []net.IP{net.ParseIP("192.0.2.1")},
-		URIs: []*url.URL{uri},
-		PermittedDNSDomains: []string{"original.example"},
-		OCSPServer: []string{"https://ocsp.original.example"},
+		Subject:               pkix.Name{Organization: []string{"Original Org"}},
+		IPAddresses:           []net.IP{net.ParseIP("192.0.2.1")},
+		URIs:                  []*url.URL{uri},
+		PermittedDNSDomains:   []string{"original.example"},
+		OCSPServer:            []string{"https://ocsp.original.example"},
 		CRLDistributionPoints: []string{"https://crl.original.example/list"},
 	}
 	response := &ResourceResponse{Response: &http.Response{
 		Body: io.NopCloser(strings.NewReader("body")),
 		TLS: &tls.ConnectionState{
-			Version: tls.VersionTLS13,
-			HandshakeComplete: true,
-			DidResume: true,
-			CipherSuite: tls.TLS_AES_128_GCM_SHA256,
-			NegotiatedProtocol: "h2",
+			Version:                    tls.VersionTLS13,
+			HandshakeComplete:          true,
+			DidResume:                  true,
+			CipherSuite:                tls.TLS_AES_128_GCM_SHA256,
+			NegotiatedProtocol:         "h2",
 			NegotiatedProtocolIsMutual: true,
-			ServerName: "original.example",
-			PeerCertificates: []*x509.Certificate{certificate},
+			ServerName:                 "original.example",
+			PeerCertificates:           []*x509.Certificate{certificate},
 		},
 	}}
 	cloned := cloneResourceResponse(response)
@@ -20005,32 +21228,31 @@ func TestCloneResourceResponseDetachesSyntheticCertificateCollections(t *testing
 	}
 }
 
-
 func TestCloneResourceResponseDetachesSyntheticCertificateNestedFields(t *testing.T) {
 	certificate := &x509.Certificate{
-		Raw: []byte{1, 2, 3},
-		RawTBSCertificate: []byte{4, 5, 6},
+		Raw:                     []byte{1, 2, 3},
+		RawTBSCertificate:       []byte{4, 5, 6},
 		RawSubjectPublicKeyInfo: []byte{7, 8, 9},
-		RawSubject: []byte{10, 11},
-		RawIssuer: []byte{12, 13},
-		Signature: []byte{14, 15},
-		SubjectKeyId: []byte{16, 17},
-		AuthorityKeyId: []byte{18, 19},
-		Extensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 4, 3}, Value: []byte{20, 21}}},
-		ExtraExtensions: []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 4, 4}, Value: []byte{22, 23}}},
+		RawSubject:              []byte{10, 11},
+		RawIssuer:               []byte{12, 13},
+		Signature:               []byte{14, 15},
+		SubjectKeyId:            []byte{16, 17},
+		AuthorityKeyId:          []byte{18, 19},
+		Extensions:              []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 4, 3}, Value: []byte{20, 21}}},
+		ExtraExtensions:         []pkix.Extension{{Id: asn1.ObjectIdentifier{2, 5, 4, 4}, Value: []byte{22, 23}}},
 		Subject: pkix.Name{
 			Names: []pkix.AttributeTypeAndValue{{
-				Type: asn1.ObjectIdentifier{2, 5, 4, 10},
+				Type:  asn1.ObjectIdentifier{2, 5, 4, 10},
 				Value: []byte{24, 25},
 			}},
 			ExtraNames: []pkix.AttributeTypeAndValue{{
-				Type: asn1.ObjectIdentifier{2, 5, 4, 11},
+				Type:  asn1.ObjectIdentifier{2, 5, 4, 11},
 				Value: asn1.ObjectIdentifier{1, 2, 3, 4},
 			}},
 		},
-		UnknownExtKeyUsage: []asn1.ObjectIdentifier{{1, 2, 3, 5}},
+		UnknownExtKeyUsage:          []asn1.ObjectIdentifier{{1, 2, 3, 5}},
 		UnhandledCriticalExtensions: []asn1.ObjectIdentifier{{1, 2, 3, 6}},
-		PolicyIdentifiers: []asn1.ObjectIdentifier{{1, 2, 3, 7}},
+		PolicyIdentifiers:           []asn1.ObjectIdentifier{{1, 2, 3, 7}},
 		PermittedIPRanges: []*net.IPNet{
 			{IP: net.ParseIP("192.0.2.0"), Mask: net.CIDRMask(24, 32)},
 			nil,
@@ -20041,7 +21263,7 @@ func TestCloneResourceResponseDetachesSyntheticCertificateNestedFields(t *testin
 	}
 	response := &ResourceResponse{Response: &http.Response{
 		Body: io.NopCloser(strings.NewReader("body")),
-		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate, nil}},
+		TLS:  &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate, nil}},
 	}}
 	cloned := cloneResourceResponse(response)
 	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil {
@@ -20115,12 +21337,11 @@ func TestCloneResourceResponseDetachesSyntheticCertificateNestedFields(t *testin
 	}
 }
 
-
 func TestCloneResourceResponseDetachesSyntheticCertificatePublicKey(t *testing.T) {
 	key := &rsa.PublicKey{N: big.NewInt(65537), E: 3}
 	response := &ResourceResponse{Response: &http.Response{
 		Body: io.NopCloser(strings.NewReader("body")),
-		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{{PublicKey: key}}},
+		TLS:  &tls.ConnectionState{PeerCertificates: []*x509.Certificate{{PublicKey: key}}},
 	}}
 	cloned := cloneResourceResponse(response)
 	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
@@ -20136,7 +21357,6 @@ func TestCloneResourceResponseDetachesSyntheticCertificatePublicKey(t *testing.T
 		t.Fatalf("cloned RSA modulus changed after source mutation: %v", got.N)
 	}
 }
-
 
 type mutableSyntheticPublicKey struct {
 	value []byte
@@ -20168,7 +21388,6 @@ func TestCloneResourceResponseDropsUnsupportedSyntheticPublicKey(t *testing.T) {
 	}
 }
 
-
 type mutableNameAttributeValue struct {
 	bytes []byte
 }
@@ -20187,7 +21406,7 @@ func TestCloneResourceResponseDetachesSyntheticNameAttributeValues(t *testing.T)
 	}
 	response := &ResourceResponse{Response: &http.Response{
 		Body: io.NopCloser(strings.NewReader("body")),
-		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
+		TLS:  &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
 	}}
 	cloned := cloneResourceResponse(response)
 	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
@@ -20218,12 +21437,12 @@ func TestCloneResourceResponseDetachesSyntheticNameAttributeValues(t *testing.T)
 func TestCloneResourceResponseDetachesSyntheticNameRawASN1Values(t *testing.T) {
 	value := asn1.RawValue{
 		Class: 2, Tag: 3, IsCompound: true,
-		Bytes: []byte{1, 2, 3},
+		Bytes:     []byte{1, 2, 3},
 		FullBytes: []byte{4, 5, 6},
 	}
 	pointerValue := &asn1.RawValue{
 		Class: 1, Tag: 7,
-		Bytes: []byte{7, 8},
+		Bytes:     []byte{7, 8},
 		FullBytes: []byte{9, 10},
 	}
 	certificate := &x509.Certificate{
@@ -20235,7 +21454,7 @@ func TestCloneResourceResponseDetachesSyntheticNameRawASN1Values(t *testing.T) {
 	}
 	response := &ResourceResponse{Response: &http.Response{
 		Body: io.NopCloser(strings.NewReader("body")),
-		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
+		TLS:  &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
 	}}
 	cloned := cloneResourceResponse(response)
 	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
@@ -20273,14 +21492,14 @@ func TestCloneResourceResponseDetachesSyntheticNameRawASN1Values(t *testing.T) {
 func TestCloneResourceResponseDetachesSyntheticCertificateURIUserinfo(t *testing.T) {
 	uri := &url.URL{
 		Scheme: "https",
-		Host: "example.test",
-		User: url.UserPassword("snapshot-user", "snapshot-password"),
-		Path: "/certificate",
+		Host:   "example.test",
+		User:   url.UserPassword("snapshot-user", "snapshot-password"),
+		Path:   "/certificate",
 	}
 	certificate := &x509.Certificate{URIs: []*url.URL{uri}}
 	response := &ResourceResponse{Response: &http.Response{
 		Body: io.NopCloser(strings.NewReader("body")),
-		TLS: &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
+		TLS:  &tls.ConnectionState{PeerCertificates: []*x509.Certificate{certificate}},
 	}}
 	cloned := cloneResourceResponse(response)
 	if cloned == nil || cloned.Response == nil || cloned.Response.TLS == nil ||
@@ -20296,7 +21515,6 @@ func TestCloneResourceResponseDetachesSyntheticCertificateURIUserinfo(t *testing
 		t.Fatalf("certificate URI userinfo changed during clone: %v", got.User)
 	}
 }
-
 
 func TestCloneCertificateSnapshotDetachesIPRangeBytes(t *testing.T) {
 	ip := net.IP{10, 20, 30, 40}
@@ -20332,7 +21550,6 @@ func TestCloneCertificateSnapshotDetachesIPRangeBytes(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotDetachesIPSubjectAlternativeNames(t *testing.T) {
 	firstIP := net.IP{192, 0, 2, 10}
 	secondIP := net.ParseIP("2001:db8::1").To16()
@@ -20359,7 +21576,6 @@ func TestCloneCertificateSnapshotDetachesIPSubjectAlternativeNames(t *testing.T)
 	}
 }
 
-
 func TestCloneCertificateSnapshotDetachesStringCollections(t *testing.T) {
 	certificate := &x509.Certificate{
 		DNSNames:                []string{"san.example.test"},
@@ -20371,8 +21587,8 @@ func TestCloneCertificateSnapshotDetachesStringCollections(t *testing.T) {
 		PermittedURIDomains:     []string{"allowed-uri.example.test"},
 		ExcludedURIDomains:      []string{"blocked-uri.example.test"},
 		OCSPServer:              []string{"https://ocsp.example.test"},
-		IssuingCertificateURL:  []string{"https://issuer.example.test/cert"},
-		CRLDistributionPoints:  []string{"https://crl.example.test/list"},
+		IssuingCertificateURL:   []string{"https://issuer.example.test/cert"},
+		CRLDistributionPoints:   []string{"https://crl.example.test/list"},
 	}
 	cloned := cloneCertificateSnapshot(certificate)
 	if cloned == nil {
@@ -20428,7 +21644,6 @@ func TestCloneCertificateSnapshotDetachesStringCollections(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotDetachesOIDCollections(t *testing.T) {
 	policyOID := asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 11}
 	criticalOID := asn1.ObjectIdentifier{2, 5, 29, 15}
@@ -20459,7 +21674,6 @@ func TestCloneCertificateSnapshotDetachesOIDCollections(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotPreservesEmptyCollections(t *testing.T) {
 	certificate := &x509.Certificate{
 		Subject: pkix.Name{
@@ -20483,14 +21697,14 @@ func TestCloneCertificateSnapshotPreservesEmptyCollections(t *testing.T) {
 		t.Fatal("cloneCertificateSnapshot returned nil")
 	}
 	for name, values := range map[string][]string{
-		"Subject.Country":           cloned.Subject.Country,
-		"Subject.Organization":      cloned.Subject.Organization,
+		"Subject.Country":            cloned.Subject.Country,
+		"Subject.Organization":       cloned.Subject.Organization,
 		"Subject.OrganizationalUnit": cloned.Subject.OrganizationalUnit,
-		"Subject.Locality":          cloned.Subject.Locality,
-		"Subject.Province":          cloned.Subject.Province,
-		"Subject.StreetAddress":     cloned.Subject.StreetAddress,
-		"Subject.PostalCode":        cloned.Subject.PostalCode,
-		"Issuer.Country":            cloned.Issuer.Country,
+		"Subject.Locality":           cloned.Subject.Locality,
+		"Subject.Province":           cloned.Subject.Province,
+		"Subject.StreetAddress":      cloned.Subject.StreetAddress,
+		"Subject.PostalCode":         cloned.Subject.PostalCode,
+		"Issuer.Country":             cloned.Issuer.Country,
 	} {
 		if values == nil || len(values) != 0 {
 			t.Errorf("%s = %#v, want non-nil empty slice", name, values)
@@ -20527,7 +21741,6 @@ func TestCloneCertificateSnapshotPreservesEmptyCollections(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotPreservesEmptyByteCollections(t *testing.T) {
 	certificate := &x509.Certificate{
 		Raw:                     []byte{},
@@ -20552,15 +21765,15 @@ func TestCloneCertificateSnapshotPreservesEmptyByteCollections(t *testing.T) {
 		t.Fatal("cloneCertificateSnapshot returned nil")
 	}
 	for name, value := range map[string][]byte{
-		"Raw":                     cloned.Raw,
-		"RawTBSCertificate":       cloned.RawTBSCertificate,
-		"RawSubjectPublicKeyInfo": cloned.RawSubjectPublicKeyInfo,
-		"RawSubject":              cloned.RawSubject,
-		"RawIssuer":               cloned.RawIssuer,
-		"Signature":               cloned.Signature,
-		"SubjectKeyId":            cloned.SubjectKeyId,
-		"AuthorityKeyId":          cloned.AuthorityKeyId,
-		"Extensions[0].Value":     cloned.Extensions[0].Value,
+		"Raw":                      cloned.Raw,
+		"RawTBSCertificate":        cloned.RawTBSCertificate,
+		"RawSubjectPublicKeyInfo":  cloned.RawSubjectPublicKeyInfo,
+		"RawSubject":               cloned.RawSubject,
+		"RawIssuer":                cloned.RawIssuer,
+		"Signature":                cloned.Signature,
+		"SubjectKeyId":             cloned.SubjectKeyId,
+		"AuthorityKeyId":           cloned.AuthorityKeyId,
+		"Extensions[0].Value":      cloned.Extensions[0].Value,
 		"ExtraExtensions[0].Value": cloned.ExtraExtensions[0].Value,
 	} {
 		if value == nil || len(value) != 0 {
@@ -20596,7 +21809,6 @@ func TestCloneCertificateSnapshotPreservesEmptyByteCollections(t *testing.T) {
 		t.Fatalf("nil certificate byte collections changed during clone: %#v", cloned)
 	}
 }
-
 
 func TestCloneCertificateSnapshotPreservesEmptyExtensionCollections(t *testing.T) {
 	certificate := &x509.Certificate{
@@ -20644,7 +21856,6 @@ func TestCloneCertificateSnapshotPreservesEmptyExtensionCollections(t *testing.T
 		t.Fatalf("nil extension collections changed during clone: %#v", cloned)
 	}
 }
-
 
 func TestCloneNameAttributesPreservesEmptyBuffers(t *testing.T) {
 	emptyIP := net.IP{}
@@ -20710,7 +21921,6 @@ func TestCloneNameAttributesPreservesEmptyBuffers(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotPreservesEmptyIPBuffers(t *testing.T) {
 	certificate := &x509.Certificate{
 		IPAddresses: []net.IP{net.IP{}, nil},
@@ -20758,7 +21968,6 @@ func TestCloneCertificateSnapshotPreservesEmptyIPBuffers(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotDetachesURIPointers(t *testing.T) {
 	first := &url.URL{
 		Scheme: "https", Host: "example.test", Path: "/certificate",
@@ -20794,21 +22003,20 @@ func TestCloneCertificateSnapshotDetachesURIPointers(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotPreservesScalarMetadata(t *testing.T) {
 	notBefore := time.Date(2024, time.January, 2, 3, 4, 5, 0, time.UTC)
 	notAfter := time.Date(2034, time.January, 2, 3, 4, 5, 0, time.UTC)
 	certificate := &x509.Certificate{
-		Version: 3,
-		SignatureAlgorithm: x509.SHA256WithRSA,
-		PublicKeyAlgorithm: x509.RSA,
-		KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
-		NotBefore: notBefore,
-		NotAfter: notAfter,
+		Version:               3,
+		SignatureAlgorithm:    x509.SHA256WithRSA,
+		PublicKeyAlgorithm:    x509.RSA,
+		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
+		NotBefore:             notBefore,
+		NotAfter:              notAfter,
 		BasicConstraintsValid: true,
-		IsCA: true,
-		MaxPathLen: 4,
-		MaxPathLenZero: false,
+		IsCA:                  true,
+		MaxPathLen:            4,
+		MaxPathLenZero:        false,
 	}
 	cloned := cloneCertificateSnapshot(certificate)
 	if cloned == nil {
@@ -20828,13 +22036,12 @@ func TestCloneCertificateSnapshotPreservesScalarMetadata(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
 	ecdsaX, ecdsaY := elliptic.P256().ScalarBaseMult([]byte{1})
 	ecdsaKey := &ecdsa.PublicKey{
 		Curve: elliptic.P256(),
-		X: ecdsaX,
-		Y: ecdsaY,
+		X:     ecdsaX,
+		Y:     ecdsaY,
 	}
 	ed25519Key := ed25519.NewKeyFromSeed(bytes.Repeat([]byte{1}, ed25519.SeedSize)).Public().(ed25519.PublicKey)
 	rsaKey := &rsa.PublicKey{N: big.NewInt(65537), E: 3}
@@ -20890,8 +22097,6 @@ func TestCloneCertificateSnapshotDetachesStandardPublicKeys(t *testing.T) {
 	}
 }
 
-
-
 func TestCloneCertificateSnapshotPreservesStandardPublicKeyEmptyValues(t *testing.T) {
 	t.Run("RSA nil modulus", func(t *testing.T) {
 		source := &rsa.PublicKey{E: 3}
@@ -20930,7 +22135,6 @@ func TestCloneCertificateSnapshotPreservesStandardPublicKeyEmptyValues(t *testin
 	})
 }
 
-
 func TestCloneCertificateSnapshotDetachesNonCanonicalEd25519PublicKey(t *testing.T) {
 	source := ed25519.PublicKey{1, 2, 3, 4, 5}
 	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: source})
@@ -20951,7 +22155,6 @@ func TestCloneCertificateSnapshotDetachesNonCanonicalEd25519PublicKey(t *testing
 		t.Fatalf("snapshot shares non-canonical Ed25519 key storage: got first byte %d", got[0])
 	}
 }
-
 
 func TestCloneCertificateSnapshotPreservesTypedNilStandardPublicKeys(t *testing.T) {
 	tests := []struct {
@@ -20993,7 +22196,6 @@ func TestCloneCertificateSnapshotPreservesTypedNilStandardPublicKeys(t *testing.
 	}
 }
 
-
 func TestCloneCertificateSnapshotRetainsStandardECDSACurves(t *testing.T) {
 	curves := []struct {
 		name  string
@@ -21030,7 +22232,6 @@ func TestCloneCertificateSnapshotRetainsStandardECDSACurves(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -21131,7 +22332,6 @@ func TestCloneCertificateSnapshotParsesAndDetachesValidRawDER(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotDetachesParsedSANAndRawMetadata(t *testing.T) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -21157,11 +22357,11 @@ func TestCloneCertificateSnapshotDetachesParsedSANAndRawMetadata(t *testing.T) {
 		PolicyIdentifiers: []asn1.ObjectIdentifier{
 			{1, 2, 3, 5},
 		},
-		OCSPServer:           []string{"https://ocsp.example.test"},
+		OCSPServer:            []string{"https://ocsp.example.test"},
 		IssuingCertificateURL: []string{"https://ca.example.test/issuer.der"},
 		CRLDistributionPoints: []string{"https://ca.example.test/crl.der"},
-		NotBefore: time.Date(2025, time.January, 1, 0, 0, 0, 0, time.UTC),
-		NotAfter:  time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
+		NotBefore:             time.Date(2025, time.January, 1, 0, 0, 0, 0, time.UTC),
+		NotAfter:              time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
 	}
 	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
 	if err != nil {
@@ -21236,7 +22436,6 @@ func TestCloneCertificateSnapshotDetachesParsedSANAndRawMetadata(t *testing.T) {
 		t.Fatal("parsed SAN or raw certificate metadata changed after source mutation")
 	}
 }
-
 
 func TestCloneCertificateSnapshotDetachesParsedNameConstraints(t *testing.T) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -21347,7 +22546,6 @@ func TestCloneCertificateSnapshotDetachesParsedNameConstraints(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotPreservesNilNestedCertificateValues(t *testing.T) {
 	uri, err := url.Parse("https://nested.snapshot.example/path")
 	if err != nil {
@@ -21434,7 +22632,6 @@ func TestCloneCertificateSnapshotPreservesNilNestedCertificateValues(t *testing.
 	}
 }
 
-
 func TestCloneCertificateSnapshotDetachesGoX509Policies(t *testing.T) {
 	policyDER := []byte{0x2a, 0x03} // 1.2.3
 	var sourcePolicy x509.OID
@@ -21481,7 +22678,6 @@ func TestCloneCertificateSnapshotDetachesGoX509Policies(t *testing.T) {
 		t.Fatalf("nil policy slice was not preserved: %#v", nilSnapshot.Policies)
 	}
 }
-
 
 func TestCloneNameAttributesDetachesSupportedMutableValues(t *testing.T) {
 	byteValue := []byte{1, 2, 3}
@@ -21581,7 +22777,6 @@ func TestCloneNameAttributesDetachesSupportedMutableValues(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
 	certificate := &x509.Certificate{
 		Raw:          []byte{0x30, 0x03, 0x01, 0x01, 0xff},
@@ -21619,7 +22814,6 @@ func TestCloneCertificateSnapshotFallsBackForInvalidRawDER(t *testing.T) {
 	}
 }
 
-
 func TestCloneCertificateSnapshotDropsMutableCustomECDSACurve(t *testing.T) {
 	curve := &mutableSyntheticCurve{
 		Curve:  elliptic.P256(),
@@ -21648,7 +22842,6 @@ type mutableSyntheticCurve struct {
 	marker []byte
 }
 
-
 func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
 	key := &mutableSyntheticPublicKey{value: []byte{1, 2, 3}}
 	cloned := cloneCertificateSnapshot(&x509.Certificate{PublicKey: key})
@@ -21668,8 +22861,8 @@ func TestCloneCertificateSnapshotDropsUnsupportedPublicKey(t *testing.T) {
 // HTTP response snapshots retain nil-versus-empty transfer-encoding metadata.
 func TestCloneResourceResponsePreservesTransferEncodingSliceShape(t *testing.T) {
 	tests := []struct {
-		name string
-		input []string
+		name    string
+		input   []string
 		wantNil bool
 	}{
 		{name: "nil", input: nil, wantNil: true},
@@ -21709,8 +22902,8 @@ func TestCloneResourceResponsePreservesTransferEncodingSliceShape(t *testing.T) 
 // resource body snapshot retains nil-versus-empty shape and owns populated bytes.
 func TestCloneResourceResponsePreservesBodySliceShape(t *testing.T) {
 	tests := []struct {
-		name string
-		input []byte
+		name    string
+		input   []byte
 		wantNil bool
 	}{
 		{name: "nil", input: nil, wantNil: true},
@@ -21752,8 +22945,8 @@ func TestCloneHTTPHeaderPreservesNilAndEmptyValueSlices(t *testing.T) {
 	}
 
 	source := http.Header{
-		"X-Nil":     nil,
-		"X-Empty":   {},
+		"X-Nil":       nil,
+		"X-Empty":     {},
 		"X-Populated": {"first", "second"},
 	}
 	cloned := cloneHTTPHeader(source)
@@ -21890,8 +23083,8 @@ func TestCloneMultipartFormPreservesFileCollectionShapes(t *testing.T) {
 	source := &multipart.Form{
 		Value: url.Values{"field": {"value"}},
 		File: map[string][]*multipart.FileHeader{
-			"nil-list":     nil,
-			"empty-list":   {},
+			"nil-list":   nil,
+			"empty-list": {},
 			"populated": {
 				nil,
 				{Filename: "sample.txt", Header: sourceHeader},
@@ -22098,14 +23291,14 @@ func TestCloneResourceResponseDetachesNestedRequestMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 	sourceRequest := &http.Request{
-		Method: http.MethodPost,
-		URL: requestURL,
-		Host: "virtual.example",
-		Header: http.Header{"X-Request": {"before"}},
-		Trailer: http.Header{"X-Trailer": {"before"}},
+		Method:           http.MethodPost,
+		URL:              requestURL,
+		Host:             "virtual.example",
+		Header:           http.Header{"X-Request": {"before"}},
+		Trailer:          http.Header{"X-Trailer": {"before"}},
 		TransferEncoding: []string{"chunked"},
-		Form: url.Values{"form": {"before"}},
-		PostForm: url.Values{"post": {"before"}},
+		Form:             url.Values{"form": {"before"}},
+		PostForm:         url.Values{"post": {"before"}},
 	}
 	source := &ResourceResponse{
 		Response: &http.Response{Request: sourceRequest},
@@ -22150,8 +23343,6 @@ func TestCloneResourceResponseDetachesNestedRequestMetadata(t *testing.T) {
 	}
 }
 
-
-
 func TestCloneResourceResponseDetachesNestedRequestBody(t *testing.T) {
 	const payload = "nested response request body"
 	sourceRequest := &http.Request{
@@ -22185,7 +23376,6 @@ func TestCloneResourceResponseDetachesNestedRequestBody(t *testing.T) {
 		t.Fatalf("source nested Request Body = %q, want %q", sourceBody, payload)
 	}
 }
-
 
 func TestCloneResourceResponsePreservesSharedRequestSnapshotIdentity(t *testing.T) {
 	const payload = "shared response request body"
@@ -22257,7 +23447,6 @@ func TestCloneResourceResponsePreservesNestedRequestBodyWhenGetBodyFails(t *test
 		t.Fatalf("source nested Request Body = %q, want %q", got, payload)
 	}
 }
-
 
 func TestCloneResourceResponsePreservesNestedMultipartFileHeaderBackingStore(t *testing.T) {
 	const payload = "multipart file snapshot payload"
@@ -22332,15 +23521,15 @@ func TestCloneResourceResponsePreservesNestedRequestNilAndEmptyShapes(t *testing
 	}
 
 	sourceRequest := &http.Request{
-		URL: nil,
-		Header: make(http.Header),
-		Trailer: make(http.Header),
+		URL:              nil,
+		Header:           make(http.Header),
+		Trailer:          make(http.Header),
 		TransferEncoding: []string{},
-		Form: url.Values{},
-		PostForm: url.Values{},
+		Form:             url.Values{},
+		PostForm:         url.Values{},
 		MultipartForm: &multipart.Form{
 			Value: url.Values{},
-			File: map[string][]*multipart.FileHeader{},
+			File:  map[string][]*multipart.FileHeader{},
 		},
 	}
 	cloned := cloneResourceResponse(&ResourceResponse{
@@ -22484,7 +23673,6 @@ func TestCloneResourceResponseDetachesNestedRequestMultipartForm(t *testing.T) {
 	}
 }
 
-
 func TestFetchResourceBatchSkipsConcurrencyNegotiationWhenAlreadyCanceled(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil {
@@ -22525,7 +23713,6 @@ func TestFetchResourceBatchSkipsConcurrencyNegotiationWhenAlreadyCanceled(t *tes
 	}
 }
 
-
 func TestHTTPResourceLoaderSkipsTransportWhenAlreadyCanceled(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/pre-canceled")
 	if err != nil {
@@ -22553,7 +23740,6 @@ func TestHTTPResourceLoaderSkipsTransportWhenAlreadyCanceled(t *testing.T) {
 	}
 }
 
-
 func TestHTTPResourceLoaderPrefersCancellationOverTransportFailure(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/cancel-during-roundtrip")
 	if err != nil {
@@ -22580,7 +23766,6 @@ func TestHTTPResourceLoaderPrefersCancellationOverTransportFailure(t *testing.T)
 	}
 }
 
-
 func TestHTTPResourceLoaderClosesResponseWhenTransportCancelsBeforeReturning(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/cancel-with-response")
 	if err != nil {
@@ -22593,9 +23778,9 @@ func TestHTTPResourceLoaderClosesResponseWhenTransportCancelsBeforeReturning(t *
 		cancel()
 		return &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: body,
-			Request: request,
+			Header:     make(http.Header),
+			Body:       body,
+			Request:    request,
 		}, nil
 	})}
 	loader := &HTTPResourceLoader{Client: client}
@@ -22616,8 +23801,7 @@ func TestHTTPResourceLoaderClosesResponseWhenTransportCancelsBeforeReturning(t *
 	}
 }
 
-
-type zeroProgressResourceBody struct { closeCalls int }
+type zeroProgressResourceBody struct{ closeCalls int }
 
 func (*zeroProgressResourceBody) Read([]byte) (int, error) { return 0, nil }
 
@@ -22636,9 +23820,9 @@ func TestHTTPResourceLoaderStopsOnZeroProgressResponseBody(t *testing.T) {
 		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 			return &http.Response{
 				StatusCode: http.StatusOK,
-				Header: make(http.Header),
-				Body: body,
-				Request: request,
+				Header:     make(http.Header),
+				Body:       body,
+				Request:    request,
 			}, nil
 		}),
 	}}
@@ -22658,7 +23842,6 @@ func TestHTTPResourceLoaderStopsOnZeroProgressResponseBody(t *testing.T) {
 		t.Fatalf("resource budget used = %d, want 0", got)
 	}
 }
-
 
 func TestNavigateFetchesOnlySelectedMediaSourceCandidates(t *testing.T) {
 	var firstHits, alternativeHits, explicitHits, suppressedHits atomic.Int32
@@ -22693,7 +23876,7 @@ func TestNavigateFetchesOnlySelectedMediaSourceCandidates(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		name string
-		got int32
+		got  int32
 		want int32
 	}{
 		{"first direct source", firstHits.Load(), 1},
@@ -22766,7 +23949,6 @@ func TestNavigateRetainsTextTrackResponsesWithoutParsingThem(t *testing.T) {
 		t.Fatalf("track responses not both retained: %#v", found)
 	}
 }
-
 
 func TestNavigateRetainsFailedPassiveMediaResponsesAndReportsErrors(t *testing.T) {
 	var mediaHits, trackHits atomic.Int32
@@ -22968,7 +24150,6 @@ func TestNavigateCancellationDuringMediaFetchDoesNotCommitCandidate(t *testing.T
 		}
 	}
 }
-
 
 func TestNavigateMediaObserverCancellationDoesNotCommitCandidate(t *testing.T) {
 	var mediaHits atomic.Int32
@@ -23510,7 +24691,6 @@ func TestNavigateRetainsFailedMediaHTTPResponsesAsResourceErrors(t *testing.T) {
 	}
 }
 
-
 func TestNavigateFollowsPassiveMediaAndTextTrackRedirects(t *testing.T) {
 	var mediaRedirects, mediaFinalHits, trackRedirects, trackFinalHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -23546,7 +24726,7 @@ func TestNavigateFollowsPassiveMediaAndTextTrackRedirects(t *testing.T) {
 	}
 	for _, tc := range []struct {
 		name string
-		got int32
+		got  int32
 	}{
 		{"media redirect", mediaRedirects.Load()},
 		{"media final resource", mediaFinalHits.Load()},
@@ -23589,7 +24769,6 @@ func TestNavigateFollowsPassiveMediaAndTextTrackRedirects(t *testing.T) {
 		t.Errorf("resource errors = %v, want none", got)
 	}
 }
-
 
 func TestNavigateRetainsFailedRedirectedPassiveMediaResponse(t *testing.T) {
 	var redirectHits, finalHits atomic.Int32
@@ -23645,7 +24824,6 @@ func TestNavigateRetainsFailedRedirectedPassiveMediaResponse(t *testing.T) {
 	}
 }
 
-
 func TestNavigateStopsPassiveMediaRedirectLoopAsResourceError(t *testing.T) {
 	var redirectHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -23686,7 +24864,6 @@ func TestNavigateStopsPassiveMediaRedirectLoopAsResourceError(t *testing.T) {
 		}
 	}
 }
-
 
 func TestNavigateRedactsPasswordFromPassiveMediaResourceError(t *testing.T) {
 	var redirectHits atomic.Int32
@@ -23760,7 +24937,6 @@ func TestNavigateRedactsPasswordFromPassiveMediaHTTPStatusError(t *testing.T) {
 	}
 }
 
-
 func TestNavigateRedactsPasswordFromRedirectedPassiveMediaHTTPStatusError(t *testing.T) {
 	var redirectHits, finalHits atomic.Int32
 	var mediaURL string
@@ -23807,7 +24983,6 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveMediaHTTPStatusError(t *tes
 		t.Errorf("resource diagnostic leaked URL password: %q", message)
 	}
 }
-
 
 func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackHTTPStatusError(t *testing.T) {
 	var redirectHits, finalHits atomic.Int32
@@ -23856,7 +25031,6 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackHTTPStatusError(t 
 		t.Errorf("resource diagnostic leaked URL password: %q", message)
 	}
 }
-
 
 func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackTransportError(t *testing.T) {
 	var redirectHits, finalHits atomic.Int32
@@ -23918,8 +25092,6 @@ func TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackTransportError(t *
 		t.Errorf("resource diagnostic leaked URL password: %q", message)
 	}
 }
-
-
 
 func TestNavigateRedactsPasswordFromRedirectedPassiveMediaTransportError(t *testing.T) {
 	var redirectHits, finalHits atomic.Int32
@@ -23989,14 +25161,18 @@ func TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError(t *testing.
 		}),
 	}
 	resourceURL, err := url.Parse("https://alice:super-secret@example.test/private.js")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	_, err = (&HTTPResourceLoader{Client: client}).Fetch(
 		context.Background(),
 		ResourceRequest{Kind: ResourceKindScript, URL: resourceURL},
 		1024,
 		nil,
 	)
-	if err == nil { t.Fatal("Fetch unexpectedly succeeded") }
+	if err == nil {
+		t.Fatal("Fetch unexpectedly succeeded")
+	}
 	message := err.Error()
 	if strings.Contains(message, "super-secret") {
 		t.Fatalf("transport diagnostic leaked URL password: %v", err)
@@ -24010,25 +25186,26 @@ func TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError(t *testing.
 	}
 }
 
-
 type diagnosticErrorReadCloser struct {
 	err error
 }
 
 func (body diagnosticErrorReadCloser) Read([]byte) (int, error) { return 0, body.err }
-func (diagnosticErrorReadCloser) Close() error { return nil }
+func (diagnosticErrorReadCloser) Close() error                  { return nil }
 
 func TestRedactResourceFetchErrorSanitizesCustomFetcherURLCause(t *testing.T) {
 	cause := errors.New("custom fetch failed")
 	original := &url.Error{
-		Op: "fetch",
+		Op:  "fetch",
 		URL: "https://alice:super-secret@example.test/custom",
 		Err: fmt.Errorf("wrapped custom cause: %w", cause),
 	}
 	_, err := fetchResource(context.Background(), resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
 		return nil, original
 	}), ResourceRequest{}, 1024, nil)
-	if err == nil { t.Fatal("fetchResource unexpectedly succeeded") }
+	if err == nil {
+		t.Fatal("fetchResource unexpectedly succeeded")
+	}
 	if strings.Contains(err.Error(), "super-secret") {
 		t.Fatalf("custom fetcher diagnostic leaked URL password: %v", err)
 	}
@@ -24040,12 +25217,11 @@ func TestRedactResourceFetchErrorSanitizesCustomFetcherURLCause(t *testing.T) {
 	}
 }
 
-
 type partialErrorResourceBody struct {
-	payload []byte
-	readErr error
+	payload    []byte
+	readErr    error
 	closeCalls int
-	read bool
+	read       bool
 }
 
 func (body *partialErrorResourceBody) Read(buffer []byte) (int, error) {
@@ -24073,9 +25249,9 @@ func TestHTTPResourceLoaderAccountsPartialBytesAndClosesBodyOnReadError(t *testi
 	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		return &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: body,
-			Request: request,
+			Header:     make(http.Header),
+			Body:       body,
+			Request:    request,
 		}, nil
 	})}
 	budget := NewResourceBudget(int64(len(payload) + 1))
@@ -24102,25 +25278,29 @@ func TestHTTPResourceLoaderAccountsPartialBytesAndClosesBodyOnReadError(t *testi
 
 func TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	cause := errors.New("body read failed")
 	bodyErr := &url.Error{
-		Op: "read",
+		Op:  "read",
 		URL: "https://bob:body-secret@example.test/private-body",
 		Err: cause,
 	}
 	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
 		return &http.Response{
 			StatusCode: http.StatusOK,
-			Header: make(http.Header),
-			Body: diagnosticErrorReadCloser{err: bodyErr},
-			Request: request,
+			Header:     make(http.Header),
+			Body:       diagnosticErrorReadCloser{err: bodyErr},
+			Request:    request,
 		}, nil
 	})}
 	_, fetchErr := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
 		URL: requestURL, Kind: ResourceKindDocument,
 	}, 1024, NewResourceBudget(1024))
-	if fetchErr == nil { t.Fatal("Fetch unexpectedly succeeded") }
+	if fetchErr == nil {
+		t.Fatal("Fetch unexpectedly succeeded")
+	}
 	if strings.Contains(fetchErr.Error(), "body-secret") {
 		t.Fatalf("response body diagnostic leaked URL password: %v", fetchErr)
 	}
@@ -24131,7 +25311,6 @@ func TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError(t *testing.
 		t.Fatalf("response body diagnostic lost its underlying cause: %v", fetchErr)
 	}
 }
-
 
 func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 	firstCause := errors.New("first transport cause")
@@ -24150,7 +25329,9 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 	_, err := fetchResource(context.Background(), resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
 		return nil, fmt.Errorf("aggregate wrapper: %w", joined)
 	}), ResourceRequest{}, 1024, nil)
-	if err == nil { t.Fatal("fetchResource unexpectedly succeeded") }
+	if err == nil {
+		t.Fatal("fetchResource unexpectedly succeeded")
+	}
 	message := err.Error()
 	for _, secret := range []string{"first-secret", "second-secret", "third-secret", "fourth-secret", "outer-secret", "carol", "dave", "example.test:bad"} {
 		if strings.Contains(message, secret) {
@@ -24166,7 +25347,6 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 		t.Fatalf("sanitized joined error lost a cause: %v", err)
 	}
 }
-
 
 // TestPageStylesheetImportFailureRedactsURLPassword verifies that a
 // credential-bearing imported stylesheet URL is redacted in main-page
@@ -24213,7 +25393,6 @@ func TestPageStylesheetImportFailureRedactsURLPassword(t *testing.T) {
 	}
 }
 
-
 // TestPageInlineStylesheetImportFailureRedactsURLPassword verifies that
 // credential-bearing @import URLs in embedded style elements are redacted
 // when their fetch fails during main-page navigation.
@@ -24257,7 +25436,6 @@ func TestPageInlineStylesheetImportFailureRedactsURLPassword(t *testing.T) {
 	}
 }
 
-
 // TestPageStylesheetImportRedirectFailureRedactsURLPassword verifies that
 // redirect-loop errors from imported stylesheets retain safe URL context.
 func TestPageStylesheetImportRedirectFailureRedactsURLPassword(t *testing.T) {
@@ -24299,7 +25477,6 @@ func TestPageStylesheetImportRedirectFailureRedactsURLPassword(t *testing.T) {
 		t.Errorf("main-page navigation error = %q, want imported stylesheet redirect context", message)
 	}
 }
-
 
 // TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword verifies
 // credential redaction when a nested CSS import fails in its redirect chain.
@@ -24344,7 +25521,6 @@ func TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword(t *testing.
 		t.Errorf("main-page navigation error = %q, want nested import redirect context", message)
 	}
 }
-
 
 // TestNavigateCSSImportDirectCycleStopsRecursion verifies a direct A -> B -> A
 // import cycle terminates without refetching an ancestor or dropping rules
@@ -24392,13 +25568,12 @@ func TestNavigateCSSImportDirectCycleStopsRecursion(t *testing.T) {
 	}
 }
 
-
 // TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths
 // verifies that variable-sized direct and nested reservations share one root
 // ceiling regardless of the number of intermediate budget levels.
 func TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths(t *testing.T) {
 	const (
-		rootLimit = int64(113)
+		rootLimit      = int64(113)
 		workersPerPath = 128
 	)
 	root := NewResourceBudget(rootLimit)
@@ -24460,29 +25635,29 @@ func TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths(t
 	}
 }
 
-
 func TestExtractStaticModuleSpecifiers(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source string
-		want []string
+		want   []string
 	}{
-		{name:"side effect and bindings", source:`import "./side.js"; import value, { named as alias } from './named.js';`, want:[]string{"./side.js","./named.js"}},
-		{name:"re-exports", source:`export * from "./all.js"; export { value } from "./value.js";`, want:[]string{"./all.js","./value.js"}},
-		{name:"ignores non-static forms and text", source:"// import \"comment.js\"\nconst text = \"import 'string.js'\";\nconst template = `import \"template.js\"`;\nconst pattern = /import\\s+[\"']regex.js[\"']/;\nimport(\"./dynamic.js\");\nimport.meta.url;\nobject.import(\"member.js\");\nfunction nested() { import \"nested.js\"; }\nimport \"./real.js\";", want:[]string{"./real.js"}},
-		{name:"multiline declaration", source:"import { value }\n from\n \"./multi.js\"\nexport { value }\nfrom \"./reexport.js\"", want:[]string{"./multi.js","./reexport.js"}},
-		{name:"ignores expression-level keyword lookalikes", source:`const imported = import "not-a-module.js"; const exported = export * from "also-not-a-module.js"; import "./actual.js";`, want:[]string{"./actual.js"}},
-		{name:"cooks escaped module specifiers", source:`import "./dir\x2fdep.js"; import "./\u{64}ep.js"; import "./\u006cive.js";`, want:[]string{"./dir/dep.js","./dep.js","./live.js"}},
-		{name:"combines Unicode surrogate escapes", source:`import "./\uD83D\uDE00.js";`, want:[]string{"./😀.js"}},
-
-
-
+		{name: "side effect and bindings", source: `import "./side.js"; import value, { named as alias } from './named.js';`, want: []string{"./side.js", "./named.js"}},
+		{name: "re-exports", source: `export * from "./all.js"; export { value } from "./value.js";`, want: []string{"./all.js", "./value.js"}},
+		{name: "ignores non-static forms and text", source: "// import \"comment.js\"\nconst text = \"import 'string.js'\";\nconst template = `import \"template.js\"`;\nconst pattern = /import\\s+[\"']regex.js[\"']/;\nimport(\"./dynamic.js\");\nimport.meta.url;\nobject.import(\"member.js\");\nfunction nested() { import \"nested.js\"; }\nimport \"./real.js\";", want: []string{"./real.js"}},
+		{name: "multiline declaration", source: "import { value }\n from\n \"./multi.js\"\nexport { value }\nfrom \"./reexport.js\"", want: []string{"./multi.js", "./reexport.js"}},
+		{name: "ignores expression-level keyword lookalikes", source: `const imported = import "not-a-module.js"; const exported = export * from "also-not-a-module.js"; import "./actual.js";`, want: []string{"./actual.js"}},
+		{name: "cooks escaped module specifiers", source: `import "./dir\x2fdep.js"; import "./\u{64}ep.js"; import "./\u006cive.js";`, want: []string{"./dir/dep.js", "./dep.js", "./live.js"}},
+		{name: "combines Unicode surrogate escapes", source: `import "./\uD83D\uDE00.js";`, want: []string{"./😀.js"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			got, err := extractStaticModuleSpecifiers(test.source)
-			if err != nil { t.Fatalf("extractStaticModuleSpecifiers: %v", err) }
-			if !reflect.DeepEqual(got, test.want) { t.Fatalf("specifiers = %#v, want %#v", got, test.want) }
+			if err != nil {
+				t.Fatalf("extractStaticModuleSpecifiers: %v", err)
+			}
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("specifiers = %#v, want %#v", got, test.want)
+			}
 		})
 	}
 }
@@ -24495,26 +25670,29 @@ func TestExtractStaticModuleSpecifiersRejectsUnterminatedLexicalInput(t *testing
 	}
 }
 
-
 func TestNavigateFetchesStaticModuleDependencyGraphOnce(t *testing.T) {
 	var mu sync.Mutex
 	requestCounts := make(map[string]int)
 	bodies := map[string][]byte{
-		"/document": []byte(`<html><body><script type="module" src="/main.js"></script><script type="module" src="/second.js"></script></body></html>`),
-		"/main.js": []byte(`import "./dep.js"; import { value } from "./other.js"; import "./shared.js"; export * from "./dep.js";`),
+		"/document":  []byte(`<html><body><script type="module" src="/main.js"></script><script type="module" src="/second.js"></script></body></html>`),
+		"/main.js":   []byte(`import "./dep.js"; import { value } from "./other.js"; import "./shared.js"; export * from "./dep.js";`),
 		"/second.js": []byte(`import "./shared.js"; export const second = true;`),
 		"/shared.js": []byte(`export const shared = true;`),
-		"/dep.js": []byte(`import "./main.js"; export const dep = true;`),
-		"/other.js": []byte(`import "./leaf.js"; export { value } from "./leaf.js";`),
-		"/leaf.js": []byte(`export const value = 1;`),
+		"/dep.js":    []byte(`import "./main.js"; export const dep = true;`),
+		"/other.js":  []byte(`import "./leaf.js"; export { value } from "./leaf.js";`),
+		"/leaf.js":   []byte(`export const value = 1;`),
 	}
 	fetcher := resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-		if err := ctx.Err(); err != nil { return nil, err }
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		mu.Lock()
 		requestCounts[request.URL.Path]++
 		body, ok := bodies[request.URL.Path]
 		mu.Unlock()
-		if !ok { return nil, fmt.Errorf("unexpected request: %s", request.URL.Redacted()) }
+		if !ok {
+			return nil, fmt.Errorf("unexpected request: %s", request.URL.Redacted())
+		}
 		if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
 			return nil, errResourceBudgetExceeded
 		}
@@ -24525,10 +25703,14 @@ func TestNavigateFetchesStaticModuleDependencyGraphOnce(t *testing.T) {
 	})
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	page.pipeline.fetcher = fetcher
 	if err := page.Navigate(context.Background(), "https://example.test/document"); err != nil {
 		t.Fatalf("Navigate: %v", err)
@@ -24546,7 +25728,6 @@ func TestNavigateFetchesStaticModuleDependencyGraphOnce(t *testing.T) {
 	}
 }
 
-
 func TestLoadStaticModuleDependenciesStopsAfterNavigationCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -24554,7 +25735,9 @@ func TestLoadStaticModuleDependenciesStopsAfterNavigationCancellation(t *testing
 	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, budget *ResourceBudget) (*ResourceResponse, error) {
 		requestCount++
 		body := []byte(`export const value = 1;`)
-		if !budget.Reserve(int64(len(body))) { return nil, errResourceBudgetExceeded }
+		if !budget.Reserve(int64(len(body))) {
+			return nil, errResourceBudgetExceeded
+		}
 		cancel()
 		return &ResourceResponse{
 			Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK,
@@ -24563,12 +25746,14 @@ func TestLoadStaticModuleDependenciesStopsAfterNavigationCancellation(t *testing
 	})
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher, maxResourceBytes: 1024}}
 	candidate, err := newNavigationCandidate(context.Background(), 0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer candidate.close()
 
 	err = page.loadStaticModuleDependencies(
 		ctx, `import "./first.js"; import "./second.js";`,
-		&url.URL{Scheme:"https", Host:"example.test", Path:"/main.js"}, 0, candidate,
+		&url.URL{Scheme: "https", Host: "example.test", Path: "/main.js"}, 0, candidate,
 	)
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("loadStaticModuleDependencies error = %v, want context.Canceled", err)
@@ -24583,7 +25768,9 @@ func TestLoadStaticModuleDependenciesSharesNavigationByteBudget(t *testing.T) {
 	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, budget *ResourceBudget) (*ResourceResponse, error) {
 		requestCount++
 		body := []byte("dependency payload")
-		if !budget.Reserve(int64(len(body))) { return nil, errResourceBudgetExceeded }
+		if !budget.Reserve(int64(len(body))) {
+			return nil, errResourceBudgetExceeded
+		}
 		return &ResourceResponse{
 			Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK,
 			Header: make(http.Header), Body: body,
@@ -24591,15 +25778,19 @@ func TestLoadStaticModuleDependenciesSharesNavigationByteBudget(t *testing.T) {
 	})
 	page := &Page{pipeline: pagePipeline{fetcher: fetcher, maxResourceBytes: 1024}}
 	candidate, err := newNavigationCandidate(context.Background(), 0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	candidate.budget = NewResourceBudget(4)
 	defer candidate.close()
 
 	err = page.loadStaticModuleDependencies(
 		context.Background(), `import "./dependency.js";`,
-		&url.URL{Scheme:"https", Host:"example.test", Path:"/main.js"}, 0, candidate,
+		&url.URL{Scheme: "https", Host: "example.test", Path: "/main.js"}, 0, candidate,
 	)
-	if err != nil { t.Fatalf("loadStaticModuleDependencies: %v", err) }
+	if err != nil {
+		t.Fatalf("loadStaticModuleDependencies: %v", err)
+	}
 	if requestCount != 1 {
 		t.Fatalf("dependency request count = %d, want one attempted request", requestCount)
 	}
@@ -24607,7 +25798,6 @@ func TestLoadStaticModuleDependenciesSharesNavigationByteBudget(t *testing.T) {
 		t.Fatalf("resource errors = %v, want shared navigation budget exhaustion", candidate.resourceErrors)
 	}
 }
-
 
 func TestDecodeModuleStringLiteralLineContinuations(t *testing.T) {
 	for _, raw := range []string{"./line\\\ncontinued.js", "./line\\\r\ncontinued.js"} {
@@ -24620,7 +25810,6 @@ func TestDecodeModuleStringLiteralLineContinuations(t *testing.T) {
 		}
 	}
 }
-
 
 type networkHookFailureFetcher struct{}
 
@@ -24671,10 +25860,10 @@ func TestPageNetworkEventsCoverDocumentAndReferencedResources(t *testing.T) {
 
 	type observedEvent struct {
 		typeID NetworkEventType
-		kind ResourceKind
-		path string
+		kind   ResourceKind
+		path   string
 		status int
-		body string
+		body   string
 	}
 	var mu sync.Mutex
 	var events []observedEvent
@@ -24685,8 +25874,8 @@ func TestPageNetworkEventsCoverDocumentAndReferencedResources(t *testing.T) {
 		}
 		observed := observedEvent{
 			typeID: event.Type,
-			kind: event.Request.Kind,
-			path: event.Request.URL.Path,
+			kind:   event.Request.Kind,
+			path:   event.Request.URL.Path,
 		}
 		if event.Response != nil {
 			observed.status = event.Response.StatusCode
@@ -24713,12 +25902,12 @@ func TestPageNetworkEventsCoverDocumentAndReferencedResources(t *testing.T) {
 	mu.Unlock()
 
 	wantKinds := map[string]ResourceKind{
-		"/": ResourceKindDocument,
-		"/site.css": ResourceKindStylesheet,
-		"/nested.css": ResourceKindStylesheet,
-		"/pixel.png": ResourceKindImage,
-		"/app.js": ResourceKindClassicScript,
-		"/clip.mp4": ResourceKindMedia,
+		"/":             ResourceKindDocument,
+		"/site.css":     ResourceKindStylesheet,
+		"/nested.css":   ResourceKindStylesheet,
+		"/pixel.png":    ResourceKindImage,
+		"/app.js":       ResourceKindClassicScript,
+		"/clip.mp4":     ResourceKindMedia,
 		"/captions.vtt": ResourceKindTextTrack,
 	}
 	seenStarted := make(map[string]int)
@@ -24793,16 +25982,19 @@ func TestPageNetworkEventsReportFetchFailures(t *testing.T) {
 	}
 }
 
-
 func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, "<!doctype html><html><body><p>lifecycle</p></body></html>")
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatalf("New: %v", err) }
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
 	page, err := browser.NewPage()
-	if err != nil { t.Fatalf("NewPage: %v", err) }
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
 
 	var mu sync.Mutex
 	var events []PageLifecycleEvent
@@ -24868,13 +26060,21 @@ func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) 
 		t.Fatalf("duplicate navigation terminal events delivered: before=%d after=%d", beforeReplay, len(events))
 	}
 	mu.Unlock()
-	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
-	if err := page.Close(); err != nil { t.Fatalf("repeated Page.Close: %v", err) }
+	if err := page.Close(); err != nil {
+		t.Fatalf("Page.Close: %v", err)
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("repeated Page.Close: %v", err)
+	}
 	mu.Lock()
 	var closingCount, closedCount int
 	for _, event := range events {
-		if event.Type == PageLifecyclePageClosing { closingCount++ }
-		if event.Type == PageLifecyclePageClosed { closedCount++ }
+		if event.Type == PageLifecyclePageClosing {
+			closingCount++
+		}
+		if event.Type == PageLifecyclePageClosed {
+			closedCount++
+		}
 	}
 	mu.Unlock()
 	if closingCount != 1 || closedCount != 1 {
@@ -24884,9 +26084,10 @@ func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) 
 		t.Fatalf("lifecycle state after close = %s, want closed", got)
 	}
 	unsubscribe()
-	if err := browser.Close(); err != nil { t.Fatalf("Browser.Close: %v", err) }
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
 }
-
 
 func TestPageLifecycleStopEmitsSingleCancellationEvent(t *testing.T) {
 	requestStarted := make(chan struct{})
@@ -24962,7 +26163,6 @@ func TestPageLifecycleStopEmitsSingleCancellationEvent(t *testing.T) {
 		t.Fatalf("lifecycle state after canceled initial navigation = %s, want created", got)
 	}
 }
-
 
 func TestPageLifecycleSupersededNavigationEmitsTerminalEvent(t *testing.T) {
 	firstStarted := make(chan struct{})
@@ -25052,7 +26252,6 @@ func TestPageLifecycleSupersededNavigationEmitsTerminalEvent(t *testing.T) {
 	}
 }
 
-
 func TestPageLifecycleRejectsLateMilestonesAfterClosingBegins(t *testing.T) {
 	page := &Page{}
 	var events []PageLifecycleEventType
@@ -25088,8 +26287,6 @@ func TestPageLifecycleRejectsLateMilestonesAfterClosingBegins(t *testing.T) {
 		t.Fatalf("events after closing barrier = %v, want %v", events, want)
 	}
 }
-
-
 
 // TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts verifies that
 // nested lifecycle notifications are drained in FIFO observer order even when
@@ -25209,7 +26406,6 @@ func TestPageLifecycleReentrantEventsPreserveObserverOrder(t *testing.T) {
 		t.Fatalf("lifecycle callback order = %v, want %v", calls, want)
 	}
 }
-
 
 // TestPageNetworkEventContextSubscriptionUnregisters verifies context-bound
 // network observers are removed and cannot run from a later dispatch snapshot.

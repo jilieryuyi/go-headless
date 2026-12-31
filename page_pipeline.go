@@ -21,10 +21,9 @@ import (
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
-
 const (
-	defaultMaxDocumentBytes int64 = 16 << 20
-	defaultMaxResourceBytes int64 = 8 << 20
+	defaultMaxDocumentBytes   int64 = 16 << 20
+	defaultMaxResourceBytes   int64 = 8 << 20
 	defaultMaxNavigationBytes int64 = 32 << 20
 )
 
@@ -41,29 +40,43 @@ type HTMLDocumentParser interface {
 type HTMLDocumentParserFunc func(context.Context, io.Reader) (*Document, error)
 
 func (f HTMLDocumentParserFunc) Parse(ctx context.Context, reader io.Reader) (*Document, error) {
-	if f == nil { return nil, errors.New("goheadless: HTML document parser is not configured") }
+	if f == nil {
+		return nil, errors.New("goheadless: HTML document parser is not configured")
+	}
 	return f(ctx, reader)
 }
 
 type contextReader struct {
-	ctx context.Context
+	ctx    context.Context
 	reader io.Reader
 }
 
 func (r contextReader) Read(buffer []byte) (int, error) {
-	if err := r.ctx.Err(); err != nil { return 0, err }
+	if err := r.ctx.Err(); err != nil {
+		return 0, err
+	}
 	return r.reader.Read(buffer)
 }
 
 type html5DocumentParser struct{}
 
 func (html5DocumentParser) Parse(ctx context.Context, reader io.Reader) (*Document, error) {
-	if ctx == nil { return nil, errors.New("goheadless: HTML parser context must not be nil") }
-	if reader == nil { return nil, errors.New("goheadless: HTML parser reader must not be nil") }
-	if err := ctx.Err(); err != nil { return nil, err }
+	if ctx == nil {
+		return nil, errors.New("goheadless: HTML parser context must not be nil")
+	}
+	if reader == nil {
+		return nil, errors.New("goheadless: HTML parser reader must not be nil")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	document, err := parseDocument(contextReader{ctx: ctx, reader: reader})
-	if err != nil { return nil, err }
-	if err := ctx.Err(); err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return document, nil
 }
 
@@ -81,17 +94,23 @@ type ResumableHTMLDocumentParser interface {
 }
 
 type html5DocumentParserSession struct {
-	ctx context.Context
-	parser *xhtml.ParserSession
+	ctx      context.Context
+	parser   *xhtml.ParserSession
 	document *Document
 }
 
 // NewSession creates a parser session over the same internal HTML5 tree builder
 // used by the default whole-document parser.
 func (html5DocumentParser) NewSession(ctx context.Context, reader io.Reader) (HTMLDocumentParserSession, error) {
-	if ctx == nil { return nil, errors.New("goheadless: HTML parser context must not be nil") }
-	if reader == nil { return nil, errors.New("goheadless: HTML parser reader must not be nil") }
-	if err := ctx.Err(); err != nil { return nil, err }
+	if ctx == nil {
+		return nil, errors.New("goheadless: HTML parser context must not be nil")
+	}
+	if reader == nil {
+		return nil, errors.New("goheadless: HTML parser reader must not be nil")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	parser := xhtml.NewParserSession(contextReader{ctx: ctx, reader: reader})
 	return &html5DocumentParserSession{
 		ctx: ctx, parser: parser, document: newDocumentFromRoot(parser.Document()),
@@ -99,7 +118,9 @@ func (html5DocumentParser) NewSession(ctx context.Context, reader io.Reader) (HT
 }
 
 func (s *html5DocumentParserSession) Document() *Document {
-	if s == nil { return nil }
+	if s == nil {
+		return nil
+	}
 	return s.document
 }
 
@@ -107,34 +128,41 @@ func (s *html5DocumentParserSession) NextScript() (*Element, error) {
 	if s == nil || s.parser == nil || s.document == nil {
 		return nil, errors.New("goheadless: HTML parser session is not initialized")
 	}
-	if err := s.ctx.Err(); err != nil { return nil, err }
+	if err := s.ctx.Err(); err != nil {
+		return nil, err
+	}
 	node, err := s.parser.NextScript()
-	if err != nil { return nil, err }
-	if err := s.ctx.Err(); err != nil { return nil, err }
-	if node == nil { return nil, nil }
+	if err != nil {
+		return nil, err
+	}
+	if err := s.ctx.Err(); err != nil {
+		return nil, err
+	}
+	if node == nil {
+		return nil, nil
+	}
 	return &Element{node: node, document: s.document}, nil
 }
 
-
 type pagePipeline struct {
-	fetcher ResourceFetcher
-	documentParser HTMLDocumentParser
+	fetcher             ResourceFetcher
+	documentParser      HTMLDocumentParser
 	stylesheetProcessor StylesheetProcessor
-	scriptExecutor ScriptExecutor
-	maxDocumentBytes int64
-	maxResourceBytes int64
-	maxNavigationBytes int64
+	scriptExecutor      ScriptExecutor
+	maxDocumentBytes    int64
+	maxResourceBytes    int64
+	maxNavigationBytes  int64
 }
 
 func newPagePipeline(client *http.Client, userAgent string) pagePipeline {
 	return pagePipeline{
-		fetcher: &HTTPResourceLoader{Client: client, UserAgent: userAgent},
-		documentParser: html5DocumentParser{},
+		fetcher:             &HTTPResourceLoader{Client: client, UserAgent: userAgent},
+		documentParser:      html5DocumentParser{},
 		stylesheetProcessor: cssStylesheetProcessor{},
-		scriptExecutor: headlessJSScriptExecutor{},
-		maxDocumentBytes: defaultMaxDocumentBytes,
-		maxResourceBytes: defaultMaxResourceBytes,
-		maxNavigationBytes: defaultMaxNavigationBytes,
+		scriptExecutor:      headlessJSScriptExecutor{},
+		maxDocumentBytes:    defaultMaxDocumentBytes,
+		maxResourceBytes:    defaultMaxResourceBytes,
+		maxNavigationBytes:  defaultMaxNavigationBytes,
 	}
 }
 
@@ -157,27 +185,40 @@ const (
 
 func (p NavigationPhase) String() string {
 	switch p {
-	case NavigationPhaseCreated: return "created"
-	case NavigationPhaseFetchingDocument: return "fetching-document"
-	case NavigationPhaseParsingDocument: return "parsing-document"
-	case NavigationPhaseDiscoveringResources: return "discovering-resources"
-	case NavigationPhaseLoadingResources: return "loading-resources"
-	case NavigationPhasePreparingScripts: return "preparing-scripts"
-	case NavigationPhaseComputingStyles: return "computing-styles"
-	case NavigationPhaseReadyToCommit: return "ready-to-commit"
-	case NavigationPhaseCommitted: return "committed"
-	case NavigationPhaseFailed: return "failed"
-	default: return "unknown"
+	case NavigationPhaseCreated:
+		return "created"
+	case NavigationPhaseFetchingDocument:
+		return "fetching-document"
+	case NavigationPhaseParsingDocument:
+		return "parsing-document"
+	case NavigationPhaseDiscoveringResources:
+		return "discovering-resources"
+	case NavigationPhaseLoadingResources:
+		return "loading-resources"
+	case NavigationPhasePreparingScripts:
+		return "preparing-scripts"
+	case NavigationPhaseComputingStyles:
+		return "computing-styles"
+	case NavigationPhaseReadyToCommit:
+		return "ready-to-commit"
+	case NavigationPhaseCommitted:
+		return "committed"
+	case NavigationPhaseFailed:
+		return "failed"
+	default:
+		return "unknown"
 	}
 }
 
 type navigationProgress struct {
-	mu sync.Mutex
+	mu    sync.Mutex
 	phase NavigationPhase
 }
 
 func (p *navigationProgress) advance(next NavigationPhase) error {
-	if p == nil { return errors.New("goheadless: nil navigation progress") }
+	if p == nil {
+		return errors.New("goheadless: nil navigation progress")
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.phase == NavigationPhaseFailed || p.phase == NavigationPhaseCommitted {
@@ -195,12 +236,13 @@ func (p *navigationProgress) advance(next NavigationPhase) error {
 }
 
 func (p *navigationProgress) current() NavigationPhase {
-	if p == nil { return NavigationPhaseFailed }
+	if p == nil {
+		return NavigationPhaseFailed
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.phase
 }
-
 
 // NetworkEventType identifies a lifecycle event emitted by the page resource
 // network boundary. Completion is emitted after the response body is buffered.
@@ -229,15 +271,15 @@ func (t NetworkEventType) String() string {
 // Response is present for completed requests; Err is present for failed
 // requests. Hooks may run concurrently when the fetcher supports parallel I/O.
 type NetworkEvent struct {
-	Type NetworkEventType
-	Request ResourceRequest
+	Type     NetworkEventType
+	Request  ResourceRequest
 	Response *ResourceResponse
-	Err error
+	Err      error
 }
 
 type pageNetworkObserver struct {
 	callback func(NetworkEvent)
-	active atomic.Bool
+	active   atomic.Bool
 }
 
 type pageNetworkHookFetcher struct {
@@ -339,28 +381,37 @@ const ResourceKindScript ResourceKind = ResourceKindClassicScript
 
 func (k ResourceKind) String() string {
 	switch k {
-	case ResourceKindDocument: return "document"
-	case ResourceKindStylesheet: return "stylesheet"
-	case ResourceKindClassicScript: return "classic-script"
-	case ResourceKindModuleScript: return "module-script"
-	case ResourceKindImage: return "image"
-	case ResourceKindFont: return "font"
-	case ResourceKindMedia: return "media"
-	case ResourceKindTextTrack: return "text-track"
-	default: return "unknown"
+	case ResourceKindDocument:
+		return "document"
+	case ResourceKindStylesheet:
+		return "stylesheet"
+	case ResourceKindClassicScript:
+		return "classic-script"
+	case ResourceKindModuleScript:
+		return "module-script"
+	case ResourceKindImage:
+		return "image"
+	case ResourceKindFont:
+		return "font"
+	case ResourceKindMedia:
+		return "media"
+	case ResourceKindTextTrack:
+		return "text-track"
+	default:
+		return "unknown"
 	}
 }
 
 // ResourceRequest describes a discovered resource before any network I/O.
 type ResourceRequest struct {
-	URL *url.URL
-	Kind ResourceKind
+	URL       *url.URL
+	Kind      ResourceKind
 	Initiator string
-	Order int
-	Method string
-	Header http.Header
-	node *xhtml.Node
-	nodes []*xhtml.Node
+	Order     int
+	Method    string
+	Header    http.Header
+	node      *xhtml.Node
+	nodes     []*xhtml.Node
 }
 
 // cloneResourceRequest isolates mutable request metadata before handing a
@@ -381,12 +432,12 @@ func cloneResourceRequest(request ResourceRequest) ResourceRequest {
 // only the slice, not the pointed-to responses or their fields. Consumers must
 // treat this value and its referenced data as read-only.
 type ResourceResponse struct {
-	Request ResourceRequest
-	FinalURL *url.URL
+	Request    ResourceRequest
+	FinalURL   *url.URL
 	StatusCode int
-	Header http.Header
-	Body []byte
-	Response *http.Response
+	Header     http.Header
+	Body       []byte
+	Response   *http.Response
 	// ResponseRequestMetadataComplete declares that Response.Request carries
 	// the complete request metadata for the response, including intentionally
 	// empty fields such as Method or Header. When false, observer snapshots may
@@ -440,7 +491,7 @@ const maxConcurrentSubresourceFetches = 4
 
 type resourceFetchResult struct {
 	response *ResourceResponse
-	err error
+	err      error
 }
 
 // cloneResourceResponse detaches the mutable response snapshot returned by a
@@ -465,35 +516,48 @@ func cloneResourceResponse(source *ResourceResponse) *ResourceResponse {
 	return &cloned
 }
 
-
 // cloneTLSConnectionState detaches mutable TLS state while preserving nil-versus-empty collection shapes.
 func cloneTLSConnectionState(source *tls.ConnectionState) *tls.ConnectionState {
-	if source == nil { return nil }
+	if source == nil {
+		return nil
+	}
 	state := *source
 	if source.PeerCertificates != nil {
 		state.PeerCertificates = make([]*x509.Certificate, len(source.PeerCertificates))
 		for i, certificate := range source.PeerCertificates {
-			if certificate != nil { state.PeerCertificates[i] = cloneCertificateSnapshot(certificate) }
+			if certificate != nil {
+				state.PeerCertificates[i] = cloneCertificateSnapshot(certificate)
+			}
 		}
 	}
 	if source.VerifiedChains != nil {
 		state.VerifiedChains = make([][]*x509.Certificate, len(source.VerifiedChains))
 		for i, chain := range source.VerifiedChains {
-			if chain == nil { continue }
+			if chain == nil {
+				continue
+			}
 			state.VerifiedChains[i] = make([]*x509.Certificate, len(chain))
 			for j, certificate := range chain {
-				if certificate != nil { state.VerifiedChains[i][j] = cloneCertificateSnapshot(certificate) }
+				if certificate != nil {
+					state.VerifiedChains[i][j] = cloneCertificateSnapshot(certificate)
+				}
 			}
 		}
 	}
 	if source.SignedCertificateTimestamps != nil {
 		state.SignedCertificateTimestamps = make([][]byte, len(source.SignedCertificateTimestamps))
 		for i, timestamp := range source.SignedCertificateTimestamps {
-			if timestamp != nil { state.SignedCertificateTimestamps[i] = append([]byte{}, timestamp...) }
+			if timestamp != nil {
+				state.SignedCertificateTimestamps[i] = append([]byte{}, timestamp...)
+			}
 		}
 	}
-	if source.OCSPResponse != nil { state.OCSPResponse = append([]byte{}, source.OCSPResponse...) }
-	if source.TLSUnique != nil { state.TLSUnique = append([]byte{}, source.TLSUnique...) }
+	if source.OCSPResponse != nil {
+		state.OCSPResponse = append([]byte{}, source.OCSPResponse...)
+	}
+	if source.TLSUnique != nil {
+		state.TLSUnique = append([]byte{}, source.TLSUnique...)
+	}
 	return &state
 }
 
@@ -667,9 +731,9 @@ var errResourceFetcherEmptyResponse = errors.New("goheadless: resource fetcher r
 // ResourceBudget tracks bytes retained by a resource fetch and its ancestors.
 // A positive maximum enforces a byte ceiling; a non-positive maximum is unlimited.
 type ResourceBudget struct {
-	mu sync.Mutex
-	max int64
-	used int64
+	mu     sync.Mutex
+	max    int64
+	used   int64
 	parent *ResourceBudget
 }
 
@@ -686,7 +750,9 @@ func newChildResourceBudget(maxBytes int64, parent *ResourceBudget) *ResourceBud
 }
 
 func (b *ResourceBudget) Used() int64 {
-	if b == nil { return 0 }
+	if b == nil {
+		return 0
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.used
@@ -695,13 +761,19 @@ func (b *ResourceBudget) Used() int64 {
 // Reserve atomically accounts for bytes consumed by a resource fetch. Custom
 // ResourceFetcher implementations must call Reserve before retaining each chunk.
 func (b *ResourceBudget) Reserve(n int64) bool {
-	if b == nil { return true }
+	if b == nil {
+		return true
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if n < 0 || n > int64(^uint64(0)>>1)-b.used || (b.max > 0 && n > b.max-b.used) { return false }
+	if n < 0 || n > int64(^uint64(0)>>1)-b.used || (b.max > 0 && n > b.max-b.used) {
+		return false
+	}
 	// A child reserves against its parent before publishing its own usage.
 	// Parent budgets never call back into children, so this lock order is acyclic.
-	if b.parent != nil && !b.parent.Reserve(n) { return false }
+	if b.parent != nil && !b.parent.Reserve(n) {
+		return false
+	}
 	b.used += n
 	return true
 }
@@ -709,7 +781,7 @@ func (b *ResourceBudget) Reserve(n int64) bool {
 // HTTPResourceLoader is the shared bounded HTTP implementation used by page
 // navigation and intended for all discovered subresource kinds.
 type HTTPResourceLoader struct {
-	Client *http.Client
+	Client    *http.Client
 	UserAgent string
 }
 
@@ -719,8 +791,8 @@ type HTTPResourceLoader struct {
 // CheckRedirect has run, so deleting the redirect request's Cookie header alone
 // is not sufficient.
 type downgradeAwareCookieJar struct {
-	jar http.CookieJar
-	mu sync.RWMutex
+	jar       http.CookieJar
+	mu        sync.RWMutex
 	blockHTTP bool
 }
 
@@ -747,7 +819,7 @@ func (j *downgradeAwareCookieJar) SetCookies(u *url.URL, cookies []*http.Cookie)
 }
 
 type redirectDowngradeState struct {
-	mu sync.RWMutex
+	mu         sync.RWMutex
 	downgraded bool
 }
 
@@ -767,7 +839,7 @@ func (s *redirectDowngradeState) active() bool {
 // is intended to remove credentials, but the transport must also enforce the
 // policy after net/http has finished constructing each redirected request.
 type downgradeAwareRoundTripper struct {
-	base http.RoundTripper
+	base  http.RoundTripper
 	state *redirectDowngradeState
 }
 
@@ -828,8 +900,12 @@ func redactResourceFetchError(err error) error {
 }
 
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
-	if l == nil || l.Client == nil { return nil, errors.New("goheadless: resource loader is not initialized") }
-	if ctx == nil { return nil, errors.New("goheadless: resource context must not be nil") }
+	if l == nil || l.Client == nil {
+		return nil, errors.New("goheadless: resource loader is not initialized")
+	}
+	if ctx == nil {
+		return nil, errors.New("goheadless: resource context must not be nil")
+	}
 	if resource.URL == nil || (!asciiEqualFold(resource.URL.Scheme, "http") && !asciiEqualFold(resource.URL.Scheme, "https")) || resource.URL.Host == "" || resource.URL.Opaque != "" {
 		return nil, errors.New("goheadless: resource URL must be absolute HTTP(S)")
 	}
@@ -837,9 +913,13 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	// because net/http transports recognize the canonical lowercase forms.
 	requestURL := cloneURL(resource.URL)
 	requestURL.Scheme = strings.ToLower(requestURL.Scheme)
-	if maxBytes <= 0 { return nil, errors.New("goheadless: resource byte limit must be positive") }
+	if maxBytes <= 0 {
+		return nil, errors.New("goheadless: resource byte limit must be positive")
+	}
 	method := resource.Method
-	if method == "" { method = http.MethodGet }
+	if method == "" {
+		method = http.MethodGet
+	}
 	req, err := http.NewRequestWithContext(ctx, method, requestURL.String(), nil)
 	if err != nil {
 		// net/url parse errors can embed the complete input URL, including
@@ -853,11 +933,17 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	}
 	// RoundTrippers observe the URL before net/http writes the request line;
 	// normalize an empty HTTP path to the effective origin-form slash.
-	if req.URL.Path == "" { req.URL.Path = "/" }
-	for key, values := range resource.Header {
-		for _, value := range values { req.Header.Add(key, value) }
+	if req.URL.Path == "" {
+		req.URL.Path = "/"
 	}
-	if l.UserAgent != "" && req.Header.Get("User-Agent") == "" { req.Header.Set("User-Agent", l.UserAgent) }
+	for key, values := range resource.Header {
+		for _, value := range values {
+			req.Header.Add(key, value)
+		}
+	}
+	if l.UserAgent != "" && req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", l.UserAgent)
+	}
 	// A custom RoundTripper may ignore an already-canceled request context.
 	// Avoid invoking transport code when cancellation has already won.
 	if err := ctx.Err(); err != nil {
@@ -916,35 +1002,57 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		if ctxErr := ctx.Err(); ctxErr != nil { return nil, ctxErr }
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, ctxErr
+		}
 		return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), redactResourceFetchError(err))
 	}
 	defer resp.Body.Close()
-	if resp.Request != nil && resp.Request.URL != nil { req.URL = resp.Request.URL }
+	if resp.Request != nil && resp.Request.URL != nil {
+		req.URL = resp.Request.URL
+	}
 
 	body := make([]byte, 0, 32*1024)
 	buffer := make([]byte, 32*1024)
 	for {
-		if err := ctx.Err(); err != nil { return nil, err }
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		n, readErr := resp.Body.Read(buffer)
 		if n > 0 {
-			if int64(len(body))+int64(n) > maxBytes { return nil, fmt.Errorf("%w: %s exceeds %d byte resource limit", errResourceBudgetExceeded, resource.Kind, maxBytes) }
-			if !budget.Reserve(int64(n)) { return nil, fmt.Errorf("%w: navigation resource byte budget exceeded", errResourceBudgetExceeded) }
+			if int64(len(body))+int64(n) > maxBytes {
+				return nil, fmt.Errorf("%w: %s exceeds %d byte resource limit", errResourceBudgetExceeded, resource.Kind, maxBytes)
+			}
+			if !budget.Reserve(int64(n)) {
+				return nil, fmt.Errorf("%w: navigation resource byte budget exceeded", errResourceBudgetExceeded)
+			}
 			body = append(body, buffer[:n]...)
 		}
 		// A body reader may report its own error after the request context is
 		// canceled. Preserve accounting for bytes already consumed, but let
 		// cancellation determine the fetch result.
-		if err := ctx.Err(); err != nil { return nil, err }
-		if readErr == io.EOF { break }
-		if readErr != nil { return nil, fmt.Errorf("goheadless: read %s response: %w", resource.Kind, redactResourceFetchError(readErr)) }
-		if n == 0 { return nil, io.ErrNoProgress }
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if readErr == io.EOF {
+			break
+		}
+		if readErr != nil {
+			return nil, fmt.Errorf("goheadless: read %s response: %w", resource.Kind, redactResourceFetchError(readErr))
+		}
+		if n == 0 {
+			return nil, io.ErrNoProgress
+		}
 	}
 	// Cancellation can race with the final EOF read; check again before
 	// publishing a completed response snapshot.
-	if err := ctx.Err(); err != nil { return nil, err }
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	finalURL := req.URL
-	if resp.Request != nil && resp.Request.URL != nil { finalURL = resp.Request.URL }
+	if resp.Request != nil && resp.Request.URL != nil {
+		finalURL = resp.Request.URL
+	}
 	responseSnapshot := new(http.Response)
 	*responseSnapshot = *resp
 	responseSnapshot.Header = resp.Header.Clone()
@@ -971,18 +1079,28 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 // URI schemes are ASCII tokens; Unicode case-fold equivalents are not valid
 // substitutes for their ASCII letters.
 func asciiEqualFold(a, b string) bool {
-	if len(a) != len(b) { return false }
+	if len(a) != len(b) {
+		return false
+	}
 	for i := 0; i < len(a); i++ {
 		ac, bc := a[i], b[i]
-		if ac >= 'A' && ac <= 'Z' { ac += 'a' - 'A' }
-		if bc >= 'A' && bc <= 'Z' { bc += 'a' - 'A' }
-		if ac != bc { return false }
+		if ac >= 'A' && ac <= 'Z' {
+			ac += 'a' - 'A'
+		}
+		if bc >= 'A' && bc <= 'Z' {
+			bc += 'a' - 'A'
+		}
+		if ac != bc {
+			return false
+		}
 	}
 	return true
 }
 
 func cloneURL(source *url.URL) *url.URL {
-	if source == nil { return nil }
+	if source == nil {
+		return nil
+	}
 	cloned := *source
 	return &cloned
 }
@@ -990,6 +1108,7 @@ func cloneURL(source *url.URL) *url.URL {
 // ScriptKind and ScriptScheduling describe script intent independently of any
 // JavaScript engine. Only classic scripts are initially executable.
 type ScriptKind uint8
+
 const (
 	ScriptKindClassic ScriptKind = iota
 	ScriptKindModule
@@ -997,6 +1116,7 @@ const (
 )
 
 type ScriptScheduling uint8
+
 const (
 	ScriptSchedulingParserBlocking ScriptScheduling = iota
 	ScriptSchedulingAsync
@@ -1004,23 +1124,23 @@ const (
 )
 
 type ScriptRecord struct {
-	node *xhtml.Node
-	SourceURL *url.URL
+	node         *xhtml.Node
+	SourceURL    *url.URL
 	InlineSource string
-	Kind ScriptKind
-	Scheduling ScriptScheduling
-	Order int
-	External bool
+	Kind         ScriptKind
+	Scheduling   ScriptScheduling
+	Order        int
+	External     bool
 	// BlockingStylesheetOrders identifies applicable stylesheet resources
 	// encountered before this parser-blocking classic script.
 	BlockingStylesheetOrders []int
 }
 
 type ScriptExecution struct {
-	Record ScriptRecord
-	Source string
+	Record   ScriptRecord
+	Source   string
 	Document *Document
-	BaseURL *url.URL
+	BaseURL  *url.URL
 	// Runtime is an opaque engine-owned realm handle. Pipeline code never
 	// inspects or mutates it; the selected ScriptExecutor owns its type.
 	Runtime any
@@ -1033,25 +1153,28 @@ type ScriptExecutor interface {
 }
 
 type ScriptExecutorFunc func(context.Context, ScriptExecution) error
+
 func (f ScriptExecutorFunc) Execute(ctx context.Context, execution ScriptExecution) error {
-	if f == nil { return errors.New("goheadless: script executor is not configured") }
+	if f == nil {
+		return errors.New("goheadless: script executor is not configured")
+	}
 	return f(ctx, execution)
 }
 
 // CSSImport describes a top-level CSS @import discovered by the local parser.
 type CSSImport struct {
-	URL string
+	URL   string
 	Media string
 }
 
 // StylesheetModel is the parsed CSS payload attached to a candidate document.
 type StylesheetModel struct {
-	Href *url.URL
-	Source string
-	Order int
-	Inline bool
+	Href    *url.URL
+	Source  string
+	Order   int
+	Inline  bool
 	Imports []CSSImport
-	rules []cssRule
+	rules   []cssRule
 }
 
 // StylesheetProcessor must be a pure parsing boundary; implementations do no I/O.
@@ -1061,16 +1184,15 @@ type StylesheetProcessor interface {
 
 type ResourceDiscovery struct {
 	Resources []ResourceRequest
-	Scripts []ScriptRecord
+	Scripts   []ScriptRecord
 }
 
- 
 // ScriptResourceCheckpoint describes the resources that must be ready before
 // one parser-blocking classic script can execute. It is a plan only: navigation
 // owns fetching, cancellation, and budget enforcement.
 type ScriptResourceCheckpoint struct {
-	Script ScriptRecord
-	Stylesheets []ResourceRequest
+	Script         ScriptRecord
+	Stylesheets    []ResourceRequest
 	ExternalScript *ResourceRequest
 }
 
@@ -1111,7 +1233,6 @@ func BuildScriptResourceCheckpoints(discovery ResourceDiscovery) []ScriptResourc
 	return checkpoints
 }
 
- 
 // runParserBlockingScriptSession advances one live parser session and invokes
 // handle immediately after each parser-blocking classic script is completed.
 // The callback runs before the parser is resumed, so it can prepare dependent
@@ -1123,21 +1244,43 @@ func runParserBlockingScriptSession(
 	viewportWidth, viewportHeight int,
 	handle func(context.Context, *Element, ScriptResourceCheckpoint) error,
 ) error {
-	if ctx == nil { return errors.New("goheadless: parser script session context must not be nil") }
-	if session == nil || session.Document() == nil { return errors.New("goheadless: parser script session is not initialized") }
-	if baseURL == nil { return errors.New("goheadless: parser script session base URL must not be nil") }
-	if handle == nil { return errors.New("goheadless: parser script session handler must not be nil") }
+	if ctx == nil {
+		return errors.New("goheadless: parser script session context must not be nil")
+	}
+	if session == nil || session.Document() == nil {
+		return errors.New("goheadless: parser script session is not initialized")
+	}
+	if baseURL == nil {
+		return errors.New("goheadless: parser script session base URL must not be nil")
+	}
+	if handle == nil {
+		return errors.New("goheadless: parser script session handler must not be nil")
+	}
 	for {
-		if err := ctx.Err(); err != nil { return err }
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		element, err := session.NextScript()
-		if err != nil { return err }
-		if element == nil { return nil }
-		if element.node == nil { return errors.New("goheadless: parser yielded a script without a DOM node") }
+		if err != nil {
+			return err
+		}
+		if element == nil {
+			return nil
+		}
+		if element.node == nil {
+			return errors.New("goheadless: parser yielded a script without a DOM node")
+		}
 		discovery := session.Document().DiscoverResourcesForViewport(baseURL, viewportWidth, viewportHeight)
 		for _, checkpoint := range BuildScriptResourceCheckpoints(discovery) {
-			if checkpoint.Script.node != element.node { continue }
-			if err := ctx.Err(); err != nil { return err }
-			if err := handle(ctx, element, checkpoint); err != nil { return err }
+			if checkpoint.Script.node != element.node {
+				continue
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if err := handle(ctx, element, checkpoint); err != nil {
+				return err
+			}
 			break
 		}
 	}
@@ -1428,46 +1571,52 @@ func cssMediaOperatorBoundariesValid(raw string) bool {
 }
 
 func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
-	if !cssMediaOperatorBoundariesValid(raw) { return false }
+	if !cssMediaOperatorBoundariesValid(raw) {
+		return false
+	}
 	var validComments bool
 	raw, validComments = removeCSSMediaComments(raw)
 	if !validComments {
 		return false
 	}
 	raw = strings.ToLower(strings.TrimSpace(raw))
-	if raw == "" { return true }
+	if raw == "" {
+		return true
+	}
 	clauses, balanced := splitCSSMediaList(raw)
-	if !balanced { return false }
-		for _, clause := range clauses {
-			clause = strings.TrimSpace(clause)
-			// Media Queries Level 4 permits "or" between parenthesized
-			// media conditions. Keep this first implementation deliberately
-			// scoped to feature-only disjunctions; media-type queries and
-			// mixed unparenthesized and/or expressions remain invalid here.
-			orParts := splitCSSMediaOr(clause)
-			if len(orParts) > 1 {
-				valid, matches := true, false
-				for _, part := range orParts {
-					part = strings.TrimSpace(part)
-					if !cssViewportMediaConditionCanEvaluate(part, width, height) {
-						valid = false
-						break
-					}
-					if cssViewportMediaConditionMatches(part, width, height) {
-						matches = true
-					}
+	if !balanced {
+		return false
+	}
+	for _, clause := range clauses {
+		clause = strings.TrimSpace(clause)
+		// Media Queries Level 4 permits "or" between parenthesized
+		// media conditions. Keep this first implementation deliberately
+		// scoped to feature-only disjunctions; media-type queries and
+		// mixed unparenthesized and/or expressions remain invalid here.
+		orParts := splitCSSMediaOr(clause)
+		if len(orParts) > 1 {
+			valid, matches := true, false
+			for _, part := range orParts {
+				part = strings.TrimSpace(part)
+				if !cssViewportMediaConditionCanEvaluate(part, width, height) {
+					valid = false
+					break
 				}
-				if valid && matches {
-					return true
+				if cssViewportMediaConditionMatches(part, width, height) {
+					matches = true
 				}
-				continue
 			}
-			// Empty entries in a comma-separated media list are invalid
-			// queries, not the equivalent of an omitted media condition.
-			if clause == "" {
-				continue
+			if valid && matches {
+				return true
 			}
-			negated := false
+			continue
+		}
+		// Empty entries in a comma-separated media list are invalid
+		// queries, not the equivalent of an omitted media condition.
+		if clause == "" {
+			continue
+		}
+		negated := false
 		negateFirstFeature := false
 		modifier, remainder, hasModifier := cssMediaLeadingIdentifier(clause)
 		if hasModifier && modifier == "not" {
@@ -1512,9 +1661,13 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 			clause = remainder
 			fields := strings.Fields(clause)
 			// "only" qualifies a media type, not a feature-only query.
-			if len(fields) == 0 || strings.HasPrefix(clause, "(") { continue }
+			if len(fields) == 0 || strings.HasPrefix(clause, "(") {
+				continue
+			}
 		}
-		if clause == "" { continue }
+		if clause == "" {
+			continue
+		}
 		parts := splitCSSMediaAnd(clause)
 		// The Media Queries grammar permits a standalone feature-level
 		// "not" condition; it cannot be combined with "and" at this level.
@@ -1585,11 +1738,12 @@ func stylesheetMediaAppliesForViewport(raw string, width, height int) bool {
 		if negated && validConditions {
 			matches = !matches
 		}
-		if matches { return true }
+		if matches {
+			return true
+		}
 	}
 	return false
 }
-
 
 // cssViewportFeatureValueAvailable reports whether the current viewport
 // supplies the runtime value needed by a syntactically valid viewport feature.
@@ -1599,7 +1753,7 @@ func cssViewportFeatureValueAvailable(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
 		return false
 	}
-	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	body := strings.ToLower(strings.TrimSpace(raw[1 : len(raw)-1]))
 	if decoded, ok := decodeCSSIdentifier(body); ok {
 		body = strings.ToLower(decoded)
 	}
@@ -1756,7 +1910,6 @@ func isCSSMediaType(mediaType string) bool {
 	}
 }
 
-
 // splitCSSMediaList separates comma-delimited queries only at the top
 // level. Commas inside a parenthesized feature are part of that feature,
 // not media-list separators. Unbalanced parentheses invalidate the list.
@@ -1776,8 +1929,8 @@ func splitCSSMediaOr(raw string) []string {
 	return parts
 }
 
- // cssViewportMediaConditionCanEvaluate validates a parenthesized media
- // condition recursively. At each grammar level, and/or cannot be mixed.
+// cssViewportMediaConditionCanEvaluate validates a parenthesized media
+// condition recursively. At each grammar level, and/or cannot be mixed.
 func cssViewportMediaConditionCanEvaluate(raw string, width, height int) bool {
 	raw = strings.TrimSpace(raw)
 	if cssViewportFeatureCanEvaluate(raw, width, height) {
@@ -2020,9 +2173,9 @@ func isCSSMediaWhitespace(ch byte) bool {
 	return false
 }
 
- // cssMediaWhitespaceBoundaryAfter checks the logical character following a
- // conjunction, ignoring comments because CSS removes them before tokenization.
- // It also reports unterminated comments as invalid input.
+// cssMediaWhitespaceBoundaryAfter checks the logical character following a
+// conjunction, ignoring comments because CSS removes them before tokenization.
+// It also reports unterminated comments as invalid input.
 func cssMediaWhitespaceBoundaryAfter(raw string, index int) (bool, bool) {
 	for index < len(raw) {
 		next, comment := skipCSSComment(raw, index)
@@ -2192,7 +2345,9 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 		for i < len(raw) && !isCSSMediaWhitespace(raw[i]) {
 			if raw[i] == '\\' {
 				next := consumeCSSEscape(raw, i)
-				if next <= i+1 || next > len(raw) { return raw }
+				if next <= i+1 || next > len(raw) {
+					return raw
+				}
 				// A hexadecimal escape may consume one whitespace terminator.
 				// It ends the escape, but the identifier continues if another name
 				// code point follows; a comparison operator starts a new token.
@@ -2222,9 +2377,13 @@ func cssViewportDecodeRangeFeatureIdentifiers(raw string) string {
 		return raw
 	}
 	for _, index := range featureIndexes {
-		if !strings.Contains(tokens[index], "\\") { continue }
+		if !strings.Contains(tokens[index], "\\") {
+			continue
+		}
 		decoded, ok := decodeCSSIdentifier(tokens[index])
-		if !ok { return raw }
+		if !ok {
+			return raw
+		}
 		tokens[index] = strings.ToLower(decoded)
 	}
 	return strings.Join(tokens, " ")
@@ -2254,7 +2413,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
 		return false
 	}
-	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	body := strings.ToLower(strings.TrimSpace(raw[1 : len(raw)-1]))
 	// Decode a complete body as one identifier when the decoded result
 	// contains no media-query grammar separators. This permits whitespace
 	// consumed as a hexadecimal escape terminator (for example, \77 idth)
@@ -2268,7 +2427,7 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	body = cssViewportDeviceFeatureAlias(body)
 	// Range-type media features also support boolean context. Their syntax
 	// remains valid even when the current viewport has no usable dimensions;
-// the matching phase separately evaluates the computed value.
+	// the matching phase separately evaluates the computed value.
 	if body == "width" || body == "height" || body == "aspect-ratio" {
 		return true
 	}
@@ -2401,10 +2560,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 	// range-type features and do support the "=" comparison operator.
 	// Viewport-segment features are range types, so equality operators are valid.
 	if len(fields) == 3 {
-		if !isCSSViewportComparisonOperator(fields[1]) { return false }
+		if !isCSSViewportComparisonOperator(fields[1]) {
+			return false
+		}
 		if fields[0] == "aspect-ratio" || fields[2] == "aspect-ratio" {
 			bound := fields[2]
-			if fields[2] == "aspect-ratio" { bound = fields[0] }
+			if fields[2] == "aspect-ratio" {
+				bound = fields[0]
+			}
 			_, valid := cssViewportRatio(bound)
 			return valid
 		}
@@ -2418,7 +2581,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		}
 		if fields[0] == "resolution" || fields[2] == "resolution" {
 			bound := fields[2]
-			if fields[2] == "resolution" { bound = fields[0] }
+			if fields[2] == "resolution" {
+				bound = fields[0]
+			}
 			_, valid := cssViewportResolution(bound)
 			return valid
 		}
@@ -2427,7 +2592,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		if !cssViewportRangeLengthFeature(feature) {
 			feature, bound = fields[2], fields[0]
 		}
-		if !cssViewportRangeLengthFeature(feature) { return false }
+		if !cssViewportRangeLengthFeature(feature) {
+			return false
+		}
 		// Legacy min-/max-width and min-/max-height aliases are accepted
 		// in range position as well; their runtime dimension is the matching
 		// viewport width or height. A range bound to the left may be negative.
@@ -2435,7 +2602,9 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		return valid
 	}
 	if len(fields) == 5 && fields[2] == "aspect-ratio" {
-		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) {
+			return false
+		}
 		_, lowerOK := cssViewportRatio(fields[0])
 		_, upperOK := cssViewportRatio(fields[4])
 		return lowerOK && upperOK
@@ -2446,13 +2615,17 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 		}
 	}
 	if len(fields) == 5 && fields[2] == "resolution" {
-		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) {
+			return false
+		}
 		_, lowerOK := cssViewportResolution(fields[0])
 		_, upperOK := cssViewportResolution(fields[4])
 		return lowerOK && upperOK
 	}
 	if len(fields) == 5 && cssViewportRangeLengthFeature(fields[2]) {
-		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(fields[1], fields[3]) {
+			return false
+		}
 		_, lowerOK := cssViewportRangeLength(fields[0])
 		_, upperOK := cssViewportRangeLength(fields[4])
 		return lowerOK && upperOK
@@ -2465,10 +2638,14 @@ func cssViewportFeatureCanEvaluate(raw string, width, height int) bool {
 func cssViewportRangeLengthFeatureValue(feature string, width, height int) (float64, bool) {
 	switch feature {
 	case "width", "min-width", "max-width":
-		if width <= 0 { return 0, false }
+		if width <= 0 {
+			return 0, false
+		}
 		return float64(width), true
 	case "height", "min-height", "max-height":
-		if height <= 0 { return 0, false }
+		if height <= 0 {
+			return 0, false
+		}
 		return float64(height), true
 	default:
 		return 0, false
@@ -2533,9 +2710,11 @@ func cssViewportDisplayFeatureRangeMatches(body string) (bool, bool) {
 }
 
 func cssViewportFeatureMatches(raw string, width, height int) bool {
-	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' { return false }
+	if len(raw) < 3 || raw[0] != '(' || raw[len(raw)-1] != ')' {
+		return false
+	}
 	// Media feature names and keyword values are ASCII case-insensitive.
-	body := strings.ToLower(strings.TrimSpace(raw[1:len(raw)-1]))
+	body := strings.ToLower(strings.TrimSpace(raw[1 : len(raw)-1]))
 	// Decode a complete body as one identifier when the decoded result
 	// contains no media-query grammar separators. This permits whitespace
 	// consumed as a hexadecimal escape terminator (for example, \77 idth)
@@ -2583,7 +2762,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 		name = cssViewportDeviceFeatureAlias(name)
 		if name == "orientation" {
-			if width <= 0 || height <= 0 { return false }
+			if width <= 0 || height <= 0 {
+				return false
+			}
 			return (value == "landscape" && width > height) || (value == "portrait" && height >= width)
 		}
 		// This headless renderer has no host-OS preference bridge. Use
@@ -2749,7 +2930,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 					return false
 				}
 			}
-			if reversed { return cssViewportCompare(value, fields[1], actual) }
+			if reversed {
+				return cssViewportCompare(value, fields[1], actual)
+			}
 			return cssViewportCompare(actual, fields[1], value)
 		}
 	}
@@ -2869,12 +3052,16 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			bound, valid := cssViewportRangeLength(rangeFields[2])
 			// Negative viewport length feature values are invalid for
 			// width/height range matching, regardless of operand position.
-			if !valid || bound < 0 { return false }
+			if !valid || bound < 0 {
+				return false
+			}
 			return cssViewportCompare(actual, rangeFields[1], bound)
 		}
 		if actual, ok := cssViewportRangeLengthFeatureValue(rangeFields[2], width, height); ok {
 			bound, valid := cssViewportRangeLength(rangeFields[0])
-			if !valid { return false }
+			if !valid {
+				return false
+			}
 			// Negative lower bounds are valid when the feature is on the
 			// right-hand side; preserve the source
 			// comparison direction: -1px < width means bound < actual.
@@ -2882,7 +3069,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 		}
 	}
 	if len(rangeFields) == 5 && rangeFields[2] == "aspect-ratio" {
-		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) {
+			return false
+		}
 		lowerComparison, lowerOK := cssViewportRangeRatioCompare(rangeFields[0], width, height)
 		upperComparison, upperOK := cssViewportRangeRatioCompare(rangeFields[4], width, height)
 		return lowerOK && upperOK &&
@@ -2890,9 +3079,15 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			cssViewportCompareOrdering(upperComparison, rangeFields[3])
 	}
 	if len(rangeFields) == 5 && rangeFields[2] == "resolution" {
-		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
-		if _, lowerOK := cssViewportResolution(rangeFields[0]); !lowerOK { return false }
-		if _, upperOK := cssViewportResolution(rangeFields[4]); !upperOK { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) {
+			return false
+		}
+		if _, lowerOK := cssViewportResolution(rangeFields[0]); !lowerOK {
+			return false
+		}
+		if _, upperOK := cssViewportResolution(rangeFields[4]); !upperOK {
+			return false
+		}
 		lowerToOne, lowerOK := cssViewportResolutionCompareOne(rangeFields[0])
 		upperToOne, upperOK := cssViewportResolutionCompareOne(rangeFields[4])
 		return lowerOK && upperOK &&
@@ -2900,7 +3095,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 			cssViewportCompareOrdering(-upperToOne, rangeFields[3])
 	}
 	if len(rangeFields) == 5 {
-		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) { return false }
+		if !cssViewportRangeChainOperatorsCanEvaluate(rangeFields[1], rangeFields[3]) {
+			return false
+		}
 		if actual, ok := cssViewportDisplayFeatureValue(rangeFields[2]); ok {
 			lower, lowerOK := cssViewportInteger(rangeFields[0])
 			upper, upperOK := cssViewportInteger(rangeFields[4])
@@ -2920,7 +3117,9 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 				actual, ok = float64(height), true
 			}
 		}
-		if !ok { return false }
+		if !ok {
+			return false
+		}
 		lower, okLower := cssViewportRangeLength(rangeFields[0])
 		upper, okUpper := cssViewportRangeLength(rangeFields[4])
 		return okLower && okUpper &&
@@ -2929,7 +3128,6 @@ func cssViewportFeatureMatches(raw string, width, height int) bool {
 	}
 	return false
 }
-
 
 func cssViewportInteger(raw string) (float64, bool) {
 	raw = strings.TrimSpace(raw)
@@ -2980,7 +3178,6 @@ func cssViewportDisplayFeatureValue(name string) (float64, bool) {
 	}
 }
 
-
 func cssViewportMediaInteger(feature, raw string) (float64, bool) {
 	base, _, isDisplayFeature := cssViewportDisplayFeatureName(feature)
 	if isDisplayFeature && isCSSViewportNegativeRangeIntegerFeature(base) {
@@ -3022,29 +3219,53 @@ func cssViewportDisplayFeatureMatches(name, raw string) bool {
 
 func cssViewportFeatureValue(name string, width, height int) (float64, bool) {
 	switch name {
-	case "width": if width > 0 { return float64(width), true }
-	case "height": if height > 0 { return float64(height), true }
-	case "resolution": return 1, true
+	case "width":
+		if width > 0 {
+			return float64(width), true
+		}
+	case "height":
+		if height > 0 {
+			return float64(height), true
+		}
+	case "resolution":
+		return 1, true
 	}
 	return 0, false
 }
 
 func isCSSViewportNumberToken(raw string) bool {
 	i := 0
-	if i < len(raw) && (raw[i] == '+' || raw[i] == '-') { i++ }
+	if i < len(raw) && (raw[i] == '+' || raw[i] == '-') {
+		i++
+	}
 	digits := 0
-	for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { i++; digits++ }
+	for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' {
+		i++
+		digits++
+	}
 	if i < len(raw) && raw[i] == '.' {
 		i++
-		for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { i++; digits++ }
+		for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' {
+			i++
+			digits++
+		}
 	}
-	if digits == 0 { return false }
+	if digits == 0 {
+		return false
+	}
 	if i < len(raw) && (raw[i] == 'e' || raw[i] == 'E') {
 		i++
-		if i < len(raw) && (raw[i] == '+' || raw[i] == '-') { i++ }
+		if i < len(raw) && (raw[i] == '+' || raw[i] == '-') {
+			i++
+		}
 		exponentDigits := 0
-		for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { i++; exponentDigits++ }
-		if exponentDigits == 0 { return false }
+		for i < len(raw) && raw[i] >= '0' && raw[i] <= '9' {
+			i++
+			exponentDigits++
+		}
+		if exponentDigits == 0 {
+			return false
+		}
 	}
 	return i == len(raw)
 }
@@ -3079,7 +3300,10 @@ func cssViewportLength(raw string) (float64, bool) {
 	// Keep absolute-unit conversions as rational numerator/denominator pairs.
 	// Computing the factor at runtime avoids accidental integer constant
 	// division (for example, 96/72 becoming 1 instead of 4/3).
-	units := []struct { suffix string; numerator, denominator float64 }{
+	units := []struct {
+		suffix                 string
+		numerator, denominator float64
+	}{
 		{"px", 1, 1}, {"rem", 16, 1}, {"em", 16, 1}, {"in", 96, 1},
 		{"cm", 9600, 254}, {"mm", 960, 254}, {"q", 960, 1016},
 		{"pt", 96, 72}, {"pc", 16, 1},
@@ -3087,16 +3311,24 @@ func cssViewportLength(raw string) (float64, bool) {
 	for _, unit := range units {
 		if strings.HasSuffix(raw, unit.suffix) {
 			number := strings.TrimSuffix(raw, unit.suffix)
-			if !isCSSViewportNumberToken(number) { return 0, false }
+			if !isCSSViewportNumberToken(number) {
+				return 0, false
+			}
 			value, err := strconv.ParseFloat(number, 64)
 			// Reject malformed, negative, and non-finite numeric values.
-			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) { return 0, false }
+			if err != nil || value < 0 || math.IsNaN(value) || math.IsInf(value, 0) {
+				return 0, false
+			}
 			// ParseFloat may return zero for a non-zero decimal significand when
 			// its magnitude is below float64 range. Do not accept that as 0px.
-			if value == 0 && cssViewportNumberTokenHasNonZeroDigit(number) { return 0, false }
+			if value == 0 && cssViewportNumberTokenHasNonZeroDigit(number) {
+				return 0, false
+			}
 			factor := unit.numerator / unit.denominator
 			converted := value * factor
-			if math.IsNaN(converted) || math.IsInf(converted, 0) { return 0, false }
+			if math.IsNaN(converted) || math.IsInf(converted, 0) {
+				return 0, false
+			}
 			return converted, true
 		}
 	}
@@ -3136,8 +3368,12 @@ func cssViewportRangeLength(raw string) (float64, bool) {
 // whether the represented decimal value is mathematically zero.
 func cssViewportNumberTokenHasNonZeroDigit(raw string) bool {
 	for i := 0; i < len(raw); i++ {
-		if raw[i] == 'e' || raw[i] == 'E' { break }
-		if raw[i] >= '1' && raw[i] <= '9' { return true }
+		if raw[i] == 'e' || raw[i] == 'E' {
+			break
+		}
+		if raw[i] >= '1' && raw[i] <= '9' {
+			return true
+		}
 	}
 	return false
 }
@@ -3249,7 +3485,7 @@ func cssViewportDecimalRational(number string) (*big.Rat, bool) {
 func cssViewportResolutionRational(raw string) (*big.Rat, bool) {
 	raw = cssViewportDecodeDimensionUnit(raw)
 	units := []struct {
-		suffix string
+		suffix                 string
 		numerator, denominator int64
 	}{
 		{"dppx", 1, 1}, {"dpi", 1, 96}, {"dpcm", 127, 4800}, {"x", 1, 1},
@@ -3380,7 +3616,9 @@ func cssViewportRatio(raw string) (float64, bool) {
 const cssViewportEqualityRelativeTolerance = 1e-15
 
 func cssViewportRatioMatches(raw string, width, height int, feature string) bool {
-	if width <= 0 || height <= 0 { return false }
+	if width <= 0 || height <= 0 {
+		return false
+	}
 	// Integer ratio operands and viewport dimensions can be compared exactly,
 	// including values outside float64's integer precision and exponent range.
 	if comparison, handled := cssViewportIntegerRatioCompare(raw, width, height); handled {
@@ -3394,13 +3632,19 @@ func cssViewportRatioMatches(raw string, width, height int, feature string) bool
 		}
 	}
 	expected, valid := cssViewportRatio(raw)
-	if !valid { return false }
+	if !valid {
+		return false
+	}
 	actual := float64(width) / float64(height)
 	// The ratio parser rejects non-finite quotients, including overflow.
-	if math.IsNaN(actual) || math.IsInf(actual, 0) { return false }
+	if math.IsNaN(actual) || math.IsInf(actual, 0) {
+		return false
+	}
 	switch feature {
-	case "min-aspect-ratio": return actual >= expected
-	case "max-aspect-ratio": return actual <= expected
+	case "min-aspect-ratio":
+		return actual >= expected
+	case "max-aspect-ratio":
+		return actual <= expected
 	default:
 		// Colon-form decimal values historically accept finite approximations
 		// of repeating ratios (for example 1.3333333333 for 4/3).
@@ -3452,6 +3696,7 @@ func cssViewportRangeRatioEqual(raw string, width, height int) bool {
 	tolerance := new(big.Rat).Quo(scale, big.NewRat(40000000000000000, 1))
 	return difference.Cmp(tolerance) <= 0
 }
+
 // cssViewportRangeRatioCompare compares a CSS <ratio> bound to the
 // viewport's width/height using exact rational arithmetic. Unlike the legacy
 // colon-form compatibility matcher, MQ4 range operators must not blur nearby
@@ -3498,10 +3743,14 @@ func cssViewportIntegerRatioCompare(raw string, width, height int) (comparison i
 
 func cssViewportCompare(left float64, operator string, right float64) bool {
 	switch operator {
-	case ">": return left > right
-	case ">=": return left >= right
-	case "<": return left < right
-	case "<=": return left <= right
+	case ">":
+		return left > right
+	case ">=":
+		return left >= right
+	case "<":
+		return left < right
+	case "<=":
+		return left <= right
 	case "=":
 		// Range comparisons operate on normalized floating-point CSS values.
 		// Equivalent units (for example, dpcm and dppx) can differ by a few
@@ -3513,14 +3762,21 @@ func cssViewportCompare(left float64, operator string, right float64) bool {
 }
 
 func cssViewportLengthMatches(raw string, actual int, feature string) bool {
-	if actual <= 0 { return false }
+	if actual <= 0 {
+		return false
+	}
 	want, ok := cssViewportLength(raw)
-	if !ok { return false }
+	if !ok {
+		return false
+	}
 	value := float64(actual)
 	switch feature {
-	case "min-width", "min-height": return value >= want
-	case "max-width", "max-height": return value <= want
-	default: return value == want
+	case "min-width", "min-height":
+		return value >= want
+	case "max-width", "max-height":
+		return value <= want
+	default:
+		return value == want
 	}
 }
 
@@ -3534,12 +3790,16 @@ func (d *Document) DiscoverResources(baseURL *url.URL) ResourceDiscovery {
 // the page's configured CSS viewport while preserving document-order discovery.
 func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth, viewportHeight int) ResourceDiscovery {
 	result := ResourceDiscovery{}
-	if d == nil || d.root == nil || baseURL == nil { return result }
+	if d == nil || d.root == nil || baseURL == nil {
+		return result
+	}
 	order := 0
 	var precedingBlockingStylesheets []int
 	var walk func(*xhtml.Node)
 	walk = func(node *xhtml.Node) {
-		if node == nil { return }
+		if node == nil {
+			return
+		}
 		if node.Type == xhtml.ElementNode {
 			// Template contents are inert: do not discover nested scripts,
 			// stylesheets, images, or other fetchable resources.
@@ -3567,8 +3827,11 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				}
 				record := ScriptRecord{node: node, Kind: ScriptKindClassic, Scheduling: ScriptSchedulingParserBlocking, Order: order}
 				scriptType := strings.ToLower(strings.TrimSpace(attributeValue(node, "type")))
-				if semicolon := strings.IndexByte(scriptType, ';'); semicolon >= 0 { scriptType = strings.TrimSpace(scriptType[:semicolon]) }
-				if scriptType == "module" { record.Kind = ScriptKindModule
+				if semicolon := strings.IndexByte(scriptType, ';'); semicolon >= 0 {
+					scriptType = strings.TrimSpace(scriptType[:semicolon])
+				}
+				if scriptType == "module" {
+					record.Kind = ScriptKindModule
 				} else if scriptType != "" && scriptType != "text/javascript" && scriptType != "application/javascript" && scriptType != "application/ecmascript" && scriptType != "text/ecmascript" {
 					record.Kind = ScriptKindUnsupported
 				}
@@ -3595,7 +3858,9 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				} else {
 					var source strings.Builder
 					for child := node.FirstChild; child != nil; child = child.NextSibling {
-						if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+						if child.Type == xhtml.TextNode {
+							source.WriteString(child.Data)
+						}
 					}
 					record.InlineSource = source.String()
 				}
@@ -3669,12 +3934,13 @@ func (d *Document) DiscoverResourcesForViewport(baseURL *url.URL, viewportWidth,
 				}
 			}
 		}
-		for child := node.FirstChild; child != nil; child = child.NextSibling { walk(child) }
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			walk(child)
+		}
 	}
 	walk(d.root)
 	return result
 }
-
 
 // DiscoverBackgroundImageResources resolves url() references from computed
 // background-image values after stylesheet preparation. Repeated canonical
@@ -3693,7 +3959,9 @@ func (d *Document) DiscoverBackgroundImageResources(baseURL *url.URL) []Resource
 		}
 		style := computeNodeStyle(node, rules)
 		imageBaseURL := computedCSSPropertyBaseURL(node, rules, "background-image")
-		if imageBaseURL == nil { imageBaseURL = baseURL }
+		if imageBaseURL == nil {
+			imageBaseURL = baseURL
+		}
 		for _, raw := range parseCSSImageURLs(style["background-image"]) {
 			resolved := resolveResourceURL(imageBaseURL, raw)
 			if resolved == nil {
@@ -3717,11 +3985,13 @@ func (d *Document) DiscoverBackgroundImageResources(baseURL *url.URL) []Resource
 
 func attributeValue(node *xhtml.Node, name string) string {
 	for _, attr := range node.Attr {
-		if strings.EqualFold(attr.Key, name) { return attr.Val }
+		if strings.EqualFold(attr.Key, name) {
+			return attr.Val
+		}
 	}
 	return ""
 }
- 
+
 // isHTMLScriptNode excludes SVG/MathML script elements from HTML script
 // execution and HTML parser-blocking classification.
 func isHTMLScriptNode(node *xhtml.Node) bool {
@@ -3746,17 +4016,20 @@ func isExecutableHTMLScriptNode(node *xhtml.Node) bool {
 	return isHTMLScriptNode(node) && !isInsideHTMLTemplate(node)
 }
 
-
 func hasAttribute(node *xhtml.Node, name string) bool {
 	for _, attr := range node.Attr {
-		if strings.EqualFold(attr.Key, name) { return true }
+		if strings.EqualFold(attr.Key, name) {
+			return true
+		}
 	}
 	return false
 }
 
 func hasSpaceSeparatedToken(value, token string) bool {
 	for _, part := range strings.Fields(strings.ToLower(value)) {
-		if part == token { return true }
+		if part == token {
+			return true
+		}
 	}
 	return false
 }
@@ -3801,34 +4074,40 @@ func resolveModuleSpecifier(referrer *url.URL, specifier string) (*url.URL, erro
 
 func resolveResourceURL(base *url.URL, raw string) *url.URL {
 	reference, err := url.Parse(raw)
-	if err != nil { return nil }
+	if err != nil {
+		return nil
+	}
 	resolved := base.ResolveReference(reference)
-	if (resolved.Scheme != "http" && resolved.Scheme != "https") || resolved.Host == "" { return nil }
+	if (resolved.Scheme != "http" && resolved.Scheme != "https") || resolved.Host == "" {
+		return nil
+	}
 	return resolved
 }
 
 // navigationCandidate owns all state that is not yet visible through Page.
 type navigationCandidate struct {
-	observerFrame *Frame
+	observerFrame    *Frame
 	observerSequence uint64
-	sequence uint64
-	ctx context.Context
-	cancel context.CancelFunc
-	progress navigationProgress
-	document *Document
-	finalURL *url.URL
-	resources ResourceDiscovery
-	budget *ResourceBudget
-	loadedResources []*ResourceResponse
-	resourceErrors []error
-	moduleResources map[string]struct{}
-	stylesheets []*StylesheetModel
-	scripts []ScriptExecution
-	runtimeOwner *pageRuntimeOwner
+	sequence         uint64
+	ctx              context.Context
+	cancel           context.CancelFunc
+	progress         navigationProgress
+	document         *Document
+	finalURL         *url.URL
+	resources        ResourceDiscovery
+	budget           *ResourceBudget
+	loadedResources  []*ResourceResponse
+	resourceErrors   []error
+	moduleResources  map[string]struct{}
+	stylesheets      []*StylesheetModel
+	scripts          []ScriptExecution
+	runtimeOwner     *pageRuntimeOwner
 }
 
 func newNavigationCandidate(parent context.Context, sequence uint64) (*navigationCandidate, error) {
-	if parent == nil { return nil, errors.New("goheadless: navigation context must not be nil") }
+	if parent == nil {
+		return nil, errors.New("goheadless: navigation context must not be nil")
+	}
 	ctx, cancel := context.WithCancel(parent)
 	return &navigationCandidate{sequence: sequence, ctx: ctx, cancel: cancel, budget: NewResourceBudget(32 << 20)}, nil
 }

@@ -26,48 +26,48 @@ import (
 	"sync"
 	"time"
 
-	headlessjs "github.com/jilieryuyi/go-headless/js"
 	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
+	headlessjs "github.com/jilieryuyi/go-headless/js"
 )
 
 // Page represents one top-level browsing context.
 type Page struct {
-	browser        *Browser
-	browserContext *BrowserContext
-	client         *http.Client
-	sessionStorage *Storage
-	pipeline     pagePipeline
-	userAgent    string
-	renderConfig RenderConfig
+	browser                          *Browser
+	browserContext                   *BrowserContext
+	client                           *http.Client
+	sessionStorage                   *Storage
+	pipeline                         pagePipeline
+	userAgent                        string
+	renderConfig                     RenderConfig
 	unhandledPromiseRejectionHandler func(reason any)
-	document     *Document
-	jsOwner      *pageRuntimeOwner
-	jsGeneration uint64
-	jsMu         sync.Mutex
-	changeMu     sync.Mutex
-	evalActive   bool
-	pendingChanges []*Document
-	pendingChangeDispatch bool
-	changeDispatchRunning bool
-	ownerMu      sync.Mutex
-	frameMu      sync.Mutex
-	mainFrame    *Frame
-	navigation   navigationController
-	lifecycle    pageLifecycleController
-	closed       bool
-	closeDone    chan struct{}
-	resources    []*ResourceResponse
-	resourceErrors []error
-	current      *url.URL
-	history      []sessionHistoryEntry
-	historyIndex int
-	status       int
-	headers      http.Header
-	onLoad       []func(*Page)
-	onChange     []func(*Document)
-	onRequest      []func(*http.Request, *http.Response)
-	onRequestError []func(*http.Request, error)
-	onNetworkEvent []*pageNetworkObserver
+	document                         *Document
+	jsOwner                          *pageRuntimeOwner
+	jsGeneration                     uint64
+	jsMu                             sync.Mutex
+	changeMu                         sync.Mutex
+	evalActive                       bool
+	pendingChanges                   []*Document
+	pendingChangeDispatch            bool
+	changeDispatchRunning            bool
+	ownerMu                          sync.Mutex
+	frameMu                          sync.Mutex
+	mainFrame                        *Frame
+	navigation                       navigationController
+	lifecycle                        pageLifecycleController
+	closed                           bool
+	closeDone                        chan struct{}
+	resources                        []*ResourceResponse
+	resourceErrors                   []error
+	current                          *url.URL
+	history                          []sessionHistoryEntry
+	historyIndex                     int
+	status                           int
+	headers                          http.Header
+	onLoad                           []func(*Page)
+	onChange                         []func(*Document)
+	onRequest                        []func(*http.Request, *http.Response)
+	onRequestError                   []func(*http.Request, error)
+	onNetworkEvent                   []*pageNetworkObserver
 }
 
 // navigationController owns the sequencing and cancellation state for a
@@ -76,7 +76,7 @@ type Page struct {
 const maxSessionHistoryEntries = 50
 
 type sessionHistoryEntry struct {
-	url string
+	url  string
 	kind sessionHistoryEntryKind
 }
 
@@ -114,7 +114,7 @@ func (p *Page) commitFragmentHistoryEntry(rawURL string) {
 		}
 	}
 	p.history = append(p.history, sessionHistoryEntry{
-		url: rawURL,
+		url:  rawURL,
 		kind: sessionHistoryFragment,
 	})
 	p.historyIndex = len(p.history) - 1
@@ -175,22 +175,22 @@ type navigationController struct {
 // independent navigation, CSS imports, image loading, and resource snapshots;
 // isolated parser-script Runtime realms execute parser-blocking and external classic defer scripts; async scheduling and media resources remain unsupported.
 type Frame struct {
-	page         *Page
-	parent       *Frame
-	children     []*Frame
-	ownerElement *Element
-	document     *Document
+	page               *Page
+	parent             *Frame
+	children           []*Frame
+	ownerElement       *Element
+	document           *Document
 	documentGeneration uint64
-	url          string
-	origin       *url.URL
-	windowProxy  *WindowProxy
-	detached     bool
-	resources    []*ResourceResponse
-	resourceErrors []error
-	parserSession *parserScriptExecutionSession
-	runtimeCancel context.CancelFunc
-	initialAboutBlank bool
-	navigation   navigationController
+	url                string
+	origin             *url.URL
+	windowProxy        *WindowProxy
+	detached           bool
+	resources          []*ResourceResponse
+	resourceErrors     []error
+	parserSession      *parserScriptExecutionSession
+	runtimeCancel      context.CancelFunc
+	initialAboutBlank  bool
+	navigation         navigationController
 }
 
 // WindowProxy is a stable host-side handle to a Frame. It deliberately
@@ -385,8 +385,8 @@ func (w *WindowProxy) DocumentForGeneration(caller *WindowProxy, generation uint
 // FrameElementSnapshot is a Runtime-independent description of an element
 // returned by a same-origin child Document query.
 type FrameElementSnapshot struct {
-	TagName string
-	ID string
+	TagName     string
+	ID          string
 	TextContent string
 }
 
@@ -433,7 +433,9 @@ func (w *WindowProxy) QuerySelectorAllSnapshot(ctx context.Context, caller *Wind
 		matches := doc.QuerySelectorAll(selector)
 		snapshots := make([]FrameElementSnapshot, 0, len(matches))
 		for _, element := range matches {
-			if element == nil || element.node == nil { continue }
+			if element == nil || element.node == nil {
+				continue
+			}
 			id, _ := element.GetAttribute("id")
 			snapshots = append(snapshots, FrameElementSnapshot{TagName: element.node.Data, ID: id, TextContent: element.TextContent()})
 		}
@@ -472,8 +474,8 @@ func (w *WindowProxy) QuerySelectorAllSnapshot(ctx context.Context, caller *Wind
 			}
 			id, _ := element.GetAttribute("id")
 			snapshots = append(snapshots, FrameElementSnapshot{
-				TagName: element.node.Data,
-				ID: id,
+				TagName:     element.node.Data,
+				ID:          id,
 				TextContent: element.TextContent(),
 			})
 		}
@@ -489,25 +491,29 @@ func (w *WindowProxy) QuerySelectorAllSnapshot(ctx context.Context, caller *Wind
 	return snapshots, nil
 }
 
-
- 
 // FrameDocumentSnapshot contains immutable, Runtime-independent Document data.
 type FrameDocumentSnapshot struct {
-	Title string
-	URL string
-	ReadyState string
+	Title           string
+	URL             string
+	ReadyState      string
 	DocumentElement *FrameElementSnapshot
-	Body *FrameElementSnapshot
+	Body            *FrameElementSnapshot
 }
 
 // DocumentSnapshot resolves metadata and root/body elements on the child
 // Runtime owner. It returns no Runtime values or host DOM pointers.
 func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy, generation uint64) (FrameDocumentSnapshot, error) {
-	if ctx == nil { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot context must not be nil") }
-	if w == nil || caller == nil || w.frame == nil || caller.frame == nil { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot requires caller and target") }
+	if ctx == nil {
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot context must not be nil")
+	}
+	if w == nil || caller == nil || w.frame == nil || caller.frame == nil {
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot requires caller and target")
+	}
 	target, source := w.frame, caller.frame
 	page := target.page
-	if page == nil || source.page != page { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for unrelated browsing contexts") }
+	if page == nil || source.page != page {
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for unrelated browsing contexts")
+	}
 	unlock, open := page.lockOpenFrameTree()
 	if !open {
 		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot denied for closed Page")
@@ -529,7 +535,9 @@ func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy,
 		snapshot := FrameDocumentSnapshot{Title: doc.Title(), URL: target.url, ReadyState: "complete"}
 		makeElement := func(tag string) *FrameElementSnapshot {
 			elements := doc.GetElementsByTagName(tag)
-			if len(elements) == 0 || elements[0] == nil || elements[0].node == nil { return nil }
+			if len(elements) == 0 || elements[0] == nil || elements[0].node == nil {
+				return nil
+			}
 			e := elements[0]
 			id, _ := e.GetAttribute("id")
 			return &FrameElementSnapshot{TagName: e.node.Data, ID: id, TextContent: e.TextContent()}
@@ -558,7 +566,9 @@ func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy,
 		snapshot := FrameDocumentSnapshot{Title: doc.Title(), URL: target.url, ReadyState: session.bridge.readyState}
 		makeElement := func(tag string) *FrameElementSnapshot {
 			elements := doc.GetElementsByTagName(tag)
-			if len(elements) == 0 || elements[0] == nil || elements[0].node == nil { return nil }
+			if len(elements) == 0 || elements[0] == nil || elements[0].node == nil {
+				return nil
+			}
 			e := elements[0]
 			id, _ := e.GetAttribute("id")
 			return &FrameElementSnapshot{TagName: e.node.Data, ID: id, TextContent: e.TextContent()}
@@ -567,9 +577,13 @@ func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy,
 		snapshot.Body = makeElement("body")
 		return snapshot, nil
 	})
-	if err != nil { return FrameDocumentSnapshot{}, err }
+	if err != nil {
+		return FrameDocumentSnapshot{}, err
+	}
 	snapshot, ok := result.(FrameDocumentSnapshot)
-	if !ok { return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot returned an invalid result") }
+	if !ok {
+		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot returned an invalid result")
+	}
 	return snapshot, nil
 }
 
@@ -649,8 +663,8 @@ func (w *WindowProxy) GetElementByIDSnapshot(ctx context.Context, caller *Window
 		}
 		elementID, _ := element.GetAttribute("id")
 		return FrameElementSnapshot{
-			TagName: element.node.Data,
-			ID: elementID,
+			TagName:     element.node.Data,
+			ID:          elementID,
 			TextContent: element.TextContent(),
 		}, nil
 	})
@@ -674,9 +688,10 @@ func (w *WindowProxy) Navigate(ctx context.Context, rawURL string) error {
 	return w.frame.Navigate(ctx, rawURL)
 }
 
-
 func (p *Page) frameForOwnerElement(element *Element, parent *Frame) *Frame {
-	if p == nil || element == nil || element.node == nil || parent == nil || parent.page != p { return nil }
+	if p == nil || element == nil || element.node == nil || parent == nil || parent.page != p {
+		return nil
+	}
 	// A detached iframe node must not resurrect its retired child Frame merely
 	// because script retains the Element wrapper and reads contentWindow.
 	connected := false
@@ -688,10 +703,14 @@ func (p *Page) frameForOwnerElement(element *Element, parent *Frame) *Frame {
 			}
 		}
 	}
-	if !connected { return nil }
+	if !connected {
+		return nil
+	}
 	p.frameMu.Lock()
 	defer p.frameMu.Unlock()
-	if parent.detached || !p.containsFrameLocked(p.mainFrame, parent) { return nil }
+	if parent.detached || !p.containsFrameLocked(p.mainFrame, parent) {
+		return nil
+	}
 	for _, child := range parent.children {
 		if child.ownerElement != nil && child.ownerElement.node == element.node && !child.detached {
 			return child
@@ -743,7 +762,6 @@ func sameOriginURL(left, right *url.URL) bool {
 	return leftOK && rightOK && leftPort == rightPort
 }
 
-
 // sameOriginFrame reports whether two attached Frames have the same effective
 // tuple origin. Initial about:blank Frames inherit their creator's origin;
 // a successful child navigation replaces that inherited origin at commit.
@@ -769,7 +787,9 @@ func sameOriginFrame(left, right *Frame) bool {
 
 // Page returns the Page that owns this frame.
 func (f *Frame) Page() *Page {
-	if f == nil { return nil }
+	if f == nil {
+		return nil
+	}
 	return f.page
 }
 
@@ -785,7 +805,9 @@ func (f *Frame) Parent() *Frame {
 
 // Children returns a snapshot of this frame's direct child frames.
 func (f *Frame) Children() []*Frame {
-	if f == nil || f.page == nil { return nil }
+	if f == nil || f.page == nil {
+		return nil
+	}
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return append([]*Frame(nil), f.children...)
@@ -814,7 +836,9 @@ func (f *Frame) Element() *Element {
 
 // IsMainFrame reports whether this is the Page's stable top-level frame.
 func (f *Frame) IsMainFrame() bool {
-	if f == nil || f.page == nil { return false }
+	if f == nil || f.page == nil {
+		return false
+	}
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return f.page.mainFrame == f
@@ -894,8 +918,12 @@ func (f *Frame) Document() *Document {
 // ResourceResponse pointers are shared; callers must treat the responses and
 // their referenced data as read-only.
 func (f *Frame) Resources() []*ResourceResponse {
-	if f == nil || f.page == nil { return nil }
-	if f.IsMainFrame() { return f.page.Resources() }
+	if f == nil || f.page == nil {
+		return nil
+	}
+	if f.IsMainFrame() {
+		return f.page.Resources()
+	}
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return cloneResourceResponses(f.resources)
@@ -908,8 +936,12 @@ func (f *Frame) Resources() []*ResourceResponse {
 // those values as immutable after publication. A non-nil empty collection
 // remains non-nil in the returned snapshot.
 func (f *Frame) ResourceErrors() []error {
-	if f == nil || f.page == nil { return nil }
-	if f.IsMainFrame() { return f.page.ResourceErrors() }
+	if f == nil || f.page == nil {
+		return nil
+	}
+	if f.IsMainFrame() {
+		return f.page.ResourceErrors()
+	}
 	f.page.frameMu.Lock()
 	defer f.page.frameMu.Unlock()
 	return cloneResourceErrors(f.resourceErrors)
@@ -1307,15 +1339,21 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	uniqueImageRequests := make([]ResourceRequest, 0, len(imageRequests))
 	seenImages := make(map[string]int, len(imageRequests))
 	for _, request := range imageRequests {
-		if request.URL == nil { continue }
+		if request.URL == nil {
+			continue
+		}
 		key := stylesheetURLKey(request.URL) + "|" + request.Initiator
 		if index, exists := seenImages[key]; exists {
 			uniqueImageRequests[index].nodes = append(uniqueImageRequests[index].nodes, request.nodes...)
-			if request.node != nil { uniqueImageRequests[index].nodes = append(uniqueImageRequests[index].nodes, request.node) }
+			if request.node != nil {
+				uniqueImageRequests[index].nodes = append(uniqueImageRequests[index].nodes, request.node)
+			}
 			continue
 		}
 		seenImages[key] = len(uniqueImageRequests)
-		if len(request.nodes) == 0 && request.node != nil { request.nodes = []*xhtml.Node{request.node} }
+		if len(request.nodes) == 0 && request.node != nil {
+			request.nodes = []*xhtml.Node{request.node}
+		}
 		uniqueImageRequests = append(uniqueImageRequests, request)
 	}
 	imageFetchRequests := make([]ResourceRequest, 0, len(uniqueImageRequests))
@@ -1330,7 +1368,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	}
 	if len(imageFetchRequests) > 0 {
 		imageLimit := page.pipeline.maxResourceBytes
-		if imageLimit <= 0 { imageLimit = defaultMaxResourceBytes }
+		if imageLimit <= 0 {
+			imageLimit = defaultMaxResourceBytes
+		}
 		imageResults := fetchResourceBatch(navigationCtx, page.pipeline.fetcher, imageFetchRequests, imageLimit, budget)
 		defer closeResourceFetchResults(imageResults)
 		for index, result := range imageResults {
@@ -1380,7 +1420,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	// cancellation, while failed candidates must be retired immediately.
 	runtimeCtx, runtimeCancel := context.WithCancel(context.Background())
 	parserSession, sessionErr := newParserScriptExecutionSessionWithHost(doc, finalURL, []uint64{sequence}, parserScriptExecutionHost{
-		frame: f,
+		frame:        f,
 		ownerContext: runtimeCtx,
 		localStorage: func(originURL *url.URL) (*Storage, error) {
 			if originURL == nil {
@@ -1403,7 +1443,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 		},
 		rejectionHandler: page.unhandledPromiseRejectionHandler,
-		scriptExecutor: page.pipeline.scriptExecutor,
+		scriptExecutor:   page.pipeline.scriptExecutor,
 	})
 	if sessionErr != nil {
 		runtimeCancel()
@@ -1508,7 +1548,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	}
 	frameIsActive := func() bool {
 		unlock, open := page.lockOpenFrameTree()
-		if !open { return false }
+		if !open {
+			return false
+		}
 		defer unlock()
 		return page.containsFrameLocked(page.mainFrame, f) &&
 			page.frameOwnerChainActiveLocked(f) &&
@@ -1666,7 +1708,9 @@ func executeChildFrameParserScripts(
 	// response still owned by the completion channel.
 	defer func() {
 		for _, completed := range pendingAsync {
-			if completed.fetched != nil { closeResourceResponseBody(completed.fetched.resource) }
+			if completed.fetched != nil {
+				closeResourceResponseBody(completed.fetched.resource)
+			}
 		}
 		if asyncDone == nil || asyncFinished {
 			return
@@ -1869,10 +1913,10 @@ func executeChildFrameParserScripts(
 				// candidate. HTTP error responses remain element-level failures.
 				if !errors.Is(err, errScriptHTTPStatus) {
 					diagnosticURL := script.src
-				if parsed != nil {
-					diagnosticURL = parsed.Redacted()
-				}
-				return resources, fmt.Errorf("goheadless: load child-frame parser-blocking script %s: %w", diagnosticURL, err)
+					if parsed != nil {
+						diagnosticURL = parsed.Redacted()
+					}
+					return resources, fmt.Errorf("goheadless: load child-frame parser-blocking script %s: %w", diagnosticURL, err)
 				}
 				if err := session.reportRecoverableScriptFailure(execCtx, script, err); err != nil {
 					return resources, err
@@ -1984,7 +2028,7 @@ func executeChildFrameParserScripts(
 		}
 		type deferResult struct {
 			fetched *fetchedScriptResource
-			err error
+			err     error
 		}
 		deferResultCh := make(chan deferResult, 1)
 		deferFetchDone := make(chan struct{})
@@ -2042,13 +2086,19 @@ func executeChildFrameParserScripts(
 		if !waitForAsyncObservers {
 			for {
 				processed, err := processReadyAsync(false)
-				if err != nil { return resources, err }
-				if !processed { break }
+				if err != nil {
+					return resources, err
+				}
+				if !processed {
+					break
+				}
 			}
 		}
 		{
 			pending := asyncBudget.Used() - int64(asyncCommittedBytes)
-			if pending < 0 { pending = 0 }
+			if pending < 0 {
+				pending = 0
+			}
 			if int64(session.totalBytes)+pending+int64(len(fetched.resource.Body)) > int64(maxTotalScriptBytes) {
 				closeResourceResponseBody(fetched.resource)
 				return resources, fmt.Errorf("%w: aggregate child-frame script source budget exceeded before deferred script", errResourceBudgetExceeded)
@@ -2063,15 +2113,21 @@ func executeChildFrameParserScripts(
 			)
 			if commitErr != nil {
 				closeResourceResponseBody(fetched.resource)
-				if execCtx.Err() != nil { return resources, execCtx.Err() }
-				if err := session.reportRecoverableScriptFailure(execCtx, script, commitErr); err != nil { return resources, err }
+				if execCtx.Err() != nil {
+					return resources, execCtx.Err()
+				}
+				if err := session.reportRecoverableScriptFailure(execCtx, script, commitErr); err != nil {
+					return resources, err
+				}
 				goto deferSettled
 			}
 			resources = append(resources, fetched.resource)
 			resolved, _ := url.Parse(sourceURL)
 			record := ScriptRecord{node: script.node, SourceURL: resolved, Kind: ScriptKindClassic, Scheduling: ScriptSchedulingDefer, Order: script.order, External: true}
 			if err := session.Execute(execCtx, candidate, record, source); err != nil {
-				if reportErr := session.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return resources, reportErr }
+				if reportErr := session.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
+					return resources, reportErr
+				}
 				session.totalBytes += len(source)
 			}
 		}
@@ -2159,7 +2215,9 @@ asyncObserversSettled:
 			}
 			target, parseErr := url.Parse(script.src)
 			if parseErr != nil {
-				if err := session.reportRecoverableScriptFailure(execCtx, script, parseErr); err != nil { return resources, err }
+				if err := session.reportRecoverableScriptFailure(execCtx, script, parseErr); err != nil {
+					return resources, err
+				}
 				continue
 			}
 			remaining := int64(maxTotalScriptBytes - session.totalBytes)
@@ -2168,25 +2226,39 @@ asyncObserversSettled:
 				Method: http.MethodGet, Header: make(http.Header), node: script.node,
 			}, budget, remaining)
 			if fetchErr != nil {
-				if execCtx.Err() != nil { return resources, execCtx.Err() }
-				if err := session.reportRecoverableScriptFailure(execCtx, script, fetchErr); err != nil { return resources, err }
+				if execCtx.Err() != nil {
+					return resources, execCtx.Err()
+				}
+				if err := session.reportRecoverableScriptFailure(execCtx, script, fetchErr); err != nil {
+					return resources, err
+				}
 				continue
 			}
 			source, sourceURL, commitErr := commitFetchedScriptResourceWithHost(execCtx, fetched, candidate,
-				func(request *http.Request, response *http.Response, body []byte) { page.notifyFrameRequest(request, response, body, frame, sequence) },
-				func(_ *url.URL, cause error) error { return fmt.Errorf("goheadless: frame navigation canceled: %w", cause) },
+				func(request *http.Request, response *http.Response, body []byte) {
+					page.notifyFrameRequest(request, response, body, frame, sequence)
+				},
+				func(_ *url.URL, cause error) error {
+					return fmt.Errorf("goheadless: frame navigation canceled: %w", cause)
+				},
 			)
 			if commitErr != nil {
 				closeResourceResponseBody(fetched.resource)
-				if execCtx.Err() != nil { return resources, execCtx.Err() }
-				if err := session.reportRecoverableScriptFailure(execCtx, script, commitErr); err != nil { return resources, err }
+				if execCtx.Err() != nil {
+					return resources, execCtx.Err()
+				}
+				if err := session.reportRecoverableScriptFailure(execCtx, script, commitErr); err != nil {
+					return resources, err
+				}
 				continue
 			}
 			resources = append(resources, fetched.resource)
 			resolved, _ := url.Parse(sourceURL)
 			record := ScriptRecord{node: script.node, SourceURL: resolved, Kind: ScriptKindClassic, Scheduling: ScriptSchedulingAsync, Order: script.order, External: true}
 			if err := session.Execute(execCtx, candidate, record, source); err != nil {
-				if reportErr := session.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil { return resources, reportErr }
+				if reportErr := session.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
+					return resources, reportErr
+				}
 			}
 		}
 	}
@@ -2196,7 +2268,9 @@ asyncObserversSettled:
 
 // MainFrame returns the stable top-level Frame handle for this Page.
 func (p *Page) MainFrame() *Frame {
-	if p == nil { return nil }
+	if p == nil {
+		return nil
+	}
 	p.frameMu.Lock()
 	defer p.frameMu.Unlock()
 	if p.mainFrame == nil {
@@ -2556,10 +2630,16 @@ func (p *Page) frameOwnerChainActiveLocked(target *Frame) bool {
 // containsFrameLocked reports whether target is in root's subtree.
 // The caller must hold p.frameMu.
 func (p *Page) containsFrameLocked(root, target *Frame) bool {
-	if root == nil || target == nil { return false }
-	if root == target { return true }
+	if root == nil || target == nil {
+		return false
+	}
+	if root == target {
+		return true
+	}
 	for _, child := range root.children {
-		if p.containsFrameLocked(child, target) { return true }
+		if p.containsFrameLocked(child, target) {
+			return true
+		}
 	}
 	return false
 }
@@ -2856,7 +2936,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	p.navigation.cancel = cancelNavigation
 	p.navigation.mu.Unlock()
 	navigationBudget := p.pipeline.maxNavigationBytes
-	if navigationBudget <= 0 { navigationBudget = defaultMaxNavigationBytes }
+	if navigationBudget <= 0 {
+		navigationBudget = defaultMaxNavigationBytes
+	}
 	candidate := &navigationCandidate{
 		sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation,
 		budget: NewResourceBudget(navigationBudget),
@@ -2904,10 +2986,14 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		}
 		candidate.close()
 	}()
-	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil { return err }
+	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil {
+		return err
+	}
 
 	maxDocumentBytes := p.pipeline.maxDocumentBytes
-	if maxDocumentBytes <= 0 { maxDocumentBytes = defaultMaxDocumentBytes }
+	if maxDocumentBytes <= 0 {
+		maxDocumentBytes = defaultMaxDocumentBytes
+	}
 	if p.pipeline.fetcher == nil {
 		return errors.New("goheadless: page resource loader is not initialized")
 	}
@@ -2918,7 +3004,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		Method: http.MethodGet, Header: requestHeaders,
 	}, maxDocumentBytes, candidate.budget)
 	if err != nil {
-		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
+		if navigationCtx.Err() != nil {
+			return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err())
+		}
 		return fmt.Errorf("goheadless: navigate to %s: %w", parsed.Redacted(), err)
 	}
 	if resource == nil {
@@ -2927,9 +3015,13 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	body := resource.Body
 	candidate.loadedResources = append(candidate.loadedResources, resource)
 	candidate.finalURL = cloneURL(resource.FinalURL)
-	if err := candidate.progress.advance(NavigationPhaseParsingDocument); err != nil { return err }
+	if err := candidate.progress.advance(NavigationPhaseParsingDocument); err != nil {
+		return err
+	}
 	req, err := http.NewRequestWithContext(navigationCtx, http.MethodGet, parsed.String(), nil)
-	if err != nil { return fmt.Errorf("goheadless: create navigation request snapshot: %w", err) }
+	if err != nil {
+		return fmt.Errorf("goheadless: create navigation request snapshot: %w", err)
+	}
 	req.Header = requestHeaders.Clone()
 	resp := resourceHTTPResponseSnapshot(resource)
 	req = resourceObserverRequest(req, resp, resource.ResponseRequestMetadataComplete)
@@ -2952,9 +3044,13 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	}
 
 	documentParser := p.pipeline.documentParser
-	if documentParser == nil { documentParser = html5DocumentParser{} }
+	if documentParser == nil {
+		documentParser = html5DocumentParser{}
+	}
 	finalURL := parsed
-	if resource.FinalURL != nil { finalURL = resource.FinalURL }
+	if resource.FinalURL != nil {
+		finalURL = resource.FinalURL
+	}
 	candidate.finalURL = cloneURL(finalURL)
 
 	var doc *Document
@@ -2963,15 +3059,23 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	cssImportSegmentsCache := make(map[string][]cssStylesheetSource)
 	if resumable, ok := documentParser.(ResumableHTMLDocumentParser); ok {
 		parserSession, sessionErr := resumable.NewSession(navigationCtx, strings.NewReader(string(body)))
-		if sessionErr != nil { return fmt.Errorf("goheadless: create resumable HTML parser session: %w", sessionErr) }
+		if sessionErr != nil {
+			return fmt.Errorf("goheadless: create resumable HTML parser session: %w", sessionErr)
+		}
 		doc = parserSession.Document()
-		if doc == nil { return errors.New("goheadless: resumable HTML parser returned an empty document") }
+		if doc == nil {
+			return errors.New("goheadless: resumable HTML parser returned an empty document")
+		}
 		doc.ensureStylesheetResources()
 		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL, navigationSeq)
-		if err != nil { return fmt.Errorf("goheadless: initialize parser JavaScript session: %w", err) }
+		if err != nil {
+			return fmt.Errorf("goheadless: initialize parser JavaScript session: %w", err)
+		}
 		candidate.runtimeOwner = parserExecution.owner
 		processor := p.pipeline.stylesheetProcessor
-		if processor == nil { processor = cssStylesheetProcessor{} }
+		if processor == nil {
+			processor = cssStylesheetProcessor{}
+		}
 		err = runParserBlockingScriptSession(
 			navigationCtx, parserSession, finalURL,
 			p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
@@ -2980,22 +3084,32 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			},
 		)
 		if err != nil {
-			if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
+			if navigationCtx.Err() != nil {
+				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err())
+			}
 			return fmt.Errorf("goheadless: parse and execute parser-blocking scripts: %w", err)
 		}
 	} else {
 		doc, err = documentParser.Parse(navigationCtx, strings.NewReader(string(body)))
-		if err != nil { return fmt.Errorf("goheadless: parse HTML document: %w", err) }
+		if err != nil {
+			return fmt.Errorf("goheadless: parse HTML document: %w", err)
+		}
 	}
-	if doc == nil { return errors.New("goheadless: HTML parser returned an empty document") }
+	if doc == nil {
+		return errors.New("goheadless: HTML parser returned an empty document")
+	}
 	if parserExecution == nil {
 		parserExecution, err = p.newParserScriptExecutionSession(doc, finalURL, navigationSeq)
-		if err != nil { return fmt.Errorf("goheadless: initialize JavaScript session: %w", err) }
+		if err != nil {
+			return fmt.Errorf("goheadless: initialize JavaScript session: %w", err)
+		}
 		candidate.runtimeOwner = parserExecution.owner
 	}
 
 	candidate.document = doc
-	if err := candidate.progress.advance(NavigationPhaseDiscoveringResources); err != nil { return err }
+	if err := candidate.progress.advance(NavigationPhaseDiscoveringResources); err != nil {
+		return err
+	}
 	candidate.resources = doc.DiscoverResourcesForViewport(finalURL, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 
 	// Load external stylesheets before script preparation. CSS fetches share
@@ -3017,10 +3131,14 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		}
 	}
 	if len(stylesheetRequests) > 0 || hasImageRequests || hasPassiveMediaRequests || hasModuleScriptRequests {
-		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil { return err }
+		if err := candidate.progress.advance(NavigationPhaseLoadingResources); err != nil {
+			return err
+		}
 	}
 	processor := p.pipeline.stylesheetProcessor
-	if processor == nil { processor = cssStylesheetProcessor{} }
+	if processor == nil {
+		processor = cssStylesheetProcessor{}
+	}
 	doc.ensureStylesheetResources()
 	// Share imported stylesheet expansions across every stylesheet in this
 	// navigation. Repeated @imports still occupy each source position, while
@@ -3123,11 +3241,17 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	styleOrder := len(candidate.stylesheets)
 	var embeddedStyleErr error
 	walk(doc.root, func(node *xhtml.Node) {
-		if node.Type != xhtml.ElementNode || node.Data != "style" || isInsideHTMLTemplate(node) { return }
-		if doc.hasParsedStylesheet(node) { return }
+		if node.Type != xhtml.ElementNode || node.Data != "style" || isInsideHTMLTemplate(node) {
+			return
+		}
+		if doc.hasParsedStylesheet(node) {
+			return
+		}
 		var source strings.Builder
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+			if child.Type == xhtml.TextNode {
+				source.WriteString(child.Data)
+			}
 		}
 		inlineSource := source.String()
 		if !stylesheetMediaAppliesForViewport(attribute(node, "media"), p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
@@ -3169,7 +3293,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		candidate.stylesheets = append(candidate.stylesheets, model)
 		doc.setParsedStylesheet(node, model.rules, finalURL)
 	})
-	if embeddedStyleErr != nil { return embeddedStyleErr }
+	if embeddedStyleErr != nil {
+		return embeddedStyleErr
+	}
 
 	// Discover CSS background images only after external, imported, and embedded
 	// stylesheets have been prepared, so computed styles reflect the final cascade.
@@ -3183,7 +3309,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	var imageRequests []ResourceRequest
 	var imageURLs []*url.URL
 	for _, imageRequest := range candidate.resources.Resources {
-		if imageRequest.Kind != ResourceKindImage { continue }
+		if imageRequest.Kind != ResourceKindImage {
+			continue
+		}
 		imageURLs = append(imageURLs, cloneURL(imageRequest.URL))
 		imageRequests = append(imageRequests, ResourceRequest{
 			URL: cloneURL(imageRequest.URL), Kind: ResourceKindImage,
@@ -3194,7 +3322,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	}
 	if len(imageRequests) > 0 {
 		limit := p.pipeline.maxResourceBytes
-		if limit <= 0 { limit = defaultMaxResourceBytes }
+		if limit <= 0 {
+			limit = defaultMaxResourceBytes
+		}
 		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, imageRequests, limit, candidate.budget)
 		defer closeResourceFetchResults(results)
 		for i, result := range results {
@@ -3244,7 +3374,6 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			}
 		}
 	}
-
 
 	// Audio/video, text-track, and top-level module-script resources are fetched
 	// as opaque host resources. Module dependencies and execution are not yet
@@ -3372,14 +3501,24 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		}
 	}
 
-	if len(candidate.stylesheets) > 0 { if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil { return err } }
-	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil { return err }
-	owner, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate, parserExecution)
-	if err != nil {
-		if navigationCtx.Err() != nil { return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err()) }
+	if len(candidate.stylesheets) > 0 {
+		if err := candidate.progress.advance(NavigationPhaseComputingStyles); err != nil {
+			return err
+		}
+	}
+	if err := candidate.progress.advance(NavigationPhasePreparingScripts); err != nil {
 		return err
 	}
-	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil { return err }
+	owner, err := p.executeDocumentScripts(navigationCtx, doc, finalURL, navigationSeq, candidate, parserExecution)
+	if err != nil {
+		if navigationCtx.Err() != nil {
+			return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err())
+		}
+		return err
+	}
+	if err := candidate.progress.advance(NavigationPhaseReadyToCommit); err != nil {
+		return err
+	}
 	p.navigation.mu.Lock()
 	if navigationSeq != p.navigation.sequence {
 		p.navigation.mu.Unlock()
@@ -3439,7 +3578,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if previousOwner != nil && previousOwner != owner {
 		previousOwner.close()
 	}
-	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
+	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil {
+		return err
+	}
 	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleDOMContentLoaded, NavigationID: navigationSeq, URL: finalURL.String()})
 	// Publish parser-time DOM mutations only after the candidate becomes active.
 	// The parser session owns the Document.onChange hook; no second Page
@@ -3475,14 +3616,14 @@ const maxCSSImportDepth = 16
 const maxCSSImportCount = 128
 
 func stylesheetURLKey(value *url.URL) string {
-	if value == nil { return "" }
+	if value == nil {
+		return ""
+	}
 	copy := cloneURL(value)
 	copy.Fragment = ""
 	return copy.String()
 }
 
-
- 
 // handleParserBlockingCheckpoint prepares all dependencies for one yielded
 // parser-blocking script, then executes it in the navigation's persistent realm.
 // It is candidate-owned and intentionally runs on the navigation goroutine.
@@ -3508,37 +3649,61 @@ func (p *Page) handleParserBlockingCheckpoint(
 	if p == nil || candidate == nil || session == nil || session.document == nil {
 		return errors.New("goheadless: parser checkpoint handler is not initialized")
 	}
-	if ctx == nil { return errors.New("goheadless: parser checkpoint context must not be nil") }
-	if p.pipeline.fetcher == nil { return errors.New("goheadless: parser checkpoint resource loader is not initialized") }
-	if session.baseURL == nil { return errors.New("goheadless: parser checkpoint base URL must not be nil") }
-	if err := ctx.Err(); err != nil { return err }
-	if processor == nil { processor = cssStylesheetProcessor{} }
+	if ctx == nil {
+		return errors.New("goheadless: parser checkpoint context must not be nil")
+	}
+	if p.pipeline.fetcher == nil {
+		return errors.New("goheadless: parser checkpoint resource loader is not initialized")
+	}
+	if session.baseURL == nil {
+		return errors.New("goheadless: parser checkpoint base URL must not be nil")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if processor == nil {
+		processor = cssStylesheetProcessor{}
+	}
 	doc := session.document
 	doc.ensureStylesheetResources()
-	if cssImportCache == nil { cssImportCache = make(map[string]string) }
+	if cssImportCache == nil {
+		cssImportCache = make(map[string]string)
+	}
 
 	// Inline style elements encountered before this parser pause participate in
 	// the cascade even though the parser has not built the remainder of the DOM.
 	for _, stylesheet := range checkpoint.Stylesheets {
-		if err := ctx.Err(); err != nil { return err }
-		if stylesheet.URL == nil { return errors.New("goheadless: blocking stylesheet URL must not be nil") }
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if stylesheet.URL == nil {
+			return errors.New("goheadless: blocking stylesheet URL must not be nil")
+		}
 		if stylesheet.node != nil {
-			if doc.hasParsedStylesheet(stylesheet.node) { continue }
+			if doc.hasParsedStylesheet(stylesheet.node) {
+				continue
+			}
 		}
 		headers := make(http.Header)
 		headers.Set("Accept", "text/css,*/*;q=0.1")
 		limit := p.pipeline.maxResourceBytes
-		if limit <= 0 { limit = defaultMaxResourceBytes }
+		if limit <= 0 {
+			limit = defaultMaxResourceBytes
+		}
 		loaded, err := fetchResource(ctx, p.pipeline.fetcher, ResourceRequest{
 			URL: cloneURL(stylesheet.URL), Kind: ResourceKindStylesheet,
 			Initiator: stylesheet.Initiator, Order: stylesheet.Order,
 			Method: http.MethodGet, Header: headers, node: stylesheet.node,
 		}, limit, candidate.budget)
 		if err != nil {
-			if ctx.Err() != nil { return p.navigationCancellationError(navigationSeq, session.baseURL.Redacted(), ctx.Err()) }
+			if ctx.Err() != nil {
+				return p.navigationCancellationError(navigationSeq, session.baseURL.Redacted(), ctx.Err())
+			}
 			return fmt.Errorf("goheadless: load blocking stylesheet %s: %w", stylesheet.URL.Redacted(), err)
 		}
-		if loaded == nil { return fmt.Errorf("goheadless: load blocking stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted()) }
+		if loaded == nil {
+			return fmt.Errorf("goheadless: load blocking stylesheet %s: resource loader returned an empty response", stylesheet.URL.Redacted())
+		}
 		p.notifyLoadedResource(loaded, stylesheet.URL, headers, navigationSeq)
 		if err := ctx.Err(); err != nil {
 			return p.navigationCancellationError(navigationSeq, session.baseURL.Redacted(), err)
@@ -3547,18 +3712,30 @@ func (p *Page) handleParserBlockingCheckpoint(
 			return fmt.Errorf("goheadless: load blocking stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
 		}
 		finalURL := loaded.FinalURL
-		if finalURL == nil { finalURL = stylesheet.URL }
+		if finalURL == nil {
+			finalURL = stylesheet.URL
+		}
 		source := string(loaded.Body)
 		model, err := processor.ParseStylesheet(ctx, source, finalURL)
-		if err != nil { return fmt.Errorf("goheadless: parse blocking stylesheet %s: %w", finalURL.Redacted(), err) }
-		if model == nil { return fmt.Errorf("goheadless: parse blocking stylesheet %s: processor returned an empty model", finalURL.Redacted()) }
+		if err != nil {
+			return fmt.Errorf("goheadless: parse blocking stylesheet %s: %w", finalURL.Redacted(), err)
+		}
+		if model == nil {
+			return fmt.Errorf("goheadless: parse blocking stylesheet %s: processor returned an empty model", finalURL.Redacted())
+		}
 		rootKey := stylesheetURLKey(finalURL)
 		expanded, err := p.expandStylesheetImports(ctx, source, finalURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		if expanded != source {
 			model, err = processor.ParseStylesheet(ctx, expanded, finalURL)
-			if err != nil { return fmt.Errorf("goheadless: parse expanded blocking stylesheet %s: %w", finalURL.Redacted(), err) }
-			if model == nil { return fmt.Errorf("goheadless: parse expanded blocking stylesheet %s: processor returned an empty model", finalURL.Redacted()) }
+			if err != nil {
+				return fmt.Errorf("goheadless: parse expanded blocking stylesheet %s: %w", finalURL.Redacted(), err)
+			}
+			if model == nil {
+				return fmt.Errorf("goheadless: parse expanded blocking stylesheet %s: processor returned an empty model", finalURL.Redacted())
+			}
 		}
 		model.Href, model.Order, model.Source = cloneURL(finalURL), stylesheet.Order, expanded
 		model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
@@ -3584,7 +3761,9 @@ func (p *Page) handleParserBlockingCheckpoint(
 			return fmt.Errorf("goheadless: external parser-blocking script %d has no resource request", record.Order)
 		}
 		remaining := int64(maxTotalScriptBytes - session.totalBytes)
-		if remaining <= 0 { return fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded) }
+		if remaining <= 0 {
+			return fmt.Errorf("%w: total script source exceeds the configured size limit", errScriptSourceBudgetExceeded)
+		}
 		var sourceURL string
 		var err error
 		source, sourceURL, err = p.fetchScriptForCandidateWithLimit(ctx, checkpoint.ExternalScript.URL, navigationSeq, candidate.budget, candidate, remaining)
@@ -3601,7 +3780,9 @@ func (p *Page) handleParserBlockingCheckpoint(
 			}
 			return nil
 		}
-		if parsed, parseErr := url.Parse(sourceURL); parseErr == nil { record.SourceURL = parsed }
+		if parsed, parseErr := url.Parse(sourceURL); parseErr == nil {
+			record.SourceURL = parsed
+		}
 	}
 	if err := session.Execute(ctx, candidate, record, source); err != nil {
 		// Script execution exceptions fail this navigation candidate. Only
@@ -3617,14 +3798,26 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 	cssImportCache map[string]string,
 	cssImportSegmentsCache map[string][]cssStylesheetSource,
 ) error {
-	if stop == nil || doc == nil { return nil }
-	if cssImportCache == nil { cssImportCache = make(map[string]string) }
-	if cssImportSegmentsCache == nil { cssImportSegmentsCache = make(map[string][]cssStylesheetSource) }
+	if stop == nil || doc == nil {
+		return nil
+	}
+	if cssImportCache == nil {
+		cssImportCache = make(map[string]string)
+	}
+	if cssImportSegmentsCache == nil {
+		cssImportSegmentsCache = make(map[string][]cssStylesheetSource)
+	}
 	var walkUntil func(*xhtml.Node) (bool, error)
 	walkUntil = func(node *xhtml.Node) (bool, error) {
-		if err := ctx.Err(); err != nil { return false, err }
-		if node == nil { return false, nil }
-		if node == stop { return true, nil }
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+		if node == nil {
+			return false, nil
+		}
+		if node == stop {
+			return true, nil
+		}
 		if node.Type == xhtml.ElementNode && node.Data == "style" && !isInsideHTMLTemplate(node) {
 			if !doc.hasParsedStylesheet(node) {
 				if !stylesheetMediaAppliesForViewport(attribute(node, "media"), p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
@@ -3632,19 +3825,31 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 				} else {
 					var source strings.Builder
 					for child := node.FirstChild; child != nil; child = child.NextSibling {
-						if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+						if child.Type == xhtml.TextNode {
+							source.WriteString(child.Data)
+						}
 					}
 					text := source.String()
 					model, err := processor.ParseStylesheet(ctx, text, baseURL)
-					if err != nil { return false, fmt.Errorf("goheadless: parse preceding inline stylesheet: %w", err) }
-					if model == nil { return false, errors.New("goheadless: parse preceding inline stylesheet: processor returned an empty model") }
+					if err != nil {
+						return false, fmt.Errorf("goheadless: parse preceding inline stylesheet: %w", err)
+					}
+					if model == nil {
+						return false, errors.New("goheadless: parse preceding inline stylesheet: processor returned an empty model")
+					}
 					rootKey := stylesheetURLKey(baseURL)
 					expanded, err := p.expandStylesheetImports(ctx, text, baseURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
-					if err != nil { return false, err }
+					if err != nil {
+						return false, err
+					}
 					if expanded != text {
 						model, err = processor.ParseStylesheet(ctx, expanded, baseURL)
-						if err != nil { return false, fmt.Errorf("goheadless: parse expanded preceding inline stylesheet: %w", err) }
-						if model == nil { return false, errors.New("goheadless: parse expanded preceding inline stylesheet: processor returned an empty model") }
+						if err != nil {
+							return false, fmt.Errorf("goheadless: parse expanded preceding inline stylesheet: %w", err)
+						}
+						if model == nil {
+							return false, errors.New("goheadless: parse expanded preceding inline stylesheet: processor returned an empty model")
+						}
 					}
 					model.Href, model.Order, model.Source, model.Inline = cloneURL(baseURL), len(candidate.stylesheets), expanded, true
 					model.rules = cssRulesFromStylesheetSources(cssImportSegmentsCache[rootKey])
@@ -3654,7 +3859,9 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 			}
 		}
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			if found, err := walkUntil(child); err != nil || found { return found, err }
+			if found, err := walkUntil(child); err != nil || found {
+				return found, err
+			}
 		}
 		return false, nil
 	}
@@ -3667,7 +3874,9 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 // net/http snapshot. This keeps observers consistent with the body and status
 // used by the page pipeline.
 func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
-	if resource == nil { return nil }
+	if resource == nil {
+		return nil
+	}
 	var response http.Response
 	if resource.Response != nil {
 		response = *resource.Response
@@ -3681,15 +3890,23 @@ func resourceHTTPResponseSnapshot(resource *ResourceResponse) *http.Response {
 		response.Status += " " + statusText
 	}
 	response.Header = resource.Header.Clone()
-	if response.Header == nil { response.Header = make(http.Header) }
+	if response.Header == nil {
+		response.Header = make(http.Header)
+	}
 	response.Body = io.NopCloser(bytes.NewReader(resource.Body))
 	response.ContentLength = int64(len(resource.Body))
 	finalURL := resource.FinalURL
-	if finalURL == nil { finalURL = resource.Request.URL }
+	if finalURL == nil {
+		finalURL = resource.Request.URL
+	}
 	method := resource.Request.Method
-	if method == "" { method = http.MethodGet }
+	if method == "" {
+		method = http.MethodGet
+	}
 	var responseRequest http.Request
-	if response.Request != nil { responseRequest = *response.Request }
+	if response.Request != nil {
+		responseRequest = *response.Request
+	}
 	if !resource.ResponseRequestMetadataComplete {
 		// The ResourceRequest is the canonical call-site method. A custom
 		// fetcher's partial Response.Request may contain unrelated defaults.
@@ -3741,7 +3958,7 @@ func (p *Page) notifyLoadedResource(loaded *ResourceResponse, requestURL *url.UR
 // containing stylesheet, preserving CSS source order and sharing navigation limits.
 type cssStylesheetSource struct {
 	source string
-	url *url.URL
+	url    *url.URL
 }
 
 func cloneCSSStylesheetSources(sources []cssStylesheetSource) []cssStylesheetSource {
@@ -3774,10 +3991,10 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 
 	imports := parseCSSImportPrelude(source)
 	type importPlan struct {
-		resolved *url.URL
-		key string
+		resolved     *url.URL
+		key          string
 		requestIndex int
-		skip bool
+		skip         bool
 	}
 	plans := make([]importPlan, len(imports))
 	requests := make([]ResourceRequest, 0, len(imports))
@@ -4102,7 +4319,7 @@ func (p *Page) Close() error {
 		return nil
 	}
 	p.closed = true
-		p.navigation.sequence++
+	p.navigation.sequence++
 	cancelNavigation := p.navigation.cancel
 	p.navigation.cancel = nil
 
@@ -4246,7 +4463,9 @@ func (p *Page) Close() error {
 // active Document. Direct DOM access requires caller-provided synchronization;
 // see Document for details.
 func (p *Page) Document() *Document {
-	if p == nil { return nil }
+	if p == nil {
+		return nil
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
 	return p.document
@@ -4347,25 +4566,35 @@ func (p *Page) Fill(ctx context.Context, selector, value string) error {
 
 // Title returns the text content of the first title element.
 func (p *Page) Title() (string, error) {
-	if p == nil { return "", errors.New("goheadless: page has no document") }
+	if p == nil {
+		return "", errors.New("goheadless: page has no document")
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
-	if p.document == nil { return "", errors.New("goheadless: page has no document") }
+	if p.document == nil {
+		return "", errors.New("goheadless: page has no document")
+	}
 	return p.document.Title(), nil
 }
 
 // URL returns the final URL after redirects, or an empty string before navigation.
 func (p *Page) URL() string {
-	if p == nil { return "" }
+	if p == nil {
+		return ""
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
-	if p.current == nil { return "" }
+	if p.current == nil {
+		return ""
+	}
 	return p.current.String()
 }
 
 // StatusCode returns the last navigation's HTTP status code, or zero before navigation.
 func (p *Page) StatusCode() int {
-	if p == nil { return 0 }
+	if p == nil {
+		return 0
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
 	return p.status
@@ -4373,10 +4602,14 @@ func (p *Page) StatusCode() int {
 
 // ResponseHeaders returns a defensive copy of the last navigation's response headers.
 func (p *Page) ResponseHeaders() http.Header {
-	if p == nil { return make(http.Header) }
+	if p == nil {
+		return make(http.Header)
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
-	if p.headers == nil { return make(http.Header) }
+	if p.headers == nil {
+		return make(http.Header)
+	}
 	return p.headers.Clone()
 }
 
@@ -4386,7 +4619,9 @@ func (p *Page) ResponseHeaders() http.Header {
 // ResourceResponse pointers are shared; callers must treat the responses and
 // their referenced data as read-only.
 func (p *Page) Resources() []*ResourceResponse {
-	if p == nil { return nil }
+	if p == nil {
+		return nil
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
 	return cloneResourceResponses(p.resources)
@@ -4399,7 +4634,9 @@ func (p *Page) Resources() []*ResourceResponse {
 // treat those values as immutable after publication. A non-nil empty collection
 // remains non-nil in the returned snapshot.
 func (p *Page) ResourceErrors() []error {
-	if p == nil { return nil }
+	if p == nil {
+		return nil
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
 	return cloneResourceErrors(p.resourceErrors)
@@ -4425,19 +4662,27 @@ func cloneResourceErrors(source []error) []error {
 
 // HTML serializes the current document as HTML.
 func (p *Page) HTML() (string, error) {
-	if p == nil { return "", errors.New("goheadless: page has no document") }
+	if p == nil {
+		return "", errors.New("goheadless: page has no document")
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
-	if p.document == nil { return "", errors.New("goheadless: page has no document") }
+	if p.document == nil {
+		return "", errors.New("goheadless: page has no document")
+	}
 	return p.document.HTML()
 }
 
 // Layout calculates the page's initial block-flow geometry using its configured viewport.
 func (p *Page) Layout() ([]*LayoutBox, error) {
-	if p == nil { return nil, errors.New("goheadless: page has no document") }
+	if p == nil {
+		return nil, errors.New("goheadless: page has no document")
+	}
 	p.jsMu.Lock()
 	defer p.jsMu.Unlock()
-	if p.document == nil { return nil, errors.New("goheadless: page has no document") }
+	if p.document == nil {
+		return nil, errors.New("goheadless: page has no document")
+	}
 	return p.document.Layout(p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 }
 
@@ -4445,7 +4690,9 @@ func (p *Page) Layout() ([]*LayoutBox, error) {
 // its HTML, executed supported classic scripts, and installed its Document.
 // Module scripts and browser event-loop scheduling are not supported yet.
 func (p *Page) OnLoad(callback func(*Page)) {
-	if p == nil || callback == nil { return }
+	if p == nil || callback == nil {
+		return
+	}
 	p.jsMu.Lock()
 	p.onLoad = append(p.onLoad, callback)
 	p.jsMu.Unlock()
@@ -4454,7 +4701,9 @@ func (p *Page) OnLoad(callback func(*Page)) {
 // OnChange registers a callback invoked after a mutation through the public DOM
 // APIs changes this page's current document.
 func (p *Page) OnChange(callback func(*Document)) {
-	if p == nil || callback == nil { return }
+	if p == nil || callback == nil {
+		return
+	}
 	p.jsMu.Lock()
 	p.onChange = append(p.onChange, callback)
 	p.jsMu.Unlock()
@@ -4469,7 +4718,9 @@ func (p *Page) OnChange(callback func(*Document)) {
 // because doing so can invalidate files still used by the navigation or other
 // callbacks.
 func (p *Page) OnRequest(callback func(*http.Request, *http.Response)) {
-	if p == nil || callback == nil { return }
+	if p == nil || callback == nil {
+		return
+	}
 	p.jsMu.Lock()
 	p.onRequest = append(p.onRequest, callback)
 	p.jsMu.Unlock()
@@ -4537,7 +4788,9 @@ func (p *Page) OnNetworkEventContext(ctx context.Context, callback func(NetworkE
 // dispatch continues. Without an error handler, OnRequest panics retain their
 // original behavior and propagate to the Navigate caller.
 func (p *Page) OnRequestError(callback func(*http.Request, error)) {
-	if p == nil || callback == nil { return }
+	if p == nil || callback == nil {
+		return
+	}
 	p.jsMu.Lock()
 	p.onRequestError = append(p.onRequestError, callback)
 	p.jsMu.Unlock()
@@ -4787,7 +5040,9 @@ func (p *Page) notifyChangeSync(document *Document) {
 }
 
 func (p *Page) notifyLoad(document *Document) {
-	if p == nil || document == nil || p.isClosed() { return }
+	if p == nil || document == nil || p.isClosed() {
+		return
+	}
 	p.jsMu.Lock()
 	if p.document != document {
 		p.jsMu.Unlock()
@@ -4802,15 +5057,18 @@ func (p *Page) notifyLoad(document *Document) {
 		p.jsMu.Lock()
 		active := p.document == document
 		p.jsMu.Unlock()
-		if !active || p.isClosed() { return }
+		if !active || p.isClosed() {
+			return
+		}
 		callback(p)
 	}
 }
 
-
 func (p *Page) notifyRequest(request *http.Request, response *http.Response, body []byte, navigationSeq uint64) {
 	p.notifyRequestWithCurrent(request, response, body, func() bool {
-		if p == nil { return false }
+		if p == nil {
+			return false
+		}
 		p.navigation.mu.Lock()
 		current := navigationSeq == p.navigation.sequence
 		p.navigation.mu.Unlock()
@@ -4821,16 +5079,22 @@ func (p *Page) notifyRequest(request *http.Request, response *http.Response, bod
 // notifyFrameRequest uses the child frame's navigation sequence rather than
 // the Page's main-frame sequence, and suppresses notifications after detach.
 func (p *Page) notifyFrameRequest(request *http.Request, response *http.Response, body []byte, frame *Frame, frameSequence uint64) {
-	if p == nil || frame == nil { return }
+	if p == nil || frame == nil {
+		return
+	}
 	p.notifyRequestWithCurrent(request, response, body, func() bool {
 		frame.navigation.mu.Lock()
 		current := frame.navigation.sequence == frameSequence
 		frame.navigation.mu.Unlock()
-		if !current { return false }
+		if !current {
+			return false
+		}
 		p.navigation.mu.Lock()
 		closed := p.closed
 		p.navigation.mu.Unlock()
-		if closed { return false }
+		if closed {
+			return false
+		}
 		p.frameMu.Lock()
 		attached := !frame.detached && p.containsFrameLocked(p.mainFrame, frame)
 		p.frameMu.Unlock()
@@ -4839,7 +5103,9 @@ func (p *Page) notifyFrameRequest(request *http.Request, response *http.Response
 }
 
 func (p *Page) notifyLoadedFrameResource(loaded *ResourceResponse, requestURL *url.URL, headers http.Header, frame *Frame, frameSequence uint64) {
-	if p == nil || loaded == nil { return }
+	if p == nil || loaded == nil {
+		return
+	}
 	fallback := &http.Request{Method: http.MethodGet, URL: cloneURL(requestURL), Header: headers.Clone()}
 	response := resourceHTTPResponseSnapshot(loaded)
 	request := resourceObserverRequest(fallback, response, loaded.ResponseRequestMetadataComplete)
@@ -4848,7 +5114,9 @@ func (p *Page) notifyLoadedFrameResource(loaded *ResourceResponse, requestURL *u
 }
 
 func (p *Page) notifyRequestWithCurrent(request *http.Request, response *http.Response, body []byte, isCurrent func() bool) {
-	if p == nil || response == nil { return }
+	if p == nil || response == nil {
+		return
+	}
 	// The response passed here is an owned metadata snapshot. Close its body
 	// even when an observer panics; callbacks receive a separate reader below.
 	if response.Body != nil {
@@ -4866,14 +5134,18 @@ func (p *Page) notifyRequestWithCurrent(request *http.Request, response *http.Re
 	if request == nil || request.URL == nil {
 		return
 	}
-	if !isCurrent() { return }
+	if !isCurrent() {
+		return
+	}
 
 	p.jsMu.Lock()
 	callbacks := append([]func(*http.Request, *http.Response){}, p.onRequest...)
 	errorCallbacks := append([]func(*http.Request, error){}, p.onRequestError...)
 	p.jsMu.Unlock()
 	for _, callback := range callbacks {
-		if !isCurrent() { return }
+		if !isCurrent() {
+			return
+		}
 
 		requestSnapshot, requestSnapshotOwnsBody := cloneRequestSnapshotWithOwnership(request)
 		// Keep a pristine copy for panic reporting. The callback may lazily
@@ -5306,14 +5578,14 @@ func cloneNameAttributes(attributes []pkix.AttributeTypeAndValue) []pkix.Attribu
 		case asn1.RawValue:
 			cloned[i].Value = asn1.RawValue{
 				Class: value.Class, Tag: value.Tag, IsCompound: value.IsCompound,
-				Bytes: cloneCertificateBytes(value.Bytes),
+				Bytes:     cloneCertificateBytes(value.Bytes),
 				FullBytes: cloneCertificateBytes(value.FullBytes),
 			}
 		case *asn1.RawValue:
 			if value != nil {
 				cloned[i].Value = &asn1.RawValue{
 					Class: value.Class, Tag: value.Tag, IsCompound: value.IsCompound,
-					Bytes: cloneCertificateBytes(value.Bytes),
+					Bytes:     cloneCertificateBytes(value.Bytes),
 					FullBytes: cloneCertificateBytes(value.FullBytes),
 				}
 			}
@@ -5354,7 +5626,6 @@ func cloneCertificateExtensions(source []pkix.Extension) []pkix.Extension {
 	}
 	return cloned
 }
-
 
 func cloneCertificatePolicies(source []x509.OID) []x509.OID {
 	if source == nil {
