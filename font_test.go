@@ -47704,6 +47704,35 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			})
 		}
 	})
+	t.Run("zero outline anchors retain compact phantom accumulation", func(t *testing.T) {
+		outline := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 10, Y: 20, OnCurve: true},
+			{X: 30, Y: 40},
+		}}}
+		tuples := []decodedGvarTupleVariation{{
+			peak: []float64{1}, points: []uint16{0, 2, 4},
+			xDeltas: []int16{0, 5, -2}, yDeltas: []int16{0, -3, 7},
+		}}
+		var got GlyphOutline
+		var phantom [4]GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			got, phantom, err = applyGvarTupleVariationsToOutline(outline, tuples, []float64{1})
+			if err != nil {
+				t.Fatalf("apply zero-outline phantom tuple: %v", err)
+			}
+		})
+		if allocs != 3 {
+			t.Fatalf("zero-outline phantom application allocations = %v, want flattened points, contour headers, and compact accumulators only", allocs)
+		}
+		if !reflect.DeepEqual(got, outline) {
+			t.Fatalf("zero outline anchors changed outline: got %#v, want %#v", got, outline)
+		}
+		wantPhantom := [4]GlyphPoint{{X: 5, Y: -3}, {}, {X: -2, Y: 7}, {}}
+		if phantom != wantPhantom {
+			t.Fatalf("zero-outline phantom deltas = %#v, want %#v", phantom, wantPhantom)
+		}
+	})
 	t.Run("mixed all-points and phantom-only sparse tuples keep the glyph-wide accumulator", func(t *testing.T) {
 		outline := GlyphOutline{Contours: [][]GlyphPoint{{
 			{X: 10, Y: 20, OnCurve: true},
