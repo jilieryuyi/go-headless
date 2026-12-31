@@ -6,11 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   43fbed487..632bf20c3  main       -> origin/main
-Updating 43fbed487..632bf20c3
+   5e07f6207..520fd218e  main       -> origin/main
+Updating 5e07f6207..520fd218e
 Fast-forward
- DEVELOPMENT_PLAN.md | 5 ++++-
- 1 file changed, 4 insertions(+), 1 deletion(-)
+ DEVELOPMENT_PLAN.md | 16 +++++++++++++++-
+ font_gvar.go        | 13 ++++++++++++-
+ font_test.go        | 20 ++++++++++++++++++++
+ 3 files changed, 47 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -18,9 +20,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestGvarFirstContourEndingAfter|TestOpenTypeGvarTupleDeltaExpansion)$' -count=1 -v -timeout=180s =====
-=== RUN   TestGvarFirstContourEndingAfter
---- PASS: TestGvarFirstContourEndingAfter (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestGvarSparseContourAnchorCursor|TestOpenTypeGvarTupleDeltaExpansion)$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarTupleDeltaExpansion
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple
 === RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_anchors_seek_directly_to_a_late_active_contour
@@ -65,7 +65,9 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
     --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
+=== RUN   TestGvarSparseContourAnchorCursor
+--- PASS: TestGvarSparseContourAnchorCursor (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.110s
+ok  	github.com/jilieryuyi/go-headless	0.069s
 
 ===== exit 0 =====

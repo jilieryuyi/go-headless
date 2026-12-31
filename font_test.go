@@ -78802,7 +78802,6 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 	}
 }
 
-
 // TestGvarSparseContourAnchorCursor verifies that the positioned-cursor helper
 // consumes only the current contour's sorted sparse anchors and leaves the
 // cursor at the first point belonging to a later contour.
