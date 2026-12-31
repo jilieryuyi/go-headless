@@ -53,6 +53,7 @@ type Page struct {
 	frameMu      sync.Mutex
 	mainFrame    *Frame
 	navigation   navigationController
+	lifecycle    pageLifecycleController
 	closed       bool
 	closeDone    chan struct{}
 	resources    []*ResourceResponse
@@ -2763,7 +2764,7 @@ func (p *Page) navigateSameDocumentFragment(ctx context.Context, target *url.URL
 	return true, nil
 }
 
-func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, historyMode navigationHistoryMode, targetIndex, expectedIndex int) error {
+func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, historyMode navigationHistoryMode, targetIndex, expectedIndex int) (resultErr error) {
 	if p == nil || p.client == nil {
 		return errors.New("goheadless: page is not initialized")
 	}
@@ -2854,6 +2855,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if previousCancel != nil {
 		previousCancel()
 	}
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleNavigationStarted, NavigationID: navigationSeq, URL: parsed.String()})
 	defer func() {
 		if candidate.progress.current() != NavigationPhaseCommitted {
 			_ = candidate.progress.advance(NavigationPhaseFailed)
@@ -2863,6 +2865,16 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			p.navigation.cancel = nil
 		}
 		p.navigation.mu.Unlock()
+		if candidate.progress.current() != NavigationPhaseCommitted {
+			terminalType := PageLifecycleNavigationFailed
+			p.navigation.mu.Lock()
+			superseded := navigationSeq != p.navigation.sequence
+			p.navigation.mu.Unlock()
+			if superseded { terminalType = PageLifecycleNavigationSuperseded } else if navigationCtx.Err() != nil { terminalType = PageLifecycleNavigationCanceled }
+			message := ""
+			if resultErr != nil { message = resultErr.Error() }
+			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: terminalType, NavigationID: navigationSeq, URL: parsed.String(), Err: message})
+		}
 		candidate.close()
 	}()
 	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil { return err }
@@ -3401,6 +3413,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		previousOwner.close()
 	}
 	if err := candidate.progress.advance(NavigationPhaseCommitted); err != nil { return err }
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleDOMContentLoaded, NavigationID: navigationSeq, URL: finalURL.String()})
 	// Publish parser-time DOM mutations only after the candidate becomes active.
 	// The parser session owns the Document.onChange hook; no second Page
 	// observer is installed for this committed Document.
@@ -3426,6 +3439,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if !p.navigationOwnerIsActive(doc, owner, navigationSeq) {
 		return nil
 	}
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecycleLoadCompleted, NavigationID: navigationSeq, URL: finalURL.String()})
 	p.notifyLoad(doc)
 	return nil
 }
@@ -4175,6 +4189,8 @@ func (p *Page) Close() error {
 	if p.browser != nil {
 		p.browser.mu.Unlock()
 	}
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
+	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
 	return nil
 }
 

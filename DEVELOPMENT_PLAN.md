@@ -38790,3 +38790,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Acceptance:** Every Page has an observable, monotonic lifecycle state. Each navigation emits one start and exactly one terminal outcome (commit or failure/cancellation/supersession); DOMContentLoaded and Load are ordered after their corresponding document milestones; Page closing/closed events are delivered once; callback snapshots are race-safe, reentrant, panic-isolated, and backward-compatible with current observers.
 
 **Execution rule:** Implement this as small vertical slices, beginning with the state model and event dispatcher, then wire navigation boundaries, then close/cancellation paths, and finally broaden regression coverage. Keep all work on `main`, reuse existing tests, make a real production-code change each round, run only the narrowest relevant local test command, and ignore CI results.
+
+
+## Page Lifecycle Stage 2A — public lifecycle state and navigation event dispatcher (2026-12-31)
+
+- [x] Add a concurrency-safe Page lifecycle state accessor covering created, navigating, ready, closing, and closed.
+- [x] Add typed lifecycle event snapshots and registration/removal through `OnLifecycleEvent`.
+- [x] Dispatch callbacks from detached observer snapshots without holding Page/navigation/registry locks; isolate each callback panic so later observers continue.
+- [x] Wire navigation-started, DOM-content-loaded, load-completed, navigation-failed, navigation-canceled, and navigation-superseded milestones into the main-frame navigation transaction.
+- [x] Wire Page-closing and Page-closed notifications after shutdown barriers and registry locks have been released, so callbacks can safely re-enter Page/Browser APIs.
+- [x] Add the public lifecycle integration regression to the existing `page_pipeline_test.go`; no new test file.
+- [ ] Run the focused lifecycle regression against this commit and inspect every root-level `debug*.log`; the currently visible `debug.log` is stale and records an unrelated earlier GVAR compile failure.
+- [ ] Extend lifecycle verification to navigation failure, cancellation, supersession, callback removal, reentrant observers, and concurrent delivery.
+
+**Status:** IMPLEMENTED; focused local verification is pending. This is the first vertical slice of Page Lifecycle Stage 2. The state/event API and main navigation/close wiring are in production code. The event dispatcher snapshots subscribers under its own mutex and invokes callbacks after releasing it. Failed candidates restore the last stable lifecycle state and do not overwrite a previously committed document. The next slice will tighten terminal-event ordering/deduplication and expand cancellation/supersession and reentrancy coverage. Ignore CI.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleEventsExposeNavigationAndShutdownMilestones$' -count=1 -v -timeout=180s`.

@@ -24792,3 +24792,47 @@ func TestPageNetworkEventsReportFetchFailures(t *testing.T) {
 		t.Fatalf("terminal failure event error = %v, want the request hook panic", hookFailure)
 	}
 }
+
+
+func TestPageLifecycleEventsExposeNavigationAndShutdownMilestones(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<!doctype html><html><body><p>lifecycle</p></body></html>")
+	}))
+	defer server.Close()
+	browser, err := New()
+	if err != nil { t.Fatalf("New: %v", err) }
+	page, err := browser.NewPage()
+	if err != nil { t.Fatalf("NewPage: %v", err) }
+
+	var mu sync.Mutex
+	var events []PageLifecycleEvent
+	page.OnLifecycleEvent(func(PageLifecycleEvent) { panic("observer panic must be isolated") })
+	unsubscribe := page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		mu.Lock()
+		events = append(events, event)
+		mu.Unlock()
+	})
+	if got := page.LifecycleState(); got != PageLifecycleCreated {
+		t.Fatalf("initial lifecycle state = %s, want created", got)
+	}
+	if err := page.Navigate(context.Background(), server.URL); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := page.LifecycleState(); got != PageLifecycleReady {
+		t.Fatalf("lifecycle state after navigation = %s, want ready", got)
+	}
+	mu.Lock()
+	gotTypes := make([]PageLifecycleEventType, len(events))
+	for i := range events { gotTypes[i] = events[i].Type }
+	mu.Unlock()
+	wantTypes := []PageLifecycleEventType{PageLifecycleNavigationStarted, PageLifecycleDOMContentLoaded, PageLifecycleLoadCompleted}
+	if !reflect.DeepEqual(gotTypes, wantTypes) {
+		t.Fatalf("lifecycle events = %v, want %v", gotTypes, wantTypes)
+	}
+	unsubscribe()
+	if err := page.Close(); err != nil { t.Fatalf("Page.Close: %v", err) }
+	if got := page.LifecycleState(); got != PageLifecycleClosed {
+		t.Fatalf("lifecycle state after close = %s, want closed", got)
+	}
+	if err := browser.Close(); err != nil { t.Fatalf("Browser.Close: %v", err) }
+}
