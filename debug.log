@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c982b7a35..26ab8b6e5  main       -> origin/main
-Updating c982b7a35..26ab8b6e5
+   10fe3e542..089a5404b  main       -> origin/main
+Updating 10fe3e542..089a5404b
 Fast-forward
- DEVELOPMENT_PLAN.md | 12 +++++++
- page.go             |  3 ++
- page_test.go        | 91 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 106 insertions(+)
+ DEVELOPMENT_PLAN.md | 20 ++++++++---
+ page.go             |  4 +++
+ page_test.go        | 96 ++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 3 files changed, 111 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,9 +20,11 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationReleasesLateStylesheetResponseAfterSupersession|TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession|TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure|TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestChildFrameNavigationReleasesLateSerialCSSImportResponseAfterSupersession|TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession|TestChildFrameNavigationReleasesLateStylesheetResponseAfterSupersession|TestChildFrameNavigationReleasesLateDocumentResponseAfterSupersession|TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure)$' -count=1 -v -timeout=180s =====
+=== RUN   TestChildFrameNavigationReleasesLateSerialCSSImportResponseAfterSupersession
+--- PASS: TestChildFrameNavigationReleasesLateSerialCSSImportResponseAfterSupersession (0.01s)
 === RUN   TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession
---- PASS: TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession (0.01s)
+--- PASS: TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersession (0.00s)
 === RUN   TestChildFrameNavigationReleasesLateStylesheetResponseAfterSupersession
 --- PASS: TestChildFrameNavigationReleasesLateStylesheetResponseAfterSupersession (0.00s)
 === RUN   TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure
