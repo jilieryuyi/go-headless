@@ -866,6 +866,11 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 			return fmt.Errorf("goheadless: truncated avar segment map for axis %q", axis.Tag)
 		}
 		points := make([]avarSegmentPoint, pointCount)
+		if pointCount == 0 {
+			// An absent segment map leaves this axis unchanged.
+			maps[axisIndex] = points
+			continue
+		}
 		for i := 0; i < pointCount; i++ {
 			from := float64(int16(binary.BigEndian.Uint16(table[cursor:cursor+2]))) / 16384
 			to := float64(int16(binary.BigEndian.Uint16(table[cursor+2:cursor+4]))) / 16384
