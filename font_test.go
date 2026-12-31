@@ -74968,7 +74968,6 @@ func TestHVARVVARImplicitAdvanceMappingsCoverMaximumGlyphID(t *testing.T) {
 	})
 }
 
-
 func TestHVARVVARDeltaSetIndexMapMaximumGlyphDomain(t *testing.T) {
 	const maximumGlyph = uint16(0xffff)
 	store := makeHVARItemVariationStore(123, 234)
