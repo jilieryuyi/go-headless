@@ -8796,10 +8796,10 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add production validation for touched-count bounds and the first touched-anchor index in the combined X/Y int64 IUP path.
 - [x] Bound the two-anchor search and return a descriptive error when the supplied summary claims a second anchor that is absent, rather than indexing beyond the contour.
 - [x] Add malformed-summary regression cases to the existing `TestOpenTypeGvarIUPContourInterpolation`; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go`.
-- [ ] Run the focused combined-IUP summary regression and the Stage 4937 GVAR tuple/application regressions.
+- [x] Run `gofmt -w font_gvar.go` and `gofmt -w font_test.go`; both commands exited 0 in root `debug.log` (Blob SHA `bd96b64c3314c3f7b424cb0840fe45723c1549e8`).
+- [ ] Re-run the focused combined-IUP summary regression and the Stage 4937 GVAR tuple/application regressions after the allocation-test correction.
 - [ ] Inspect the next root-level `debug*.log`, verify the pulled production/test/plan commits and command exit statuses, then update this stage. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The combined-axis helper now rejects impossible summaries and safely bounds the two-anchor lookup. The regression cases cover an out-of-range first anchor, an untouched first anchor, an impossible count, and a missing second anchor.
+**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The combined-axis helper now rejects impossible summaries and safely bounds the two-anchor lookup. The regression cases cover an out-of-range first anchor, an untouched first anchor, an impossible count, and a missing second anchor. The latest broad local run exposed a faulty allocation test measurement: its eight-tuple closure performed `reflect.DeepEqual` and phantom assertions inside `AllocsPerRun`, while the one-tuple closure did not. Those checks are now performed outside both measurement closures so the allocation comparison measures equivalent work. Test correction commit: `5b2e343a74bf8a039e3f960db9f94c93f24f51cc`.
 
-**Acceptance:** Malformed anchor summaries return errors without panic or out-of-range access; valid sparse IUP behavior remains covered by the focused GVAR regression set.
+**Acceptance:** Malformed anchor summaries return errors without panic or out-of-range access; valid sparse IUP behavior remains covered by the focused GVAR regression set; all-points allocation comparison measures only equivalent application calls.
