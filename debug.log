@@ -5,22 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   eed491040..d0378cb8b  main       -> origin/main
-Updating eed491040..d0378cb8b
-Fast-forward
- DEVELOPMENT_PLAN.md  | 34 ++++++++++++++++++
- display_list.go      | 14 ++++++++
- display_list_test.go | 35 +++++++++++++++++++
- font_raster.go       | 98 ++++++++++++++++++++++++++++++++++++++++++++++++++--
- font_test.go         | 70 +++++++++++++++++++++++++++++++++++++
- raster.go            | 18 +++++++++-
- text_layout.go       | 11 ++++++
- 7 files changed, 276 insertions(+), 4 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+Already up to date.
 
 ===== exit 0 =====
 
@@ -28,6 +13,6 @@ Fast-forward
 === RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
 --- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.165s
+ok  	github.com/jilieryuyi/go-headless	0.184s
 
 ===== exit 0 =====
