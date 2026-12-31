@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   744c19608..b338e5b2c  main       -> origin/main
-Updating 744c19608..b338e5b2c
+   ae0b0a2db..280ab5f7a  main       -> origin/main
+Updating ae0b0a2db..280ab5f7a
 Fast-forward
- DEVELOPMENT_PLAN.md | 23 ++++++++++---
- font_gvar.go        | 90 ++++++++++++++++++++++++++++++++++----------------
- font_test.go        | 94 +++++++++++++++++++++++++++++++++++++++++++----------
- 3 files changed, 157 insertions(+), 50 deletions(-)
+ DEVELOPMENT_PLAN.md | 30 +++++++++++++++++++------
+ font_gvar.go        | 64 ++++++++++++++++++++++++++++++++++++++++++++++++-----
+ 2 files changed, 82 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
@@ -24,11 +23,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 ./... -run '^(TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage|TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage|TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^(TestOpenTypeGvarIUPContourInterpolation|TestOpenTypeGvarTupleApplicationToOutline|TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples)$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarTupleApplicationToOutline
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
@@ -137,31 +132,11 @@ Fast-forward
     --- PASS: TestOpenTypeGvarIUPContourInterpolation/mismatched_lengths (0.00s)
 === RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
-=== RUN   TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage
---- PASS: TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage (0.00s)
-=== RUN   TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage
---- PASS: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.111s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js	0.103s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/file	0.051s [no tests to run]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	0.052s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/parser	0.062s [no tests to run]
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless/js/unistring	0.053s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless	5.968s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
