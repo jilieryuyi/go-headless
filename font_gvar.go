@@ -1800,20 +1800,32 @@ func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contou
 	// Its phantom flags are cleared with the four-point tail below, so avoid
 	// walking its point list when no outline contour was active.
 	if len(resetContours) > 0 {
-		previousResetPoint := -1
+		resetStart, resetEnd := -1, -1
 		for _, point := range resetPoints {
 			index := int(point)
 			// Decoded sparse indices are nondecreasing. Repeated indices are
-			// valid and their deltas were already combined during expansion, so
-			// clear each previous explicit anchor's touched flag only once.
+			// valid and their deltas were already combined during expansion.
 			if index >= len(outlinePoints) {
 				break
 			}
-			if index == previousResetPoint {
+			if resetStart < 0 {
+				resetStart, resetEnd = index, index+1
 				continue
 			}
-			previousResetPoint = index
-			touched[index] = false
+			if index == resetEnd-1 {
+				continue
+			}
+			if index == resetEnd {
+				resetEnd++
+				continue
+			}
+			// Consecutive explicit anchors form a dense flag range; clear
+			// the range at once rather than issuing one write per anchor.
+			clear(touched[resetStart:resetEnd])
+			resetStart, resetEnd = index, index+1
+		}
+		if resetStart >= 0 {
+			clear(touched[resetStart:resetEnd])
 		}
 	}
 	clear(x[len(outlinePoints):])
