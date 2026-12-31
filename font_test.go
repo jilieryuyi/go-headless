@@ -76516,7 +76516,7 @@ func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 
 func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 	for _, tc := range []struct {
-		name string
+		name  string
 		value float64
 		want  uint64
 	}{
