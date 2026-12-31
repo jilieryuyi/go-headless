@@ -39118,7 +39118,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Exercise the real navigation-to-HTTP transport path rather than testing only the task Context in isolation.
 - [x] Verify Page.Close cancels a blocked in-flight document request, the transport observes request-context cancellation, and Navigate returns without committing after shutdown.
 - [x] Make newTaskContext immediately return canceled when the Page lifetime has already ended, closing the late-registration window.
-- [ ] Correct the Page.Close terminal reason so it is reported as cancellation, not navigation supersession, in both returned errors and lifecycle events.
+- [x] Correct the Page.Close terminal reason so it is reported as cancellation, not navigation supersession, in both returned errors and lifecycle events.
 - [ ] Run the focused Page.Close resource cancellation regression plus existing navigation cancellation and lifecycle tests; inspect all root debug*.log and correlate the result with the exact source commit. Ignore CI.
 
-**Status:** IN PROGRESS. Initial integration testing confirmed transport cancellation but exposed an incorrect terminal classification because Close increments the navigation sequence. Page shutdown must take precedence over supersession.
+**Status:** IMPLEMENTED; focused local verification pending. Page shutdown now takes precedence over supersession in returned errors and terminal event classification. The follow-up test exposed that PageClosed could overtake the active navigation's terminal notification; Stage 2AA closes that ordering gap.
+
+
+## Page Lifecycle Stage 2AA — join active navigation transactions before PageClosed (2027-01-01)
+
+- [x] Track every active top-level navigation transaction by ID and expose a completion channel that closes only after its terminal lifecycle event and candidate cleanup.
+- [x] Make supersession take precedence over the canceled task Context when classifying an older navigation; Page shutdown remains the highest-priority terminal reason.
+- [x] Make Page.Close snapshot active navigation completions and enqueue PageClosed only after all active transactions unwind, without synchronously waiting inside Close and risking reentrant callback deadlocks.
+- [x] Preserve FIFO lifecycle dispatch so PageClosing is delivered before navigation terminal events and PageClosed follows all accepted navigation terminal events.
+- [ ] Run the focused close-cancellation, supersession, Stop, and queued Page.Done lifecycle regressions against this source revision; inspect every root-level debug*.log and correlate feedback with the exact commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. This stage fixes two races exposed by Stage 2Z integration: replacement cancellation being mislabeled as ordinary cancellation, and PageClosed suppressing the active navigation's terminal event by overtaking its unwind.
