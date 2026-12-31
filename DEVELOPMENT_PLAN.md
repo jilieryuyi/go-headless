@@ -8481,6 +8481,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit with this change. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse IUP work is now proportional to the contours explicitly referenced by the current tuple rather than the glyph's total contour count. The previous tuple's touched ranges are still reset independently, including IUP-generated values and phantom-point scratch state.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `69e3445e9e387addbf00d44ee5f94387bda35adb`) pulled through `dc29e19e4`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Sparse IUP work is now proportional to the contours explicitly referenced by the current tuple rather than the glyph's total contour count. The previous tuple's touched ranges are still reset independently, including IUP-generated values and phantom-point scratch state.
 
 **Acceptance:** Sparse tuples touching a small subset of a large glyph interpolate only those active contours; disjoint and overlapping tuple sequences preserve exact IUP results, stale-workspace isolation, phantom deltas, and allocation stability.
+
+
+## Font Stage 4918 — avoid scanning skipped contours during sparse GVAR discovery (2026-12-31)
+
+- [x] Validate Stage 4917 from root `debug.log` (Blob SHA `69e3445e9e387addbf00d44ee5f94387bda35adb`); the log pulled through `dc29e19e4`, includes the implementation, and records gofmt plus all focused sparse GVAR/IUP/allocation tests passing.
+- [x] Mark Stage 4917 complete after verifying the current sparse expansion interpolates only the active contour list.
+- [x] Identify a remaining hidden full-contour traversal in active-contour discovery: the monotonic pointer advanced one contour at a time across gaps between sparse point indices, even when those intervening contours were untouched.
+- [x] Replace gap traversal with a lower-bound binary search over the remaining contour-end suffix for each distinct sparse point; preserve sorted output and deduplicate adjacent points in the same contour.
+- [x] Keep the search allocation-free and avoid a new test file.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Discovery now costs logarithmic search per sparse outline point instead of linearly walking every contour between widely separated points. Active contour output remains ordered, and phantom-point indices remain excluded from contour lookup.
+
+**Acceptance:** Sparse tuples that touch contours separated by large gaps discover the exact same ordered active-contour set without traversing all skipped contours; IUP output, workspace reset, phantom deltas, and allocation behavior remain unchanged.
