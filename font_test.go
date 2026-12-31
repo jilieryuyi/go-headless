@@ -76828,11 +76828,20 @@ func TestRoundExactFloat64SumPreservesInfinity(t *testing.T) {
 	}
 }
 
-func TestRoundExactFloat64SumAtOverflowBoundary(t *testing.T) {
+func TestRoundExactFloat64SumOverflowBoundaryMidpointsAcrossModes(t *testing.T) {
 	maximum := new(big.Rat).SetFloat64(math.MaxFloat64)
 	halfULP := new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), 970))
 	midpoint := new(big.Rat).Add(new(big.Rat).Set(maximum), halfULP)
 	offset := new(big.Rat).SetInt(new(big.Int).Lsh(big.NewInt(1), 900))
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
 
 	for _, sign := range []int64{1, -1} {
 		for _, tc := range []struct {
@@ -76844,30 +76853,32 @@ func TestRoundExactFloat64SumAtOverflowBoundary(t *testing.T) {
 			{name: "overflow midpoint rounds to infinity", side: 0, want: math.Inf(1)},
 			{name: "above overflow midpoint rounds to infinity", side: 1, want: math.Inf(1)},
 		} {
-			t.Run(fmt.Sprintf("sign_%d/%s", sign, tc.name), func(t *testing.T) {
-				exact := new(big.Rat).Set(midpoint)
-				switch tc.side {
-				case -1:
-					exact.Sub(exact, offset)
-				case 1:
-					exact.Add(exact, offset)
-				}
-				if sign < 0 {
-					exact.Neg(exact)
-				}
+			for _, mode := range modes {
+				t.Run(fmt.Sprintf("sign_%d/%s/%s", sign, tc.name, mode.name), func(t *testing.T) {
+					exact := new(big.Rat).Set(midpoint)
+					switch tc.side {
+					case -1:
+						exact.Sub(exact, offset)
+					case 1:
+						exact.Add(exact, offset)
+					}
+					if sign < 0 {
+						exact.Neg(exact)
+					}
 
-				value := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
-				value.SetRat(exact)
-				got := roundExactFloat64Sum(value)
-				want := tc.want
-				if sign < 0 {
-					want = -want
-				}
-				if math.Float64bits(got) != math.Float64bits(want) {
-					t.Fatalf("overflow-boundary result = %g (%016x), want %g (%016x)",
-						got, math.Float64bits(got), want, math.Float64bits(want))
-				}
-			})
+					value := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(mode.mode)
+					value.SetRat(exact)
+					got := roundExactFloat64Sum(value)
+					want := tc.want
+					if sign < 0 {
+						want = -want
+					}
+					if math.Float64bits(got) != math.Float64bits(want) {
+						t.Fatalf("overflow-boundary result = %g (%016x), want %g (%016x)",
+							got, math.Float64bits(got), want, math.Float64bits(want))
+					}
+				})
+			}
 		}
 	}
 }
