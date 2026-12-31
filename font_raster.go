@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"math"
