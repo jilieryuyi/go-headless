@@ -2039,14 +2039,16 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		sparsePreviousContours, sparseTouchedContours = sparseTouchedContours, sparsePreviousContours
 	}
 	result := GlyphOutline{Contours: make([][]GlyphPoint, len(outline.Contours))}
-	resultPoints := make([]GlyphPoint, len(flat))
+	// flat already owns a copy of the base outline. Reuse it as the returned
+	// point storage instead of allocating a second point-sized slice.
 	pointIndex := 0
 	for contourIndex, contour := range outline.Contours {
 		contourEnd := pointIndex + len(contour)
 		// Clip capacity at each contour boundary so appending to one contour
 		// cannot overwrite the next contour in the shared backing array.
-		result.Contours[contourIndex] = resultPoints[pointIndex:contourEnd:contourEnd]
-		for i, point := range contour {
+		result.Contours[contourIndex] = flat[pointIndex:contourEnd:contourEnd]
+		for range contour {
+			point := flat[pointIndex]
 			var dx, dy float64
 			if accumX != nil {
 				dx = roundGvarTupleDelta(accumX[pointIndex], compensationX[pointIndex], gvarCorrectionAt(exactCorrectionX.values, pointIndex))
@@ -2061,7 +2063,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				return GlyphOutline{}, phantom, errors.New("goheadless: varied glyph coordinate exceeds safe range")
 			}
 			point.X, point.Y = int(x), int(y)
-			result.Contours[contourIndex][i] = point
+			flat[pointIndex] = point
 			pointIndex++
 		}
 	}

@@ -9134,3 +9134,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. The simple-outline path now lazily creates its shared four-domain accumulator only when an active tuple contributes. If all tuples are inactive, the existing independent output-outline allocation is retained and all varied/phantom deltas remain zero.
 
 **Acceptance:** All-inactive simple-outline tuples return an independently owned outline identical in coordinates and contour partitioning to the input, with zero phantom deltas and no point-domain float accumulator allocation; active tuple arithmetic and validation remain unchanged.
+
+
+## Font Stage 4961 — reuse flattened GVAR outline storage for varied output (2026-12-31)
+
+- [x] Reuse the already-owned flattened base-point slice as the final varied outline point storage instead of allocating a second point-sized slice.
+- [x] Keep contour views clipped to exact per-contour capacities and preserve point order, coordinates, flags, and independent ownership from the caller's input outline.
+- [x] Extend the existing multi-contour storage regression to verify that mutating returned points cannot mutate the input outline; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run the focused GVAR outline tuple application, shared-IUP, and composite tuple application tests.
+- [ ] Inspect every root-level `debug*.log` and correlate the test batch with the exact implementation commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. The final output now exposes contour slices over the flattened copy and applies deltas in place to that copy. This removes one full outline-point allocation while preserving a separate owned result and the clipped contour boundaries. Stage 4960 remains IN PROGRESS: the currently inspected root log only ran the composite selector and did not execute its new simple-outline inactive-tuple regression.
+
+**Acceptance:** Varied outlines have one contiguous point allocation rather than separate flattened-input and output-point allocations; each contour remains capacity-clipped, returned points remain independent of caller input, and numerical/phantom results are unchanged.

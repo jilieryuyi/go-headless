@@ -47669,6 +47669,9 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		if got.Contours[1][0].X != 12 {
 			t.Fatalf("mutating first contour changed second contour: %#v", got.Contours)
 		}
+		if outline.Contours[0][0].X != 1 || outline.Contours[1][0].X != 10 {
+			t.Fatalf("mutating varied shared storage changed input outline: %#v", outline)
+		}
 	})
 	t.Run("all-points expansion allocates only its result", func(t *testing.T) {
 		outline := []GlyphPoint{{X: 1, Y: 2}, {X: 3, Y: 4}}
