@@ -38,6 +38,10 @@ type RenderConfig struct {
 	ViewportHeight int
 	OutputFormat   OutputFormat
 	JPEGQuality    int
+	// TextShaper and TextRasterizer are an optional matched pair used by
+	// ordinary screenshot methods to include DOM text.
+	TextShaper TextShaper
+	TextRasterizer TextRasterizer
 }
 
 // Browser owns shared browser services and rendering defaults.
@@ -78,6 +82,17 @@ func WithUnhandledPromiseRejectionHandler(handler func(reason any)) Option {
 			return errors.New("goheadless: unhandled Promise rejection handler must not be nil")
 		}
 		cfg.unhandledPromiseRejectionHandler = handler
+		return nil
+	}
+}
+
+// WithTextRenderer configures the matched shaping and glyph-rasterization
+// backends used by ordinary screenshot methods. Both backends are required.
+func WithTextRenderer(shaper TextShaper, rasterizer TextRasterizer) Option {
+	return func(cfg *browserConfig) error {
+		if shaper == nil || rasterizer == nil { return errors.New("goheadless: text shaper and rasterizer must not be nil") }
+		cfg.renderConfig.TextShaper = shaper
+		cfg.renderConfig.TextRasterizer = rasterizer
 		return nil
 	}
 }
