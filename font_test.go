@@ -24917,6 +24917,17 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	}
 }
 
+func TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn(t *testing.T) {
+	region := variationRegion{Axes: []variationRegionAxis{
+		{Start: 0, Peak: 0.5, End: 1},
+		{Start: 0.5, Peak: 0, End: 1},
+	}}
+	_, err := variationRegionScalar(region, []float64{-0.5, 0.75})
+	if err == nil || !strings.Contains(err.Error(), "invalid variation support coordinates at axis 1") {
+		t.Fatalf("variationRegionScalar error = %v, want invalid support coordinates at axis 1 despite axis 0 being outside its region", err)
+	}
+}
+
 func TestOpenTypeVariationRegionScalarRejectsMalformedSupportRegions(t *testing.T) {
 	for _, tc := range []struct {
 		name string

@@ -7001,3 +7001,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Specification:** https://learn.microsoft.com/en-us/typography/opentype/spec/hvar and https://learn.microsoft.com/en-us/typography/opentype/spec/vvar.
 - **Status:** Production fix and regression committed directly to main; local verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2159 — validate all VariationRegion axes before scalar short-circuit
+
+- **Symptom:** A multi-axis VariationRegion with an early coordinate outside its support could return a zero scalar before later axes were validated.
+- **Root cause:** `variationRegionScalar` validated each axis and evaluated it in one loop; an out-of-support early axis returned before malformed later support coordinates were checked.
+- **Fix:** Validate every normalized coordinate and support tuple in a first pass, then evaluate scalar contributions in a second pass.
+- **Regression:** Add `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` to the existing `font_test.go`; axis 0 is outside support while axis 1 has invalid support ordering. No new test file.
+- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution.
+- **CI:** Ignored completely.

@@ -1310,7 +1310,9 @@ func variationRegionScalar(region variationRegion, coordinates []float64) (float
 	if len(coordinates) != len(region.Axes) {
 		return 0, fmt.Errorf("goheadless: variation coordinate count %d does not match region axis count %d", len(coordinates), len(region.Axes))
 	}
-	scalar := 1.0
+	// Validate the complete region before allowing an out-of-support axis to
+	// short-circuit evaluation. Otherwise malformed later axes can be hidden
+	// by an earlier coordinate that already produces a zero scalar.
 	for i, axis := range region.Axes {
 		coordinate := coordinates[i]
 		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
@@ -1325,6 +1327,11 @@ func variationRegionScalar(region variationRegion, coordinates []float64) (float
 			axis.Start > axis.Peak || axis.Peak > axis.End {
 			return 0, fmt.Errorf("goheadless: invalid variation support coordinates at axis %d", i)
 		}
+	}
+
+	scalar := 1.0
+	for i, axis := range region.Axes {
+		coordinate := coordinates[i]
 		// A non-zero peak cannot describe a support region whose start
 		// and end straddle the normalized origin. OpenType treats that axis
 		// definition as invalid for scalar evaluation and ignores the axis,

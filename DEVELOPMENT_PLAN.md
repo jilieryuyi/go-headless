@@ -7232,8 +7232,19 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Audit the ItemVariationStore evaluator and MVAR ValueRecord handling against HVAR/VVAR DeltaSetIndexMap sentinel behavior.
 - [x] Add boundary regressions proving raw MVAR VariationIndex pairs and direct ItemVariationStore lookups reject (0xFFFF, 0xFFFF) and adjacent near-sentinel pairs; retain the existing HVAR/VVAR map tests proving the exact map sentinel contributes zero.
-- [ ] Run formatting, the focused sentinel-scope regression, related MVAR/ItemVariationStore/HVAR/VVAR tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+- [x] Run formatting, the focused sentinel-scope regression, related MVAR/ItemVariationStore/HVAR/VVAR tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — the no-variation sentinel is decoded by DeltaSetIndexMap consumers, while MVAR ValueRecords and direct ItemVariationStore evaluation use raw VariationIndex pairs. The regression has been committed to existing font_test.go; no production behavior changed because the inspected raw-index paths already reject these out-of-range pairs.
+**Status:** VERIFIED — root debug.log Blob SHA e6b04f556108f890b331b341b2ec0f94de7cdecf (25,370,713 bytes) records checkout update from cdc30ba2c to 0255303f7, including the sentinel-scope regression. gofmt -w font_test.go, the focused regression, related MVAR/ItemVariationStore/HVAR/VVAR tests, go vet ./..., and the full go test -p 1 ./... -json -timeout=300s suite all exited 0. Full-suite event counts: 18,669 run, 18,673 pass, 7 skip, 0 fail; 104,551 JSONL events parsed with no malformed lines. Six packages with tests reported PASS. Test window: 2026-12-31 09:04:12.584–09:04:47.062 +08:00. Only root debug.log was present; CI was ignored.
 
-**Acceptance:** Only DeltaSetIndexMap entries may interpret the exact (0xFFFF, 0xFFFF) pair as “no variation data”. MVAR and direct ItemVariationStore lookups must continue to reject out-of-range raw VariationIndex pairs, including exact and near-sentinel boundaries. No new test file.
+**Acceptance:** Only DeltaSetIndexMap entries may interpret the exact (0xFFFF, 0xFFFF) pair as “no variation data”. MVAR and direct ItemVariationStore lookups reject out-of-range raw VariationIndex pairs, including exact and near-sentinel boundaries.
+
+
+## Font Stage 4826 — validate every VariationRegion axis before scalar short-circuiting (2026-12-31)
+
+- [x] Audit variationRegionScalar validation and short-circuit ordering for multi-axis regions.
+- [ ] Add a regression where an early axis is outside its support and a later axis has malformed support coordinates; the complete region must still be rejected.
+- [ ] Run formatting, the focused regression, related VariationRegion/ItemVariationStore tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+
+**Status:** IN PROGRESS — variationRegionScalar previously returned zero immediately when an early axis was outside its support, potentially skipping validation of malformed later axes. The fix validates all coordinates and support tuples before scalar evaluation. Regression is being added to the existing font_test.go; no new test file.
+
+**Acceptance:** Every axis coordinate and support tuple in a VariationRegion is validated before any out-of-support axis can return a zero scalar. Valid regions retain the same scalar results.
