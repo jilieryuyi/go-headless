@@ -1394,7 +1394,7 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	if err := validateNormalizedVariationCoordinates(store.AxisCount, coordinates); err != nil {
 		return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d coordinates: %w", outerIndex, innerIndex, err)
 	}
-	var result, compensation float64
+	var result, compensation, compensationCompensation float64
 	if len(data.Deltas[innerIndex]) != len(data.RegionIndices) {
 		return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d delta row has %d values for %d region indices", outerIndex, innerIndex, len(data.Deltas[innerIndex]), len(data.RegionIndices))
 	}
@@ -1408,14 +1408,22 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 		}
 		contribution := float64(data.Deltas[innerIndex][i]) * scalar
 		next := result + contribution
+		var correction float64
 		if math.Abs(result) >= math.Abs(contribution) {
-			compensation += (result - next) + contribution
+			correction = (result - next) + contribution
 		} else {
-			compensation += (contribution - next) + result
+			correction = (contribution - next) + result
 		}
+		nextCompensation := compensation + correction
+		if math.Abs(compensation) >= math.Abs(correction) {
+			compensationCompensation += (compensation-nextCompensation) + correction
+		} else {
+			compensationCompensation += (correction-nextCompensation) + compensation
+		}
+		compensation = nextCompensation
 		result = next
 	}
-	return result + compensation, nil
+	return (result + compensation) + compensationCompensation, nil
 }
 
 // normalizedVariationCoordinatesInAxisOrder returns normalized coordinates in
