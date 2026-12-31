@@ -96,6 +96,12 @@ const (
 	pageLifecycleNavigationTerminal
 )
 
+var activePageLifecycleCallbacks atomic.Int32
+
+func pageLifecycleCallbacksActive() bool {
+	return activePageLifecycleCallbacks.Load() > 0
+}
+
 // Context returns the lifetime context owned by this Page. It is stable for
 // the Page's lifetime and is canceled as soon as Close begins shutdown. Use it
 // to bind caller-owned background work (including custom resource fetches) to
@@ -351,7 +357,11 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 				continue
 			}
 			func() {
-				defer func() { _ = recover() }()
+				activePageLifecycleCallbacks.Add(1)
+				defer func() {
+					activePageLifecycleCallbacks.Add(-1)
+					_ = recover()
+				}()
 				observer.callback(dispatch.event)
 			}()
 		}
