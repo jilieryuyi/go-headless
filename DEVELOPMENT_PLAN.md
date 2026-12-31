@@ -39101,3 +39101,13 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused lifecycle context and shutdown regressions; inspect all root debug*.log and correlate feedback with the exact main commit. Ignore CI.
 
 **Status:** IMPLEMENTED; focused local verification pending. Page.Context is an explicit cancellation boundary for work owned by a Page, complementing per-navigation contexts used internally by the resource loader.
+
+
+## Page Lifecycle Stage 2Y — bind navigation tasks to Page lifetime (2027-01-01)
+
+- [x] Add one shared Page task-context constructor that combines caller cancellation with Page lifetime cancellation and unregisters its cancellation hook when the operation ends.
+- [x] Use the combined context for top-level and child-frame navigations, ensuring child-frame document, stylesheet, import, image, and script fetches inherit the same Page shutdown boundary.
+- [x] Add focused cancellation coverage to the existing browser_test.go; do not create a new test file.
+- [ ] Run focused Page context, task cancellation, navigation cancellation, and child-frame regressions against this source revision; inspect all root debug*.log and correlate the log with the exact commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The Page lifetime context now acts as a parent cancellation boundary for both main-frame and child-frame navigation transactions. Caller cancellation and navigation supersession remain intact, while completed transactions unregister their Page cancellation callback.
