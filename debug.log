@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   421f2fd18..35dcaba3c  main       -> origin/main
-Updating 421f2fd18..35dcaba3c
+   cf341f766..14f0abfb0  main       -> origin/main
+Updating cf341f766..14f0abfb0
 Fast-forward
- DEVELOPMENT_PLAN.md | 12 ++++++++++++
- browser.go          |  6 ------
- browser_test.go     | 53 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 65 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md |  18 ++++++++--
+ browser.go          |  30 ++++++++++++++--
+ browser_test.go     | 102 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 145 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
 === RUN   TestBrowserContextPageConcurrentCloseConverges
 --- PASS: TestBrowserContextPageConcurrentCloseConverges (0.00s)
 === RUN   TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver
@@ -25,7 +25,13 @@ Fast-forward
 --- PASS: TestBrowserCloseCanBeReenteredFromPageLifecycleObserver (0.00s)
 === RUN   TestBrowserContextCloseCanReenterBrowserClose
 --- PASS: TestBrowserContextCloseCanReenterBrowserClose (0.00s)
+=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion
+=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion/context
+=== RUN   TestBrowserAndContextDoneChannelsPublishShutdownCompletion/browser
+--- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion (0.00s)
+    --- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion/context (0.00s)
+    --- PASS: TestBrowserAndContextDoneChannelsPublishShutdownCompletion/browser (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.079s
+ok  	github.com/jilieryuyi/go-headless	0.095s
 
 ===== exit 0 =====
