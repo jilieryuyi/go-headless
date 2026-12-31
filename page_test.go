@@ -27220,7 +27220,6 @@ func TestChildFrameNavigationClassifiesLateStylesheetParserErrorAfterSupersessio
 	}
 }
 
-
 // TestChildFrameNavigationClassifiesLateEmbeddedStylesheetParserErrorAfterSupersession
 // verifies a non-cooperative embedded stylesheet parser cannot leak a stale
 // parse error after a replacement child-frame navigation has committed.
@@ -49181,7 +49180,6 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 	}
 }
 
-
 // TestNavigationStopsAfterStylesheetObserverStartsReplacement verifies that
 // a re-entrant OnRequest callback cannot let a superseded navigation continue
 // parsing a stylesheet after the replacement navigation has committed.
@@ -49202,10 +49200,14 @@ func TestNavigationStopsAfterStylesheetObserverStartsReplacement(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var replacementErr error
 	var replaced atomic.Bool
@@ -49230,7 +49232,6 @@ func TestNavigationStopsAfterStylesheetObserverStartsReplacement(t *testing.T) {
 	}
 }
 
-
 // TestNavigationStopsAfterImageObserverStartsReplacement verifies that a
 // re-entrant image request observer cannot let a stale navigation record a
 // resource error or commit after a replacement navigation succeeds.
@@ -49250,10 +49251,14 @@ func TestNavigationStopsAfterImageObserverStartsReplacement(t *testing.T) {
 	defer server.Close()
 
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	var replacementErr error
 	var replaced atomic.Bool
@@ -49281,7 +49286,6 @@ func TestNavigationStopsAfterImageObserverStartsReplacement(t *testing.T) {
 	}
 }
 
-
 // TestNavigationStopsAfterCSSImportObserverStartsReplacement verifies that
 // a re-entrant import observer cannot let a stale candidate parse a failed
 // imported stylesheet or publish its resource error after replacement.
@@ -49303,22 +49307,32 @@ func TestNavigationStopsAfterCSSImportObserverStartsReplacement(t *testing.T) {
 	}))
 	defer server.Close()
 	browser, err := New()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer browser.Close()
 	page, err := browser.NewPage()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	var replacementErr error
 	var replaced atomic.Bool
 	page.OnRequest(func(request *http.Request, _ *http.Response) {
-		if request == nil || request.URL == nil || request.URL.Path != "/old-import.css" || !replaced.CompareAndSwap(false, true) { return }
+		if request == nil || request.URL == nil || request.URL.Path != "/old-import.css" || !replaced.CompareAndSwap(false, true) {
+			return
+		}
 		replacementErr = page.Navigate(context.Background(), server.URL+"/replacement")
 	})
 	oldErr := page.Navigate(context.Background(), server.URL+"/old")
-	if replacementErr != nil { t.Fatalf("replacement navigation from CSS import observer: %v", replacementErr) }
+	if replacementErr != nil {
+		t.Fatalf("replacement navigation from CSS import observer: %v", replacementErr)
+	}
 	if oldErr == nil || !strings.Contains(oldErr.Error(), "superseded by a newer navigation") {
 		t.Fatalf("old navigation error = %v, want superseded classification", oldErr)
 	}
-	if !replaced.Load() { t.Fatal("CSS import request observer did not start replacement navigation") }
+	if !replaced.Load() {
+		t.Fatal("CSS import request observer did not start replacement navigation")
+	}
 	if doc := page.Document(); doc == nil {
 		t.Fatal("replacement document is nil")
 	} else if marker := doc.QuerySelector("p"); marker == nil || marker.TextContent() != "replacement" {
@@ -49328,7 +49342,6 @@ func TestNavigationStopsAfterCSSImportObserverStartsReplacement(t *testing.T) {
 		t.Fatalf("replacement resource errors = %v, want none from stale CSS import", errs)
 	}
 }
-
 
 func TestNavigationCandidateSupersededErrorUsesOwningGeneration(t *testing.T) {
 	page := &Page{}
@@ -49352,7 +49365,6 @@ func TestNavigationCandidateSupersededErrorUsesOwningGeneration(t *testing.T) {
 		t.Fatalf("stale child-frame candidate error = %v, want frame supersession", err)
 	}
 }
-
 
 // TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError
 // verifies a non-cooperative inline-style parser cannot leak its stale error
@@ -49430,7 +49442,6 @@ func TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserErro
 		t.Fatal("late embedded stylesheet parsing replaced the newer committed Document")
 	}
 }
-
 
 type lateFailingChildCSSImportFetcher struct {
 	delegate ResourceFetcher
@@ -49521,7 +49532,6 @@ func TestChildFrameNavigationClassifiesLateSerialCSSImportFailureAfterSupersessi
 		t.Fatal("late CSS import failure changed the replacement child document")
 	}
 }
-
 
 // lateFailingChildDocumentFetcher deliberately ignores cancellation so a stale
 // document request can complete after its replacement navigation is published.
