@@ -1173,7 +1173,7 @@ func redactResourceFetchError(err error) error {
 	if urlErr, ok := err.(*url.Error); ok && urlErr != nil {
 		diagnosticURL := "invalid URL"
 		if parsed, parseErr := url.Parse(urlErr.URL); parseErr == nil {
-			diagnosticURL = parsed.Redacted()
+			diagnosticURL = redactResourceTaskURL(parsed).String()
 		}
 		return &url.Error{
 			Op:  urlErr.Op,

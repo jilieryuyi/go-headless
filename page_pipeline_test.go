@@ -27162,7 +27162,7 @@ func TestPageResourceTaskEventsReportFailureAndCancellation(t *testing.T) {
 	page.OnResourceTaskEvent(func(event ResourceTaskEvent) { events = append(events, event) })
 	tracker.start(ResourceRequest{Kind: ResourceKindImage})(errors.New("synthetic failure"))
 	tracker.start(ResourceRequest{Kind: ResourceKindFont})(&url.Error{
-		Op: "Get", URL: "https://user:secret@example.test/private-font.woff2", Err: context.Canceled,
+		Op: "Get", URL: "https://user:secret@example.test/private-font.woff2?access_token=private-token&keep=1", Err: context.Canceled,
 	})
 	want := []ResourceTaskEventType{ResourceTaskEventStarted, ResourceTaskEventFailed, ResourceTaskEventStarted, ResourceTaskEventCanceled}
 	if len(events) != len(want) {
@@ -27182,8 +27182,13 @@ func TestPageResourceTaskEventsReportFailureAndCancellation(t *testing.T) {
 	if events[3].Task.State != "canceled" || events[3].Task.Err == "" {
 		t.Fatalf("canceled event = %#v", events[3].Task)
 	}
-	if strings.Contains(events[3].Task.Err, "secret") || !strings.Contains(events[3].Task.Err, "user:xxxxx@example.test") {
+	if strings.Contains(events[3].Task.Err, "secret") || strings.Contains(events[3].Task.Err, "private-token") ||
+		!strings.Contains(events[3].Task.Err, "user:xxxxx@example.test") ||
+		!strings.Contains(events[3].Task.Err, "access_token=%5BREDACTED%5D") {
 		t.Fatalf("canceled event leaked or lost URL credential redaction: %q", events[3].Task.Err)
+	}
+	if !strings.Contains(events[3].Task.Err, "keep=1") {
+		t.Fatalf("canceled event lost non-sensitive URL query metadata: %q", events[3].Task.Err)
 	}
 	if events[3].Task.ProcessingState != "not_started" || events[3].Task.ProcessorsRun != 0 {
 		t.Fatalf("canceled-before-response processing outcome = %#v, want not_started/0", events[3].Task)

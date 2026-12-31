@@ -39375,6 +39375,8 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Preserve the original request and final response URLs internally while sanitizing public task snapshot and event URL copies.
 - [x] Redact common credential-bearing query keys, including access/refresh tokens, API keys, client secrets, signatures, passwords, and OAuth codes; preserve unrelated query parameters and their order.
 - [x] Extend the existing public resource-task snapshot regression to cover request and redirect-final URL query credentials, event snapshots, preserved non-sensitive parameters, and unchanged internal tracker metadata.
+- [x] Apply the same query-credential redaction to nested transport/cancellation URL errors retained in task diagnostics, preserving non-sensitive query parameters.
+- [x] Extend the existing cancellation task-event regression to assert query-token redaction in error diagnostics.
 - [ ] Run gofmt and the focused public task credential-redaction, task event/snapshot, and public wait regressions against the resulting source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact tested commit. Ignore CI.
 
 **Status:** IN_PROGRESS — production query-credential redaction and grouped regression coverage are committed; local verification is pending.
