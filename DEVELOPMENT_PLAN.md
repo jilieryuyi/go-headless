@@ -8301,3 +8301,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Revisit allocation growth with a design that does not alter accumulator semantics.
 
 **Status:** ROLLED BACK; LOCAL VALIDATION PENDING. CI ignored. The latest log does not validate the rollback commit.
+
+## Font Stage 4907 — exact allocation-free single-axis GVAR scalar fast path (2026-12-31)
+
+- [x] Inspect the latest root `debug.log`: the correctness-focused GVAR/IUP tests pass, while the all-points and sparse accumulator reuse tests still expose per-tuple allocation growth (47 → 331 and 50 → 334).
+- [x] Preserve the restored exact-rational multi-axis fallback and add a narrow one-axis fast path for normalized endpoint peaks (`peak=+1/-1`), where the scalar ratio is exactly representable and does not require `big.Rat`.
+- [x] Validate the ordinary and intermediate one-axis support-region checks before taking the fast path; retain the exact-rational implementation for all other cases.
+- [ ] Run the focused GVAR scalar, tuple-application correctness, and accumulator-allocation tests against commit `f526d1c3`.
+- [ ] Inspect the next user-local root `debug*.log` before accepting the allocation improvement. Ignore CI results.
+
+**Status:** IN PROGRESS. This is a targeted production optimization motivated by the measured per-tuple allocations. Correctness and allocation effects remain pending local verification; do not infer success from the code change alone.
+
+**Acceptance:** Existing exact GVAR scalar semantics remain unchanged, and the all-points/sparse tuple allocation counts no longer grow with tuple count for the covered one-axis endpoint-peak workload.
