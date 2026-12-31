@@ -8468,3 +8468,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse workspace reset is now proportional to contours touched by the preceding sparse tuple plus the four phantom points, rather than the entire glyph point domain. The previous tuple's contour list is reused and swapped with the current list, avoiding per-tuple list allocations. The contour-range reset logic was corrected before requesting validation.
 
 **Acceptance:** Multiple sparse tuples touching disjoint, overlapping, and nonadjacent contours must not leak stale interpolated deltas or touched flags; untouched contours remain zero; phantom deltas remain correct; focused allocation and correctness tests pass.
+
+
+## Font Stage 4917 — restrict sparse GVAR IUP interpolation to active contours (2026-12-31)
+
+- [x] Review the fresh root `debug.log` (Blob SHA `c0bd81dbc9614496b97b163b02aa6d50cdc4220d`); it pulled `main` from `7d49ded24` through `5aa38d7c8`, including both Stage 4916 production commits.
+- [x] Confirm the Stage 4916 focused sparse tuple, tuple-application, shared-IUP, and per-contour-IUP tests all passed (exit 0).
+- [x] Trace the remaining full contour scan: sparse workspace expansion still invoked IUP interpolation for every contour even though the current tuple's touched-contour list was already available.
+- [x] Change sparse expansion to receive the current active-contour list and interpolate only those contours; retain the previous tuple's list solely for workspace reset.
+- [x] Keep both contour lists reusable and ordered; no new per-tuple allocation or test file is introduced.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit with this change. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse IUP work is now proportional to the contours explicitly referenced by the current tuple rather than the glyph's total contour count. The previous tuple's touched ranges are still reset independently, including IUP-generated values and phantom-point scratch state.
+
+**Acceptance:** Sparse tuples touching a small subset of a large glyph interpolate only those active contours; disjoint and overlapping tuple sequences preserve exact IUP results, stale-workspace isolation, phantom deltas, and allocation stability.
