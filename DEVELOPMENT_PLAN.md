@@ -38956,8 +38956,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Clarify Browser.Close and BrowserContext.Close first-caller ownership: repeated/reentrant calls return immediately rather than waiting on a teardown that may be executing their callback.
 - [x] Clarify Browser.Done's scope: it signals completion of Browser.Close's own work and does not wait for a BrowserContext whose Close was already independently in progress; that context exposes its own Done barrier.
 - [x] Add a regression to the existing `browser_test.go` that blocks the first Browser/Context close inside PageClosing, proves a concurrent repeated Close returns while Done remains open, then releases the callback and verifies Done closes.
-- [ ] Run the focused Stage 2M completion-barrier test together with Stage 2L and Stage 2J/2K regressions against this commit; inspect all root-level `debug*.log`. Ignore CI.
+- [x] Run the focused Stage 2M completion-barrier test together with Stage 2L and Stage 2J/2K regressions; inspect all root-level `debug*.log` and verify that the only commit after the tested source revision changes `debug.log`. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. No new test file was added.
+**Status:** ACCEPTED. The root `debug.log` (2429 bytes, Blob SHA `ede1711f07d61b2e3820d942f789893a2561be07`) records the focused Stage 2M command passing all six tests/subtests with exit code 0. Its pull target is `1ce96a1a`; the current `main` head `4394dbeb` differs only by the updated `debug.log`, so the tested production and test sources are unchanged. The log does not record an exact test start time. Ignore CI.
 
 **Next focused command:** `go test -p 1 . -run '^(TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
+
+
+## Page Lifecycle Stage 2N — expose Page completion barrier and make repeated Close non-blocking (2027-01-01)
+
+- [x] Initialize a stable Page completion channel when pages are created, while preserving zero-value Page safety through lazy initialization under the navigation mutex.
+- [x] Add public `Page.Done() <-chan struct{}` with nil-receiver safety and stable channel identity.
+- [x] Align Page repeated-Close semantics with Browser and BrowserContext: an already-claimed shutdown returns immediately; callers that need completion wait on Done.
+- [x] Publish Page.Done only after PageClosing and PageClosed observer dispatch completes, so the barrier covers the synchronous lifecycle callback phase.
+- [x] Add a regression to the existing `browser_test.go` covering pre-close channel stability, callback-time reentrant Close, concurrent repeated Close, and completion publication; do not add a new test file.
+- [ ] Run the focused Page completion-barrier regression together with the Browser/Context completion and reentrancy regressions against this commit; inspect every root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Page teardown now has the same explicit split as Browser and BrowserContext: Close claims/performs teardown once and repeated calls never wait on a callback owned by the first caller; Done is the stable completion barrier. Unlike the earlier internal close marker, the public Page.Done channel closes after both terminal lifecycle notifications have drained. No new test file was added.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageDonePublishesAfterLifecycleObserversFinish|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
