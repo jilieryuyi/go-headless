@@ -47706,6 +47706,29 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			})
 		}
 	})
+	t.Run("phantom suffix is excluded from outline classification", func(t *testing.T) {
+		points := make([]uint16, 1024)
+		deltasX := make([]int16, len(points))
+		deltasY := make([]int16, len(points))
+		for i := range points {
+			if i < len(points)/2 {
+				points[i] = 2
+			} else {
+				points[i] = 3
+			}
+			deltasX[i] = 1
+			deltasY[i] = -1
+		}
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{1}, points: points, xDeltas: deltasX, yDeltas: deltasY,
+		}
+		if gvarSparseTupleHasNonzeroOutlineDelta(&tuple, 2) {
+			t.Fatal("phantom-only suffix unexpectedly requires outline interpolation")
+		}
+		if !gvarTuplesCanUseCompactPhantomAccumulator([]decodedGvarTupleVariation{tuple}, 2) {
+			t.Fatal("phantom-only suffix unexpectedly disables compact accumulation")
+		}
+	})
 	t.Run("zero outline anchors retain compact phantom accumulation", func(t *testing.T) {
 		outline := GlyphOutline{Contours: [][]GlyphPoint{{
 			{X: 10, Y: 20, OnCurve: true},
