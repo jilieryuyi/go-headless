@@ -8125,3 +8125,20 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `19c59cf12783cf5d9b137446a4e973d1ae874f57`. No new test file or dependency.
 
 **Acceptance:** Sparse composite expansion performs O(encoded sparse entries) work and allocates only its required result slice, while preserving sorted-index validation, exact duplicate sums, and architecture-safe conversion.
+
+
+## Font Stage 4898 — preserve wide duplicate deltas in simple-glyph GVAR expansion (2026-12-31)
+
+- [x] Change simple-glyph tuple expansion delta work arrays from int32 to int64 so repeated sparse point entries cannot wrap before IUP interpolation.
+- [x] Add a wide-delta IUP contour path that retains the existing cyclic interval behavior and uses exact big.Int interpolation for the wide endpoint values.
+- [x] Check platform-int bounds before converting expanded deltas into GlyphPoint values.
+- [x] Add a 70,000-entry repeated-point regression in the existing `font_test.go`, covering exact 64-bit output and deterministic 32-bit range rejection.
+- [x] Keep changes in the existing font implementation and test files; no new test file.
+- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
+- [ ] Run `TestOpenTypeGvarTupleApplicationToOutline` and the focused IUP contour interpolation test.
+- [ ] Run the prior composite GVAR focused selector to ensure the shared tuple paths remain intact.
+- [ ] Inspect all root-level `debug*.log` files and correlate the test output with the current commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `9eb672c4430aeace33f20649fa1b1fbae4830391`; regression-test commit: `b37056a1bbd5aeb312b1fe6e965acc935e90eec4`.
+
+**Acceptance:** Simple-glyph sparse duplicate deltas are summed without int32 overflow, IUP interpolation preserves wide values, and conversion to platform-sized GlyphPoint coordinates is checked.
