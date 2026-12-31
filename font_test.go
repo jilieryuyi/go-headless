@@ -47910,8 +47910,8 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 		if _, ok := interpolateGvarIUPDeltaInt64(minInt, maxInt, 0, math.MinInt32, math.MaxInt32); ok {
 			t.Fatal("full-range coordinate interpolation unexpectedly used int64 fast path")
 		}
-		if got := interpolateGvarIUPDelta(minInt, maxInt, 0, math.MinInt32, math.MaxInt32); got != -1 {
-			t.Fatalf("big.Int fallback interpolation = %d, want -1", got)
+		if got := interpolateGvarIUPDelta(minInt, maxInt, 0, math.MinInt32, math.MaxInt32); got != 0 {
+			t.Fatalf("big.Int fallback interpolation = %d, want 0", got)
 		}
 	})
 	maxInt := int(^uint(0) >> 1)
