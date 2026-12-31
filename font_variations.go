@@ -1486,6 +1486,9 @@ func exactFloat64Sum(a, b float64, correction *big.Float) float64 {
 // handle that narrow exponent range as an integer number of 2^-1074 units.
 func roundExactFloat64Sum(sum *big.Float) float64 {
 	if sum.Sign() == 0 {
+		if sum.Signbit() {
+			return math.Copysign(0, -1)
+		}
 		return 0
 	}
 	var mantissa big.Float
