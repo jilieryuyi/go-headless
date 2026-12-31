@@ -47643,6 +47643,45 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("all-points expanded deltas = %#v, want %#v", result, want)
 		}
 	})
+	t.Run("sparse expansion rejects malformed metadata before work buffers", func(t *testing.T) {
+		outline := []GlyphPoint{{X: 0, Y: 0, OnCurve: true}, {X: 10, Y: 10, OnCurve: true}}
+		tests := []struct {
+			name  string
+			tuple decodedGvarTupleVariation
+			want  string
+		}{
+			{
+				name: "point and delta count mismatch",
+				tuple: decodedGvarTupleVariation{
+					points: []uint16{0, 2}, xDeltas: []int16{1}, yDeltas: []int16{1, 2},
+				},
+				want: "point and delta counts differ",
+			},
+			{
+				name: "out-of-range point",
+				tuple: decodedGvarTupleVariation{
+					points: []uint16{0, 6}, xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
+				},
+				want: "point index order or range",
+			},
+			{
+				name: "descending point indices",
+				tuple: decodedGvarTupleVariation{
+					points: []uint16{2, 1}, xDeltas: []int16{1, 2}, yDeltas: []int16{1, 2},
+				},
+				want: "point index order or range",
+			},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				_, err := expandGvarTupleDeltas(outline, []int{2}, &tc.tuple)
+				if err == nil || !strings.Contains(err.Error(), tc.want) {
+					t.Fatalf("malformed sparse tuple error = %v, want %q", err, tc.want)
+				}
+			})
+		}
+	})
+
 	t.Run("duplicate sparse simple-glyph deltas retain wide sums", func(t *testing.T) {
 		const duplicateCount = 70000
 		points := make([]uint16, duplicateCount)
