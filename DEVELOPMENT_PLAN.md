@@ -8669,6 +8669,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contours with exactly two explicit anchors now bypass the general anchor-discovery pass; both intervals use the same extracted interpolation helper as multi-anchor contours.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `8517a3a038829e761a6d144daccf77247f5ad465`) pulled through `935e9b2cb`; gofmt and all five focused IUP/tuple/application/allocation selectors exited 0. Contours with exactly two explicit anchors now bypass the general anchor-discovery pass; both intervals use the same extracted interpolation helper as multi-anchor contours.
 
 **Acceptance:** Two-anchor interpolation remains bit-for-bit equivalent for normal, reversed, coincident, and wraparound anchors; existing IUP and sparse tuple regression tests pass.
+
+
+## Font Stage 4930 — process cyclic IUP intervals as contiguous ranges (2026-12-31)
+
+- [ ] Replace per-point modulo advancement in cyclic anchor intervals with one or two contiguous index ranges.
+- [ ] Keep the same anchor normalization and per-point interpolation decisions for both non-wrapping and wrapping intervals.
+- [ ] Avoid temporary slices, closures, and additional allocations in the interpolation hot path.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The cyclic interval is now split into contiguous ranges, eliminating the modulo operation from each interpolated-point iteration.
+
+**Acceptance:** Both interval shapes cover exactly the same open cyclic point range, exclude both anchors, preserve wraparound behavior, and pass the focused GVAR regression selectors.
