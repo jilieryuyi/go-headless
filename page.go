@@ -2948,9 +2948,11 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if navigationBudget <= 0 {
 		navigationBudget = defaultMaxNavigationBytes
 	}
+	resourceTasks := &resourceTaskTracker{}
+	navigationCtx = context.WithValue(navigationCtx, resourceTaskTrackerContextKey{}, resourceTasks)
 	candidate := &navigationCandidate{
 		sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation,
-		budget: NewResourceBudget(navigationBudget),
+		budget: NewResourceBudget(navigationBudget), resourceTasks: resourceTasks,
 	}
 	// Cancellation can wake transports and JavaScript interrupt watchers. Do not
 	// run those cancellation hooks while holding the navigation state mutex.
