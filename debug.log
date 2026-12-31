@@ -6,12 +6,11 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   284f3bf35..b53a9afc7  main       -> origin/main
-Updating 284f3bf35..b53a9afc7
+   142e35a72..c8aae3334  main       -> origin/main
+Updating 142e35a72..c8aae3334
 Fast-forward
- DEVELOPMENT_PLAN.md   | 19 +++++++++++++++++++
- page_pipeline_test.go | 40 +++++++++++++++++++++++++++-------------
- 2 files changed, 46 insertions(+), 13 deletions(-)
+ DEVELOPMENT_PLAN.md | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
 
 ===== exit 0 =====
 
@@ -25,6 +24,6 @@ Fast-forward
 === RUN   TestResourceTaskTrackerWaitIdleHonorsContextCancellation
 --- PASS: TestResourceTaskTrackerWaitIdleHonorsContextCancellation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.116s
+ok  	github.com/jilieryuyi/go-headless	0.123s
 
 ===== exit 0 =====
