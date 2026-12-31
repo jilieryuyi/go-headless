@@ -967,22 +967,28 @@ func summarizeGvarIUPTouchedPoints(touched []bool) (firstTouched, touchedCount i
 // sorted sparse point stream. Repeated indices represent accumulated deltas
 // for one anchor and therefore count only once.
 func summarizeGvarSparseContourAnchors(points []uint16, start, end int) (firstTouched, touchedCount int) {
-	low, high := 0, len(points)
-	for low < high {
-		mid := low + (high-low)/2
-		if int(points[mid]) < start {
-			low = mid + 1
-		} else {
-			high = mid
-		}
+	firstTouched, touchedCount, _ = summarizeGvarSparseContourAnchorsFrom(points, 0, start, end)
+	return firstTouched, touchedCount
+}
+
+// summarizeGvarSparseContourAnchorsFrom advances a shared cursor through the
+// sorted point stream. Callers visiting contours in order can summarize all
+// active contours in one linear pass rather than lower-bounding each contour.
+func summarizeGvarSparseContourAnchorsFrom(points []uint16, pointIndex, start, end int) (firstTouched, touchedCount, nextPointIndex int) {
+	if pointIndex < 0 {
+		pointIndex = 0
+	}
+	for pointIndex < len(points) && int(points[pointIndex]) < start {
+		pointIndex++
 	}
 	firstTouched = -1
 	previous := -1
-	for i := low; i < len(points); i++ {
-		point := int(points[i])
+	for pointIndex < len(points) {
+		point := int(points[pointIndex])
 		if point >= end {
 			break
 		}
+		pointIndex++
 		if point == previous {
 			continue
 		}
@@ -992,7 +998,7 @@ func summarizeGvarSparseContourAnchors(points []uint16, start, end int) (firstTo
 		touchedCount++
 		previous = point
 	}
-	return firstTouched, touchedCount
+	return firstTouched, touchedCount, pointIndex
 }
 
 // iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary applies IUP to
@@ -1564,6 +1570,7 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	// explicit deltas. Untouched contours need no IUP summary scan at all.
 	contourIndex := 0
 	previousContour := -1
+	sparseAnchorIndex := 0
 	for _, point := range tuple.points {
 		index := int(point)
 		if index >= outlineCount {
@@ -1585,7 +1592,8 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		end := contourEnds[contourIndex]
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
-		firstTouched, touchedCount := summarizeGvarSparseContourAnchors(tuple.points, start, end)
+		firstTouched, touchedCount, nextSparseAnchorIndex := summarizeGvarSparseContourAnchorsFrom(tuple.points, sparseAnchorIndex, start, end)
+		sparseAnchorIndex = nextSparseAnchorIndex
 		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(
 			contourPoints,
 			x[start:end],
@@ -1702,6 +1710,7 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 	}
 	// Only contours with explicit sparse points can receive IUP-generated
 	// deltas. The ordered active subset was collected during delta expansion.
+	sparseAnchorIndex := 0
 	for _, contourIndex := range activeContours {
 		if contourIndex < 0 || contourIndex >= len(contourEnds) {
 			return activeContours, errors.New("goheadless: invalid sparse gvar active contour")
@@ -1713,7 +1722,8 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		end := contourEnds[contourIndex]
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
-		firstTouched, touchedCount := summarizeGvarSparseContourAnchors(tuple.points, start, end)
+		firstTouched, touchedCount, nextSparseAnchorIndex := summarizeGvarSparseContourAnchorsFrom(tuple.points, sparseAnchorIndex, start, end)
+		sparseAnchorIndex = nextSparseAnchorIndex
 		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(contourPoints, x[start:end], y[start:end], contourTouched, firstTouched, touchedCount); err != nil {
 			return activeContours, err
 		}
