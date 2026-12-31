@@ -7746,8 +7746,18 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Extend the existing `font_test.go` input-preservation regression to exercise three caller-selected precisions (24, 53, and 127 bits) and four rounding modes (nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity).
 - [x] Confirm the input's exact value, sign, precision, rounding mode, and accuracy remain unchanged for all six finite/non-finite value classes and 24 precision/mode configurations (72 subtests).
-- [ ] Run gofmt, the focused input-preservation test, Stage 4859–4868 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused input-preservation test, Stage 4859–4868 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `0cd4b827f4f318a3fcd0e0276b4cf26629eb88e3`. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `595b676ad898adf19a5920be26aa68de842c6d17`, 25,338,188 bytes). Its `git pull` fast-forwarded from `d6abe8414` to `22c2f911d`, including test commit `0cd4b827f4f318a3fcd0e0276b4cf26629eb88e3`. Gofmt, the focused input-preservation test (all 72 precision/mode/value subtests), combined Stage 4859–4868 rounding regressions, correction-term and ItemVariationStore residual tests, `go vet ./...`, and the full local JSONL suite all exited 0. Full suite: 18,836 run events, 18,840 pass events, 7 skips, 0 failure events, 0 malformed JSONL records; all six test packages passed. Test window: 2026-12-31 14:04:08–14:04:42 +08:00. CI ignored. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** The conversion helper is observationally read-only for finite, zero, and infinite values regardless of the caller's supported precision and rounding-mode configuration.
+
+## Font Stage 4870 — verify rounding output is stable across exact input representations (2026-12-31)
+
+- [ ] Add table-driven coverage in the existing `font_test.go` proving that identical exactly representable binary values produce identical float64 result bits across caller precision and rounding-mode configurations.
+- [ ] Include normal and subnormal exact binary inputs, both signs, and precision/mode combinations used in Stage 4869; assert against explicit expected float64 bit patterns.
+- [ ] Run gofmt, the focused new regression, Stage 4859–4869 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** PLANNED; IMPLEMENTATION PENDING.
+
+**Acceptance:** For values exactly representable at each tested `big.Float` precision, `roundExactFloat64Sum` returns the same correctly rounded float64 bits regardless of the caller's rounding mode or precision metadata.
