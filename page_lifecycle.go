@@ -3,6 +3,7 @@ package goheadless
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 )
 
 // PageLifecycleState describes the observable high-level state of a Page.
@@ -65,6 +66,7 @@ type PageLifecycleEvent struct {
 type pageLifecycleObserver struct {
 	id       uint64
 	callback func(PageLifecycleEvent)
+	active   atomic.Bool
 }
 
 type pageLifecycleDispatch struct {
@@ -81,7 +83,7 @@ type pageLifecycleController struct {
 	pageClosingEmitted  bool
 	pageClosedEmitted   bool
 	nextObserverID      uint64
-	observers           []pageLifecycleObserver
+	observers           []*pageLifecycleObserver
 	dispatching         bool
 	pendingDispatches   []pageLifecycleDispatch
 	pendingDispatchHead int
@@ -123,11 +125,16 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 	}
 	p.lifecycle.nextObserverID++
 	id := p.lifecycle.nextObserverID
-	p.lifecycle.observers = append(p.lifecycle.observers, pageLifecycleObserver{id: id, callback: callback})
+	observer := &pageLifecycleObserver{id: id, callback: callback}
+	observer.active.Store(true)
+	p.lifecycle.observers = append(p.lifecycle.observers, observer)
 	p.lifecycle.mu.Unlock()
 	var once sync.Once
 	return func() {
 		once.Do(func() {
+			// Deactivate before taking the registry lock so callbacks already
+			// captured by a queued dispatch can be skipped immediately.
+			observer.active.Store(false)
 			p.lifecycle.mu.Lock()
 			for i := range p.lifecycle.observers {
 				if p.lifecycle.observers[i].id == id {
@@ -271,7 +278,7 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 	event.State = p.lifecycle.state
 	dispatch := pageLifecycleDispatch{
 		event:     event,
-		observers: append([]pageLifecycleObserver(nil), p.lifecycle.observers...),
+		observers: append([]*pageLifecycleObserver(nil), p.lifecycle.observers...),
 	}
 	p.lifecycle.pendingDispatches = append(p.lifecycle.pendingDispatches, dispatch)
 	if p.lifecycle.dispatching {
@@ -292,6 +299,9 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 
 	for {
 		for _, observer := range dispatch.observers {
+			if !observer.active.Load() {
+				continue
+			}
 			func() {
 				defer func() { _ = recover() }()
 				observer.callback(dispatch.event)
