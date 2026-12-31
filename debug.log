@@ -6,14 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d0904c883..0532927f9  main       -> origin/main
-Updating d0904c883..0532927f9
+   978062444..1ff160184  main       -> origin/main
+Updating 978062444..1ff160184
 Fast-forward
- DEVELOPMENT_PLAN.md | 21 +++++++++++++++
- page.go             |  2 +-
- page_lifecycle.go   | 11 +++-----
- page_test.go        | 75 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 100 insertions(+), 9 deletions(-)
+ DEVELOPMENT_PLAN.md | 19 +++++++++++++++++++
+ browser.go          |  7 +++++--
+ page_lifecycle.go   | 12 ++++++++++++
+ 3 files changed, 36 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,10 +21,9 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState|TestPageClose.|TestPageLifecycle.|TestPage.Lifecycle.)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\browser.go:360:6: undefined: pageLifecycleCallbacksActive
-.\browser.go:411:6: undefined: pageLifecycleCallbacksActive
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+=== RUN   TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState
+--- PASS: TestPageCloseWaitDoesNotUseAnotherPagesLifecycleCallbackState (0.02s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.096s
 
-===== exit 1 =====
+===== exit 0 =====
