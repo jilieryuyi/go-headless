@@ -8560,6 +8560,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
 - [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Dense runs within a contour require no search; contour transitions use exponential bracketing so nearby transitions avoid scanning or searching the entire remaining contour suffix.
+**Status:** COMPLETED. The fresh root `debug.log` (Blob SHA `d6aa112681cdc4fc81305665170c1ccf8999f3ec`) pulled through `a3bfc8cb9`; gofmt and all four focused sparse GVAR/IUP/allocation test selectors exited 0. Contour transitions now use exponential bracketing, while points within the current contour reuse its bound.
 
 **Acceptance:** Same-contour points, adjacent-contour transitions, widely separated contours, duplicate indices, and phantom-only entries produce the same active contour list and GVAR results; focused correctness and allocation tests pass.
+
+
+## Font Stage 4923 — size active-contour scratch capacity to sparse tuple density (2026-12-31)
+
+- [x] Validate Stage 4922 from root `debug.log` (Blob SHA `d6aa112681cdc4fc81305665170c1ccf8999f3ec`); it pulled through `a3bfc8cb9` and records gofmt plus all four focused sparse GVAR/IUP/allocation test selectors passing.
+- [x] Confirm the exponential bracket and lower-bound ranges preserve monotonic contour resolution; focused application, IUP, and allocation regressions pass.
+- [x] Identify avoidable workspace reservation: both active-contour index slices reserved capacity for every glyph contour even when the first sparse tuple contains only a few point entries.
+- [x] Bound initial active-contour scratch capacity by the smaller of contour count and sparse point-entry count; later tuples can still grow the reusable slices when needed.
+- [x] Preserve the existing point-domain scratch, tuple-to-tuple slice reuse, ordered contour collection, and duplicate-index handling.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run focused sparse GVAR tuple application, shared/per-contour IUP, and allocation regression tests.
+- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Initial contour-index workspace now scales with the first sparse tuple's entry count rather than the full glyph contour count, without restricting later slice growth.
+
+**Acceptance:** Sparse tuples touching few contours avoid reserving O(C) index capacity; tuples touching many contours still grow correctly; active contour ordering, IUP, phantom deltas, and reusable-allocation behavior remain unchanged.
