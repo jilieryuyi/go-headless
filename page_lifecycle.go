@@ -121,13 +121,22 @@ func (p *Page) OnLifecycleEvent(callback func(PageLifecycleEvent)) func() {
 // acceptance result lets wait APIs distinguish a closed Page from a live Page
 // whose next event has not arrived yet.
 func (p *Page) addLifecycleObserver(callback func(PageLifecycleEvent)) (func(), bool) {
+	unregister, _, accepted := p.addLifecycleObserverWithState(callback, false)
+	return unregister, accepted
+}
+
+// addLifecycleObserverWithState can atomically reject registrations once Page
+// shutdown has begun. It returns the observed state even when registration is
+// rejected, allowing wait APIs to report why the requested event is impossible.
+func (p *Page) addLifecycleObserverWithState(callback func(PageLifecycleEvent), rejectClosing bool) (func(), PageLifecycleState, bool) {
 	if p == nil || callback == nil {
-		return func() {}, false
+		return func() {}, PageLifecycleClosed, false
 	}
 	p.lifecycle.mu.Lock()
-	if p.lifecycle.state == PageLifecycleClosed {
+	state := p.lifecycle.state
+	if state == PageLifecycleClosed || (rejectClosing && state >= PageLifecycleClosing) {
 		p.lifecycle.mu.Unlock()
-		return func() {}, false
+		return func() {}, state, false
 	}
 	p.lifecycle.nextObserverID++
 	id := p.lifecycle.nextObserverID
@@ -148,7 +157,7 @@ func (p *Page) addLifecycleObserver(callback func(PageLifecycleEvent)) (func(), 
 			}
 			p.lifecycle.mu.Unlock()
 		})
-	}, true
+	}, state, true
 }
 
 // OnLifecycleEventContext registers a lifecycle observer until ctx is canceled.
@@ -351,6 +360,10 @@ func (p *Page) emitPageLifecycleEvent(event PageLifecycleEvent) {
 // because the Page has already reached its terminal PageClosed state.
 var ErrPageLifecycleClosed = errors.New("goheadless: Page lifecycle is closed")
 
+// ErrPageLifecycleClosing is returned when a navigation-event wait is started
+// after shutdown begins, because no further navigation events can be emitted.
+var ErrPageLifecycleClosing = errors.New("goheadless: Page lifecycle is closing")
+
 // ErrInvalidPageLifecycleEvent is returned when a wait is requested for an
 // unknown lifecycle event type.
 var ErrInvalidPageLifecycleEvent = errors.New("goheadless: invalid Page lifecycle event type")
@@ -361,7 +374,9 @@ var ErrNilPageLifecycleContext = errors.New("goheadless: lifecycle wait context 
 // WaitForLifecycleEvent waits for the next matching lifecycle event. Waiting is
 // future-oriented: events emitted before the call are not replayed. The wait is
 // canceled when ctx is canceled, and returns ErrPageLifecycleClosed if PageClosed
-// occurs before the requested event. A nil context is rejected.
+// occurs before the requested event. Navigation waits started after shutdown
+// begins return ErrPageLifecycleClosing because those events are no longer possible.
+// A nil context is rejected.
 func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycleEventType) (PageLifecycleEvent, error) {
 	if p == nil {
 		return PageLifecycleEvent{}, ErrPageLifecycleClosed
@@ -390,7 +405,8 @@ func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycl
 	}
 	result := make(chan waitResult, 1)
 	var completed atomic.Bool
-	unregister, accepted := p.addLifecycleObserver(func(event PageLifecycleEvent) {
+	waitsForNavigation := eventType != PageLifecyclePageClosing && eventType != PageLifecyclePageClosed
+	unregister, observedState, accepted := p.addLifecycleObserverWithState(func(event PageLifecycleEvent) {
 		if completed.Load() {
 			return
 		}
@@ -414,8 +430,11 @@ func (p *Page) WaitForLifecycleEvent(ctx context.Context, eventType PageLifecycl
 		case result <- outcome:
 		default:
 		}
-	})
+	}, waitsForNavigation)
 	if !accepted {
+		if observedState >= PageLifecycleClosing && observedState < PageLifecycleClosed {
+			return PageLifecycleEvent{}, ErrPageLifecycleClosing
+		}
 		return PageLifecycleEvent{}, ErrPageLifecycleClosed
 	}
 	stop := context.AfterFunc(ctx, unregister)
