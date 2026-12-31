@@ -26663,6 +26663,79 @@ func TestResourceTaskTrackerWaitIdleHonorsContextCancellation(t *testing.T) {
 	}
 }
 
+func TestPageCloseCancelsInFlightResourceProcessor(t *testing.T) {
+	lifetimeCtx, cancelLifetime := context.WithCancel(context.Background())
+	page := &Page{lifetimeCtx: lifetimeCtx, cancelLifetime: cancelLifetime}
+	tracker := &resourceTaskTracker{page: page}
+	ctx, cancelTask := page.newTaskContext(context.Background())
+	defer cancelTask()
+	started := make(chan struct{})
+	_, err := page.RegisterResourceProcessor(ResourceKindImage, ResourceProcessorFunc(func(ctx context.Context, _ *ResourceResponse) error {
+		close(started)
+		<-ctx.Done()
+		return ctx.Err()
+	}))
+	if err != nil {
+		t.Fatalf("register processor: %v", err)
+	}
+	ctx = context.WithValue(ctx, resourceTaskTrackerContextKey{}, tracker)
+	result := make(chan error, 1)
+	go func() {
+		_, fetchErr := fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{Kind: ResourceKindImage}, 1024, NewResourceBudget(2048))
+		result <- fetchErr
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("resource processor did not start")
+	}
+	if err := page.Close(); err != nil {
+		t.Fatalf("close Page: %v", err)
+	}
+	select {
+	case err := <-result:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("fetch error = %v, want context.Canceled", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("resource processor did not stop after Page.Close")
+	}
+	if tasks := tracker.snapshot(); len(tasks) != 1 || tasks[0].State != resourceTaskCanceled {
+		t.Fatalf("resource task after Page.Close = %#v, want canceled", tasks)
+	}
+	if _, err := page.RegisterResourceProcessor(ResourceKindFont, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error { return nil })); err == nil {
+		t.Fatal("registration unexpectedly succeeded after Page.Close")
+	}
+}
+
+func TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult(t *testing.T) {
+	page := &Page{}
+	page.navigation.sequence = 2
+	tracker := &resourceTaskTracker{page: page, navigationID: 1}
+	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
+	calls := 0
+	_, err := page.RegisterResourceProcessor(ResourceKindStylesheet, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {
+		calls++
+		return nil
+	}))
+	if err != nil {
+		t.Fatalf("register processor: %v", err)
+	}
+	response, err := fetchResource(ctx, resourceTaskTestFetcher{}, ResourceRequest{Kind: ResourceKindStylesheet}, 1024, NewResourceBudget(2048))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("superseded fetch error = %v, want context.Canceled", err)
+	}
+	if response != nil {
+		t.Fatalf("superseded navigation published response %#v", response)
+	}
+	if calls != 0 {
+		t.Fatalf("processor calls = %d for superseded navigation, want 0", calls)
+	}
+	if tasks := tracker.snapshot(); len(tasks) != 1 || tasks[0].State != resourceTaskCanceled {
+		t.Fatalf("superseded resource task = %#v, want canceled", tasks)
+	}
+}
+
 func TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses(t *testing.T) {
 	page := &Page{}
 	tracker := &resourceTaskTracker{page: page, navigationID: 7}

@@ -4421,6 +4421,14 @@ func (p *Page) Close() error {
 		owner.close()
 	}
 	p.jsMu.Lock()
+	for _, processors := range p.resourceProcessors {
+		for _, processor := range processors {
+			if processor != nil {
+				processor.active.Store(false)
+			}
+		}
+	}
+	p.resourceProcessors = nil
 	p.ownerMu.Lock()
 	if p.jsOwner == owner {
 		p.jsOwner = nil

@@ -39192,3 +39192,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending. This is an extension dispatch layer, not a replacement for existing HTML/CSS/JavaScript parsing. Existing built-in parser stages retain their ordering; registered processors run once at the shared fetch boundary after download completion.
 
 **Next focused command:** go test -p 1 . -run '^(TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTaskEventObserverPanicAndContextCancellationAreIsolated|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageCloseCancelsAndJoinsInFlightResourceFetch)$' -count=1 -v -timeout=180s.
+
+
+## Resource Loading Stage 2AF — coordinate processors with Page lifecycle and navigation (2027-01-01)
+
+- [x] Reject processor registrations once Page.Close has linearized, including the interval before PageClosed notification delivery.
+- [x] Retire registered processor entries during Page teardown so later dispatch snapshots cannot start them.
+- [x] Fence processor dispatch and response publication against closed Pages and superseded navigation IDs.
+- [x] Recheck caller/Page context and navigation ownership before dispatch, between processors, and after each processor; in-flight processors receive the canceled task context and can stop cooperatively.
+- [x] Add Page.Close in-flight processor cancellation, post-close registration rejection, and superseded-navigation non-publication regressions to page_pipeline_test.go.
+- [ ] Run gofmt and focused processor/Page.Close/navigation supersession/lifecycle tests against this source commit; inspect all root debug*.log and correlate Blob SHA with tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. Processor dispatch is now bound to the navigation task context and the owning Page lifetime. The dispatch fence prevents an old navigation's response from being returned after a newer navigation intent or Page.Close has won.
+
+**Next focused command:** go test -p 1 . -run '^(TestPageCloseCancelsInFlightResourceProcessor|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult|TestPageResourceProcessorsRunInRegistrationOrderWithIsolatedResponses|TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceProcessorStopsOnContextCancellation|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageLifecycleSupersededNavigationEmitsTerminalEvent|TestPageLifecycleStopEmitsSingleCancellationEvent)$' -count=1 -v -timeout=180s.

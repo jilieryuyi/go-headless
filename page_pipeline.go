@@ -547,6 +547,21 @@ func (p *Page) RegisterResourceProcessor(kind ResourceKind, processor ResourcePr
 	if processor == nil || isNilResourceProcessor(processor) {
 		return nil, errors.New("goheadless: resource processor must not be nil")
 	}
+	// Serialize registration with Page.Close. The lifecycle lock spans the
+	// closed-state check and registry publication; Close publishes closed
+	// under navigation.mu before it advances the lifecycle state.
+	p.lifecycle.mu.Lock()
+	if p.lifecycle.state >= PageLifecycleClosing {
+		p.lifecycle.mu.Unlock()
+		return nil, errors.New("goheadless: cannot register a resource processor while the Page is closing or closed")
+	}
+	p.navigation.mu.Lock()
+	closed := p.closed
+	p.navigation.mu.Unlock()
+	if closed {
+		p.lifecycle.mu.Unlock()
+		return nil, errors.New("goheadless: cannot register a resource processor on a closed Page")
+	}
 	entry := &pageResourceProcessor{processor: processor}
 	entry.active.Store(true)
 	p.jsMu.Lock()
@@ -555,6 +570,7 @@ func (p *Page) RegisterResourceProcessor(kind ResourceKind, processor ResourcePr
 	}
 	p.resourceProcessors[kind] = append(p.resourceProcessors[kind], entry)
 	p.jsMu.Unlock()
+	p.lifecycle.mu.Unlock()
 
 	var once sync.Once
 	unregister := func() {
@@ -596,11 +612,15 @@ func (p *Page) processResourceResponse(ctx context.Context, response *ResourceRe
 	if ctx == nil {
 		return errors.New("goheadless: resource processing context must not be nil")
 	}
+	tracker := resourceTaskTrackerFromContext(ctx)
+	if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
+		return err
+	}
 	p.jsMu.Lock()
 	processors := append([]*pageResourceProcessor(nil), p.resourceProcessors[response.Request.Kind]...)
 	p.jsMu.Unlock()
 	for _, entry := range processors {
-		if err := ctx.Err(); err != nil {
+		if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
 			return err
 		}
 		if entry == nil || !entry.active.Load() || entry.processor == nil {
@@ -619,6 +639,32 @@ func (p *Page) processResourceResponse(ctx context.Context, response *ResourceRe
 		if processErr != nil {
 			return fmt.Errorf("goheadless: process %s resource: %w", response.Request.Kind, processErr)
 		}
+		if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
+			return err
+		}
+	}
+	return resourceProcessorNavigationError(ctx, p, tracker)
+}
+
+// resourceProcessorNavigationError fences processor execution and response
+// publication against Page shutdown and navigation replacement. Context
+// cancellation remains the primary signal for processors already running.
+func resourceProcessorNavigationError(ctx context.Context, page *Page, tracker *resourceTaskTracker) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if page == nil {
+		return nil
+	}
+	page.navigation.mu.Lock()
+	closed := page.closed
+	sequence := page.navigation.sequence
+	page.navigation.mu.Unlock()
+	if closed {
+		return context.Canceled
+	}
+	if tracker != nil && tracker.navigationID != 0 && tracker.navigationID != sequence {
+		return context.Canceled
 	}
 	return ctx.Err()
 }
