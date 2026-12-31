@@ -76331,7 +76331,8 @@ func TestExactFloat64SumRoundsAtSubnormalNormalBoundary(t *testing.T) {
 					new(big.Int).Add(new(big.Int).Lsh(new(big.Int).SetUint64(tc.lowerBits), 1), big.NewInt(1)),
 					big.NewInt(2),
 				)
-				midpoint := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven).SetRat(units)
+				midpoint := new(big.Float).SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
+				midpoint.SetRat(units)
 				midpoint.SetMantExp(midpoint, -1074)
 				if sign < 0 {
 					midpoint.Neg(midpoint)
