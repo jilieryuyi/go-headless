@@ -5,13 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   d77030d4c..2c2946968  main       -> origin/main
-Updating d77030d4c..2c2946968
-Fast-forward
- DEVELOPMENT_PLAN.md | 13 +++++++++++++
- font_gvar.go        | 49 ++++++++++++++++++++++++++++++++++++++++++-------
- 2 files changed, 55 insertions(+), 7 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -68,7 +62,7 @@ Fast-forward
     font_test.go:77625: sparse tuple allocations grew with tuple count: one=11, eight=15
 --- FAIL: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.074s
+FAIL	github.com/jilieryuyi/go-headless	0.088s
 FAIL
 
 ===== exit 1 =====
