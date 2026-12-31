@@ -1207,7 +1207,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		rootKey := stylesheetURLKey(stylesheetURL)
 		importCandidate := &navigationCandidate{budget: budget, observerFrame: f, observerSequence: sequence}
 		expandedSource, importErr := page.expandStylesheetImports(
-			navigationCtx, source, stylesheetURL, pageNavigationSequence, budget, processor,
+			navigationCtx, source, stylesheetURL, pageNavigationSequence, budget, processor, model,
 			importCandidate,
 			map[string]struct{}{rootKey: {}}, importCache, importSegments, 0, new(int),
 		)
@@ -1296,7 +1296,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			budget: budget, observerFrame: f, observerSequence: sequence,
 		}
 		expandedSource, importErr := page.expandStylesheetImports(
-			navigationCtx, source, finalURL, pageNavigationSequence, budget, processor,
+			navigationCtx, source, finalURL, pageNavigationSequence, budget, processor, model,
 			importCandidate, map[string]struct{}{rootKey: {}}, inlineImportCache,
 			inlineImportSegmentsCache, 0, new(int),
 		)
@@ -3248,7 +3248,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				return fmt.Errorf("goheadless: parse stylesheet %s: processor returned an empty model", finalStylesheetURL.Redacted())
 			}
 			rootKey := stylesheetURLKey(finalStylesheetURL)
-			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, source, finalStylesheetURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
+			expandedSource, importErr := p.expandStylesheetImports(navigationCtx, source, finalStylesheetURL, navigationSeq, candidate.budget, processor, model, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
 			if importErr != nil {
 				return importErr
 			}
@@ -3306,7 +3306,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			return
 		}
 		rootKey := stylesheetURLKey(finalURL)
-		expandedSource, importErr := p.expandStylesheetImports(navigationCtx, inlineSource, finalURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
+		expandedSource, importErr := p.expandStylesheetImports(navigationCtx, inlineSource, finalURL, navigationSeq, candidate.budget, processor, model, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
 		if importErr != nil {
 			embeddedStyleErr = fmt.Errorf("goheadless: expand embedded stylesheet imports: %w", importErr)
 			return
@@ -3765,7 +3765,7 @@ func (p *Page) handleParserBlockingCheckpoint(
 			return fmt.Errorf("goheadless: parse blocking stylesheet %s: processor returned an empty model", finalURL.Redacted())
 		}
 		rootKey := stylesheetURLKey(finalURL)
-		expanded, err := p.expandStylesheetImports(ctx, source, finalURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
+		expanded, err := p.expandStylesheetImports(ctx, source, finalURL, navigationSeq, candidate.budget, processor, model, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
 		if err != nil {
 			return err
 		}
@@ -3879,7 +3879,7 @@ func (p *Page) prepareInlineStylesBeforeParserScript(
 						return false, errors.New("goheadless: parse preceding inline stylesheet: processor returned an empty model")
 					}
 					rootKey := stylesheetURLKey(baseURL)
-					expanded, err := p.expandStylesheetImports(ctx, text, baseURL, navigationSeq, candidate.budget, processor, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
+					expanded, err := p.expandStylesheetImports(ctx, text, baseURL, navigationSeq, candidate.budget, processor, model, candidate, map[string]struct{}{rootKey: {}}, cssImportCache, cssImportSegmentsCache, 0, new(int))
 					if err != nil {
 						return false, err
 					}
@@ -4022,7 +4022,7 @@ func cssRulesFromStylesheetSources(sources []cssStylesheetSource) []cssRule {
 	return rules
 }
 
-func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, candidate *navigationCandidate, ancestors map[string]struct{}, cache map[string]string, segmentsCache map[string][]cssStylesheetSource, depth int, count *int) (string, error) {
+func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseURL *url.URL, navigationSeq uint64, budget *ResourceBudget, processor StylesheetProcessor, parsed *StylesheetModel, candidate *navigationCandidate, ancestors map[string]struct{}, cache map[string]string, segmentsCache map[string][]cssStylesheetSource, depth int, count *int) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 	}
@@ -4037,12 +4037,15 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 	// including the @import list. Do not silently fall back to the built-in
 	// prelude scanner here: doing so would make custom parser implementations
 	// observable for parsing but ineffective for resource discovery.
-	parsed, parseErr := processor.ParseStylesheet(ctx, source, baseURL)
-	if parseErr != nil {
-		if ctx.Err() != nil {
-			return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), ctx.Err())
+	if parsed == nil {
+		var parseErr error
+		parsed, parseErr = processor.ParseStylesheet(ctx, source, baseURL)
+		if parseErr != nil {
+			if ctx.Err() != nil {
+				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), ctx.Err())
+			}
+			return "", fmt.Errorf("goheadless: inspect CSS imports in %s: %w", baseURL.Redacted(), parseErr)
 		}
-		return "", fmt.Errorf("goheadless: inspect CSS imports in %s: %w", baseURL.Redacted(), parseErr)
 	}
 	if err := ctx.Err(); err != nil {
 		return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
@@ -4244,7 +4247,7 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 		}
 		nextAncestors[plan.key] = struct{}{}
 		nextAncestors[finalKey] = struct{}{}
-		nested, nestedErr := p.expandStylesheetImports(ctx, model.Source, finalURL, navigationSeq, budget, processor, candidate, nextAncestors, cache, segmentsCache, depth+1, count)
+		nested, nestedErr := p.expandStylesheetImports(ctx, model.Source, finalURL, navigationSeq, budget, processor, model, candidate, nextAncestors, cache, segmentsCache, depth+1, count)
 		if nestedErr != nil {
 			return "", nestedErr
 		}

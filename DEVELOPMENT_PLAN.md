@@ -39232,3 +39232,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — production fix and focused regression are committed; local verification is pending. The previous root debug.log is stale relative to the current source and is not accepted as evidence for this stage.
 
 **Acceptance:** Every stylesheet import used by navigation is discovered from the configured StylesheetProcessor's parsed model. A custom processor's import list is authoritative, and parse failures, nil models, and cancellation remain explicit.
+
+
+## Resource Loading Stage 2AI — reuse parsed stylesheet models during import expansion (2027-01-01)
+
+- [x] Inspect Stage 2AH focused feedback in root debug.log (Blob SHA 7138c43ac71f5af09daa8f2baad72d42a6d1736b; 2,113 bytes). Five tests passed; TestBrowserCloseFromCSSImportObserverSkipsCanceledStylesheetParsing failed because /main.css was parsed twice, while canceled /theme.css was correctly not parsed.
+- [x] Pass each caller's already parsed StylesheetModel into import expansion, including external stylesheets, embedded styles, and child-frame stylesheet paths.
+- [x] Reuse the parsed imported model during recursive expansion; retain a defensive parse fallback for callers that do not provide a model.
+- [x] Preserve nil-model, parser-error, and context-cancellation handling.
+- [ ] Run gofmt and the minimal affected CSS parser/import/cancellation regressions against this commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+
+**Status:** IN_PROGRESS — production correction committed; local verification pending. The failure revealed duplicate parser calls caused by parsing once in the caller and again during import discovery. The fix reuses those parsed models while preserving the expanded-root reparse only when imported source is inserted.
+
+**Acceptance:** Each stylesheet source is parsed once for import discovery at each recursion level; canceled imports are not parsed, and the expanded root is reparsed only when imported source has actually been inserted.
