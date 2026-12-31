@@ -4102,8 +4102,7 @@ func (p *Page) Close() error {
 		return nil
 	}
 	p.closed = true
-	closeDone := p.closeDone
-	p.navigation.sequence++
+		p.navigation.sequence++
 	cancelNavigation := p.navigation.cancel
 	p.navigation.cancel = nil
 
