@@ -9329,9 +9329,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Keep the existing checked sparse-expansion helper contract for direct callers and tests.
 - [x] Add an internal validated expansion path that skips revalidating point bounds, ordering, and delta lengths when the caller has already completed the full contribution scan.
 - [x] Route simple-outline sparse tuple application through the validated path; retain standalone wrapper validation and workspace checks.
-- [ ] Run gofmt and focused sparse contribution/application/expansion tests.
-- [ ] Inspect all root-level `debug*.log` and correlate the test run with implementation commit `c86d3a4bf21e42bee5e30cf34a3516e80c62345e`; ignore CI.
+- [x] Run gofmt and focused sparse contribution/application/expansion tests; root `debug.log` (Blob SHA `f0eacaece18b68cc611622d1f5ad0d622411d2e7`) records formatting exit 0 and all selected tests passing.
+- [x] Inspect the complete root listing for `debug*.log`; `debug.log` is the only match. Its pull record confirms implementation and plan commit `58f90762663aea1336e35dc9f00f98709f227269`, followed by formatting and all four focused selectors exiting 0. Ignore CI.
 
-**Status:** IN PROGRESS. The active sparse application path now reuses the preceding full contribution scan rather than traversing every sparse point a second time solely for validation. Direct helper callers retain the original checked behavior.
+**Status:** COMPLETED. The active sparse application path reuses the preceding full contribution scan rather than traversing every sparse point a second time solely for validation. Direct helper callers retain the original checked behavior. The correlated local formatting and focused test batch passes.
 
 **Acceptance:** Valid active sparse tuples are validated once before expansion; malformed tuple metadata remains rejected by the checked helper and by the application contribution scan, with tuple order and accumulation semantics unchanged.
+
+
+## Font Stage 4976 — aggregate duplicate sparse GVAR runs during expansion (2026-12-31)
+
+- [x] Fold each validated sorted duplicate-index run into one X/Y pair before updating the sparse workspaces.
+- [x] Set the touched flag once per unique point and perform contour discovery once per unique outline point.
+- [x] Preserve duplicate sums, phantom deltas, contour ordering, IUP inputs, and tuple reset semantics.
+- [x] Reuse existing duplicate-anchor equivalence and reusable-workspace tests in `font_test.go`; do not add a test file.
+- [ ] Run gofmt and focused sparse expansion/application/contribution tests.
+- [ ] Inspect all root-level `debug*.log` and correlate the test run with implementation commit `4950bbc56de4d392a77723b40170a65d2923f188`; ignore CI.
+
+**Status:** IN PROGRESS. The validated sparse expansion now processes duplicate point indices as runs, reducing repeated touched writes, accumulator updates, and contour checks. Existing regression coverage compares reusable expansion with the allocating reference for duplicate anchors.
+
+**Acceptance:** Duplicate sparse anchors produce identical X/Y deltas and IUP results while each unique point incurs one workspace update and one contour-discovery step; phantom-only points remain excluded from contour processing.
