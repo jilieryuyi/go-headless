@@ -39338,8 +39338,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Initialize every resource task's ProcessingState to the explicit value `not_started` when its fetch begins.
 - [x] Preserve `not_started` when transport fails or is canceled before a response reaches the processor pipeline; successful responses still transition to completed, failed, or canceled.
 - [x] Document the public ProcessingState lifecycle and extend the existing task-event regression to cover failed-before-response and canceled-before-response outcomes.
-- [ ] Run gofmt and the focused resource task event, processor, snapshot, and wait regressions against this exact source commit; inspect all root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+- [x] Run gofmt and the focused resource task event, processor, snapshot, and wait regressions; root debug.log Blob SHA ba92e0f931b2c13be8fb16b034953061e1c205e8 (2,875 bytes) records all 10 selected tests passing after gofmt against source commit b7b7eebb0d2d74e741f3ac9cba467a1acd121d83.
 
-**Status:** IN PROGRESS — explicit skipped-processing state and transport-terminal regression coverage are committed; local verification pending.
+**Status:** VERIFIED — the user-provided root debug.log confirms gofmt and all 10 focused resource task event, processor, snapshot, and wait regressions passed.
 
 **Acceptance:** Consumers can distinguish a task whose transport never delivered a response from one that entered processing and completed, failed, or was canceled, without interpreting an empty string as an implicit state.
+
+
+## Resource Loading Stage 2AP — redact credentials in canceled task diagnostics (2027-01-01)
+
+- [x] Apply the existing recursive resource-fetch error redaction to cancellation and deadline-exceeded task diagnostics, matching ordinary transport failures.
+- [x] Extend the existing resource task terminal-event regression with a canceled URL error containing user credentials; assert the password is redacted while the cancellation state remains intact.
+- [x] Keep the regression in page_pipeline_test.go; do not add a new test file.
+- [ ] Run gofmt and the focused task event, processor, snapshot, and wait regressions against this exact source commit; inspect all root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+
+**Status:** IN PROGRESS — cancellation diagnostics now pass through the established recursive redaction boundary; local verification pending.
+
+**Acceptance:** Resource task snapshots and terminal events never expose URL passwords through cancellation/deadline error strings, while preserving the canceled task state and skipped-processing marker.

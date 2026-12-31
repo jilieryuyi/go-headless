@@ -4626,7 +4626,7 @@ func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*R
 					t.tasks[i].State = resourceTaskCompleted
 				case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 					t.tasks[i].State = resourceTaskCanceled
-					t.tasks[i].Err = err.Error()
+					t.tasks[i].Err = redactResourceFetchError(err).Error()
 				default:
 					t.tasks[i].State = resourceTaskFailed
 					t.tasks[i].Err = redactResourceFetchError(err).Error()
