@@ -39423,7 +39423,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Lifecycle Stage 1 — make concurrent Close callers observe teardown completion (2027-01-01)
 - [x] Separate Page's synchronous teardown barrier (`closeTeardownDone`) from `Done()`'s terminal lifecycle barrier (`closeDone`): concurrent Close callers now join resource/runtime/registry teardown without waiting for a blocked in-flight navigation fetcher to unwind.
-- [ ] Verify `TestPageCloseIsConcurrentAndRejectsLateNavigationResponse` and the complete Page/Browser/BrowserContext close regression set against the corrective source commit; keep Done pending until the final navigation transaction publishes PageClosed.
+- [x] Verify `TestPageCloseIsConcurrentAndRejectsLateNavigationResponse` and the complete Page/Browser/BrowserContext close regression set against source commit `d1e733505ae3bb581301d6cbeecad28cf73518d3`; all 14 focused tests passed, including the Page.Done active-navigation assertions.
 
 - [x] Inspect the root `debug.log` Blob SHA `f04f262fcf275f45fbe62c5c65942fb8ed9d112f` (4,470 bytes): the eight focused resource-task tests passed after source commit `15e12d3e238aa9f4113b6ff7fa8a4921c93e2a8d`; the broad package run separately reported 11 lifecycle/navigation concurrency failures.
 - [x] Change repeated Page.Close calls to wait for the first teardown's completion signal rather than returning as soon as `closed` is published.
@@ -39431,10 +39431,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Change repeated Browser.Close and BrowserContext.Close calls to wait for their existing teardown completion channels.
 - [x] Make Browser.Close join independently initiated BrowserContext cleanup, while publishing completion only for contexts whose close it claimed.
 - [x] Preserve lifecycle-observer reentrancy: repeated Close calls invoked from an active lifecycle callback remain non-blocking, while ordinary concurrent callers join the completion barrier.
-- [ ] Run gofmt on `page.go` and `browser.go`, then run focused Page/Browser/BrowserContext concurrent-close, Done-signal, nested-frame Runtime-retirement, and lifecycle reentrancy regressions against the new source commit.
-- [ ] Inspect all root `debug*.log` files and correlate Blob SHA/time with the exact tested commit. Ignore CI.
+- [x] Run gofmt on `page.go`, `browser.go`, `page_lifecycle.go`, and `page_test.go`, then run the focused Page/Browser/BrowserContext concurrent-close, Done-signal, nested-frame Runtime-retirement, and lifecycle reentrancy regressions; all 14 tests passed.
+- [x] Inspect all root `debug*.log` files: only `debug.log` exists (Blob SHA `c8cecc814a9bc815a077ab18c9ed9134172d3791`, 3,747 bytes); its pull record and test command confirm tested source commit `d1e733505ae3bb581301d6cbeecad28cf73518d3`. Ignore CI.
 - [ ] Separately investigate the remaining navigation failures: overlapping Page.Eval cancellation classification and child-frame CSS-import supersession.
 
-**Status:** IMPLEMENTED; local verification pending. Page implementation commits: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`, `8dc662a6c7ed4cdab63847fca86af7b70118d8dc`, `76f7bc1ced0ec20217ff17d4b34c955d974043f2`; focused regression commit: `0438ec6630d27eae028dbc538adaf9578d11f2a4`. Browser/BrowserContext implementation commits: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`, `498d0b6cff8b4f9990cc4b3300c07b24365d3e37`, `e135355f6575076ef602046c22e38ff174fe4698`; lifecycle callback guard commit: `53e0e739e62633bf257217da70ce914ebfd75270`.
+**Status:** VERIFIED for the focused Page/Browser/BrowserContext close regression set (14/14 passed). Page implementation commits: `c1f5c09cfd3db1f2c403bbe36fbe8384db950488`, `8dc662a6c7ed4cdab63847fca86af7b70118d8dc`, `76f7bc1ced0ec20217ff17d4b34c955d974043f2`; focused regression commit: `0438ec6630d27eae028dbc538adaf9578d11f2a4`. Browser/BrowserContext implementation commits: `6fe08a042e02f6d8b27efdfe973860df2cdc5d1c`, `498d0b6cff8b4f9990cc4b3300c07b24365d3e37`, `e135355f6575076ef602046c22e38ff174fe4698`; lifecycle callback guard commit: `53e0e739e62633bf257217da70ce914ebfd75270`.
 
 **Acceptance:** Every concurrent Close caller returns only after the owning teardown has completed and its Done channel has closed; lifecycle callbacks, nested Runtime retirement, and active-navigation shutdown remain deadlock-free.
+
+
+## Navigation Stage 2 — preserve child-frame supersession classification through CSS import expansion (2027-01-01)
+
+- [x] Inspect the existing `TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing` regression and trace external stylesheet import expansion in `Frame.navigateChild`.
+- [x] When `expandStylesheetImports` returns after the child navigation context has been canceled, classify the result with `frameNavigationCancellationError` before wrapping it as a stylesheet-import failure. This preserves the semantic distinction between supersession and an ordinary CSS parse/import error.
+- [ ] Run the existing child-frame CSS import supersession regression and adjacent frame navigation cancellation tests against the implementation commit.
+- [ ] Inspect root `debug*.log` files and correlate their Blob SHA and tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. Implementation commit: `e77f2d1baf1795f31a02ae0a918505c674f8661a`.
