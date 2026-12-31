@@ -1336,18 +1336,28 @@ func interpolateGvarIUPDeltaWideInt64(x1, x2, x int, d1, d2 int64) (int64, bool)
 
 // validateGvarTuplePointDomain checks the decoded point-index and delta shape
 // without allocating the expanded point domain or running IUP interpolation.
-// gvarTupleHasNonzeroDeltas reports whether a sparse tuple contains any
-// explicit contribution. Callers must validate the point/delta domain first.
-// An all-zero sparse tuple interpolates only zero anchors, so its IUP result
-// is also zero and no sparse expansion workspace is required.
-func gvarTupleHasNonzeroCombinedSparseDeltas(tuple *decodedGvarTupleVariation, overflowMessage string) (bool, error) {
-	// The caller validates lengths and sorted point indices before reaching
-	// this helper. Combine duplicate-index runs exactly as sparse expansion
-	// does; duplicate anchors whose vectors cancel cannot affect IUP output.
+// gvarTupleHasNonzeroCombinedSparseDeltas validates a sparse tuple while
+// determining whether any duplicate-index run contributes. Combining domain
+// validation and contribution detection avoids two full traversals before
+// sparse expansion. Duplicate anchors whose vectors cancel cannot affect IUP.
+func gvarTupleHasNonzeroCombinedSparseDeltas(pointCount int, tuple *decodedGvarTupleVariation, overflowMessage string) (bool, error) {
+	if tuple == nil || tuple.allPoints {
+		return false, errors.New("goheadless: invalid sparse gvar tuple")
+	}
+	if pointCount < 0 || pointCount > maxGvarDecodedValues || pointCount > int(^uint16(0))+1 {
+		return false, errors.New("goheadless: invalid gvar tuple point domain")
+	}
+	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+		return false, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
+	}
 	maxInt := int64(^uint(0) >> 1)
 	minInt := -maxInt - 1
+	hasContribution := false
 	for i := 0; i < len(tuple.points); {
 		point := tuple.points[i]
+		if int(point) >= pointCount || (i > 0 && point < tuple.points[i-1]) {
+			return false, errors.New("goheadless: invalid sparse gvar tuple point index order or range")
+		}
 		var deltaX, deltaY int64
 		for i < len(tuple.points) && tuple.points[i] == point {
 			deltaX += int64(tuple.xDeltas[i])
@@ -1358,10 +1368,10 @@ func gvarTupleHasNonzeroCombinedSparseDeltas(tuple *decodedGvarTupleVariation, o
 			return false, errors.New(overflowMessage)
 		}
 		if deltaX != 0 || deltaY != 0 {
-			return true, nil
+			hasContribution = true
 		}
 	}
-	return false, nil
+	return hasContribution, nil
 }
 
 func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariation) error {
@@ -2034,10 +2044,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		if !tuple.allPoints {
 			// Validate before inspecting sparse values. Duplicate point indices
 			// are combined before deciding whether this tuple can contribute.
-			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
-				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
-			}
-			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(tuple, "goheadless: sparse gvar duplicate delta sum exceeds platform int range")
+			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(len(flat)+4, tuple, "goheadless: sparse gvar duplicate delta sum exceeds platform int range")
 			if err != nil {
 				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 			}
