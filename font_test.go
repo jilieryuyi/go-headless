@@ -76688,9 +76688,9 @@ func TestRoundExactFloat64SumBinadeBoundaryMidpointsAcrossModes(t *testing.T) {
 	base := new(big.Int).Lsh(big.NewInt(1), 55) // 2.0 * 2^54
 	denominator := new(big.Int).Lsh(big.NewInt(1), 54)
 	values := []struct {
-		name     string
+		name      string
 		numerator *big.Int
-		wantBits uint64
+		wantBits  uint64
 	}{
 		{name: "below lower midpoint", numerator: new(big.Int).Sub(new(big.Int).Set(base), big.NewInt(3)), wantBits: 0x3fffffffffffffff},
 		{name: "at lower midpoint", numerator: new(big.Int).Sub(new(big.Int).Set(base), big.NewInt(2)), wantBits: 0x4000000000000000},
