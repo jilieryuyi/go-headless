@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   314f4fac0..ebf93bb0a  main       -> origin/main
-Updating 314f4fac0..ebf93bb0a
+   cfa593f10..a30cdb841  main       -> origin/main
+Updating cfa593f10..a30cdb841
 Fast-forward
- DEVELOPMENT_PLAN.md | 37 +++++++++++++++++++++++++------------
- font_gvar.go        | 25 +++++++++++++------------
- font_test.go        | 25 +++++++++++++++++++++++++
- 3 files changed, 63 insertions(+), 24 deletions(-)
+ DEVELOPMENT_PLAN.md | 18 ++++++++++++++++--
+ font_gvar.go        |  6 +++++-
+ 2 files changed, 21 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -94,6 +93,6 @@ Fast-forward
 === RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
 --- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	2.776s
+ok  	github.com/jilieryuyi/go-headless	1.325s
 
 ===== exit 0 =====
