@@ -7592,7 +7592,7 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Derive a maximum-slot boundary case using 32,767 positive int32-domain correction terms, one smallest-subnormal residual, and 32,767 matching negative terms.
 - [x] Add a focused regression to the existing `font_test.go` that exercises the 2200-bit accumulator with exactly 65,535 terms and verifies the smallest-subnormal result survives complete cancellation of the large terms.
 - [ ] Run gofmt, the focused maximum-slot test, the focused Stage 4854 integration regression, related variation tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` file and correlate it with the tested commit. Ignore CI.
-- [ ] Review the exact-sum precision bound against the maximum possible term count and contribution magnitude; document the derivation and any remaining assumptions.
+- [x] Review and document the exact-sum precision bound: every finite float64 is an integer multiple of 2^-1074 and has magnitude below 2^1024, so one term spans at most 2,098 binary positions; summing at most 65,535 terms adds at most 16 carry bits, requiring at most 2,114 bits. The 2,200-bit accumulator therefore has an 86-bit margin. This conservative bound covers all finite float64 correction terms; actual ItemVariationStore contributions are additionally bounded by int32 deltas and region scalars in [0,1].
 
 **Status:** IN PROGRESS — boundary regression committed in `font_test.go` as `628d4c135154bfe21001343a0b1258bb7a353a19`; follow-up commit `8415305e3f5c7e15e961925b9caab8e6cf76b10d` tightened each large term to the exact `int32` maximum. Local validation is pending.
 
