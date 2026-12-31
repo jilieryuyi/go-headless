@@ -2002,9 +2002,13 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		sparsePreviousContours, sparseTouchedContours = sparseTouchedContours, sparsePreviousContours
 	}
 	result := GlyphOutline{Contours: make([][]GlyphPoint, len(outline.Contours))}
+	resultPoints := make([]GlyphPoint, len(flat))
 	pointIndex := 0
 	for contourIndex, contour := range outline.Contours {
-		result.Contours[contourIndex] = make([]GlyphPoint, len(contour))
+		contourEnd := pointIndex + len(contour)
+		// Clip capacity at each contour boundary so appending to one contour
+		// cannot overwrite the next contour in the shared backing array.
+		result.Contours[contourIndex] = resultPoints[pointIndex:contourEnd:contourEnd]
 		for i, point := range contour {
 			dx, dy := roundGvarTupleDelta(accumX[pointIndex], compensationX[pointIndex], gvarCorrectionAt(exactCorrectionX.values, pointIndex)), roundGvarTupleDelta(accumY[pointIndex], compensationY[pointIndex], gvarCorrectionAt(exactCorrectionY.values, pointIndex))
 			if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
