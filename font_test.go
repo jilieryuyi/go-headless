@@ -48083,6 +48083,33 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("final contour summary = (%d, %d), next=%d; want (2, 1), next=%d", first, count, next, len(points))
 		}
 	})
+	t.Run("reusable sparse expansion crosses many untouched contours", func(t *testing.T) {
+		const contourCount = 128
+		outline := make([]GlyphPoint, contourCount)
+		ends := make([]int, contourCount)
+		for i := range outline {
+			outline[i] = GlyphPoint{X: i * 10, Y: i * -3}
+			ends[i] = i + 1
+		}
+		tuple := &decodedGvarTupleVariation{
+			points:  []uint16{0, contourCount - 1},
+			xDeltas: []int16{3, 7},
+			yDeltas: []int16{-2, 5},
+		}
+		x, y := make([]int64, contourCount+4), make([]int64, contourCount+4)
+		touched := make([]bool, contourCount+4)
+		active, err := expandGvarSparseTupleDeltasInto(outline, ends, tuple, x, y, touched, nil, nil)
+		if err != nil {
+			t.Fatalf("reusable sparse expansion across contour gap: %v", err)
+		}
+		if !reflect.DeepEqual(active, []int{0, contourCount - 1}) {
+			t.Fatalf("active contours = %v, want [0 %d]", active, contourCount-1)
+		}
+		if x[0] != 3 || y[0] != -2 || x[contourCount-1] != 7 || y[contourCount-1] != 5 {
+			t.Fatalf("explicit endpoint deltas = (%d, %d), (%d, %d); want (3, -2), (7, 5)",
+				x[0], y[0], x[contourCount-1], y[contourCount-1])
+		}
+	})
 	tests := []struct {
 		name    string
 		points  []GlyphPoint
