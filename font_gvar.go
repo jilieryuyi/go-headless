@@ -1020,7 +1020,7 @@ func iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points []GlyphPoin
 			continue
 		}
 		interpolateGvarIUPAnchorInterval(points, true, xDeltas, previous, point)
-		interpolateGvarIUPAnchorInterval(points, false, yDeltas, previous, point)
+		interpolateGvarIUPAnchorIntervalBothAxes(points, xDeltas, yDeltas, previous, point)
 		previous = point
 	}
 	interpolateGvarIUPAnchorIntervalBothAxes(points, xDeltas, yDeltas, previous, firstTouched)
