@@ -595,23 +595,35 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				continue
 			}
 			requestFinished := make(chan struct{})
+			interruptWatcherReady := make(chan struct{})
 			interruptFinished := make(chan struct{})
 			go func() {
 				defer close(interruptFinished)
+				// Resolve every cancellation channel before publishing readiness.
+				// The owner must not enter arbitrary JavaScript until this watcher
+				// has reached its select; otherwise an immediate caller cancellation
+				// can race watcher startup and leave a non-yielding script running
+				// until its independent execution deadline.
+				interruptCtxDone := request.interruptCtx.Done()
+				requestCtxDone := request.ctx.Done()
+				ownerCtxDone := ctx.Done()
+				stopDone := o.stop
+				close(interruptWatcherReady)
 				select {
-				case <-request.interruptCtx.Done():
+				case <-interruptCtxDone:
 					// Observe caller cancellation directly instead of relying on
 					// propagation through a derived execution-deadline context.
 					runtime.Interrupt(request.interruptCtx.Err())
-				case <-request.ctx.Done():
+				case <-requestCtxDone:
 					runtime.Interrupt(request.ctx.Err())
-				case <-ctx.Done():
+				case <-ownerCtxDone:
 					runtime.Interrupt(ctx.Err())
-				case <-o.stop:
+				case <-stopDone:
 					runtime.Interrupt(errPageRuntimeOwnerClosed)
 				case <-requestFinished:
 				}
 			}()
+			<-interruptWatcherReady
 			var value any
 			var err error
 			callbackErr := o.invokeCallbackWhileExecuting(func() {
