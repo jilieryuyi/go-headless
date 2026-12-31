@@ -40018,3 +40018,24 @@ go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|Te
 go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEvents.*|TestPageNetworkEventContext.*|TestPageResourceTask.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*)$' -count=1 -v -timeout=180s
 ```
 
+
+
+## Eval-safe observer registry — context subscription lock consistency — 2027-01-01
+
+- [x] Inspect the latest user root `debug.log` (Blob SHA `16e4014e3cbeab44770d0d00d672778e678601bc`): the observer-dispatch regression, Eval/navigation overlap regression, and both resource-task tracker tests passed. The command's single-dot network/resource patterns did not run the full observer suites.
+- [x] Audit every observer registry access after introducing dedicated locks. Found that `OnNetworkEventContext` and `OnResourceTaskEventContext` still appended observers under `jsMu`, while dispatch and removal accessed the same slices under their dedicated registry mutexes.
+- [x] Change both context-aware registration paths to append under the matching observer mutex, making registration, snapshot, and removal synchronize on one lock per registry.
+- [x] Extend the existing `TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock` regression to register context-bound observers while `jsMu` is held, dispatch both event types, cancel/unregister, and verify callbacks stop. No new test file.
+- [ ] Run `gofmt -w page.go page_pipeline.go page_pipeline_test.go`.
+- [ ] Run the observer lock regression plus all network observer, resource-task observer, resource processor, tracker, and wait API tests using wildcard patterns (not single-dot patterns).
+- [ ] Run `go test -p 1 . -run '^(TestPageNetwork.*|TestPageResourceTask.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*|TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock)$' -count=1 -v -timeout=180s`.
+- [ ] Inspect every root `debug*.log`, correlate the log with the tested source commit, and update this stage from actual local results. Ignore CI results.
+
+**Status:** IMPLEMENTED; local formatting and regression validation pending. The two context subscription paths now use the same dedicated mutexes as dispatch and unregistration.
+
+**Next focused command:**
+
+```bash
+gofmt -w page.go page_pipeline.go page_pipeline_test.go
+go test -p 1 . -run '^(TestPageNetwork.*|TestPageResourceTask.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*|TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock)$' -count=1 -v -timeout=180s
+```

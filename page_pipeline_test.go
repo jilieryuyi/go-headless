@@ -27420,12 +27420,32 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	page.OnResourceTaskEvent(func(ResourceTaskEvent) {
 		resourceTaskCalls.Add(1)
 	})
+	networkCtx, cancelNetwork := context.WithCancel(context.Background())
+	defer cancelNetwork()
+	resourceCtx, cancelResource := context.WithCancel(context.Background())
+	defer cancelResource()
 
-	// Eval owns jsMu for the duration of JavaScript execution. Observer
-	// snapshots must use their dedicated registry locks so resource startup
-	// and the network fetch preflight can proceed without waiting for Eval.
+	// Eval owns jsMu for the duration of JavaScript execution. Both
+	// registration and dispatch must use the dedicated observer locks.
 	page.jsMu.Lock()
 	defer page.jsMu.Unlock()
+
+	registered := make(chan []func(), 1)
+	go func() {
+		removeNetwork := page.OnNetworkEventContext(networkCtx, func(NetworkEvent) {
+			networkCalls.Add(1)
+		})
+		removeResource := page.OnResourceTaskEventContext(resourceCtx, func(ResourceTaskEvent) {
+			resourceTaskCalls.Add(1)
+		})
+		registered <- []func(){removeNetwork, removeResource}
+	}()
+	var unregister []func()
+	select {
+	case unregister = <-registered:
+	case <-time.After(time.Second):
+		t.Fatal("context observer registration blocked behind the Runtime lock")
+	}
 
 	done := make(chan error, 1)
 	go func() {
@@ -27438,7 +27458,6 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 			Request: ResourceRequest{Kind: ResourceKindImage},
 		})
 	}()
-
 	select {
 	case err := <-done:
 		if err != nil {
@@ -27447,10 +27466,25 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	case <-time.After(time.Second):
 		t.Fatal("observer dispatch blocked behind the Runtime lock")
 	}
-	if got := networkCalls.Load(); got != 1 {
-		t.Fatalf("network observer calls = %d, want 1", got)
+	if got := networkCalls.Load(); got != 2 {
+		t.Fatalf("network observer calls = %d, want 2", got)
 	}
-	if got := resourceTaskCalls.Load(); got != 1 {
-		t.Fatalf("resource task observer calls = %d, want 1", got)
+	if got := resourceTaskCalls.Load(); got != 2 {
+		t.Fatalf("resource task observer calls = %d, want 2", got)
+	}
+	cancelNetwork()
+	cancelResource()
+	for _, remove := range unregister {
+		remove()
+	}
+	if err := page.dispatchNetworkEvent(NetworkEvent{Type: NetworkEventRequestStarted}); err != nil {
+		t.Fatalf("dispatch after context cancellation: %v", err)
+	}
+	page.dispatchResourceTaskEvent(ResourceTaskEvent{Type: ResourceTaskEventStarted})
+	if got := networkCalls.Load(); got != 2 {
+		t.Fatalf("network observer ran after cancellation: calls = %d", got)
+	}
+	if got := resourceTaskCalls.Load(); got != 2 {
+		t.Fatalf("resource task observer ran after cancellation: calls = %d", got)
 	}
 }

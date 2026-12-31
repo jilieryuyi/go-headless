@@ -338,9 +338,9 @@ func (p *Page) OnResourceTaskEventContext(ctx context.Context, callback func(Res
 	}
 	observer := &pageResourceTaskObserver{callback: callback}
 	observer.active.Store(true)
-	p.jsMu.Lock()
+	p.resourceTaskObserverMu.Lock()
 	p.onResourceTaskEvent = append(p.onResourceTaskEvent, observer)
-	p.jsMu.Unlock()
+	p.resourceTaskObserverMu.Unlock()
 	var once sync.Once
 	remove := func() {
 		once.Do(func() {

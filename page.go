@@ -5081,9 +5081,9 @@ func (p *Page) OnNetworkEventContext(ctx context.Context, callback func(NetworkE
 	}
 	observer := &pageNetworkObserver{callback: callback}
 	observer.active.Store(true)
-	p.jsMu.Lock()
+	p.networkObserverMu.Lock()
 	p.onNetworkEvent = append(p.onNetworkEvent, observer)
-	p.jsMu.Unlock()
+	p.networkObserverMu.Unlock()
 
 	var once sync.Once
 	remove := func() {
