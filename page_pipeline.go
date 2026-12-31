@@ -294,6 +294,7 @@ func (p *Page) dispatchNetworkEvent(event NetworkEvent) error {
 		callbackEvent.Response = cloneResourceResponse(event.Response)
 		func() {
 			defer func() {
+				closeResourceResponseBody(callbackEvent.Response)
 				if recovered := recover(); recovered != nil {
 					callbackErrors = append(callbackErrors, fmt.Errorf("network hook panicked: %v", recovered))
 				}
