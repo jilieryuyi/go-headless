@@ -48038,6 +48038,22 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			t.Fatalf("capacity without contours = %d, want 0", got)
 		}
 	})
+	t.Run("reusable active contour buffers use disjoint shared storage", func(t *testing.T) {
+		touched, previous := newGvarSparseActiveContourBuffers(3)
+		if cap(touched) != 3 || cap(previous) != 3 {
+			t.Fatalf("buffer capacities = (%d, %d), want (3, 3)", cap(touched), cap(previous))
+		}
+		touched = append(touched, 1, 2)
+		previous = append(previous, 7, 8)
+		touched[0] = 3
+		if !reflect.DeepEqual(touched, []int{3, 2}) || !reflect.DeepEqual(previous, []int{7, 8}) {
+			t.Fatalf("buffer contents overlap or changed unexpectedly: touched=%v previous=%v", touched, previous)
+		}
+		emptyTouched, emptyPrevious := newGvarSparseActiveContourBuffers(0)
+		if len(emptyTouched) != 0 || cap(emptyTouched) != 0 || len(emptyPrevious) != 0 || cap(emptyPrevious) != 0 {
+			t.Fatalf("zero-capacity buffers = (%v/%d, %v/%d), want empty buffers", emptyTouched, cap(emptyTouched), emptyPrevious, cap(emptyPrevious))
+		}
+	})
 	t.Run("sparse contour anchor summary collapses duplicate indices", func(t *testing.T) {
 		points := []uint16{0, 2, 2, 5, 8, 8, 8, 11}
 		first, count := summarizeGvarSparseContourAnchors(points, 2, 9)
