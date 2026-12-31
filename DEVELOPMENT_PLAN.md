@@ -39448,3 +39448,15 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Inspect root `debug*.log` files and correlate their Blob SHA and tested source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending. Implementation commit: `e77f2d1baf1795f31a02ae0a918505c674f8661a`.
+
+## Navigation Stage 3 — cancellation precedence for late child-frame resource responses (2027-01-01)
+
+- [x] Inspect child-frame document and stylesheet fetch ownership boundaries.
+- [x] Check the navigation context immediately after response ownership is established, before document resource observers or stylesheet HTTP-status validation can consume a late response.
+- [x] Add a focused regression where closing the fetcher's snapshotted stylesheet response cancels navigation while returning HTTP 404; assert cancellation is reported instead of the stale HTTP status.
+- [ ] Run the focused late-stylesheet cancellation regression and the existing child-frame CSS-import supersession regression against the implementation commit.
+- [ ] Inspect root `debug.log` and all `debug*.log` files; correlate Blob SHA, execution time, and tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending. This stage closes the response-return/cancellation race without changing fetcher APIs or adding dependencies.
+
+**Acceptance:** A child-frame navigation canceled after a resource fetch has produced its response snapshot must stop before observer notification or HTTP-status handling, release the abandoned response through the existing candidate cleanup path, and return the frame cancellation/supersession classification.

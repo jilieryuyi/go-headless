@@ -27026,6 +27026,81 @@ func TestChildFrameNavigationClassifiesCancellationDuringCSSImportParsing(t *tes
 		t.Fatalf("committed child content = %q, want replacement", got)
 	}
 }
+// cancelOnCloseResourceBody cancels a navigation after fetchResource has
+// snapshotted a response but before it returns control to the frame loader.
+type cancelOnCloseResourceBody struct {
+	io.Reader
+	cancel context.CancelFunc
+	once   sync.Once
+}
+
+func (b *cancelOnCloseResourceBody) Close() error {
+	b.once.Do(b.cancel)
+	return nil
+}
+
+type cancelOnCloseChildFrameFetcher struct {
+	cancel context.CancelFunc
+}
+
+func (f *cancelOnCloseChildFrameFetcher) Fetch(_ context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	payload := []byte("p { color: red; }")
+	status := http.StatusOK
+	var body io.ReadCloser = io.NopCloser(bytes.NewReader(payload))
+	if request.Kind == ResourceKindStylesheet {
+		status = http.StatusNotFound
+		body = &cancelOnCloseResourceBody{Reader: bytes.NewReader(payload), cancel: f.cancel}
+	}
+	if int64(len(payload)) > maxBytes || !budget.Reserve(int64(len(payload))) {
+		return nil, errResourceBudgetExceeded
+	}
+	header := make(http.Header)
+	return &ResourceResponse{
+		Request: request, FinalURL: cloneURL(request.URL), StatusCode: status,
+		Header: header, Body: payload,
+		Response: &http.Response{StatusCode: status, Header: cloneHTTPHeader(header), Body: body},
+	}, nil
+}
+
+// TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus verifies
+// cancellation is not misreported as an HTTP error when a fetcher returns a
+// completed non-success response at the same time the navigation is canceled.
+func TestChildFrameNavigationCancellationWinsOverLateStylesheetStatus(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/parent" {
+			_, _ = io.WriteString(w, "<html><body><iframe></iframe></body></html>")
+			return
+		}
+		_, _ = io.WriteString(w, "<html><head><link rel=\"stylesheet\" href=\"/root.css\"></head><body>child</body></html>")
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	child := page.MainFrame().Children()[0]
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	page.pipeline.fetcher = &cancelOnCloseChildFrameFetcher{cancel: cancel}
+
+	err = child.Navigate(ctx, server.URL+"/child")
+	if err == nil || !strings.Contains(err.Error(), "frame navigation canceled") {
+		t.Fatalf("child navigation error = %v, want frame navigation cancellation", err)
+	}
+	if strings.Contains(err.Error(), "unexpected HTTP status") {
+		t.Fatalf("child navigation reported stale HTTP status instead of cancellation: %v", err)
+	}
+}
+
 func TestChildFrameNavigationFromOnRequestSupersedesDispatch(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

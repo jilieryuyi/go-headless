@@ -1108,6 +1108,11 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			closeResourceResponses(childResources)
 		}
 	}()
+	// A fetcher may return a response after its navigation context was canceled.
+	// Stop before notifying observers or processing stale document data.
+	if err := navigationCtx.Err(); err != nil {
+		return frameNavigationCancellationError(err)
+	}
 	finalURL := parsed
 	if resource.FinalURL != nil {
 		finalURL = resource.FinalURL
@@ -1175,6 +1180,11 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		// Track ownership immediately: parsing, import expansion, or observer
 		// callbacks below may fail before this stylesheet becomes usable.
 		childResources = append(childResources, loaded)
+		// fetchResource can finish its response snapshot just as navigation is
+		// canceled. Cancellation takes precedence over a stale HTTP status.
+		if err := navigationCtx.Err(); err != nil {
+			return frameNavigationCancellationError(err)
+		}
 		if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
 			return fmt.Errorf("goheadless: load child frame stylesheet %s: unexpected HTTP status %d", stylesheet.URL.Redacted(), loaded.StatusCode)
 		}
