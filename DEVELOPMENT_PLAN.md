@@ -8416,3 +8416,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Inspect the next root-level `debug*.log` and correlate the pulled commit with `5b3737e`; ignore CI.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This stage removes redundant scalar evaluation for adjacent tuples with identical support-region metadata. It is a CPU-work optimization and is not claimed to resolve the observed four-allocation growth; that regression remains open until measured by the focused test.
+
+
+## Font Stage 4914 — correct the sparse GVAR allocation regression measurement (2026-12-31)
+
+- [x] Inspect the only root-level matching log, `debug.log` (Blob SHA `fa5016c26943e4e631cc4606fe8b035ec3d663f6`); the runner reports `git pull` as already up to date, so the test run includes the Stage 4913 code.
+- [x] Confirm the correctness cases pass but the allocation assertion reports 11 allocations for one tuple versus 15 for eight.
+- [x] Trace the measurement asymmetry: the one-tuple callback discarded the returned outline and phantom deltas, while the eight-tuple callback performed `reflect.DeepEqual` and phantom comparisons inside the measured closure. The four-allocation difference therefore included test assertion work and did not isolate production allocations.
+- [x] Change both measured closures to perform only the same production function call and assign its results; validate errors and expected geometry after measurement.
+- [x] Preserve correctness checks for both one-tuple and eight-tuple outputs, including phantom-point deltas.
+- [ ] Run gofmt on `font_test.go`.
+- [ ] Run the focused sparse GVAR allocation and correctness tests against test commit `d624b0b`.
+- [ ] Inspect the next root-level `debug*.log` and correlate the pulled commit with `d624b0b`. Ignore CI.
+
+**Status:** TEST MEASUREMENT CORRECTED; LOCAL VALIDATION PENDING. The prior 11-versus-15 result was not a valid production allocation comparison because the measured closures performed different work. No production allocation regression is confirmed by that result. The corrected test now measures equivalent function-call closures and checks both outputs outside the measurement window.
