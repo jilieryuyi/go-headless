@@ -9574,3 +9574,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. Production commit `678b055b21c97d0e5aca0ea47cd87093beba7a28` coalesces consecutive active contour ranges before clearing X/Y workspaces. Regression commit `c41bb704152278e165e4a2da4436ef8259020d1e` verifies adjacent-contour reset behavior, including untouched contours and touched flags. Formatting and focused verification are pending.
 
 **Acceptance:** Consecutive previous active contours are cleared through one contiguous range per run, separated runs remain independent, and the next sparse tuple produces the same IUP deltas and touched flags as individual contour resets.
+
+**Latest log reconciliation (2026-12-31):** Root `debug.log` Blob SHA `9dbe7210071943c7a6a28c5f73a94db68042b9cf`, runner commit `21d920a0ee1ed845c6e5e5ab18eb0571a834e848`, pulled `main` through `8f95f8e40c039e2661fa016b2c843155de793d8d` before testing. It ran `gofmt -w font_gvar.go font_test.go` successfully and the exact `TestOpenTypeGvarTupleDeltaExpansion` selector, but the test failed in two touched-flag assertions: the new adjacent-contour test expected IUP-interpolated points to be marked touched, and an existing phantom-only reset test made the same incorrect assumption. IUP leaves `touched` true only for explicit sparse anchors; interpolated points remain false. The Stage 4990 late-contour test and capacity test themselves passed in this run. Stages 4989–4991 remain **IN_PROGRESS** until the corrected full focused test passes. Ignore `go vet` and all CI results.
+
+## Font Stage 4992 — clear contiguous sparse-anchor touched flags in ranges (2026-12-31)
+
+- [x] Replace per-anchor touched-flag writes with range clears for consecutive unique sparse anchor indices, retaining duplicate suppression and stopping before phantom points.
+- [x] Keep disjoint anchor runs separate so untouched gaps are never cleared accidentally.
+- [x] Add a regression in the existing `TestOpenTypeGvarTupleDeltaExpansion` covering duplicate anchors inside a contiguous run, followed by a second tuple and IUP.
+- [ ] Run gofmt and the focused `TestOpenTypeGvarTupleDeltaExpansion` test, then reconcile all root-level `debug*.log` with the tested commit.
+
+**Status:** IN PROGRESS. Production commit `daf0d04e5697a0142557f59ea8e0e1b7cc3e52c9` coalesces consecutive previous explicit-anchor indices into `clear(touched[start:end])` operations. Regression commit `118ae4fdbeb242367b9da291f426c19bf8ee0238` checks that duplicate and contiguous anchors are reset without leaving stale flags or deltas. Formatting and focused verification are pending.
+
+**Acceptance:** The optimized reset clears every previous explicit anchor flag exactly as before, leaves gaps and phantom flags governed by their existing reset paths, and preserves the next tuple's IUP result.
