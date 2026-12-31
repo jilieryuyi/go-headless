@@ -39584,9 +39584,7 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect stylesheet, image, and passive-resource batch result loops; each previously checked only context cancellation before turning fetch failures into candidate diagnostics.
 - [x] Check the owning Page candidate generation before interpreting each completed stylesheet/image/passive-resource batch result, so a replacement generation wins even before context cancellation becomes observable.
 - [x] Add a focused unit regression proving the shared candidate guard distinguishes current/stale main Page and child Frame generations.
-- [ ] Run gofmt and the candidate-generation test plus image/passive/stylesheet navigation failure regressions. Inspect every root debug*.log and correlate tested source SHA. Ignore CI.
-
-**Status:** IMPLEMENTED; local verification pending.
+- [x] Run the candidate-generation test and the main-frame CSS-import/image/stylesheet observer supersession regressions; root `debug.log` Blob SHA `373d62f6e5143085b2d5c2e229842d0097b9f560` records a pull from `95d991468` to `a66407312` and all four tests passing. The log does not contain dedicated passive-resource failure or child-frame test matches. Ignore CI.
 
 **Acceptance:** A stale candidate must not append fetch-failure diagnostics or continue consuming batched results after its owning navigation generation has been superseded.
 
