@@ -41,9 +41,9 @@ type pageRuntimeHostCompletion struct {
 }
 
 type pageRuntimeOwnerRequest struct {
-	ctx        context.Context
-	interruptCtx context.Context
-	generation uint64
+	ctx           context.Context
+	interruptCtx  context.Context
+	generation    uint64
 	run        func(*headlessjs.Runtime) (any, error)
 	result     chan pageRuntimeOwnerResult
 }
