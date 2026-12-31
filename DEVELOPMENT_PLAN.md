@@ -8266,6 +8266,6 @@ Correction test commit: `17f474b0fe959922cc6b8b41d16da03b771b5fd0`.
 - [ ] Run the sparse allocation/application regression and focused tuple/IUP tests.
 - [ ] Inspect fresh root-level `debug*.log` output and correlate the test run with the production/test commits. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Stage 4905 remains LOCAL VALIDATION PENDING because the available log did not execute its new allocation regression. Stage 4906 reuses three point-domain scratch buffers across sparse tuples and accumulates their interpolated deltas directly into the compensated accumulators. Production, regression-test, and plan commits will be recorded after the sequential updates complete.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Stage 4905 remains LOCAL VALIDATION PENDING because the available log did not execute its new allocation regression. Stage 4906 reuses three point-domain scratch buffers across sparse tuples and accumulates their interpolated deltas directly into the compensated accumulators. Production commit: `6d29850085d93c3cd88c2132d3f4534cb577115a`; regression-test commits: `407729786a22c5f9ec2185d3696268ffba71f7a6` and `ac62bdb115a4752b3d22365e59c7798b0e058a99`.
 
 **Acceptance:** Active sparse tuple count no longer increases point-domain scratch/result allocations, while sparse duplicate accumulation, IUP interpolation, phantom deltas, tuple order, and existing rounding behavior remain intact.
