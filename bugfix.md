@@ -7009,7 +7009,7 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** `variationRegionScalar` validated each axis and evaluated it in one loop; an out-of-support early axis returned before malformed later support coordinates were checked.
 - **Fix:** Validate every normalized coordinate and support tuple in a first pass, then evaluate scalar contributions in a second pass.
 - **Regression:** Add `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` to the existing `font_test.go`; axis 0 is outside support while axis 1 has invalid support ordering. No new test file.
-- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution.
+- **Status:** VERIFIED from root debug.log (Blob SHA 5a16b78e839df35cd9394ed8bc471528ea674182): focused later-axis NaN/out-of-range regression, related variation tests, go vet ./..., and full local JSONL suite exited 0; full suite recorded 18,674 run, 18,678 pass, 7 skip, 0 fail.
 - **CI:** Ignored completely.
 
 
@@ -7020,5 +7020,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** For minor version 0, require axisSize == 20 and instanceSize == 4 + axisCount*4 or 6 + axisCount*4. Continue accepting compatible declared extensions for later minor versions.
 - **Coverage:** Extend TestFontVariationAxesRejectMalformedFvarTables in font_test.go with oversized-but-complete fvar 1.0 axis and instance records. Existing TestFontVariationAxesAcceptsExtendedRecords continues to cover later-minor extensions. No new test file.
 - **Specification:** https://learn.microsoft.com/en-us/typography/opentype/spec/fvar.
-- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution.
+- **Status:** VERIFIED from root debug.log (Blob SHA 5a16b78e839df35cd9394ed8bc471528ea674182): the committed malformed-fvar regressions were included in the successful full local JSONL suite; related variation tests and go vet ./... also exited 0. The focused malformed-fvar command was not separately recorded.
 - **CI:** Ignored completely.

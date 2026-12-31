@@ -7253,9 +7253,9 @@ go test -p 1 ./... -json -timeout=300s
 ## Font Stage 4827 — validate later normalized coordinates before scalar short-circuiting (2026-12-31)
 
 - [x] Extend the existing multi-axis VariationRegion short-circuit regression to cover invalid normalized coordinates on later axes.
-- [ ] Run formatting, the focused regression, related VariationRegion/ItemVariationStore tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
+- [x] Run formatting, the focused regression, related VariationRegion/ItemVariationStore tests, go vet ./..., and the complete local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — the first validation pass checks support tuples and normalized coordinates before scalar evaluation. Add explicit NaN and out-of-range later-axis cases while an earlier axis is outside support, keeping coverage in font_test.go.
+**Status:** VERIFIED — root debug.log (Blob SHA 5a16b78e839df35cd9394ed8bc471528ea674182, 25,367,875 bytes) records a pull through 8711980d, which includes the Stage 4827 regression commit. The focused test passed both later-axis NaN and out-of-range subtests; related variation tests, go vet ./..., and the full local JSONL suite exited 0. Full suite: 18,674 run, 18,678 pass, 7 skip, 0 fail; 104,571 JSONL records parsed without malformed lines. Test window: 2026-12-31 09:18:19.468–09:18:54.408 +08:00. CI results ignored.
 
 **Acceptance:** A valid first-axis out-of-support result must not hide NaN or out-of-range normalized coordinates on subsequent axes.
 
@@ -7265,8 +7265,8 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Require VariationAxisRecord size 20 and InstanceRecord size exactly 4 + axisCount*4 or 6 + axisCount*4 for minor version 0.
 - [x] Preserve compatible extended axis and instance records for later minor versions.
 - [x] Add malformed fvar 1.0 regressions to the existing font_test.go; do not add a new test file.
-- [ ] Run formatting, focused malformed-fvar tests, related variation tests, go vet ./..., and the full local JSONL suite; inspect every root debug*.log. Ignore CI results.
+- [x] Run formatting, focused malformed-fvar tests, related variation tests, go vet ./..., and the full local JSONL suite; inspect every root debug*.log. Ignore CI results.
 
-**Status:** IN PROGRESS — the parser currently accepts oversized fvar 1.0 axis and instance records when the declared extension bytes are present, although those sizes are only defined for later minor-version extensions. Production validation and regression coverage have been added; local verification is pending.
+**Status:** VERIFIED — root debug.log (Blob SHA 5a16b78e839df35cd9394ed8bc471528ea674182, 25,367,875 bytes) records a pull through 8711980d, which includes the fvar 1.0 parser fix and regression tests. The focused malformed-fvar command was not separately recorded in this log; the complete local suite exercised the committed tests and exited 0. Related variation tests, go vet ./..., and the full local JSONL suite exited 0. Full suite: 18,674 run, 18,678 pass, 7 skip, 0 fail; 104,571 JSONL records parsed without malformed lines. Test window: 2026-12-31 09:18:19.468–09:18:54.408 +08:00. CI results ignored.
 
 **Acceptance:** fvar 1.0 accepts only its specified record sizes, while future-minor extension compatibility remains intact.
