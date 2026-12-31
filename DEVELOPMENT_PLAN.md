@@ -9621,3 +9621,6 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN PROGRESS. Production commit `7ce07f092d4da0cc9be5e5d87859ed4db6c06a6b` adds `summarizeGvarSparseContourAnchorsFromCursor` and removes the repeated lower-bound-by-linear-scan prelude from the active-contour loop. Test commit `274de4c07fda8a4189377b10f84c8f522dc2a449` covers successive contour windows, duplicate anchors, and a cursor that advances across gaps. Formatting and focused verification are pending.
 
 **Acceptance:** The active-contour caller uses a cursor positioned at the current contour start without a redundant seek loop, while the general helper retains its defensive behavior for arbitrary starting positions; anchor summaries and returned cursor positions remain identical.
+
+**Implementation reconciliation (2026-12-31):** The reusable sparse expansion path still called the defensive `summarizeGvarSparseContourAnchorsFrom` wrapper, so the positioned-cursor optimization was not applied on that hot path. The caller now invokes `summarizeGvarSparseContourAnchorsFromCursor` directly; its monotonically increasing active-contour traversal preserves the required cursor invariant. Fresh focused verification against the production commit is pending.
+
