@@ -76200,7 +76200,6 @@ func TestOpenTypeGvarTuplePayloadExtentPreservesSource(t *testing.T) {
 	})
 }
 
-
 func TestItemVariationStorePreservesSecondLevelResidualAcrossCancellation(t *testing.T) {
 	const baseSlots = 32769
 	const maxDelta = int32(1<<31 - 1)
