@@ -14165,6 +14165,47 @@ func TestFontVariationAxesAcceptsExtendedRecords(t *testing.T) {
 	if len(axes) != 1 || axes[0].Tag != "wght" || axes[0].NameID != 256 {
 		t.Fatalf("unexpected parsed axes: %+v", axes)
 	}
+
+	// A later minor version may append a one-byte extension to the
+	// coordinate-only InstanceRecord form. This size is ambiguous with a
+	// truncated PostScriptNameID in fvar 1.0, but valid as a future extension.
+	future := make([]byte, 16+20+9)
+	binary.BigEndian.PutUint16(future[0:], 1)
+	binary.BigEndian.PutUint16(future[2:], 1)
+	binary.BigEndian.PutUint16(future[4:], 16)
+	binary.BigEndian.PutUint16(future[6:], 2)
+	binary.BigEndian.PutUint16(future[8:], 1)
+	binary.BigEndian.PutUint16(future[10:], 20)
+	binary.BigEndian.PutUint16(future[12:], 1)
+	binary.BigEndian.PutUint16(future[14:], 9) // header + coordinate + extension byte
+	axis = future[16:36]
+	copy(axis, "wght")
+	binary.BigEndian.PutUint32(axis[4:], uint32(int32(100*65536)))
+	binary.BigEndian.PutUint32(axis[8:], uint32(int32(400*65536)))
+	binary.BigEndian.PutUint32(axis[12:], uint32(int32(900*65536)))
+	binary.BigEndian.PutUint16(axis[18:], 256)
+	instance = future[36:]
+	binary.BigEndian.PutUint16(instance[0:], 2)
+	binary.BigEndian.PutUint32(instance[4:], uint32(int32(400*65536)))
+	instance[8] = 0xa5 // Future minor-version extension byte.
+
+	fontData = make([]byte, 28)
+	copy(fontData, "OTTO")
+	binary.BigEndian.PutUint16(fontData[4:], 1)
+	copy(fontData[12:], "fvar")
+	binary.BigEndian.PutUint32(fontData[20:], 28)
+	binary.BigEndian.PutUint32(fontData[24:], uint32(len(future)))
+	fontData = append(fontData, future...)
+	font, err = ParseFontContainer(fontData)
+	if err != nil {
+		t.Fatalf("parse future-minor fvar fixture: %v", err)
+	}
+	if axes, err = font.VariationAxes(); err != nil {
+		t.Fatalf("parse one-byte future instance extension: %v", err)
+	}
+	if len(axes) != 1 || axes[0].Tag != "wght" {
+		t.Fatalf("future-minor fvar axes = %+v; want one wght axis", axes)
+	}
 }
 
 func TestOpenTypeFeatureVariationsRejectsOffsetsIntoHeaderAndRecords(t *testing.T) {
