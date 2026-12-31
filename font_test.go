@@ -78801,3 +78801,23 @@ func TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain(t *testing.
 		})
 	}
 }
+
+
+// TestGvarSparseContourAnchorCursor verifies that the positioned-cursor helper
+// consumes only the current contour's sorted sparse anchors and leaves the
+// cursor at the first point belonging to a later contour.
+func TestGvarSparseContourAnchorCursor(t *testing.T) {
+	points := []uint16{1, 1, 4, 7, 7, 11, 15}
+	first, count, cursor := summarizeGvarSparseContourAnchorsFromCursor(points, 2, 2, 6)
+	if first != 2 || count != 1 || cursor != 3 {
+		t.Fatalf("first contour summary = (%d, %d, %d), want (2, 1, 3)", first, count, cursor)
+	}
+	first, count, cursor = summarizeGvarSparseContourAnchorsFromCursor(points, cursor, 6, 10)
+	if first != 1 || count != 1 || cursor != 5 {
+		t.Fatalf("second contour summary = (%d, %d, %d), want (1, 1, 5)", first, count, cursor)
+	}
+	first, count, cursor = summarizeGvarSparseContourAnchorsFromCursor(points, cursor, 10, 14)
+	if first != 1 || count != 1 || cursor != 6 {
+		t.Fatalf("third contour summary = (%d, %d, %d), want (1, 1, 6)", first, count, cursor)
+	}
+}
