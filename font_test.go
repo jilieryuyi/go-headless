@@ -34208,6 +34208,28 @@ func TestNormalizeVariationCoordinatesAppliesAvar2CrossAxisDelta(t *testing.T) {
 	}
 }
 
+func TestNormalizeVariationCoordinatesAvar2RoundsDeltasToF2DOT14(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		delta int16
+		want  float64
+	}{
+		{name: "positive half unit rounds away from zero", delta: 1, want: 0.5 + 1.0/16384},
+		{name: "negative half unit rounds away from zero", delta: -1, want: 0.5 - 1.0/16384},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildAvarNormalizationTestFont(makeAvar2Table(tc.delta, true))
+			coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 150})
+			if err != nil {
+				t.Fatalf("normalize avar 2.0 coordinate: %v", err)
+			}
+			if got := coordinates["wght"]; math.Abs(got-tc.want) > 1e-12 {
+				t.Fatalf("avar 2.0 mapped wght coordinate = %.12f, want %.12f", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2Format1AxisIndexMapCannotOverlapStore(t *testing.T) {
 	data := makeAvar2Table(8192, true)
 	// Keep only one physical entry before the store but declare two entries.
