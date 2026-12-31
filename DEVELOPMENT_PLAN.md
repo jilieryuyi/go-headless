@@ -7423,6 +7423,18 @@ go test -p 1 ./... -json -timeout=300s
 - [ ] Assert the zero-contribution slot does not affect the sum and an intermediate accumulated result of exactly zero does not terminate evaluation; expected final delta is 6.
 - [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — regression added to existing `font_test.go` in code commit `3ee4143cf651911acfa26a6b045fe59e505d6175`. Local validation pending. No production code or new test file was added; CI ignored.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `d2c88a93be745d43135fef8d43ba19964fa29a3e`, 25,532,682 bytes). The log records checkout fast-forward from `dd7fbc0f7` to tested plan commit `bdf48afee`, including Stage 4841 code commit `3ee4143cf651911acfa26a6b045fe59e505d6175`. Gofmt, focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, `go vet ./...`, and the full JSONL suite all exited 0. The focused test explicitly passed `zero_intermediate_sum_does_not_stop_later_active_regions`; the related test pass was also recorded in JSONL. Full suite: 18,699 run events, 18,703 pass events (including package-level PASS events), 7 skips, 0 failures, 0 malformed JSONL records. Test window: 2026-12-31 10:24:47.130–10:25:23.393 +08:00. No production code or new test file was added; CI ignored.
 
 **Acceptance:** ItemVariationStore evaluation must continue iterating after the accumulated delta returns to zero; later active regions still contribute, while zero-scalar regions contribute nothing.
+
+
+## Font Stage 4842 — accumulate repeated ItemVariationStore region indices (2026-12-31)
+
+- [ ] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; do not create another test file.
+- [ ] Add a row containing the same valid RegionIndex twice, with distinct deltas and a fractional region scalar.
+- [ ] Assert each slot contributes independently; for scalar 0.5 and deltas 8 and 4, the expected total is 6.
+- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it to the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — added `repeated region indices accumulate each delta slot` to the existing ItemVariationStore regression test in code commit `38abbe56ea4468262d6052b5e576352f0cb7233d`. Local validation pending. No production code or new test file was added; CI ignored.
+
+**Acceptance:** Repeated RegionIndex entries are evaluated independently and all their delta-slot contributions are included in the accumulated result.
