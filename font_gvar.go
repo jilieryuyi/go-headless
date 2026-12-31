@@ -2057,6 +2057,17 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	for _, contour := range outline.Contours {
 		flatOffset += copy(flat[flatOffset:], contour)
 	}
+	// Keep the four-slot accumulator only when every tuple is sparse and
+	// begins in the phantom domain. Mixed outline/phantom tuple sequences
+	// must use the glyph-wide domain regardless of tuple order.
+	compactPhantomOnly := len(tuples) > 0
+	for i := range tuples {
+		tuple := &tuples[i]
+		if tuple.allPoints || len(tuple.points) == 0 || int(tuple.points[0]) < pointCount {
+			compactPhantomOnly = false
+			break
+		}
+	}
 	var accumX, accumY, compensationX, compensationY []float64
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	compactPhantomAccumulators := false
@@ -2140,13 +2151,20 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 					continue
 				}
 				if accumX == nil {
-					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(4)
+					accumulatorPointCount := len(flat) + 4
+					if compactPhantomOnly {
+						accumulatorPointCount = 4
+						compactPhantomAccumulators = true
+					}
+					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(accumulatorPointCount)
 				}
-				compactPhantomAccumulators = true
 				// Sparse point numbers use the glyph-wide domain (outline
-				// points followed by four phantom points), while these compact
-				// accumulators contain only the phantom-point domain.
-				accumulatorPoint := point - len(flat)
+				// points followed by four phantom points). Only a sequence
+				// proven phantom-only can use the compact local domain.
+				accumulatorPoint := point
+				if compactPhantomAccumulators {
+					accumulatorPoint -= len(flat)
+				}
 				if dx != 0 {
 					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, accumulatorPoint, dx, scalar)
 				}
