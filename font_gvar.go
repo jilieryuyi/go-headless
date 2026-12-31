@@ -2145,19 +2145,21 @@ func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contour
 		// tuples concentrated in late contours do not scan every preceding
 		// contour merely to establish their initial cursor.
 		contourSearchStart := gvarFirstContourEndingAfter(contourEnds, firstOutlinePoint)
-		previousPoint := -1
 		previousContour := -1
-		for _, encodedPoint := range tuple.points {
+		for pointIndex := 0; pointIndex < len(tuple.points); {
+			encodedPoint := tuple.points[pointIndex]
 			point := int(encodedPoint)
 			// Sparse point indices are sorted. The phantom suffix cannot
 			// activate contours, so it is outside this capacity calculation.
 			if point >= outlinePointCount {
 				break
 			}
-			if point == previousPoint {
-				continue
+			// Consume a duplicate-anchor run as one unit. Duplicates cannot
+			// increase active-contour capacity, so avoid converting and
+			// classifying each repeated entry in the outer contour walk.
+			for pointIndex < len(tuple.points) && tuple.points[pointIndex] == encodedPoint {
+				pointIndex++
 			}
-			previousPoint = point
 			for contourSearchStart < len(contourEnds) && point >= contourEnds[contourSearchStart] {
 				contourSearchStart++
 			}
