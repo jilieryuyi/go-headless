@@ -1177,6 +1177,9 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		}
 		return result, nil
 	}
+	if len(tuple.points) > maxGvarDecodedValues {
+		return nil, errors.New("goheadless: sparse gvar tuple point count exceeds allocation budget")
+	}
 	if outlineCount == 0 {
 		if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
 			return nil, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
