@@ -6,19 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d7d51a7f8..3023a4ce5  main       -> origin/main
-Updating d7d51a7f8..3023a4ce5
+   fb85772e7..d099644fd  main       -> origin/main
+Updating fb85772e7..d099644fd
 Fast-forward
- DEVELOPMENT_PLAN.md | 13 ++++++++++++-
- page.go             |  3 +--
- 2 files changed, 13 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md | 20 ++++++++++++++------
+ browser_test.go     | 35 +++++++++++++++++++++++++++++++++++
+ page_lifecycle.go   |  7 +++++++
+ 3 files changed, 56 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run TestPageLifecycleObserverContextCancellationUnregisters -count=1 -v -timeout=180s =====
-=== RUN   TestPageLifecycleObserverContextCancellationUnregisters
---- PASS: TestPageLifecycleObserverContextCancellationUnregisters (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run TestPageLifecycleObserverRegistrationAfterClosedIsIgnored -count=1 -v -timeout=180s =====
+=== RUN   TestPageLifecycleObserverRegistrationAfterClosedIsIgnored
+--- PASS: TestPageLifecycleObserverRegistrationAfterClosedIsIgnored (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.086s
+ok  	github.com/jilieryuyi/go-headless	0.075s
 
 ===== exit 0 =====
