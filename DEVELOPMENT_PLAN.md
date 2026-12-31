@@ -39098,9 +39098,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Cancel the Page context as soon as Close publishes PageLifecycleClosing, before Runtime and frame teardown; caller-owned background work and custom resource tasks can stop promptly even when no navigation is active.
 - [x] Keep the context read-only to callers and return nil for a nil Page; child frames share their owning Page's lifetime boundary.
 - [x] Add coverage to the existing browser_test.go for context identity, pre-close liveness, and cancellation on Close.
-- [ ] Run focused lifecycle context and shutdown regressions; inspect all root debug*.log and correlate feedback with the exact main commit. Ignore CI.
+- [x] Run focused lifecycle context and shutdown regressions; inspect all root debug*.log and correlate feedback with the exact main commit. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. Page.Context is an explicit cancellation boundary for work owned by a Page, complementing per-navigation contexts used internally by the resource loader.
+**Status:** IMPLEMENTED AND FOCUSED-TESTED. The 2027-01-01 feedback log pulled commit 35a31f48 and all five targeted lifecycle/context tests passed.
 
 
 ## Page Lifecycle Stage 2Y — bind navigation tasks to Page lifetime (2027-01-01)
@@ -39108,6 +39108,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add one shared Page task-context constructor that combines caller cancellation with Page lifetime cancellation and unregisters its cancellation hook when the operation ends.
 - [x] Use the combined context for top-level and child-frame navigations, ensuring child-frame document, stylesheet, import, image, and script fetches inherit the same Page shutdown boundary.
 - [x] Add focused cancellation coverage to the existing browser_test.go; do not create a new test file.
-- [ ] Run focused Page context, task cancellation, navigation cancellation, and child-frame regressions against this source revision; inspect all root debug*.log and correlate the log with the exact commit. Ignore CI.
+- [x] Run focused Page context, task cancellation, navigation cancellation, and child-frame regressions against this source revision; inspect all root debug*.log and correlate the log with the exact commit. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. The Page lifetime context now acts as a parent cancellation boundary for both main-frame and child-frame navigation transactions. Caller cancellation and navigation supersession remain intact, while completed transactions unregister their Page cancellation callback.
+**Status:** IMPLEMENTED AND FOCUSED-TESTED. The 2027-01-01 feedback log pulled commit 35a31f48 and all five targeted lifecycle/context tests passed. Caller cancellation and navigation supersession remain intact, while completed transactions unregister their Page cancellation callback.
+
+
+## Resource Loading Stage 2Z — Page.Close cancels active resource transports (2027-01-01)
+
+- [x] Exercise the real navigation-to-HTTP transport path rather than testing only the task Context in isolation.
+- [x] Verify Page.Close cancels a blocked in-flight document request, the transport observes request-context cancellation, and Navigate returns without committing after shutdown.
+- [x] Make newTaskContext immediately return canceled when the Page lifetime has already ended, closing the late-registration window.
+- [ ] Run the focused Page.Close resource cancellation regression plus existing navigation cancellation and lifecycle tests; inspect all root debug*.log and correlate the result with the exact source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. This closes the integration gap between the Page-owned lifetime context and the actual network transport boundary.
