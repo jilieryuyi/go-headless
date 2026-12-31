@@ -1104,6 +1104,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		URL: parsed, Kind: ResourceKindDocument, Initiator: "frame-navigation",
 		Method: http.MethodGet, Header: headers,
 	}, maxDocumentBytes, budget)
+	if err := checkFrameNavigation(); err != nil {
+		return err
+	}
 	if err != nil {
 		if navigationCtx.Err() != nil {
 			return frameNavigationCancellationError(navigationCtx.Err())
@@ -1132,6 +1135,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 	docHeaders := make(http.Header)
 	docHeaders.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
 	page.notifyLoadedFrameResource(resource, parsed, docHeaders, f, sequence)
+	if err := checkFrameNavigation(); err != nil {
+		return err
+	}
 	if err := navigationCtx.Err(); err != nil {
 		return frameNavigationCancellationError(err)
 	}
@@ -1140,6 +1146,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		parser = html5DocumentParser{}
 	}
 	doc, err := parser.Parse(navigationCtx, strings.NewReader(string(resource.Body)))
+	if err := checkFrameNavigation(); err != nil {
+		return err
+	}
 	if err != nil {
 		if navigationCtx.Err() != nil {
 			return frameNavigationCancellationError(navigationCtx.Err())
@@ -1180,6 +1189,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			Method: http.MethodGet, Header: http.Header{"Accept": []string{"text/css,*/*;q=0.1"}},
 		}
 		loaded, fetchErr := fetchResource(navigationCtx, page.pipeline.fetcher, request, stylesheetLimit, budget)
+		if err := checkFrameNavigation(); err != nil {
+			return err
+		}
 		if fetchErr != nil {
 			if navigationCtx.Err() != nil {
 				return frameNavigationCancellationError(navigationCtx.Err())
@@ -1429,6 +1441,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		imageResults := fetchResourceBatch(navigationCtx, page.pipeline.fetcher, imageFetchRequests, imageLimit, budget)
 		defer closeResourceFetchResults(imageResults)
 		for index, result := range imageResults {
+			if err := checkFrameNavigation(); err != nil {
+				return err
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return frameNavigationCancellationError(err)
 			}
@@ -1445,6 +1460,9 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			childResources = append(childResources, loaded)
 			imageResults[index].response = nil
 			page.notifyLoadedFrameResource(loaded, imageURL, imageFetchRequests[index].Header, f, sequence)
+			if err := checkFrameNavigation(); err != nil {
+				return err
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return frameNavigationCancellationError(err)
 			}
