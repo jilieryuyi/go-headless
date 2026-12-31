@@ -77581,7 +77581,7 @@ func TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage(t *testin
 
 
 func TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage(t *testing.T) {
-	outline := GlyphOutline{Contours: [][]GlyphPoint{{ 
+	outline := GlyphOutline{Contours: [][]GlyphPoint{{
 		{X: 0, Y: 0, OnCurve: true},
 		{X: 10, Y: 10, OnCurve: true},
 	}}}
@@ -77618,8 +77618,8 @@ func TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage(t *testing.T
 			t.Fatalf("multiple sparse tuple outline = %#v, want %#v", got, want)
 		}
 		wantPhantom := [4]GlyphPoint{{X: 24, Y: -24}}
-		if phantom[0] != wantPhantom[0] {
-			t.Fatalf("multiple sparse tuple first phantom delta = %#v, want %#v", phantom[0], wantPhantom[0])
+		if phantom != wantPhantom {
+			t.Fatalf("multiple sparse tuple phantom deltas = %#v, want %#v", phantom, wantPhantom)
 		}
 	})
 	if manyAllocs != oneAllocs {
