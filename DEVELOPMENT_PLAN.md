@@ -8403,3 +8403,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Inspect the next root-level `debug*.log` and correlate its pull SHA with this production commit. Ignore CI.
 
 **Status:** PARTIALLY VALIDATED; ALLOCATION REGRESSION OPEN. Stage 4912's sparse contour discovery and IUP correctness are supported by the current focused test output, but the one-versus-eight allocation criterion remains failed. The follow-up no-op IUP fast path is a production hot-path optimization only; it is not represented as a fix for the four-allocation growth.
+
+
+## Font Stage 4913 — reuse adjacent identical GVAR support-region scalars (2026-12-31)
+
+- [x] Inspect the only root-level matching log, `debug.log` (Blob SHA `90fcdf17b3d9faec21b63cea0f0072efb71f0a10`); its pull ends at `c695ee4`, so it validates the preceding IUP fast-path commit `f37a027`, not this stage.
+- [x] Confirm sparse tuple expansion, shared multi-tuple IUP, and contour-isolation tests pass; sparse allocation regression remains 11 allocations for one tuple versus 15 for eight.
+- [x] Add a no-allocation comparison for adjacent decoded tuple support regions and reuse the previous scalar when peak/start/end/intermediate-region metadata match exactly.
+- [x] Keep tuple point/delta payloads independent; scalar reuse does not share or mutate decoded tuple data.
+- [ ] Run gofmt on `font_gvar.go`.
+- [ ] Run focused scalar-region correctness, sparse tuple application, IUP, and allocation regression tests against production commit `5b3737e`.
+- [ ] Inspect the next root-level `debug*.log` and correlate the pulled commit with `5b3737e`; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This stage removes redundant scalar evaluation for adjacent tuples with identical support-region metadata. It is a CPU-work optimization and is not claimed to resolve the observed four-allocation growth; that regression remains open until measured by the focused test.
