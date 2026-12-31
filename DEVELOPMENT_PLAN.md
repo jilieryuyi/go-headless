@@ -8372,3 +8372,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `f86453bf18abc74ffe65c4663e0b70a633a663c1`. This correction restores IUP-generated contour deltas lost by Stage 4910's touched-only accumulation. The separate all-points/sparse allocation growth remains under investigation; no allocation improvement is claimed.
 
 **Acceptance:** Sparse tuple application must preserve interpolated deltas for all points in each touched contour, keep contours isolated, retain explicitly supplied phantom deltas, and pass existing GVAR tuple/IUP correctness tests.
+
+## Font Stage 4912 — mark sparse GVAR contours from decoded point indices (2026-12-31)
+
+- [x] Reuse the existing sparse GVAR workspace in `font_gvar.go`; no new source or test file.
+- [x] Replace the per-tuple full point-domain scan used to discover touched contours with a reusable per-contour bitmap populated from the decoded, monotonically increasing sparse point-number list.
+- [x] Keep complete-contour accumulation for IUP-generated deltas; preserve explicit phantom-point accumulation through the existing touched-point bitmap.
+- [x] Allocate the contour bitmap once per outline application and clear/reuse it across sparse tuples.
+- [x] Production commit: `5cacfd1823dcdd052534b400a81659502928cb50`.
+- [ ] Run gofmt on `font_gvar.go`.
+- [ ] Run the focused sparse GVAR/IUP correctness and allocation regressions.
+- [ ] Inspect fresh root-level `debug.log` and all `debug*.log` files, correlate their Blob SHAs/timestamps with the tested commit, and update validation status. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This optimization removes the full point-domain touched-bitmap scan used only to identify contours. It walks the sorted explicit sparse point list, marks each affected contour once, then still accumulates every point in those contours so IUP-generated deltas are preserved. Phantom points remain governed by `sparseTouched`. Stage 4911 correctness and Stage 4912 performance remain subject to user-local validation; no test pass or allocation improvement is claimed.
+
+**Acceptance:** Sparse tuples mark only contours containing explicit sparse references without scanning all outline points for contour discovery; all points in each marked contour, including IUP-generated points, are accumulated; explicit phantom deltas and tuple accumulation semantics remain unchanged.
+
