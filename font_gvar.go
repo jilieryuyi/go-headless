@@ -1574,19 +1574,32 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		// contour before expansion so the previous tuple's touched ranges
 		// can be reset without clearing the entire glyph point domain.
 		sparseTouchedContours = sparseTouchedContours[:0]
-		contourIndex := 0
+		contourSearchStart := 0
 		previousContour := -1
 		for _, point := range tuple.points {
 			pointIndex := int(point)
 			if pointIndex >= len(flat) {
 				continue
 			}
-			for contourIndex < len(ends) && pointIndex >= ends[contourIndex] {
-				contourIndex++
+			// Sparse point indices are ordered, but consecutive points may
+			// jump across many untouched contours. Binary-search only the
+			// remaining contour suffix instead of walking every skipped one.
+			low, high := contourSearchStart, len(ends)
+			for low < high {
+				mid := low + (high-low)/2
+				if pointIndex < ends[mid] {
+					high = mid
+				} else {
+					low = mid + 1
+				}
 			}
-			if contourIndex < len(ends) && contourIndex != previousContour {
-				sparseTouchedContours = append(sparseTouchedContours, contourIndex)
-				previousContour = contourIndex
+			contourIndex := low
+			if contourIndex < len(ends) {
+				contourSearchStart = contourIndex
+				if contourIndex != previousContour {
+					sparseTouchedContours = append(sparseTouchedContours, contourIndex)
+					previousContour = contourIndex
+				}
 			}
 		}
 		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousContours, sparseTouchedContours); err != nil {
