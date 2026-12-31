@@ -8324,3 +8324,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Inspect the next local root `debug*.log`; confirm allocation counts and all relevant exact-rounding regressions before marking this stage complete. Ignore CI.
 
 **Status:** IN PROGRESS. Production code now reuses the exact-correction term. Correctness and allocation improvements await local validation.
+
+## Font Stage 4909 — remove rational allocations for arbitrary one-axis ordinary GVAR tuples (2026-12-31)
+
+- [x] Inspect fresh root `debug.log` (Blob SHA `337a3a46d292f6e8fdd5d169ba1277bd6fd88817`): GVAR correctness tests pass, but one-versus-eight tuple allocation regressions remain at 7 → 11 (all-points) and 10 → 14 (sparse).
+- [x] Trace the remaining scalar fallback: the single-axis fast path handled only endpoint peaks ±1, leaving ordinary tuples with other valid peaks on the allocating `big.Rat` path.
+- [x] Extend the single-axis ordinary support path to compute the sole coordinate/peak quotient directly. IEEE-754 division rounds the exact quotient to float64, matching the rational path's final conversion; retain the exact rational fallback for multi-axis and intermediate-region tuples.
+- [ ] Run gofmt on `font_gvar.go`.
+- [ ] Run the focused scalar-evaluation, tuple-application correctness, and one-versus-eight allocation regressions.
+- [ ] Inspect fresh root-level `debug*.log` and correlate the run with commit `27a3524`; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production commit: `27a352409aa14697fb2fb6f5e332ea7604723c02`. The preceding log establishes the allocation failure before this change; it does not validate Stage 4909.
+
+**Acceptance:** Valid single-axis ordinary tuples with arbitrary nonzero peak values avoid per-tuple rational allocations without changing the correctly rounded scalar result. Multi-axis and intermediate-region exact-rational behavior remains unchanged.
