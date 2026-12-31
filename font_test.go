@@ -4105,7 +4105,7 @@ func TestSFNTRasterizer(t *testing.T) {
 	if _, err := (SFNTRasterizer{Font: f, Shaper: SFNTShaper{Font: otherFont}}).RasterizeText("A", style); err == nil {
 		t.Fatal("rasterizer accepted a shaper configured with a different font")
 	}
-	shifted, err := s.rasterizeShapedText(f, "A", style, nil, ShapedText{Clusters: []ShapedCluster{{Text: "A", Advance: 12, GlyphID: 1, HasGlyph: true, XOffset: 3, YOffset: 2}}})
+	shifted, err := s.rasterizeShapedText(f, "A", style, nil, ShapedText{Clusters: []ShapedCluster{{Text: "A", Advance: 12, GlyphID: 0, HasGlyph: true, XOffset: 3, YOffset: 2}}})
 	if err != nil || shifted == nil {
 		t.Fatalf("positioned mask=%v err=%v", shifted, err)
 	}

@@ -40489,3 +40489,21 @@ git pull
 gofmt -w font_raster.go font_test.go
 go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Correct positioned-outline regression glyph identity — 2027-01-01
+
+- [x] Inspect the latest root `debug.log` (blob `c2ab4b2557b4fad9b4ee918e5fe53edb30f91cdc`), which pulled `bb23196ad1c035c129f3975e16e916762dce54f5` and failed with `invalid glyph location data` in the new positioned-outline assertion.
+- [x] Confirm the synthetic fixture declares `maxp.numGlyphs = 1`, so its only valid glyph index is 0; the regression had incorrectly hard-coded glyph ID 1.
+- [x] Correct the regression to use glyph 0. No production behavior changed in this fixture-only correction.
+- [ ] Run gofmt and the focused SFNT rasterizer/shaper tests locally; then inspect every root debug log and correlate it with this exact source commit. Ignore CI results.
+
+**Status:** TEST FIX COMMITTED; local validation pending.
+
+**Next focused commands:**
+
+```bash
+git pull
+gofmt -w font_test.go
+go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
+```
