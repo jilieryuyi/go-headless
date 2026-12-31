@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   393ccdca7..ad1cfb717  main       -> origin/main
-Updating 393ccdca7..ad1cfb717
+   e7df52f4a..05b142b55  main       -> origin/main
+Updating e7df52f4a..05b142b55
 Fast-forward
- DEVELOPMENT_PLAN.md | 21 +++++++++++--
- page.go             |  9 ++++++
- page_test.go        | 86 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 114 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 20 +++++++++--
+ page.go             | 14 ++++++--
+ page_test.go        | 96 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 126 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,24 +20,13 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigationClassifiesLateDocumentParserErrorAfterSupersession|TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError|TestNavigationStopsAfterStylesheetObserverStartsReplacement|TestNavigationStopsAfterImageObserverStartsReplacement|TestNavigationStopsAfterCSSImportObserverStartsReplacement|TestPageOnRequestReentrantNavigationSupersedesDispatch|TestPageNewNavigationSupersedesPausedRedirectCallback|TestNavigationCandidateSupersededErrorUsesOwningGeneration)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageNewNavigationSupersedesPausedRedirectCallback
---- PASS: TestPageNewNavigationSupersedesPausedRedirectCallback (0.01s)
-=== RUN   TestPageOnRequestReentrantNavigationSupersedesDispatch
---- PASS: TestPageOnRequestReentrantNavigationSupersedesDispatch (0.00s)
-=== RUN   TestNavigationStopsAfterStylesheetObserverStartsReplacement
---- PASS: TestNavigationStopsAfterStylesheetObserverStartsReplacement (0.00s)
-=== RUN   TestNavigationStopsAfterImageObserverStartsReplacement
---- PASS: TestNavigationStopsAfterImageObserverStartsReplacement (0.00s)
-=== RUN   TestNavigationStopsAfterCSSImportObserverStartsReplacement
---- PASS: TestNavigationStopsAfterCSSImportObserverStartsReplacement (0.00s)
-=== RUN   TestNavigationCandidateSupersededErrorUsesOwningGeneration
---- PASS: TestNavigationCandidateSupersededErrorUsesOwningGeneration (0.00s)
-=== RUN   TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError
---- PASS: TestSupersededMainFrameNavigationClassifiesLateEmbeddedStylesheetParserError (0.00s)
-=== RUN   TestNavigationClassifiesLateDocumentParserErrorAfterSupersession
---- PASS: TestNavigationClassifiesLateDocumentParserErrorAfterSupersession (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.110s
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession|TestNavigationClassifiesLateDocumentParserErrorAfterSupersession|TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorError|TestChildFrameNavigationDoesNotCommitSupersededCandidateAfterLateParserExecutorSuccess|TestNavigationStopsAfterStylesheetObserverStartsReplacement|TestNavigationStopsAfterImageObserverStartsReplacement|TestNavigationStopsAfterCSSImportObserverStartsReplacement|TestNavigationCandidateSupersededErrorUsesOwningGeneration)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\page_test.go:49778:29: page.parserSession undefined (type *Page has no field or method parserSession)
+.\page_test.go:49780:37: page.runtimeCancel undefined (type *Page has no field or method runtimeCancel)
+.\page_test.go:49805:10: page.parserSession undefined (type *Page has no field or method parserSession)
+.\page_test.go:49805:54: page.runtimeCancel undefined (type *Page has no field or method runtimeCancel)
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====

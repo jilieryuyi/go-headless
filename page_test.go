@@ -49715,7 +49715,6 @@ func TestNavigationClassifiesLateDocumentParserErrorAfterSupersession(t *testing
 	}
 }
 
-
 func TestNavigationClassifiesLateParserScriptExecutorErrorAfterSupersession(t *testing.T) {
 	scriptEntered := make(chan struct{})
 	releaseScript := make(chan struct{})
