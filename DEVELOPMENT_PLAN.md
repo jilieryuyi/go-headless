@@ -39000,4 +39000,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** IMPLEMENTED; focused local verification pending. The API returns an idempotent unregister function, and cancellation automatically removes the observer using the existing registration contract. The implementation does not spawn a dedicated goroutine per observer. No external dependency was added.
 
-**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters$' -count=1 -v -timeout=180s`.
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters
+ -count=1 -v -timeout=180s`.
+
+### Stage 2P feedback correction — remove obsolete Close local (2027-01-01)
+
+- [x] Inspect the root-level test feedback: the focused lifecycle observer test did not compile because `Page.Close` retained an obsolete `closeDone` local after completion publication moved into the lifecycle dispatcher.
+- [x] Remove the unused local without changing the dispatcher-owned Done publication barrier.
+- [ ] Re-run the focused context-subscription regression against this fix; do not mark Stage 2P verified until the exact commit passes. Ignore CI.
+
+**Status:** BUILD BLOCKER FIXED IN SOURCE; focused local verification pending. The only discovered root-level feedback file was `debug.log`; it records the compile failure at `page.go:4105` after pulling `8589a7a`. No other root-level `debug*.log` files were present in the repository listing.
+
+**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters
+ -count=1 -v -timeout=180s`.
+
