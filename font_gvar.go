@@ -2227,7 +2227,7 @@ func newGvarSparseActiveContourWorkspaceBuffers(capacity int) (touched, previous
 	storage := make([]int, 4*capacity)
 	return storage[:0:capacity],
 		storage[capacity : capacity : 2*capacity],
-		storage[2*capacity : 2*capacity : 3*capacity],
+		storage[2*capacity : 3*capacity : 3*capacity],
 		storage[3*capacity : 4*capacity : 4*capacity]
 }
 
