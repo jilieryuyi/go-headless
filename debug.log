@@ -6,14 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   01757d335..23f46e461  main       -> origin/main
-Updating 01757d335..23f46e461
+   359f5896a..153a78754  main       -> origin/main
+Updating 359f5896a..153a78754
 Fast-forward
- DEVELOPMENT_PLAN.md   | 15 +++++++++++++++
- page.go               |  7 +++++++
- page_lifecycle.go     | 12 +++++++++++-
- page_pipeline_test.go | 27 ++++++++++++++++++++++++++-
- 4 files changed, 59 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md   | 16 +++++++++++
+ page_lifecycle.go     | 78 +++++++++++++++++++++++++++++++++++++++++++--------
+ page_pipeline_test.go | 27 +++++++++++++++++-
+ 3 files changed, 109 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
@@ -25,6 +24,6 @@ Fast-forward
 === RUN   TestPageLifecycleEventsExposeNavigationAndShutdownMilestones
 --- PASS: TestPageLifecycleEventsExposeNavigationAndShutdownMilestones (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.115s
+ok  	github.com/jilieryuyi/go-headless	0.154s
 
 ===== exit 0 =====
