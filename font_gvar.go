@@ -1744,6 +1744,22 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 	if err := validateGvarTuplePointDomain(pointCount, tuple); err != nil {
 		return activeContours, err
 	}
+	return expandGvarSparseTupleDeltasIntoValidated(outlinePoints, contourEnds, tuple, x, y, touched, resetPoints, resetContours, activeContours)
+}
+
+// expandGvarSparseTupleDeltasIntoValidated applies a sparse tuple whose point
+// domain, ordering, and delta lengths have already been validated by the
+// caller. Keeping the checked wrapper above preserves the standalone helper
+// contract while allowing the GVAR application path to reuse its contribution
+// scan instead of traversing the same point stream a second time.
+func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetPoints []uint16, resetContours, activeContours []int) ([]int, error) {
+	pointCount := len(outlinePoints) + 4
+	if tuple == nil || tuple.allPoints {
+		return activeContours, errors.New("goheadless: invalid sparse gvar tuple workspace request")
+	}
+	if len(x) != pointCount || len(y) != pointCount || len(touched) != pointCount {
+		return activeContours, errors.New("goheadless: sparse gvar tuple workspace has incorrect point domain")
+	}
 	// Only contours touched by the preceding tuple can contain stale
 	// interpolated values. Reset their X/Y ranges, but clear touched flags only
 	// at the preceding tuple's explicit anchors instead of scanning every
@@ -2128,7 +2144,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		// Expand sparse deltas and discover active contours in one pass.
 		// The contour-index slice is reused across tuples.
 		var err error
-		sparseTouchedContours, err = expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousPoints, sparsePreviousContours, sparseTouchedContours)
+		sparseTouchedContours, err = expandGvarSparseTupleDeltasIntoValidated(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousPoints, sparsePreviousContours, sparseTouchedContours)
 		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
