@@ -25054,6 +25054,30 @@ func TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn(
 	}
 }
 
+	// Ignoring a cross-zero first axis must not bypass validation of later
+	// coordinates or support tuples in the same region.
+	t.Run("cross-zero first axis does not hide later invalid coordinate", func(t *testing.T) {
+		region := variationRegion{Axes: []variationRegionAxis{
+			{Start: -1, Peak: 0.5, End: 1},
+			{Start: 0, Peak: 0.5, End: 1},
+		}}
+		_, err := variationRegionScalar(region, []float64{-1, math.NaN()})
+		if err == nil || !strings.Contains(err.Error(), "invalid normalized variation coordinate at axis 1") {
+			t.Fatalf("variationRegionScalar error = %v, want later-axis coordinate validation after cross-zero axis", err)
+		}
+	})
+
+	t.Run("cross-zero first axis does not hide later invalid support", func(t *testing.T) {
+		region := variationRegion{Axes: []variationRegionAxis{
+			{Start: -1, Peak: 0.5, End: 1},
+			{Start: 0.5, Peak: 0, End: 1},
+		}}
+		_, err := variationRegionScalar(region, []float64{-1, 0.75})
+		if err == nil || !strings.Contains(err.Error(), "invalid variation support coordinates at axis 1") {
+			t.Fatalf("variationRegionScalar error = %v, want later-axis support validation after cross-zero axis", err)
+		}
+	})
+
 func TestOpenTypeVariationRegionScalarRejectsMalformedSupportRegions(t *testing.T) {
 	for _, tc := range []struct {
 		name string

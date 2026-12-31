@@ -7303,8 +7303,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing TestOpenTypeVariationRegionScalarAndDeltaEvaluation in font_test.go; do not add a test file.
 - [x] Cover a cross-zero axis in the first and second axis positions while another axis contributes a non-zero interpolation scalar.
 - [x] Exercise both variationRegionScalar and itemVariationStore.evaluateDelta so the independent-axis rule is verified through delta accumulation.
-- [ ] Run gofmt, the focused VariationRegion scalar/parser regression, related ItemVariationStore/avar/gvar tests, go vet ./..., and the full local JSONL suite; inspect all repository-root debug*.log files and correlate the logs with this commit. Ignore CI results.
+- [x] Run gofmt, the focused VariationRegion scalar/parser regression, related ItemVariationStore/avar/gvar tests, go vet ./..., and the full local JSONL suite; inspect all repository-root debug*.log files and correlate the logs with this commit. Ignore CI results.
 
-**Status:** IN PROGRESS — the scalar evaluator skips only the cross-zero axis and continues multiplying the remaining axis scalars. New regressions cover both axis orders and verify an 8-unit delta contributes 4 units when the other axis has scalar 0.5. This is a test-only specification guard; no production change or new test file is needed.
+**Status:** VERIFIED — root `debug.log` (Blob SHA `96baa7477f03efc8469d87820ce37b5945ba8ed7`, 25,502,972 bytes) records checkout of `c5c23876cdb244e7064483cd3d1a00d83b27f608`, then gofmt, the focused VariationRegion scalar/parser test, related variation tests, `go vet ./...`, and the complete local JSONL suite. Both new axis-order subtests passed through `variationRegionScalar` and `evaluateDelta`; the complete suite recorded 18,683 run, 18,687 pass, 7 skip, 0 fail, six package-level PASS events, and no malformed JSONL records. Test window: 2026-12-31 09:37:27.107–09:38:01.876 +08:00. The following `71ced6c0e735b1ce84703ae905ab74a7bf1259a9` commit changes only `debug.log`; the tested source remains unchanged. Only root `debug.log` was present; CI ignored.
 
 **Acceptance:** A cross-zero support tuple with non-zero peak is neutral for its own axis regardless of axis position, but does not neutralize the entire multi-axis region. Other active axes continue to contribute, and ItemVariationStore delta evaluation returns the corresponding weighted delta.
+
+
+## Font Stage 4832 — validate later axes after cross-zero axis omission (2026-12-31)
+
+- [x] Extend the existing `TestOpenTypeVariationRegionScalarValidatesAllAxesBeforeOutsideRegionReturn` in `font_test.go`; do not add a test file.
+- [x] Verify a cross-zero first axis cannot hide a NaN normalized coordinate on a later axis.
+- [x] Verify a cross-zero first axis cannot hide malformed support coordinates on a later axis.
+- [ ] Run gofmt, the focused VariationRegion scalar validation tests, related ItemVariationStore/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate the logs with this commit. Ignore CI results.
+
+**Status:** IN PROGRESS — the evaluator performs a full validation pass before scalar calculation. These regressions protect that invariant when the first axis is skipped by the cross-zero rule. Test-only change; no new test file.
+
+**Acceptance:** A cross-zero axis is ignored only for scalar contribution. It must not suppress validation errors in later axes, including non-finite/out-of-range normalized coordinates or malformed support tuples.
