@@ -1380,6 +1380,19 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			}
 			continue
 		}
+		if tuple.allPoints {
+			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
+				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
+			}
+			// All-points deltas already cover the complete point domain. Feed
+			// them into the compensated accumulators directly instead of
+			// allocating an intermediate []GlyphPoint for every active tuple.
+			for point := 0; point < len(flat)+4; point++ {
+				accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, int64(tuple.xDeltas[point]), scalar)
+				accumulateGvarTupleDelta(accumY, compensationY, &exactCorrectionY, point, int64(tuple.yDeltas[point]), scalar)
+			}
+			continue
+		}
 		deltas, err := expandGvarTupleDeltas(flat, ends, tuple)
 		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
