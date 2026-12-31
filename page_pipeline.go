@@ -252,7 +252,10 @@ func (f *pageNetworkHookFetcher) Fetch(ctx context.Context, request ResourceRequ
 		return nil, errors.New("goheadless: page network fetcher is not initialized")
 	}
 	if err := f.page.dispatchNetworkEvent(NetworkEvent{Type: NetworkEventRequestStarted, Request: request}); err != nil {
-		return nil, fmt.Errorf("goheadless: network request hook: %w", err)
+		hookErr := f.page.dispatchNetworkEvent(NetworkEvent{
+			Type: NetworkEventRequestFailed, Request: request, Err: err,
+		})
+		return nil, errors.Join(fmt.Errorf("goheadless: network request hook: %w", err), hookErr)
 	}
 	response, fetchErr := f.next.Fetch(ctx, request, maxBytes, budget)
 	if fetchErr != nil {
@@ -272,7 +275,10 @@ func (f *pageNetworkHookFetcher) Fetch(ctx context.Context, request ResourceRequ
 		Type: NetworkEventRequestCompleted, Request: request, Response: response,
 	}); hookErr != nil {
 		closeResourceResponseBody(response)
-		return nil, fmt.Errorf("goheadless: network completion hook: %w", hookErr)
+		failureHookErr := f.page.dispatchNetworkEvent(NetworkEvent{
+			Type: NetworkEventRequestFailed, Request: request, Err: hookErr,
+		})
+		return nil, errors.Join(fmt.Errorf("goheadless: network completion hook: %w", hookErr), failureHookErr)
 	}
 	return response, nil
 }
