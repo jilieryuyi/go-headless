@@ -598,6 +598,54 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 		return 0, errors.New("goheadless: ordinary gvar tuple has intermediate coordinates")
 	}
 
+	// A single-axis tuple has no product of factors to preserve. Handle the
+	// common normalized endpoint peaks directly: division by +1 or -1 is
+	// exact, so these cases produce the same correctly rounded scalar without
+	// constructing the temporary big.Rat values used by the general path.
+	if axisCount == 1 {
+		p, coord := peak[0], coordinates[0]
+		if math.IsNaN(p) || math.IsInf(p, 0) || p < -1 || p > 1 ||
+			math.IsNaN(coord) || math.IsInf(coord, 0) || coord < -1 || coord > 1 {
+			return 0, errors.New("goheadless: invalid gvar coordinate on axis 0")
+		}
+		if intermediate {
+			lo, hi := start[0], end[0]
+			if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) ||
+				lo < -1 || hi > 1 || lo > p || p > hi ||
+				(p > 0 && lo < 0) || (p < 0 && hi > 0) {
+				return 0, errors.New("goheadless: invalid gvar intermediate region on axis 0")
+			}
+			if coord < lo || coord > hi {
+				return 0, nil
+			}
+			if coord == p {
+				return 1, nil
+			}
+			if coord < p && lo == 0 && p == 1 {
+				return coord, nil
+			}
+			if coord > p && hi == 0 && p == -1 {
+				return -coord, nil
+			}
+		} else {
+			if p == 0 {
+				return 1, nil
+			}
+			if coord == p {
+				return 1, nil
+			}
+			if coord == 0 || coord < math.Min(0, p) || coord > math.Max(0, p) {
+				return 0, nil
+			}
+			if p == 1 {
+				return coord, nil
+			}
+			if p == -1 {
+				return -coord, nil
+			}
+		}
+	}
+
 	// Keep the product exact until the final float64 conversion. Repeated
 	// float64 multiplication can round an intermediate subnormal product
 	// before later axes move it across a rounding midpoint.
