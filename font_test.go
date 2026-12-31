@@ -76587,6 +76587,55 @@ func TestRoundExactFloat64SumDoesNotMutateInput(t *testing.T) {
 	}
 }
 
+func TestRoundExactFloat64SumOutputStableAcrossPrecisionAndMode(t *testing.T) {
+	values := []struct {
+		name     string
+		set      func(*big.Float)
+		wantBits uint64
+	}{
+		{name: "positive normal", set: func(value *big.Float) {
+			value.SetInt64(3)
+			value.SetMantExp(value, -1)
+		}, wantBits: 0x3ff8000000000000},
+		{name: "negative normal", set: func(value *big.Float) {
+			value.SetInt64(-3)
+			value.SetMantExp(value, -1)
+		}, wantBits: 0xbff8000000000000},
+		{name: "positive subnormal midpoint", set: func(value *big.Float) {
+			value.SetInt64(3)
+			value.SetMantExp(value, -1075)
+		}, wantBits: 0x0000000000000002},
+		{name: "negative subnormal midpoint", set: func(value *big.Float) {
+			value.SetInt64(-3)
+			value.SetMantExp(value, -1075)
+		}, wantBits: 0x8000000000000002},
+	}
+	precisions := []uint{24, 53, 127}
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
+
+	for _, valueCase := range values {
+		for _, precision := range precisions {
+			for _, mode := range modes {
+				t.Run(fmt.Sprintf("%s/precision_%d/%s", valueCase.name, precision, mode.name), func(t *testing.T) {
+					input := new(big.Float).SetPrec(precision).SetMode(mode.mode)
+					valueCase.set(input)
+					if gotBits := math.Float64bits(roundExactFloat64Sum(input)); gotBits != valueCase.wantBits {
+						t.Fatalf("roundExactFloat64Sum bits = %016x, want %016x", gotBits, valueCase.wantBits)
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestRoundExactFloat64SumRoundsNonzeroSubnormalUnderflow(t *testing.T) {
 	for _, sign := range []int64{1, -1} {
 		for _, tc := range []struct {
