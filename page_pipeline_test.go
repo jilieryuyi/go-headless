@@ -26533,7 +26533,6 @@ func TestPageNetworkEventContextSubscriptionUnregisters(t *testing.T) {
 	}
 }
 
-
 type resourceTaskTestFetcher struct {
 	err error
 }

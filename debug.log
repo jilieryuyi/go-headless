@@ -6,37 +6,33 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   9a8e6a2db..1a7c79cbf  main       -> origin/main
-Updating 9a8e6a2db..1a7c79cbf
+   f1e0ee4bc..59181e8a0  main       -> origin/main
+Updating f1e0ee4bc..59181e8a0
 Fast-forward
- DEVELOPMENT_PLAN.md |  4 ++--
- page.go             | 33 +++++++++++++++++++++------------
- 2 files changed, 23 insertions(+), 14 deletions(-)
+ DEVELOPMENT_PLAN.md   | 16 +++++++--
+ page.go               |  4 ++-
+ page_pipeline.go      | 98 +++++++++++++++++++++++++++++++++++++++++++++++++--
+ page_pipeline_test.go | 78 ++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 190 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w page.go page_pipeline.go page_pipeline_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageLifecycleSupersededNavigationEmitsTerminalEvent|TestPageLifecycleStopEmitsSingleCancellationEvent|TestPageDoneWaitsForQueuedPageClosedDispatch|TestPageDonePublishesAfterLifecycleObserversFinish|TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed|TestPageContextIsCanceledWhenPageCloses|TestPageTaskContextIsCanceledWhenPageCloses)$' -count=1 -v -timeout=180s =====
-=== RUN   TestPageDonePublishesAfterLifecycleObserversFinish
---- PASS: TestPageDonePublishesAfterLifecycleObserversFinish (0.00s)
-=== RUN   TestPageDoneWaitsForQueuedPageClosedDispatch
---- PASS: TestPageDoneWaitsForQueuedPageClosedDispatch (0.00s)
-=== RUN   TestPageTaskContextIsCanceledWhenPageCloses
---- PASS: TestPageTaskContextIsCanceledWhenPageCloses (0.00s)
-=== RUN   TestPageContextIsCanceledWhenPageCloses
---- PASS: TestPageContextIsCanceledWhenPageCloses (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFetchResourceTracksNavigationTaskOutcomes|TestFetchResourceMarksCanceledNavigationTask|TestPageCloseCancelsAndJoinsInFlightResourceFetch|TestPageLifecycleSupersededNavigationEmitsTerminalEvent|TestPageLifecycleStopEmitsSingleCancellationEvent)$' -count=1 -v -timeout=180s =====
 === RUN   TestPageCloseCancelsAndJoinsInFlightResourceFetch
---- PASS: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.01s)
+--- PASS: TestPageCloseCancelsAndJoinsInFlightResourceFetch (0.00s)
 === RUN   TestPageLifecycleStopEmitsSingleCancellationEvent
 --- PASS: TestPageLifecycleStopEmitsSingleCancellationEvent (0.00s)
 === RUN   TestPageLifecycleSupersededNavigationEmitsTerminalEvent
---- PASS: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.01s)
-=== RUN   TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed
---- PASS: TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed (0.00s)
+--- PASS: TestPageLifecycleSupersededNavigationEmitsTerminalEvent (0.00s)
+=== RUN   TestFetchResourceTracksNavigationTaskOutcomes
+--- PASS: TestFetchResourceTracksNavigationTaskOutcomes (0.00s)
+=== RUN   TestFetchResourceMarksCanceledNavigationTask
+--- PASS: TestFetchResourceMarksCanceledNavigationTask (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.128s
+ok  	github.com/jilieryuyi/go-headless	0.083s
 
 ===== exit 0 =====
