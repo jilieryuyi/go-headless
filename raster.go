@@ -1108,7 +1108,8 @@ func (p *Page) ScreenshotJPEGWithText(shaper TextShaper, rasterizer TextRasteriz
 
 // Screenshot encodes the current page using its configured output format.
 // PNG is lossless; JPEG uses the configured quality and composites transparency
-// over white. Text commands require ScreenshotWithText and matching font backends.
+// over white. Configure WithTextRenderer to include text in ordinary screenshots,
+// or use ScreenshotWithText to provide a per-call backend pair.
 func (p *Page) Screenshot() ([]byte, error) {
 	if p == nil { return nil, errors.New("goheadless: page is not initialized") }
 	switch p.renderConfig.OutputFormat {
