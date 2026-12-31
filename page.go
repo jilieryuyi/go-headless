@@ -4313,9 +4313,13 @@ func (p *Page) expandStylesheetImports(ctx context.Context, source string, baseU
 			}
 			batch := fetchResourceBatch(ctx, p.pipeline.fetcher, requests[i:i+1], limit, budget)
 			if err := p.navigationCandidateSupersededError(candidate); err != nil {
+				// The serial batch is still local: it has not been appended to
+				// results, so the deferred result cleanup cannot see its response.
+				closeResourceFetchResults(batch)
 				return "", err
 			}
 			if err := ctx.Err(); err != nil {
+				closeResourceFetchResults(batch)
 				return "", p.navigationCandidateCancellationError(candidate, navigationSeq, baseURL.Redacted(), err)
 			}
 			if len(batch) == 0 {

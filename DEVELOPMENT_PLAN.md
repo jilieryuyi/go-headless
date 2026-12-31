@@ -39692,9 +39692,9 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect child-frame document fetch ownership and identify the gap between the generation check and insertion into the child resource cleanup list.
 - [x] Release a successful document response immediately when the child Frame generation has already been superseded after Fetch returns.
 - [x] Add a deterministic non-cooperative child document fetch regression in the existing `page_test.go`, verifying stale success is rejected and the replacement child Document and URL remain authoritative.
-- [ ] Run gofmt and the focused late-success child-frame regression with the late-error child/main-frame fetch regressions and adjacent frame navigation tests. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
+- [x] Run gofmt and the focused late-success child-frame regression with the late-error child/main-frame fetch regressions and adjacent frame navigation tests. Root `debug.log` Blob SHA `7c96dcb03f0ff1453c79e383f40f08562ef6e08c` records tested source commit `26ab8b6e5feffbca24f4a14054f88bb14fc948dd`, gofmt exit 0, and all four selected tests passing. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending.
+**Status:** VERIFIED against `26ab8b6e5feffbca24f4a14054f88bb14fc948dd`.
 
 **Acceptance:** A late successful document response from a superseded child-frame candidate must be released before returning the supersession result; the replacement child document remains authoritative.
 
@@ -39704,8 +39704,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Inspect the child-frame external stylesheet fetch completion path and identify that the Frame-generation guard ran before ownership transfer into `childResources`.
 - [x] Close a successful stylesheet response immediately when the owning Frame generation has already been superseded after Fetch returns.
 - [x] Extend the existing child document fetch test double and `page_test.go` with a deterministic late-success child stylesheet regression; verify supersession classification and preservation of the replacement child Document and URL.
-- [ ] Run gofmt and the focused late-success child stylesheet regression with the late-success/late-error child document and serial child CSS import supersession regressions. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
+- [x] Run gofmt and the focused late-success child stylesheet regression with the late-success/late-error child document and serial child CSS import supersession regressions. Root `debug.log` Blob SHA `7c96dcb03f0ff1453c79e383f40f08562ef6e08c` records tested source commit `26ab8b6e5feffbca24f4a14054f88bb14fc948dd`, gofmt exit 0, and all four selected tests passing. Ignore CI.
+
+**Status:** VERIFIED against `26ab8b6e5feffbca24f4a14054f88bb14fc948dd`.
+
+**Acceptance:** A successful external stylesheet response returned after its child Frame navigation is superseded must be released before the stale candidate returns; it must not be parsed, observed, or committed, and the replacement child document remains authoritative.
+
+
+## Navigation Stage 20 — release late successful serial child CSS import responses (2027-01-01)
+
+- [x] Inspect serial child-frame CSS `@import` fetching and identify the local batch-response ownership gap: generation/cancellation checks returned before the just-fetched batch was appended to the deferred `results` cleanup slice.
+- [x] Explicitly release all responses in the local serial batch before returning on Frame-generation supersession or navigation-context cancellation.
+- [x] Extend the existing child CSS import fetcher to return a successful late response and add a deterministic regression in the existing `page_test.go`, asserting supersession classification and preservation of the replacement child Document and URL.
+- [ ] Run gofmt and the focused successful/failed serial child CSS import regressions with the child stylesheet/document late-response regressions. Inspect all root `debug*.log` files and correlate them with the tested source commit. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Acceptance:** A successful external stylesheet response returned after its child Frame navigation is superseded must be released before the stale candidate returns; it must not be parsed, observed, or committed, and the replacement child document remains authoritative.
+**Acceptance:** A successful serial CSS import response returned after child-frame navigation supersession or cancellation must be closed even though it has not yet entered the recursive import function's deferred result cleanup; replacement navigation remains authoritative.
