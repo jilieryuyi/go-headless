@@ -375,3 +375,85 @@ func TestBrowserCloseSerializesConcurrentDefaultPageCreation(t *testing.T) {
 		}
 	}
 }
+
+
+// TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver verifies a
+// Page observer can safely call Close on the owning context during teardown.
+func TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	browserContext, err := browser.NewContext()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browserContext.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reentrantResult := make(chan error, 1)
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		if event.Type == PageLifecyclePageClosing {
+			reentrantResult <- browserContext.Close()
+		}
+	})
+	closed := make(chan error, 1)
+	go func() { closed <- browserContext.Close() }()
+	select {
+	case err := <-closed:
+		if err != nil {
+			t.Fatalf("outer BrowserContext.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("BrowserContext.Close deadlocked in a reentrant Page lifecycle callback")
+	}
+	select {
+	case err := <-reentrantResult:
+		if err != nil {
+			t.Fatalf("reentrant BrowserContext.Close: %v", err)
+		}
+	default:
+		t.Fatal("PageClosing observer did not complete its reentrant Close call")
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
+}
+
+// TestBrowserCloseCanBeReenteredFromPageLifecycleObserver verifies a Page
+// observer can safely call Close on the owning Browser during teardown.
+func TestBrowserCloseCanBeReenteredFromPageLifecycleObserver(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reentrantResult := make(chan error, 1)
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		if event.Type == PageLifecyclePageClosing {
+			reentrantResult <- browser.Close()
+		}
+	})
+	closed := make(chan error, 1)
+	go func() { closed <- browser.Close() }()
+	select {
+	case err := <-closed:
+		if err != nil {
+			t.Fatalf("outer Browser.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Browser.Close deadlocked in a reentrant Page lifecycle callback")
+	}
+	select {
+	case err := <-reentrantResult:
+		if err != nil {
+			t.Fatalf("reentrant Browser.Close: %v", err)
+		}
+	default:
+		t.Fatal("PageClosing observer did not complete its reentrant Close call")
+	}
+}
