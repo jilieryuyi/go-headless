@@ -25094,6 +25094,46 @@ func TestPageLifecycleRejectsLateMilestonesAfterClosingBegins(t *testing.T) {
 // TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts verifies that
 // nested lifecycle notifications are drained in FIFO observer order even when
 // the queue repeatedly grows and compacts.
+
+// TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed verifies
+// that an in-flight navigation may report cancellation during Closing, but
+// cannot publish a late terminal notification after PageClosed.
+func TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed(t *testing.T) {
+	page := &Page{}
+	var events []PageLifecycleEventType
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		events = append(events, event.Type)
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationStarted, NavigationID: 1, URL: "https://example.test/",
+	})
+	page.beginPageLifecycleClosing()
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationCanceled, NavigationID: 1, URL: "https://example.test/",
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationFailed, NavigationID: 1, URL: "https://example.test/", Err: "late failure",
+	})
+	page.emitPageLifecycleEvent(PageLifecycleEvent{
+		Type: PageLifecycleNavigationSuperseded, NavigationID: 1, URL: "https://example.test/",
+	})
+
+	want := []PageLifecycleEventType{
+		PageLifecycleNavigationStarted,
+		PageLifecycleNavigationCanceled,
+		PageLifecyclePageClosing,
+		PageLifecyclePageClosed,
+	}
+	if !reflect.DeepEqual(events, want) {
+		t.Fatalf("lifecycle events = %v, want %v", events, want)
+	}
+	if got := page.LifecycleState(); got != PageLifecycleClosed {
+		t.Fatalf("lifecycle state = %s, want closed", got)
+	}
+}
+
 func TestPageLifecycleReentrantDispatchQueueDrainsLargeBursts(t *testing.T) {
 	const navigationCount = 256
 	page := &Page{}
