@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   da5e7c70f..88ac0506e  main       -> origin/main
-Updating da5e7c70f..88ac0506e
+   ed0f8c72b..f29fe3a5d  main       -> origin/main
+Updating ed0f8c72b..f29fe3a5d
 Fast-forward
- DEVELOPMENT_PLAN.md | 20 +++++++++++++++++---
- font_gvar.go        | 27 +++++++++++++++++----------
- 2 files changed, 34 insertions(+), 13 deletions(-)
+ DEVELOPMENT_PLAN.md | 21 ++++++++++++++++++---
+ font_gvar.go        | 29 ++++++++++++++++++++---------
+ font_test.go        | 17 ++++++++++++++---
+ 3 files changed, 52 insertions(+), 15 deletions(-)
 
 ===== exit 0 =====
 
@@ -53,7 +54,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.01s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only (0.00s)
@@ -103,7 +104,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.087s
+ok  	github.com/jilieryuyi/go-headless	0.107s
 
 ===== exit 0 =====
 
