@@ -47675,6 +47675,29 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Fatalf("phantom-only accumulated deltas = %#v, want %#v", gotPhantom, want)
 		}
 	})
+	t.Run("empty sparse tuples preserve compact phantom eligibility", func(t *testing.T) {
+		empty := decodedGvarTupleVariation{peak: []float64{1}}
+		phantom := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{2}, xDeltas: []int16{3}, yDeltas: []int16{-4}}
+		outline := decodedGvarTupleVariation{peak: []float64{1}, points: []uint16{0}, xDeltas: []int16{3}, yDeltas: []int16{-4}}
+		allPoints := decodedGvarTupleVariation{peak: []float64{1}, allPoints: true}
+		for _, tc := range []struct {
+			name   string
+			tuples []decodedGvarTupleVariation
+			want   bool
+		}{
+			{name: "empty before phantom", tuples: []decodedGvarTupleVariation{empty, phantom}, want: true},
+			{name: "empty after phantom", tuples: []decodedGvarTupleVariation{phantom, empty}, want: true},
+			{name: "outline tuple", tuples: []decodedGvarTupleVariation{empty, outline}, want: false},
+			{name: "all-points tuple", tuples: []decodedGvarTupleVariation{empty, allPoints}, want: false},
+			{name: "empty sequence", tuples: nil, want: false},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				if got := gvarTuplesCanUseCompactPhantomAccumulator(tc.tuples, 2); got != tc.want {
+					t.Fatalf("compact phantom eligibility = %v, want %v", got, tc.want)
+				}
+			})
+		}
+	})
 	t.Run("mixed all-points and phantom-only sparse tuples keep the glyph-wide accumulator", func(t *testing.T) {
 		outline := GlyphOutline{Contours: [][]GlyphPoint{{
 			{X: 10, Y: 20, OnCurve: true},
