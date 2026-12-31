@@ -26978,8 +26978,15 @@ func TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors(t *testing.T) 
 	if tasks := tracker.snapshot(); len(tasks) != 2 ||
 		tasks[0].State != resourceTaskCompleted || tasks[1].State != resourceTaskFailed ||
 		tasks[0].ProcessingState != "completed" || tasks[0].ProcessorsRun != 0 ||
-		tasks[1].ProcessingState != "failed" || tasks[1].ProcessorsRun != 1 {
+		tasks[1].ProcessingState != "failed" || tasks[1].ProcessorsRun != 1 ||
+		!strings.Contains(tasks[1].ProcessingErr, "resource processor panicked") {
 		t.Fatalf("processor task outcomes = %#v", tasks)
+	}
+	publicTasks := page.ResourceTasks()
+	if len(publicTasks) != 2 || publicTasks[1].ProcessingState != "failed" ||
+		publicTasks[1].ProcessorsRun != 1 ||
+		!strings.Contains(publicTasks[1].ProcessingErr, "resource processor panicked") {
+		t.Fatalf("public processor task outcome = %#v", publicTasks)
 	}
 }
 

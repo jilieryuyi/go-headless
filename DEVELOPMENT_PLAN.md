@@ -39294,6 +39294,18 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add coverage to the existing page_pipeline_test.go for wait completion, partial snapshots on cancellation, and no-navigation behavior.
 - [ ] Run gofmt and the focused public wait/snapshot/tracker/cancellation tests against this exact commit; inspect every root debug*.log and correlate each Blob SHA and test time with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending. The existing root debug.log is stale for the current source head: it records tests after pull through dc15f0286d2884f5, while current main is 7fe0e0ec814115131362c59cdbe0325139c8e6d5. No newer root debug*.log is present.
+**Status:** VERIFIED — the root debug.log records gofmt and all eight focused wait/snapshot/tracker/cancellation tests passing after updating to the source commit cf7c5b9782f303e68439a9ae3d25cd467e8291c6. The subsequent `debug test` commit changes only the log artifact; the tested production/test blobs match its parent source commit.
 
 **Acceptance:** Public callers can wait for the resource tasks belonging to the latest navigation observed when the method is called, receive final isolated task snapshots on success, and still inspect a partial snapshot when their context ends the wait.
+
+
+## Resource Loading Stage 2AN — expose processor failure diagnostics in task snapshots (2027-01-01)
+
+- [x] Add a distinct ProcessingErr field to internal and public resource-task snapshots so callers can distinguish parser/processor failure details from the overall fetch task error.
+- [x] Sanitize the processor error before retaining it, preserving the existing resource URL credential-redaction boundary.
+- [x] Extend the existing resource processor panic regression to verify the detailed error survives in both tracker and public Page.ResourceTasks snapshots.
+- [ ] Run gofmt and the focused processor failure, task snapshot/event, fetch, and public wait regressions against this exact source commit. Inspect every root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+
+**Status:** IN_PROGRESS — production and regression changes committed; local verification pending.
+
+**Acceptance:** A caller inspecting a ResourceTaskSnapshot can identify whether processing failed, how many processors ran, and the sanitized processing failure reason independently of the task's overall terminal error.

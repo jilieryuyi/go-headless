@@ -4444,6 +4444,7 @@ type resourceTaskSnapshot struct {
 	ContentType     string
 	BytesReceived   int64
 	ProcessingState string
+	ProcessingErr   string
 	ProcessorsRun   int
 }
 
@@ -4461,6 +4462,7 @@ type ResourceTaskSnapshot struct {
 	ContentType     string
 	BytesReceived   int64
 	ProcessingState string
+	ProcessingErr   string
 	ProcessorsRun   int
 }
 
@@ -4539,7 +4541,7 @@ func resourceTaskSnapshotForPublic(navigationID uint64, internal resourceTaskSna
 		State:   internal.State.String(), Err: internal.Err,
 		FinalURL: cloneURL(internal.FinalURL), StatusCode: internal.StatusCode,
 		ContentType: internal.ContentType, BytesReceived: internal.BytesReceived,
-		ProcessingState: internal.ProcessingState, ProcessorsRun: internal.ProcessorsRun,
+		ProcessingState: internal.ProcessingState, ProcessingErr: internal.ProcessingErr, ProcessorsRun: internal.ProcessorsRun,
 	}
 }
 
