@@ -2083,19 +2083,23 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			continue
 		}
 		if len(flat) == 0 {
-			// Keep the fixed-size phantom-only expansion path; it does not
-			// allocate point-domain scratch storage.
-			deltas, err := expandGvarTupleDeltas(flat, ends, tuple)
-			if err != nil {
-				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
-			}
-			for point, delta := range deltas {
-				dx, dy := int64(delta.X), int64(delta.Y)
+			// Sparse phantom-only tuples have a four-point domain. The complete
+			// point stream was validated and duplicate sums range-checked above,
+			// so combine each run directly into the accumulators without
+			// allocating an intermediate four-point delta slice.
+			for i := 0; i < len(tuple.points); {
+				point := int(tuple.points[i])
+				var dx, dy int64
+				for i < len(tuple.points) && int(tuple.points[i]) == point {
+					dx += int64(tuple.xDeltas[i])
+					dy += int64(tuple.yDeltas[i])
+					i++
+				}
 				if dx == 0 && dy == 0 {
 					continue
 				}
 				if accumX == nil {
-					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(len(flat) + 4)
+					accumX, accumY, compensationX, compensationY = newGvarTupleAccumulatorBuffers(4)
 				}
 				if dx != 0 {
 					accumulateGvarTupleDelta(accumX, compensationX, &exactCorrectionX, point, dx, scalar)
