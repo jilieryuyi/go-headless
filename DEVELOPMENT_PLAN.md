@@ -8777,14 +8777,29 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4937 — share sparse IUP anchor traversal across axes (2026-12-31)
 
-- [ ] Add a combined int64 IUP path that applies X and Y deltas while discovering each touched anchor only once.
-- [ ] Preserve the zero-, one-, two-, and multi-anchor semantics, including cyclic contour closure and per-axis interpolation rules.
-- [ ] Route sparse tuple expansion through the combined path while retaining the single-axis helper for existing callers and focused coverage.
-- [ ] Avoid new scratch allocations and keep the shared touched bitmap read-only during interpolation.
-- [ ] Run `gofmt -w font_gvar.go`.
-- [ ] Run focused GVAR IUP interpolation, tuple application, shared/per-contour IUP, and sparse allocation regression tests.
-- [ ] Inspect the next root-level `debug*.log` and correlate its pulled commit. Ignore CI.
+- [x] Add a combined int64 IUP path that applies X and Y deltas while discovering each touched anchor only once.
+- [x] Preserve the zero-, one-, two-, and multi-anchor semantics, including cyclic contour closure and per-axis interpolation rules.
+- [x] Route sparse tuple expansion through the combined path while retaining the single-axis helper for existing callers and focused coverage.
+- [x] Avoid new scratch allocations and keep the shared touched bitmap read-only during interpolation.
+- [x] Run `gofmt -w font_gvar.go`; user root `debug.log` blob SHA `63981536f5bf6510ca55917e3fa36536a6c076b9`, exit 0.
+- [x] Run the focused five-test GVAR IUP/tuple/shared-contour/sparse-allocation command; all five parent tests and their reported subtests passed, exit 0.
+- [x] Verify the local `git pull` advanced from `86dd4a341` to `9f6543e83`, which includes production commit `37b5598beb17dddde6d5708cf4ec2c529fe2a31c` and plan commit `9f6543e839406875b20400b054e57eeb570a695d`.
+- [x] Record log blob SHA `63981536f5bf6510ca55917e3fa36536a6c076b9`; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Sparse tuple expansion now uses one cyclic touched-anchor traversal for both axes; each discovered interval is applied to X and Y before advancing to the next anchor.
+**Status:** COMPLETED. The user-local log confirms formatting and all five focused test selectors passed with exit 0. The pulled main revision contains both Stage 4937 commits.
 
-**Acceptance:** X/Y results remain equivalent to the established single-axis interpolation path for all anchor counts and cyclic layouts, with one anchor-discovery pass and no additional scratch allocation.
+**Acceptance:** Sparse tuple expansion applies X/Y deltas with one shared cyclic touched-anchor traversal and no additional scratch allocation; the focused application and allocation regressions pass.
+
+
+## Font Stage 4938 — validate combined GVAR IUP anchor summaries (2026-12-31)
+
+- [x] Add production validation for touched-count bounds and the first touched-anchor index in the combined X/Y int64 IUP path.
+- [x] Bound the two-anchor search and return a descriptive error when the supplied summary claims a second anchor that is absent, rather than indexing beyond the contour.
+- [x] Add malformed-summary regression cases to the existing `TestOpenTypeGvarIUPContourInterpolation`; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run the focused combined-IUP summary regression and the Stage 4937 GVAR tuple/application regressions.
+- [ ] Inspect the next root-level `debug*.log`, verify the pulled production/test/plan commits and command exit statuses, then update this stage. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The combined-axis helper now rejects impossible summaries and safely bounds the two-anchor lookup. The regression cases cover an out-of-range first anchor, an untouched first anchor, an impossible count, and a missing second anchor.
+
+**Acceptance:** Malformed anchor summaries return errors without panic or out-of-range access; valid sparse IUP behavior remains covered by the focused GVAR regression set.
