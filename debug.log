@@ -6,16 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   8e67ea86c..e90477966  main       -> origin/main
-Updating 8e67ea86c..e90477966
+   2550a115c..3949a5c80  main       -> origin/main
+Updating 2550a115c..3949a5c80
 Fast-forward
- DEVELOPMENT_PLAN.md | 16 +++++++++++++++-
- font_gvar.go        |  9 +++++++--
- 2 files changed, 22 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md | 38 +++++++++++++++++++++++++++++++++++---
+ font_gvar.go        | 28 +++++++++++++++++++++++-----
+ font_test.go        | 43 +++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 101 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gvar.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gvar.go font_test.go =====
 
 ===== exit 0 =====
 
@@ -28,6 +33,9 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/X-only
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/Y-only
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_duplicate_runs_accumulate_directly
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/all-points_first
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/phantom-only_first
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries
@@ -62,6 +70,9 @@ Fast-forward
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/X-only (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/Y-only (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_duplicate_runs_accumulate_directly (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/all-points_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/phantom-only_first (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
@@ -89,7 +100,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.078s
+ok  	github.com/jilieryuyi/go-headless	2.820s
 
 ===== exit 0 =====
 
