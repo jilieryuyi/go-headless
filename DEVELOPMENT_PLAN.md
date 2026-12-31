@@ -39268,3 +39268,17 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — response metadata and regression assertions are committed; local verification pending.
 
 **Acceptance:** The response-aware snapshot path reports transport metadata without retaining mutable response headers or body readers, and the public/internal URL snapshots remain isolated.
+
+
+## Resource Loading Stage 2AL — expose per-task resource processing outcomes (2027-01-01)
+
+- [x] Extend internal and public task snapshots with ProcessingState and ProcessorsRun so transport completion is distinguishable from resource parser/processor completion.
+- [x] Return the number of active processors actually invoked, including a processor that fails or panics, from the resource processing pipeline.
+- [x] Record processing completion, failure, and cancellation independently from the overall fetch task terminal state; preserve downloaded response metadata on post-fetch processing failure.
+- [x] Deep-copy FinalURL in resource-task event snapshots as well as Page.ResourceTasks snapshots.
+- [x] Add focused assertions for the no-processor completed path and a panicking processor failure path in the existing resource pipeline test file.
+- [ ] Run gofmt and focused resource task, processor, cancellation, event, and fetch regressions against this source commit; inspect every root debug*.log and correlate Blob SHA/time with the exact source commit. Ignore CI.
+
+**Status:** IN_PROGRESS — production and regression changes committed; local verification pending.
+
+**Acceptance:** Callers can distinguish successful processing with zero or more registered processors from parser/processor failure or cancellation, while task snapshots and events remain isolated.

@@ -387,6 +387,7 @@ func cloneResourceTaskSnapshot(snapshot ResourceTaskSnapshot) ResourceTaskSnapsh
 	snapshot.Request = cloneResourceRequest(snapshot.Request)
 	snapshot.Request.node = nil
 	snapshot.Request.nodes = nil
+	snapshot.FinalURL = cloneURL(snapshot.FinalURL)
 	return snapshot
 }
 
@@ -605,28 +606,30 @@ func isNilResourceProcessor(processor ResourceProcessor) bool {
 	}
 }
 
-func (p *Page) processResourceResponse(ctx context.Context, response *ResourceResponse) (err error) {
+func (p *Page) processResourceResponse(ctx context.Context, response *ResourceResponse) (int, error) {
 	if p == nil || response == nil {
-		return nil
+		return 0, nil
 	}
 	if ctx == nil {
-		return errors.New("goheadless: resource processing context must not be nil")
+		return 0, errors.New("goheadless: resource processing context must not be nil")
 	}
 	tracker := resourceTaskTrackerFromContext(ctx)
 	if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
-		return err
+		return 0, err
 	}
 	p.jsMu.Lock()
 	processors := append([]*pageResourceProcessor(nil), p.resourceProcessors[response.Request.Kind]...)
 	p.jsMu.Unlock()
+	processed := 0
 	for _, entry := range processors {
 		if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
-			return err
+			return 0, err
 		}
 		if entry == nil || !entry.active.Load() || entry.processor == nil {
 			continue
 		}
 		processorResponse := cloneResourceResponse(response)
+		processed++
 		processErr := func() (processErr error) {
 			defer func() {
 				closeResourceResponseBody(processorResponse)
@@ -637,13 +640,13 @@ func (p *Page) processResourceResponse(ctx context.Context, response *ResourceRe
 			return entry.processor.ProcessResource(ctx, processorResponse)
 		}()
 		if processErr != nil {
-			return fmt.Errorf("goheadless: process %s resource: %w", response.Request.Kind, processErr)
+			return processed, fmt.Errorf("goheadless: process %s resource: %w", response.Request.Kind, processErr)
 		}
 		if err := resourceProcessorNavigationError(ctx, p, tracker); err != nil {
-			return err
+			return 0, err
 		}
 	}
-	return resourceProcessorNavigationError(ctx, p, tracker)
+	return processed, resourceProcessorNavigationError(ctx, p, tracker)
 }
 
 // resourceProcessorNavigationError fences processor execution and response
@@ -861,7 +864,9 @@ func fetchResource(ctx context.Context, fetcher ResourceFetcher, request Resourc
 	var taskErr error
 	var taskResponse *ResourceResponse
 	finishTask := resourceTaskTrackerFromContext(ctx).startWithResponse(request)
-	defer func() { finishTask(taskResponse, taskErr) }()
+	var processorsRun int
+	var processingErr error
+	defer func() { finishTask(taskResponse, processorsRun, processingErr, taskErr) }()
 	response, err := fetcher.Fetch(ctx, cloneResourceRequest(request), maxBytes, budget)
 	if response != nil {
 		// Fetch transfers ownership of its response body when it returns a
@@ -879,10 +884,13 @@ func fetchResource(ctx context.Context, fetcher ResourceFetcher, request Resourc
 	retained := cloneResourceResponse(response)
 	taskResponse = retained
 	if tracker := resourceTaskTrackerFromContext(ctx); tracker != nil && tracker.page != nil {
-		if processErr := tracker.page.processResourceResponse(ctx, retained); processErr != nil {
+		if count, processErr := tracker.page.processResourceResponse(ctx, retained); processErr != nil {
+			processorsRun, processingErr = count, processErr
 			taskErr = redactResourceFetchError(processErr)
 			closeResourceResponseBody(retained)
 			return nil, taskErr
+		} else {
+			processorsRun = count
 		}
 	}
 	return retained, nil
@@ -4434,7 +4442,9 @@ type resourceTaskSnapshot struct {
 	FinalURL      *url.URL
 	StatusCode    int
 	ContentType   string
-	BytesReceived int64
+	BytesReceived   int64
+	ProcessingState string
+	ProcessorsRun   int
 }
 
 // ResourceTaskSnapshot is an immutable view of one resource fetch in the most
@@ -4498,6 +4508,7 @@ func resourceTaskSnapshotForPublic(navigationID uint64, internal resourceTaskSna
 		State:   internal.State.String(), Err: internal.Err,
 		FinalURL: cloneURL(internal.FinalURL), StatusCode: internal.StatusCode,
 		ContentType: internal.ContentType, BytesReceived: internal.BytesReceived,
+		ProcessingState: internal.ProcessingState, ProcessorsRun: internal.ProcessorsRun,
 	}
 }
 
@@ -4522,14 +4533,14 @@ type resourceTaskTrackerContextKey struct{}
 
 func (t *resourceTaskTracker) start(request ResourceRequest) func(error) {
 	finish := t.startWithResponse(request)
-	return func(err error) { finish(nil, err) }
+	return func(err error) { finish(nil, 0, nil, err) }
 }
 
 // startWithResponse records transport metadata alongside the terminal task state.
 // The response is read-only here; only scalar metadata and a copied URL are retained.
-func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*ResourceResponse, error) {
+func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*ResourceResponse, int, error, error) {
 	if t == nil {
-		return func(*ResourceResponse, error) {}
+		return func(*ResourceResponse, int, error, error) {}
 	}
 	t.mu.Lock()
 	if t.changed == nil {
@@ -4546,7 +4557,7 @@ func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*R
 		page.dispatchResourceTaskEvent(ResourceTaskEvent{Type: ResourceTaskEventStarted, Task: resourceTaskSnapshotForPublic(navigationID, started)})
 	}
 	var once sync.Once
-	return func(response *ResourceResponse, err error) {
+	return func(response *ResourceResponse, processorsRun int, processingErr error, err error) {
 		once.Do(func() {
 			t.mu.Lock()
 			var terminal resourceTaskSnapshot
@@ -4559,6 +4570,15 @@ func (t *resourceTaskTracker) startWithResponse(request ResourceRequest) func(*R
 					t.tasks[i].StatusCode = response.StatusCode
 					t.tasks[i].ContentType = response.Header.Get("Content-Type")
 					t.tasks[i].BytesReceived = int64(len(response.Body))
+					t.tasks[i].ProcessorsRun = processorsRun
+					switch {
+					case processingErr == nil:
+						t.tasks[i].ProcessingState = "completed"
+					case errors.Is(processingErr, context.Canceled), errors.Is(processingErr, context.DeadlineExceeded):
+						t.tasks[i].ProcessingState = "canceled"
+					default:
+						t.tasks[i].ProcessingState = "failed"
+					}
 				}
 				switch {
 				case err == nil:
