@@ -7756,9 +7756,9 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add table-driven coverage in the existing `font_test.go` proving that identical exactly representable binary values produce identical float64 result bits across caller precision and rounding-mode configurations.
 - [x] Include normal and subnormal exact binary inputs, both signs, and precision/mode combinations used in Stage 4869; assert against explicit expected float64 bit patterns.
-- [ ] Run gofmt, the focused new regression, Stage 4859–4869 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused new regression, Stage 4859–4869 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `b047c07da17733ab72721f9e09912220d6534a12`. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `e88189fe5b2e0872b4725c86e1ae0b57c8cb9db5`, 25,461,548 bytes). Its `git pull` fast-forwarded from `c6c350b18` to `80c0a8721`, including test commit `b047c07da17733ab72721f9e09912220d6534a12`. Gofmt, `go vet ./...`, focused Stage 4870 (48 precision/mode/sign combinations), combined Stage 4859–4869 exact-rounding regressions, correction-term and ItemVariationStore residual tests, and the full local JSONL suite all exited 0. Full suite recorded 18,938 pass events, 7 skips, 0 failures; no malformed JSONL records. Test window: 2026-12-31 14:13:44–14:14:18 +08:00. CI ignored. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** For values exactly representable at each tested `big.Float` precision, `roundExactFloat64Sum` returns the same correctly rounded float64 bits regardless of the caller's rounding mode or precision metadata.
 
@@ -7766,8 +7766,19 @@ go test -p 1 ./... -json -timeout=300s
 
 - [x] Add regression coverage in the existing `font_test.go` for values immediately below, exactly at, and immediately above even- and odd-significand float64 midpoints near 1.0.
 - [x] Exercise positive and negative inputs across nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity caller modes; assert explicit float64 bit patterns.
-- [ ] Run gofmt, the focused midpoint regression, Stage 4859–4870 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+- [x] Run gofmt, the focused midpoint regression, Stage 4859–4870 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `f245c0e4a3c038ccaae3dacd43b9af2706642c88`. No production behavior change, new test file, or dependency was added.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `e88189fe5b2e0872b4725c86e1ae0b57c8cb9db5`, 25,461,548 bytes). Its `git pull` fast-forwarded from `c6c350b18` to `80c0a8721`, including test commit `f245c0e4a3c038ccaae3dacd43b9af2706642c88`. The complete JSONL suite explicitly ran and passed all 48 positive/negative normal-range midpoint cases across four caller rounding modes; Stage 4870's 48 precision/mode/sign cases also passed. Gofmt, `go vet ./...`, combined Stage 4859–4870 rounding regressions, correction-term and ItemVariationStore residual tests, and the full local JSONL suite all exited 0. Full suite recorded 18,938 pass events, 7 skips, 0 failures; no malformed JSONL records. Test window: 2026-12-31 14:13:44–14:14:18 +08:00. CI ignored. No production behavior change, new test file, or dependency was added.
 
 **Acceptance:** Normal-range float64 midpoint rounding is ties-to-even for both signs and is independent of the input `big.Float` rounding-mode metadata.
+
+
+## Font Stage 4872 — verify float64 rounding at the subnormal-to-normal midpoint (2026-12-31)
+
+- [x] Add regression coverage in the existing `font_test.go` for exact rational values immediately below, at, and immediately above the midpoint between the largest subnormal and the minimum normal float64.
+- [x] Exercise positive and negative inputs across nearest-even, toward-zero, toward-negative-infinity, and toward-positive-infinity caller modes; assert exact IEEE-754 result bits.
+- [ ] Run gofmt, the focused Stage 4872 regression, Stage 4859–4871 exact-rounding regressions, related correction-term and ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test commit: `a3ed1316240b27804844dfb7f246a57438e959c4`. No production behavior change, new test file, or dependency was added.
+
+**Acceptance:** The subnormal/normal boundary uses ties-to-even at the exact midpoint for both signs, and values immediately on either side round to the correct adjacent float64 value independent of caller rounding-mode metadata.
