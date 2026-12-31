@@ -6,13 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   6600b5a93..cf7c5b978  main       -> origin/main
-Updating 6600b5a93..cf7c5b978
+   1be722358..dd3c6d106  main       -> origin/main
+Updating 1be722358..dd3c6d106
 Fast-forward
- DEVELOPMENT_PLAN.md   | 33 ++++++++++++++++++--
- page_pipeline.go      | 83 ++++++++++++++++++++++++++++++++++++++++----------
- page_pipeline_test.go | 84 +++++++++++++++++++++++++++++++++++++++++++++++++--
- 3 files changed, 180 insertions(+), 20 deletions(-)
+ DEVELOPMENT_PLAN.md   | 14 +++++++++++++-
+ page_pipeline.go      |  7 ++++++-
+ page_pipeline_test.go |  9 ++++++++-
+ 3 files changed, 27 insertions(+), 3 deletions(-)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
 
@@ -20,28 +24,28 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot|TestResourceTaskTrackerWaitsUntilAllTasksFinish|TestResourceTaskTrackerWaitIdleHonorsContextCancellation|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageResourceTasksRetainsSnapshotAfterPageClose|TestPageResourceTaskTrackerRejectsSupersededNavigation)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors|TestPageResourceTaskEventsReportStartedAndCompletedSnapshots|TestPageResourceTaskEventsReportFailureAndCancellation|TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot|TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot|TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation|TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot|TestResourceTaskTrackerWaitsUntilAllTasksFinish|TestResourceTaskTrackerWaitIdleHonorsContextCancellation)$' -count=1 -v -timeout=180s =====
 === RUN   TestResourceTaskTrackerWaitsUntilAllTasksFinish
 --- PASS: TestResourceTaskTrackerWaitsUntilAllTasksFinish (0.04s)
 === RUN   TestResourceTaskTrackerWaitIdleHonorsContextCancellation
 --- PASS: TestResourceTaskTrackerWaitIdleHonorsContextCancellation (0.00s)
+=== RUN   TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors
+    page_pipeline_test.go:26989: public processor task outcome = []goheadless.ResourceTaskSnapshot(nil)
+--- FAIL: TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors (0.00s)
+=== RUN   TestPageResourceTaskEventsReportStartedAndCompletedSnapshots
+--- PASS: TestPageResourceTaskEventsReportStartedAndCompletedSnapshots (0.00s)
+=== RUN   TestPageResourceTaskEventsReportFailureAndCancellation
+--- PASS: TestPageResourceTaskEventsReportFailureAndCancellation (0.00s)
 === RUN   TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot
 --- PASS: TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot (0.00s)
-=== RUN   TestPageResourceTasksRetainsSnapshotAfterPageClose
---- PASS: TestPageResourceTasksRetainsSnapshotAfterPageClose (0.00s)
-=== RUN   TestPageResourceTaskTrackerRejectsSupersededNavigation
---- PASS: TestPageResourceTaskTrackerRejectsSupersededNavigation (0.00s)
 === RUN   TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot
 --- PASS: TestPageWaitForResourceTasksWaitsForLatestNavigationAndReturnsSnapshot (0.02s)
 === RUN   TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation
 --- PASS: TestPageWaitForResourceTasksReturnsPartialSnapshotOnCancellation (0.00s)
 === RUN   TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot
 --- PASS: TestPageWaitForResourceTasksWithoutNavigationReturnsEmptySnapshot (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.128s
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.130s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
-
-===== exit 0 =====
+===== exit 1 =====
