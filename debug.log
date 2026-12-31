@@ -5,12 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   4bdcb8bdd..54ea89046  main       -> origin/main
-Updating 4bdcb8bdd..54ea89046
-Fast-forward
- DEVELOPMENT_PLAN.md | 20 ++++++++++++++++++++
- 1 file changed, 20 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -24,6 +19,6 @@ Fast-forward
 === RUN   TestResourceTaskTrackerWaitIdleHonorsContextCancellation
 --- PASS: TestResourceTaskTrackerWaitIdleHonorsContextCancellation (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.127s
+ok  	github.com/jilieryuyi/go-headless	0.118s
 
 ===== exit 0 =====
