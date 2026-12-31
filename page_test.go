@@ -49630,6 +49630,96 @@ func TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure(t *te
 	}
 }
 
+// lateFailingMainDocumentFetcher deliberately ignores cancellation so a
+// superseded main-frame document request can return an ordinary error late.
+type lateFailingMainDocumentFetcher struct {
+	delegate ResourceFetcher
+	started  chan struct{}
+	release  chan struct{}
+	once     sync.Once
+}
+
+func (f *lateFailingMainDocumentFetcher) Fetch(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+	if request.Kind == ResourceKindDocument && request.URL != nil && request.URL.Path == "/late-main-document" {
+		f.once.Do(func() { close(f.started) })
+		<-f.release
+		return nil, errors.New("late main-frame document fetch failure")
+	}
+	return f.delegate.Fetch(ctx, request, maxBytes, budget)
+}
+
+func TestNavigationKeepsReplacementAfterLateDocumentFetchFailure(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/replacement":
+			_, _ = io.WriteString(w, "<html><body><p>replacement main document</p></body></html>")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	fetcher := &lateFailingMainDocumentFetcher{
+		delegate: page.pipeline.fetcher,
+		started:  make(chan struct{}),
+		release:  make(chan struct{}),
+	}
+	page.pipeline.fetcher = fetcher
+	var releaseOnce sync.Once
+	releaseLateFetch := func() { releaseOnce.Do(func() { close(fetcher.release) }) }
+	defer releaseLateFetch()
+
+	oldResult := make(chan error, 1)
+	go func() {
+		oldResult <- page.Navigate(context.Background(), server.URL+"/late-main-document")
+	}()
+	select {
+	case <-fetcher.started:
+	case <-time.After(5 * time.Second):
+		releaseLateFetch()
+		t.Fatal("main-frame navigation did not enter the document fetch")
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		releaseLateFetch()
+		t.Fatalf("replacement main-frame navigation: %v", err)
+	}
+	replacementDocument := page.Document()
+	if replacementDocument == nil || replacementDocument.QuerySelector("p") == nil ||
+		replacementDocument.QuerySelector("p").TextContent() != "replacement main document" {
+		releaseLateFetch()
+		t.Fatal("replacement main-frame document was not committed")
+	}
+
+	releaseLateFetch()
+	select {
+	case err := <-oldResult:
+		if err == nil || !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+			t.Fatalf("old main-frame navigation error = %v, want supersession classification", err)
+		}
+		if strings.Contains(err.Error(), "late main-frame document fetch failure") {
+			t.Fatalf("old main-frame navigation leaked late fetch error: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("old main-frame navigation did not return after releasing document fetch")
+	}
+	if page.Document() != replacementDocument {
+		t.Fatal("late document fetch failure replaced the newer main-frame Document")
+	}
+	if got := page.URL(); got != server.URL+"/replacement" {
+		t.Fatalf("committed URL = %q, want replacement URL", got)
+	}
+}
+
 func TestNavigationClassifiesLateDocumentParserErrorAfterSupersession(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {

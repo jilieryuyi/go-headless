@@ -3106,6 +3106,12 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		URL: parsed, Kind: ResourceKindDocument, Initiator: "navigation", Order: 0,
 		Method: http.MethodGet, Header: requestHeaders,
 	}, maxDocumentBytes, candidate.budget)
+	// A custom ResourceFetcher may ignore cancellation and return after a
+	// replacement navigation has already committed. Prefer the owning
+	// generation's supersession result over that stale fetch error.
+	if supersededErr := p.navigationCandidateSupersededError(candidate); supersededErr != nil {
+		return supersededErr
+	}
 	if err != nil {
 		if navigationCtx.Err() != nil {
 			return p.navigationCancellationError(navigationSeq, parsed.Redacted(), navigationCtx.Err())

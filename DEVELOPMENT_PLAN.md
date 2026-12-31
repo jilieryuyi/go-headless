@@ -39654,10 +39654,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Add a deterministic test in the existing `page_test.go`: block the first main-frame parser script, commit a replacement navigation with its own Runtime, release the stale executor with an ordinary error, and assert supersession classification plus preservation of the replacement Document, URL, and Runtime.
 - [x] Inspect root `debug.log` Blob SHA `682fcef5422e1db41a5ac897c560784460cee95c`; it pulls tested source `05b142b5517253ce3496cca4f4bbf252b30cb2b3`, and gofmt exits 0. The focused test command did not execute: compilation failed because the new main-Frame test incorrectly referenced child-Frame-only fields `Page.parserSession` and `Page.runtimeCancel`.
 - [x] Correct the regression to capture and compare the actual main-Frame `Page.jsOwner` under `ownerMu`, while retaining Document and URL assertions. Fix commit: `b3525743a840cb4de22940580b67088f1b2c621d`.
-- [ ] Rerun gofmt and the focused main-frame parser-script late-error regression together with the main-frame document parser, child-frame parser executor, and navigation observer supersession tests. Inspect root `debug*.log` and correlate the tested source SHA. Ignore CI.
+- [x] Rerun gofmt and the focused main-frame parser-script late-error regression together with the main-frame document parser, child-frame parser executor, and navigation observer supersession tests. Root `debug.log` Blob SHA `1b14768f6fd41fea1420b8cc2b056284359d4a71` records the tested source pull at `5966d3f80a3ff08f3e3257aa9a982e25f7fd5add`, gofmt exit 0, and all eight selected tests passing. Ignore CI.
 
-**Status:** IMPLEMENTED; local verification pending. The previous test attempt is a build failure, not a test pass.
+**Status:** VERIFIED against `5966d3f80a3ff08f3e3257aa9a982e25f7fd5add`.
 
 **Code commits:** production Runtime-session completion guard `20813e521705461a2061ae82db70a118ed0bcf58`; regression `eb2570f7c697d5fd264744274041a2250c0f6df7`; deterministic cleanup correction `145dbd0c67a1990cfcda72c7932b0486ec6f550e`; parser-blocking completion guard shared with Stage 14 (`d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and `c62f27403820b44ff182a08fb6b81ea80eab4031`).
 
 **Acceptance:** When a main-frame parser-blocking ScriptExecutor ignores cancellation and returns an ordinary error after a newer navigation commits, the old navigation reports supersession and cannot disturb the replacement Document or Runtime.
+
+
+## Navigation Stage 16 — generation-first main-frame document fetch completion (2027-01-01)
+
+- [x] Inspect the main-frame initial document fetch completion path and compare it with the already guarded child-frame document fetch path.
+- [x] Check the owning Page navigation candidate generation immediately after the initial document fetch returns, before interpreting a late fetch error or empty response.
+- [x] Add a deterministic regression in the existing `page_test.go`: use a non-cooperative main-frame ResourceFetcher, commit a replacement document while the old fetch is blocked, then release the stale fetch with an ordinary error.
+- [ ] Run gofmt and the focused late main-frame document fetch regression together with the child-frame late document fetch and main-frame navigation supersession regressions. Inspect all root `debug*.log` files and correlate their timestamps/blob SHAs with the tested source commit. Ignore CI.
+
+**Status:** IMPLEMENTED; local verification pending.
+
+**Acceptance:** A main-frame ResourceFetcher that returns an ordinary error after its navigation candidate has been superseded must not leak that stale error; the replacement Document and URL remain authoritative.
