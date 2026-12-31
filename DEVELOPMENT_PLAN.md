@@ -8078,4 +8078,18 @@ go test -p 1 ./... -json -timeout=300s
 
 **Acceptance:** Duplicate sparse delta sums remain exact in int64 until conversion to float64 for scalar multiplication, including on 32-bit Go targets. The regression keeps the final output within the existing safe design-unit bound.
 
-**Log audit (2026-12-31):** The current remote main tree contains exactly one root-level `debug*.log`: `debug.log` (Blob SHA `32fb504dcc53bc1fd705f1b96e500e00942cdcbf`). It records older scalar tests and does not contain the Stage 4893/4894 composite tuple selectors or validate these commits. No `debug/` directory or other debug-named log paths are present in the remote tree. The reported local `git push origin main` rejection indicates the local branch is behind or has diverged from remote; do not force-push. Reconcile with `git fetch origin` and inspect `git log --oneline --left-right main...origin/main` before any local push. The GitHub-backed main updates in this work were based on the inspected remote HEAD. CI ignored.
+**Log audit (2026-12-31):** The current remote main tree contains exactly one root-level `debug*.log`: `debug.log` (Blob SHA `d3b1f345a7296218efcdf510df6e95d061c02f04`). It records the Stage 4892 IUP allocation regression passing, but also exposes two incorrect expected values in full-range IUP midpoint tests; it does not contain the Stage 4893/4894 composite tuple selectors or validate those commits. No `debug/` directory or other debug-named log paths are present in the remote tree. The reported local `git push origin main` rejection indicates the local branch is behind or has diverged from remote; do not force-push. Reconcile with `git fetch origin` and inspect `git log --oneline --left-right main...origin/main` before any local push. The GitHub-backed main updates in this work were based on the inspected remote HEAD. CI ignored.
+
+
+## Font Stage 4895 — correct exact full-range IUP midpoint regression expectations (2026-12-31)
+
+- [x] Read the newly updated root `debug.log` and identify the two failing full-signed-range IUP midpoint cases.
+- [x] Re-evaluate both cases using the exact integer numerator and denominator: the negative result is slightly greater than -0.5 and the positive result is slightly less than +0.5, so both correctly round to zero.
+- [x] Correct the misleading test names and expected midpoint values in the existing `font_test.go`; leave the exact interpolation implementation unchanged.
+- [ ] Run gofmt and the focused IUP contour interpolation test.
+- [ ] Run the composite GVAR selector separately after formatting to validate Stage 4893/4894 production changes.
+- [ ] Inspect the new root-level debug log and correlate it with the tested commits. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Test correction commit: `2ab474d8ed08b0ed1672ba3897249dd2b97d48d8`. This is a correction to test expectations, not a production arithmetic change.
+
+**Log evidence:** `debug.log` (Blob SHA `d3b1f345a7296218efcdf510df6e95d061c02f04`) reports two failures: the exact negative interpolation value is just above -0.5, and the exact positive interpolation value is just below +0.5. The reversed-endpoint exact negative half case passed. Correct expectations are zero for the two asymmetric cases. The Stage 4892 allocation regression and its simple-glyph caller test passed. The composite GVAR tests were not selected in that log.
