@@ -7568,8 +7568,19 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Derive a deterministic three-axis ItemVariationStore input: contributions `1`, `2^-53`, and `2^-106`. The first two sum to an exact halfway case at 1.0; the third positive tail must move the correctly rounded result to the next float64.
 - [x] Add the minimal three-region regression to the existing ItemVariationStore test in `font_test.go`.
 - [x] Replace the premature two-step final rounding when a second-level residual exists with an exact three-float reduction using 2200-bit `math/big.Float` precision. Keep the common zero-second-residual path allocation-free.
-- [ ] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate the tested baseline. Ignore CI.
+- [x] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate the tested baseline. Ignore CI.
 
-**Status:** IN PROGRESS — a reproducible midpoint-rounding defect was established by exact rational comparison: `(1 + 2^-53) + 2^-106` rounds prematurely to 1.0, while the exact sum rounds to `math.Nextafter(1, +Inf)`. The production path now performs a single correctly rounded conversion for the three accumulated components when the second-level residual is nonzero. The common path where that residual is zero avoids `math/big` allocations. Regression and production changes are committed to `main`; local validation is pending.
+**Status:** VERIFIED — the only root `debug*.log` file was `debug.log` (Blob SHA `de01b9ba2ae5fda36c3c0e58f1d7c6b89b64085d`, 25,557,567 bytes). Its `git pull` fast-forwarded from `56a352383` to tested commit `ce4d270419615acd2267321c96c0755c6a15846f`, including production fix `d1befb769f897a7b463df5cc3276af1b2e5ccc8d` and regression `d10c99b860745cd1e4af9a572bbeae7d1e5f1b0f`. Gofmt, `go vet ./...`, focused ItemVariationStore test, related Variation tests, and full local JSONL suite all exited 0. The focused test explicitly passed `final_compensated_reduction_rounds_a_sub-ulp_tail_on_the_correct_side_of_a_midpoint`. Full suite: 18,711 run events, 18,715 pass events (including package-level PASS events), 7 skips, 0 failures, and 0 malformed JSONL records. Full-suite window: 2026-12-31T11:21:54.8431889+08:00–2026-12-31T11:22:29.4376942+08:00. The log collection commit is `be31ed0b0eb982f852fe4530781834720c7654fd`. CI results ignored; no new test file or dependency was added.
 
 **Acceptance:** The three valid region contributions `1`, `2^-53`, and `2^-106` evaluate to the next representable float64 above 1.0, with the exact reduction covering the full float64 exponent span including subnormals.
+
+## Font Stage 4854 — audit accumulation of second-level correction residuals (2026-12-31)
+
+- [ ] Determine whether the plain addition into `compensationCompensation` can itself lose a representable residual across up to 65,535 ItemVariationData slots.
+- [ ] Derive a deterministic sequence with valid region scalars and int32 deltas; establish a numerical counterexample before changing the accumulator.
+- [ ] If a counterexample exists, add it to the existing ItemVariationStore test and use a justified third-level or exact correction accumulator. Avoid speculative changes.
+- [ ] Run gofmt, the focused ItemVariationStore test, related Variation tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate the tested baseline. Ignore CI.
+
+**Status:** IN PROGRESS — Stage 4853 verified the final three-component reduction. Review of the implementation shows that the second-level correction residual is still accumulated with ordinary float64 addition; this is the next unverified precision boundary. No change is justified until a reproducible bounded-input case is derived.
+
+**Acceptance:** Any representable second-level correction residual within the OpenType 65,535-slot/int32 input limits survives the accumulator's signed cancellation and is included in the correctly rounded result.
