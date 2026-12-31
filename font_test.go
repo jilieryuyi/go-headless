@@ -48092,6 +48092,28 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 }
 
 func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
+	t.Run("combined axis interpolation rejects inconsistent anchor summaries", func(t *testing.T) {
+		points := []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10}}
+		cases := []struct {
+			name         string
+			touched      []bool
+			firstTouched int
+			touchedCount int
+		}{
+			{name: "first anchor out of range", touched: []bool{true, false, false}, firstTouched: -1, touchedCount: 1},
+			{name: "first anchor not touched", touched: []bool{false, true, false}, firstTouched: 0, touchedCount: 1},
+			{name: "count exceeds contour", touched: []bool{true, false, false}, firstTouched: 0, touchedCount: 4},
+			{name: "missing second anchor", touched: []bool{true, false, false}, firstTouched: 0, touchedCount: 2},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				xDeltas, yDeltas := make([]int64, len(points)), make([]int64, len(points))
+				if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(points, xDeltas, yDeltas, tc.touched, tc.firstTouched, tc.touchedCount); err == nil {
+					t.Fatal("inconsistent anchor summary unexpectedly accepted")
+				}
+			})
+		}
+	})
 	t.Run("wide contour interpolation reads outline points without coordinate copies", func(t *testing.T) {
 		points := make([]GlyphPoint, 128)
 		deltas := make([]int64, len(points))
