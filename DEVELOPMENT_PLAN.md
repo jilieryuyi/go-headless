@@ -39655,6 +39655,6 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Code commit:** regression `eb2570f7c697d5fd264744274041a2250c0f6df7`; production completion guard is shared with Stage 14 (`d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and `c62f27403820b44ff182a08fb6b81ea80eab4031`).
+**Code commits:** regression `eb2570f7c697d5fd264744274041a2250c0f6df7`; deterministic cleanup correction `145dbd0c67a1990cfcda72c7932b0486ec6f550e`; production completion guard is shared with Stage 14 (`d18dd43032d31ea83ffc24c1a95d4ad710ef4cc8` and `c62f27403820b44ff182a08fb6b81ea80eab4031`).
 
 **Acceptance:** When a main-frame parser-blocking ScriptExecutor ignores cancellation and returns an ordinary error after a newer navigation commits, the old navigation reports supersession and cannot disturb the replacement Document or Runtime.
