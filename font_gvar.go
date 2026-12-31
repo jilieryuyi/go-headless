@@ -1528,8 +1528,29 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		x[index] += int64(tuple.xDeltas[i])
 		y[index] += int64(tuple.yDeltas[i])
 	}
-	start := 0
-	for _, end := range contourEnds {
+	// Sparse point indices are ordered, so visit only contours that contain
+	// explicit deltas. Untouched contours need no IUP summary scan at all.
+	contourIndex := 0
+	previousContour := -1
+	for _, point := range tuple.points {
+		index := int(point)
+		if index >= outlineCount {
+			break
+		}
+		for contourIndex < len(contourEnds) && index >= contourEnds[contourIndex] {
+			contourIndex++
+		}
+		if contourIndex >= len(contourEnds) {
+			return nil, errors.New("goheadless: sparse gvar point has no containing contour")
+		}
+		if contourIndex == previousContour {
+			continue
+		}
+		start := 0
+		if contourIndex > 0 {
+			start = contourEnds[contourIndex-1]
+		}
+		end := contourEnds[contourIndex]
 		contourPoints := outlinePoints[start:end]
 		contourTouched := touched[start:end]
 		firstTouched, touchedCount := summarizeGvarIUPTouchedPoints(contourTouched)
@@ -1543,7 +1564,7 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		); err != nil {
 			return nil, err
 		}
-		start = end
+		previousContour = contourIndex
 	}
 	// The four phantom points are outside every contour. Their deltas
 	// are meaningful only when explicitly present in the sparse tuple.
