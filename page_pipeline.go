@@ -1069,6 +1069,59 @@ func (b *ResourceBudget) Reserve(n int64) bool {
 	return true
 }
 
+// chromeDefaultAccept is the document navigation Accept value used by the
+// default Chrome-like request profile. Subresource callers keep their
+// resource-specific Accept values.
+const chromeDefaultAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+
+const chromeDefaultAcceptLanguage = "zh-CN,zh;q=0.9,en;q=0.8"
+
+// applyDefaultBrowserHeaders fills browser-like request headers without
+// overwriting values explicitly supplied by callers. Compression negotiation
+// is deliberately left to net/http: this transport transparently supports gzip
+// but does not implement every encoding advertised by desktop Chrome.
+func applyDefaultBrowserHeaders(req *http.Request, resource ResourceRequest, userAgent string) {
+	if req == nil {
+		return
+	}
+	if userAgent == "" {
+		userAgent = defaultUserAgent
+	}
+	if req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", userAgent)
+	}
+	if req.Header.Get("Accept-Language") == "" {
+		req.Header.Set("Accept-Language", chromeDefaultAcceptLanguage)
+	}
+	if req.Header.Get("Accept") == "" {
+		req.Header.Set("Accept", chromeDefaultAccept)
+	}
+
+	switch resource.Kind {
+	case ResourceKindDocument:
+		setDefaultRequestHeader(req, "Sec-Fetch-Dest", "document")
+		setDefaultRequestHeader(req, "Sec-Fetch-Mode", "navigate")
+		setDefaultRequestHeader(req, "Sec-Fetch-Site", "none")
+		setDefaultRequestHeader(req, "Sec-Fetch-User", "?1")
+		setDefaultRequestHeader(req, "Upgrade-Insecure-Requests", "1")
+	case ResourceKindStylesheet:
+		setDefaultRequestHeader(req, "Sec-Fetch-Dest", "style")
+		setDefaultRequestHeader(req, "Sec-Fetch-Mode", "no-cors")
+	case ResourceKindImage:
+		setDefaultRequestHeader(req, "Sec-Fetch-Dest", "image")
+		setDefaultRequestHeader(req, "Sec-Fetch-Mode", "no-cors")
+	case ResourceKindClassicScript, ResourceKindModuleScript:
+		setDefaultRequestHeader(req, "Sec-Fetch-Dest", "script")
+		setDefaultRequestHeader(req, "Sec-Fetch-Mode", "no-cors")
+	}
+}
+
+func setDefaultRequestHeader(req *http.Request, key, value string) {
+	if req != nil && req.Header.Get(key) == "" {
+		req.Header.Set(key, value)
+	}
+}
+
 // HTTPResourceLoader is the shared bounded HTTP implementation used by page
 // navigation and intended for all discovered subresource kinds.
 type HTTPResourceLoader struct {
@@ -1232,9 +1285,7 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 			req.Header.Add(key, value)
 		}
 	}
-	if l.UserAgent != "" && req.Header.Get("User-Agent") == "" {
-		req.Header.Set("User-Agent", l.UserAgent)
-	}
+	applyDefaultBrowserHeaders(req, resource, l.UserAgent)
 	// A custom RoundTripper may ignore an already-canceled request context.
 	// Avoid invoking transport code when cancellation has already won.
 	if err := ctx.Err(); err != nil {

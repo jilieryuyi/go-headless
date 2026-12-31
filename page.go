@@ -3109,7 +3109,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		return errors.New("goheadless: page resource loader is not initialized")
 	}
 	requestHeaders := make(http.Header)
-	requestHeaders.Set("Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8")
+	requestHeaders.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7")
 	resource, err := fetchResource(navigationCtx, p.pipeline.fetcher, ResourceRequest{
 		URL: parsed, Kind: ResourceKindDocument, Initiator: "navigation", Order: 0,
 		Method: http.MethodGet, Header: requestHeaders,

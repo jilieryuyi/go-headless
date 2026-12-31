@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const defaultUserAgent = "go-headless/0.1 (+https://github.com/jilieryuyi/go-headless)"
+const defaultUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 // DefaultViewportWidth and DefaultViewportHeight define the default 2K (QHD) viewport.
 const (

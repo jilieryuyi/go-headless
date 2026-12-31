@@ -1782,6 +1782,44 @@ func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testi
 	}
 }
 
+func TestHTTPResourceLoaderUsesChromeDefaultHeaders(t *testing.T) {
+	var received http.Header
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		received = r.Header.Clone()
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("<!doctype html><title>ok</title>"))
+	}))
+	defer server.Close()
+
+	parsed, err := url.Parse(server.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	loader := &HTTPResourceLoader{Client: server.Client()}
+	_, err = loader.Fetch(context.Background(), ResourceRequest{
+		URL: parsed, Kind: ResourceKindDocument, Method: http.MethodGet,
+	}, 1024, NewResourceBudget(1024))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := map[string]string{
+		"User-Agent":                defaultUserAgent,
+		"Accept":                    chromeDefaultAccept,
+		"Accept-Language":           chromeDefaultAcceptLanguage,
+		"Sec-Fetch-Dest":            "document",
+		"Sec-Fetch-Mode":            "navigate",
+		"Sec-Fetch-Site":            "none",
+		"Sec-Fetch-User":            "?1",
+		"Upgrade-Insecure-Requests": "1",
+	}
+	for key, value := range want {
+		if got := received.Get(key); got != value {
+			t.Errorf("%s = %q, want %q", key, got, value)
+		}
+	}
+}
+
 func TestHTTPResourceLoaderRedirectAndBudget(t *testing.T) {
 	var finalHits int
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -40255,3 +40255,26 @@ go test -p 1 . -run '^(TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic
 gofmt -w browser.go browser_test.go
 go test -p 1 . -run '^(TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestLifecycleCallbackOwnerCountersBalanceOnReturnAndPanic|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextCloseCanReenterBrowserClose)$' -count=1 -v -timeout=180s
 ```
+
+---
+
+## Chrome-like default HTTP request headers — 2027-01-01
+
+- [x] Reproduce the Baidu request discrepancy: the Go response body itself lacked the stylesheet link, so HTML parsing and CSS discovery were not the cause.
+- [x] Replace the project-specific default User-Agent with a desktop Chrome-compatible Windows User-Agent.
+- [x] Add Chrome-like default document Accept and Chinese-first Accept-Language headers; preserve explicit caller-provided headers.
+- [x] Add request-context headers for document, stylesheet, image, and script fetches (Sec-Fetch headers); add document navigation's Upgrade-Insecure-Requests.
+- [x] Keep compression negotiation under Go's net/http control rather than advertising unsupported Brotli/Zstandard encodings.
+- [x] Add a regression to the existing page_pipeline_test.go for the default document request headers; update the existing navigation User-Agent expectation.
+- [ ] Run gofmt and the focused default-header/navigation tests locally.
+- [ ] Re-run the Baidu sample and verify whether the returned raw HTML now contains baidu.min.css. A Chrome-like User-Agent/header profile does not guarantee an identical TLS, HTTP/2, cookie, or edge-routing fingerprint.
+
+**Status:** IMPLEMENTED; local validation and the live Baidu comparison are pending.
+
+**Next focused commands:**
+
+```bash
+gofmt -w browser.go page.go page_pipeline.go page_pipeline_test.go
+go test -p 1 . -run '^(TestHTTPResourceLoaderUsesChromeDefaultHeaders|TestNavigateAndInspectDocument)$' -count=1 -v -timeout=120s
+```
+
