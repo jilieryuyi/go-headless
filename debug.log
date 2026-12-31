@@ -5,14 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   06f0d966a..2662a04d9  main       -> origin/main
-Updating 06f0d966a..2662a04d9
-Fast-forward
- DEVELOPMENT_PLAN.md | 18 ++++++++++++++++--
- font_gvar.go        |  6 ++++++
- font_test.go        |  9 +++++++++
- 3 files changed, 31 insertions(+), 2 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
@@ -54,7 +47,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
---- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.01s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only (0.00s)
         --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only (0.00s)
@@ -104,7 +97,7 @@ Fast-forward
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.080s
+ok  	github.com/jilieryuyi/go-headless	0.085s
 
 ===== exit 0 =====
 
