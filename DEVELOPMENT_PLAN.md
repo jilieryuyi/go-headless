@@ -39010,6 +39010,5 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** BUILD BLOCKER FIXED IN SOURCE; focused local verification pending. The only discovered root-level feedback file was `debug.log`; it records the compile failure at `page.go:4105` after pulling `8589a7a`. No other root-level `debug*.log` files were present in the repository listing.
 
-**Next focused command:** `go test -p 1 . -run '^TestPageLifecycleObserverContextCancellationUnregisters
- -count=1 -v -timeout=180s`.
+**Next focused command:** `go test -p 1 . -run TestPageLifecycleObserverContextCancellationUnregisters -count=1 -v -timeout=180s`.
 
