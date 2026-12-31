@@ -6,26 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   486f7f09b..715677970  main       -> origin/main
-Updating 486f7f09b..715677970
+   60d3764b3..7805c1ce6  main       -> origin/main
+Updating 60d3764b3..7805c1ce6
 Fast-forward
- DEVELOPMENT_PLAN.md | 25 ++++++++++++++++++++++---
- font_raster.go      | 24 +++++++++++++++++++-----
- font_test.go        | 10 ++++++++++
- 3 files changed, 51 insertions(+), 8 deletions(-)
+ DEVELOPMENT_PLAN.md | 17 +++++++++++++++++
+ font_test.go        |  2 +-
+ 2 files changed, 18 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.|TestSFNTShaper.)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTRasterizer
-    font_test.go:4099: rasterizer ignored the configured SFNT shaper
---- FAIL: TestSFNTRasterizer (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.195s
-FAIL
+--- PASS: TestSFNTRasterizer (0.11s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.298s
 
-===== exit 1 =====
+===== exit 0 =====
