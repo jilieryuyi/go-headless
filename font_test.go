@@ -47740,6 +47740,28 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 		}
 	})
 
+	t.Run("duplicate sparse deltas accumulate beyond signed 32-bit range", func(t *testing.T) {
+		const duplicateCount = 70000
+		points := make([]uint16, duplicateCount)
+		xDeltas := make([]int16, duplicateCount)
+		yDeltas := make([]int16, duplicateCount)
+		for i := range points {
+			xDeltas[i] = 32767
+			yDeltas[i] = -32768
+		}
+		tuple := decodedGvarTupleVariation{
+			peak: []float64{0.5}, points: points, xDeltas: xDeltas, yDeltas: yDeltas,
+		}
+		got, err := applyGvarCompositeTupleVariations(1, []decodedGvarTupleVariation{tuple}, []float64{0.125})
+		if err != nil {
+			t.Fatalf("apply wide duplicate sparse deltas: %v", err)
+		}
+		want := []GlyphPoint{{X: 573422500, Y: -573440000}, {}, {}, {}, {}}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("wide duplicate sparse composite deltas = %#v, want %#v", got, want)
+		}
+	})
+
 	t.Run("maximum tuple count is accepted", func(t *testing.T) {
 		maximum := make([]decodedGvarTupleVariation, maxGvarTupleCount)
 		for i := range maximum {
