@@ -1415,6 +1415,20 @@ func expandGvarCompositeTupleDeltas(componentCount int, tuple *decodedGvarTupleV
 // applyGvarCompositeTupleVariations accumulates tuple deltas for component
 // pseudo-points and phantom points. The returned slice preserves that point
 // domain; callers apply the first componentCount entries to component offsets.
+// newGvarTupleAccumulatorBuffers partitions one backing allocation into
+// independent X/Y sum and compensation domains.
+func newGvarTupleAccumulatorBuffers(pointCount int) (accumX, accumY, compensationX, compensationY []float64) {
+	if pointCount <= 0 {
+		return nil, nil, nil, nil
+	}
+	storage := make([]float64, pointCount*4)
+	accumX = storage[:pointCount:pointCount]
+	accumY = storage[pointCount : 2*pointCount : 2*pointCount]
+	compensationX = storage[2*pointCount : 3*pointCount : 3*pointCount]
+	compensationY = storage[3*pointCount : 4*pointCount : 4*pointCount]
+	return
+}
+
 func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarTupleVariation, coordinates []float64) ([]GlyphPoint, error) {
 	if componentCount < 0 || componentCount > maxGlyphOutlineComponents {
 		return nil, errors.New("goheadless: composite gvar component count exceeds limit")
@@ -1426,10 +1440,7 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 	if len(tuples) > maxGvarTupleCount {
 		return nil, errors.New("goheadless: composite gvar tuple count exceeds limit")
 	}
-	accumX := make([]float64, pointCount)
-	accumY := make([]float64, pointCount)
-	compensationX := make([]float64, pointCount)
-	compensationY := make([]float64, pointCount)
+	accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(pointCount)
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
@@ -1906,10 +1917,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		flatOffset += copy(flat[flatOffset:], contour)
 		ends[contourIndex] = flatOffset
 	}
-	accumX := make([]float64, len(flat)+4)
-	accumY := make([]float64, len(flat)+4)
-	compensationX := make([]float64, len(flat)+4)
-	compensationY := make([]float64, len(flat)+4)
+	accumX, accumY, compensationX, compensationY := newGvarTupleAccumulatorBuffers(len(flat) + 4)
 	var exactCorrectionX, exactCorrectionY gvarExactCorrectionWorkspace
 	var sparseX, sparseY []int64
 	var sparseTouched []bool
