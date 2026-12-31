@@ -47959,6 +47959,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 	}{
 		{name: "ordinary multi-axis product", peak: []float64{0.5, -0.5, 0}, coordinates: []float64{0.25, -0.25, 1}, want: 0.25},
 		{name: "ordinary multi-axis factor retains exact quotient before product", peak: []float64{0.6715049939884149, 1}, coordinates: []float64{0.6538565875642612, 0.06998132122518563}, want: 0.06814208129378069, exact: true},
+		{name: "intermediate multi-axis factor retains exact quotient before product", peak: []float64{0.6715049939884149, 1}, start: []float64{0, 0}, end: []float64{1, 1}, coordinates: []float64{0.6538565875642612, 0.06998132122518563}, intermediate: true, want: 0.06814208129378069, exact: true},
 		{name: "ordinary three-axis mixed-sign product", peak: []float64{0.5, -0.5, 0.25}, coordinates: []float64{0.25, -0.25, 0.125}, want: 0.125},
 		{name: "ordinary three-axis product with exact peak factor", peak: []float64{0.5, -0.5, 0.25}, coordinates: []float64{0.25, -0.5, 0.0625}, want: 0.125},
 		{name: "ordinary coordinate within peak range", peak: []float64{0.25}, coordinates: []float64{0.125}, want: 0.5},
