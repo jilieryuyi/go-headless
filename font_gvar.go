@@ -1576,11 +1576,19 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		sparseTouchedContours = sparseTouchedContours[:0]
 		contourSearchStart := 0
 		previousContour := -1
+		previousPoint := -1
 		for _, point := range tuple.points {
 			pointIndex := int(point)
 			if pointIndex >= len(flat) {
 				continue
 			}
+			// Repeated sparse indices are legal and their deltas are summed
+			// during expansion. They cannot change the active contour set,
+			// so avoid repeating the same contour lookup.
+			if pointIndex == previousPoint {
+				continue
+			}
+			previousPoint = pointIndex
 			// Sparse point indices are ordered, but consecutive points may
 			// jump across many untouched contours. Binary-search only the
 			// remaining contour suffix instead of walking every skipped one.
