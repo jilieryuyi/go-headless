@@ -8943,6 +8943,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run the focused GVAR tuple expansion/application/shared-IUP regression command.
 - [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. The allocating path now preallocates at most `min(len(tuple.points), len(contourEnds))` active-contour entries. This avoids repeated slice growth while preventing a sparse tuple with only a few points from reserving storage proportional to a large glyph contour count.
+**Status:** COMPLETED. User root `debug.log` (Blob SHA `bf4a94edca638be3bde4c1be20d559b4540f03d0`) confirms pull through `a30cdb841`, `gofmt`, `go vet ./...`, and all three focused GVAR test selectors exit 0. The allocating path bounds active-contour capacity by both sparse point count and contour count.
 
 **Acceptance:** The active-contour slice has enough capacity for every possible distinct active contour without exceeding either sparse point count or contour count; all existing sparse expansion behavior and focused GVAR regressions remain unchanged.
+
+
+## Font Stage 4949 — size reusable active-contour buffers for the remaining sparse tuples (2026-12-31)
+
+- [x] Inspect reusable GVAR tuple application and identify the first sparse tuple's point count as an insufficient capacity estimate when later sparse tuples touch more contours.
+- [x] Add a bounded capacity helper that scans the remaining tuple descriptors, ignores all-points tuples, and caps the maximum sparse point count at the glyph contour count.
+- [x] Use the computed bound for both reusable active-contour buffers so alternating tuple workloads do not trigger avoidable slice growth.
+- [x] Add focused helper coverage in the existing GVAR test function for later larger sparse tuples, all-points exclusion, contour-count capping, and empty contour domains.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only `TestOpenTypeGvarTupleDeltaExpansion` and the closely related tuple-application test.
+- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Reusable sparse workspaces now size both active-contour slices for the largest sparse tuple remaining from the first sparse expansion, rather than using only that first tuple's sparse point count. The capacity is bounded by the number of glyph contours and excludes all-points tuples.
+
+**Acceptance:** The reusable active-contour buffers can hold every possible active contour for any remaining sparse tuple without growth, while reserving no more than the glyph contour count. Existing sparse expansion, tuple ordering, IUP, duplicate-index, and phantom-point behavior remain unchanged.
