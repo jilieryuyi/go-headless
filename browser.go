@@ -316,11 +316,11 @@ func (c *BrowserContext) Close() error {
 	}
 	c.mu.Lock()
 	if c.closed {
-		closeDone := c.closeDone
+		// A repeated Close may be called reentrantly from a Page lifecycle
+		// observer while the first Close is waiting for that observer to
+		// return. Waiting here would deadlock the shutdown that owns this
+		// callback, so an already-claimed close is idempotent and non-blocking.
 		c.mu.Unlock()
-		if closeDone != nil {
-			<-closeDone
-		}
 		return nil
 	}
 	c.closed = true
@@ -365,11 +365,10 @@ func (b *Browser) Close() error {
 	}
 	b.mu.Lock()
 	if b.closed {
-		closeDone := b.closeDone
+		// Page lifecycle observers run synchronously during Browser.Close and
+		// may re-enter Browser.Close. The first caller owns teardown; repeated
+		// calls must not wait for it from inside one of its own callbacks.
 		b.mu.Unlock()
-		if closeDone != nil {
-			<-closeDone
-		}
 		return nil
 	}
 	b.closed = true
