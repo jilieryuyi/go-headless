@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d5038a272..8e525bd62  main       -> origin/main
-Updating d5038a272..8e525bd62
+   dc183e562..4fd16ce3c  main       -> origin/main
+Updating dc183e562..4fd16ce3c
 Fast-forward
- DEVELOPMENT_PLAN.md | 22 ++++++++++++++----
- font_gvar.go        | 35 +++++++++++++++++------------
- font_test.go        | 65 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 104 insertions(+), 18 deletions(-)
+ DEVELOPMENT_PLAN.md | 19 ++++++++++++++++---
+ font_gvar.go        | 32 ++++++++++++++++++++++++--------
+ font_test.go        | 28 ++++++++++++++++++++++++++++
+ 3 files changed, 68 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
@@ -26,6 +26,9 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain|TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage|TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget)$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarTupleApplicationToOutline
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries
@@ -52,6 +55,9 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
 --- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries (0.00s)
@@ -94,6 +100,6 @@ Fast-forward
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
     --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.101s
+ok  	github.com/jilieryuyi/go-headless	0.083s
 
 ===== exit 0 =====

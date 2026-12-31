@@ -47611,8 +47611,8 @@ func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
 			t.Run(tc.name, func(t *testing.T) {
 				outline := GlyphOutline{Contours: [][]GlyphPoint{{{X: 10, Y: 20, OnCurve: true}}}}
 				tuple := decodedGvarTupleVariation{
-					peak: []float64{1},
-					points: []uint16{0},
+					peak:    []float64{1},
+					points:  []uint16{0},
 					xDeltas: []int16{tc.x},
 					yDeltas: []int16{tc.y},
 				}
