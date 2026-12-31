@@ -47598,6 +47598,28 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 }
 
 func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
+	t.Run("phantom-only sparse expansion allocates only its result", func(t *testing.T) {
+		tuple := &decodedGvarTupleVariation{
+			points:  []uint16{0, 0, 2},
+			xDeltas: []int16{30000, 30000, -7},
+			yDeltas: []int16{-30000, -30000, 9},
+		}
+		var result []GlyphPoint
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			result, err = expandGvarTupleDeltas(nil, nil, tuple)
+			if err != nil {
+				t.Fatalf("expand phantom-only sparse tuple: %v", err)
+			}
+		})
+		if allocs != 1 {
+			t.Fatalf("phantom-only sparse expansion allocations = %v, want exactly one result allocation", allocs)
+		}
+		want := []GlyphPoint{{X: 60000, Y: -60000}, {}, {X: -7, Y: 9}, {}}
+		if !reflect.DeepEqual(result, want) {
+			t.Fatalf("phantom-only expanded deltas = %#v, want %#v", result, want)
+		}
+	})
 	t.Run("all-points expansion allocates only its result", func(t *testing.T) {
 		outline := []GlyphPoint{{X: 1, Y: 2}, {X: 3, Y: 4}}
 		tuple := &decodedGvarTupleVariation{
