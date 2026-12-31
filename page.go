@@ -171,6 +171,7 @@ type navigationController struct {
 	mu       sync.Mutex
 	sequence uint64
 	cancel   context.CancelFunc
+	active   map[uint64]chan struct{}
 }
 
 // Frame represents a browsing frame owned by a Page. Child frames support
@@ -2936,6 +2937,11 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	p.navigation.sequence++
 	navigationSeq := p.navigation.sequence
 	p.navigation.cancel = cancelNavigation
+	if p.navigation.active == nil {
+		p.navigation.active = make(map[uint64]chan struct{})
+	}
+	navigationDone := make(chan struct{})
+	p.navigation.active[navigationSeq] = navigationDone
 	p.navigation.mu.Unlock()
 	navigationBudget := p.pipeline.maxNavigationBytes
 	if navigationBudget <= 0 {
@@ -2970,10 +2976,15 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			p.navigation.mu.Unlock()
 
 			terminalType := PageLifecycleNavigationFailed
-			if pageClosed || canceled {
+			if pageClosed {
 				terminalType = PageLifecycleNavigationCanceled
 			} else if superseded {
+				// A replacement navigation cancels the previous task Context,
+				// but its semantic terminal reason is supersession, not caller
+				// cancellation.
 				terminalType = PageLifecycleNavigationSuperseded
+			} else if canceled {
+				terminalType = PageLifecycleNavigationCanceled
 			}
 			message := ""
 			if resultErr != nil {
@@ -2988,6 +2999,12 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			p.navigation.mu.Unlock()
 		}
 		candidate.close()
+		// Publish transaction completion only after its terminal lifecycle
+		// event has been accepted and candidate-owned resources are released.
+		p.navigation.mu.Lock()
+		delete(p.navigation.active, navigationSeq)
+		close(navigationDone)
+		p.navigation.mu.Unlock()
 	}()
 	if err := candidate.progress.advance(NavigationPhaseFetchingDocument); err != nil {
 		return err
@@ -4329,6 +4346,10 @@ func (p *Page) Close() error {
 	p.navigation.sequence++
 	cancelNavigation := p.navigation.cancel
 	p.navigation.cancel = nil
+	activeNavigations := make([]chan struct{}, 0, len(p.navigation.active))
+	for _, done := range p.navigation.active {
+		activeNavigations = append(activeNavigations, done)
+	}
 
 	// Publish the Page closing state before touching child Runtime owners.
 	// Their completion queues are fenced below, but owner shutdown itself must
@@ -4463,7 +4484,20 @@ func (p *Page) Close() error {
 		p.browser.mu.Unlock()
 	}
 	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
-	p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+	if len(activeNavigations) == 0 {
+		p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+	} else {
+		// Navigation goroutines own their terminal notifications and resource
+		// cleanup. Queue PageClosed only after every transaction has unwound,
+		// preserving NavigationTerminal -> PageClosed ordering without making
+		// Close wait on callbacks that may be reentrant with Navigate.
+		go func() {
+			for _, done := range activeNavigations {
+				<-done
+			}
+			p.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosed})
+		}()
+	}
 	return nil
 }
 
