@@ -6,17 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d1be3d780..1ce96a1ac  main       -> origin/main
-Updating d1be3d780..1ce96a1ac
+   4394dbebb..c1d14e8b7  main       -> origin/main
+Updating 4394dbebb..c1d14e8b7
 Fast-forward
- DEVELOPMENT_PLAN.md |  16 ++++++-
- browser.go          |  12 +++--
- browser_test.go     | 126 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 148 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md | 18 +++++++++--
+ browser.go          |  1 +
+ browser_test.go     | 89 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ page.go             | 37 ++++++++++++++++------
+ 4 files changed, 133 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestPageDonePublishesAfterLifecycleObserversFinish|TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier|TestBrowserAndContextDoneChannelsPublishShutdownCompletion|TestBrowserContextCloseCanReenterBrowserClose|TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s =====
 === RUN   TestBrowserContextPageConcurrentCloseConverges
 --- PASS: TestBrowserContextPageConcurrentCloseConverges (0.00s)
 === RUN   TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver
@@ -37,7 +38,9 @@ Fast-forward
 --- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier (0.00s)
     --- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/context (0.00s)
     --- PASS: TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier/browser (0.00s)
+=== RUN   TestPageDonePublishesAfterLifecycleObserversFinish
+--- PASS: TestPageDonePublishesAfterLifecycleObserversFinish (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.083s
+ok  	github.com/jilieryuyi/go-headless	0.091s
 
 ===== exit 0 =====
