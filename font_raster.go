@@ -15,6 +15,10 @@ type SFNTRasterizer struct {
  Font *FontContainer
  // VariationCoordinates supplies user-space fvar axis values. Missing axes
  // use their defaults; unknown axes and non-finite values are rejected.
+ // Shaper optionally supplies the exact OpenType shaping configuration used
+ // by layout, including script, language, alternate features and variations.
+ // When Shaper.Font is set it must be the same font as Font, if Font is also set.
+ Shaper SFNTShaper
  VariationCoordinates map[string]float64
 }
 
@@ -23,11 +27,21 @@ type outlineEdge struct { a,b outlineVertex }
 
 // RasterizeText returns a baseline-relative, antialiased coverage mask.
 func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alpha,error) {
- shaped,err:=(SFNTShaper{Font:s.Font, VariationCoordinates:s.VariationCoordinates}).ShapeText(text,style)
+ font:=s.Font
+ shaper:=s.Shaper
+ if shaper.Font!=nil {
+  if font!=nil && font!=shaper.Font { return nil,errors.New("goheadless: SFNT rasterizer and shaper fonts do not match") }
+  font=shaper.Font
+ }
+ if font==nil { return nil,errors.New("goheadless: SFNT font must not be nil") }
+ shaper.Font=font
+ if shaper.VariationCoordinates==nil { shaper.VariationCoordinates=s.VariationCoordinates }
+ coordinates:=shaper.VariationCoordinates
+ shaped,err:=shaper.ShapeText(text,style)
  if err!=nil{return nil,err}
  if !utf8.ValidString(text){return nil,errors.New("goheadless: invalid UTF-8")}
  if len(shaped.Clusters)==0{return nil,nil}
- m,err:=s.Font.Metrics();if err!=nil{return nil,err}
+ m,err:=font.Metrics();if err!=nil{return nil,err}
  size,ok:=layoutLengthValue(style.FontSize);if !ok{return nil,errors.New("goheadless: invalid font size")}
  scale:=size/float64(m.UnitsPerEm)
  var edges []outlineEdge
@@ -51,10 +65,10 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
    continue
   }
   var outline GlyphOutline
-  if s.VariationCoordinates != nil {
-   outline,err=s.Font.GlyphOutlineAtVariation(cl.GlyphID,s.VariationCoordinates)
+  if coordinates != nil {
+   outline,err=font.GlyphOutlineAtVariation(cl.GlyphID,coordinates)
   } else {
-   outline,err=s.Font.GlyphOutline(cl.GlyphID)
+   outline,err=font.GlyphOutline(cl.GlyphID)
   }
   if err!=nil{return nil,err}
   for _,contour:=range outline.Contours {

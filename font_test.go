@@ -4095,6 +4095,16 @@ func TestSFNTRasterizer(t *testing.T) {
 	}
 	s := SFNTRasterizer{Font: f}
 	style := TextStyle{FontSize: "20px"}
+	if _, err := (SFNTRasterizer{Font: f, Shaper: SFNTShaper{Font: f, ScriptTag: "bad!"}}).RasterizeText("A", style); err == nil {
+		t.Fatal("rasterizer ignored the configured SFNT shaper")
+	}
+	otherFont, err := ParseFontContainer(append([]byte(nil), f.data...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (SFNTRasterizer{Font: f, Shaper: SFNTShaper{Font: otherFont}}).RasterizeText("A", style); err == nil {
+		t.Fatal("rasterizer accepted a shaper configured with a different font")
+	}
 	mask, err := s.RasterizeText("A", style)
 	if err != nil || mask == nil {
 		t.Fatalf("mask=%v err=%v", mask, err)

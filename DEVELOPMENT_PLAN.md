@@ -40425,11 +40425,30 @@ go test -p 1 . -run '^(TestPageScreenshotUsesConfiguredTextRenderer|TestDisplayL
 - [ ] Run the focused option test and the existing SFNT shaping/rasterization screenshot regressions.
 - [ ] Inspect all root `debug.log` and `debug*.log` files after local validation; correlate the log with the exact pulled commit. Ignore CI results.
 
-**Status:** IMPLEMENTED; local validation pending. No test result is claimed. The previous root `debug.log` predates the current source and is not validation evidence.
+**Status:** IMPLEMENTED; locally validated by the user's root `debug.log` (blob `609e716e3502894ef40c6c4df89834bf3a77633d`), which records all focused tests passing after pulling implementation commit `70ef80b8fd62cf60b78e70b2dd7f2249e06e74b1`. Current branch head at review: `486f7f09bfc29d719ab5db65abcaf5c52003434a`.
 
 **Next focused command:**
 
 ```bash
 gofmt -w browser.go font_test.go
 go test -p 1 . -run '^(TestWithSFNTFontConfiguresMatchedTextBackends|TestSFNTShaper.*|TestSFNTRasterizer.*|TestPageScreenshotUsesConfiguredTextRenderer)$' -count=1 -v -timeout=180s
+```
+
+
+## Preserve matched OpenType shaping configuration during glyph rasterization — 2027-01-01
+
+- [x] Confirm the renderer mismatch: `SFNTRasterizer` independently constructed a default `SFNTShaper`, discarding script/language selection and alternate GSUB feature configuration supplied to layout.
+- [x] Add an optional `SFNTRasterizer.Shaper` configuration so rasterization repeats the same shaping configuration used by layout, including variation coordinates.
+- [x] Preserve the existing `Font` and `VariationCoordinates` fields as the backward-compatible default; reject conflicting font pointers rather than drawing glyph IDs from a different font.
+- [x] Add focused regressions to the existing `font_test.go` for shaper-option propagation and mismatched-font rejection; no new test file.
+- [ ] Run gofmt and the focused SFNT rasterizer/shaper tests locally.
+- [ ] Inspect all root `debug.log` and `debug*.log` files after local validation; correlate results with the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. This fixes a layout/paint consistency gap; it does not add font fallback or unsupported CFF/hinting support.
+
+**Next focused command:**
+
+```bash
+gofmt -w font_raster.go font_test.go
+go test -p 1 . -run '^(TestSFNTRasterizer|TestSFNTRasterizer.*|TestSFNTShaper.*)$' -count=1 -v -timeout=180s
 ```
