@@ -8797,10 +8797,10 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Bound the two-anchor search and return a descriptive error when the supplied summary claims a second anchor that is absent, rather than indexing beyond the contour.
 - [x] Add malformed-summary regression cases to the existing `TestOpenTypeGvarIUPContourInterpolation`; do not add a test file.
 - [x] Run `gofmt -w font_gvar.go` and `gofmt -w font_test.go`; both commands exited 0 in root `debug.log` (Blob SHA `bd96b64c3314c3f7b424cb0840fe45723c1549e8`).
-- [ ] Re-run the focused combined-IUP summary regression and the Stage 4937 GVAR tuple/application regressions after the allocation-test correction.
-- [ ] Inspect the next root-level `debug*.log`, verify the pulled production/test/plan commits and command exit statuses, then update this stage. Ignore CI.
+- [x] Re-run the focused combined-IUP summary regression and the Stage 4937 GVAR tuple/application regressions after the allocation-test correction.
+- [x] Inspect root `debug.log` (Blob SHA `f0abf3e90dc2150a61b1fdac359453b11ab0f00c`); verify local pull through `b338e5b2c`, formatting, `go vet ./...`, and the focused GVAR command all exit 0. No other root-level `debug*.log` files exist. Ignore CI.
 
-**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The combined-axis helper now rejects impossible summaries and safely bounds the two-anchor lookup. The regression cases cover an out-of-range first anchor, an untouched first anchor, an impossible count, and a missing second anchor. The latest broad local run exposed a faulty allocation test measurement: its eight-tuple closure performed `reflect.DeepEqual` and phantom assertions inside `AllocsPerRun`, while the one-tuple closure did not. Those checks are now performed outside both measurement closures so the allocation comparison measures equivalent work. Test correction commit: `5b2e343a74bf8a039e3f960db9f94c93f24f51cc`.
+**Status:** COMPLETED. The fresh user log confirms the corrected allocation test now passes (one-tuple and eight-tuple allocation counts match), all combined-IUP summary malformed-input cases pass, the combined-vs-independent cyclic interpolation cases pass, the related tuple/application and shared-IUP regressions pass, formatting exits 0, and `go vet ./...` exits 0. The focused test command exits 0. Log Blob SHA: `f0abf3e90dc2150a61b1fdac359453b11ab0f00c`.
 
 **Acceptance:** Malformed anchor summaries return errors without panic or out-of-range access; valid sparse IUP behavior remains covered by the focused GVAR regression set; all-points allocation comparison measures only equivalent application calls.
 
@@ -8811,10 +8811,26 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Process both axes for each outline point in one contiguous pass, including cyclic suffix/prefix intervals and adjacent-anchor fast returns.
 - [x] Reuse the same scalar coordinate interpolation rule in the existing single-axis interval path to prevent behavior drift.
 - [x] Add combined-versus-independent regression coverage for two-anchor wraparound and multi-anchor contours with coincident/descending coordinates in the existing GVAR IUP test.
-- [ ] Run gofmt on `font_gvar.go` and `font_test.go`.
-- [ ] Re-run focused GVAR IUP summary, tuple/application, shared/per-contour IUP, and sparse allocation regressions.
-- [ ] Inspect the next root-level `debug*.log` files and correlate their pulled commit. Ignore CI.
+- [x] Run gofmt on `font_gvar.go` and `font_test.go`; both exit 0 in root `debug.log` (Blob SHA `f0abf3e90dc2150a61b1fdac359453b11ab0f00c`).
+- [x] Re-run focused GVAR IUP summary, tuple/application, shared/per-contour IUP, and sparse allocation regressions; all selected tests pass.
+- [x] Inspect root `debug.log`; it confirms local pull through `b338e5b2c`, `go vet ./...` exit 0, and focused test command exit 0. No other root-level `debug*.log` files exist. Ignore CI.
 
-**Status:** IN_PROGRESS. Production code now processes X and Y deltas together for each point in an IUP interval, removing the second full point-range traversal previously performed for every anchor pair. A follow-up source review caught and removed the remaining duplicate X-only prefix traversal, leaving exactly one combined X/Y traversal for each interval. The regression compares the combined path against the established independent-axis implementation; local formatting and targeted validation are pending.
+**Status:** COMPLETED. The user-local log verifies combined-vs-independent cyclic interpolation for two-anchor wraparound and multi-anchor coincident/descending coordinates, malformed summary rejection, tuple application, shared IUP, and both sparse/all-points allocation regressions. The combined path performs one X/Y point-range traversal per interval without scratch allocations. Log Blob SHA: `f0abf3e90dc2150a61b1fdac359453b11ab0f00c`.
 
 **Acceptance:** Combined X/Y results remain identical to independent interpolation for cyclic two-anchor and multi-anchor contours, including descending and coincident coordinates; the combined path visits each interval point once and introduces no scratch allocations.
+
+
+## Font Stage 4940 — hoist coincident-coordinate decisions out of IUP point loops (2026-12-31)
+
+- [x] Specialize the combined X/Y interval point loop for X-coincident, Y-coincident, both-coincident, and fully distinct endpoint coordinates.
+- [x] Keep the coincident-coordinate tie rule (`coordinate <= endpoint` selects the first anchor) unchanged on each axis.
+- [x] Specialize the existing single-axis range fill so the equal-coordinate decision is made once per interval rather than once per interpolated point.
+- [x] Reuse the distinct-coordinate interpolation helper for non-coincident axes; preserve clamping, wide-delta rounding, cyclic ranges, and allocation behavior.
+- [x] Keep all changes in `font_gvar.go`; reuse the existing `TestOpenTypeGvarIUPContourInterpolation` regression coverage without adding test files.
+- [ ] Run `gofmt -w font_gvar.go`.
+- [ ] Run the focused GVAR IUP interpolation and tuple/application regression selectors.
+- [ ] Inspect the next root-level `debug*.log`, verify the pulled production/test/plan commits and command exit statuses. Ignore CI.
+
+**Status:** IMPLEMENTED; TARGETED REVALIDATION PENDING. The combined-axis point loop now selects one of four specialized paths before iterating points, avoiding repeated endpoint-equality checks for either axis. The single-axis interval loop also handles coincident endpoints in a dedicated range fill. Existing endpoint tie behavior and the distinct-coordinate interpolation routine are preserved.
+
+**Acceptance:** All four combinations of coincident/distinct X/Y endpoints preserve the independent-axis IUP results; coincident-axis comparisons are hoisted out of the per-point loop; no temporary allocations are introduced.
