@@ -77494,7 +77494,6 @@ func TestRoundExactFloat64SumOverflowBoundaryMidpointsAcrossModes(t *testing.T) 
 	}
 }
 
-
 func TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget(t *testing.T) {
 	pointCount := maxGvarDecodedValues + 1
 	tuple := &decodedGvarTupleVariation{

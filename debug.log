@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4bbf1b86f..f581a9ef5  main       -> origin/main
-Updating 4bbf1b86f..f581a9ef5
+   19ba0cf2e..e1321c629  main       -> origin/main
+Updating 19ba0cf2e..e1321c629
 Fast-forward
- DEVELOPMENT_PLAN.md | 15 +++++++++++-
- font_gvar.go        | 69 +++++++++++++++++++++++++++++------------------------
- font_test.go        | 23 ++++++++++++++++++
- 3 files changed, 75 insertions(+), 32 deletions(-)
+ DEVELOPMENT_PLAN.md | 28 +++++++++++++++++++++++++++-
+ font_gvar.go        | 28 ++++++++++++++++++++++++++++
+ font_test.go        | 35 +++++++++++++++++++++++++++++++++++
+ 3 files changed, 90 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -20,8 +20,9 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^(TestOpenTypeGvarTupleApplicationToOutline|TestOpenTypeGvarIUPContourInterpolation|TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget|TestOpenTypeGvarTupleApplicationToOutline)$' -count=1 -v -timeout=180s =====
 === RUN   TestOpenTypeGvarTupleApplicationToOutline
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
@@ -37,6 +38,7 @@ Fast-forward
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
 === RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
 --- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
@@ -51,59 +53,13 @@ Fast-forward
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
     --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
-=== RUN   TestOpenTypeGvarIUPContourInterpolation
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/wide_contour_interpolation_reads_outline_points_without_coordinate_copies
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/wide_delta_int64_fast_path_avoids_allocations
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/wide_delta_interpolation_falls_back_on_intermediate_overflow
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/checked_int64_fast_path_and_overflow_fallback
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/does_not_allocate_a_touched-point_index_list
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/no_touched_points
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/single_touched_point_propagates
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/linear_interpolation
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/extreme_integer_coordinates_do_not_overflow_interpolation_ratio
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_midpoint_just_above_negative_half_rounds_to_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_half_midpoint_with_reversed_endpoints_rounds_away_from_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_positive_midpoint_just_below_positive_half_rounds_to_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/adjacent_maximum_integer_coordinates_retain_interpolation_precision
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/adjacent_minimum_integer_coordinates_retain_interpolation_precision
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/clamps_outside_reference_coordinates
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/descending_reference_coordinates
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/cyclic_interval_crosses_contour_origin
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/coincident_references_choose_endpoint_by_coordinate_side
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/coincident_references_retain_lower-side_delta_on_tie
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/positive_half_rounds_away_from_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/negative_half_rounds_away_from_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/all_points_touched_preserve_supplied_deltas
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/empty_contour
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/mismatched_lengths
---- PASS: TestOpenTypeGvarIUPContourInterpolation (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/wide_contour_interpolation_reads_outline_points_without_coordinate_copies (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/wide_delta_int64_fast_path_avoids_allocations (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/wide_delta_interpolation_falls_back_on_intermediate_overflow (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/checked_int64_fast_path_and_overflow_fallback (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/does_not_allocate_a_touched-point_index_list (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/no_touched_points (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/single_touched_point_propagates (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/linear_interpolation (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/extreme_integer_coordinates_do_not_overflow_interpolation_ratio (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_midpoint_just_above_negative_half_rounds_to_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_half_midpoint_with_reversed_endpoints_rounds_away_from_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_positive_midpoint_just_below_positive_half_rounds_to_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/adjacent_maximum_integer_coordinates_retain_interpolation_precision (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/adjacent_minimum_integer_coordinates_retain_interpolation_precision (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/clamps_outside_reference_coordinates (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/descending_reference_coordinates (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/cyclic_interval_crosses_contour_origin (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/coincident_references_choose_endpoint_by_coordinate_side (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/coincident_references_retain_lower-side_delta_on_tie (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/positive_half_rounds_away_from_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/negative_half_rounds_away_from_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/all_points_touched_preserve_supplied_deltas (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/empty_contour (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/mismatched_lengths (0.00s)
-=== RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
---- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
+=== RUN   TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget
+--- PASS: TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.207s
+ok  	github.com/jilieryuyi/go-headless	0.075s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
