@@ -1567,8 +1567,15 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			sparseX = make([]int64, len(flat)+4)
 			sparseY = make([]int64, len(flat)+4)
 			sparseTouched = make([]bool, len(flat)+4)
-			sparseTouchedContours = make([]int, 0, len(ends))
-			sparsePreviousContours = make([]int, 0, len(ends))
+			// A tuple cannot activate more contours than it has point
+			// entries. Avoid reserving one slot per glyph contour for a
+			// tuple that touches only a small subset.
+			contourCapacity := len(tuple.points)
+			if contourCapacity > len(ends) {
+				contourCapacity = len(ends)
+			}
+			sparseTouchedContours = make([]int, 0, contourCapacity)
+			sparsePreviousContours = make([]int, 0, contourCapacity)
 		}
 		// The decoded sparse point list is monotonic. Record each touched
 		// contour before expansion so the previous tuple's touched ranges
