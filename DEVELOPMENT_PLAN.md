@@ -8903,6 +8903,19 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
 - [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. Both sparse expansion paths now pass a monotonically advancing sparse-point cursor through active contour summaries; a regression covers duplicate anchors and cursor progression across separated contour ranges. User-local formatting and focused tests are pending.
+**Status:** COMPLETED. Root `debug.log` (Blob SHA `25d63e17514f22ba2012ba5b93f656aa0bf22ecc`) confirms the local pull through `293c61e97`, formatting, `go vet ./...`, and focused GVAR tuple expansion/application/IUP/shared-IUP selectors all exit 0. The cursor progression regression passes, including duplicate indices and gaps between active contour ranges. CI results are ignored.
 
 **Acceptance:** Every active contour summary is derived in one forward pass over the sparse point stream, without repeated lower-bound searches; summary values match the bitmap-derived semantics and allocating/reusable expansion remain equivalent.
+
+## Font Stage 4946 — advance sparse GVAR contour lookup with a monotonic cursor (2026-12-31)
+
+- [ ] Replace exponential bracketing and binary search in reusable sparse tuple expansion with a single forward contour cursor, relying on the validated sorted sparse point stream and increasing contour ends.
+- [ ] Preserve duplicate sparse point accumulation, active contour ordering, phantom-point exclusion, and reset-workspace behavior.
+- [ ] Add a regression that jumps across a large run of untouched contours and verifies the exact active contour list and endpoint deltas in the existing `TestOpenTypeGvarTupleDeltaExpansion`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go`.
+- [ ] Run only the focused GVAR tuple expansion/application and shared-IUP regression selectors.
+- [ ] Inspect all root-level `debug*.log` files and correlate the pulled commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Reusable sparse expansion now advances its contour index monotonically as sorted sparse point indices cross contour ends; the prior exponential/binary search path is removed. A 128-contour regression verifies a sparse jump over 126 untouched contours.
+
+**Acceptance:** Contour discovery is O(number of sparse entries + contour boundaries crossed), with no repeated search for the containing contour; active contours and expanded deltas remain identical for sequential points, duplicates, large gaps, and phantom points.
