@@ -639,21 +639,26 @@ func TestBrowserAndContextDoneWaitForQueuedPageClosedDispatch(t *testing.T) {
 			case <-time.After(2 * time.Second):
 				t.Fatalf("%s.Close blocked behind a queued lifecycle callback", ownerKind)
 			}
+			ownerDone := contextDone
+			if ownerKind == "browser" {
+				ownerDone = browserDone
+			}
 			select {
 			case <-pageDone:
 				t.Fatal("Page.Done closed before queued terminal lifecycle events were dispatched")
 			default:
 			}
 			select {
-			case <-contextDone:
-				if ownerKind == "context" {
-					t.Fatal("BrowserContext.Done closed before Page.Done")
-				}
-			case <-browserDone:
-				if ownerKind == "browser" {
-					t.Fatal("Browser.Done closed before Page.Done")
-				}
+			case <-ownerDone:
+				t.Fatalf("%s.Done closed before Page.Done", ownerKind)
 			default:
+			}
+			if ownerKind == "browser" {
+				select {
+				case <-contextDone:
+					t.Fatal("BrowserContext.Done closed before Page.Done during Browser.Close")
+				default:
+				}
 			}
 
 			releaseOnce.Do(func() { close(release) })
