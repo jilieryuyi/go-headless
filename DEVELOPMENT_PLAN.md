@@ -39511,3 +39511,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; local verification pending.
 
 **Acceptance:** A superseded child-frame candidate must not process a late stylesheet response, report its stale HTTP status, continue stylesheet parsing, or notify resource observers after the replacement Frame generation has been published.
+
+### Navigation Stage 5 follow-up — reject late custom stylesheet parser results (2027-01-01)
+
+- [x] Correlate the prior local test log with commit `3a420654da9098d56fabacfcad5f32c4cbb4b2a6`; all five requested focused tests passed.
+- [x] Ensure a custom stylesheet processor that ignores context cancellation cannot return an ordinary parse error that masks a superseded Frame generation.
+- [x] Recheck Frame generation after stylesheet resource observer callbacks, because an observer may synchronously start a replacement navigation.
+- [ ] Add a focused regression for supersession while a custom external stylesheet parser is blocked, then run it with the existing child-frame navigation cancellation suite. Inspect all root `debug*.log` files and correlate tested source SHA. Ignore CI.
+
+**Status:** IMPLEMENTED; follow-up local verification pending.
+
+**Acceptance:** Parser and observer callbacks may be non-cooperative or re-entrant, but once the Frame generation changes, their stale result must not escape as an ordinary parse result or allow the old candidate to continue.

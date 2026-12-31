@@ -1207,14 +1207,14 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 		}
 		source := string(loaded.Body)
 		model, parseErr := processor.ParseStylesheet(navigationCtx, source, stylesheetURL)
-		if parseErr != nil {
-			if navigationCtx.Err() != nil {
-				return frameNavigationCancellationError(navigationCtx.Err())
-			}
-			return fmt.Errorf("goheadless: parse child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
-		}
+		// A custom processor may ignore cancellation and return an ordinary
+		// parse error after a replacement navigation has already advanced the
+		// Frame generation. Classify staleness before exposing that error.
 		if err := checkFrameNavigation(); err != nil {
 			return err
+		}
+		if parseErr != nil {
+			return fmt.Errorf("goheadless: parse child frame stylesheet %s: %w", stylesheetURL.Redacted(), parseErr)
 		}
 		if model == nil {
 			return fmt.Errorf("goheadless: parse child frame stylesheet %s: processor returned an empty model", stylesheetURL.Redacted())
@@ -1223,8 +1223,8 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			return err
 		}
 		page.notifyLoadedFrameResource(loaded, stylesheet.URL, request.Header, f, sequence)
-		if err := navigationCtx.Err(); err != nil {
-			return frameNavigationCancellationError(err)
+		if err := checkFrameNavigation(); err != nil {
+			return err
 		}
 		page.navigation.mu.Lock()
 		pageNavigationSequence := page.navigation.sequence
