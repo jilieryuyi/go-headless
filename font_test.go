@@ -24862,17 +24862,10 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 
 	// Use a non-zero peak: a zero-peak axis is intentionally ignored by
 	// OpenType VariationRegion scalar evaluation.
-	// Keep the large base contributions at scalar 1.0, and use a
-	// separate region whose scalar is 1/640 for the final halfway product.
-	regions := []variationRegion{
-		{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}},
-		{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
-	}
-	regionIndices := make([]uint16, baseSlots+1)
-	deltas := make([]int32, baseSlots+1)
+	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
 	store := &itemVariationStore{
 		AxisCount: 1,
-		Regions:   regions,
+		Regions:   []variationRegion{region},
 		Data: []itemVariationData{{
 			RegionIndices: []uint16{0},
 			Deltas:        [][]int32{{-3}},
@@ -76294,7 +76287,12 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 func TestItemVariationStorePreservesProductRoundingResidual(t *testing.T) {
 	const baseSlots = 65534
 	const maxDelta = int32(1<<31 - 1)
-	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
+	// Keep the large base contributions at scalar 1.0, and use a
+	// separate region whose scalar is 1/640 for the final halfway product.
+	regions := []variationRegion{
+		{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}},
+		{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}},
+	}
 	regionIndices := make([]uint16, baseSlots+1)
 	deltas := make([]int32, baseSlots+1)
 	for i := 0; i < baseSlots; i++ {
