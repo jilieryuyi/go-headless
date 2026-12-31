@@ -7653,6 +7653,6 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Cover both positive and negative values and assert the exact IEEE-754 result bits.
 - [ ] Run gofmt, the focused boundary test, the Stage 4859 tie regression, related exact-sum and variation-store tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate it with the tested commit. Ignore CI.
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. No new test file or dependency was added.
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Initial test commit: `a2d0b0f8e390ee870da470fae89dd4db4ac23ffb`; follow-up compile-safe `SetRat` initialization: `f5025e886f2fab615b56f6679cb3e9841846945d`. No new test file or dependency was added.
 
 **Acceptance:** Exact ties on both sides of the subnormal/normal transition round to the even adjacent float for both signs, including the minimum-normal boundary.
