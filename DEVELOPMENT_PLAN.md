@@ -38910,3 +38910,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IMPLEMENTED; focused local verification pending. The terminal guard is deliberately limited to the Closed state: Closing still accepts the active navigation's terminal cancellation, while the final Closed state is an absolute notification barrier.
 
 **Next focused command:** `go test -p 1 . -run '^(TestPageLifecycleSuppressesNavigationTerminalEventsAfterClosed|TestPageLifecycleRejectsLateMilestonesAfterClosingBegins)$' -count=1 -v -timeout=180s`. Ignore CI.
+
+
+## Page Lifecycle Stage 2J — make Browser and BrowserContext Close reentrancy-safe (2027-01-01)
+
+- [x] Reproduce the shutdown deadlock where a synchronous Page lifecycle observer re-enters the owning BrowserContext.Close while the first context close is waiting for Page.Close to return.
+- [x] Reproduce the corresponding Browser.Close self-wait from a PageClosing observer.
+- [x] Make repeated BrowserContext.Close and Browser.Close calls return immediately once another caller has claimed shutdown; the first caller remains responsible for completing teardown and publishing closeDone.
+- [x] Add both regressions to the existing `browser_test.go`; do not create a new test file.
+- [ ] Run the focused reentrant-close tests and the existing concurrent-close convergence regression against this commit; inspect all root-level `debug*.log` and correlate with the exact tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. The original repeated-close branches waited on closeDone. Because Page lifecycle callbacks are synchronous and execute inside the first close operation, a callback that re-entered its owner’s Close waited for the very callback to return, producing a self-deadlock. Repeated calls now return once shutdown is already claimed; the original caller continues teardown and closes the completion channel. This preserves a single teardown owner while making the documented reentrant callback behavior safe.
+
+**Next focused command:** `go test -p 1 . -run '^(TestBrowserContextCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserCloseCanBeReenteredFromPageLifecycleObserver|TestBrowserContextPageConcurrentCloseConverges)$' -count=1 -v -timeout=180s`. Ignore CI.
