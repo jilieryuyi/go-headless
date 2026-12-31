@@ -7676,3 +7676,15 @@ go test -p 1 ./... -json -timeout=300s
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Regression commit: `78d56452b102bd1974c586de3c4fde7f71eac321`. The test constructs exact rational midpoints between the largest representable value below each selected power of two and that power of two, then verifies ties-to-even chooses the upper binade boundary for both signs. No production code, new test file, or dependency was added.
 
 **Acceptance:** Normal-range exponent transitions preserve ties-to-even when the significand carries into the next binade, for positive and negative values across the selected exponent ranges.
+
+
+## Font Stage 4863 — verify ties-to-even at the float64 overflow boundary (2026-12-31)
+
+- [x] Extend the existing `font_test.go` exact-rounding tests; do not create a new test file.
+- [x] Construct the exact midpoint between `math.MaxFloat64` and the overflow result using rational arithmetic, with representable offsets immediately below and above it.
+- [x] Cover positive and negative values and assert exact IEEE-754 result bits for the maximum-finite and infinity outcomes.
+- [ ] Run gofmt, the focused overflow-boundary regression, the Stage 4859–4862 exact-rounding regressions, related ItemVariationStore/HVAR/VVAR/MVAR residual tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate results with the tested commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The new regression uses exact `big.Rat` values to isolate the round-to-nearest overflow threshold, checks values on both sides and at the midpoint, and verifies sign symmetry. No production code, new test file, or dependency was added.
+
+**Acceptance:** Exact values below the overflow midpoint round to the signed maximum finite float; the midpoint and values above it round to the corresponding signed infinity, for both signs.
