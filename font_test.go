@@ -77533,6 +77533,52 @@ func TestRoundExactFloat64SumOverflowBoundaryMidpointsAcrossModes(t *testing.T) 
 	}
 }
 
+func TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage(t *testing.T) {
+	outline := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: 0, Y: 0, OnCurve: true},
+		{X: 10, Y: 10, OnCurve: true},
+	}}}
+	makeTuples := func(count int) []decodedGvarTupleVariation {
+		tuples := make([]decodedGvarTupleVariation, count)
+		for i := range tuples {
+			tuples[i] = decodedGvarTupleVariation{
+				peak: []float64{1}, allPoints: true,
+				xDeltas: []int16{2, 4, 6, 8, 10, 12},
+				yDeltas: []int16{-2, -4, -6, -8, -10, -12},
+			}
+		}
+		return tuples
+	}
+	coordinates := []float64{0.5}
+	oneTuple := makeTuples(1)
+	manyTuples := makeTuples(8)
+	oneAllocs := testing.AllocsPerRun(100, func() {
+		if _, _, err := applyGvarTupleVariationsToOutline(outline, oneTuple, coordinates); err != nil {
+			t.Fatalf("apply one all-points tuple: %v", err)
+		}
+	})
+	manyAllocs := testing.AllocsPerRun(100, func() {
+		got, phantom, err := applyGvarTupleVariationsToOutline(outline, manyTuples, coordinates)
+		if err != nil {
+			t.Fatalf("apply multiple all-points tuples: %v", err)
+		}
+		want := GlyphOutline{Contours: [][]GlyphPoint{{
+			{X: 8, Y: -8, OnCurve: true},
+			{X: 18, Y: 2, OnCurve: true},
+		}}}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("multiple all-points tuple outline = %#v, want %#v", got, want)
+		}
+		wantPhantom := [4]GlyphPoint{{X: 24, Y: -24}, {X: 32, Y: -32}, {X: 40, Y: -40}, {X: 48, Y: -48}}
+		if phantom != wantPhantom {
+			t.Fatalf("multiple all-points tuple phantom deltas = %#v, want %#v", phantom, wantPhantom)
+		}
+	})
+	if manyAllocs != oneAllocs {
+		t.Fatalf("all-points tuple allocations grew with tuple count: one=%v, eight=%v", oneAllocs, manyAllocs)
+	}
+}
+
 func TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget(t *testing.T) {
 	pointCount := maxGvarDecodedValues + 1
 	tuple := &decodedGvarTupleVariation{
