@@ -76650,6 +76650,53 @@ func TestRoundExactFloat64SumPreservesExactZeroSign(t *testing.T) {
 	}
 }
 
+
+func TestExactFloat64SumRoundsAdjacentToZeroSubnormalTieAcrossPrecisions(t *testing.T) {
+	modes := []struct {
+		name string
+		mode big.RoundingMode
+	}{
+		{name: "nearest_even", mode: big.ToNearestEven},
+		{name: "toward_zero", mode: big.ToZero},
+		{name: "toward_negative_infinity", mode: big.ToNegativeInf},
+		{name: "toward_positive_infinity", mode: big.ToPositiveInf},
+	}
+	precisions := []uint{53, 64, exactFloat64SumPrecision}
+	values := []struct {
+		name         string
+		quarterUnits int64
+		wantUnits    uint64
+	}{
+		{name: "below_half_minimum_subnormal", quarterUnits: 1, wantUnits: 0},
+		{name: "above_half_minimum_subnormal", quarterUnits: 3, wantUnits: 1},
+	}
+
+	for _, precision := range precisions {
+		for _, sign := range []int64{1, -1} {
+			for _, valueCase := range values {
+				for _, mode := range modes {
+					t.Run(fmt.Sprintf("precision_%d/sign_%d/%s/%s", precision, sign, valueCase.name, mode.name), func(t *testing.T) {
+						// These dyadic rationals are exactly representable at every
+						// tested precision, even after scaling into the subnormal range.
+						units := new(big.Rat).SetFrac(big.NewInt(valueCase.quarterUnits), big.NewInt(4))
+						exact := new(big.Float).SetPrec(precision).SetMode(mode.mode)
+						exact.SetRat(units)
+						exact.SetMantExp(exact, -1074)
+						wantBits := valueCase.wantUnits
+						if sign < 0 {
+							exact.Neg(exact)
+							wantBits |= uint64(1) << 63
+						}
+						if gotBits := math.Float64bits(roundExactFloat64Sum(exact)); gotBits != wantBits {
+							t.Fatalf("precision-%d zero/subnormal neighbor = %016x, want %016x (input=%s)", precision, gotBits, wantBits, exact.Text('p', 0))
+						}
+					})
+				}
+			}
+		}
+	}
+}
+
 func TestRoundExactFloat64SumDoesNotMutateInput(t *testing.T) {
 	values := []struct {
 		name string
