@@ -78933,3 +78933,53 @@ func TestGvarSparseContourAnchorCursor(t *testing.T) {
 		t.Fatalf("third contour summary = (%d, %d, %d), want (1, 1, 6)", first, count, cursor)
 	}
 }
+
+func TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples(t *testing.T) {
+	outline := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: 0, Y: 0, OnCurve: true},
+		{X: 10, Y: 10, OnCurve: true},
+	}}}
+	tuples := []decodedGvarTupleVariation{
+		{
+			peak: []float64{1}, points: []uint16{2},
+			xDeltas: []int16{8}, yDeltas: []int16{-4},
+		},
+		{
+			peak: []float64{1}, points: []uint16{0, 3},
+			xDeltas: []int16{2, 10}, yDeltas: []int16{4, -6},
+		},
+	}
+	gotOutline, gotPhantom, err := applyGvarTupleVariationsToOutline(outline, tuples, []float64{0.5})
+	if err != nil {
+		t.Fatalf("apply phantom tuple followed by outline tuple: %v", err)
+	}
+	wantOutline := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: 1, Y: 2, OnCurve: true},
+		{X: 11, Y: 12, OnCurve: true},
+	}}}
+	if !reflect.DeepEqual(gotOutline, wantOutline) {
+		t.Fatalf("promoted outline = %#v, want %#v", gotOutline, wantOutline)
+	}
+	wantPhantom := [4]GlyphPoint{{X: 4, Y: -2}, {X: 5, Y: -3}}
+	if gotPhantom != wantPhantom {
+		t.Fatalf("promoted phantom deltas = %#v, want %#v", gotPhantom, wantPhantom)
+	}
+
+	compactX, compactY, compactCompX, compactCompY := newGvarTupleAccumulatorBuffers(4)
+	var correctionX, correctionY gvarExactCorrectionWorkspace
+	addGvarExactCorrection(&correctionX, 4, 2, math.Ldexp(1, -54))
+	addGvarExactCorrection(&correctionY, 4, 3, -math.Ldexp(1, -55))
+	wideX, wideY, wideCompX, wideCompY := promoteGvarTupleAccumulatorBuffers(
+		2, compactX, compactY, compactCompX, compactCompY, &correctionX, &correctionY)
+	if len(wideX) != 6 || len(wideY) != 6 || len(wideCompX) != 6 || len(wideCompY) != 6 {
+		t.Fatalf("promoted accumulator lengths = %d/%d/%d/%d, want 6", len(wideX), len(wideY), len(wideCompX), len(wideCompY))
+	}
+	if correctionX.values[4].Sign() == 0 || correctionY.values[5].Sign() == 0 {
+		t.Fatal("promotion did not preserve exact phantom corrections at glyph-wide indices")
+	}
+	correctionX.values[4].SetInt64(0)
+	correctionY.values[5].SetInt64(0)
+	if wideCorrectionX := gvarCorrectionAt(correctionX.values, 4); wideCorrectionX != nil && wideCorrectionX.Sign() != 0 {
+		t.Fatal("mutating compact correction unexpectedly changed promoted correction storage")
+	}
+}
