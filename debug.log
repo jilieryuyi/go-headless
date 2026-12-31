@@ -6,66 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   8d65c503e..752097e7b  main       -> origin/main
-Updating 8d65c503e..752097e7b
+   699073936..64ddd68f4  main       -> origin/main
+Updating 699073936..64ddd68f4
 Fast-forward
- DEVELOPMENT_PLAN.md | 31 +++++++++++++++++++++++++++++++
- font_test.go        | 26 ++++++++++++++++++++++++--
- 2 files changed, 55 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md | 17 ++++++++++++++++-
+ font_gvar.go        | 17 +++++++++++++++--
+ font_test.go        | 28 ++++++++++++++++++++++++++++
+ 3 files changed, 59 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_gvar.go font_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^TestOpenTypeGvarIUPContourInterpolation$' -count=1 -v -timeout=180s =====
-=== RUN   TestOpenTypeGvarIUPContourInterpolation
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/checked_int64_fast_path_and_overflow_fallback
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/does_not_allocate_a_touched-point_index_list
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/no_touched_points
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/single_touched_point_propagates
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/linear_interpolation
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/extreme_integer_coordinates_do_not_overflow_interpolation_ratio
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_midpoint_just_above_negative_half_rounds_to_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_half_midpoint_with_reversed_endpoints_rounds_away_from_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_positive_midpoint_just_below_positive_half_rounds_to_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/adjacent_maximum_integer_coordinates_retain_interpolation_precision
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/adjacent_minimum_integer_coordinates_retain_interpolation_precision
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/clamps_outside_reference_coordinates
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/descending_reference_coordinates
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/cyclic_interval_crosses_contour_origin
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/coincident_references_choose_endpoint_by_coordinate_side
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/coincident_references_retain_lower-side_delta_on_tie
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/positive_half_rounds_away_from_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/negative_half_rounds_away_from_zero
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/all_points_touched_preserve_supplied_deltas
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/empty_contour
-=== RUN   TestOpenTypeGvarIUPContourInterpolation/mismatched_lengths
---- PASS: TestOpenTypeGvarIUPContourInterpolation (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/checked_int64_fast_path_and_overflow_fallback (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/does_not_allocate_a_touched-point_index_list (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/no_touched_points (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/single_touched_point_propagates (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/linear_interpolation (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/extreme_integer_coordinates_do_not_overflow_interpolation_ratio (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_midpoint_just_above_negative_half_rounds_to_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_half_midpoint_with_reversed_endpoints_rounds_away_from_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_positive_midpoint_just_below_positive_half_rounds_to_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/adjacent_maximum_integer_coordinates_retain_interpolation_precision (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/adjacent_minimum_integer_coordinates_retain_interpolation_precision (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/clamps_outside_reference_coordinates (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/descending_reference_coordinates (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/cyclic_interval_crosses_contour_origin (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/coincident_references_choose_endpoint_by_coordinate_side (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/coincident_references_retain_lower-side_delta_on_tie (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/positive_half_rounds_away_from_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/negative_half_rounds_away_from_zero (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/all_points_touched_preserve_supplied_deltas (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/empty_contour (0.00s)
-    --- PASS: TestOpenTypeGvarIUPContourInterpolation/mismatched_lengths (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	2.192s
 
 ===== exit 0 =====
 
@@ -123,6 +74,6 @@ ok  	github.com/jilieryuyi/go-headless	2.192s
     --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_ordinary_tuple_carries_intermediate_coordinates (0.00s)
     --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_composite_tuple_accepts_repeated_sparse_point_indices (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.265s
+ok  	github.com/jilieryuyi/go-headless	1.218s
 
 ===== exit 0 =====
