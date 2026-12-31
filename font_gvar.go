@@ -1327,7 +1327,7 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	return result, nil
 }
 
-func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetContours []int) error {
+func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation, x, y []int64, touched []bool, resetContours, activeContours []int) error {
 	pointCount := len(outlinePoints) + 4
 	if tuple == nil || tuple.allPoints {
 		return errors.New("goheadless: invalid sparse gvar tuple workspace request")
@@ -1363,15 +1363,23 @@ func expandGvarSparseTupleDeltasInto(outlinePoints []GlyphPoint, contourEnds []i
 		x[index] += int64(tuple.xDeltas[i])
 		y[index] += int64(tuple.yDeltas[i])
 	}
-	start := 0
-	for _, end := range contourEnds {
+	// Only contours with explicit sparse points can receive IUP-generated
+	// deltas. Visit that ordered subset instead of scanning every contour.
+	for _, contourIndex := range activeContours {
+		if contourIndex < 0 || contourIndex >= len(contourEnds) {
+			return errors.New("goheadless: invalid sparse gvar active contour")
+		}
+		start := 0
+		if contourIndex > 0 {
+			start = contourEnds[contourIndex-1]
+		}
+		end := contourEnds[contourIndex]
 		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], true, x[start:end], touched[start:end]); err != nil {
 			return err
 		}
 		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], false, y[start:end], touched[start:end]); err != nil {
 			return err
 		}
-		start = end
 	}
 	return nil
 }
@@ -1581,7 +1589,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 				previousContour = contourIndex
 			}
 		}
-		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousContours); err != nil {
+		if err := expandGvarSparseTupleDeltasInto(flat, ends, tuple, sparseX, sparseY, sparseTouched, sparsePreviousContours, sparseTouchedContours); err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
 		}
 		for _, touchedContour := range sparseTouchedContours {
