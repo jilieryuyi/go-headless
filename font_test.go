@@ -25257,19 +25257,29 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 		name          string
 		regions       []variationRegion
 		regionIndices []uint16
+		deltas        []int32
 		wantError     string
 	}{
 		{
 			name:          "region index out of range",
 			regions:       nil,
 			regionIndices: []uint16{1},
+			deltas:        []int32{5},
 			wantError:     "region index 1 out of range (outer index 1 inner index 1 region slot 0)",
 		},
 		{
 			name:          "region axis count mismatch",
 			regions:       []variationRegion{{Axes: nil}},
 			regionIndices: []uint16{0},
+			deltas:        []int32{5},
 			wantError:     "ItemVariationData outer index 1 inner index 1 region index 0 slot 0: goheadless: variation coordinate count 1 does not match region axis count 0",
+		},
+		{
+			name:          "region index out of range after repeated valid indices",
+			regions:       []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}},
+			regionIndices: []uint16{0, 0, 1},
+			deltas:        []int32{3, 4, 5},
+			wantError:     "region index 1 out of range (outer index 1 inner index 1 region slot 2)",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -25283,7 +25293,7 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 					},
 					{
 						RegionIndices: tc.regionIndices,
-						Deltas:        [][]int32{{5}, {5}},
+						Deltas:        [][]int32{{5}, tc.deltas},
 					},
 				},
 			}
