@@ -1479,6 +1479,8 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 	var previousScalarTuple *decodedGvarTupleVariation
 	var previousScalar float64
 	previousScalarValid := false
+	maxInt := int64(^uint(0) >> 1)
+	minInt := -maxInt - 1
 	for tupleIndex := range tuples {
 		tuple := &tuples[tupleIndex]
 		var scalar float64
@@ -1519,12 +1521,11 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		// Sparse composite tuples are already ordered by point index. Combine
 		// duplicate indices before multiplying by the tuple scalar, matching
 		// expandGvarCompositeTupleDeltas without allocating a point-domain slice.
-		maxInt := int64(^uint(0) >> 1)
-		minInt := -maxInt - 1
 		for i := 0; i < len(tuple.points); {
-			point := int(tuple.points[i])
+			pointIndex := tuple.points[i]
+			point := int(pointIndex)
 			var deltaX, deltaY int64
-			for i < len(tuple.points) && int(tuple.points[i]) == point {
+			for i < len(tuple.points) && tuple.points[i] == pointIndex {
 				deltaX += int64(tuple.xDeltas[i])
 				deltaY += int64(tuple.yDeltas[i])
 				i++

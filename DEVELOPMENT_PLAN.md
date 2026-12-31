@@ -9235,9 +9235,23 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Validate each duplicate run's combined X/Y platform-int range in the existing accumulation traversal, before zero-sum skipping or accumulator allocation.
 - [ ] Preserve stable tuple order, duplicate combination before scalar multiplication, cancellation allocation fast path, and explicit overflow error context.
 - [ ] Reuse the existing Composite GVAR cancellation and overflow regression coverage without adding a test file.
-- [ ] Run gofmt and the focused Composite GVAR application selector.
-- [ ] Inspect all root-level `debug*.log` and correlate the run with the implementation commit before marking complete. Ignore CI.
+- [x] Run gofmt and the focused GVAR tuple application, sparse expansion, shared-IUP, and Composite GVAR application selectors.
+- [x] Inspect all root-level `debug*.log`; `debug.log` is the only match. Blob SHA `b51e307d59a50f4af8b831c495694b0c6f6a3322` records pull of `f25e88f9184971825df5be6490cf1fc5d83045f5`, formatting exit 0, the four focused selectors, all listed subtests, and final package exit 0. The 32-bit platform-int overflow subtest is skipped on this 64-bit host. Ignore CI.
 
-**Status:** IN PROGRESS. Stage 4967 added a correctness pre-scan, but Composite GVAR then traverses the same sparse point runs again to accumulate them. Folding the range check into that accumulation pass removes the redundant O(n) traversal while preserving validation before allocation.
+**Status:** COMPLETED. The Composite GVAR duplicate-run range check now occurs during the same traversal that accumulates the tuple. The correlated test batch passes; the platform-int overflow regression remains a 32-bit-only conditional test and was skipped on this host.
 
 **Acceptance:** One pass over each validated sparse tuple performs duplicate aggregation, platform-int range checking, zero-sum filtering, and lazy accumulation without changing arithmetic order or observable errors.
+
+
+## Font Stage 4969 — hoist Composite GVAR sparse range bounds (2026-12-31)
+
+- [ ] Compute platform-int bounds once per Composite GVAR application instead of once for every active sparse tuple.
+- [ ] Compare duplicate-run point indices in their native uint16 representation; convert to int only for the validated accumulator index.
+- [ ] Preserve duplicate aggregation order, overflow checks, zero-sum skipping, tuple order, and compensated/exact accumulation.
+- [ ] Reuse the existing Composite GVAR application regressions; do not add a test file.
+- [ ] Run gofmt and the focused Composite GVAR application selector.
+- [ ] Inspect all root-level `debug*.log` and correlate the run with this implementation commit. Ignore CI.
+
+**Status:** IN PROGRESS. The sparse Composite GVAR loop currently recomputes identical platform-int bounds for each tuple and repeatedly converts uint16 point indices during duplicate-run comparisons. Hoisting the bounds and comparing native indices removes that per-tuple/per-entry overhead without changing the validated point domain or arithmetic.
+
+**Acceptance:** Composite sparse duplicate aggregation uses one platform-range calculation per application and no redundant integer conversions inside duplicate-run scans; existing overflow and cancellation behavior remains unchanged.
