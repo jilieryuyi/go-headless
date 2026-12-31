@@ -7418,10 +7418,10 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4841 — continue accumulation after signed contributions cancel (2026-12-31)
 
-- [ ] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; keep related coverage in the existing test file.
-- [ ] Add an active → zero-contribution → active → active row where the first two active deltas cancel before the final active region.
-- [ ] Assert the zero-contribution slot does not affect the sum and an intermediate accumulated result of exactly zero does not terminate evaluation; expected final delta is 6.
-- [ ] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+- [x] Extend the existing `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` in `font_test.go`; keep related coverage in the existing test file.
+- [x] Add an active → zero-contribution → active → active row where the first two active deltas cancel before the final active region.
+- [x] Assert the zero-contribution slot does not affect the sum and an intermediate accumulated result of exactly zero does not terminate evaluation; expected final delta is 6.
+- [x] Run gofmt, the focused ItemVariationStore invalid-region test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite; inspect all repository-root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
 
 **Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `d2c88a93be745d43135fef8d43ba19964fa29a3e`, 25,532,682 bytes). The log records checkout fast-forward from `dd7fbc0f7` to tested plan commit `bdf48afee`, including Stage 4841 code commit `3ee4143cf651911acfa26a6b045fe59e505d6175`. Gofmt, focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/MVAR/HVAR/VVAR/avar/gvar tests, `go vet ./...`, and the full JSONL suite all exited 0. The focused test explicitly passed `zero_intermediate_sum_does_not_stop_later_active_regions`; the related test pass was also recorded in JSONL. Full suite: 18,699 run events, 18,703 pass events (including package-level PASS events), 7 skips, 0 failures, 0 malformed JSONL records. Test window: 2026-12-31 10:24:47.130–10:25:23.393 +08:00. No production code or new test file was added; CI ignored.
 
@@ -7457,8 +7457,20 @@ go test -p 1 ./... -json -timeout=300s
 - [x] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; keep all coverage in the existing test file.
 - [x] Add three repeated slots referencing one region with signed deltas `8, -8, 4` at scalar `0.5`.
 - [x] Assert that the first two slot contributions cancel but evaluation continues and returns the final contribution; expected total is `2`.
-- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate logs with the tested commit. Ignore CI results.
+- [x] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect every root `debug*.log` and correlate logs with the tested commit. Ignore CI results.
 
-**Status:** IN PROGRESS — added `repeated region slots continue after signed deltas cancel` to the existing ItemVariationStore regression in code commit `1205b62f23e7be9715df273557cc13a5f8d0119b`. Local validation pending. No production code or new test file was added; CI ignored.
+**Status:** VERIFIED — root listing contained only `debug.log` (Blob SHA `9e0e82bdd1e5b96de3d98ad91119d8779174af7a`, 25,537,783 bytes; 108,306 lines). The log records fast-forward from `047742262` to tested plan commit `641087b22`, including Stage 4844 code commit `1205b62f23e7be9715df273557cc13a5f8d0119b`. Gofmt, focused ItemVariationStore test, related variation suite, `go vet ./...`, and full JSONL suite all exited 0. The new `repeated_region_slots_continue_after_signed_deltas_cancel` subtest passed. Full suite: 18,702 run events, 18,700 test-level passes plus 6 package PASS events, 7 skips, 0 failures, and 0 malformed JSONL records. Test window: 2026-12-31 10:34:56.173–10:35:29.829 +08:00. No production code or new test file was added; CI ignored.
 
 **Acceptance:** Repeated region slots are independent delta contributions; cancellation of an intermediate sum must not terminate the iteration or suppress later slot contributions.
+
+
+## Font Stage 4845 — evaluate repeated region indices in a selected nonzero delta row (2026-12-31)
+
+- [x] Extend the existing ItemVariationStore evaluation regression in `font_test.go`; do not add a test file.
+- [x] Add two delta rows under one ItemVariationData entry while both region slots reference the same valid region.
+- [x] Evaluate inner index 1 and assert only its two values (6 and 10) are accumulated at scalar 0.5; expected result is 8.
+- [ ] Run gofmt, the focused ItemVariationStore test, related VariationRegion/ItemVariationStore/VariationIndex/avar/gvar tests, `go vet ./...`, and the full local JSONL suite. Inspect all root `debug*.log` files and correlate logs with the tested commit. Ignore CI results.
+
+**Status:** IN PROGRESS — added `repeated region indices select the requested delta row` to the existing ItemVariationStore regression in code commit `cf28b5fe089044e9e6a65155803c4f3e4c1848b7`. Local validation pending. No production code or new test file was added; CI ignored.
+
+**Acceptance:** Repeated region slots must accumulate values from the requested inner delta row only; values in other rows must not leak into the evaluation.
