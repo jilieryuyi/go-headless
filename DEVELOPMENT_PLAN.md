@@ -7601,11 +7601,9 @@ go test -p 1 ./... -json -timeout=300s
 
 ## Font Stage 4856 — account for multiplication rounding in variation contributions (2026-12-31)
 
-- [ ] Audit the rounding error introduced by `float64(delta) * regionScalar` before compensated summation. The current second-level accumulator preserves addition residuals but may not preserve the exact product residual.
-- [ ] Derive an OpenType-valid deterministic case where `math.FMA(delta, scalar, -roundedProduct)` is nonzero and changes the correctly rounded final variation delta.
-- [ ] Add the regression to the existing `font_test.go`, then preserve product residuals through the same exact correction path without regressing the common case.
+- [x] Audit the rounding error introduced by `float64(delta) * regionScalar` before compensated summation. The rounded product can sit exactly on a final-sum midpoint while its FMA residual decides the correct side.
+- [x] Derive an OpenType-valid deterministic case: 65,534 maximum int32 deltas establish an even-significand base; a final delta of 5 and scalar 1/640 produce a rounded 1/128 halfway contribution with a positive FMA residual, so the exact result must round to the next float64.
+- [x] Add the regression to the existing `font_test.go` and preserve each product residual in the exact correction accumulator alongside second-level summation residuals.
 - [ ] Run focused and related Variation tests, `go vet ./...`, and the full local JSONL suite; inspect all root `debug*.log` files and correlate with the tested commit. Ignore CI.
-
-**Status:** IN PROGRESS — audit identified a separate potential precision boundary: multiplication is rounded before the compensated summation begins. No behavior change committed yet.
 
 **Acceptance:** Variation evaluation includes both product-rounding residuals and summation residuals before its final correctly rounded float64 conversion, with bounded memory/work and existing OpenType validation behavior preserved.
