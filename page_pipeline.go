@@ -4138,6 +4138,22 @@ type ResourceTaskSnapshot struct {
 // the most recently started navigation. The snapshot remains available after
 // navigation completion or Page.Close and is replaced when a newer navigation
 // starts. Before any navigation starts, it returns nil; a navigation with no fetches returns an empty slice.
+// publishResourceTaskTracker makes a candidate visible only while it is
+// still the newest navigation. The tracker remains retained after completion.
+func (p *Page) publishResourceTaskTracker(navigationID uint64, tracker *resourceTaskTracker) bool {
+	if p == nil || tracker == nil {
+		return false
+	}
+	p.navigation.mu.Lock()
+	defer p.navigation.mu.Unlock()
+	if navigationID != p.navigation.sequence {
+		return false
+	}
+	p.resourceTasks = tracker
+	p.resourceTaskNavigationID = navigationID
+	return true
+}
+
 func (p *Page) ResourceTasks() []ResourceTaskSnapshot {
 	if p == nil {
 		return nil

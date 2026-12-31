@@ -26677,9 +26677,11 @@ func TestPageResourceTasksReturnsIsolatedLatestNavigationSnapshot(t *testing.T) 
 	}
 	finish := tracker.start(request)
 	page.navigation.mu.Lock()
-	page.resourceTasks = tracker
-	page.resourceTaskNavigationID = 17
+	page.navigation.sequence = 17
 	page.navigation.mu.Unlock()
+	if !page.publishResourceTaskTracker(17, tracker) {
+		t.Fatal("current navigation tracker was not published")
+	}
 
 	first := page.ResourceTasks()
 	if len(first) != 1 {
@@ -26717,12 +26719,43 @@ func TestPageResourceTasksRetainsSnapshotAfterPageClose(t *testing.T) {
 	finish := tracker.start(ResourceRequest{Kind: ResourceKindImage})
 	finish(nil)
 	page.navigation.mu.Lock()
-	page.resourceTasks = tracker
-	page.resourceTaskNavigationID = 4
+	page.navigation.sequence = 4
 	page.closed = true
 	page.navigation.mu.Unlock()
+	if !page.publishResourceTaskTracker(4, tracker) {
+		t.Fatal("current navigation tracker was not retained after close")
+	}
 	got := page.ResourceTasks()
 	if len(got) != 1 || got[0].NavigationID != 4 || got[0].State != "completed" {
 		t.Fatalf("resource task snapshot after close = %#v, want retained completed task", got)
+	}
+}
+
+func TestPageResourceTaskTrackerRejectsSupersededNavigation(t *testing.T) {
+	page := &Page{}
+	oldTracker := &resourceTaskTracker{}
+	currentTracker := &resourceTaskTracker{}
+	page.navigation.mu.Lock()
+	page.navigation.sequence = 9
+	page.navigation.mu.Unlock()
+	if page.publishResourceTaskTracker(8, oldTracker) {
+		t.Fatal("superseded navigation published its tracker")
+	}
+	if !page.publishResourceTaskTracker(9, currentTracker) {
+		t.Fatal("current navigation failed to publish its tracker")
+	}
+	if page.publishResourceTaskTracker(8, oldTracker) {
+		t.Fatal("late superseded navigation replaced the current tracker")
+	}
+	got := page.ResourceTasks()
+	if len(got) != 0 {
+		t.Fatalf("empty current navigation tasks = %#v, want empty", got)
+	}
+	page.navigation.mu.Lock()
+	published := page.resourceTasks
+	navigationID := page.resourceTaskNavigationID
+	page.navigation.mu.Unlock()
+	if published != currentTracker || navigationID != 9 {
+		t.Fatalf("published tracker = %p, navigation ID = %d; want current tracker %p and ID 9", published, navigationID, currentTracker)
 	}
 }

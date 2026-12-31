@@ -2956,14 +2956,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		sequence: navigationSeq, ctx: navigationCtx, cancel: cancelNavigation,
 		budget: NewResourceBudget(navigationBudget), resourceTasks: resourceTasks,
 	}
-	// Publish the tracker only if this navigation is still the newest one.
-	// Snapshot readers take the same mutex before retaining the tracker pointer.
-	p.navigation.mu.Lock()
-	if navigationSeq == p.navigation.sequence {
-		p.resourceTasks = resourceTasks
-		p.resourceTaskNavigationID = navigationSeq
-	}
-	p.navigation.mu.Unlock()
+	p.publishResourceTaskTracker(navigationSeq, resourceTasks)
 	// Cancellation can wake transports and JavaScript interrupt watchers. Do not
 	// run those cancellation hooks while holding the navigation state mutex.
 	if previousCancel != nil {
