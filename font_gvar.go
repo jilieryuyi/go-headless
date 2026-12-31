@@ -1968,23 +1968,34 @@ func roundGvarTupleDelta(sum, compensation float64, exactCorrection *big.Float) 
 // gvarSparseActiveContourCapacity reserves enough reusable contour slots for
 // the largest sparse tuple in the remaining sequence, bounded by the number
 // of contours that can actually become active.
-func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, contourCount int) int {
-	if contourCount <= 0 {
+func gvarSparseActiveContourCapacity(tuples []decodedGvarTupleVariation, outlinePointCount, contourCount int) int {
+	if outlinePointCount <= 0 || contourCount <= 0 {
 		return 0
 	}
-	maxSparsePoints := 0
+	maxUniqueOutlinePoints := 0
 	for i := range tuples {
-		if tuples[i].allPoints {
+		tuple := &tuples[i]
+		if tuple.allPoints {
 			continue
 		}
-		if len(tuples[i].points) > maxSparsePoints {
-			maxSparsePoints = len(tuples[i].points)
-			if maxSparsePoints >= contourCount {
+		uniqueOutlinePoints := 0
+		previousPoint := -1
+		for _, encodedPoint := range tuple.points {
+			point := int(encodedPoint)
+			if point >= outlinePointCount || point == previousPoint {
+				continue
+			}
+			uniqueOutlinePoints++
+			previousPoint = point
+			if uniqueOutlinePoints >= contourCount {
 				return contourCount
 			}
 		}
+		if uniqueOutlinePoints > maxUniqueOutlinePoints {
+			maxUniqueOutlinePoints = uniqueOutlinePoints
+		}
 	}
-	return maxSparsePoints
+	return maxUniqueOutlinePoints
 }
 
 // newGvarSparseActiveContourBuffers gives the alternating active-contour
@@ -2145,7 +2156,7 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 			// A tuple cannot activate more contours than it has point
 			// entries. Avoid reserving one slot per glyph contour for a
 			// tuple that touches only a small subset.
-			contourCapacity := gvarSparseActiveContourCapacity(tuples[tupleIndex:], len(ends))
+			contourCapacity := gvarSparseActiveContourCapacity(tuples[tupleIndex:], len(flat), len(ends))
 			sparseTouchedContours, sparsePreviousContours = newGvarSparseActiveContourBuffers(contourCapacity)
 		}
 		// Expand sparse deltas and discover active contours in one pass.
