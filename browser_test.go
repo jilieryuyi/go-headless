@@ -1216,7 +1216,22 @@ func TestPageWaitForLifecycleEventRejectsNavigationWaitAfterClosing(t *testing.T
 		_, err := page.WaitForLifecycleEvent(context.Background(), PageLifecyclePageClosing)
 		waitResult <- err
 	}()
-	waitForObserver(page)
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		page.lifecycle.mu.RLock()
+		count := len(page.lifecycle.observers)
+		page.lifecycle.mu.RUnlock()
+		if count != 0 {
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	page.lifecycle.mu.RLock()
+	observerCount := len(page.lifecycle.observers)
+	page.lifecycle.mu.RUnlock()
+	if observerCount == 0 {
+		t.Fatal("PageClosing wait did not register an observer")
+	}
 	page.emitPageLifecycleEvent(PageLifecycleEvent{Type: PageLifecyclePageClosing})
 	select {
 	case err := <-waitResult:
