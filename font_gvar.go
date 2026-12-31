@@ -1776,23 +1776,31 @@ func expandGvarSparseTupleDeltasIntoValidated(outlinePoints []GlyphPoint, contou
 		clear(x[start:end])
 		clear(y[start:end])
 	}
-	previousResetPoint := -1
-	for _, point := range resetPoints {
-		index := int(point)
-		// Decoded sparse indices are nondecreasing. Repeated indices are
-		// valid and their deltas were already combined during expansion, so
-		// clear each previous explicit anchor's touched flag only once.
-		if index == previousResetPoint {
-			continue
-		}
-		previousResetPoint = index
-		if index >= len(outlinePoints) {
-			if index >= pointCount {
-				return activeContours, errors.New("goheadless: invalid sparse gvar reset point")
+	// resetPoints comes from the preceding validated, sorted tuple. Its
+	// final entry therefore bounds the complete reset domain, including the
+	// phantom suffix, without scanning that suffix just to validate it.
+	if len(resetPoints) > 0 && int(resetPoints[len(resetPoints)-1]) >= pointCount {
+		return activeContours, errors.New("goheadless: invalid sparse gvar reset point")
+	}
+	// A phantom-only preceding tuple cannot have left outline touched flags.
+	// Its phantom flags are cleared with the four-point tail below, so avoid
+	// walking its point list when no outline contour was active.
+	if len(resetContours) > 0 {
+		previousResetPoint := -1
+		for _, point := range resetPoints {
+			index := int(point)
+			// Decoded sparse indices are nondecreasing. Repeated indices are
+			// valid and their deltas were already combined during expansion, so
+			// clear each previous explicit anchor's touched flag only once.
+			if index >= len(outlinePoints) {
+				break
 			}
-			continue
+			if index == previousResetPoint {
+				continue
+			}
+			previousResetPoint = index
+			touched[index] = false
 		}
-		touched[index] = false
 	}
 	clear(x[len(outlinePoints):])
 	clear(y[len(outlinePoints):])
