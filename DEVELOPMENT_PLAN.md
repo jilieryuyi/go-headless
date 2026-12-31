@@ -39015,8 +39015,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Make lifecycle observer registration atomic with the terminal PageClosed state transition by checking state while holding the lifecycle controller lock.
 - [x] Return a no-op unregister function when registration is attempted after PageClosed, avoiding retention of callbacks that can never run.
 - [x] Cover both ordinary and context-bound registration after closure in the existing `browser_test.go`; assert no observer is retained and no callback is delivered.
-- [ ] Run the focused post-close registration regression against the exact commit. Inspect root `debug*.log` feedback and ignore CI.
+- [x] Run the focused post-close registration regression against commit `d099644fd592435a169a9ca2be841d820245c415`; root `debug.log` (825 bytes, Blob SHA `f8449c921e87f4d444763b11c4dfbcb8f01afd78`) records the test passing with exit code 0 after pulling that exact implementation commit. The subsequent `77b9044521dc3426425792f3286491f5db31c2ac` commit only updates the test feedback log. Ignore CI.
 
-**Status:** IMPLEMENTED; focused local verification pending. Registrations accepted before PageClosed remain governed by the existing queued-dispatch snapshot semantics; registrations after the terminal state are rejected.
+**Status:** VERIFIED. Post-terminal registration is rejected for both ordinary and context-bound subscriptions, and the focused regression passed against the exact Stage 2Q source.
 
-**Next focused command:** `go test -p 1 . -run TestPageLifecycleObserverRegistrationAfterClosedIsIgnored -count=1 -v -timeout=180s`.
+**Verified command:** `go test -p 1 . -run TestPageLifecycleObserverRegistrationAfterClosedIsIgnored -count=1 -v -timeout=180s`.
+
+## Page Lifecycle Stage 2R — suppress callbacks after observer unregistration (2027-01-01)
+
+- [x] Store lifecycle observers as stable pointers with an atomic active flag so dispatch snapshots can observe later unregistration without holding the registry lock.
+- [x] Deactivate an observer before removing it from the registry; queued snapshots skip callbacks that have not started.
+- [x] Preserve FIFO dispatch, observer registration order, panic isolation, and lock-free callback execution.
+- [x] Add a regression to the existing `browser_test.go` where an earlier observer unregisters a later observer during the same event; the removed observer must not run from the already-captured snapshot.
+- [ ] Run the focused unregistration regression and the existing post-close/context-cancellation observer regressions against this commit; inspect all root-level `debug*.log`. Ignore CI.
+
+**Status:** IMPLEMENTED; focused local verification pending. Unregistration suppresses callbacks that have not begun, including those retained in queued event snapshots. A callback that has already passed the active check and started may finish; unregistration does not wait for in-flight callbacks.
+
+**Next focused command:** `go test -p 1 . -run '^(TestPageLifecycleObserverUnregisterSuppressesQueuedCallbacks|TestPageLifecycleObserverRegistrationAfterClosedIsIgnored|TestPageLifecycleObserverContextCancellationUnregisters)
+ -count=1 -v -timeout=180s`.
