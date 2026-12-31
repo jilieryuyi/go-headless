@@ -49577,6 +49577,9 @@ func TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure(t *te
 		release:  make(chan struct{}),
 	}
 	page.pipeline.fetcher = fetcher
+	var releaseOnce sync.Once
+	releaseLateFetch := func() { releaseOnce.Do(func() { close(fetcher.release) }) }
+	defer releaseLateFetch()
 
 	oldResult := make(chan error, 1)
 	go func() {
@@ -49585,22 +49588,22 @@ func TestChildFrameNavigationKeepsReplacementAfterLateDocumentFetchFailure(t *te
 	select {
 	case <-fetcher.started:
 	case <-time.After(5 * time.Second):
-		close(fetcher.release)
+		releaseLateFetch()
 		t.Fatal("child navigation did not enter the document fetch")
 	}
 
 	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
-		close(fetcher.release)
+		releaseLateFetch()
 		t.Fatalf("replacement child navigation: %v", err)
 	}
 	replacementDocument := child.Document()
 	if replacementDocument == nil || replacementDocument.QuerySelector("p") == nil ||
 		replacementDocument.QuerySelector("p").TextContent() != "replacement child" {
-		close(fetcher.release)
+		releaseLateFetch()
 		t.Fatal("replacement child document was not committed")
 	}
 
-	close(fetcher.release)
+	releaseLateFetch()
 	select {
 	case err := <-oldResult:
 		if err == nil || !strings.Contains(err.Error(), "frame navigation superseded by a newer navigation") {
