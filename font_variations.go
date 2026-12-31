@@ -12,13 +12,14 @@ import (
 // tables use this preflight to reject maps that cross into an ItemVariationStore
 // before malformed entry payloads can obscure the structural overlap.
 func deltaSetIndexMapEncodedLength(data []byte) (int, error) {
-	return deltaSetIndexMapEncodedLengthWithLimit(data, 1<<16)
+	return deltaSetIndexMapEncodedLengthWithLimit(data, maxDeltaSetIndexMapEntries)
 }
 
 // deltaSetIndexMapEncodedLengthWithLimit validates a DeltaSetIndexMap using
 // the entry-count limit imposed by its consuming OpenType structure. HVAR/VVAR
-// maps use the full 16-bit glyph-index domain, while avar's axis index map is
-// bounded by the maximum number of fvar axes.
+// maps use the full 16-bit glyph-index domain. avar axis maps may contain
+// unused trailing entries beyond fvar's axis count, so they use the same
+// encoded-entry safety limit and validate store references only when consumed.
 func deltaSetIndexMapEncodedLengthWithLimit(data []byte, maxEntries uint64) (int, error) {
 	if len(data) < 4 {
 		return 0, fmt.Errorf("goheadless: truncated DeltaSetIndexMap")
@@ -535,6 +536,10 @@ const (
 	fvarAxisSize   = 20
 	maxFvarAxes    = 64
 
+	// Keep generic DeltaSetIndexMap decoding bounded while allowing avar maps
+	// to contain unused entries beyond the number of fvar axes.
+	maxDeltaSetIndexMapEntries = 1 << 16
+
 	// Bound decoded ItemVariationStore allocations independently of the
 	// encoded table size. Empty delta rows still allocate slice headers.
 	maxItemVariationStoreDecodedValues = 1 << 20
@@ -762,7 +767,7 @@ func parseOpenTypeDeltaSetIndexMap(data []byte) ([]variationIndex, int, error) {
 	if len(data) < 4 {
 		return nil, 0, fmt.Errorf("goheadless: truncated avar axis index map")
 	}
-	encodedLength, err := deltaSetIndexMapEncodedLengthWithLimit(data, maxFvarAxes)
+	encodedLength, err := deltaSetIndexMapEncodedLength(data)
 	if err != nil {
 		return nil, 0, err
 	}
