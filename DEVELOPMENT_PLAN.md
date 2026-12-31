@@ -39320,3 +39320,14 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 **Status:** IN_PROGRESS — prior run had 7 passing tests and 1 fixture failure; fixture correction committed, rerun required.
 
 **Acceptance:** The test verifies ProcessingErr through Page.ResourceTasks after the tracker is published using the same synchronization boundary as production navigation.
+
+
+## Resource Loading Stage 2AN — propagate processor diagnostics through task events (2027-01-01)
+
+- [x] Extend the processor failure regression to assert the sanitized ProcessingErr also appears on the terminal ResourceTaskEventFailed event, not only Page.ResourceTasks.
+- [x] Keep coverage in the existing page_pipeline_test.go module test file.
+- [ ] Run gofmt and the focused processor failure/event/snapshot/wait tests after the tracker fixture correction; inspect all root debug*.log and correlate Blob SHA/time with the tested commit. Ignore CI.
+
+**Status:** IN_PROGRESS — regression coverage now checks internal snapshots, the public Page snapshot, and terminal event propagation; verification pending.
+
+**Acceptance:** Processor failure diagnostics are consistently available from all three resource-task observation surfaces without exposing unsanitized error details.

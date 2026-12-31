@@ -26955,6 +26955,8 @@ func TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors(t *testing.T) 
 	page.resourceTaskNavigationID = tracker.navigationID
 	page.navigation.mu.Unlock()
 	ctx := context.WithValue(context.Background(), resourceTaskTrackerContextKey{}, tracker)
+	var events []ResourceTaskEvent
+	page.OnResourceTaskEvent(func(event ResourceTaskEvent) { events = append(events, event) })
 	calls := 0
 	unregister, err := page.RegisterResourceProcessor(ResourceKindImage, ResourceProcessorFunc(func(context.Context, *ResourceResponse) error {
 		calls++
@@ -26991,6 +26993,11 @@ func TestPageResourceProcessorUnregisterAndPanicBecomeFetchErrors(t *testing.T) 
 		publicTasks[1].ProcessorsRun != 1 ||
 		!strings.Contains(publicTasks[1].ProcessingErr, "resource processor panicked") {
 		t.Fatalf("public processor task outcome = %#v", publicTasks)
+	}
+	if len(events) != 4 || events[3].Type != ResourceTaskEventFailed ||
+		events[3].Task.ProcessingState != "failed" ||
+		!strings.Contains(events[3].Task.ProcessingErr, "resource processor panicked") {
+		t.Fatalf("processor failure event = %#v", events)
 	}
 }
 
