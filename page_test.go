@@ -6674,12 +6674,12 @@ type evalStartSignalContext struct {
 func (c *evalStartSignalContext) Done() <-chan struct{} {
 	c.doneMu.Lock()
 	c.doneCalls++
-	// Eval first derives its execution-timeout context, then the owner request
-	// waits for handoff, and finally the in-flight Runtime interrupt watcher
-	// subscribes. Signal only after that third subscription so the overlap
-	// test cannot mistake context.WithTimeout's propagation watcher for the
-	// Runtime cancellation watcher it intends to coordinate with.
-	if c.doneCalls >= 3 {
+	// context.WithTimeout may call the parent Done channel more than once
+	// while installing its cancellation-propagation watcher. The owner then
+	// subscribes once during request handoff and once in its in-flight Runtime
+	// interrupt watcher. Signal only after all five expected subscriptions so
+	// the test cannot mistake context package bookkeeping for owner readiness.
+	if c.doneCalls >= 5 {
 		c.once.Do(func() { close(c.started) })
 	}
 	c.doneMu.Unlock()
