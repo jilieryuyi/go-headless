@@ -39776,3 +39776,16 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 **Status:** Diagnostic-only round; no production code change. `go vet` passed; formatting cause and Eval cancellation remain open.
 
+## Eval cancellation retest and source trace — 2027-01-01
+
+- [x] Inspect the only root `debug*.log` at HEAD `677dd87cf4aa8bd014bbfbad6eedb45856d919e9`: `debug.log`, Blob SHA `14bad33b11b06f89ab3bef780d7e6a7c6e53d88b`, 29,518 bytes. The log pulls plan commit `14cdd771206d1328ea95aa562bb88aa57199b86b`; source under test remains Browser.Close fix `5d300e3bbdac739b60dee4ce2d01c0532bd21ba2`.
+- [x] Confirm `go vet ./...` exits 0; `gofmt -d browser.go` still emits a whole-file diff; `gofmt -d page_test.go` exits 0; `gofmt -w` without a filename exits 2 and does not modify files.
+- [x] Confirm the isolated `TestPageEvalOverlapsNavigationAndUsesCommittedDocument` still fails after 5.03s: Eval returns `context deadline exceeded` instead of the caller's `context.Canceled`.
+- [x] Trace the production path: `Page.Eval` derives a five-second timeout context and passes it into `pageRuntimeOwner.doForGeneration`; the owner request watcher selects that request context's Done channel and calls `Runtime.Interrupt`; the VM execution loop polls its atomic interrupt flag. The caller then waits for the owner result after cancellation. No confirmed defect in this chain has yet been isolated, so do not change error classification or make a speculative cancellation patch.
+- [ ] The log still omits `git config --get core.autocrlf` and `git ls-files --eol page.go browser.go page_test.go`; formatting discrepancy remains unexplained.
+- [ ] Add narrowly scoped observability/regression coverage in the existing runtime-owner/page test files to distinguish cancellation propagation, watcher scheduling, VM interrupt delivery, and owner-result publication. Then fix the first failing boundary and rerun the isolated overlap test plus adjacent owner interrupt tests.
+
+**Status:** Existing Browser close fix remains verified by the prior eight-test log. Eval cancellation still fails; root cause not yet proven. No production code change in this round.
+
+**Next focused command:**
+`go test -p 1 . -run '^(TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageRuntimeOwner.*Interrupt|TestPageRuntimeOwner.*Cancel)$' -count=1 -v -timeout=180s`
