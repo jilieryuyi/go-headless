@@ -738,3 +738,92 @@ func TestConcurrentRepeatedCloseUsesDoneAsCompletionBarrier(t *testing.T) {
 		}
 	})
 }
+
+
+// TestPageDonePublishesAfterLifecycleObserversFinish verifies that Page.Done
+// is stable before shutdown, that repeated Close is non-blocking from inside
+// and outside lifecycle callbacks, and that completion follows observer dispatch.
+func TestPageDonePublishesAfterLifecycleObserversFinish(t *testing.T) {
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	done := page.Done()
+	if done == nil || page.Done() != done {
+		t.Fatal("Page.Done did not return a stable non-nil channel before shutdown")
+	}
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	defer releaseOnce.Do(func() { close(release) })
+	var reentrantCloseErr error
+	page.OnLifecycleEvent(func(event PageLifecycleEvent) {
+		if event.Type != PageLifecyclePageClosing {
+			return
+		}
+		if page.Done() != done {
+			t.Error("Page.Done channel identity changed during shutdown")
+		}
+		reentrantCloseErr = page.Close()
+		close(entered)
+		<-release
+	})
+
+	firstClose := make(chan error, 1)
+	go func() { firstClose <- page.Close() }()
+	select {
+	case <-entered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Page.Close did not reach the PageClosing observer")
+	}
+	if reentrantCloseErr != nil {
+		t.Fatalf("reentrant Page.Close: %v", reentrantCloseErr)
+	}
+	select {
+	case <-done:
+		t.Fatal("Page.Done closed before the PageClosing observer returned")
+	default:
+	}
+
+	repeatedClose := make(chan error, 1)
+	go func() { repeatedClose <- page.Close() }()
+	select {
+	case err := <-repeatedClose:
+		if err != nil {
+			t.Fatalf("concurrent repeated Page.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("concurrent repeated Page.Close blocked during lifecycle callback")
+	}
+	select {
+	case <-done:
+		t.Fatal("Page.Done closed while the first Close still owned teardown")
+	default:
+	}
+
+	releaseOnce.Do(func() { close(release) })
+	select {
+	case err := <-firstClose:
+		if err != nil {
+			t.Fatalf("first Page.Close: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("first Page.Close did not finish after observer release")
+	}
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Page.Done did not close after lifecycle dispatch completed")
+	}
+	if page.Done() != done {
+		t.Fatal("Page.Done channel identity changed after shutdown")
+	}
+	if err := browser.Close(); err != nil {
+		t.Fatalf("Browser.Close: %v", err)
+	}
+}
