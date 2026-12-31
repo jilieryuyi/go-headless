@@ -9531,8 +9531,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Use sorted sparse point indices to stop per-tuple outline-contribution classification at the first phantom point; do not aggregate phantom deltas when deciding whether IUP is required.
 - [x] Apply the same outline-domain boundary to whole-sequence compact phantom-accumulator eligibility, avoiding scans of phantom-only suffix entries.
 - [x] Add a large repeated-phantom-suffix regression to the existing `TestOpenTypeGvarTupleApplicationToOutline`; do not add a test file.
-- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+- [x] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Production commit `663ea4ad4877e059f4d4effd6b206d3254605fae` makes both sparse outline classifiers terminate at the first phantom point, exploiting the validated sorted-index invariant. Regression commit `4dc219e4974278515618b69e8587ae7be04643c8` covers a 1,024-entry phantom suffix in the existing `font_test.go`. Formatting and focused local verification are pending.
+**Status:** COMPLETED. Production commit `663ea4ad4877e059f4d4effd6b206d3254605fae` makes both sparse outline classifiers terminate at the first phantom point, exploiting the validated sorted-index invariant. Regression commit `4dc219e4974278515618b69e8587ae7be04643c8` covers a 1,024-entry phantom suffix in the existing `font_test.go`. Root `debug.log` Blob SHA `ad0af2fb718e64f7a577d94a7ca0b8558761f7f3` records formatting and the focused `TestOpenTypeGvarTupleApplicationToOutline` test both exiting 0 after pulling through the exact production, regression, and plan commits at `9330bfc5f1ae86ae99d8d777a5d9916ece40ca14`. The new phantom-suffix regression and all parent/subtests passed. The root listing contains only `debug.log`. The log was subsequently committed as `b1306ed08aa07fc97fdb03061413cd592298f44d`. Ignore CI.
 
 **Acceptance:** Classification examines only the outline-domain prefix of each sorted sparse tuple. Phantom suffix entries cannot affect IUP or compact-accumulator eligibility and are not traversed unnecessarily; actual nonzero outline contributions still select IUP processing.
+
+
+## Font Stage 4989 — size sparse GVAR contour buffers by actual active contours (2026-12-31)
+
+- [x] Change the capacity estimator to map unique sorted outline anchors to contour indices and count distinct active contours per remaining sparse tuple.
+- [x] Retain early termination for all-points tuples, phantom suffixes, and tuples that cannot exceed the current maximum.
+- [x] Add regression coverage proving many unique anchors confined to one contour reserve one active-contour slot; retain duplicate-anchor, multi-contour, and phantom-only cases in the existing `font_test.go`.
+- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleDeltaExpansion$' -count=1 -v -timeout=180s`; inspect every root-level `debug*.log` and correlate the log with the exact tested commit. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `6a4f52449dd3e12cf1f49cd85d4c91c658db35fd` changes `gvarSparseActiveContourCapacity` from a unique-anchor upper bound to an exact distinct-contour count using the already-built contour-end offsets. Regression commit `9c80cae36faac22dd485d8c6078b0c5eb1d2ae5b` covers concentrated anchors, multiple active contours, duplicate anchors, and phantom-only tuples. Formatting and focused verification are pending.
+
+**Acceptance:** The reusable active-contour buffers reserve no more slots than the maximum number of distinct contours touched by any remaining sparse tuple, while preserving correct contour traversal and tuple reset behavior.
