@@ -9468,12 +9468,22 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 
 ## Font Stage 4983 — avoid rescanning sparse tuples after compact-path preclassification (2026-12-31)
 
-- [ ] Reuse the whole-sequence compact-phantom eligibility result during tuple application so eligible sparse tuples are not scanned a second time for outline contributions.
-- [ ] Preserve direct phantom processing for individual phantom-only tuples in mixed sequences that require glyph-wide accumulation.
-- [ ] Keep the existing GVAR application regression tests in `font_test.go`; do not add a test file.
-- [ ] Run gofmt and the focused `TestOpenTypeGvarTupleApplicationToOutline` selector; inspect all root-level `debug*.log` and record Blob SHAs plus the exact tested commit. Ignore CI.
+- [x] Reuse the whole-sequence compact-phantom eligibility result during tuple application so eligible sparse tuples are not scanned a second time.
+- [x] Preserve direct phantom processing for individual phantom-only tuples in mixed sequences that require glyph-wide accumulation.
+- [x] Keep the existing GVAR application regression tests in `font_test.go`; do not add a test file.
+- [x] Run gofmt and the focused `TestOpenTypeGvarTupleApplicationToOutline` selector; inspect all root-level `debug*.log` and record Blob SHAs plus the exact tested commit. Ignore CI.
 
-**Status:** IN PROGRESS. Stage 4982 is accepted from root `debug.log` Blob SHA `299d5d34261343bc191ef6c63c8575bb3ed1f9b0`, which records formatting and all focused GVAR tuple-application subtests passing after pulling through `e3f973b12dbe5b1f92bc2257ce34f67c5281cd14`. Production commit `9aeffcf3f432c82d78bfa8b480b0a8af59483b1a` reuses the precomputed whole-sequence eligibility result for compact-eligible sequences, avoiding the second sparse-point scan; mixed sequences still classify each tuple independently. Existing all-phantom, zero-outline, and mixed all-points/phantom regressions in `font_test.go` remain the targeted correctness coverage. Formatting and focused local verification are pending.
+**Status:** COMPLETED. Production commit `9aeffcf3f432c82d78bfa8b480b0a8af59483b1a` reuses the precomputed whole-sequence eligibility result for compact-eligible sequences, avoiding the second sparse-point scan; mixed sequences still classify each tuple independently. Root `debug.log` Blob SHA `fa24d46446645a21e9a7bac7414cf3e3346bf573` records successful gofmt and the complete focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s` run, including all parent/subtests and exit 0, after pulling through `a9b3fe5f6e217bad216c4e6b79bf8b725a6fe716`. The root listing contains only `debug.log`; no other root-level `debug*.log` files were present. Ignore CI.
 
 **Acceptance:** Compact-eligible tuple sequences are scanned once for outline eligibility before application; mixed sequences retain correct per-tuple handling and glyph-wide accumulation semantics.
 
+## Font Stage 4984 — classify duplicate sparse anchors by their combined deltas (2026-12-31)
+
+- [x] Update compact phantom eligibility to process sorted duplicate point-index runs and classify their combined X/Y deltas, rather than treating any nonzero individual outline entry as an effective anchor.
+- [x] Preserve conservative rejection for all-points tuples and malformed sparse tuple lengths; retain the main application path's validation of point order/range and duplicate-sum overflow.
+- [x] Extend the existing `TestOpenTypeGvarTupleApplicationToOutline` coverage for cancelling duplicate outline anchors, compact eligibility, unchanged outline geometry, and phantom-point results; do not add a test file.
+- [ ] Run `gofmt -w font_gvar.go font_test.go` and focused `go test -p 1 . -run '^TestOpenTypeGvarTupleApplicationToOutline$' -count=1 -v -timeout=180s`; inspect all root-level `debug*.log` and correlate the log with the exact production/test commits. Ignore CI.
+
+**Status:** IN PROGRESS. Production commit `38f379052ea129e2a52e67585ce787535e7b154f` combines duplicate sparse outline-anchor deltas during compact-path classification, allowing cancelling duplicate anchors to retain four-slot phantom accumulation instead of forcing glyph-wide buffers. Regression commit `f0771ed822e0bafc99002fe70199a4879518ee93` adds predicate and end-to-end coverage in the existing `font_test.go`. Local formatting and focused verification are pending.
+
+**Acceptance:** A valid sorted sparse tuple whose duplicate outline-anchor deltas sum to zero is treated as having no effective outline anchor for compact-path selection; actual nonzero outline contributions still select glyph-wide storage, and malformed metadata remains rejected by the existing application validation.
