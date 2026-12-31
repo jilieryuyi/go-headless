@@ -1500,15 +1500,6 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		if scalar == 0 {
 			continue
 		}
-		if !tuple.allPoints {
-			hasContribution, err := gvarTupleHasNonzeroCombinedSparseDeltas(tuple, "goheadless: composite gvar duplicate delta sum exceeds platform int range")
-			if err != nil {
-				return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
-			}
-			if !hasContribution {
-				continue
-			}
-		}
 		if tuple.allPoints {
 			for point := 0; point < pointCount; point++ {
 				dx, dy := int64(tuple.xDeltas[point]), int64(tuple.yDeltas[point])
@@ -1528,6 +1519,8 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		// Sparse composite tuples are already ordered by point index. Combine
 		// duplicate indices before multiplying by the tuple scalar, matching
 		// expandGvarCompositeTupleDeltas without allocating a point-domain slice.
+		maxInt := int64(^uint(0) >> 1)
+		minInt := -maxInt - 1
 		for i := 0; i < len(tuple.points); {
 			point := int(tuple.points[i])
 			var deltaX, deltaY int64
@@ -1535,6 +1528,10 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 				deltaX += int64(tuple.xDeltas[i])
 				deltaY += int64(tuple.yDeltas[i])
 				i++
+			}
+			if deltaX < minInt || deltaX > maxInt || deltaY < minInt || deltaY > maxInt {
+				return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w",
+					tupleIndex, errors.New("goheadless: composite gvar duplicate delta sum exceeds platform int range"))
 			}
 			if deltaX == 0 && deltaY == 0 {
 				continue

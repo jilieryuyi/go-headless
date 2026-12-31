@@ -9223,6 +9223,21 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [ ] Run gofmt and the focused Composite GVAR tuple application selector.
 - [ ] Inspect all root-level `debug*.log` and correlate the test run with the implementation commit before marking complete. Ignore CI.
 
-**Status:** IN PROGRESS. Composite GVAR application currently combines sparse duplicate deltas in `int64` but does not enforce the platform-int bound that its expansion counterpart enforces. This stage closes that behavioral gap before accumulator allocation.
+**Status:** COMPLETED. Root `debug.log` Blob SHA `5de95245ea02535b8ec714420a9de2b29c5efe6f` confirms the test run pulled and executed implementation commit `51b204613d4e4576b5216519f359fc594fafce93`; formatting and focused GVAR tests exit 0. Composite sparse cancellation and the application suite pass. The platform-int overflow subtest is explicitly skipped on this 64-bit host because its boundary is specific to 32-bit `int`; this is not recorded as an executed pass.
+
+**Acceptance:** Current-platform application and cancellation behavior is verified; 32-bit overflow coverage remains encoded in the conditional regression and is not claimed as executed here. CI results are ignored.
 
 **Acceptance:** Composite sparse tuple application rejects duplicate sums outside platform-int range on 32-bit targets, while preserving cancellation, accumulation order, and existing 64-bit behavior.
+
+## Font Stage 4968 — fold Composite GVAR validation into sparse accumulation (2026-12-31)
+
+- [ ] Remove the separate sparse duplicate-run pre-scan from Composite GVAR application.
+- [ ] Validate each duplicate run's combined X/Y platform-int range in the existing accumulation traversal, before zero-sum skipping or accumulator allocation.
+- [ ] Preserve stable tuple order, duplicate combination before scalar multiplication, cancellation allocation fast path, and explicit overflow error context.
+- [ ] Reuse the existing Composite GVAR cancellation and overflow regression coverage without adding a test file.
+- [ ] Run gofmt and the focused Composite GVAR application selector.
+- [ ] Inspect all root-level `debug*.log` and correlate the run with the implementation commit before marking complete. Ignore CI.
+
+**Status:** IN PROGRESS. Stage 4967 added a correctness pre-scan, but Composite GVAR then traverses the same sparse point runs again to accumulate them. Folding the range check into that accumulation pass removes the redundant O(n) traversal while preserving validation before allocation.
+
+**Acceptance:** One pass over each validated sparse tuple performs duplicate aggregation, platform-int range checking, zero-sum filtering, and lazy accumulation without changing arithmetic order or observable errors.
