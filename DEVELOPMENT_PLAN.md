@@ -40117,3 +40117,21 @@ go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRun
 ```bash
 go test -p 1 . -run '^(TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock|TestPageEvalOverlapsNavigationAndUsesCommittedDocument|TestPageNetworkEvents.*|TestPageNetworkEventContext.*|TestPageResourceTaskEvents.*|TestPageResourceTasks.*|TestPageWaitForResourceTasks.*|TestResourceTaskTracker.*|TestResourceTaskPublicSnapshots.*|TestPage.*ResourceProcessor.*|TestSupersededNavigationDoesNotRunOrPublishResourceProcessorResult)$' -count=1 -v -timeout=180s
 ```
+
+
+## Resource observer and task-wait API regression suite — verified — 2027-01-01
+
+- [x] Read every root `debug*.log` file from the current `main` listing; only `debug.log` exists (Blob SHA `485e071c65d709cb021989814f325dedb011111a`).
+- [x] Confirm the local checkout pulled the current `main` and ran the corrected observer/resource regression command after the earlier stale single-dot expression.
+- [x] Confirm all selected tests passed, including the Eval/navigation overlap regression, the network observer suite, context subscription cancellation, the Runtime-lock-independent observer dispatch regression, resource processor cancellation/order/panic handling, resource task event snapshots and credential redaction, latest-navigation snapshot isolation, snapshot retention after Page.Close, superseded-navigation rejection, wait API completion/cancellation, and both task tracker tests.
+- [x] Confirm the log ends with `PASS` and `ok github.com/jilieryuyi/go-headless 0.582s`; no test failure is reported.
+- [x] Close the observer registry and resource-task wait API validation stage. No production code change is justified by this all-pass run.
+- [ ] Continue lifecycle validation separately: run the existing Page lifecycle observer, event ordering, reentrant queue, navigation cancellation/supersession, closing/closed barrier, and lifecycle wait API tests. Keep the tests in their existing files.
+
+**Status:** VERIFIED. The previously blocked observer/resource-task regression suite now ran with the corrected expression and passed in full. The earlier incomplete single-dot command is superseded.
+
+**Next focused command:**
+
+```bash
+go test -p 1 . -run '^(TestPageLifecycle.*|TestPageClose.*Lifecycle.*|TestPage.*Lifecycle.*)$' -count=1 -v -timeout=180s
+```
