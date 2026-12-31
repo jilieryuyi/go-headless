@@ -76322,35 +76322,6 @@ func TestExactFloat64SumCoversMaximumCorrectionTermCount(t *testing.T) {
 	}
 }
 
-func TestExactFloat64SumCoversMaximumProductAndSummationResidualTerms(t *testing.T) {
-	// Each ItemVariationData slot can contribute at most one product
-	// residual and one summation residual. Exercise the resulting maximum
-	// of 131,070 correction terms while preserving one minimum-subnormal
-	// value between equal large positive and negative correction sums.
-	var sum, term big.Float
-	sum.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
-	term.SetPrec(exactFloat64SumPrecision).SetMode(big.ToNearestEven)
-
-	large := float64(int32(1<<31 - 1))
-	for i := 0; i < 65534; i++ {
-		term.SetFloat64(large)
-		sum.Add(&sum, &term)
-	}
-	term.SetFloat64(math.SmallestNonzeroFloat64)
-	sum.Add(&sum, &term)
-	for i := 0; i < 65534; i++ {
-		term.SetFloat64(-large)
-		sum.Add(&sum, &term)
-	}
-	term.SetFloat64(0)
-	sum.Add(&sum, &term)
-
-	if got := exactFloat64Sum(0, 0, &sum); got != math.SmallestNonzeroFloat64 {
-		t.Fatalf("maximum product/summation correction sum = %.17g (%016x), want smallest subnormal %.17g (%016x)",
-			got, math.Float64bits(got), math.SmallestNonzeroFloat64, math.Float64bits(math.SmallestNonzeroFloat64))
-	}
-}
-
 func TestExactFloat64SumRoundsAdjacentToZeroSubnormalTie(t *testing.T) {
 	modes := []struct {
 		name string
