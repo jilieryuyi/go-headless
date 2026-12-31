@@ -1530,10 +1530,17 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 	}
 	start := 0
 	for _, end := range contourEnds {
-		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], true, x[start:end], touched[start:end]); err != nil {
-			return nil, err
-		}
-		if err := iupInterpolateGlyphContourDeltasInt64(outlinePoints[start:end], false, y[start:end], touched[start:end]); err != nil {
+		contourPoints := outlinePoints[start:end]
+		contourTouched := touched[start:end]
+		firstTouched, touchedCount := summarizeGvarIUPTouchedPoints(contourTouched)
+		if err := iupInterpolateGlyphContourDeltasInt64BothAxesWithSummary(
+			contourPoints,
+			x[start:end],
+			y[start:end],
+			contourTouched,
+			firstTouched,
+			touchedCount,
+		); err != nil {
 			return nil, err
 		}
 		start = end
