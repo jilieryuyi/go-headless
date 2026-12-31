@@ -2961,18 +2961,19 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			// between those operations and make a completed failure appear
 			// superseded (or vice versa) nondeterministically.
 			p.navigation.mu.Lock()
-			superseded := navigationSeq != p.navigation.sequence
-			if !superseded {
+			pageClosed := p.closed
+			superseded := navigationSeq != p.navigation.sequence && !pageClosed
+			if navigationSeq == p.navigation.sequence {
 				p.navigation.cancel = nil
 			}
-			canceled := navigationCtx.Err() != nil
+			canceled := navigationCtx.Err() != nil || pageClosed
 			p.navigation.mu.Unlock()
 
 			terminalType := PageLifecycleNavigationFailed
-			if superseded {
-				terminalType = PageLifecycleNavigationSuperseded
-			} else if canceled {
+			if pageClosed || canceled {
 				terminalType = PageLifecycleNavigationCanceled
+			} else if superseded {
+				terminalType = PageLifecycleNavigationSuperseded
 			}
 			message := ""
 			if resultErr != nil {
@@ -4220,8 +4221,12 @@ func (p *Page) navigationCandidateCancellationError(candidate *navigationCandida
 // even when the underlying context has also been canceled.
 func (p *Page) navigationCancellationError(sequence uint64, displayURL string, cause error) error {
 	p.navigation.mu.Lock()
-	superseded := sequence != p.navigation.sequence
+	pageClosed := p.closed
+	superseded := sequence != p.navigation.sequence && !pageClosed
 	p.navigation.mu.Unlock()
+	if pageClosed {
+		return fmt.Errorf("goheadless: navigation to %s canceled because the Page closed: %w", displayURL, context.Canceled)
+	}
 	if superseded {
 		return errors.New("goheadless: navigation superseded by a newer navigation")
 	}
