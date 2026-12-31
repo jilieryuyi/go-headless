@@ -8017,3 +8017,17 @@ go test -p 1 ./... -json -timeout=300s
 **Log audit (2026-12-31):** The only root-level debug*.log is debug.log (Blob SHA bf347f0ac74994bf56716583d0b980190263f8bd, 40,055 bytes). It pulled Stage 4888 commit 2e10c2486, but the recorded go test selector exercised Stage 4887 simple-glyph tests rather than the composite application tests. gofmt and go vet exited 0, but Stage 4888's focused test remains unverified; do not close this stage until the composite selector is present in a fresh local log.
 
 **Acceptance:** Composite component pseudo-point and phantom-point deltas use the same residual-preserving accumulation contract as simple glyph outline points.
+
+
+## Font Stage 4891 — reduce allocation cost in exact gvar IUP interpolation (2026-12-31)
+
+- [x] Add a checked int64 interpolation fast path for ordinary glyph coordinate ranges, retaining exact integer arithmetic and half-away-from-zero rounding.
+- [x] Fall back to the existing big.Int calculation whenever coordinate subtraction, multiplication, or addition could overflow.
+- [x] Add fast-path and full-range fallback coverage to the existing font_test.go; do not add a test file.
+- [ ] Run gofmt on font_gvar.go and font_test.go.
+- [ ] Run only TestOpenTypeGvarIUPContourInterpolation and its tuple expansion/application caller regression.
+- [ ] Inspect every root-level debug*.log file and correlate local validation with the production commit. Ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. No new test file or dependency.
+
+**Acceptance:** Typical glyph coordinates use checked fixed-width integer arithmetic without per-point big.Int allocations; extreme inputs retain the exact arbitrary-precision fallback.

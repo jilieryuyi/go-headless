@@ -686,7 +686,75 @@ func (tuple *decodedGvarTupleVariation) scalarAt(coordinates []float64) (float64
 // interpolateGvarIUPDelta evaluates the IUP linear interpolation as an exact
 // rational expression. Converting the coordinate ratio to float64 first can
 // move a value across a half-integer boundary when endpoint deltas are large.
+// subtractGvarInt64 and multiplyGvarInt64 provide checked arithmetic for
+// the common IUP coordinate range. Extreme coordinates fall back to big.Int.
+func subtractGvarInt64(a, b int64) (int64, bool) {
+	if (b > 0 && a < math.MinInt64+b) || (b < 0 && a > math.MaxInt64+b) {
+		return 0, false
+	}
+	return a - b, true
+}
+
+func multiplyGvarInt64(a, b int64) (int64, bool) {
+	if a == 0 || b == 0 {
+		return 0, true
+	}
+	product := a * b
+	if product/b != a {
+		return 0, false
+	}
+	return product, true
+}
+
+func addGvarInt64(a, b int64) (int64, bool) {
+	if (b > 0 && a > math.MaxInt64-b) || (b < 0 && a < math.MinInt64-b) {
+		return 0, false
+	}
+	return a + b, true
+}
+
+// interpolateGvarIUPDeltaInt64 avoids big-number allocations for ordinary
+// glyph coordinates while preserving exact integer arithmetic and rounding.
+func interpolateGvarIUPDeltaInt64(x1, x2, x int, d1, d2 int32) (int32, bool) {
+	denominator, ok := subtractGvarInt64(int64(x2), int64(x1))
+	if !ok || denominator <= 0 {
+		return 0, false
+	}
+	offset, ok := subtractGvarInt64(int64(x), int64(x1))
+	if !ok {
+		return 0, false
+	}
+	deltaOffset := int64(d2) - int64(d1)
+	scaled, ok := multiplyGvarInt64(offset, deltaOffset)
+	if !ok {
+		return 0, false
+	}
+	base, ok := multiplyGvarInt64(int64(d1), denominator)
+	if !ok {
+		return 0, false
+	}
+	numerator, ok := addGvarInt64(base, scaled)
+	if !ok {
+		return 0, false
+	}
+	quotient, remainder := numerator/denominator, numerator%denominator
+	if remainder < 0 {
+		remainder = -remainder
+	}
+	if remainder >= denominator/2+denominator%2 {
+		if numerator < 0 {
+			quotient--
+		} else if numerator > 0 {
+			quotient++
+		}
+	}
+	return int32(quotient), true
+}
+
 func interpolateGvarIUPDelta(x1, x2, x int, d1, d2 int32) int32 {
+	if value, ok := interpolateGvarIUPDeltaInt64(x1, x2, x, d1, d2); ok {
+		return value
+	}
 	denominator := new(big.Int).Sub(big.NewInt(int64(x2)), big.NewInt(int64(x1)))
 	coordinateOffset := new(big.Int).Sub(big.NewInt(int64(x)), big.NewInt(int64(x1)))
 	deltaOffset := new(big.Int).Sub(big.NewInt(int64(d2)), big.NewInt(int64(d1)))

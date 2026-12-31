@@ -47901,6 +47901,19 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 }
 
 func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
+	t.Run("checked int64 fast path and overflow fallback", func(t *testing.T) {
+		if got, ok := interpolateGvarIUPDeltaInt64(0, 4, 2, 0, 1); !ok || got != 1 {
+			t.Fatalf("int64 interpolation = %d, fastPath=%v; want 1, true", got, ok)
+		}
+		maxInt := int(^uint(0) >> 1)
+		minInt := -maxInt - 1
+		if _, ok := interpolateGvarIUPDeltaInt64(minInt, maxInt, 0, math.MinInt32, math.MaxInt32); ok {
+			t.Fatal("full-range coordinate interpolation unexpectedly used int64 fast path")
+		}
+		if got := interpolateGvarIUPDelta(minInt, maxInt, 0, math.MinInt32, math.MaxInt32); got != -1 {
+			t.Fatalf("big.Int fallback interpolation = %d, want -1", got)
+		}
+	})
 	maxInt := int(^uint(0) >> 1)
 	minInt := -maxInt - 1
 	tests := []struct {
