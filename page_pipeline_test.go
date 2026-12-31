@@ -27075,11 +27075,11 @@ func TestResourceTaskPublicSnapshotsRedactRequestCredentials(t *testing.T) {
 	request := ResourceRequest{
 		URL: requestURL, Kind: ResourceKindClassicScript, Method: http.MethodGet,
 		Header: http.Header{
-			"Accept":             []string{"text/javascript"},
-			"Authorization":      []string{"Bearer access-secret"},
-			"Cookie":             []string{"session=private-cookie"},
-			"X-Api-Key":          []string{"private-api-key"},
-			"X-Refresh-Token":    []string{"private-refresh-token"},
+			"Accept":          []string{"text/javascript"},
+			"Authorization":   []string{"Bearer access-secret"},
+			"Cookie":          []string{"session=private-cookie"},
+			"X-Api-Key":       []string{"private-api-key"},
+			"X-Refresh-Token": []string{"private-refresh-token"},
 		},
 	}
 	var events []ResourceTaskEvent
