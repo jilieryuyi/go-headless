@@ -3261,6 +3261,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		defer closeResourceFetchResults(results)
 		for i, result := range results {
 			stylesheet := pendingStylesheetRefs[i]
+			if err := p.navigationCandidateSupersededError(candidate); err != nil {
+				return err
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
@@ -3437,6 +3440,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, imageRequests, limit, candidate.budget)
 		defer closeResourceFetchResults(results)
 		for i, result := range results {
+			if err := p.navigationCandidateSupersededError(candidate); err != nil {
+				return err
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
@@ -3544,6 +3550,9 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, passiveRequests, limit, candidate.budget)
 		defer closeResourceFetchResults(results)
 		for i, result := range results {
+			if err := p.navigationCandidateSupersededError(candidate); err != nil {
+				return err
+			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}

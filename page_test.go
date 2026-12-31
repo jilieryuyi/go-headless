@@ -49328,3 +49328,27 @@ func TestNavigationStopsAfterCSSImportObserverStartsReplacement(t *testing.T) {
 		t.Fatalf("replacement resource errors = %v, want none from stale CSS import", errs)
 	}
 }
+
+
+func TestNavigationCandidateSupersededErrorUsesOwningGeneration(t *testing.T) {
+	page := &Page{}
+	page.navigation.sequence = 7
+	current := &navigationCandidate{sequence: 7}
+	if err := page.navigationCandidateSupersededError(current); err != nil {
+		t.Fatalf("current main-frame candidate reported supersession: %v", err)
+	}
+	stale := &navigationCandidate{sequence: 6}
+	if err := page.navigationCandidateSupersededError(stale); err == nil || !strings.Contains(err.Error(), "navigation superseded by a newer navigation") {
+		t.Fatalf("stale main-frame candidate error = %v, want supersession", err)
+	}
+	frame := &Frame{}
+	frame.navigation.sequence = 11
+	childCurrent := &navigationCandidate{observerFrame: frame, observerSequence: 11}
+	if err := page.navigationCandidateSupersededError(childCurrent); err != nil {
+		t.Fatalf("current child-frame candidate reported supersession: %v", err)
+	}
+	childStale := &navigationCandidate{observerFrame: frame, observerSequence: 10}
+	if err := page.navigationCandidateSupersededError(childStale); err == nil || !strings.Contains(err.Error(), "frame navigation superseded by a newer navigation") {
+		t.Fatalf("stale child-frame candidate error = %v, want frame supersession", err)
+	}
+}

@@ -39572,8 +39572,20 @@ Correction commit: `da67e1f5c9bb35461247f47a5d9ef150b83deff8`. Stage 4906 remain
 - [x] Recheck the candidate generation immediately after CSS import request observers and before interpreting fetched import results or custom parser output.
 - [x] Apply the same generation-first guard to parser-blocking stylesheet observers and both initial/expanded stylesheet parser returns.
 - [x] Add a focused main-frame CSS @import observer re-entry regression in the existing page_test.go.
-- [ ] Run gofmt and focused CSS-import observer supersession plus adjacent main-frame stylesheet/image observer regressions. Inspect all root debug*.log files and correlate Blob SHA/time with the tested source commit. Ignore CI.
+- [x] Run the CSS-import, image, and stylesheet observer supersession regressions; root `debug.log` Blob SHA `9f310f2d83479e7cbe37a9d231b6e48cce6846ac` records a pull to `0cde09502` and all three tests passing. Child-frame expressions matched no tests in that run; child-frame generation checks remain separately covered.
+
+**Status:** VERIFIED for the three logged main-frame observer regressions against `0cde09502b42967a80dc7a0da56d69068cbc76f0`; child-frame checks were not exercised by that log.
+
+**Acceptance:** A synchronous OnRequest replacement navigation during an imported stylesheet request must terminate the stale candidate before HTTP-status handling, parser execution/results, diagnostics, or commit. Child-frame generation checks remain scoped to the owning Frame.
+
+
+## Navigation Stage 10 — generation-first handling of failed batched resources (2027-01-01)
+
+- [x] Inspect stylesheet, image, and passive-resource batch result loops; each previously checked only context cancellation before turning fetch failures into candidate diagnostics.
+- [x] Check the owning Page candidate generation before interpreting each completed stylesheet/image/passive-resource batch result, so a replacement generation wins even before context cancellation becomes observable.
+- [x] Add a focused unit regression proving the shared candidate guard distinguishes current/stale main Page and child Frame generations.
+- [ ] Run gofmt and the candidate-generation test plus image/passive/stylesheet navigation failure regressions. Inspect every root debug*.log and correlate tested source SHA. Ignore CI.
 
 **Status:** IMPLEMENTED; local verification pending.
 
-**Acceptance:** A synchronous OnRequest replacement navigation during an imported stylesheet request must terminate the stale candidate before HTTP-status handling, parser execution/results, diagnostics, or commit. Child-frame generation checks remain scoped to the owning Frame.
+**Acceptance:** A stale candidate must not append fetch-failure diagnostics or continue consuming batched results after its owning navigation generation has been superseded.
