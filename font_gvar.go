@@ -2251,10 +2251,16 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	}
 	for i := range phantom {
 		index := len(flat) + i
+		accumulatorIndex := index
+		if accumX != nil && len(accumX) == len(phantom) {
+			// Phantom-only sparse tuples use compact four-element
+			// accumulators; all other paths retain the glyph-wide domain.
+			accumulatorIndex = i
+		}
 		var dx, dy float64
 		if accumX != nil {
-			dx = roundGvarTupleDelta(accumX[index], compensationX[index], gvarCorrectionAt(exactCorrectionX.values, index))
-			dy = roundGvarTupleDelta(accumY[index], compensationY[index], gvarCorrectionAt(exactCorrectionY.values, index))
+			dx = roundGvarTupleDelta(accumX[accumulatorIndex], compensationX[accumulatorIndex], gvarCorrectionAt(exactCorrectionX.values, accumulatorIndex))
+			dy = roundGvarTupleDelta(accumY[accumulatorIndex], compensationY[accumulatorIndex], gvarCorrectionAt(exactCorrectionY.values, accumulatorIndex))
 		}
 		if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
 			dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
