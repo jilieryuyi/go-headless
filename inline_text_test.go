@@ -262,3 +262,20 @@ func TestFormatTextRunsTextTransformContinuesAcrossAdjacentDOMRuns(t *testing.T)
 		t.Fatalf("capitalized adjacent runs = %#v, want Hello-World", got)
 	}
 }
+
+
+func TestFormatTextRunsTextTransformCapitalizesAfterWhitespace(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "capitalize"}
+	got := FormatTextRuns([]TextRun{{Text: "hello world\tfrom go", Style: style}})
+	if len(got) != 1 || got[0].Text != "Hello World From Go" {
+		t.Fatalf("capitalized whitespace-separated words = %#v, want Hello World From Go", got)
+	}
+}
+
+func TestFormatTextRunsTextTransformCapitalizesAfterPreservedBreak(t *testing.T) {
+	style := TextStyle{WhiteSpace: "pre-wrap", TextTransform: "capitalize"}
+	got := FormatTextRuns([]TextRun{{Text: "first\nsecond", Style: style}})
+	if len(got) != 3 || got[0].Text != "First" || got[1].Kind != InlineTextHardBreak || got[2].Text != "Second" {
+		t.Fatalf("capitalized preserved lines = %#v, want First, hard break, Second", got)
+	}
+}
