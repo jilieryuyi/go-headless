@@ -5,24 +5,30 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-headless
-   20397f6b5..87b25bd45  main       -> origin/main
-Updating 20397f6b5..87b25bd45
-Fast-forward
- font_raster.go | 37 +++++++++----------------------------
- font_test.go   |  4 ++--
- 2 files changed, 11 insertions(+), 30 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go font_raster.go =====
+===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetHonorsCSSUnicodeRange$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetHonorsCSSUnicodeRange
---- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.128s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+--- FAIL: TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB (0.00s)
+    font_test.go:80494: isSFNTGraphemeExtend(U+E0020) = true, want false
+    font_test.go:80500: isSFNTGraphemeExtendForGB11(U+E0020) = true, want false
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	33.773s
+?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
+?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
+ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
+?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
+?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
+ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
