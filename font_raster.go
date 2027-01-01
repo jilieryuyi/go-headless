@@ -275,8 +275,10 @@ type sfntFaceInfo struct {
 	weightMinExact float64
 	weightMaxExact float64
 	stretch        int
-	stretchMin     int
-	stretchMax     int
+	stretchMin      int
+	stretchMax      int
+	stretchMinExact float64
+	stretchMaxExact float64
 	style          string
 	styleAngleMin  float64
 	styleAngleMax  float64
@@ -360,13 +362,15 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		if stretchDescriptor == "" {
 			stretchDescriptor = "normal"
 		}
-		stretchMin, stretchMax, valid := cssFontStretchRange(stretchDescriptor)
+		stretchMinExact, stretchMaxExact, valid := cssFontStretchRangeCoordinates(stretchDescriptor)
 		if !valid {
 			return nil, fmt.Errorf("goheadless: invalid CSS font-stretch descriptor %q", registration.Stretch)
 		}
-		face.stretchMin = stretchMin
-		face.stretchMax = stretchMax
-		face.stretch = stretchMin + (stretchMax-stretchMin)/2
+		face.stretchMinExact = stretchMinExact
+		face.stretchMaxExact = stretchMaxExact
+		face.stretchMin = int(math.Round(stretchMinExact * 2))
+		face.stretchMax = int(math.Round(stretchMaxExact * 2))
+		face.stretch = int(math.Round((stretchMinExact + (stretchMaxExact-stretchMinExact)/2) * 2))
 		if descriptor := strings.TrimSpace(registration.UnicodeRange); descriptor != "" {
 			ranges, valid := parseSFNTUnicodeRangesWithValidity(descriptor)
 			if !valid {
@@ -503,6 +507,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				maximum := int(math.Round(axis.MaxValue * 2))
 				if minimum >= 1 && maximum <= 2000 && maximum >= minimum {
 					face.stretchMin, face.stretchMax = minimum, maximum
+					face.stretchMinExact, face.stretchMaxExact = axis.MinValue, axis.MaxValue
 					face.stretch = int(math.Round(axis.DefaultValue * 2))
 				}
 			case "ital":
@@ -535,6 +540,9 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		}
 		if face.weightMinExact == 0 && face.weightMaxExact == 0 {
 			face.weightMinExact, face.weightMaxExact = float64(face.weightMin), float64(face.weightMax)
+		}
+		if face.stretchMinExact == 0 && face.stretchMaxExact == 0 {
+			face.stretchMinExact, face.stretchMaxExact = float64(face.stretchMin)/2, float64(face.stretchMax)/2
 		}
 		face.genericFamily = sfntGenericFamily(font)
 		set.fonts[i] = font
@@ -1980,8 +1988,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 	}
 	ordered := make([]int, 0, len(s.fonts))
 	used := make([]bool, len(s.fonts))
-	weight := cssFontWeight(style.FontWeight)
-	stretch := cssFontStretch(style.FontStretch)
+	stretch := cssFontStretchCoordinate(style.FontStretch)
 	requestedStyle := strings.ToLower(strings.TrimSpace(style.FontStyle))
 	if requestedStyle == "" {
 		requestedStyle = "normal"
@@ -1999,7 +2006,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			// CSS font matching narrows a family by stretch first, then
 			// style, and finally weight. A closer style must not override an
 			// exact stretch match.
-			wa, wb := cssFontStretchRangeDistance(stretch, a.stretchMin, a.stretchMax), cssFontStretchRangeDistance(stretch, b.stretchMin, b.stretchMax)
+			wa, wb := cssFontStretchRangeDistanceCoordinate(stretch, a.stretchMinExact, a.stretchMaxExact), cssFontStretchRangeDistanceCoordinate(stretch, b.stretchMinExact, b.stretchMaxExact)
 			if wa != wb {
 				return wa < wb
 			}
@@ -2216,17 +2223,54 @@ func cssFontStretchCoordinate(value string) float64 {
 }
 
 func cssFontStretchRange(value string) (int, int, bool) {
+	minimum, maximum, ok := cssFontStretchRangeCoordinates(value)
+	if !ok {
+		return 0, 0, false
+	}
+	return int(math.Round(minimum * 2)), int(math.Round(maximum * 2)), true
+}
+
+func cssFontStretchRangeCoordinates(value string) (float64, float64, bool) {
 	parts := strings.Fields(strings.TrimSpace(value))
 	if len(parts) < 1 || len(parts) > 2 {
 		return 0, 0, false
 	}
-	minimum, ok := cssFontStretchValue(parts[0])
+	parse := func(part string) (float64, bool) {
+		switch strings.ToLower(strings.TrimSpace(part)) {
+		case "ultra-condensed":
+			return 50, true
+		case "extra-condensed":
+			return 62.5, true
+		case "condensed":
+			return 75, true
+		case "semi-condensed":
+			return 87.5, true
+		case "", "normal":
+			return 100, true
+		case "semi-expanded":
+			return 112.5, true
+		case "expanded":
+			return 125, true
+		case "extra-expanded":
+			return 150, true
+		case "ultra-expanded":
+			return 200, true
+		}
+		part = strings.TrimSpace(part)
+		if !strings.HasSuffix(part, "%") {
+			return 0, false
+		}
+		number := strings.TrimSpace(strings.TrimSuffix(part, "%"))
+		parsed, err := strconv.ParseFloat(number, 64)
+		return parsed, err == nil && !math.IsNaN(parsed) && !math.IsInf(parsed, 0) && parsed > 0 && parsed <= 1000
+	}
+	minimum, ok := parse(parts[0])
 	if !ok {
 		return 0, 0, false
 	}
 	maximum := minimum
 	if len(parts) == 2 {
-		maximum, ok = cssFontStretchValue(parts[1])
+		maximum, ok = parse(parts[1])
 		if !ok || maximum < minimum {
 			return 0, 0, false
 		}
@@ -2265,6 +2309,39 @@ func cssFontStretchValue(value string) (int, bool) {
 		return 0, false
 	}
 	return int(math.Round(parsed * 2)), true
+}
+
+
+func cssFontStretchRangeDistanceCoordinate(requested, minimum, maximum float64) float64 {
+	if minimum <= 0 || maximum < minimum {
+		return cssFontStretchDistanceCoordinate(requested, 100)
+	}
+	if requested >= minimum && requested <= maximum {
+		return 0
+	}
+	if requested < minimum {
+		return cssFontStretchDistanceCoordinate(requested, minimum)
+	}
+	return cssFontStretchDistanceCoordinate(requested, maximum)
+}
+
+func cssFontStretchDistanceCoordinate(requested, available float64) float64 {
+	if requested <= 0 {
+		requested = 100
+	}
+	if available <= 0 {
+		available = 100
+	}
+	if requested <= 100 {
+		if available <= requested {
+			return requested - available
+		}
+		return 10000 + available - requested
+	}
+	if available >= requested {
+		return available - requested
+	}
+	return 10000 + requested - available
 }
 
 func cssFontStretchRangeDistance(requested, minimum, maximum int) int {
