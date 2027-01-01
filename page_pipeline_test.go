@@ -27885,6 +27885,46 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	}
 }
 
+// TestFontFaceResourceNeededSkipsResolvedSourceAlternatives verifies that
+// later src URLs are skipped only when every face referencing them already won.
+func TestFontFaceResourceNeededSkipsResolvedSourceAlternatives(t *testing.T) {
+	cssURL, err := url.Parse("https://example.test/css/site.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstURL, err := url.Parse("https://example.test/fonts/first.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondURL, err := url.Parse("https://example.test/fonts/second.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheets := []*StylesheetModel{{
+		Href: cssURL,
+		FontFaces: []CSSFontFace{
+			{Family: "Fallback Face", Sources: []CSSFontFaceSource{
+				{URL: "/fonts/first.ttf", Format: "truetype"},
+				{URL: "/fonts/second.ttf", Format: "opentype"},
+			}},
+			{Family: "Independent Face", Sources: []CSSFontFaceSource{
+				{URL: "/fonts/first.ttf", Format: "truetype"},
+			}},
+		},
+	}}
+	registered := make(map[int]struct{})
+	if !fontFaceResourceNeeded(stylesheets, firstURL, registered) {
+		t.Fatal("first URL should be needed while both faces are unresolved")
+	}
+	registered[0] = struct{}{}
+	if !fontFaceResourceNeeded(stylesheets, firstURL, registered) {
+		t.Fatal("first URL should remain needed for the independent face")
+	}
+	if fontFaceResourceNeeded(stylesheets, secondURL, registered) {
+		t.Fatal("second URL should be skipped after its only face has registered")
+	}
+}
+
 // TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration verifies that
 // multiple src URLs for one @font-face behave as ordered alternatives, while
 // separate @font-face rules keep independent registrations.

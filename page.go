@@ -3483,33 +3483,29 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		if limit <= 0 {
 			limit = defaultMaxResourceBytes
 		}
-		fontURLs := make([]*url.URL, len(fontRequests))
 		registeredFontFaces := make(map[int]struct{})
-		for i := range fontRequests {
-			fontURLs[i] = cloneURL(fontRequests[i].URL)
-		}
-		results := fetchResourceBatch(navigationCtx, p.pipeline.fetcher, fontRequests, limit, candidate.budget)
-		defer closeResourceFetchResults(results)
-		for i, result := range results {
+		for i, fontRequest := range fontRequests {
 			if err := p.navigationCandidateSupersededError(candidate); err != nil {
 				return err
 			}
 			if err := navigationCtx.Err(); err != nil {
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
-			fontURL := fontURLs[i]
-			if result.err != nil {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: %w", fontURL.Redacted(), result.err))
+			fontURL := cloneURL(fontRequest.URL)
+			if !fontFaceResourceNeeded(candidate.stylesheets, fontURL, registeredFontFaces, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight) {
 				continue
 			}
-			loaded := result.response
+			loaded, fetchErr := fetchResource(navigationCtx, p.pipeline.fetcher, fontRequest, limit, candidate.budget)
+			if fetchErr != nil {
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: %w", fontURL.Redacted(), fetchErr))
+				continue
+			}
 			if loaded == nil {
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch font %s: resource loader returned an empty response", fontURL.Redacted()))
 				continue
 			}
 			candidate.loadedResources = append(candidate.loadedResources, loaded)
-			results[i].response = nil
-			request := &http.Request{Method: http.MethodGet, URL: cloneURL(fontURL), Header: fontRequests[i].Header.Clone()}
+			request := &http.Request{Method: http.MethodGet, URL: cloneURL(fontURL), Header: fontRequest.Header.Clone()}
 			response := resourceHTTPResponseSnapshot(loaded)
 			request = resourceObserverRequest(request, response, loaded.ResponseRequestMetadataComplete)
 			response.Request = request

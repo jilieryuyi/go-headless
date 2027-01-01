@@ -42,3 +42,15 @@ Correction commit: `18d22670c9b1fbcfd4fcb0c51dab17e85bc1c1de`.
 
 **Status:** Syntax correction committed; validation pending. The fetched root log is available directly, but the Git tree does not track root debug logs, so an exhaustive listing of ignored/untracked `debug*.log` files cannot be established from the repository tree.
 
+
+
+## Sequential @font-face source loading — 2027-01-01
+
+- [x] Replace eager batch fetching of every font source URL with ordered, sequential fetches.
+- [x] Skip a later URL when all active @font-face rules referencing it already have a successfully decoded source.
+- [x] Preserve a shared URL when it is still needed by another unresolved face.
+- [x] Add focused coverage to the existing `page_pipeline_test.go`.
+- [ ] Run gofmt and focused font-face tests locally; validation pending.
+
+Implementation detail: font requests remain in stylesheet/source order and are still recorded in navigation discovery. The loader now calls the existing bounded `fetchResource` boundary one candidate at a time, retaining existing per-resource and aggregate budget enforcement, cancellation checks, observer notifications, and non-fatal fetch/parse errors.
+

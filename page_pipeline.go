@@ -1680,6 +1680,39 @@ func appendFirstSuccessfulFontFaceRegistrations(
 // stylesheet order. Local sources are left to a future platform-font provider;
 // unsupported compressed web-font formats are skipped because FontContainer
 // accepts SFNT only.
+// fontFaceResourceNeeded reports whether a URL can still satisfy at least one
+// active @font-face rule that has not already registered a successful source.
+// This lets navigation avoid fetching later src alternatives after a face wins.
+func fontFaceResourceNeeded(stylesheets []*StylesheetModel, fontURL *url.URL, registered map[int]struct{}, viewport ...int) bool {
+	if fontURL == nil {
+		return false
+	}
+	key := stylesheetURLKey(fontURL)
+	faceOrder := 0
+	for _, stylesheet := range stylesheets {
+		if stylesheet == nil || stylesheet.Href == nil {
+			continue
+		}
+		for _, face := range stylesheet.FontFaces {
+			currentFaceOrder := faceOrder
+			faceOrder++
+			if _, exists := registered[currentFaceOrder]; exists || !cssFontFaceConditionsApply(face, viewport...) {
+				continue
+			}
+			for _, source := range face.Sources {
+				if source.URL == "" || !cssFontFaceSourceSupportsSFNT(source) {
+					continue
+				}
+				resolved := resolveResourceURL(stylesheet.Href, source.URL)
+				if resolved != nil && (resolved.Scheme == "http" || resolved.Scheme == "https") && stylesheetURLKey(resolved) == key {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) []ResourceRequest {
 	requests := make([]ResourceRequest, 0)
 	seen := make(map[string]struct{})
