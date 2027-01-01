@@ -32815,8 +32815,10 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 		first.Sources[2].URL != "fallback.ttf" || first.Sources[2].Format != "truetype" {
 		t.Fatalf("first font face sources = %#v", first.Sources)
 	}
-	if faces[1].Family != "Example CJK" || faces[1].Stretch != "75% 125%" || faces[2].Family != "Color" {
-		t.Fatalf("nested font faces = %#v", faces[1:])
+	if faces[1].Family != "Example CJK" || faces[1].Stretch != "75% 125%" ||
+		faces[1].Media != "screen" || faces[2].Family != "Color" ||
+		len(faces[2].Supports) != 1 || faces[2].Supports[0] != "(font-tech(color-COLRv1))" {
+		t.Fatalf("nested font faces lost conditional context: %#v", faces[1:])
 	}
 }
 
