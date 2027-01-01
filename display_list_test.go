@@ -2135,3 +2135,47 @@ func TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint(t *testing.T
 	}
 	t.Fatal("display list contains no text paint command")
 }
+
+func TestDisplayListPreservesFontVariationMetadata(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><head><style>html,body,p{margin:0}</style></head><body><p>A</p></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	font := &FontContainer{}
+	coordinates := map[string]float64{"wght": 650, "wdth": 90}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"A": {
+			Clusters: []ShapedCluster{{
+				Text: "A", Advance: 8, Font: font,
+				VariationCoordinates: coordinates,
+			}},
+			Ascent: 11, Descent: 3,
+		},
+	}}
+	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cluster *ShapedCluster
+	for i := range list.Items {
+		if list.Items[i].Kind == PaintText && len(list.Items[i].ShapedClusters) > 0 {
+			cluster = &list.Items[i].ShapedClusters[0]
+			break
+		}
+	}
+	if cluster == nil {
+		t.Fatalf("display list has no shaped text cluster: %#v", list.Items)
+	}
+	if cluster.Font != font || cluster.VariationCoordinates["wght"] != 650 || cluster.VariationCoordinates["wdth"] != 90 {
+		t.Fatalf("paint command lost font instance metadata: %+v", *cluster)
+	}
+	coordinates["wght"] = 400
+	if cluster.VariationCoordinates["wght"] != 650 {
+		t.Fatalf("paint command aliases mutable shaper coordinates: %#v", cluster.VariationCoordinates)
+	}
+	cluster.VariationCoordinates["wdth"] = 100
+	if coordinates["wdth"] != 90 {
+		t.Fatalf("paint command mutation escaped into shaper coordinates: %#v", coordinates)
+	}
+}
+
