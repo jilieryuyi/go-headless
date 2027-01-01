@@ -9814,7 +9814,7 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
 	font.data = append(font.data, cmap...)
 	font.tables["cmap"] = FontTable{Offset: offset, Length: uint32(len(cmap))}
 
-	style := TextStyle{FontSize: "100px"}
+	// Use one design unit per output pixel so the deliberately small gvar\n\t// point deltas are visible in raster bounds or coverage, not rounded\n\t// away by subpixel sampling.\n\tstyle := TextStyle{FontSize: "1000px"}
 	static, err := (SFNTRasterizer{Font: font}).RasterizeText("A", style)
 	if err != nil {
 		t.Fatalf("rasterize default instance: %v", err)
@@ -9862,7 +9862,7 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
 	if variedAdvance == float64(baseAdvance) {
 		t.Fatalf("test font did not vary its advance: base=%d varied=%v", baseAdvance, variedAdvance)
 	}
-	wantAdvance := variedAdvance * 0.1 // 100px / 1000 units per em.
+	wantAdvance := variedAdvance // 1000px / 1000 units per em.
 	if shaped.Clusters[0].Advance != wantAdvance {
 		t.Fatalf("varied shaped advance = %v, want %v", shaped.Clusters[0].Advance, wantAdvance)
 	}
