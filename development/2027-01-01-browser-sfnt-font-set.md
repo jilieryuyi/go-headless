@@ -31,3 +31,23 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Fix commit:** `0cddcb50b78d1ec6b2f78ba4cd322404ea83ea8e` — `Fix SFNT generic family metadata field`.
 
 **Status:** IN_PROGRESS — source fix committed; focused validation pending. Ignore CI results.
+
+
+## CSS @font-face discovery foundation — 2027-01-01
+
+- [x] Parse @font-face blocks from ordinary stylesheets, including nested @media and @supports blocks with a bounded nesting depth.
+- [x] Preserve family, source candidates and their order, local() names, URL() values, format(), style, weight ranges, stretch, display, and unicode-range descriptors.
+- [x] Expose parsed faces on StylesheetModel so navigation integration can consume them without reparsing source text.
+- [x] Add focused parser and StylesheetProcessor regressions to the existing css_test.go; no new test file or dependency.
+- [ ] Run gofmt and focused CSS parser / stylesheet model tests locally; correlate a fresh debug log to this source revision.
+
+**Scope note:** this increment is parser/model discovery only. It does not yet fetch font URLs, decode data: URLs, interpret unicode-range for face selection, or register downloaded FontContainer values into the Browser's SFNTFontSet. Those are the next resource-loading integration steps.
+
+**Implementation commits:**
+- `9d986a90cf79b7820991cf4bf8e361a15a43b89e` — parse @font-face descriptors and source candidates.
+- `2b674656fddd7d386306962e026708a5889de855` — expose faces on StylesheetModel.
+- `7026682b0e9f088c9a935307fa5bcb098fe5bf9c` — parser regression tests.
+- `e097d430d6b93c09f3bba4031ec14c37cef04c96` — parse descriptors independently of the CSS property allowlist.
+- `c44865973822add53e31067f194c561e98d2ddcd` — add missing context import for the processor regression.
+
+**Status:** IN_PROGRESS — implementation committed; local validation pending. Ignore CI results.
