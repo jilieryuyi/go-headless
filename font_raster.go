@@ -571,6 +571,11 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 					face.stretch = cssFontStretchCompatibilityValue(axis.DefaultValue)
 				}
 			case "ital":
+				// An existing static style flag must not advertise a variation
+				// that this axis cannot represent. Rebuild the normal/italic
+				// capabilities from the axis range instead of only adding flags.
+				face.styleNormal = false
+				face.styleItalic = false
 				if axis.MinValue <= 0 && axis.MaxValue >= 0 {
 					face.styleNormal = true
 				}
@@ -578,6 +583,11 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 					face.styleItalic = true
 				}
 			case "slnt":
+				// As with ital, the slnt axis is authoritative for upright and
+				// oblique variants. A one-sided range must not inherit an
+				// impossible normal/oblique capability from static metadata.
+				face.styleNormal = false
+				face.styleOblique = false
 				if axis.MinValue <= 0 && axis.MaxValue >= 0 {
 					face.styleNormal = true
 				}
