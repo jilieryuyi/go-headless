@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   b8fe865f0..1aec6c7f9  main       -> origin/main
-Updating b8fe865f0..1aec6c7f9
+   f1b4b885b..1d82c9268  main       -> origin/main
+Updating f1b4b885b..1d82c9268
 Fast-forward
- development/2027-01-02-font-stage-4617.md | 11 +++++
- font_test.go                              | 74 +++++++++++++++++++++++++++++++
- 2 files changed, 85 insertions(+)
+ development/2027-01-02-font-stage-4617.md | 10 ++++++++++
+ font.go                                   | 11 +++++++----
+ 2 files changed, 17 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,7 +21,7 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
 PASS
-ok  	github.com/jilieryuyi/go-headless	37.304s
+ok  	github.com/jilieryuyi/go-headless	35.228s
 
 ===== exit 0 =====
 
@@ -33,7 +33,7 @@ ok  	github.com/jilieryuyi/go-headless	37.304s
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 === RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
---- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
+--- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.00s)
 === RUN   TestSFNTFontSetMixedScriptFallbackPreservesClusterFont
 --- PASS: TestSFNTFontSetMixedScriptFallbackPreservesClusterFont (0.01s)
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
@@ -43,19 +43,19 @@ ok  	github.com/jilieryuyi/go-headless	37.304s
 === RUN   TestSFNTFontSetPrefersRequestedItalicFace
 --- PASS: TestSFNTFontSetPrefersRequestedItalicFace (0.00s)
 === RUN   TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout
---- PASS: TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout (0.01s)
+--- PASS: TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout (0.03s)
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/monospace
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/ui-monospace
---- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.01s)
+--- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.00s)
     --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/monospace (0.00s)
-    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.01s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.00s)
     --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace (0.00s)
     --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/ui-monospace (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontStretch
---- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.00s)
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.03s)
 === RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500
 === RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/400_before_500
 === RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/500_before_400
@@ -65,11 +65,11 @@ ok  	github.com/jilieryuyi/go-headless	37.304s
 === RUN   TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder
 === RUN   TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/higher_range_registered_first
 === RUN   TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/lower_range_registered_first
---- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder (0.01s)
+--- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder (0.00s)
     --- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/higher_range_registered_first (0.00s)
-    --- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/lower_range_registered_first (0.01s)
+    --- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/lower_range_registered_first (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontWeightRanges
---- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.00s)
+--- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.03s)
 === RUN   TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors
 --- PASS: TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors (0.00s)
 === RUN   TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace
@@ -81,7 +81,7 @@ ok  	github.com/jilieryuyi/go-headless	37.304s
 === RUN   TestSFNTFontSetRasterizeTextRendersLastResortNotdef
 --- PASS: TestSFNTFontSetRasterizeTextRendersLastResortNotdef (0.00s)
 === RUN   TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace
---- PASS: TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace (0.00s)
+--- PASS: TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace (0.01s)
 === RUN   TestSFNTFontSetRecognizesOS2ObliqueSelectionBit
 --- PASS: TestSFNTFontSetRecognizesOS2ObliqueSelectionBit (0.00s)
 === RUN   TestSFNTFontSetMatchesVariableWeightAndStretchRanges
@@ -95,13 +95,13 @@ ok  	github.com/jilieryuyi/go-headless	37.304s
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor
 === RUN   TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor
---- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors (0.00s)
+--- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors (0.01s)
     --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/normal_face (0.00s)
-    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor (0.00s)
+    --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/italic_descriptor (0.01s)
     --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/bold_weight_descriptor (0.00s)
     --- PASS: TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors/condensed_stretch_descriptor (0.00s)
 === RUN   TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority
---- PASS: TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority (0.01s)
+--- PASS: TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority (0.00s)
 === RUN   TestSFNTFontSetHonorsCSSFontFamilyListPriority
 === RUN   TestSFNTFontSetHonorsCSSFontFamilyListPriority/later_family_beats_earlier_registered_fallback
 === RUN   TestSFNTFontSetHonorsCSSFontFamilyListPriority/first_available_family_wins
@@ -121,6 +121,6 @@ ok  	github.com/jilieryuyi/go-headless	37.304s
     --- PASS: TestFontContainerNamesFormatOneUsesLanguageTags/language-tag_string_out_of_bounds (0.00s)
     --- PASS: TestFontContainerNamesFormatOneUsesLanguageTags/missing_language-tag_reference (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.222s
+ok  	github.com/jilieryuyi/go-headless	0.372s
 
 ===== exit 0 =====
