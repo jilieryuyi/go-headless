@@ -79178,6 +79178,54 @@ func TestSFNTFontSetRegistersCSSFontFaceAliases(t *testing.T) {
 	}
 }
 
+func TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat(t *testing.T) {
+	tests := []struct {
+		name        string
+		src         string
+		wantFormat  string
+		wantSupport bool
+	}{
+		{
+			name:        "supported format after unsupported hint",
+			src:         `url("font.woff2") format("woff2", "truetype")`,
+			wantFormat:  "truetype",
+			wantSupport: true,
+		},
+		{
+			name:        "unsupported formats only",
+			src:         `url("font.woff2") format("woff2", "woff")`,
+			wantFormat:  "woff2",
+			wantSupport: false,
+		},
+		{
+			name:        "supported format before unsupported hint",
+			src:         `url("font.otf") format("opentype", "woff2")`,
+			wantFormat:  "opentype",
+			wantSupport: true,
+		},
+		{
+			name:        "format hints are case insensitive",
+			src:         `url("font.ttf") format("WOFF2", "TRUETYPE")`,
+			wantFormat:  "truetype",
+			wantSupport: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sources := parseCSSFontFaceSources(tc.src)
+			if len(sources) != 1 {
+				t.Fatalf("parseCSSFontFaceSources returned %d sources, want 1: %#v", len(sources), sources)
+			}
+			if sources[0].Format != tc.wantFormat {
+				t.Errorf("format hint = %q, want %q", sources[0].Format, tc.wantFormat)
+			}
+			if got := cssFontFaceSourceSupportsSFNT(sources[0]); got != tc.wantSupport {
+				t.Errorf("cssFontFaceSourceSupportsSFNT = %t, want %t", got, tc.wantSupport)
+			}
+		})
+	}
+}
+
 func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	baseFont, err := ParseFontContainer(dejavusans.TTF)
 	if err != nil {
