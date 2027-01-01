@@ -7,6 +7,9 @@ import (
 	"image/color"
 	"math"
 	"strings"
+	"sort"
+	"strconv"
+	"encoding/binary"
 	"unicode"
 	"unicode/utf8"
 )
@@ -252,8 +255,16 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // runs so kerning and OpenType substitutions remain available within a run.
 // It can be supplied as both TextShaper and TextRasterizer to WithTextRenderer.
 // CSS @font-face loading and full UAX #29 grapheme segmentation are not implemented.
+type sfntFaceInfo struct {
+	family string
+	subfamily string
+	weight int
+	style string
+}
+
 type SFNTFontSet struct {
 	fonts []*FontContainer
+	faces []sfntFaceInfo
 }
 
 // NewSFNTFontSet validates and copies an ordered list of fallback fonts.
@@ -263,7 +274,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 	if len(fonts) == 0 {
 		return nil, errors.New("goheadless: SFNT font set must not be empty")
 	}
-	set := &SFNTFontSet{fonts: make([]*FontContainer, len(fonts))}
+	set := &SFNTFontSet{fonts: make([]*FontContainer, len(fonts)), faces: make([]sfntFaceInfo, len(fonts))}
 	for i, font := range fonts {
 		if font == nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d is nil", i)
@@ -271,7 +282,23 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if _, err := font.Metrics(); err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d: %w", i, err)
 		}
+		names, err := font.Names()
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: SFNT fallback font %d names: %w", i, err)
+		}
+		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, weight: 400, style: "normal"}
+		if os2, ok := font.Table("OS/2"); ok {
+			if len(os2) >= 6 {
+				weight := int(binary.BigEndian.Uint16(os2[4:6]))
+				if weight >= 1 && weight <= 1000 { face.weight = weight }
+			}
+			if len(os2) >= 64 && binary.BigEndian.Uint16(os2[62:64])&1 != 0 { face.style = "italic" }
+		}
+		subfamily := strings.ToLower(face.subfamily)
+		if strings.Contains(subfamily, "oblique") { face.style = "oblique" }
+		if strings.Contains(subfamily, "italic") { face.style = "italic" }
 		set.fonts[i] = font
+		set.faces[i] = face
 	}
 	return set, nil
 }
@@ -296,13 +323,14 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		return (SFNTShaper{Font: s.fonts[0]}).ShapeText(text, style)
 	}
 	graphemes := splitSFNTGraphemeClusters(text)
+	orderedFonts := s.fontsForStyle(style)
 	type fontRun struct {
 		font *FontContainer
 		text strings.Builder
 	}
 	runs := make([]fontRun, 0, len(graphemes))
 	for _, grapheme := range graphemes {
-		font, err := SelectSFNTFont(grapheme, s.fonts)
+		font, err := SelectSFNTFont(grapheme, orderedFonts)
 		if err != nil {
 			return ShapedText{}, fmt.Errorf("goheadless: select font for grapheme %q: %w", grapheme, err)
 		}
@@ -397,3 +425,86 @@ func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped S
 	}
 	return (SFNTRasterizer{Font: s.fonts[0]}).RasterizeShapedText(text, style, shaped)
 }
+
+
+// fontsForStyle applies the CSS font-family list first, then prefers the
+// closest available style and weight within each family. Unnamed faces remain
+// ordered fallbacks after explicitly matched families.
+func (s *SFNTFontSet) fontsForStyle(style TextStyle) []*FontContainer {
+	if s == nil || len(s.fonts) == 0 { return nil }
+	families := parseCSSFontFamilyList(style.FontFamily)
+	if len(families) == 0 { return s.fonts }
+	ordered := make([]*FontContainer, 0, len(s.fonts))
+	used := make([]bool, len(s.fonts))
+	weight := cssFontWeight(style.FontWeight)
+	requestedStyle := strings.ToLower(strings.TrimSpace(style.FontStyle))
+	if requestedStyle == "" { requestedStyle = "normal" }
+	for _, family := range families {
+		matches := make([]int, 0)
+		for i, face := range s.faces {
+			if strings.EqualFold(face.family, family) { matches = append(matches, i) }
+		}
+		sort.SliceStable(matches, func(i,j int) bool {
+			a,b := s.faces[matches[i]], s.faces[matches[j]]
+			sa,sb := cssFontStyleDistance(requestedStyle,a.style),cssFontStyleDistance(requestedStyle,b.style)
+			if sa != sb { return sa < sb }
+			da,db := absInt(a.weight-weight),absInt(b.weight-weight)
+			if da != db { return da < db }
+			return matches[i] < matches[j]
+		})
+		for _, index := range matches {
+			if !used[index] { ordered=append(ordered,s.fonts[index]); used[index]=true }
+		}
+	}
+	for i,font := range s.fonts {
+		if !used[i] { ordered=append(ordered,font) }
+	}
+	return ordered
+}
+
+func parseCSSFontFamilyList(value string) []string {
+	var result []string
+	start := 0
+	var quote byte
+	escaped := false
+	for i:=0;i<len(value);i++ {
+		c:=value[i]
+		if escaped { escaped=false; continue }
+		if quote!=0 {
+			if c=='\\\\' { escaped=true } else if c==quote { quote=0 }
+			continue
+		}
+		if c=='\\'' || c=='"' { quote=c; continue }
+		if c==',' {
+			if family:=strings.Trim(strings.TrimSpace(value[start:i]), "\\'\\\""); family!="" { result=append(result,family) }
+			start=i+1
+		}
+	}
+	if family:=strings.Trim(strings.TrimSpace(value[start:]), "\\'\\\""); family!="" { result=append(result,family) }
+	return result
+}
+
+func cssFontWeight(value string) int {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "bold": return 700
+	case "bolder": return 700
+	case "lighter": return 300
+	case "", "normal": return 400
+	}
+	weight,err:=strconv.Atoi(strings.TrimSpace(value))
+	if err!=nil || weight<1 || weight>1000 { return 400 }
+	return weight
+}
+
+func cssFontStyleDistance(requested, available string) int {
+	switch requested {
+	case "italic":
+		switch available { case "italic": return 0; case "oblique": return 1; default: return 2 }
+	case "oblique":
+		switch available { case "oblique": return 0; case "italic": return 1; default: return 2 }
+	default:
+		switch available { case "normal": return 0; case "oblique": return 1; default: return 2 }
+	}
+}
+
+func absInt(value int) int { if value<0 { return -value }; return value }
