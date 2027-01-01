@@ -255,7 +255,7 @@ func transformInlineTextRuneAt(source string, offset int, r rune, value string, 
 		// The Unicode width transform intentionally leaves ordinary space
 		// unchanged; CSS full-width also widens U+0020 to IDEOGRAPHIC SPACE.
 		if r == ' ' {
-			return "\\u3000"
+			return "\u3000"
 		}
 		return width.Widen.String(string(r))
 	case "lowercase":
