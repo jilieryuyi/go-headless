@@ -614,18 +614,6 @@ func sfntVariationCoordinatesForFont(font *FontContainer, coordinates map[string
 	return filtered, nil
 }
 
-// RasterizeText shapes with the complete ordered fallback set and rasterizes
-// the resulting per-cluster font assignments into one coverage mask.
-func (s *SFNTFontSet) RasterizeText(text string, style TextStyle) (*image.Alpha, error) {
-	if s == nil || len(s.fonts) == 0 {
-		return nil, errors.New("goheadless: SFNT font set is not initialized")
-	}
-	shaped, err := s.ShapeText(text, style)
-	if err != nil {
-		return nil, err
-	}
-	return (SFNTRasterizer{Font: s.fonts[0]}).RasterizeShapedText(text, style, shaped)
-}
 
 func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error) {
 	if s == nil || len(s.fonts) == 0 {

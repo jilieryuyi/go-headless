@@ -2,7 +2,7 @@
 
 Date: 2027-01-01
 
-Status: IMPLEMENTED; local validation pending.
+Status: IN_PROGRESS; validation exposed a duplicate SFNTFontSet.RasterizeText declaration. The shaping fallback change is present, but the duplicate method must be removed before the focused test can compile.
 
 ## Finding
 
@@ -21,7 +21,7 @@ The excluded grapheme no longer aborts shaping or screenshot painting. Normal CS
 
 ## Validation
 
-Pending user-local execution against the implementation commit. The current root `debug.log` is stale relative to the current `main` head and is not evidence for this change. CI results are ignored.
+The user's root `debug.log` for commit `9e81a2e7ddb39e292aef8dc34bd06fbf235c6ee0` records a compile failure: `SFNTFontSet.RasterizeText` was declared twice at `font_raster.go:619` and `font_raster.go:1723`. The duplicate earlier implementation is being removed; rerun the focused tests after this fix. CI results are ignored.
 
 ```bash
 gofmt -w font_raster.go font_test.go
