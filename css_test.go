@@ -32875,6 +32875,28 @@ func TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier(t *tes
 	}
 }
 
+func TestCSSSupportsNotAcceptsCSSWhitespaceAndPreservesBooleanPrecedence(t *testing.T) {
+	cases := []struct {
+		condition string
+		want      bool
+	}{
+		{condition: "not selector(body)", want: false},
+		{condition: "NOT\\tselector(body)", want: false},
+		{condition: "selector(body) and not\\tselector(body)", want: false},
+		{condition: "not (selector(body) or selector(*))", want: false},
+		{condition: "selector(body) or selector(*) and not selector(body)", want: true},
+		{condition: "not\\t", want: false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.condition, func(t *testing.T) {
+			parsed, supported := parseCSSSupportsCondition(strings.ReplaceAll(tc.condition, "\\t", "\t"))
+			if !parsed || supported != tc.want {
+				t.Fatalf("parseCSSSupportsCondition(%q) = (%v, %v), want (true, %v)", tc.condition, parsed, supported, tc.want)
+			}
+		})
+	}
+}
+
 func TestCSSConditionsApplySharesMediaAndSupportsFiltering(t *testing.T) {
 	if !cssConditionsApply("screen and (min-width: 800px)", []string{"selector(body)"}, 1024, 768) {
 		t.Fatal("supported media and supports conditions should apply")
