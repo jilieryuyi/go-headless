@@ -480,3 +480,13 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 - [ ] Run gofmt and the focused CSS font-stretch / variable-axis / font matching tests against the latest main commit. Inspect every root `debug*.log` and correlate the feedback with the exact tested SHA. Ignore CI results.
 
 **Status:** Production validation fix and regressions committed; local validation pending.
+
+
+### Font-stretch validation feedback — 2027-01-01
+
+- [x] Read every root `debug*.log`; only `debug.log` exists (blob SHA `d1b5be93457ad6b31e56717a88debcfc76cff0e5`).
+- [x] Confirm `git pull` fast-forwarded through `9c28564e2f6d93e12da45cf829100dcf38b721c0`, which contains the unitless `font-stretch` correction, and `gofmt` completed successfully.
+- [x] Verify the submitted test command was still the previous cmap Format 14 / italic-axis selector; it passed, but it did not execute `TestCSSFontStretchParsingAndDirectionalMatching` or `TestSFNTFontStretchDrivesVariableWidthAxis`.
+- [ ] Run the focused font-stretch tests against the correction commit before marking this production fix validated.
+
+**Status:** New font-stretch fix is synchronized and formatted, but its dedicated regression tests remain unverified. Do not treat the unrelated passing test run as validation.
