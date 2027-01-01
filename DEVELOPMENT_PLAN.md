@@ -40602,3 +40602,22 @@ go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyLis
 gofmt -w font.go font_raster.go font_test.go
 go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## CSS font matching page-layout integration — 2027-01-01
+
+- [x] Add a page-layout regression that applies CSS font-family and nested font-weight declarations to a real SFNTFontSet.
+- [x] Verify the selected regular and bold faces survive shaping and are retained by TextSourceSpan for paint.
+- [ ] Correct prior focused test commands so every test-family regexp uses `.*` rather than a literal single-character wildcard.
+- [ ] Run the complete focused SFNT/font-name/CSS/layout tests locally and inspect root debug logs against the exact main commit.
+
+**Latest local test evidence:** root debug.log SHA `2a42c82c20acadfc097255cd1bb1a03b9cf15c03`; the recorded go test invocation printed `testing: warning: no tests to run`. It is not a passing validation run.
+
+**Status:** Page-layout integration regression added; local validation pending. This exercises existing computed CSS cascade and TextStyle propagation; CSS @font-face loading, generic family catalog resolution, and variable-font axis selection remain separate tasks.
+
+**Next focused commands:**
+
+```bash
+gofmt -w font_test.go
+go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s
+```
