@@ -33075,6 +33075,17 @@ func TestCSSRelativeFontWeightComputesAgainstInheritedWeight(t *testing.T) {
 }
 
 func TestComputedFontVariationSettingsInheritanceAndValidation(t *testing.T) {
+	for _, value := range []string{"", " /* comment only */ ", `"wides" 100`, `wght 650`, `"wght" NaN`} {
+		if validCSSPropertyValue("font-variation-settings", value) {
+			t.Errorf("invalid font-variation-settings value %q unexpectedly validated", value)
+		}
+	}
+	// Axis tags are exactly four printable ASCII characters; "wide" is a
+	// valid tag even when a particular font does not expose that axis.
+	if !validCSSPropertyValue("font-variation-settings", `"wide" 100`) {
+		t.Fatal("four-character font-variation-settings axis tag was rejected")
+	}
+
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 .parent { font-variation-settings: "wght" 650, "opsz" 18; }
 .child { font-variation-settings: inherit; }
