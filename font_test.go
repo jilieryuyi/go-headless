@@ -80392,9 +80392,9 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 			want:  []string{"\U00011f02A"},
 		},
 		{
-			name:  "Zanabazar cluster-initial letter remains prepend",
+			name:  "U+11A3A is not a Prepend character",
 			input: "\U00011a3aA",
-			want:  []string{"\U00011a3aA"},
+			want:  []string{"\U00011a3a", "A"},
 		},
 		{
 			name:  "ordinary letter is not prepend",
@@ -80414,5 +80414,41 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 	}
 	if !isSFNTGraphemePrepend('\U00011f02') {
 		t.Fatal("U+11F02 KAWI SIGN REPHA must have GCB=Prepend")
+	}
+}
+
+
+func TestSFNTGraphemeControlMatchesUnicode17GCBProperty(t *testing.T) {
+	tests := []struct {
+		r    rune
+		want bool
+	}{
+		{0x0000, true}, {0x0009, true}, {0x000a, false}, {0x000b, true},
+		{0x000d, false}, {0x007f, true}, {0x00ad, true}, {0x061c, true},
+		{0x200b, true}, {0x200c, false}, {0x200d, false}, {0x2028, true},
+		{0x2065, true}, {0xfeff, true}, {0xe0000, true}, {0xe0001, true},
+		{0xe0020, false}, {0xe0080, true}, {0x10ffff, false}, {'A', false},
+	}
+	for _, tc := range tests {
+		if got := isSFNTGraphemeControl(tc.r); got != tc.want {
+			t.Errorf("isSFNTGraphemeControl(U+%04X) = %v, want %v", tc.r, got, tc.want)
+		}
+	}
+	for i, current := range graphemeControlRanges {
+		if current.first > current.last {
+			t.Fatalf("control range %d is inverted: %#v", i, current)
+		}
+		if i > 0 && graphemeControlRanges[i-1].last >= current.first {
+			t.Fatalf("control ranges overlap or are unsorted at %d: %#v then %#v", i, graphemeControlRanges[i-1], current)
+		}
+		if !isSFNTGraphemeControl(current.first) || !isSFNTGraphemeControl(current.last) {
+			t.Fatalf("control range %d endpoints are not searchable: %#v", i, current)
+		}
+	}
+}
+
+func TestSFNTGraphemePrependExcludesU11A3A(t *testing.T) {
+	if isSFNTGraphemePrepend('\U00011a3a') {
+		t.Fatal("U+11A3A has GCB=Other and must not be treated as Prepend")
 	}
 }
