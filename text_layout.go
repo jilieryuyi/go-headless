@@ -870,6 +870,22 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 	}
 }
 
+
+// isLetterSpacingIgnorableCluster excludes formatting controls that do not
+// represent typographic character units and therefore do not create spacing
+// opportunities of their own.
+func isLetterSpacingIgnorableCluster(text string) bool {
+	if text == "" {
+		return true
+	}
+	for _, r := range text {
+		if !isSFNTDefaultIgnorableControl(r) && !isUnicodeVariationSelector(r) {
+			return false
+		}
+	}
+	return true
+}
+
 // BuildTextLines shapes normalized inline items and greedily constructs lines
 // within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
 // are used; hard breaks always end a line, and items with AllowSoftWrap=false
@@ -915,7 +931,23 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 				return nil, fmt.Errorf("goheadless: resolve line-height for inline item %d: %w", itemIndex, err)
 			}
 			sourceOffset := 0
-			for _, cluster := range shaped.Clusters {
+			letterSpacing := 0.0
+			if value := strings.ToLower(strings.TrimSpace(item.Style.LetterSpacing)); value != "" && value != "normal" {
+				var valid bool
+				letterSpacing, valid = layoutSignedLengthValue(value)
+				if !valid || math.IsNaN(letterSpacing) || math.IsInf(letterSpacing, 0) {
+					return nil, fmt.Errorf("goheadless: invalid letter-spacing %q at inline item %d", item.Style.LetterSpacing, itemIndex)
+				}
+			}
+			for clusterIndex, cluster := range shaped.Clusters {
+				if letterSpacing != 0 && !isLetterSpacingIgnorableCluster(cluster.Text) {
+					for next := clusterIndex + 1; next < len(shaped.Clusters); next++ {
+						if !isLetterSpacingIgnorableCluster(shaped.Clusters[next].Text) {
+							cluster.Advance += letterSpacing
+							break
+						}
+					}
+				}
 				if !item.AllowSoftWrap {
 					cluster.BreakAfter = false
 				}

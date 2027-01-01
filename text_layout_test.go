@@ -28,6 +28,73 @@ func (s fixtureTextShaper) ShapeText(text string, style TextStyle) (ShapedText, 
 	return result, nil
 }
 
+func TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", LetterSpacing: "2px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"abc": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 4},
+			{Text: "b", Advance: 5},
+			{Text: "c", Advance: 6},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "abc", Style: style, AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || lines[0].Width != 19 {
+		t.Fatalf("letter-spaced line width = %#v, want 19", lines)
+	}
+	spans := lines[0].Fragments[0].SourceSpans
+	if len(spans) != 3 || spans[0].Width != 6 || spans[1].X != 6 || spans[1].Width != 7 || spans[2].X != 13 || spans[2].Width != 6 {
+		t.Fatalf("letter-spaced source spans = %#v, want advances 6, 7, 6", spans)
+	}
+}
+
+func TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"ab": {Clusters: []ShapedCluster{{Text: "a", Advance: 5}, {Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+	}}
+	for _, tc := range []struct {
+		name string
+		value string
+		want float64
+	}{
+		{name: "negative", value: "-1px", want: 9},
+		{name: "normal", value: "normal", want: 10},
+		{name: "initial", value: "", want: 10},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			lines, err := BuildTextLines([]InlineTextItem{{
+				Kind: InlineTextContent, Text: "ab",
+				Style: TextStyle{FontSize: "10px", LetterSpacing: tc.value},
+				AllowSoftWrap: true,
+			}}, 100, shaper)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(lines) != 1 || lines[0].Width != tc.want {
+				t.Fatalf("line width = %#v, want %v", lines, tc.want)
+			}
+		})
+	}
+}
+
+func TestBuildTextLinesRejectsInvalidLetterSpacing(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"ab": {Clusters: []ShapedCluster{{Text: "a", Advance: 5}, {Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+	}}
+	_, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "ab",
+		Style: TextStyle{FontSize: "10px", LetterSpacing: "1em"},
+		AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err == nil {
+		t.Fatal("invalid unsupported letter-spacing unit unexpectedly succeeded")
+	}
+}
+
 func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
