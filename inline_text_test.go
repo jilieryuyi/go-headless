@@ -482,7 +482,6 @@ func TestFormatTextRunsFullWidthTextTransformWidensCollapsedWhitespaceAcrossDOMR
 	}
 }
 
-
 func TestFormatTextRunsAppliesFullSizeKanaTextTransform(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-size-kana"}
 	for _, tc := range []struct {
