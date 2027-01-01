@@ -82626,7 +82626,7 @@ func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
 				}
 			}
 			const recordSize = 12
-			const stringOffset = 6 + len(ordered)*recordSize
+			stringOffset := 6 + len(ordered)*recordSize
 			nameTable := make([]byte, stringOffset)
 			binary.BigEndian.PutUint16(nameTable[0:2], 0)
 			binary.BigEndian.PutUint16(nameTable[2:4], uint16(len(ordered)))
