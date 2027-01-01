@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   a492e1d57..19dce82bd  main       -> origin/main
-Updating a492e1d57..19dce82bd
+   ec2c5eb32..b890cb48e  main       -> origin/main
+Updating ec2c5eb32..b890cb48e
 Fast-forward
- css.go      | 13 ++++++++++---
- css_test.go | 44 ++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 54 insertions(+), 3 deletions(-)
+ css.go      | 33 ++++++++++++++++++++++++---------
+ css_test.go | 35 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 59 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.757s
+ok  	github.com/jilieryuyi/go-headless	34.675s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -52,6 +52,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
 --- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.405s
+ok  	github.com/jilieryuyi/go-headless	0.078s
 
 ===== exit 0 =====
