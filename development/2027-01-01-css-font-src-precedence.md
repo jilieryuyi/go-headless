@@ -276,3 +276,11 @@ Implementation commits:
 - [ ] Run gofmt and the explicit Unicode-range, registered-descriptor, family-priority and style/weight matching tests against the current main commit.
 
 The regression protects the ordering boundary between CSS face descriptors and per-character eligibility. It does not alter runtime matching behavior; the current implementation already filters unicode-range-ineligible faces before calling `SelectSFNTFont`.
+
+
+## Test-log reconciliation and family-list fallback coverage — 2027-01-01
+
+- [x] Re-read every root `debug*.log` file; only `debug.log` exists (blob `9f50b05977cc4cde1eb760e3ebf00d2252549ed3`). It pulled through `5728af0f9f178713c4740271219f2c436397ea38`, but ran the earlier six CSS @font-face parser tests, not the newly added Unicode-range matching test. The latter remains unverified by local feedback.
+- [x] Extend the existing `TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority` with a CSS family-list case: when the preferred family's face excludes the current character through `unicode-range`, the next listed family must be eligible for fallback.
+- [ ] Run gofmt and the focused font-set matching tests on the latest `main` commit; inspect all root `debug*.log` files and verify the tested SHA.
+- [ ] If this focused suite passes, continue with per-grapheme coverage and shaping fallback behavior. Ignore CI results.
