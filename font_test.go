@@ -82979,6 +82979,8 @@ func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
 		{name: "missing language tag", platform: 3, language: 0x8001, format: 1, languageTags: []string{"en-US"}, wantErr: true},
 		{name: "Macintosh English", platform: 1, language: 0, want: 4},
 		{name: "Macintosh non-English", platform: 1, language: 1, want: 0},
+		{name: "Unicode platform does not interpret Windows LANGID", platform: 0, language: 0x0409, want: 0},
+		{name: "Macintosh platform does not interpret Windows LANGID", platform: 1, language: 0x0409, want: 0},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
