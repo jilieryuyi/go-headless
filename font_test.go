@@ -80181,6 +80181,15 @@ func TestCSSFontStretchRangeCoordinatesPreserveFractions(t *testing.T) {
 	if got := cssFontStretchRangeDistanceCoordinate(87.5, 87.625, 112.875); got != 10000.125 {
 		t.Fatalf("fractional stretch directional distance = %g, want 10000.125", got)
 	}
+	if got := cssFontStretchRangeDistanceCoordinate(0, 0, 0); got != 0 {
+		t.Fatalf("zero-percent exact stretch range distance = %g, want 0", got)
+	}
+	if got := cssFontStretchRangeDistanceCoordinate(0, 100, 100); got != 10100 {
+		t.Fatalf("zero-percent request against normal stretch distance = %g, want 10100", got)
+	}
+	if got := cssFontStretchDistanceCoordinate(0, 100); got != 10100 {
+		t.Fatalf("zero-percent request against normal face distance = %g, want 10100", got)
+	}
 }
 
 func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
