@@ -1920,7 +1920,12 @@ func parseCSSFontFamilyList(value string) []string {
 			start = i + 1
 		}
 	}
-	appendFamily(value[start:])
+	// An unterminated string or trailing escape makes the final family
+	// component invalid. Keep earlier comma-separated components, which have
+	// already been parsed independently.
+	if quote == 0 && !escaped {
+		appendFamily(value[start:])
+	}
 	return result
 }
 
