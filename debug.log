@@ -6,15 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3de9ad5c7..bf92a2c5d  main       -> origin/main
-Updating 3de9ad5c7..bf92a2c5d
+   042a6e686..7cd34ee63  main       -> origin/main
+Updating 042a6e686..7cd34ee63
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 11 +++++++++++
- 1 file changed, 11 insertions(+)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
+ development/2027-01-01-browser-sfnt-font-set.md | 12 ++++++++++++
+ font_test.go                                    |  3 +++
+ text_layout_test.go                             |  8 ++++----
+ 3 files changed, 19 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -23,12 +21,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
---- FAIL: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.00s)
-    font_test.go:79272: first-font selection = goheadless.ShapedText{Clusters:[]goheadless.ShapedCluster{goheadless.ShapedCluster{Text:"G", Advance:12.4453125, BreakAfter:false, GlyphID:0x2a, HasGlyph:true, Font:(*goheadless.FontContainer)(0x31b88cb8320), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, XOffset:0, YOffset:0, YAdvance:0}, goheadless.ShapedCluster{Text:"o", Advance:8.8984375, BreakAfter:false, GlyphID:0x52, HasGlyph:true, Font:(*goheadless.FontContainer)(0x31b88cb8320), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, XOffset:0, YOffset:0, YAdvance:0}}, Ascent:15.1171875, Descent:3.375, LineGap:0}, want goheadless.ShapedText{Clusters:[]goheadless.ShapedCluster{goheadless.ShapedCluster{Text:"G", Advance:12.4453125, BreakAfter:false, GlyphID:0x2a, HasGlyph:true, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, XOffset:0, YOffset:0, YAdvance:0}, goheadless.ShapedCluster{Text:"o", Advance:8.8984375, BreakAfter:false, GlyphID:0x52, HasGlyph:true, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, XOffset:0, YOffset:0, YAdvance:0}}, Ascent:15.1171875, Descent:3.375, LineGap:0}
---- FAIL: TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems (0.00s)
-    text_layout_test.go:266: source spans = []goheadless.TextSourceSpan{goheadless.TextSourceSpan{Text:"A", Direction:"ltr", InlineItemIndex:0, StartByte:0, EndByte:1, X:0, Width:10, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:true, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}, goheadless.TextSourceSpan{Text:"️", Direction:"ltr", InlineItemIndex:0, StartByte:1, EndByte:4, X:10, Width:0, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:false, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:true, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}, goheadless.TextSourceSpan{Text:"B", Direction:"ltr", InlineItemIndex:0, StartByte:4, EndByte:5, X:10, Width:0, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:false, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:true, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}, goheadless.TextSourceSpan{Text:"C", Direction:"ltr", InlineItemIndex:1, StartByte:0, EndByte:1, X:10, Width:5, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:true, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}}, want []goheadless.TextSourceSpan{goheadless.TextSourceSpan{Text:"A", Direction:"ltr", InlineItemIndex:0, StartByte:0, EndByte:1, X:0, Width:10, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:false, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}, goheadless.TextSourceSpan{Text:"️", Direction:"ltr", InlineItemIndex:0, StartByte:1, EndByte:4, X:10, Width:0, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:false, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}, goheadless.TextSourceSpan{Text:"B", Direction:"ltr", InlineItemIndex:0, StartByte:4, EndByte:5, X:10, Width:0, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:false, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}, goheadless.TextSourceSpan{Text:"C", Direction:"ltr", InlineItemIndex:1, StartByte:0, EndByte:1, X:10, Width:5, GlyphXOffset:0, GlyphYOffset:0, VerticalAdvance:0, BreakAfter:false, GlyphID:0x0, HasGlyph:false, Font:(*goheadless.FontContainer)(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}}
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	33.406s
+ok  	github.com/jilieryuyi/go-headless	34.632s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -39,6 +32,19 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
-FAIL
 
-===== exit 1 =====
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go text_layout_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetValidatesAndSelectsFallbackFonts|TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
+--- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
+=== RUN   TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems
+--- PASS: TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.082s
+
+===== exit 0 =====

@@ -10,15 +10,21 @@ import (
 
 type fixtureTextShaper struct {
 	results map[string]ShapedText
-	err error
-	calls *[]string
+	err     error
+	calls   *[]string
 }
 
 func (s fixtureTextShaper) ShapeText(text string, style TextStyle) (ShapedText, error) {
-	if s.calls != nil { *s.calls = append(*s.calls, text) }
-	if s.err != nil { return ShapedText{}, s.err }
+	if s.calls != nil {
+		*s.calls = append(*s.calls, text)
+	}
+	if s.err != nil {
+		return ShapedText{}, s.err
+	}
 	result, ok := s.results[text]
-	if !ok { return ShapedText{}, fmt.Errorf("missing shaping fixture for text %q (white-space=%q, font-size=%q, line-height=%q)", text, style.WhiteSpace, style.FontSize, style.LineHeight) }
+	if !ok {
+		return ShapedText{}, fmt.Errorf("missing shaping fixture for text %q (white-space=%q, font-size=%q, line-height=%q)", text, style.WhiteSpace, style.FontSize, style.LineHeight)
+	}
 	return result, nil
 }
 
@@ -37,8 +43,12 @@ func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "one two", Style: style, AllowSoftWrap: true,
 	}}, 22, shaper)
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 2 { t.Fatalf("got %d lines, want 2: %#v", len(lines), lines) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 2 {
+		t.Fatalf("got %d lines, want 2: %#v", len(lines), lines)
+	}
 	if lines[0].Width != 22 || lines[0].Height != 12 || lines[0].Fragments[0].Text != "one " {
 		t.Fatalf("first line = %#v", lines[0])
 	}
@@ -59,7 +69,9 @@ func TestBuildTextLinesNoWrapAllowsOverflow(t *testing.T) {
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: false,
 	}}, 10, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 1 || lines[0].Width != 20 {
 		t.Fatalf("nowrap lines = %#v, want one 20px line", lines)
 	}
@@ -74,11 +86,13 @@ func TestBuildTextLinesHardBreakProducesEmptyAndTrailingLines(t *testing.T) {
 		{Kind: InlineTextHardBreak, Style: style},
 	}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{
-		"": {Ascent: 8, Descent: 2},
+		"":  {Ascent: 8, Descent: 2},
 		"x": {Clusters: []ShapedCluster{{Text: "x", Advance: 5}}, Ascent: 8, Descent: 2},
 	}}
 	lines, err := BuildTextLines(items, 100, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 4 || len(lines[0].Fragments) != 0 || lines[1].Fragments[0].Text != "x" ||
 		len(lines[2].Fragments) != 0 || len(lines[3].Fragments) != 0 {
 
@@ -90,7 +104,6 @@ func TestBuildTextLinesHardBreakProducesEmptyAndTrailingLines(t *testing.T) {
 		}
 	}
 }
-
 
 func TestBuildTextLinesWrapsBeforeNoWrapSegmentAtPreviousOpportunity(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
@@ -106,7 +119,9 @@ func TestBuildTextLinesWrapsBeforeNoWrapSegmentAtPreviousOpportunity(t *testing.
 		{Kind: InlineTextContent, Text: "bb", Style: style, AllowSoftWrap: false},
 	}
 	lines, err := BuildTextLines(items, 10, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 2 || lines[0].Fragments[0].Text != "a " || lines[1].Fragments[0].Text != "bb" {
 		t.Fatalf("lines = %#v, want break before nowrap segment", lines)
 	}
@@ -123,9 +138,15 @@ func TestBuildTextLinesMergesAdjacentSameStyleFragments(t *testing.T) {
 		{Kind: InlineTextContent, Text: "b", Style: style, AllowSoftWrap: true},
 	}
 	lines, err := BuildTextLines(items, 100, shaper)
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 { t.Fatalf("line count = %d, want 1: %#v", len(lines), lines) }
-	if len(lines[0].Fragments) != 1 { t.Fatalf("fragment count = %d, want merged fragment: %#v", len(lines[0].Fragments), lines[0].Fragments) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("line count = %d, want 1: %#v", len(lines), lines)
+	}
+	if len(lines[0].Fragments) != 1 {
+		t.Fatalf("fragment count = %d, want merged fragment: %#v", len(lines[0].Fragments), lines[0].Fragments)
+	}
 	fragment := lines[0].Fragments[0]
 	if fragment.Text != "ab" || fragment.Style != style || fragment.X != 0 || fragment.Width != 7 ||
 		fragment.Ascent != 8 || fragment.Descent != 2 {
@@ -182,7 +203,9 @@ func TestBuildTextLinesShapesAdjacentInlineItemsAsIndependentRuns(t *testing.T) 
 		{Kind: InlineTextContent, Text: "V", Style: style, AllowSoftWrap: true},
 	}
 	lines, err := BuildTextLines(items, 100, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !reflect.DeepEqual(calls, []string{"A", "V"}) {
 		t.Fatalf("ShapeText calls = %#v, want independent runs [A V]", calls)
 	}
@@ -193,7 +216,6 @@ func TestBuildTextLinesShapesAdjacentInlineItemsAsIndependentRuns(t *testing.T) 
 		t.Fatalf("merged fragment width = %v, want 13", lines[0].Fragments[0].Width)
 	}
 }
-
 
 func TestBuildTextLinesKeepsNonContiguousLigatureSourceSpanTogether(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
@@ -226,7 +248,6 @@ func TestBuildTextLinesKeepsNonContiguousLigatureSourceSpanTogether(t *testing.T
 		}
 	}
 }
-
 
 func TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
@@ -266,7 +287,6 @@ func TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems(t *testin
 		t.Fatalf("source spans = %#v, want %#v", fragment.SourceSpans, want)
 	}
 }
-
 
 func TestBuildTextLinesMapsCollapsedWhitespaceBackToDOMSourceNodes(t *testing.T) {
 	style := textStyle("normal", "black")
@@ -314,7 +334,6 @@ func TestBuildTextLinesMapsCollapsedWhitespaceBackToDOMSourceNodes(t *testing.T)
 		t.Fatalf("B source mapping = %#v", spans[2].SourceRanges)
 	}
 }
-
 
 func TestBuildTextLinesKeepsGlyphOffsetsSeparateFromPenGeometry(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
@@ -364,10 +383,10 @@ func TestBuildTextLinesAppliesPhysicalAndLogicalTextAlignment(t *testing.T) {
 		Ascent: 8, Descent: 2,
 	}
 	for _, tc := range []struct {
-		name string
-		align string
+		name      string
+		align     string
 		direction string
-		want float64
+		want      float64
 	}{
 		{name: "default start", want: 0},
 		{name: "left", align: "left", want: 0},
@@ -383,7 +402,9 @@ func TestBuildTextLinesAppliesPhysicalAndLogicalTextAlignment(t *testing.T) {
 			lines, err := BuildTextLines([]InlineTextItem{{
 				Kind: InlineTextContent, Text: "ab", Style: style, AllowSoftWrap: true,
 			}}, 20, fixtureTextShaper{results: map[string]ShapedText{"ab": shaped}})
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if len(lines) != 1 || lines[0].Width != 10 || lines[0].OffsetX != tc.want {
 				t.Fatalf("line = %#v, want content width 10 and offset %v", lines, tc.want)
 			}
@@ -410,7 +431,9 @@ func TestBuildTextLinesAlignmentAppliesToWrappedFinalLine(t *testing.T) {
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: true,
 	}}, 8, shaper)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 2 {
 		t.Fatalf("lines = %#v, want wrapped pair", lines)
 	}
@@ -426,7 +449,9 @@ func TestBuildTextLinesEmptyHardBreakUsesZeroAlignmentOffset(t *testing.T) {
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextHardBreak, Style: style,
 	}}, 20, fixtureTextShaper{results: map[string]ShapedText{"": {Ascent: 8, Descent: 2}}})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 2 || lines[0].OffsetX != 0 || lines[1].OffsetX != 0 {
 		t.Fatalf("empty hard-break lines = %#v, want deterministic zero offsets", lines)
 	}
@@ -435,7 +460,7 @@ func TestBuildTextLinesEmptyHardBreakUsesZeroAlignmentOffset(t *testing.T) {
 func TestTextStyleFromComputedPreservesDirection(t *testing.T) {
 	style := textStyleFromComputed(map[string]string{
 		"text-align": "start",
-		"direction": "rtl",
+		"direction":  "rtl",
 	})
 	if style.TextAlign != "start" || style.Direction != "rtl" {
 		t.Fatalf("computed text style = %#v, want text-align:start and direction:rtl", style)
@@ -460,8 +485,12 @@ func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing
 			TextStartByte: 0, TextEndByte: len(text),
 		}},
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
 	var gotText string
 	var gotStarts []int
 	var gotDirections []string
@@ -509,13 +538,19 @@ func TestBuildTextLinesReordersRTLParagraphWithoutReversingClusterText(t *testin
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
 	var gotText string
 	var gotStarts []int
 	for _, fragment := range lines[0].Fragments {
 		gotText += fragment.Text
-		for _, span := range fragment.SourceSpans { gotStarts = append(gotStarts, span.StartByte) }
+		for _, span := range fragment.SourceSpans {
+			gotStarts = append(gotStarts, span.StartByte)
+		}
 	}
 	if gotText != "تAب" || !reflect.DeepEqual(gotStarts, []int{3, 2, 0}) {
 		t.Fatalf("RTL visual order = %q, source starts %v; want تAب and [3 2 0]", gotText, gotStarts)
@@ -525,7 +560,6 @@ func TestBuildTextLinesReordersRTLParagraphWithoutReversingClusterText(t *testin
 	}
 }
 
-
 func TestBuildTextLinesResolvesDigitRunDirectionInsideRTLParagraph(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "rtl", TextAlign: "left"}
 	text := "12"
@@ -533,11 +567,19 @@ func TestBuildTextLinesResolvesDigitRunDirectionInsideRTLParagraph(t *testing.T)
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
 	var spans []TextSourceSpan
-	for _, fragment := range lines[0].Fragments { spans = append(spans, fragment.SourceSpans...) }
-	if len(spans) != 2 { t.Fatalf("digit source spans = %#v, want two", spans) }
+	for _, fragment := range lines[0].Fragments {
+		spans = append(spans, fragment.SourceSpans...)
+	}
+	if len(spans) != 2 {
+		t.Fatalf("digit source spans = %#v, want two", spans)
+	}
 	for _, span := range spans {
 		if span.Direction != "ltr" {
 			t.Errorf("digit cluster %q direction = %q, want resolved LTR run direction", span.Text, span.Direction)
@@ -560,7 +602,9 @@ func TestBuildTextLinesKeepsCombiningClusterAtomicDuringBidiReordering(t *testin
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(lines) != 1 || len(lines[0].Fragments) != 1 || lines[0].Fragments[0].Text != text {
 		t.Fatalf("bidi combining line = %#v, want one fragment retaining logical display text", lines)
 	}
@@ -585,13 +629,13 @@ func TestTextLineHitTestMapsVisualLTRAndRTLClusterEdgesToLogicalOffsets(t *testi
 		}},
 	}}
 	cases := []struct {
-		name string
-		x float64
-		item int
+		name       string
+		x          float64
+		item       int
 		byteOffset int
 		sourceNode int
 		sourceByte int
-		trailing bool
+		trailing   bool
 	}{
 		{name: "ltr leading", x: 2, item: 2, byteOffset: 4, sourceNode: 11, sourceByte: 20},
 		{name: "ltr trailing", x: 8, item: 2, byteOffset: 5, sourceNode: 11, sourceByte: 21, trailing: true},
@@ -601,7 +645,9 @@ func TestTextLineHitTestMapsVisualLTRAndRTLClusterEdgesToLogicalOffsets(t *testi
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			hit, ok := line.HitTest(tc.x)
-			if !ok { t.Fatal("HitTest returned no hit") }
+			if !ok {
+				t.Fatal("HitTest returned no hit")
+			}
 			if hit.InlineItemIndex != tc.item || hit.ByteOffset != tc.byteOffset ||
 				hit.SourceNodeID != tc.sourceNode || hit.SourceByteOffset != tc.sourceByte ||
 				hit.Trailing != tc.trailing {
@@ -620,7 +666,11 @@ func TestTextLineHitTestUsesVisualOrderAndClampsOutsideLine(t *testing.T) {
 			{Text: "B", InlineItemIndex: 0, StartByte: 3, EndByte: 4, X: 10, Width: 5},
 		}},
 	}}
-	for _, tc := range []struct{name string; x float64; want int}{
+	for _, tc := range []struct {
+		name string
+		x    float64
+		want int
+	}{
 		{name: "before first", x: -100, want: 0},
 		{name: "inside visual RTL", x: 6, want: 3},
 		{name: "after last", x: 100, want: 4},
@@ -661,8 +711,6 @@ func TestTextLineHitTestReturnsFalseForEmptyLine(t *testing.T) {
 	}
 }
 
-
-
 func TestTextLineCaretXMapsLogicalBoundariesToVisualCoordinates(t *testing.T) {
 	line := TextLine{Fragments: []TextFragment{
 		{Style: TextStyle{Direction: "ltr"}, SourceSpans: []TextSourceSpan{
@@ -673,10 +721,10 @@ func TestTextLineCaretXMapsLogicalBoundariesToVisualCoordinates(t *testing.T) {
 		}},
 	}}
 	cases := []struct {
-		name string
+		name         string
 		item, offset int
-		trailing bool
-		want float64
+		trailing     bool
+		want         float64
 	}{
 		{name: "ltr logical start", item: 1, offset: 0, want: 12},
 		{name: "ltr logical end", item: 1, offset: 1, trailing: true, want: 17},
@@ -701,7 +749,11 @@ func TestTextLineCaretXUsesVisualBidiPositionsAndAffinityAtBoundaries(t *testing
 			{Text: "B", Direction: "ltr", InlineItemIndex: 0, StartByte: 3, EndByte: 4, X: 10, Width: 5},
 		}},
 	}}
-	cases := []struct { offset int; trailing bool; want float64 }{
+	cases := []struct {
+		offset   int
+		trailing bool
+		want     float64
+	}{
 		{offset: 0, want: 0},
 		{offset: 1, trailing: true, want: 4},
 		{offset: 1, want: 10},
@@ -722,8 +774,6 @@ func TestTextLineCaretXUsesVisualBidiPositionsAndAffinityAtBoundaries(t *testing
 		t.Fatalf("unknown inline item mapped to x=%v; want no caret", got)
 	}
 }
-
-
 
 func TestBuildTextLinesCaretXIncludesCenteredMixedBidiVisualOffset(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "center"}
@@ -749,10 +799,10 @@ func TestBuildTextLinesCaretXIncludesCenteredMixedBidiVisualOffset(t *testing.T)
 		t.Fatalf("centered line offset = %v, want 12.5", line.OffsetX)
 	}
 	cases := []struct {
-		name string
-		offset int
+		name     string
+		offset   int
 		trailing bool
-		want float64
+		want     float64
 	}{
 		{name: "LTR start", offset: 0, want: 12.5},
 		{name: "LTR end", offset: 1, trailing: true, want: 16.5},
@@ -773,7 +823,6 @@ func TestBuildTextLinesCaretXIncludesCenteredMixedBidiVisualOffset(t *testing.T)
 		t.Fatalf("interior UTF-8 byte offset mapped to x=%v; want no caret", got)
 	}
 }
-
 
 func TestBuildTextLinesCaretXPreservesClusterBoundaryAcrossWrappedLines(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "center"}
@@ -883,7 +932,6 @@ func TestBuildTextLinesReordersBidiAcrossStyledInlineItemsAndPreservesSources(t 
 	}
 }
 
-
 func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
 	text := "A\u2067אב\u2069B"
@@ -900,8 +948,12 @@ func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
 		text: {Clusters: clusters, Ascent: 8, Descent: 2},
 	}})
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
 	var visualText string
 	var visualSpans []TextSourceSpan
 	for _, fragment := range lines[0].Fragments {
@@ -927,7 +979,6 @@ func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
 		}
 	}
 }
-
 
 func TestBuildTextLinesKeepsNumericSeparatorRunLTRInsideRTLParagraph(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "rtl", TextAlign: "left"}
@@ -1084,8 +1135,12 @@ func TestBuildTextLinesResolvesPairedBracketsAroundRTLRun(t *testing.T) {
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
 		text: {Clusters: clusters, Ascent: 8, Descent: 2},
 	}})
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
 	var visualText string
 	var spans []TextSourceSpan
 	for _, fragment := range lines[0].Fragments {
@@ -1110,7 +1165,6 @@ func TestBuildTextLinesResolvesPairedBracketsAroundRTLRun(t *testing.T) {
 	}
 }
 
-
 func TestBuildTextLinesResolvesNestedPairedBracketsAroundRTLRun(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
 	text := "A([אב])B"
@@ -1129,8 +1183,12 @@ func TestBuildTextLinesResolvesNestedPairedBracketsAroundRTLRun(t *testing.T) {
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
 		text: {Clusters: clusters, Ascent: 8, Descent: 2},
 	}})
-	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
 	var visualText string
 	var spans []TextSourceSpan
 	for _, fragment := range lines[0].Fragments {
@@ -1602,17 +1660,17 @@ func TestBidiVisualClusterOrderPersistsNestedOverrideDirections(t *testing.T) {
 
 func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 	cases := []struct {
-		name string
-		direction string
-		text string
-		clusters []ShapedCluster
+		name        string
+		direction   string
+		text        string
+		clusters    []ShapedCluster
 		wantVisible string
-		wantStarts []int
+		wantStarts  []int
 	}{
 		{
-			name: "unmatched RLI consumes remainder as RTL isolate",
+			name:      "unmatched RLI consumes remainder as RTL isolate",
 			direction: "ltr",
-			text: "A\u2067אב",
+			text:      "A\u2067אב",
 			clusters: []ShapedCluster{
 				{Text: "A", Advance: 4},
 				{Text: "\u2067", Advance: 0},
@@ -1620,12 +1678,12 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 				{Text: "ב", Advance: 4},
 			},
 			wantVisible: "Aבא",
-			wantStarts: []int{0, 1, 6, 4},
+			wantStarts:  []int{0, 1, 6, 4},
 		},
 		{
-			name: "unmatched LRI consumes remainder as LTR isolate",
+			name:      "unmatched LRI consumes remainder as LTR isolate",
 			direction: "rtl",
-			text: "א\u2066AB",
+			text:      "א\u2066AB",
 			clusters: []ShapedCluster{
 				{Text: "א", Advance: 4},
 				{Text: "\u2066", Advance: 0},
@@ -1633,7 +1691,7 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 				{Text: "B", Advance: 4},
 			},
 			wantVisible: "ABא",
-			wantStarts: []int{5, 6, 2, 0},
+			wantStarts:  []int{5, 6, 2, 0},
 		},
 	}
 	for _, tc := range cases {
@@ -1701,14 +1759,14 @@ func TestBidiNumericSeparatorContextUsesWeakTypeRules(t *testing.T) {
 		index    int
 		want     bool
 	}{
-		{"ES between European digits", []visualTextCluster{{text:"1"}, {text:"-"}, {text:"2"}}, 1, true},
-		{"CS between European digits", []visualTextCluster{{text:"1"}, {text:","}, {text:"2"}}, 1, true},
-		{"CS between Arabic-Indic digits", []visualTextCluster{{text:"١"}, {text:","}, {text:"٢"}}, 1, true},
-		{"ET after European digits", []visualTextCluster{{text:"1"}, {text:"%"}}, 1, true},
-		{"ET before European digits", []visualTextCluster{{text:"$"}, {text:"1"}}, 0, true},
-		{"ES without numeric neighbors", []visualTextCluster{{text:"ب", direction:"rtl"}, {text:"-"}, {text:"ש", direction:"rtl"}}, 1, false},
-		{"CS with mismatched numeric classes", []visualTextCluster{{text:"1"}, {text:","}, {text:"٢"}}, 1, false},
-		{"ET without European number", []visualTextCluster{{text:"١"}, {text:"%"}}, 1, false},
+		{"ES between European digits", []visualTextCluster{{text: "1"}, {text: "-"}, {text: "2"}}, 1, true},
+		{"CS between European digits", []visualTextCluster{{text: "1"}, {text: ","}, {text: "2"}}, 1, true},
+		{"CS between Arabic-Indic digits", []visualTextCluster{{text: "١"}, {text: ","}, {text: "٢"}}, 1, true},
+		{"ET after European digits", []visualTextCluster{{text: "1"}, {text: "%"}}, 1, true},
+		{"ET before European digits", []visualTextCluster{{text: "$"}, {text: "1"}}, 0, true},
+		{"ES without numeric neighbors", []visualTextCluster{{text: "ب", direction: "rtl"}, {text: "-"}, {text: "ש", direction: "rtl"}}, 1, false},
+		{"CS with mismatched numeric classes", []visualTextCluster{{text: "1"}, {text: ","}, {text: "٢"}}, 1, false},
+		{"ET without European number", []visualTextCluster{{text: "١"}, {text: "%"}}, 1, false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1765,7 +1823,6 @@ func TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors(t *testing.T) {
 		t.Fatal("numeric cluster crossed an intervening LTR strong cluster")
 	}
 }
-
 
 func TestBidiNumericRunFindsRTLNeighborsAcrossNumericSeparatorsInBothParagraphDirections(t *testing.T) {
 	for _, baseRTL := range []bool{false, true} {
