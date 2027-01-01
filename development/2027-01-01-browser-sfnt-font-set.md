@@ -198,3 +198,16 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [ ] Re-run gofmt and the focused unicode-range regression; correlate the new log with the exact correction commit.
 
 **Status:** Compile correction committed; local validation pending. The previous log's test command failed during package compilation, so no behavioral test pass is claimed.
+
+
+## CSS unicode-range interval parser correction — 2027-01-01
+
+- [x] Inspect the root `debug.log` (blob `622cdd2bf5db1417874d03ebd6fb18f1bdd1776d`): compile now succeeds, but `TestSFNTFontSetHonorsCSSUnicodeRange` reports both face metadata ranges as nil after extending the set.
+- [x] Trace the issue to `parseSFNTUnicodeRanges`: the six-hex-digit length guard was applied to the entire token before distinguishing a single code point from an interval. Valid CSS intervals such as `U+0041-005A` (9 characters) and `U+10000-10FFFF` (13 characters) were rejected.
+- [x] Move the six-digit bound into the wildcard and single-code-point branches; interval endpoints retain their individual six-digit validation.
+- [x] Add an interval-plus-singleton regression assertion to the existing `TestSFNTFontSetHonorsCSSUnicodeRange` test in `font_test.go`.
+- [ ] Run gofmt and the focused unicode-range regression; inspect the next root log and correlate its pulled source SHA.
+
+**Status:** FIX COMMITTED; focused local validation pending. Previous log is a behavioral regression failure, not a passing test. Ignore CI results.
+
+**Commits:** `8869d418cc49e2a711aacfc542e6f5d957bb4493` (parser fix), `c3a666f1ffd4e9c68f06da4eced37edc302c32de` (regression assertion).
