@@ -80933,7 +80933,8 @@ func TestSFNTFontSetRecognizesOS2ObliqueSelectionBit(t *testing.T) {
 	}
 	// OpenType post.italicAngle is clockwise; CSS oblique angles use the
 	// opposite sign. A -12 degree post value should therefore match +12deg.
-	binary.BigEndian.PutUint32(font.data[post.Offset+4:post.Offset+8], uint32(int32(-12*65536)))
+	negativeTwelveDegrees := int32(-12 * 65536)
+	binary.BigEndian.PutUint32(font.data[post.Offset+4:post.Offset+8], uint32(negativeTwelveDegrees))
 	face.styleAngleMin, face.styleAngleMax = sfntObliqueAngle(font)
 	if face.styleAngleMin != 12 || face.styleAngleMax != 12 {
 		t.Fatalf("post italicAngle metadata = (%v, %v), want CSS 12deg", face.styleAngleMin, face.styleAngleMax)
