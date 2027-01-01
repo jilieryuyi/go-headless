@@ -1578,6 +1578,42 @@ type ResourceDiscovery struct {
 // discoverFontFaceResources resolves downloadable SFNT candidates in stylesheet
 // order. Local sources are left to a future platform-font provider; unsupported
 // compressed web-font formats are skipped because FontContainer accepts SFNT only.
+func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *url.URL, font *FontContainer) []sfntFontRegistration {
+	if fontURL == nil || font == nil {
+		return nil
+	}
+	key := stylesheetURLKey(fontURL)
+	registrations := make([]sfntFontRegistration, 0)
+	seen := make(map[string]struct{})
+	for _, stylesheet := range stylesheets {
+		if stylesheet == nil || stylesheet.Href == nil {
+			continue
+		}
+		for _, face := range stylesheet.FontFaces {
+			for _, source := range face.Sources {
+				if source.URL == "" {
+					continue
+				}
+				resolved := resolveResourceURL(stylesheet.Href, source.URL)
+				if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") || stylesheetURLKey(resolved) != key {
+					continue
+				}
+				identity := strings.ToLower(strings.TrimSpace(face.Family)) + "\x00" +
+					strings.ToLower(strings.TrimSpace(face.Style)) + "\x00" +
+					strings.ToLower(strings.TrimSpace(face.Weight))
+				if _, exists := seen[identity]; exists {
+					continue
+				}
+				seen[identity] = struct{}{}
+				registrations = append(registrations, sfntFontRegistration{
+					Font: font, Family: face.Family, Style: face.Style, Weight: face.Weight,
+				})
+			}
+		}
+	}
+	return registrations
+}
+
 func discoverFontFaceResources(stylesheets []*StylesheetModel) []ResourceRequest {
 	requests := make([]ResourceRequest, 0)
 	seen := make(map[string]struct{})
@@ -4899,7 +4935,7 @@ type navigationCandidate struct {
 	resourceErrors   []error
 	moduleResources  map[string]struct{}
 	stylesheets      []*StylesheetModel
-	fonts            []*FontContainer
+	fonts            []sfntFontRegistration
 	scripts          []ScriptExecution
 	runtimeOwner     *pageRuntimeOwner
 }
