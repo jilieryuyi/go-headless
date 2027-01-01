@@ -3481,19 +3481,29 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	if baseFontSetErr != nil {
 		candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: inspect configured local fonts: %w", baseFontSetErr))
 	}
-	localRegistrations, registeredFontFaces := fontFaceLocalRegistrations(
-		candidate.stylesheets, baseFontSet, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
+	registeredFontFaces := make(map[int]struct{})
+	attemptedFontURLs := make(map[string]struct{})
+	localRegistrations, newlyRegisteredFaces := fontFaceLocalRegistrations(
+		candidate.stylesheets, baseFontSet, registeredFontFaces, attemptedFontURLs,
+		p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
 	)
 	candidate.fonts = append(candidate.fonts, localRegistrations...)
+	for faceOrder := range newlyRegisteredFaces {
+		registeredFontFaces[faceOrder] = struct{}{}
+	}
 	if len(fontRequests) > 0 {
 		candidate.resources.Resources = append(candidate.resources.Resources, fontRequests...)
 		limit := p.pipeline.maxResourceBytes
 		if limit <= 0 {
 			limit = defaultMaxResourceBytes
 		}
-		attemptedFontURLs := make(map[string]struct{})
 		decodedFonts := make(map[string]*FontContainer)
 		for {
+			localRegistrations, newlyRegisteredFaces = fontFaceLocalRegistrations(
+				candidate.stylesheets, baseFontSet, registeredFontFaces, attemptedFontURLs,
+				p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
+			)
+			candidate.fonts = appendFirstSuccessfulFontFaceRegistrations(candidate.fonts, registeredFontFaces, localRegistrations)
 			var fontRequest *ResourceRequest
 			var eligibleFaces map[int]struct{}
 			for i := range fontRequests {

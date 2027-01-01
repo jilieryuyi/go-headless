@@ -1776,10 +1776,19 @@ func fontFaceEligibleForResource(
 // fontFaceLocalRegistrations resolves local() candidates against fonts already
 // configured through the built-in SFNT renderer. It deliberately does not
 // inspect host-installed fonts or invoke platform APIs.
-func fontFaceLocalRegistrations(stylesheets []*StylesheetModel, available *SFNTFontSet, viewport ...int) ([]sfntFontRegistration, map[int]struct{}) {
-	registered := make(map[int]struct{})
+func fontFaceLocalRegistrations(
+	stylesheets []*StylesheetModel,
+	available *SFNTFontSet,
+	registered map[int]struct{},
+	attemptedURLs map[string]struct{},
+	viewport ...int,
+) ([]sfntFontRegistration, map[int]struct{}) {
+	newlyRegistered := make(map[int]struct{})
 	if available == nil || len(available.fonts) == 0 {
-		return nil, registered
+		return nil, newlyRegistered
+	}
+	if registered == nil {
+		registered = make(map[int]struct{})
 	}
 	registrations := make([]sfntFontRegistration, 0)
 	faceOrder := 0
@@ -1790,12 +1799,26 @@ func fontFaceLocalRegistrations(stylesheets []*StylesheetModel, available *SFNTF
 		for _, face := range stylesheet.FontFaces {
 			currentFaceOrder := faceOrder
 			faceOrder++
-			if !cssFontFaceConditionsApply(face, viewport...) {
+			if _, exists := registered[currentFaceOrder]; exists || !cssFontFaceConditionsApply(face, viewport...) {
 				continue
 			}
 			for _, source := range face.Sources {
+				if !cssFontFaceSourceSupportsSFNT(source) {
+					continue
+				}
+				if source.URL != "" {
+					resolved := resolveResourceURL(stylesheet.Href, source.URL)
+					if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") {
+						continue
+					}
+					if _, attempted := attemptedURLs[stylesheetURLKey(resolved)]; !attempted {
+						// A preceding remote source has not failed yet. Preserve src order.
+						break
+					}
+					continue
+				}
 				localName := normalizeCSSFontFamilyName(source.Local)
-				if localName == "" || !cssFontFaceSourceSupportsSFNT(source) {
+				if localName == "" {
 					continue
 				}
 				var matched *FontContainer
@@ -1819,11 +1842,12 @@ func fontFaceLocalRegistrations(stylesheets []*StylesheetModel, available *SFNTF
 					Stretch: face.Stretch, UnicodeRange: face.UnicodeRange, FaceOrder: currentFaceOrder,
 				})
 				registered[currentFaceOrder] = struct{}{}
+				newlyRegistered[currentFaceOrder] = struct{}{}
 				break
 			}
 		}
 	}
-	return registrations, registered
+	return registrations, newlyRegistered
 }
 
 func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) []ResourceRequest {

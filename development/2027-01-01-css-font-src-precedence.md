@@ -580,3 +580,21 @@ go test -p 1 . -run '^(TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat|T
 gofmt -w font_raster.go page_pipeline.go page.go page_pipeline_test.go
 go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts|TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestSFNTFontSetRegistersCSSFontFaceAliases)$' -count=1 -v -timeout=180s
 ```
+
+
+## CSS @font-face src order with local fallback — 2027-01-01
+
+- [x] Reconcile root log Blob SHA `ae7d808fcdbda3613b19a03e83d3f1fa49b212d0`: it pulled implementation/test HEAD `73f9ae8863461597af5629e00b54c6c69dcfcd10`; gofmt and all five focused local/remote font-face tests passed. A separate broad `go test -timeout=60s` invocation failed three unrelated existing font tests (`TestSFNTShaperVariationSequences`, `TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph`, `TestCSSFontStretchCoordinatePreservesFractionalValues`); do not claim full-suite success.
+- [x] Preserve CSS `src` order: an available local source must not bypass a preceding remote candidate.
+- [x] Retry matching local sources after every preceding supported remote URL has been attempted and failed.
+- [x] Cover URL-first success and URL-first failure followed by local fallback in the existing navigation test.
+- [ ] Run gofmt and the focused navigation tests against the exact source commit; inspect all root `debug*.log` files and correlate Blob SHAs. Ignore CI.
+
+**Status:** Implementation and regression committed; local validation pending.
+
+**Next focused command:**
+
+```bash
+gofmt -w page_pipeline.go page.go page_pipeline_test.go
+go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts|TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure)$' -count=1 -v -timeout=180s
+```

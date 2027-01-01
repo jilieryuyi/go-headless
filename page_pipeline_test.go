@@ -28394,6 +28394,7 @@ func TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts(t *testi
 		t.Fatalf("NewSFNTFontSet: %v", err)
 	}
 	var remoteHits atomic.Int32
+	var firstURLHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/":
@@ -28408,6 +28409,25 @@ body { font-family: "Configured Local Alias"; }
 @font-face { font-family: "Local Only Alias"; src: local("Go"); }
 body { font-family: "Local Only Alias"; }
 </style><body>Go</body>`)
+		case "/url-first-success":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><style>
+@font-face { font-family: "URL First Alias"; src: url("/first.ttf") format("truetype"), local("Go"); }
+body { font-family: "URL First Alias"; }
+</style><body>Go</body>`)
+		case "/url-first-fail":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><style>
+@font-face { font-family: "URL Then Local Alias"; src: url("/missing.ttf") format("truetype"), local("Go"); }
+body { font-family: "URL Then Local Alias"; }
+</style><body>Go</body>`)
+		case "/first.ttf":
+			firstURLHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		case "/missing.ttf":
+			firstURLHits.Add(1)
+			http.NotFound(w, r)
 		case "/fallback.ttf":
 			remoteHits.Add(1)
 			w.Header().Set("Content-Type", "font/ttf")
@@ -28463,5 +28483,42 @@ body { font-family: "Local Only Alias"; }
 	}
 	if got := remoteHits.Load(); got != 0 {
 		t.Fatalf("remote fallback requests after local-only navigation = %d, want 0", got)
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/url-first-success"); err != nil {
+		t.Fatalf("Navigate with URL-first @font-face: %v", err)
+	}
+	if got := firstURLHits.Load(); got != 1 {
+		t.Fatalf("URL-first source requests = %d, want 1", got)
+	}
+	urlFirstSet, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("URL-first renderer = %#v, want *SFNTFontSet", page.renderConfig.TextShaper)
+	}
+	urlFirst, err := urlFirstSet.ShapeText("Go", TextStyle{FontFamily: "URL First Alias", FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText with URL-first alias: %v", err)
+	}
+	if len(urlFirst.Clusters) == 0 || urlFirst.Clusters[0].Font == font {
+		t.Fatalf("URL-first alias did not select downloaded font: %+v", urlFirst.Clusters)
+	}
+
+	firstURLHits.Store(0)
+	if err := page.Navigate(context.Background(), server.URL+"/url-first-fail"); err != nil {
+		t.Fatalf("Navigate with failed URL then local(): %v", err)
+	}
+	if got := firstURLHits.Load(); got != 1 {
+		t.Fatalf("failed URL source requests = %d, want 1", got)
+	}
+	urlFallbackSet, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("URL-fallback renderer = %#v, want *SFNTFontSet", page.renderConfig.TextShaper)
+	}
+	urlFallback, err := urlFallbackSet.ShapeText("Go", TextStyle{FontFamily: "URL Then Local Alias", FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText with URL-then-local alias: %v", err)
+	}
+	if len(urlFallback.Clusters) == 0 || urlFallback.Clusters[0].Font != font {
+		t.Fatalf("URL-then-local alias selected clusters %+v, want configured local font %p", urlFallback.Clusters, font)
 	}
 }
