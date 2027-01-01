@@ -1368,10 +1368,21 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 				if variationGlyph != 0 {
 					glyph = variationGlyph
 				} else if glyph != 0 {
-					// Unsupported sequences may use the base glyph, but defer
-					// that fallback until every candidate has had a chance to
-					// provide an explicit format-14 mapping.
-					usedBaseFallback = true
+					selector := runes[i+1]
+					if isMongolianFreeVariationSelector(selector) {
+						// Mongolian free variation selectors are not represented
+						// by cmap format 14 and retain the base glyph directly.
+					} else if font.hasCmapFormat14() {
+						// A format-14-capable face may use its base glyph when
+						// this particular standard UVS is unsupported. Defer
+						// that fallback in case a later face maps it explicitly.
+						usedBaseFallback = true
+					} else {
+						// A face with only an ordinary cmap has not declared
+						// variation-sequence coverage; do not let its base glyph
+						// mask a genuinely unsupported UVS.
+						glyph = 0
+					}
 				}
 				i++
 			}
@@ -1417,6 +1428,37 @@ func isSFNTDefaultIgnorableControl(r rune) bool {
 		r >= '\U0001bca0' && r <= '\U0001bca3' ||
 		r >= '\U0001d173' && r <= '\U0001d17a' ||
 		r >= '\U000e0000' && r <= '\U000e0fff'
+}
+
+// isMongolianFreeVariationSelector reports selectors whose shaping semantics
+// are independent of cmap format 14.
+func isMongolianFreeVariationSelector(r rune) bool {
+	return r >= 0x180b && r <= 0x180d || r == 0x180f
+}
+
+// hasCmapFormat14 reports whether the font declares the Unicode variation
+// sequence cmap subtable. GlyphIndexForVariation has already validated the
+// directory before this check is used during font selection.
+func (f *FontContainer) hasCmapFormat14() bool {
+	cmap, ok := f.Table("cmap")
+	if !ok || len(cmap) < 4 || binary.BigEndian.Uint16(cmap[:2]) != 0 {
+		return false
+	}
+	count := int(binary.BigEndian.Uint16(cmap[2:4]))
+	if count > (len(cmap)-4)/8 {
+		return false
+	}
+	for i := 0; i < count; i++ {
+		record := cmap[4+i*8 : 4+(i+1)*8]
+		if binary.BigEndian.Uint16(record[:2]) != 0 || binary.BigEndian.Uint16(record[2:4]) != 5 {
+			continue
+		}
+		offset := uint64(binary.BigEndian.Uint32(record[4:8]))
+		if offset+2 <= uint64(len(cmap)) && binary.BigEndian.Uint16(cmap[int(offset):]) == 14 {
+			return true
+		}
+	}
+	return false
 }
 
 // isUnicodeVariationSelector reports Mongolian free variation selectors and
