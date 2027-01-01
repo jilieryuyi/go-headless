@@ -32799,10 +32799,17 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 		@supports (font-tech(color-COLRv1)) {
 			@font-face { font-family: "Color"; src: url("color.otf") format("opentype"); }
 		}
+		@media screen {
+			@media (min-width: 800px) {
+				@supports selector(body) {
+					@font-face { font-family: "Nested"; src: url("nested.ttf") format("truetype"); }
+				}
+			}
+		}
 		p { font-family: "Example Sans"; }
 	`
 	faces := parseCSSFontFaces(css)
-	if len(faces) != 3 {
+	if len(faces) != 4 {
 		t.Fatalf("font face count = %d, want 3: %#v", len(faces), faces)
 	}
 	first := faces[0]
@@ -32817,7 +32824,9 @@ func TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder(t *testing.T) {
 	}
 	if faces[1].Family != "Example CJK" || faces[1].Stretch != "75% 125%" ||
 		faces[1].Media != "screen" || faces[2].Family != "Color" ||
-		len(faces[2].Supports) != 1 || faces[2].Supports[0] != "(font-tech(color-COLRv1))" {
+		len(faces[2].Supports) != 1 || faces[2].Supports[0] != "(font-tech(color-COLRv1))" ||
+		faces[3].Family != "Nested" || faces[3].Media != "(screen) and ((min-width: 800px))" ||
+		len(faces[3].Supports) != 1 || faces[3].Supports[0] != "selector(body)" {
 		t.Fatalf("nested font faces lost conditional context: %#v", faces[1:])
 	}
 }
