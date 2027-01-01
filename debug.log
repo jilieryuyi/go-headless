@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ec4cfdfb4..e87ee739d  main       -> origin/main
-Updating ec4cfdfb4..e87ee739d
+   5f923b515..9c28564e2  main       -> origin/main
+Updating 5f923b515..9c28564e2
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 9 +++++++++
- font_test.go                                      | 4 ++--
- 2 files changed, 11 insertions(+), 2 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 11 +++++++++++
+ font_raster.go                                    |  8 ++++++--
+ font_test.go                                      |  3 +++
+ 3 files changed, 20 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
@@ -37,6 +38,6 @@ Fast-forward
 === RUN   TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes
 --- PASS: TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	1.507s
+ok  	github.com/jilieryuyi/go-headless	0.964s
 
 ===== exit 0 =====
