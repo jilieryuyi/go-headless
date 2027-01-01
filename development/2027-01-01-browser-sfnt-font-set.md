@@ -548,4 +548,4 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [ ] Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending.
-**Implementation:** pending commit.
+**Implementation commit:** `48c786dbc4bb4fdc75331334d963b6d81b3de5c5` — add the font-set rasterization entry point.
