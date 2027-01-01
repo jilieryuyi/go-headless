@@ -27,3 +27,10 @@
 gofmt -w font_raster.go font_test.go
 go test -p 1 . -run '^(TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact|TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter|TestSFNTGraphemeFallback.*|TestSFNTFontSet.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## Test feedback and correction
+
+- The submitted debug log contained only `debug.log` (blob `5c7233967a0111cfa331d8324e8b70f55aab42ba`); no other root `debug*.log` files exist.
+- The log confirms the previous focused and full test runs failed because the new test strings contained literal backslash-u text (`\\u0915`) instead of Go Unicode escape literals (`\u0915`). The production algorithm was therefore not being exercised by those cases.
+- Corrected only the newly added test block in commit `761b81048692667c9ca99c12efe4e0fc5a52aebe`. No test success is claimed yet; rerun formatting and focused tests below.
