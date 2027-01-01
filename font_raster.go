@@ -690,6 +690,7 @@ func splitSFNTGraphemeClusters(text string) []string {
 			// Extend character must not attach across a control boundary.
 			attach = joinNext || prev == '\u200d' || current == '\u200d' ||
 				isSFNTGraphemeExtend(current) || isSFNTGraphemePrepend(prev) ||
+				isIndicConjunctBoundary(runes, i) ||
 				(prevClass == hangulGraphemeL && (currentClass == hangulGraphemeL ||
 					currentClass == hangulGraphemeV || currentClass == hangulGraphemeLV ||
 					currentClass == hangulGraphemeLVT)) ||
@@ -714,6 +715,64 @@ func splitSFNTGraphemeClusters(text string) []string {
 	}
 	clusters = append(clusters, string(runes[start:]))
 	return clusters
+}
+
+// isIndicConjunctBoundary implements the GB9c linker-consonant pattern
+// used by common Indic scripts. It scans the Extend/Linker run immediately
+// before the current consonant and requires both a linker and a preceding
+// consonant, so unrelated combining sequences do not merge across letters.
+func isIndicConjunctBoundary(runes []rune, current int) bool {
+	if current <= 0 || current >= len(runes) || !isIndicConsonant(runes[current]) {
+		return false
+	}
+	seenLinker := false
+	for i := current - 1; i >= 0; i-- {
+		r := runes[i]
+		if isIndicConjunctLinker(r) {
+			seenLinker = true
+			continue
+		}
+		if isSFNTGraphemeExtend(r) {
+			continue
+		}
+		return seenLinker && isIndicConsonant(r)
+	}
+	return false
+}
+
+func isIndicConsonant(r rune) bool {
+	if !unicode.IsLetter(r) {
+		return false
+	}
+	return r >= 0x0900 && r <= 0x0dff ||
+		r >= 0x1000 && r <= 0x109f ||
+		r >= 0x1780 && r <= 0x17ff ||
+		r >= 0xa800 && r <= 0xa82f ||
+		r >= 0xa840 && r <= 0xa87f ||
+		r >= 0xa8e0 && r <= 0xa8ff ||
+		r >= 0xa980 && r <= 0xa9df ||
+		r >= 0xaa00 && r <= 0xaa7f ||
+		r >= 0xaae0 && r <= 0xaaff ||
+		r >= 0xabc0 && r <= 0xabff ||
+		r >= 0x11000 && r <= 0x11fff
+}
+
+func isIndicConjunctLinker(r rune) bool {
+	switch r {
+	case 0x094d, 0x09cd, 0x0a4d, 0x0acd, 0x0b4d, 0x0bcd,
+		0x0c4d, 0x0ccd, 0x0d3b, 0x0d3c, 0x0d4d, 0x0dca,
+		0x1039, 0x103a, 0x1714, 0x1734, 0x17d2, 0x1a60,
+		0x1b44, 0x1baa, 0x1bab, 0xa806, 0xa8c4, 0xa953,
+		0xa9c0, 0xaaf6, 0xabed, 0x10a3f, 0x11046, 0x11070,
+		0x1107f, 0x11133, 0x11134, 0x111c0, 0x11235, 0x112ea,
+		0x1134d, 0x11442, 0x114c2, 0x115bf, 0x1163f, 0x116b6,
+		0x1172b, 0x11839, 0x1193d, 0x119e0, 0x11a34, 0x11a47,
+		0x11a99, 0x11c3f, 0x11d44, 0x11d45, 0x11d97, 0x11f41,
+		0x11f42:
+		return true
+	default:
+		return false
+	}
 }
 
 func isSFNTGraphemeControl(r rune) bool {
