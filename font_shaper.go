@@ -78,15 +78,9 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 	prevCluster := -1
 	for i := 0; i < len(runes); i++ {
 		r := runes[i]
-		// A selector without a preceding base scalar is default-ignorable. Keep a
-		// zero-advance source cluster, but do not let it affect glyph kerning.
-		if isUnicodeVariationSelector(r) {
-			out.Clusters = append(out.Clusters, ShapedCluster{Text: string(r)})
-			continue
-		}
-		// ZWJ is a default-ignorable shaping control. Preserve its source
-		// cluster without requiring a cmap glyph or bridging legacy kerning.
-		if r == '\u200d' {
+		// Default-ignorable controls remain in the source cluster stream but
+		// do not require cmap coverage, contribute advance, or bridge kerning.
+		if isUnicodeVariationSelector(r) || isSFNTDefaultIgnorableControl(r) {
 			out.Clusters = append(out.Clusters, ShapedCluster{Text: string(r)})
 			prev = 0
 			prevCluster = -1
@@ -1347,7 +1341,7 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 			// Join controls and variation selectors affect shaping but do not
 			// require standalone cmap glyphs during font fallback selection.
 			// A selector following a base is consumed with that base.
-			if r == '\u200c' || r == '\u200d' || isUnicodeVariationSelector(r) {
+			if isSFNTDefaultIgnorableControl(r) || isUnicodeVariationSelector(r) {
 				continue
 			}
 			glyph, err := font.GlyphIndex(r)
@@ -1374,6 +1368,17 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 		}
 	}
 	return nil, errors.New("goheadless: no font covers text")
+}
+
+// isSFNTDefaultIgnorableControl reports formatting and zero-width controls
+// that must not independently select a fallback face or require a cmap glyph.
+// Soft hyphen is deliberately excluded because it can become visible at a
+// line break; variation selectors are handled separately.
+func isSFNTDefaultIgnorableControl(r rune) bool {
+	return r == '\u200c' || r == '\u200d' || r == '\u200b' ||
+		r == '\u034f' || r == '\u061c' || r == '\ufeff' ||
+		r >= '\u202a' && r <= '\u202e' ||
+		r >= '\u2060' && r <= '\u206f'
 }
 
 // isUnicodeVariationSelector reports the two Unicode variation-selector ranges.
