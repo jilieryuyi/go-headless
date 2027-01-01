@@ -685,7 +685,13 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 			return ShapedText{}, coordinateErr
 		}
 		shaper.VariationCoordinates = coordinates
-		shaped, err := shaper.ShapeText(run.text.String(), style)
+		shapeInput := run.text.String()
+		if run.forceNotdef {
+			// An empty shaping pass supplies this face's metrics without
+			// running cmap, GSUB, or GPOS on a grapheme that is ineligible.
+			shapeInput = ""
+		}
+		shaped, err := shaper.ShapeText(shapeInput, style)
 		if err != nil {
 			return ShapedText{}, err
 		}
