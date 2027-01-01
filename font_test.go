@@ -80095,6 +80095,53 @@ func TestCSSFontWeightRangeParsingAndMatching(t *testing.T) {
 	}
 }
 
+func TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors(t *testing.T) {
+	narrow, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wide, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := extendSFNTFontSet(nil, []sfntFontRegistration{
+		{Font: narrow, Family: "Fractional Stretch Face", Stretch: "100.1%"},
+		{Font: wide, Family: "Fractional Stretch Face", Stretch: "100.2%"},
+	})
+	if err != nil {
+		t.Fatalf("register fractional stretch faces: %v", err)
+	}
+	if got := set.fontsForStyle(TextStyle{FontFamily: "Fractional Stretch Face", FontStretch: "100.15%"}); len(got) != 2 || got[0] != 1 {
+		t.Fatalf("fractional stretch face order = %v, want [1 0]", got)
+	}
+}
+
+func TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		want  float64
+	}{
+		{"0%", 0},
+		{"1001%", 1001},
+		{"2500.25%", 2500.25},
+	} {
+		if got := cssFontStretchCoordinate(tc.value); got != tc.want {
+			t.Errorf("cssFontStretchCoordinate(%q) = %g, want %g", tc.value, got, tc.want)
+		}
+		if got, ok := cssFontStretchRangeCoordinates(tc.value); !ok || got != tc.want {
+			t.Errorf("cssFontStretchRangeCoordinates(%q) = (%g, %v), want (%g, true)", tc.value, got, ok, tc.want)
+		}
+	}
+	for _, invalid := range []string{"-1%", "NaN%", "Inf%"} {
+		if _, _, ok := cssFontStretchRangeCoordinates(invalid); ok {
+			t.Errorf("cssFontStretchRangeCoordinates(%q) accepted an invalid percentage", invalid)
+		}
+	}
+	if got := cssFontStretchCompatibilityValue(0); got != 1 {
+		t.Fatalf("zero stretch compatibility metadata = %d, want nonzero sentinel-safe value", got)
+	}
+}
+
 func TestCSSFontStretchRangeCoordinatesPreserveFractions(t *testing.T) {
 	for _, tc := range []struct {
 		value string
