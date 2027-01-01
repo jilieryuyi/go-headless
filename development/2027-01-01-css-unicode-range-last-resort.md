@@ -2,7 +2,7 @@
 
 Date: 2027-01-01
 
-Status: IMPLEMENTED; the focused local regression suite passed against commit `7274ae0932536c0a71129d7c074615506419848c`. Follow-up hardening isolates each excluded grapheme so GSUB/GPOS cannot merge or reposition last-resort glyphs.
+Status: IMPLEMENTED; the focused local regression suite passed against commit `7274ae0932536c0a71129d7c074615506419848c`. Follow-up hardening isolates each excluded grapheme and avoids cmap/GSUB/GPOS processing for ineligible text; this hardening awaits the next focused local test result.
 
 ## Finding
 
@@ -12,26 +12,21 @@ When every registered SFNT face excludes a grapheme through its CSS `unicode-ran
 
 - Preserve unicode-range filtering for normal face selection.
 - If at least one face is eligible but none contains the glyph, use the final eligible face's `.notdef` glyph as before.
-- If no face is eligible, use the final configured SFNT face only as the last-resort `.notdef` source, and force shaped visible clusters to glyph ID 0 with that face's actual `.notdef` horizontal advance.
-- Add a regression to the existing `font_test.go` that restricts two faces to `U+0041-005A`, shapes `g`, verifies `.notdef` comes from the final face, and rasterizes the shaped result.
+- If no face is eligible, use the final configured SFNT face only as the last-resort `.notdef` source, and force a glyph ID 0 cluster with that face's actual `.notdef` horizontal advance.
+- Keep each excluded grapheme isolated as one source cluster; obtain metrics using an empty shaping pass so cmap, GSUB, and GPOS cannot substitute or reposition its last-resort glyph.
+- Keep the regression in the existing `font_test.go`; do not add a test file.
 
 ## Acceptance
 
-The excluded grapheme no longer aborts shaping or screenshot painting. Normal CSS unicode-range eligibility and fallback ordering remain unchanged.
+The excluded grapheme no longer aborts shaping or screenshot painting. Each excluded grapheme produces a deterministic glyph-zero cluster from the final configured face. Normal CSS unicode-range eligibility and fallback ordering remain unchanged.
 
 ## Validation
 
-The user's root `debug.log` first recorded a duplicate `SFNTFontSet.RasterizeText` declaration for commit `9e81a2e7ddb39e292aef8dc34bd06fbf235c6ee0`; that compile failure was fixed in `afe3e75845c08d910ae46bea262c5c9d0deddcb4`. The next log, after pulling that commit, showed the all-ranges-excluded regression still emitted the fallback face's normal cmap glyph (ID 74). The shaping fallback explicitly emits glyph ID 0 with the final face's glyph-zero advance. A follow-up hardening change isolates each excluded grapheme and obtains only face metrics through an empty shaping pass; it does not run cmap/GSUB/GPOS on the ineligible text, ensuring one deterministic `.notdef` cluster per excluded grapheme. The user's root `debug.log` confirmed all three focused tests passed against `7274ae0932536c0a71129d7c074615506419848c`. CI results are ignored.
+The user's root `debug.log` first recorded a duplicate `SFNTFontSet.RasterizeText` declaration for commit `9e81a2e7ddb39e292aef8dc34bd06fbf235c6ee0`; that compile failure was fixed in `afe3e75845c08d910ae46bea262c5c9d0deddcb4`. The next log, after pulling that commit, showed the all-ranges-excluded regression still emitted the fallback face's normal cmap glyph (ID 74). The subsequent log confirmed all three focused tests passed against `7274ae0932536c0a71129d7c074615506419848c`. The later grapheme-isolation hardening is committed as `d3590cdd7f97829273f7b9ab2385c363d66801e6`, with a further correction to use an empty shaping pass committed as `e4ba49aa7593ba5e68e153fca29eaef0d3b9f4bc`; both await local focused validation. CI results are ignored.
+
+## Next focused commands
 
 ```bash
 gofmt -w font_raster.go font_test.go
-go test -p 1 . -run '^(TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetRasterizeTextRendersLastResortNotdef)
+go test -p 1 . -run '^(TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetRasterizeTextRendersLastResortNotdef)$' -count=1 -v -timeout=180s
 ```
-
-The grapheme-isolation hardening is committed separately; rerun the same focused tests against that commit before marking this phase accepted.
-
- -count=1 -v -timeout=180s
-```
-
-The grapheme-isolation hardening is committed separately; rerun the same focused tests against that commit before marking this phase accepted.
-
