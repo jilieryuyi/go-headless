@@ -93,3 +93,13 @@ The GB9c backward scan now accepts only code points explicitly assigned InCB=Ext
 - [ ] Run focused grapheme tests and the full local Go suite; inspect the next root debug*.log against the tested commit.
 
 The general cluster attachment path still accepts Mc characters as before (GB9a-compatible fallback behavior). Only GB11's Extend* scan now distinguishes GCB=Extend from SpacingMark. Source: Unicode 17.0.0 GraphemeBreakProperty.txt (official unicode-org/unicodetools mirror).
+
+
+## Unicode 17 Prepend property completion — 2027-01-01
+
+- [x] Compare the hand-maintained Prepend predicate against Unicode 17.0.0 GraphemeBreakProperty.txt.
+- [x] Add the omitted U+113D1 TULU-TIGALARI REPHA range member.
+- [x] Add regression coverage for U+113D1, U+11F02, and the existing U+11A3A entry.
+- [ ] Run focused grapheme tests and the full local Go suite; verify the resulting debug log references this commit.
+
+The missing U+113D1 entry caused GB9b to split a Tulu-Tigalari repha from its following base. The existing U+11A3A entry is valid and remains unchanged. Unicode 17.0.0 property data is normative for this table.
