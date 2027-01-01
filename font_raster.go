@@ -1877,7 +1877,10 @@ func parseCSSFontFamilyList(value string) []string {
 	var quote byte
 	escaped := false
 	appendFamily := func(raw string) {
-		raw = strings.Trim(strings.TrimSpace(raw), "'\"")
+		raw = strings.TrimSpace(raw)
+		if len(raw) >= 2 && (raw[0] == '\'' || raw[0] == '"') && raw[len(raw)-1] == raw[0] {
+			raw = raw[1 : len(raw)-1]
+		}
 		family := normalizeCSSFontFamilyName(decodeCSSFontFamilyEscapes(raw))
 		if family != "" {
 			result = append(result, family)
