@@ -79709,12 +79709,16 @@ func TestSFNTFontSetMatchesGenericMonospaceFamily(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	shaped, err := set.ShapeText("Go", TextStyle{FontFamily: "monospace", FontSize: "16px"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != mono {
-		t.Fatalf("generic monospace selected wrong face: %+v", shaped.Clusters)
+	for _, family := range []string{"monospace", "MONOSPACE", "Monospace"} {
+		t.Run(family, func(t *testing.T) {
+			shaped, err := set.ShapeText("Go", TextStyle{FontFamily: family, FontSize: "16px"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != mono {
+				t.Fatalf("generic monospace %q selected wrong face: %+v", family, shaped.Clusters)
+			}
+		})
 	}
 }
 
