@@ -35,6 +35,9 @@ strong { font-weight: 700; }
 	if runs[1].Style.FontWeight != "700" {
 		t.Fatalf("strong font weight = %q, want 700", runs[1].Style.FontWeight)
 	}
+	if runs[0].Style.FontOpticalSizing != "auto" || runs[1].Style.FontOpticalSizing != "auto" {
+		t.Fatalf("inherited font-optical-sizing values = %q/%q, want auto/auto", runs[0].Style.FontOpticalSizing, runs[1].Style.FontOpticalSizing)
+	}
 	if runs[2].Style.Visibility != "visible" {
 		t.Fatalf("visibility override = %q, want visible", runs[2].Style.Visibility)
 	}
