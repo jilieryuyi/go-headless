@@ -9799,6 +9799,17 @@ func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
 // that the same fvar coordinates affect both glyph advances and gvar outlines.
 func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testing.T) {
 	font := buildGvarPhantomMetricsTestFont()
+	// Give this raster-specific fixture a deliberately visible contour delta.
+	// The shared phantom-metrics fixture uses small point deltas for metric
+	// boundary tests; those deltas can leave the 4x4 coverage mask unchanged.
+	gvarGlyph := makeGvarAllPointsMetricTuple(
+		[]int8{2, 0, 5, 3, 8, 0, 0},
+		[]int8{0, 0, 32, 0, 0, 7, -1},
+	)
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{gvarGlyph, nil})
+	gvarOffset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: gvarOffset, Length: uint32(len(gvar))}
 	cmap := make([]byte, 40)
 	binary.BigEndian.PutUint16(cmap[2:], 1)
 	binary.BigEndian.PutUint16(cmap[4:], 3)
