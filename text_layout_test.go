@@ -304,6 +304,36 @@ func TestBuildTextLinesSupportsNegativeAndPercentageTextIndent(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesRestartsTextIndentAfterHardBreak(t *testing.T) {
+	style := TextStyle{FontSize: "10px", TextIndent: "2px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
+		"":  {Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{
+		{Kind: InlineTextContent, Text: "a", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style},
+		{Kind: InlineTextContent, Text: "a", Style: style, AllowSoftWrap: true},
+	}, 10, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 2 || lines[0].OffsetX != 2 || lines[1].OffsetX != 2 {
+		t.Fatalf("hard-break paragraph indentation = %#v, want both paragraph first lines indented", lines)
+	}
+}
+
+func TestBuildTextLinesRejectsUnsupportedTextIndent(t *testing.T) {
+	_, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "a",
+		Style: TextStyle{FontSize: "10px", TextIndent: "1.5em"},
+		AllowSoftWrap: true,
+	}}, 10, fixtureTextShaper{results: map[string]ShapedText{
+		"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
+	}})
+	if err == nil {
+		t.Fatal("unsupported relative-unit text-indent unexpectedly succeeded")
+	}
+}
+
 func TestTextStyleFromComputedIncludesTextIndent(t *testing.T) {
 	style := textStyleFromComputed(map[string]string{"text-indent": "1.5em"})
 	if style.TextIndent != "1.5em" { t.Fatalf("computed text-indent = %q, want preserved CSS token", style.TextIndent) }
