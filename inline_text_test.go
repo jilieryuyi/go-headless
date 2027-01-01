@@ -294,6 +294,11 @@ func TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma(t *testing.T) {
 		{input: "ΟΣ", want: "ος"},
 		{input: "ΟΣΑ", want: "οσα"},
 		{input: "AΣ'", want: "aς'"},
+		{input: "AΣ.B", want: "aσ.b"},
+		{input: "AΣ:B", want: "aσ:b"},
+		{input: "AΣ·B", want: "aσ·b"},
+		{input: "AΣʰB", want: "aσʰb"},
+		{input: "AΣ˒B", want: "aσ˒b"},
 		{input: "Σ", want: "σ"},
 	} {
 		got := FormatTextRuns([]TextRun{{Text: tt.input, Style: style}})

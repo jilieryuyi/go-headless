@@ -301,6 +301,20 @@ func isCased(r rune) bool {
 }
 
 func isCaseIgnorable(r rune) bool {
-	return unicode.IsMark(r) || unicode.Is(unicode.Cf, r) ||
-		r == '\'' || r == '\u2019' || r == '\u00ad'
+	// Derived Case_Ignorable includes the Mn/Me/Cf/Lm/Sk general
+	// categories plus the Word_Break MidLetter, MidNumLet, and
+	// Single_Quote punctuation classes.
+	if unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Me, r) ||
+		unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Lm, r) ||
+		unicode.Is(unicode.Sk, r) {
+		return true
+	}
+	switch r {
+	case '\'', '\u2019', '\u00ad',
+		'.', ',', ':', '\u00b7', '\u0387', '\u05f4', '\u2027',
+		'\ufe13', '\ufe55', '\uff0e', '\uff1a', '\uff07':
+		return true
+	default:
+		return false
+	}
 }
