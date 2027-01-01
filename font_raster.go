@@ -1832,7 +1832,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 		matches := make([]int, 0)
 		generic := isCSSGenericFontFamily(family)
 		for i, face := range s.faces {
-			if (!generic && strings.EqualFold(normalizeCSSFontFamilyName(face.family), normalizeCSSFontFamilyName(family))) || (generic && face.genericFamily == family) {
+			if (!generic && strings.EqualFold(normalizeCSSFontFamilyName(face.family), normalizeCSSFontFamilyName(family))) || (generic && strings.EqualFold(face.genericFamily, family)) {
 				matches = append(matches, i)
 			}
 		}
