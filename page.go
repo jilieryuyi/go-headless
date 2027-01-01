@@ -3476,7 +3476,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	// after every active stylesheet (including inline styles and imports) has
 	// been parsed. Font decoding is isolated per resource: a bad font is a
 	// non-fatal resource error and cannot invalidate the document candidate.
-	fontRequests := discoverFontFaceResources(candidate.stylesheets)
+	fontRequests := discoverFontFaceResources(candidate.stylesheets, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)
 	if len(fontRequests) > 0 {
 		candidate.resources.Resources = append(candidate.resources.Resources, fontRequests...)
 		limit := p.pipeline.maxResourceBytes
@@ -3531,7 +3531,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: parse font %s: %w", fontURL.Redacted(), parseErr))
 				continue
 			}
-			candidate.fonts = append(candidate.fonts, fontFaceRegistrationsForResource(candidate.stylesheets, fontURL, font)...)
+			candidate.fonts = append(candidate.fonts, fontFaceRegistrationsForResource(candidate.stylesheets, fontURL, font, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight)...)
 		}
 	}
 
