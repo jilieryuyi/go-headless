@@ -1,0 +1,29 @@
+# Indic conjunct-safe SFNT fallback segmentation — 2027-01-01
+
+## Plan
+
+- [x] Add an Indic linker–consonant scan to the existing SFNT grapheme segmentation path.
+- [x] Keep common Devanagari, Bengali, and Tamil conjuncts intact as one fallback unit.
+- [x] Cover an intervening combining mark, repeated linkers, and a negative Latin boundary in the existing `font_test.go`.
+- [ ] Run gofmt and focused Indic/grapheme/font-set tests locally.
+- [ ] Run the full local Go suite after focused tests pass.
+- [ ] Inspect every root `debug*.log` and correlate the pulled source revision; ignore CI results.
+- [ ] Expand property coverage against Unicode GraphemeBreakTest and IndicConjunctBreak data before claiming full UAX #29 conformance.
+
+## Implementation
+
+`font_raster.go` now recognizes a linker followed by a consonant when the intervening sequence contains only Extend/Linker characters. The scan is limited to Indic script blocks and Unicode letters, and requires at least one known virama/linker. This prevents a linker from incorrectly joining a following Latin letter.
+
+`font_test.go` adds Devanagari, Bengali, Tamil, combining-mark, repeated-linker, and negative-boundary cases. No new test file or dependency was added.
+
+**Production commit:** `04dd2331314f3c0c49fc0653dbb25c1575bcec3c`.
+**Test commit:** `dd128f9e8320f700f11c5982435e411fc3ca7bb2`.
+
+**Status:** Committed to `main`; local formatting and test validation are pending. This is a targeted GB9c-style increment, not complete UAX #29 conformance. CI results are ignored.
+
+## Next local validation
+
+```bash
+gofmt -w font_raster.go font_test.go
+go test -p 1 . -run '^(TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact|TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter|TestSFNTGraphemeFallback.*|TestSFNTFontSet.*)$' -count=1 -v -timeout=180s
+```
