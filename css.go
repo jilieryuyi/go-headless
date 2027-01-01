@@ -225,21 +225,27 @@ func collectCSSRules(document *Document, viewport ...int) []cssRule {
 	}
 	filtered := rules[:0]
 	for _, rule := range rules {
-		if rule.media != "" && (width <= 0 || height <= 0 || !stylesheetMediaAppliesForViewport(rule.media, width, height)) {
-			continue
-		}
-		supported := true
-		for _, condition := range rule.supports {
-			if !cssSupportsConditionApplies(condition) {
-				supported = false
-				break
-			}
-		}
-		if supported {
+		if cssConditionsApply(rule.media, rule.supports, width, height) {
 			filtered = append(filtered, rule)
 		}
 	}
 	return filtered
+}
+
+// cssConditionsApply is the shared fail-closed evaluator for conditional CSS
+// rules. It is used by both ordinary style rules and @font-face resource
+// discovery/registration so the same media and supports conditions have the
+// same meaning throughout the rendering pipeline.
+func cssConditionsApply(media string, supports []string, width, height int) bool {
+	if media != "" && (width <= 0 || height <= 0 || !stylesheetMediaAppliesForViewport(media, width, height)) {
+		return false
+	}
+	for _, condition := range supports {
+		if !cssSupportsConditionApplies(condition) {
+			return false
+		}
+	}
+	return true
 }
 
 // cssSupportsConditionApplies evaluates the supported @supports condition
