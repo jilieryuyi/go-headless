@@ -27905,9 +27905,9 @@ func TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
 	}
-	secondFont, err := ParseFontContainer(gobold.TTF)
+	secondFont, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
-		t.Fatalf("ParseFontContainer(Go Bold): %v", err)
+		t.Fatalf("ParseFontContainer(second fixture): %v", err)
 	}
 	stylesheets := []*StylesheetModel{{
 		Href: cssURL,
