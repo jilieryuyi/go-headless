@@ -81559,3 +81559,49 @@ func TestCSSFontStretchValueMatchesNonNegativePercentageDomain(t *testing.T) {
 		}
 	}
 }
+
+func TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors(t *testing.T) {
+	fonts := make([]*FontContainer, 0, 4)
+	for _, data := range [][]byte{goregular.TTF, goitalic.TTF, gobold.TTF, gomono.TTF} {
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fonts = append(fonts, font)
+	}
+	registrations := []sfntFontRegistration{
+		{Font: fonts[0], Family: "Web Family", Style: "normal", Weight: "400", Stretch: "normal"},
+		{Font: fonts[1], Family: "Web Family", Style: "italic", Weight: "400", Stretch: "normal"},
+		{Font: fonts[2], Family: "Web Family", Style: "normal", Weight: "700", Stretch: "normal"},
+		{Font: fonts[3], Family: "Web Family", Style: "normal", Weight: "400", Stretch: "75%"},
+	}
+	set, err := extendSFNTFontSet(nil, registrations)
+	if err != nil {
+		t.Fatalf("register CSS faces: %v", err)
+	}
+	cases := []struct {
+		name  string
+		style TextStyle
+		want  int
+	}{
+		{name: "normal face", style: TextStyle{FontFamily: "Web Family"}, want: 0},
+		{name: "italic descriptor", style: TextStyle{FontFamily: "Web Family", FontStyle: "italic"}, want: 1},
+		{name: "bold weight descriptor", style: TextStyle{FontFamily: "Web Family", FontWeight: "700"}, want: 2},
+		{name: "condensed stretch descriptor", style: TextStyle{FontFamily: "Web Family", FontStretch: "75%"}, want: 3},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			order := set.fontsForStyle(tc.style)
+			if len(order) != len(fonts) || order[0] != tc.want {
+				t.Fatalf("fontsForStyle(%+v) = %v, want face %d first", tc.style, order, tc.want)
+			}
+			shaped, err := set.ShapeText("A", tc.style)
+			if err != nil {
+				t.Fatalf("ShapeText(%+v): %v", tc.style, err)
+			}
+			if len(shaped.Clusters) != 1 || shaped.Clusters[0].Font != fonts[tc.want] {
+				t.Fatalf("ShapeText(%+v) selected clusters %+v, want registered face %d", tc.style, shaped.Clusters, tc.want)
+			}
+		})
+	}
+}

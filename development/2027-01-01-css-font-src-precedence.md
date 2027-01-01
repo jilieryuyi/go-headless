@@ -147,3 +147,13 @@ The test guards against collapsing distinct CSS faces merely because they share 
 - [ ] Re-run the focused descriptor, fallback, shared-source, and font-face tests against this correction.
 
 The user's automated local commit produced commit `17998d0eb541d924646d8c95b80f1791c061f63d` (`debug test`), whose diff contains the updated root test log; the remote `main` branch now points to that commit. The log records the intended test command failing only on the three incorrect style expectations. No production source changes were part of that commit.
+
+
+## Registered CSS descriptor matching — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob `847b1511c5f61b5140eb80623bc060154d989b7e`): it pulled commit `82a85ac70294050b44096c79f43a5a97e13f4351`; gofmt and all explicitly selected source-order, shared-source, decode-failure, HTTP-failure, descriptor-identity, and unicode-range tests passed.
+- [x] Inspect the current SFNT family matcher and confirm CSS registration descriptors are applied to per-registration face metadata before family matching.
+- [x] Add `TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors` to the existing `font_test.go`. It verifies that registered CSS family/style/weight/stretch descriptors determine both the ordered match and the actual face selected by `ShapeText`.
+- [ ] Run gofmt and the focused registered-descriptor plus existing SFNT family/style/weight/stretch tests locally against this commit.
+
+The regression uses four distinct SFNT fixtures registered under one CSS family. It checks normal, italic, bold, and condensed requests independently, ensuring that descriptor matching is exercised end-to-end rather than only checking descriptor storage.
