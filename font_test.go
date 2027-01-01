@@ -80696,12 +80696,12 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fvar := make([]byte, 56)
+	fvar := make([]byte, 76)
 	binary.BigEndian.PutUint16(fvar[0:2], 1)
 	binary.BigEndian.PutUint16(fvar[2:4], 0)
 	binary.BigEndian.PutUint16(fvar[4:6], 16)
 	binary.BigEndian.PutUint16(fvar[6:8], 2)
-	binary.BigEndian.PutUint16(fvar[8:10], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 3)
 	binary.BigEndian.PutUint16(fvar[10:12], 20)
 	copy(fvar[16:20], "wdth")
 	binary.BigEndian.PutUint32(fvar[20:24], 50<<16)
@@ -80713,6 +80713,11 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	binary.BigEndian.PutUint32(fvar[44:48], 400<<16)
 	binary.BigEndian.PutUint32(fvar[48:52], 900<<16)
 	binary.BigEndian.PutUint16(fvar[54:56], 257)
+	copy(fvar[56:60], "opsz")
+	binary.BigEndian.PutUint32(fvar[60:64], 8<<16)
+	binary.BigEndian.PutUint32(fvar[64:68], 14<<16)
+	binary.BigEndian.PutUint32(fvar[68:72], 72<<16)
+	binary.BigEndian.PutUint16(fvar[74:76], 258)
 	font.data = append(font.data, fvar...)
 	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
 
@@ -80786,6 +80791,27 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	}
 	if weightExplicit["wght"] != 650 || weightExplicit["wdth"] != 75 {
 		t.Fatalf("explicit wght prevented CSS wdth mapping: %#v", weightExplicit)
+	}
+	optical, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontSize: "16px"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if optical["opsz"] != 12 {
+		t.Fatalf("16px font-size produced opsz=%v, want 12pt", optical["opsz"])
+	}
+	opticalNone, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontSize: "16px", FontOpticalSizing: "none"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, exists := opticalNone["opsz"]; exists {
+		t.Fatalf("font-optical-sizing:none unexpectedly set opsz: %#v", opticalNone)
+	}
+	opticalExplicit, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontSize: "16px"}, map[string]float64{"opsz": 18})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opticalExplicit["opsz"] != 18 {
+		t.Fatalf("explicit opsz coordinate was overridden: %#v", opticalExplicit)
 	}
 }
 
