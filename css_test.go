@@ -318,6 +318,7 @@ func TestCSSSupportsBooleanConditions(t *testing.T) {
 	tests := []struct {
 		name      string
 		condition string
+		parsed    bool
 		want      bool
 	}{
 		{name: "and true", condition: "(overflow: clip) and (display: grid)", want: true},
@@ -32880,18 +32881,30 @@ func TestCSSSupportsNotAcceptsCSSWhitespaceAndPreservesBooleanPrecedence(t *test
 		condition string
 		want      bool
 	}{
-		{condition: "not selector(body)", want: false},
-		{condition: "NOT\\tselector(body)", want: false},
-		{condition: "selector(body) and not\\tselector(body)", want: false},
-		{condition: "not (selector(body) or selector(*))", want: false},
-		{condition: "selector(body) or selector(*) and not selector(body)", want: true},
-		{condition: "not\\t", want: false},
+		{
+			condition: "not selector(body)", parsed: true, want: false,
+		},
+		{
+			condition: "NOT\\tselector(body)", parsed: true, want: false,
+		},
+		{
+			condition: "selector(body) and not\\tselector(body)", parsed: true, want: false,
+		},
+		{
+			condition: "not (selector(body) or selector(*))", parsed: true, want: false,
+		},
+		{
+			condition: "selector(body) or selector(*) and not selector(body)", parsed: true, want: true,
+		},
+		{
+			condition: "not\\t", parsed: false, want: false,
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.condition, func(t *testing.T) {
 			parsed, supported := parseCSSSupportsCondition(strings.ReplaceAll(tc.condition, "\\t", "\t"))
-			if !parsed || supported != tc.want {
-				t.Fatalf("parseCSSSupportsCondition(%q) = (%v, %v), want (true, %v)", tc.condition, parsed, supported, tc.want)
+			if parsed != tc.parsed || supported != tc.want {
+				t.Fatalf("parseCSSSupportsCondition(%q) = (%v, %v), want (%v, %v)", tc.condition, parsed, supported, tc.parsed, tc.want)
 			}
 		})
 	}
