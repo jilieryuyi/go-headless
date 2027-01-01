@@ -82188,6 +82188,69 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 		font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
 		return font
 	}
+	makeTwoAxisFont := func(firstTag string, firstMin, firstDefault, firstMax float64) *FontContainer {
+		font, parseErr := ParseFontContainer(goregular.TTF)
+		if parseErr != nil {
+			t.Fatal(parseErr)
+		}
+		fvar := make([]byte, 56)
+		binary.BigEndian.PutUint16(fvar[0:2], 1)
+		binary.BigEndian.PutUint16(fvar[4:6], 16)
+		binary.BigEndian.PutUint16(fvar[6:8], 2)
+		binary.BigEndian.PutUint16(fvar[8:10], 2)
+		binary.BigEndian.PutUint16(fvar[10:12], 20)
+		writeAxis := func(offset int, tag string, minimum, defaultValue, maximum float64, nameID uint16) {
+			copy(fvar[offset:offset+4], tag)
+			binary.BigEndian.PutUint32(fvar[offset+4:offset+8], uint32(int32(minimum*65536)))
+			binary.BigEndian.PutUint32(fvar[offset+8:offset+12], uint32(int32(defaultValue*65536)))
+			binary.BigEndian.PutUint32(fvar[offset+12:offset+16], uint32(int32(maximum*65536)))
+			binary.BigEndian.PutUint16(fvar[offset+18:offset+20], nameID)
+		}
+		writeAxis(16, firstTag, firstMin, firstDefault, firstMax, 256)
+		if firstTag == "ital" {
+			writeAxis(36, "slnt", -20, -15, -10, 257)
+		} else {
+			writeAxis(36, "ital", 0, 0, 1, 256)
+		}
+		font.data = append(font.data, fvar...)
+		font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
+		return font
+	}
+	for _, tc := range []struct {
+		name string
+		font *FontContainer
+		normal, italic, oblique bool
+	}{
+		{
+			name: "ital then slnt axes require unavailable neutral coordinate",
+			font: makeTwoAxisFont("ital", 1, 1, 1),
+		},
+		{
+			name: "slnt then ital axes require unavailable neutral coordinate",
+			font: makeTwoAxisFont("slnt", -20, -15, -10),
+		},
+		{
+			name: "slnt excludes upright so ital-only style is unreachable",
+			font: makeTwoAxisFont("ital", 0, 0, 1),
+			oblique: true,
+		},
+		{
+			name: "ital excludes upright so slnt-only style is unreachable",
+			font: makeTwoAxisFont("slnt", -20, -15, -10),
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			set, setErr := NewSFNTFontSet(tc.font)
+			if setErr != nil {
+				t.Fatalf("NewSFNTFontSet: %v", setErr)
+			}
+			face := set.faces[0]
+			if face.styleNormal != tc.normal || face.styleItalic != tc.italic || face.styleOblique != tc.oblique {
+				t.Fatalf("style capabilities = normal:%v italic:%v oblique:%v; want normal:%v italic:%v oblique:%v",
+					face.styleNormal, face.styleItalic, face.styleOblique, tc.normal, tc.italic, tc.oblique)
+			}
+		})
+	}
 	for _, tc := range []struct {
 		name                    string
 		font                    *FontContainer
