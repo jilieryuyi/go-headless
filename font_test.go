@@ -79400,6 +79400,21 @@ func TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph(t *testing.T) {
 			t.Errorf("shape %q cluster = %#v, want one base glyph with attached selector (base %#v)", text, shaped.Clusters[0], base.Clusters[0])
 		}
 	}
+	// Grapheme segmentation keeps consecutive selectors with their base;
+	// shaping must preserve that source cluster rather than emitting a
+	// selector-only cluster that interrupts kerning and fallback grouping.
+	multipleSelectors := "A\u180b\u180c\ufe0f"
+	if _, err := SelectSFNTFont(multipleSelectors, []*FontContainer{font}); err != nil {
+		t.Fatalf("SelectSFNTFont(%q): %v", multipleSelectors, err)
+	}
+	shaped, err := (SFNTShaper{Font: font}).ShapeText(multipleSelectors, TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("shape consecutive variation selectors: %v", err)
+	}
+	if len(shaped.Clusters) != 1 || shaped.Clusters[0].Text != multipleSelectors ||
+		shaped.Clusters[0].GlyphID != base.Clusters[0].GlyphID {
+		t.Fatalf("consecutive selector shaping = %#v, want one base-glyph cluster preserving %q", shaped.Clusters, multipleSelectors)
+	}
 	if !isSFNTDefaultIgnorableControl('\u180e') {
 		t.Fatal("U+180E MONGOLIAN VOWEL SEPARATOR must remain a default-ignorable control")
 	}

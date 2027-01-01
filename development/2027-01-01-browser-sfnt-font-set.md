@@ -6,7 +6,7 @@
 - [x] Add the option regression to the existing `font_test.go`; no new test file or dependency.
 - [ ] Run gofmt and focused font-set/browser-option tests locally; inspect all root `debug.log` and `debug*.log` files and correlate results to the exact source commit. Ignore CI results.
 
-**Status:** IMPLEMENTED; local validation pending. This closes the Browser configuration gap between the existing mixed-script SFNT fallback engine and ordinary screenshot rendering. CSS `@font-face` resource discovery/loading remains separate work.
+**Status:** IMPLEMENTED and locally validated. This closes the Browser configuration gap between the existing mixed-script SFNT fallback engine and ordinary screenshot rendering. CSS `@font-face` resource discovery/loading remains separate work.
 
 **Implementation commits:**
 - `785ed267549cc5a62e3a3ca25ed60a43e1c0bdd2` — production Browser option.
@@ -496,7 +496,7 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Preserve U+180E MONGOLIAN VOWEL SEPARATOR as a default-ignorable control.
 - [x] Route Mongolian selectors through cmap format 14 lookup and attach them to the preceding base glyph cluster; unsupported sequences fall back to the base glyph.
 - [x] Add classification, font selection, and shaping regressions to the existing `font_test.go`.
-- [ ] Run gofmt, focused Mongolian/default-ignorable/fallback tests, and the full suite; inspect root `debug*.log` and correlate the pulled revision.
+- [x] Run gofmt, focused Mongolian/default-ignorable/fallback tests, and the full suite; root debug.log pulled exactly through b866b77, and all commands exited 0.
 - [ ] Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending.
@@ -512,3 +512,15 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [ ] Ignore CI results.
 
 **Status:** Validation failure diagnosed and corrected in source; local verification pending.
+
+
+## Consecutive variation-selector source-cluster preservation — 2027-01-01
+
+- [x] Confirm the grapheme segmenter groups consecutive Mongolian and standard variation selectors with their preceding base.
+- [x] Fix the scalar SFNT shaper to resolve the first selector through cmap format 14 while retaining all consecutive selectors in the same source cluster.
+- [x] Preserve the one-glyph/one-advance model for unsupported extra selectors; do not emit selector-only clusters that break shaping continuity.
+- [x] Add a mixed Mongolian-plus-standard selector regression to the existing font_test.go; no new test file.
+- [ ] Run gofmt, focused variation-selector and font fallback tests, then the full suite; inspect all root debug*.log files and correlate the pulled revision.
+- [ ] Ignore CI results.
+
+**Status:** Implementation committed; local validation pending.
