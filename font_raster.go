@@ -298,6 +298,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				face.style = "italic"
 			}
 		}
+		face.genericFamily = sfntGenericFamily(font)
 		subfamily := strings.ToLower(face.subfamily)
 		if strings.Contains(subfamily, "oblique") {
 			face.style = "oblique"
@@ -454,8 +455,9 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []*FontContainer {
 	}
 	for _, family := range families {
 		matches := make([]int, 0)
+		generic := isCSSGenericFontFamily(family)
 		for i, face := range s.faces {
-			if strings.EqualFold(face.family, family) {
+			if (!generic && strings.EqualFold(face.family, family)) || (generic && face.genericFamily == family) {
 				matches = append(matches, i)
 			}
 		}
@@ -592,4 +594,36 @@ func cssFontWeightDistance(requested, available int) int {
 		return available - requested
 	}
 	return 1000 + requested - available
+}
+
+func isCSSGenericFontFamily(family string) bool {
+	switch strings.ToLower(strings.TrimSpace(family)) {
+	case "serif", "sans-serif", "monospace", "cursive", "fantasy":
+		return true
+	default:
+		return false
+	}
+}
+
+// sfntGenericFamily classifies only metadata that can be read without
+// platform font discovery. Unknown families remain ordinary ordered fallbacks.
+func sfntGenericFamily(font *FontContainer) string {
+	if font == nil { return "" }
+	if post, ok := font.Table("post"); ok && len(post) >= 16 && binary.BigEndian.Uint32(post[12:16]) != 0 {
+		return "monospace"
+	}
+	if os2, ok := font.Table("OS/2"); ok && len(os2) >= 32 {
+		familyClass := int(binary.BigEndian.Uint16(os2[30:32]) >> 8)
+		switch familyClass {
+		case 1, 2, 3, 4, 5, 7:
+			return "serif"
+		case 8:
+			return "sans-serif"
+		case 9:
+			return "fantasy"
+		case 10:
+			return "cursive"
+		}
+	}
+	return ""
 }
