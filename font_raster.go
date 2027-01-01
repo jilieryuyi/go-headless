@@ -2212,41 +2212,6 @@ func cssFontStretchCompatibilityValue(coordinate float64) int {
 // single value creates an exact face; two values describe a variable face's
 // inclusive supported range. Invalid descriptors leave the font's intrinsic
 // OS/2 width class untouched.
-// cssFontStretchCoordinate preserves fractional CSS font-stretch percentages
-// for variable OpenType wdth axes. Face ranking continues to use the integer
-// CSS width class, while the selected variable face receives the exact request.
-func cssFontStretchCoordinate(value string) float64 {
-	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "ultra-condensed":
-		return 50
-	case "extra-condensed":
-		return 62.5
-	case "condensed":
-		return 75
-	case "semi-condensed":
-		return 87.5
-	case "", "normal":
-		return 100
-	case "semi-expanded":
-		return 112.5
-	case "expanded":
-		return 125
-	case "extra-expanded":
-		return 150
-	case "ultra-expanded":
-		return 200
-	}
-	value = strings.TrimSpace(value)
-	if strings.HasSuffix(value, "%") {
-		value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
-	}
-	parsed, err := strconv.ParseFloat(value, 64)
-	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed <= 0 || parsed > 1000 {
-		return 100
-	}
-	return parsed
-}
-
 func cssFontStretchRange(value string) (int, int, bool) {
 	minimum, maximum, ok := cssFontStretchRangeCoordinates(value)
 	if !ok {
