@@ -2196,7 +2196,7 @@ func cssFontStretchCompatibilityValue(coordinate float64) int {
 	if math.IsNaN(coordinate) || coordinate < 0 {
 		coordinate = 100
 	}
-	if math.IsInf(coordinate, 0) || coordinate > maximum/2 {
+	if math.IsInf(coordinate, 0) || coordinate >= maximum/2 {
 		return int(^uint(0) >> 1)
 	}
 	value := int(math.Round(coordinate * 2))
