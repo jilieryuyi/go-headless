@@ -192,3 +192,21 @@ No production matching logic was changed: this step adds end-to-end regression c
 Correction commit: `9a033e9a71f2c36ca744db18d436fa69e3d1c3f5`.
 
 **Status:** Compile defect corrected in source; validation pending user-local execution.
+
+
+## Unquoted @font-face family names — 2027-01-01
+
+- [x] Read the only root `debug*.log` file (`debug.log`, blob `a3b0787edd78c531e1340328ecdd2314e6e7aac8)); it pulled correction commit `2e4164185fa88665212fccb0a194e64cd2702fde`, reports gofmt exit 0, and all five duplicate-descriptor/parser regression tests passed.
+- [x] Identify a CSS grammar gap: `@font-face`'s `font-family` accepts a quoted string or one or more unquoted custom identifiers, but the parser accepted only quoted strings.
+- [x] Add a shared family-name parser for quoted names and unquoted identifier sequences; reject CSS-wide/default keywords and malformed identifier tokens.
+- [x] Use the same validation path both when retaining duplicate descriptors and when constructing the parsed `CSSFontFace`.
+- [x] Add coverage to the existing `page_pipeline_test.go` for single-token, multi-token, hyphenated, and invalid unquoted family names; update the duplicate-descriptor regression to use the invalid CSS-wide keyword `initial`.
+- [ ] Run gofmt and the focused CSS font-face parser/descriptor tests against the current main commit.
+- [ ] Inspect every root `debug*.log` after local validation and correlate it to the tested commit. Ignore CI results.
+
+Implementation commits:
+- `921763bded51ea5e7b17fc6b8ffa2f57eaeb3719` — accept valid unquoted family-name sequences.
+- `3cc283dd902c8934ef82e637d00ce4b824363df9` — add regression coverage and invalid-duplicate fixture update.
+- `e7da15bb599a4f230ee5f1612dabe845d678a9c5` — correct the URL fixture in the new test.
+
+**Status:** Implemented; local validation pending.
