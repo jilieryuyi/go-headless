@@ -81652,7 +81652,7 @@ func TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority(t *testing.T
 	familyStyle := TextStyle{
 		FontFamily: "'Primary Range Family', 'Secondary Range Family'",
 		FontWeight: "700",
-		FontSize: "16px",
+		FontSize:   "16px",
 	}
 	shaped, err := familyFallback.ShapeText("g", familyStyle)
 	if err != nil {
