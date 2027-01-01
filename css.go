@@ -6344,8 +6344,8 @@ func parseCSSFontFacesNested(source string, depth int) []CSSFontFace {
 }
 
 func parseCSSFontFace(body string) (CSSFontFace, bool) {
-	declarations := parseCSSDeclarations(body)
-	family := strings.TrimSpace(declarations["font-family"].value)
+	declarations := parseCSSFontFaceDescriptors(body)
+	family := strings.TrimSpace(declarations["font-family"])
 	if len(family) < 2 || (family[0] != '"' && family[0] != '\\'') || family[len(family)-1] != family[0] {
 		return CSSFontFace{}, false
 	}
@@ -6353,7 +6353,7 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 	if !ok || strings.TrimSpace(decoded) == "" {
 		return CSSFontFace{}, false
 	}
-	src := declarations["src"].value
+	src := declarations["src"]
 	if strings.TrimSpace(src) == "" {
 		return CSSFontFace{}, false
 	}
@@ -6363,7 +6363,7 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 		Weight: descriptorOrDefault(declarations, "font-weight", "normal"),
 		Stretch: descriptorOrDefault(declarations, "font-stretch", "normal"),
 		Display: descriptorOrDefault(declarations, "font-display", "auto"),
-		UnicodeRange: strings.TrimSpace(declarations["unicode-range"].value),
+		UnicodeRange: strings.TrimSpace(declarations["unicode-range"]),
 	}
 	if len(face.Sources) == 0 {
 		return CSSFontFace{}, false
@@ -6371,8 +6371,29 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 	return face, true
 }
 
-func descriptorOrDefault(declarations map[string]cssDeclaration, name, fallback string) string {
-	if value := strings.TrimSpace(declarations[name].value); value != "" {
+func parseCSSFontFaceDescriptors(body string) map[string]string {
+	result := make(map[string]string)
+	for _, item := range splitCSS(stripCSSComments(body), ';') {
+		colon := findCSSDeclarationColon(item)
+		if colon < 1 {
+			continue
+		}
+		property, ok := decodeCSSIdentifier(trimCSSWhitespace(item[:colon]))
+		if !ok {
+			continue
+		}
+		property = asciiLower(property)
+		value := trimCSSWhitespace(item[colon+1:])
+		if value == "" || findCSSImportantSuffix(value) >= 0 {
+			continue
+		}
+		result[property] = value
+	}
+	return result
+}
+
+func descriptorOrDefault(declarations map[string]string, name, fallback string) string {
+	if value := strings.TrimSpace(declarations[name]); value != "" {
 		return value
 	}
 	return fallback
