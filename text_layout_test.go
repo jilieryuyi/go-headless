@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"math"
 	"errors"
 	"fmt"
 	"reflect"
@@ -255,6 +256,41 @@ func TestBuildTextLinesJustifiesSoftWrappedLines(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesJustifiesCJKWithoutWhitespace(t *testing.T) {
+	style := TextStyle{FontSize: "10px", TextAlign: "justify"}
+	text := "甲乙丙丁戊己"
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: []ShapedCluster{
+			{Text: "甲", Advance: 2},
+			{Text: "乙", Advance: 2},
+			{Text: "丙", Advance: 2},
+			{Text: "丁", Advance: 2, BreakAfter: true},
+			{Text: "戊", Advance: 2},
+			{Text: "己", Advance: 2},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 10, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 2 {
+		t.Fatalf("CJK justified lines = %#v, want 2", lines)
+	}
+	if math.Abs(lines[0].Width-10) > 1e-9 {
+		t.Fatalf("first CJK justified line width = %v, want 10", lines[0].Width)
+	}
+	spans := lines[0].Fragments[0].SourceSpans
+	if len(spans) != 4 || math.Abs(spans[0].Width-2) > 1e-9 ||
+		math.Abs(spans[1].Width-8.0/3.0) > 1e-9 ||
+		math.Abs(spans[3].X-22.0/3.0) > 1e-9 {
+		t.Fatalf("CJK justification spans = %#v, want evenly expanded inter-character advances", spans)
+	}
+	if lines[1].Width != 4 || lines[1].Fragments[0].Text != "戊己" {
+		t.Fatalf("final CJK line = %#v, want unexpanded final line", lines[1])
+	}
+}
 func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{

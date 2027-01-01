@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"unicode"
 
 	"golang.org/x/text/unicode/bidi"
 )
@@ -862,19 +863,46 @@ func justifyTextLine(clusters []measuredTextCluster, availableWidth float64) {
 	if lastContent < 0 || width >= availableWidth {
 		return
 	}
-	spaces := make([]int, 0)
+	opportunities := make([]int, 0)
 	for i := 0; i < lastContent; i++ {
 		if isWordSpacingCluster(clusters[i].cluster.Text) {
-			spaces = append(spaces, i)
+			opportunities = append(opportunities, i)
+			continue
+		}
+		if i+1 < lastContent &&
+			isCJKJustificationCluster(clusters[i].cluster.Text) &&
+			isCJKJustificationCluster(clusters[i+1].cluster.Text) {
+			// Expand the preceding cluster without splitting its source span.
+			opportunities = append(opportunities, i)
 		}
 	}
-	if len(spaces) == 0 {
+	if len(opportunities) == 0 {
 		return
 	}
-	extra := (availableWidth - width) / float64(len(spaces))
-	for _, index := range spaces {
+	extra := (availableWidth - width) / float64(len(opportunities))
+	for _, index := range opportunities {
 		clusters[index].cluster.Advance += extra
 	}
+}
+
+// isCJKJustificationCluster accepts ideographic, kana, and hangul clusters.
+// Combining marks may accompany a base character; punctuation and mixed
+// Latin clusters are not inter-character expansion opportunities.
+func isCJKJustificationCluster(text string) bool {
+	hasBase := false
+	for _, r := range text {
+		if unicode.Is(unicode.Han, r) || unicode.Is(unicode.Hiragana, r) ||
+			unicode.Is(unicode.Katakana, r) || unicode.Is(unicode.Hangul, r) {
+			hasBase = true
+			continue
+		}
+		if unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) {
+			continue
+		}
+		return false
+	}
+	return hasBase
+}
 }
 
 func (b *textLineBuilder) add(cluster measuredTextCluster) {
