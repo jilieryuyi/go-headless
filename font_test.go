@@ -79184,7 +79184,7 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	if !set.faceAllowedForGrapheme(1, "g") {
 		t.Fatal("unrestricted fallback face was rejected")
 	}
-	for _, grapheme := range []string{"G\u200d", "G\ufe0f"} {
+	for _, grapheme := range []string{"G\u200c", "G\u200d", "G\ufe0f"} {
 		if !set.faceAllowedForGrapheme(0, grapheme) {
 			t.Errorf("restricted face rejected shaping control in %q", grapheme)
 		}
