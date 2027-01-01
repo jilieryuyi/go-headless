@@ -339,3 +339,18 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `b2549c981d92026f1ef3ec546d1b18d6b643fe8d` — cover CSS descriptor preservation.
 
 **Status:** IMPLEMENTED; local validation pending. Ignore CI results.
+
+
+## Range-valued CSS @font-face weight matching — 2027-01-01
+
+- [x] Parse exact `normal`, `bold`, and numeric font-weight descriptors plus inclusive two-number ranges in the CSS 1–1000 domain.
+- [x] Reject reversed ranges, out-of-domain values, relative keywords, and descriptors with more than two values without replacing the intrinsic OS/2 weight.
+- [x] Track per-face minimum/maximum weight bounds and use CSS directional matching against the range endpoints; requests inside a declared range are exact matches.
+- [x] Keep CSS-requested weight flowing into the existing variable-font `wght` coordinate mapping, independently of the descriptor's advertised range.
+- [x] Extend existing `font_test.go` registration, matching, parser, and range-distance tests; no new test files.
+- [ ] Run gofmt and focused font-weight/range/variable-axis tests locally; inspect every root `debug*.log` and correlate the tested revision.
+
+**Implementation commit:** `e079ca6b0569e6c480dde8ea50b091e9d4e366bf`.
+**Regression commits:** `2d12d4634fbcdb2634c0a9922d696916ae70e84b`, `8300eea33af0ac56ab47b6b51ee21334fc133dde`.
+
+**Status:** IMPLEMENTED; local validation pending. Ignore CI results.
