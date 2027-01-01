@@ -80999,7 +80999,6 @@ func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 	variable, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
@@ -81026,7 +81025,7 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 	binary.BigEndian.PutUint32(fvar[48:52], 0)
 	binary.BigEndian.PutUint16(fvar[54:56], 257)
 	variable.data = append(variable.data, fvar...)
-	variable.tables["fvar"] = FontTable{Offset:uint32(len(variable.data)-len(fvar)),Length:uint32(len(fvar))}
+	variable.tables["fvar"] = FontTable{Offset: uint32(len(variable.data) - len(fvar)), Length: uint32(len(fvar))}
 
 	set, err := NewSFNTFontSet(static, variable)
 	if err != nil {
@@ -81040,7 +81039,7 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 		t.Fatalf("variable slant range = %g..%g; want 0..15 degrees", face.styleAngleMin, face.styleAngleMax)
 	}
 	for _, request := range []string{"normal", "italic", "oblique 12deg"} {
-		order := set.fontsForStyle(TextStyle{FontFamily:set.faces[0].family, FontStyle:request})
+		order := set.fontsForStyle(TextStyle{FontFamily: set.faces[0].family, FontStyle: request})
 		if len(order) != 2 || order[0] != 1 {
 			t.Fatalf("face order for style %q = %v; want variable face first", request, order)
 		}
