@@ -79578,3 +79578,50 @@ func TestTextRunsPreserveComputedFontStretch(t *testing.T) {
 		t.Fatalf("computed font-stretch = %q, want 75%%", runs[0].Style.FontStretch)
 	}
 }
+
+
+func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[2:4], 0)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wdth")
+	binary.BigEndian.PutUint32(fvar[20:24], 50<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 100<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 200<<16)
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
+
+	for _, tc := range []struct {
+		stretch string
+		want    float64
+	}{
+		{"75%", 75},
+		{"normal", 100},
+		{"150%", 150},
+		{"ultra-condensed", 50},
+		{"ultra-expanded", 200},
+	} {
+		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: tc.stretch}, nil)
+		if coordinateErr != nil {
+			t.Fatalf("font-stretch %q: %v", tc.stretch, coordinateErr)
+		}
+		if got := coordinates["wdth"]; got != tc.want {
+			t.Errorf("font-stretch %q produced wdth=%v, want %v", tc.stretch, got, tc.want)
+		}
+	}
+	explicit, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%"}, map[string]float64{"wdth": 120})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if explicit["wdth"] != 120 {
+		t.Fatalf("explicit wdth coordinate was overridden: %#v", explicit)
+	}
+}
