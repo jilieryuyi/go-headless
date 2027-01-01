@@ -79577,6 +79577,29 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("parseCSSFontFamilyList() = %#v, want %#v", got, want)
 	}
+
+	escaped := parseCSSFontFamilyList("Example\\, Serif, 'Quoted\\, Family', Example\\2c Serif")
+	escapedWant := []string{"Example, Serif", "Quoted, Family", "Example, Serif"}
+	if !reflect.DeepEqual(escaped, escapedWant) {
+		t.Fatalf("escaped CSS font families = %#v, want %#v", escaped, escapedWant)
+	}
+
+	primary, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := NewSFNTFontSet(primary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set.faces[0].family = "Example, Serif"
+	shaped, err := set.ShapeText("Go", TextStyle{FontFamily: "Example\\, Serif", FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("shape using escaped CSS family: %v", err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != primary {
+		t.Fatalf("escaped CSS family did not select matching face: %+v", shaped.Clusters)
+	}
 }
 
 func TestCSSFontFamilyNamesNormalizeWhitespaceForMatching(t *testing.T) {
