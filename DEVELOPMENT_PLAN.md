@@ -40562,6 +40562,24 @@ go test -p 1 . -run '^TestSFNTFontSetValidatesAndSelectsFallbackFonts$' -count=1
 ```bash
 gofmt -w font_raster.go font_shaper.go font_test.go text_metrics.go text_layout.go display_list.go display_list_test.go
 go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestDisplayListWithTextShaperPreservesGlyphPositioningForPaint)
+
+
+## CSS SFNT family/style/weight matching — 2027-01-01
+
+- [x] Parse validated SFNT name-table family/subfamily records, preferring typographic IDs 16/17 and falling back to legacy IDs 1/2.
+- [x] Extract OS/2 weight class and italic metadata when available.
+- [x] Tokenize comma-separated CSS font-family lists while preserving commas inside quoted family names.
+- [x] Order named family candidates by CSS family-list order, then select the closest requested style and weight; preserve remaining configured faces as ordered fallback candidates.
+- [x] Add regressions for named family matching, regular/bold weight selection, italic face selection, and quoted commas.
+- [ ] Run gofmt and focused name-table, CSS face-selection, mixed-font fallback, shaper, and rasterizer tests locally; inspect root debug logs and correlate the run to the exact source commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. Generic CSS family keywords are retained as fallback tokens but are not mapped to platform-specific generic-family catalogs. Weight matching follows CSS directional ordering for the 400–500 range; font stretch, variable-font wght axis synthesis, font-synthesis, and @font-face registration remain future work.
+
+**Next focused commands:**
+
+```bash
+gofmt -w font.go font_raster.go font_test.go
+go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*)$' -count=1 -v -timeout=180s
 ```
  -count=1 -v -timeout=180s
 ```
