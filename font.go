@@ -120,7 +120,8 @@ func (f *FontContainer) Names() (FontNames, error) {
 	}
 	count := int(binary.BigEndian.Uint16(table[2:4]))
 	stringOffset := int(binary.BigEndian.Uint16(table[4:6]))
-	if count > (len(table)-6)/12 || stringOffset > len(table) {
+	recordsEnd := 6 + count*12
+	if count > (len(table)-6)/12 || stringOffset > len(table) || stringOffset < recordsEnd {
 		return names, errors.New("goheadless: invalid name table directory")
 	}
 	decodeUTF16 := func(raw []byte) (string, error) {
@@ -141,7 +142,8 @@ func (f *FontContainer) Names() (FontNames, error) {
 		}
 		languageTagCount := int(binary.BigEndian.Uint16(table[languageCountOffset : languageCountOffset+2]))
 		languageRecordsStart := languageCountOffset + 2
-		if languageTagCount > (len(table)-languageRecordsStart)/4 {
+		if languageTagCount > (len(table)-languageRecordsStart)/4 ||
+			languageRecordsStart+languageTagCount*4 > stringOffset {
 			return names, errors.New("goheadless: invalid name language-tag directory")
 		}
 		languageTags = make([]string, languageTagCount)
