@@ -1,9 +1,9 @@
 package goheadless
 
 import (
-	"math"
 	"errors"
 	"fmt"
+	"math"
 	"reflect"
 	"strings"
 	"testing"
