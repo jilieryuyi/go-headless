@@ -24,3 +24,12 @@ go test -p 1 . -run '^(TestCSSRelativeFontWeightComputesAgainstInheritedWeight|T
 - [ ] Run gofmt and focused CSS/SFNT tests locally; inspect root `debug*.log` and correlate the result with the exact source commit. Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending. The regression now checks both coordinate derivation and propagation through the actual SFNT font-set shaping path. Root `DEVELOPMENT_PLAN.md` still needs a compact update; previous attempts to replace its multi-megabyte contents failed at the GitHub API transport layer, so this focused development record remains the current progress ledger.
+
+
+## CSS font-weight directional matching regression — 2027-01-01
+
+- [x] Add a regression for CSS weight 450 where both 400 and 500 faces are available; CSS matching must prefer the higher face in the 400–500 interval regardless of registration order.
+- [x] Reuse `font_test.go`; no additional test file.
+- [ ] Run gofmt and the focused weight-matching and relative-weight integration tests locally; inspect root `debug*.log` and correlate results with the exact source commit. Ignore CI results.
+
+**Status:** Regression committed; local validation pending.
