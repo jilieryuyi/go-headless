@@ -647,7 +647,9 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 	families := parseCSSFontFamilyList(style.FontFamily)
 	if len(families) == 0 {
 		indices := make([]int, len(s.fonts))
-		for i := range indices { indices[i] = i }
+		for i := range indices {
+			indices[i] = i
+		}
 		return indices
 	}
 	ordered := make([]int, 0, len(s.fonts))
