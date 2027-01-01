@@ -96,9 +96,9 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 		// visible glyph or consumes its own advance.
 		if i+1 < len(runes) && isUnicodeVariationSelector(runes[i+1]) {
 			// A valid Unicode variation sequence uses the first selector to
-				// choose the glyph. Keep any immediately following selectors in
-				// the same source cluster as Extend characters, but do not treat
-				// them as additional cmap variation sequences.
+			// choose the glyph. Keep any immediately following selectors in
+			// the same source cluster as Extend characters, but do not treat
+			// them as additional cmap variation sequences.
 			variationGlyph, variationErr := s.Font.GlyphIndexForVariation(r, runes[i+1])
 			if variationErr != nil {
 				return ShapedText{}, variationErr
