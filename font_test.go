@@ -81641,6 +81641,29 @@ func TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority(t *testing.T
 	}
 }
 
+	// A preferred family whose unicode-range excludes the current grapheme
+	// must not block the next family in the CSS family list.
+	familyFallback, err := extendSFNTFontSet(nil, []sfntFontRegistration{
+		{Font: regular, Family: "Primary Range Family", Weight: "700", UnicodeRange: "U+0041-005A"},
+		{Font: fallback, Family: "Secondary Range Family", Weight: "400"},
+	})
+	if err != nil {
+		t.Fatalf("register family-list fallback faces: %v", err)
+	}
+	familyStyle := TextStyle{
+		FontFamily: "'Primary Range Family', 'Secondary Range Family'",
+		FontWeight: "700",
+		FontSize: "16px",
+	}
+	shaped, err := familyFallback.ShapeText("g", familyStyle)
+	if err != nil {
+		t.Fatalf("ShapeText with unicode-range family fallback: %v", err)
+	}
+	if len(shaped.Clusters) != 1 || shaped.Clusters[0].Font != fallback {
+		t.Fatalf("family-list fallback selected %+v, want secondary family font %p", shaped.Clusters, fallback)
+	}
+}
+
 func TestSFNTFontSetHonorsCSSFontFamilyListPriority(t *testing.T) {
 	fonts := make([]*FontContainer, 0, 3)
 	for _, data := range [][]byte{goregular.TTF, goitalic.TTF, gobold.TTF} {
