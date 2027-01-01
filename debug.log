@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   b9d390ad7..f8dac9dcc  main       -> origin/main
-Updating b9d390ad7..f8dac9dcc
+   0cbe1cb9f..99b2989b6  main       -> origin/main
+Updating 0cbe1cb9f..99b2989b6
 Fast-forward
- development/2027-01-01-relative-css-font-weight.md |  3 ++-
- font_test.go                                       | 21 +++++++++++++++++++++
- 2 files changed, 23 insertions(+), 1 deletion(-)
+ development/2027-01-01-relative-css-font-weight.md |  9 +++++
+ font_test.go                                       | 38 ++++++++++++++++++++++
+ 2 files changed, 47 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.833s
+ok  	github.com/jilieryuyi/go-headless	36.858s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -66,9 +66,15 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
     --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.00s)
     --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontStretch
---- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.00s)
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.01s)
+=== RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500
+=== RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/400_before_500
+=== RUN   TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/500_before_400
+--- PASS: TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500 (0.00s)
+    --- PASS: TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/400_before_500 (0.00s)
+    --- PASS: TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500/500_before_400 (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontWeightRanges
---- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.01s)
+--- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.02s)
 === RUN   TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors
 --- PASS: TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors (0.00s)
 === RUN   TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace
@@ -90,6 +96,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTFontSetMatchesVariableItalicAndObliqueStyles
 --- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.119s
+ok  	github.com/jilieryuyi/go-headless	0.214s
 
 ===== exit 0 =====
