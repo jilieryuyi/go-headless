@@ -81274,3 +81274,27 @@ func TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCSSFontStretchValueMatchesNonNegativePercentageDomain(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		want  int
+	}{
+		{"0%", 1},
+		{"100.25%", 201},
+		{"2500.25%", 5001},
+		{"semi-condensed", 175},
+		{"ultra-expanded", 400},
+	} {
+		got, ok := cssFontStretchValue(tc.value)
+		if !ok || got != tc.want {
+			t.Errorf("cssFontStretchValue(%q) = (%d, %v), want (%d, true)", tc.value, got, ok, tc.want)
+		}
+	}
+	for _, invalid := range []string{"-1%", "NaN%", "Inf%", "75% 100%", "75", "bogus"} {
+		if got, ok := cssFontStretchValue(invalid); ok {
+			t.Errorf("cssFontStretchValue(%q) = %d, accepted invalid single-value input", invalid, got)
+		}
+	}
+}
