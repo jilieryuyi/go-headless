@@ -79904,8 +79904,8 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 	// The index must fall back to EqualFold so the previous local() behavior
 	// remains intact for names such as long-s ("ſ") and ASCII "s".
 	unicodeFoldSet := &SFNTFontSet{
-		fonts: []*FontContainer{regular},
-		faces: []sfntFaceInfo{{localFamilyName: "ſans"}},
+		fonts:      []*FontContainer{regular},
+		faces:      []sfntFaceInfo{{localFamilyName: "ſans"}},
 		localNames: map[string]int{"ſans": 0},
 	}
 	if got := unicodeFoldSet.localFont("Sans"); got != regular {

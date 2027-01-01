@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   956c415d5..9f31d6920  main       -> origin/main
-Updating 956c415d5..9f31d6920
+   a2d0be126..4d693a1e2  main       -> origin/main
+Updating a2d0be126..4d693a1e2
 Fast-forward
  development/2027-01-01-css-font-src-precedence.md | 10 ++++++++++
- font_test.go                                      | 14 +++++++++++---
- 2 files changed, 21 insertions(+), 3 deletions(-)
+ font_test.go                                      | 12 ++++++++++++
+ 2 files changed, 22 insertions(+)
 
 ===== exit 0 =====
 
@@ -23,8 +23,8 @@ Fast-forward
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
 --- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
 === RUN   TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts
---- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.05s)
+--- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.04s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.570s
+ok  	github.com/jilieryuyi/go-headless	0.475s
 
 ===== exit 0 =====
