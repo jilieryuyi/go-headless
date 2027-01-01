@@ -434,3 +434,16 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Correct the next grapheme test selector: use `TestSFNTGrapheme.*` and `TestSFNTFontSet.*`; the earlier single-character wildcard selector did not match the longer test names.
 - [ ] Re-run the corrected selector and all focused variation tests against the commits above.
 **Follow-up implementation commit:** c65fa4f3fc13d7da95ec0c693d43fefa203853b5.
+
+
+## GVAR raster regression scale correction — 2027-01-01
+
+- [x] Read the latest root `debug.log`; it pulled source revision `ec526750` and confirmed the only failing test was `TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines`.
+- [x] Confirm all structural GVAR, phantom-metric, vertical-origin, and CSS italic/slant tests passed in that run.
+- [x] Trace the raster assertion to a test sensitivity issue: the fixture's outline deltas are only a few design units, while the 100px test scale reduced them below stable pixel coverage/bounds differences.
+- [x] Increase only this regression's font size to 1000px (one design unit per output pixel), and update the shaped advance expectation accordingly. Production rasterization code is unchanged.
+- [ ] Run the exact failing test, grapheme/font-set tests with a reliable regex, the GVAR/variation tests, and the full suite.
+- [ ] Ignore CI results.
+
+**Regression test commit:** 0f5d91562bb02319bfdcc5c78bda1ce7434a9a27.
+**Status:** Test sensitivity adjustment committed; local validation pending.
