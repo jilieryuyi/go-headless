@@ -80383,8 +80383,8 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 	}{
 		{
 			name:  "Tulu-Tigalari repha",
-			input: "\u113d1A",
-			want:  []string{"\u113d1A"},
+			input: "\U000113d1A",
+			want:  []string{"\U000113d1A"},
 		},
 		{
 			name:  "Kawi repha",
@@ -80409,7 +80409,7 @@ func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
 			}
 		})
 	}
-	if !isSFNTGraphemePrepend('\u113d1') {
+	if !isSFNTGraphemePrepend('\U000113d1') {
 		t.Fatal("U+113D1 TULU-TIGALARI REPHA must have GCB=Prepend")
 	}
 	if !isSFNTGraphemePrepend('\U00011f02') {
