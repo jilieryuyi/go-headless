@@ -217,7 +217,24 @@ func (f *FontContainer) Names() (FontNames, error) {
 		raw := table[start : start+length]
 		var decoded string
 		switch platform {
-		case 0, 3:
+		case 0:
+			// Unicode-platform name strings use UTF-16BE. Reserved encoding
+			// IDs are not defined by the OpenType name-table specification.
+			if encodingID > 6 {
+				continue
+			}
+			var err error
+			decoded, err = decodeUTF16(raw)
+			if err != nil {
+				return names, err
+			}
+		case 3:
+			// Windows encoding 0 is the legacy symbol encoding; IDs 2–6
+			// are code-page encodings, not UTF-16. Only Unicode BMP and
+			// UCS-4 records can safely use the UTF-16BE decoder.
+			if encodingID != 1 && encodingID != 10 {
+				continue
+			}
 			var err error
 			decoded, err = decodeUTF16(raw)
 			if err != nil {
