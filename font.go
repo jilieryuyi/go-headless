@@ -105,7 +105,7 @@ type FontNames struct {
 // Names reads typographic family/subfamily names (name IDs 16/17), falling
 // back to legacy IDs 1/2, and the PostScript name (ID 6). It validates all
 // table offsets before decoding.
-func fontNameLanguagePreference(language, format uint16, languageTags []string) (int, error) {
+func fontNameLanguagePreference(platform, language, format uint16, languageTags []string) (int, error) {
 	if format == 1 && language >= 0x8000 {
 		languageTagIndex := int(language - 0x8000)
 		if languageTagIndex >= len(languageTags) {
@@ -122,6 +122,10 @@ func fontNameLanguagePreference(language, format uint16, languageTags []string) 
 			return 4, nil
 		}
 		return 0, nil
+	}
+	// Macintosh name records use language ID 0 for English.
+	if platform == 1 && language == 0 {
+		return 4, nil
 	}
 	// Windows LANGID stores the primary language in the low ten bits.
 	// English regional variants share primary language ID 0x09.
@@ -246,7 +250,7 @@ func (f *FontContainer) Names() (FontNames, error) {
 		// Language preference must outrank platform preference. Prefer US
 		// English when available, but retain other English locales as a
 		// fallback instead of treating them as unrelated languages.
-		languageRank, err := fontNameLanguagePreference(language, format, languageTags)
+		languageRank, err := fontNameLanguagePreference(platform, language, format, languageTags)
 		if err != nil {
 			return names, err
 		}
