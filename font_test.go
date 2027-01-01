@@ -82610,7 +82610,8 @@ func TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag(t *test
 	// A lone UTF-16 surrogate is not a Unicode scalar value and must not be
 	// silently replaced with U+FFFD before the BCP 47 parser sees the tag.
 	malformed := append([]byte(nil), fontData...)
-	binary.BigEndian.PutUint16(malformed[28+stringOffset:], 0xd800)
+	languageTagOffset := 28 + stringOffset + len(encodeUTF16("Famille")) + len(encodeUTF16("Family")) + len(encodeUTF16("Normal")) + len(encodeUTF16("Regular"))
+	binary.BigEndian.PutUint16(malformed[languageTagOffset:], 0xd800)
 	malformedFont, err := ParseFontContainer(malformed)
 	if err != nil {
 		t.Fatalf("ParseFontContainer(malformed language tag): %v", err)
