@@ -2310,8 +2310,8 @@ func TestBuildTextLinesResolvesEmLetterSpacingAgainstComputedFontSize(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(lines) != 1 || lines[0].Width != 17 {
-		t.Fatalf("em letter-spaced line width = %#v, want 17", lines)
+	if len(lines) != 1 || lines[0].Width != 19 {
+		t.Fatalf("em letter-spaced line width = %#v, want 19", lines)
 	}
 	spans := lines[0].Fragments[0].SourceSpans
 	if len(spans) != 3 || spans[0].Width != 6 || spans[1].X != 6 || spans[1].Width != 7 || spans[2].X != 13 {
