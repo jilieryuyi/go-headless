@@ -79195,7 +79195,7 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	if err != nil {
 		t.Fatalf("register combining-mark fallback faces: %v", err)
 	}
-	combining := "A\\u0301"
+	combining := "A\u0301"
 	if clusters := splitSFNTGraphemeClusters(combining); len(clusters) != 1 || clusters[0] != combining {
 		t.Fatalf("base plus combining mark split into separate graphemes: %#v", clusters)
 	}
