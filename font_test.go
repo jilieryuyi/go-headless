@@ -80125,3 +80125,40 @@ func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
 		t.Fatalf("RasterizeShapedText with static fallback face: %v", err)
 	}
 }
+
+
+func TestSFNTVariationCoordinateFilteringPreservesSupportedSubset(t *testing.T) {
+	font, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// This face exposes wdth but not wght, unlike the configured primary face.
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wdth")
+	binary.BigEndian.PutUint32(fvar[20:24], 50<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 100<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 200<<16)
+	binary.BigEndian.PutUint16(fvar[34:36], 256)
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{
+		Offset: uint32(len(font.data) - len(fvar)),
+		Length: uint32(len(fvar)),
+	}
+
+	got, err := sfntVariationCoordinatesForFont(font, map[string]float64{
+		"wght": 650,
+		"wdth": 125,
+	})
+	if err != nil {
+		t.Fatalf("filter variation coordinates: %v", err)
+	}
+	want := map[string]float64{"wdth": 125}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("filtered coordinates = %#v, want %#v", got, want)
+	}
+}
