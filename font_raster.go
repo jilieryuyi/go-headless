@@ -1710,7 +1710,7 @@ func parseSFNTUnicodeRangesWithValidity(value string) ([]sfntUnicodeRange, bool)
 	value = strings.TrimSpace(value)
 	if value == "" {
 		return nil, true
-}
+	}
 	parseHex := func(token string) (uint64, bool) {
 		if len(token) == 0 || len(token) > 6 {
 			return 0, false

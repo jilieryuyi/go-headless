@@ -6,25 +6,29 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e6e0abde8..ce625cac4  main       -> origin/main
-Updating e6e0abde8..ce625cac4
+   a22ddee9e..1ff244ed3  main       -> origin/main
+Updating a22ddee9e..1ff244ed3
 Fast-forward
- font_shaper.go | 7 ++++---
- font_test.go   | 1 +
- 2 files changed, 5 insertions(+), 3 deletions(-)
+ css.go         |  8 +++++++-
+ font_raster.go | 53 ++++++++++++++++++++++++++++++++---------------------
+ font_shaper.go | 25 +++++++++++++++----------
+ font_test.go   | 37 +++++++++++++++++++++++++++++++++++++
+ 4 files changed, 91 insertions(+), 32 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetMatchesCSSStretchBeforeStyle|TestCSSFontFamilyListKeepsQuotedCommas|TestCSSFontStyleDescriptorParsingAndAngleMatching)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go css.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetHonorsCSSUnicodeRange$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
-=== RUN   TestSFNTFontSetMatchesCSSStretchBeforeStyle
---- PASS: TestSFNTFontSetMatchesCSSStretchBeforeStyle (0.00s)
-=== RUN   TestCSSFontStyleDescriptorParsingAndAngleMatching
---- PASS: TestCSSFontStyleDescriptorParsingAndAngleMatching (0.00s)
-=== RUN   TestCSSFontFamilyListKeepsQuotedCommas
---- PASS: TestCSSFontFamilyListKeepsQuotedCommas (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.077s
+ok  	github.com/jilieryuyi/go-headless	0.080s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====

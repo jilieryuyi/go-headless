@@ -79544,8 +79544,8 @@ func TestSFNTFontSetMatchesCSSStretchBeforeStyle(t *testing.T) {
 	set.faces[1].stretchMax = 200
 
 	order := set.fontsForStyle(TextStyle{
-		FontFamily: "Shared Sans",
-		FontStyle:  "italic",
+		FontFamily:  "Shared Sans",
+		FontStyle:   "italic",
 		FontStretch: "100%",
 	})
 	if len(order) != 2 || order[0] != 1 {
