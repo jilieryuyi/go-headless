@@ -51,6 +51,13 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 	if !ok || size <= 0 || math.IsNaN(size) || math.IsInf(size, 0) {
 		return out, errors.New("goheadless: invalid font size")
 	}
+	// CSS font-optical-sizing:auto maps the opsz axis to the computed font
+	// size unless an explicit variation coordinate already controls that axis.
+	// Work on a copy so one ShapeText call cannot mutate a reusable shaper.
+	s.VariationCoordinates, err = automaticOpticalSizingCoordinates(s.Font, s.VariationCoordinates, size, style.FontOpticalSizing)
+	if err != nil {
+		return ShapedText{}, err
+	}
 	m, err := s.Font.Metrics()
 	if err != nil {
 		return out, err
@@ -148,6 +155,38 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 		return ShapedText{}, err
 	}
 	return out, nil
+}
+
+// automaticOpticalSizingCoordinates applies CSS automatic optical sizing to
+// variable fonts that expose the OpenType opsz axis. Explicit caller coordinates
+// take precedence, and the input map is never mutated.
+func automaticOpticalSizingCoordinates(font *FontContainer, coordinates map[string]float64, fontSize float64, setting string) (map[string]float64, error) {
+	if strings.EqualFold(strings.TrimSpace(setting), "none") {
+		return coordinates, nil
+	}
+	if _, explicitlySet := coordinates["opsz"]; explicitlySet {
+		return coordinates, nil
+	}
+	axes, err := font.VariationAxes()
+	if err != nil {
+		return nil, err
+	}
+	hasOpticalSize := false
+	for _, axis := range axes {
+		if axis.Tag == "opsz" {
+			hasOpticalSize = true
+			break
+		}
+	}
+	if !hasOpticalSize {
+		return coordinates, nil
+	}
+	result := make(map[string]float64, len(coordinates)+1)
+	for tag, value := range coordinates {
+		result[tag] = value
+	}
+	result["opsz"] = fontSize
+	return result, nil
 }
 
 // applyOpenTypeContextSubstitutionRule matches the visible glyph sequence and
