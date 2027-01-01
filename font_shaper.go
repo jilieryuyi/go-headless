@@ -1364,9 +1364,16 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 				if variationErr != nil {
 					return nil, variationErr
 				}
-				// cmap format 14 only lists variation sequences that need an
-				// explicit alternate. An absent mapping means the base glyph is
-				// the default presentation, not that the face lacks coverage.
+				// Mongolian free variation selectors are shaping controls and
+				// use the base glyph when no cmap format-14 mapping is present.
+				// Standard and supplementary IVSes require an explicit default
+				// or non-default format-14 mapping; an absent mapping must allow
+				// fallback to a face that supports the requested sequence.
+				mongolianFreeSelector := runes[i+1] >= 0x180b && runes[i+1] <= 0x180d || runes[i+1] == 0x180f
+				if variationGlyph == 0 && !mongolianFreeSelector {
+					covered = false
+					break
+				}
 				if variationGlyph != 0 {
 					glyph = variationGlyph
 				}
