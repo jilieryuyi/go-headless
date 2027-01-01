@@ -210,3 +210,16 @@ Implementation commits:
 - `e7da15bb599a4f230ee5f1612dabe845d678a9c5` — correct the URL fixture in the new test.
 
 **Status:** Implemented; local validation pending.
+
+
+## Unquoted family parser compile correction — 2027-01-01
+
+- [x] Read the only root `debug*.log` file, `debug.log` (blob `11af4c9538be2136aebe16ef300fd5b3693750b2`). It pulled through `f4b7bfa53f0e35eef2bf43178b8282647a57cd5c`; gofmt exited 0, but the focused test build failed because `parseCSSFontFace` bound the parsed name to `family` while the struct literal incorrectly referenced an out-of-scope `decoded`.
+- [x] Correct the struct literal to use the already validated `family` result. No parser validation was relaxed.
+- [x] Confirm the submitted test selector also omitted the newly added `TestCSSFontFaceAcceptsUnquotedFamilyNames`; include it explicitly in the next validation command.
+- [ ] Run gofmt and all focused @font-face parser/descriptor tests against the correction commit, explicitly including unquoted family coverage.
+- [ ] Inspect all root `debug*.log` files after local validation and correlate them to the exact tested source commit. Ignore CI results.
+
+Correction commit: `0adbb98358642273669bbda98c81336929d4eadf`.
+
+**Status:** Compile defect corrected on `main`; local validation pending.
