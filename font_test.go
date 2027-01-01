@@ -79274,6 +79274,47 @@ func TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements(t *testing.T) {
 	}
 }
 
+func TestCSSFontFaceHintsIgnoreFunctionLikeURLText(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		src  string
+		want string
+	}{
+		{
+			name: "tech text inside quoted URL is not a descriptor",
+			src:  `url("/fonts/tech(color-COLRv1).ttf")`,
+		},
+		{
+			name: "format text inside quoted URL is not a descriptor",
+			src:  `url("/fonts/format(woff2).ttf")`,
+		},
+		{
+			name: "actual descriptors after URL are parsed",
+			src:  `url("/fonts/format(woff2)-tech(color-COLRv1).ttf") format("truetype") tech(variations)`,
+			want: "variations",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sources := parseCSSFontFaceSources(tc.src)
+			if len(sources) != 1 {
+				t.Fatalf("parseCSSFontFaceSources returned %d sources, want 1: %#v", len(sources), sources)
+			}
+			if tc.want == "" {
+				if sources[0].Format != "" || len(sources[0].Tech) != 0 {
+					t.Fatalf("URL text was misread as descriptors: format=%q tech=%#v", sources[0].Format, sources[0].Tech)
+				}
+				if !cssFontFaceSourceSupportsSFNT(sources[0]) {
+					t.Fatal("plain SFNT URL was rejected because its path contained function-like text")
+				}
+				return
+			}
+			if sources[0].Format != "truetype" || !reflect.DeepEqual(sources[0].Tech, []string{tc.want}) {
+				t.Fatalf("parsed descriptors = format %q tech %#v, want truetype and %#v", sources[0].Format, sources[0].Tech, []string{tc.want})
+			}
+		})
+	}
+}
+
 func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	baseFont, err := ParseFontContainer(dejavusans.TTF)
 	if err != nil {
