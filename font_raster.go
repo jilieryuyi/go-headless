@@ -660,14 +660,18 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		}
 		font, err := SelectSFNTFont(grapheme, candidates)
 		if err != nil {
-			if !errors.Is(err, errNoSFNTFontCoversText) || len(candidates) == 0 {
+			if !errors.Is(err, errNoSFNTFontCoversText) {
 				return ShapedText{}, fmt.Errorf("goheadless: select font for grapheme %q: %w", grapheme, err)
 			}
-			// CSS font fallback ultimately has a last-resort missing-glyph
-			// presentation. When every eligible downloaded face lacks this
-			// grapheme, shape .notdef from the last eligible face instead of
-			// aborting the entire text run or screenshot.
-			font = candidates[len(candidates)-1]
+			// CSS unicode-range can exclude a grapheme from every registered
+			// face. With no platform font provider available, preserve the text
+			// run and render the last configured face's .notdef glyph instead
+			// of failing the entire layout or screenshot.
+			if len(candidates) > 0 {
+				font = candidates[len(candidates)-1]
+			} else {
+				font = s.fonts[len(s.fonts)-1]
+			}
 		}
 		if len(runs) == 0 || runs[len(runs)-1].font != font {
 			runs = append(runs, fontRun{font: font})
