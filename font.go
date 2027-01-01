@@ -135,8 +135,9 @@ func fontNameLanguagePreference(platform, language, format uint16, languageTags 
 		return 4, nil
 	}
 	// Windows LANGID stores the primary language in the low ten bits.
-	// English regional variants share primary language ID 0x09.
-	if language&0x03ff == 0x0009 {
+	// The same numeric values on Unicode and Macintosh records are not
+	// Windows language identifiers and must not affect their preference.
+	if platform == 3 && language&0x03ff == 0x0009 {
 		if language == 0x0409 {
 			return 8, nil
 		}
