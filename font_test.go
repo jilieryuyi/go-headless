@@ -79226,6 +79226,54 @@ func TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat(t *testing.T) {
 	}
 }
 
+func TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements(t *testing.T) {
+	tests := []struct {
+		name        string
+		src         string
+		wantTech    []string
+		wantSupport bool
+	}{
+		{
+			name:        "variable fonts are supported",
+			src:         `url("variable.ttf") format("truetype") tech(variations)`,
+			wantTech:    []string{"variations"},
+			wantSupport: true,
+		},
+		{
+			name:        "unsupported color technology is skipped",
+			src:         `url("color.woff2") format("woff2", "truetype") tech(color-COLRv1)`,
+			wantTech:    []string{"color-colrv1"},
+			wantSupport: false,
+		},
+		{
+			name:        "one supported technology in hint list",
+			src:         `url("variable.ttf") tech(color-COLRv1, variations)`,
+			wantTech:    []string{"color-colrv1", "variations"},
+			wantSupport: true,
+		},
+		{
+			name:        "unknown technology is not silently ignored",
+			src:         `url("font.ttf") tech(features-aat)`,
+			wantTech:    []string{"features-aat"},
+			wantSupport: false,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sources := parseCSSFontFaceSources(tc.src)
+			if len(sources) != 1 {
+				t.Fatalf("parseCSSFontFaceSources returned %d sources, want 1: %#v", len(sources), sources)
+			}
+			if !reflect.DeepEqual(sources[0].Tech, tc.wantTech) {
+				t.Errorf("technology hints = %#v, want %#v", sources[0].Tech, tc.wantTech)
+			}
+			if got := cssFontFaceSourceSupportsSFNT(sources[0]); got != tc.wantSupport {
+				t.Errorf("cssFontFaceSourceSupportsSFNT = %t, want %t", got, tc.wantSupport)
+			}
+		})
+	}
+}
+
 func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	baseFont, err := ParseFontContainer(dejavusans.TTF)
 	if err != nil {
