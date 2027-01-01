@@ -319,7 +319,7 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 	}
 	for i, registration := range registrations {
 		face := &set.faces[baseCount+i]
-		if family := strings.TrimSpace(registration.Family); family != "" {
+		if family := normalizeCSSFontFamilyName(registration.Family); family != "" {
 			face.family = family
 		}
 		if style, angleMin, angleMax, ok := parseCSSFontStyleDescriptor(registration.Style); ok {
@@ -1832,7 +1832,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 		matches := make([]int, 0)
 		generic := isCSSGenericFontFamily(family)
 		for i, face := range s.faces {
-			if (!generic && strings.EqualFold(face.family, family)) || (generic && face.genericFamily == family) {
+			if (!generic && strings.EqualFold(normalizeCSSFontFamilyName(face.family), normalizeCSSFontFamilyName(family))) || (generic && face.genericFamily == family) {
 				matches = append(matches, i)
 			}
 		}
@@ -1867,6 +1867,10 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 	return ordered
 }
 
+func normalizeCSSFontFamilyName(value string) string {
+	return strings.Join(strings.Fields(strings.TrimSpace(value)), " ")
+}
+
 func parseCSSFontFamilyList(value string) []string {
 	var result []string
 	start := 0
@@ -1891,13 +1895,13 @@ func parseCSSFontFamilyList(value string) []string {
 			continue
 		}
 		if c == ',' {
-			if family := strings.Trim(strings.TrimSpace(value[start:i]), "'\""); family != "" {
+			if family := normalizeCSSFontFamilyName(strings.Trim(strings.TrimSpace(value[start:i]), "'\"")); family != "" {
 				result = append(result, family)
 			}
 			start = i + 1
 		}
 	}
-	if family := strings.Trim(strings.TrimSpace(value[start:]), "'\""); family != "" {
+	if family := normalizeCSSFontFamilyName(strings.Trim(strings.TrimSpace(value[start:]), "'\"")); family != "" {
 		result = append(result, family)
 	}
 	return result
