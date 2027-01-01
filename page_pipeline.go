@@ -1827,8 +1827,11 @@ func fontFaceLocalRegistrations(
 					}
 					info := available.faces[i]
 					fullName := normalizeCSSFontFamilyName(info.family + " " + info.subfamily)
+					names, _ := candidate.Names()
+					postScriptName := normalizeCSSFontFamilyName(names.PostScriptName)
 					if strings.EqualFold(localName, normalizeCSSFontFamilyName(info.family)) ||
-						(fullName != "" && strings.EqualFold(localName, fullName)) {
+						(fullName != "" && strings.EqualFold(localName, fullName)) ||
+						(postScriptName != "" && strings.EqualFold(localName, postScriptName)) {
 						matched = candidate
 						break
 					}

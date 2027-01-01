@@ -95,8 +95,9 @@ func (f *FontContainer) Table(tag string) ([]byte, bool) {
 // FontNames contains the typographic family and subfamily names from the
 // SFNT name table. Empty fields mean the corresponding name was not supplied.
 type FontNames struct {
-	Family    string
-	Subfamily string
+	Family         string
+	Subfamily      string
+	PostScriptName string
 }
 
 // Names reads typographic family/subfamily names (name IDs 16/17), falling
@@ -119,13 +120,13 @@ func (f *FontContainer) Names() (FontNames, error) {
 	if count > (len(table)-6)/12 || stringOffset > len(table) {
 		return names, errors.New("goheadless: invalid name table directory")
 	}
-	best := map[uint16]int{1: -1, 2: -1, 16: -1, 17: -1}
+	best := map[uint16]int{1: -1, 2: -1, 6: -1, 16: -1, 17: -1}
 	values := make(map[uint16]string)
 	for i := 0; i < count; i++ {
 		record := table[6+i*12 : 18+i*12]
 		platform := binary.BigEndian.Uint16(record[0:2])
 		nameID := binary.BigEndian.Uint16(record[6:8])
-		if nameID != 1 && nameID != 2 && nameID != 16 && nameID != 17 {
+		if nameID != 1 && nameID != 2 && nameID != 6 && nameID != 16 && nameID != 17 {
 			continue
 		}
 		length := int(binary.BigEndian.Uint16(record[8:10]))
@@ -181,5 +182,6 @@ func (f *FontContainer) Names() (FontNames, error) {
 	if names.Subfamily == "" {
 		names.Subfamily = values[2]
 	}
+	names.PostScriptName = values[6]
 	return names, nil
 }

@@ -619,3 +619,13 @@ go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfigured
 gofmt -w page_pipeline.go page.go page_pipeline_test.go
 go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts|TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure)$' -count=1 -v -timeout=180s
 ```
+
+
+## PostScript-name matching for configured local() fonts — 2027-01-01
+
+- [x] Extend the SFNT name-table reader to expose PostScript name ID 6 using existing bounds validation and platform/language ranking.
+- [x] Extend configured-font `local()` matching to accept PostScript names while preserving family and family-plus-subfamily matching.
+- [x] Add an end-to-end navigation regression to the existing `page_pipeline_test.go` using Go Regular's `Go-Regular` PostScript name; no new test file or dependency.
+- [ ] Run gofmt and focused SFNT name / local() navigation tests against the exact commit; inspect root `debug.log` and all visible `debug*.log` files and correlate the pulled source SHA. Ignore CI results.
+
+**Status:** Production implementation and regression committed; local validation pending. `local()` remains limited to fonts explicitly configured in the browser's SFNT font set; operating-system font discovery is not included.

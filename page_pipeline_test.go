@@ -28409,6 +28409,12 @@ body { font-family: "Configured Local Alias"; }
 @font-face { font-family: "Local Only Alias"; src: local("Go"); }
 body { font-family: "Local Only Alias"; }
 </style><body>Go</body>`)
+		case "/postscript-local":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><style>
+@font-face { font-family: "PostScript Local Alias"; src: local("Go-Regular"); }
+body { font-family: "PostScript Local Alias"; }
+</style><body>Go</body>`)
 		case "/url-first-success":
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_, _ = io.WriteString(w, `<!doctype html><style>
@@ -28520,5 +28526,20 @@ body { font-family: "URL Then Local Alias"; }
 	}
 	if len(urlFallback.Clusters) == 0 || urlFallback.Clusters[0].Font != font {
 		t.Fatalf("URL-then-local alias selected clusters %+v, want configured local font %p", urlFallback.Clusters, font)
+	}
+
+	if err := page.Navigate(context.Background(), server.URL+"/postscript-local"); err != nil {
+		t.Fatalf("Navigate with PostScript local() name: %v", err)
+	}
+	postScriptSet, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("PostScript-local renderer = %#v, want *SFNTFontSet", page.renderConfig.TextShaper)
+	}
+	postScriptAlias, err := postScriptSet.ShapeText("Go", TextStyle{FontFamily: "PostScript Local Alias", FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText with PostScript local() alias: %v", err)
+	}
+	if len(postScriptAlias.Clusters) == 0 || postScriptAlias.Clusters[0].Font != font {
+		t.Fatalf("PostScript local() alias selected clusters %+v, want configured font %p", postScriptAlias.Clusters, font)
 	}
 }
