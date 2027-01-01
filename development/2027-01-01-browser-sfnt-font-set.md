@@ -321,3 +321,21 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - [ ] Continue with range-valued CSS `@font-face font-stretch` descriptors and variable-axis face matching.
 
 **Status:** CSS-derived `wdth` and `wght` coordinate mapping is locally validated by the focused test. Ignore CI results.
+
+
+## Range-valued CSS @font-face stretch matching — 2027-01-01
+
+- [x] Parse single-value and two-value `font-stretch` descriptors into inclusive CSS stretch bounds, including named stretch keywords and percentage values.
+- [x] Reject malformed ranges, reversed endpoints, more than two values, and unitless numeric descriptor values without replacing the font's intrinsic OS/2 width.
+- [x] Store per-face minimum/maximum stretch bounds and rank a requested width as an exact match whenever it lies inside a registered range; preserve directional fallback outside the range.
+- [x] Keep the existing variable-font `wdth` coordinate path driven by the computed CSS request, so a range descriptor participates in face selection while the actual selected variable font receives the requested axis coordinate.
+- [x] Extend existing `font_test.go` and `css_test.go`; no new test files.
+- [ ] Run gofmt and focused parser, face-selection, and variable-axis tests locally; inspect all root `debug*.log` files and correlate the pulled revision.
+
+**Implementation commits:**
+- `8d855fab3ed982140874f13a63e5524dfa333fad` — range-aware face metadata and matching.
+- `23fe815e52a7d9c694204a5a6c8aafe310a508f1` — require percentage units for numeric range endpoints.
+- `2f967810aefd4e05e47b953235d6ee613affd800` — cover range parsing and face matching.
+- `b2549c981d92026f1ef3ec546d1b18d6b643fe8d` — cover CSS descriptor preservation.
+
+**Status:** IMPLEMENTED; local validation pending. Ignore CI results.
