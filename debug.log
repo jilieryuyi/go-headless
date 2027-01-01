@@ -16,6 +16,6 @@ Already up to date.
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFamily.|TestCSSFontStyle.|TestSFNTFontSet.|TestSFNTGraphemeFallback.|TestSFNTShaper.|TestSFNTRasterizer.|TestFontContainer.|TestLayoutWithTextShaper.)$' -count=1 -v -timeout=180s =====
 testing: warning: no tests to run
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.063s [no tests to run]
+ok  	github.com/jilieryuyi/go-headless	0.061s [no tests to run]
 
 ===== exit 0 =====
