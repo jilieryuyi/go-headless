@@ -91,3 +91,6 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 
 - [x] Apply browser-like Fetch Metadata to font requests (`Sec-Fetch-Dest: font`, `Sec-Fetch-Mode: cors`).
 
+
+- [x] Add a navigation-level regression proving an active inline @font-face triggers exactly one font URL fetch and an invalid optional font does not abort navigation.
+
