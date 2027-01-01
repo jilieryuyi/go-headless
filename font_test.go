@@ -79189,18 +79189,24 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 			t.Errorf("restricted face rejected shaping control in %q", grapheme)
 		}
 	}
- 	for _, control := range []rune{'\u200b', '\u2060', '\u2066', '\u202e', '\ufeff', '\u034f'} {
+	for _, control := range []rune{'\u200b', '\u2060', '\u2066', '\u202e', '\ufeff', '\u034f'} {
 		input := "G" + string(control)
-		if !set.faceAllowedForGrapheme(0, input) && len(splitSFNTGraphemeClusters(input)) == 1 {
+		if !set.faceAllowedForGrapheme(0, input) {
 			t.Errorf("restricted face rejected default-ignorable control in %q", input)
+		}
+		selected, selectErr := SelectSFNTFont(input, []*FontContainer{webFont})
+		if selectErr != nil || selected != webFont {
+			t.Errorf("SelectSFNTFont(%q) = %p, err=%v; want the only candidate", input, selected, selectErr)
 		}
 		shaped, shapeErr := set.ShapeText(input, TextStyle{FontFamily: "Range Face", FontSize: "16px"})
 		if shapeErr != nil {
 			t.Errorf("ShapeText(%q): %v", input, shapeErr)
 			continue
 		}
-		if len(shaped.Clusters) < 2 || shaped.Clusters[0].Font != webFont {
-			t.Errorf("ShapeText(%q) did not retain the range face for its visible base: %+v", input, shaped.Clusters)
+		if len(shaped.Clusters) != 2 || shaped.Clusters[0].Font != webFont ||
+			shaped.Clusters[1].Text != string(control) || shaped.Clusters[1].HasGlyph ||
+			shaped.Clusters[1].Advance != 0 {
+			t.Errorf("ShapeText(%q) did not preserve a zero-glyph control after the visible base: %+v", input, shaped.Clusters)
 		}
 	}
 	for _, tc := range []struct {
