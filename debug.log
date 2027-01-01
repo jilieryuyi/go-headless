@@ -6,12 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c7c0b13af..4c4bce919  main       -> origin/main
-Updating c7c0b13af..4c4bce919
+   e5850a30e..49757a543  main       -> origin/main
+Updating e5850a30e..49757a543
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 12 ++++++++++++
- page_pipeline.go                                  |  2 ++
- 2 files changed, 14 insertions(+)
+ development/2027-01-01-css-font-src-precedence.md | 13 ++++++++
+ page.go                                           | 22 +++++--------
+ page_pipeline.go                                  | 33 +++++++++++++++++++
+ page_pipeline_test.go                             | 40 +++++++++++++++++++++++
+ 4 files changed, 95 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
@@ -32,9 +34,11 @@ Fast-forward
 --- PASS: TestFontFaceRegistrationsPreserveUnicodeRange (0.00s)
 === RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
 --- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
+=== RUN   TestFontFaceResourceNeededSkipsResolvedSourceAlternatives
+--- PASS: TestFontFaceResourceNeededSkipsResolvedSourceAlternatives (0.00s)
 === RUN   TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration
 --- PASS: TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.227s
+ok  	github.com/jilieryuyi/go-headless	0.250s
 
 ===== exit 0 =====
