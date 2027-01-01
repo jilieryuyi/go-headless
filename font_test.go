@@ -81213,6 +81213,72 @@ func TestCSSFontStretchCoordinatePreservesFractionalValues(t *testing.T) {
 	}
 }
 
+func TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+
+	// The CSS @font-face descriptor limits which requests the face represents,
+	// but it must not replace the wider wght range advertised by the font's fvar
+	// table when the selected face is instantiated.
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint32(fvar[20:24], 100<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 400<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 900<<16)
+	binary.BigEndian.PutUint16(fvar[34:36], 256)
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{
+		Offset: uint32(len(font.data) - len(fvar)),
+		Length: uint32(len(fvar)),
+	}
+
+	const family = "Fractional Descriptor Variable"
+	set, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
+		Font: font, Family: family, Weight: "450.5 550.5",
+	}})
+	if err != nil {
+		t.Fatalf("register CSS variable font: %v", err)
+	}
+	face := set.faces[0]
+	if face.weightMinExact != 450.5 || face.weightMaxExact != 550.5 {
+		t.Fatalf("CSS face matching range = %g..%g, want 450.5..550.5", face.weightMinExact, face.weightMaxExact)
+	}
+
+	for _, tc := range []struct {
+		name   string
+		weight string
+		want   float64
+	}{
+		{name: "fractional request inside descriptor", weight: "525.25", want: 525.25},
+		{name: "request below fvar minimum", weight: "50", want: 100},
+		{name: "request above fvar maximum", weight: "950", want: 900},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shaped, shapeErr := set.ShapeText("A", TextStyle{
+				FontFamily: family,
+				FontSize:   "16px",
+				FontWeight: tc.weight,
+			})
+			if shapeErr != nil {
+				t.Fatalf("ShapeText(font-weight:%s): %v", tc.weight, shapeErr)
+			}
+			if len(shaped.Clusters) != 1 {
+				t.Fatalf("ShapeText returned %d clusters, want 1: %+v", len(shaped.Clusters), shaped.Clusters)
+			}
+			if got := shaped.Clusters[0].VariationCoordinates["wght"]; got != tc.want {
+				t.Fatalf("font-weight:%s produced wght=%g, want %g (coordinates: %+v)", tc.weight, got, tc.want, shaped.Clusters[0].VariationCoordinates)
+			}
+		})
+	}
+}
+
 func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
 	variable, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
