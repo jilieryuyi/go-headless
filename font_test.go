@@ -79586,6 +79586,19 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 		t.Fatalf("escaped CSS font families = %#v, want %#v", escaped, escapedWant)
 	}
 
+	for _, malformed := range []struct {
+		input string
+		want  []string
+	}{
+		{input: `Arial, "Broken Family`, want: []string{"Arial"}},
+		{input: `Arial, 'Broken Family`, want: []string{"Arial"}},
+		{input: `Arial, Broken\\`, want: []string{"Arial"}},
+	} {
+		if got := parseCSSFontFamilyList(malformed.input); !reflect.DeepEqual(got, malformed.want) {
+			t.Errorf("parseCSSFontFamilyList(%q) = %#v, want %#v", malformed.input, got, malformed.want)
+		}
+	}
+
 	primary, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
 		t.Fatal(err)
