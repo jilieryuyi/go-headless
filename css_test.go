@@ -32976,3 +32976,41 @@ func TestCSSStylesheetProcessorExposesFontFaces(t *testing.T) {
 		t.Fatalf("stylesheet model font faces = %#v", model.FontFaces)
 	}
 }
+
+
+func TestCSSRelativeFontWeightComputesAgainstInheritedWeight(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		body { font-weight: 400; }
+		#bold { font-weight: bolder; }
+		#lighter { font-weight: lighter; }
+		#middle { font-weight: 500; }
+		#middle-bold { font-weight: bolder; }
+		#middle-light { font-weight: lighter; }
+		#heavy { font-weight: 800; }
+		#heavy-bold { font-weight: bolder; }
+		#heavy-light { font-weight: lighter; }
+		#via-var { --relative-weight: bolder; font-weight: var(--relative-weight); }
+	</style></head><body>
+		<div id="bold"></div><div id="lighter"></div>
+		<section id="middle"><div id="middle-bold"></div><div id="middle-light"></div></section>
+		<section id="heavy"><div id="heavy-bold"></div><div id="heavy-light"></div></section>
+		<div id="via-var"></div>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for selector, want := range map[string]string{
+		"#bold": "700", "#lighter": "100",
+		"#middle": "500", "#middle-bold": "700", "#middle-light": "100",
+		"#heavy": "800", "#heavy-bold": "900", "#heavy-light": "700",
+		"#via-var": "700",
+	} {
+		style, styleErr := doc.ComputedStyle(selector)
+		if styleErr != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, styleErr)
+		}
+		if got, ok := style.Get("font-weight"); !ok || got != want {
+			t.Errorf("ComputedStyle(%q).font-weight = %q (present=%v), want %q", selector, got, ok, want)
+		}
+	}
+}
