@@ -298,7 +298,7 @@ func parseTextIndent(value string, referenceWidth float64, style TextStyle) (flo
 	}
 	if strings.HasSuffix(value, "%") {
 		percent, ok := parseLayoutCSSNumber(strings.TrimSuffix(value, "%"))
-		if !ok {
+		if !ok || fontSize <= 0 {
 			return 0, false
 		}
 		return referenceWidth * percent / 100, true
@@ -338,7 +338,7 @@ func parseTextSpacing(value string, style TextStyle) (float64, bool) {
 			return 0, false
 		}
 		fontSize, ok := layoutLengthValue(style.FontSize)
-		if !ok || fontSize <= 0 {
+		if !ok {
 			return 0, false
 		}
 		spacing := multiplier * fontSize
