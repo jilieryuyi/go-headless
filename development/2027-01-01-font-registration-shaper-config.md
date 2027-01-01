@@ -23,3 +23,17 @@
 - Add a regression to the existing `font_test.go` covering initial registration and subsequent font-set extension.
 
 **Status:** Code and regression test committed to `main`; local validation pending. No CI result is used as acceptance evidence.
+
+
+## Follow-up — keep variation coordinates aligned through fallback rasterization (2027-01-01)
+
+- [x] Confirm the prior shaper-configuration regression, related font-set tests, and full `go test ./...` passed in root `debug.log` at pulled commit `b52713c`.
+- [x] Attach the resolved per-face variation-coordinate map to each shaped SFNT cluster.
+- [x] Make fallback rasterization prefer the cluster's exact variation instance, retaining the existing explicit rasterizer-coordinate and CSS-derived fallback behavior for other shapers.
+- [x] Pass the configured shaper template through `SFNTFontSet.RasterizeShapedText`.
+- [x] Extend the existing registration regression to assert that variation state survives shaping.
+- [ ] Run gofmt and focused SFNT font-set / variable-font tests.
+- [ ] Run the full local Go suite.
+- [ ] Ignore CI results and verify the next root `debug*.log` against the exact pulled commit.
+
+**Status:** Implementation and regression assertion committed; local validation pending.
