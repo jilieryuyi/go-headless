@@ -502,6 +502,27 @@ func TestFormatTextRunsAppliesFullSizeKanaTextTransform(t *testing.T) {
 	}
 }
 
+
+func TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-size-kana"}
+	got := FormatTextRuns([]TextRun{
+		{Text: "ｧ", Style: style, SourceNodeID: 31, SourceStartByte: 4},
+		{Text: "ゃ", Style: style, SourceNodeID: 32, SourceStartByte: 7},
+		{Text: "ヵ", Style: style, SourceNodeID: 33, SourceStartByte: 9},
+	})
+	if len(got) != 1 || got[0].Text != "アやカ" {
+		t.Fatalf("full-size-kana adjacent runs = %#v, want one item with アやカ", got)
+	}
+	want := []InlineTextSourceRange{
+		{SourceNodeID: 31, SourceStartByte: 4, SourceEndByte: 7, TextStartByte: 0, TextEndByte: 3},
+		{SourceNodeID: 32, SourceStartByte: 7, SourceEndByte: 10, TextStartByte: 3, TextEndByte: 6},
+		{SourceNodeID: 33, SourceStartByte: 9, SourceEndByte: 12, TextStartByte: 6, TextEndByte: 9},
+	}
+	if !reflect.DeepEqual(got[0].SourceRanges, want) {
+		t.Fatalf("full-size-kana source mapping = %#v, want %#v", got[0].SourceRanges, want)
+	}
+}
+
 func TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-width"}
 	got := FormatTextRuns([]TextRun{{Text: "A", Style: style, SourceNodeID: 17}})
