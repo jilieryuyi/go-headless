@@ -6,44 +6,28 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ef7d68b49..b7c9afd19  main       -> origin/main
-Updating ef7d68b49..b7c9afd19
+   6fec94a23..4c2788a2d  main       -> origin/main
+Updating 6fec94a23..4c2788a2d
 Fast-forward
- css.go                                          | 166 +++++++++++++++++++++++-
- css_test.go                                     |  55 ++++++++
- development/2027-01-01-browser-sfnt-font-set.md |  24 +++-
- page_pipeline.go                                |  13 +-
- 4 files changed, 249 insertions(+), 9 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go =====
+ css.go                                          |  6 +++---
+ css_test.go                                     | 14 ++++++++++++++
+ development/2027-01-01-browser-sfnt-font-set.md | 16 ++++++++++++++++
+ 3 files changed, 33 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w css.go page_pipeline.go css_test.go =====
-css.go:6349:62: rune literal not terminated
-css.go:6350:3: expected operand, found 'return'
-css.go:6412:59: rune literal not terminated
-css.go:6413:5: expected operand, found 'if'
-css.go:6428:81: rune literal not terminated
-css.go:6429:6: expected boolean expression, found assignment (missing parentheses around composite literal?)
-css.go:6440:4: expected '}', found 'EOF'
 
-===== exit 2 =====
+===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestCSSStylesheetProcessorExposesFontFaces)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\css.go:6349:62: syntax error: unexpected literal ') || family[len(family)-1] != family[0] {, expected )
-.\css.go:6349:105: newline in rune literal
-.\css.go:6350:3: syntax error: unexpected keyword return, expected expression
-.\css.go:6412:59: syntax error: unexpected literal ') && name[len(name)-1] == name[0] {, expected )
-.\css.go:6412:96: newline in rune literal
-.\css.go:6413:5: syntax error: unexpected keyword if, expected expression
-.\css.go:6428:81: syntax error: unexpected literal ') && formatValue[len(formatValue)-1] == formatValue[0] {, expected )
-.\css.go:6428:139: newline in rune literal
-.\css.go:6429:16: syntax error: cannot use assignment format, _ = decodeCSSString(formatValue[1:len(formatValue) - 1]) as value
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestCSSFontFaceExtractionAcceptsSingleQuotedStrings|TestCSSStylesheetProcessorExposesFontFaces)$' -count=1 -v -timeout=180s =====
+=== RUN   TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder
+--- PASS: TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder (0.00s)
+=== RUN   TestCSSFontFaceExtractionAcceptsSingleQuotedStrings
+--- PASS: TestCSSFontFaceExtractionAcceptsSingleQuotedStrings (0.00s)
+=== RUN   TestCSSStylesheetProcessorExposesFontFaces
+--- PASS: TestCSSStylesheetProcessorExposesFontFaces (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.085s
 
-===== exit 1 =====
+===== exit 0 =====

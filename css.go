@@ -1,8 +1,8 @@
 package goheadless
 
 import (
-	"errors"
 	"context"
+	"errors"
 	"math"
 	"math/big"
 	neturl "net/url"
@@ -18,7 +18,7 @@ import (
 
 // ComputedStyle contains the supported, cascaded CSS property values for an element.
 // It is intentionally a small CSS subset, not a complete CSSOM implementation.
-type ComputedStyle struct { values map[string]string }
+type ComputedStyle struct{ values map[string]string }
 
 // Get returns a computed property value and whether it is present.
 func (s ComputedStyle) Get(property string) (string, bool) {
@@ -33,29 +33,76 @@ func (s ComputedStyle) Get(property string) (string, bool) {
 // Properties returns a defensive copy of the computed property map.
 func (s ComputedStyle) Properties() map[string]string {
 	result := make(map[string]string, len(s.values))
-	for key, value := range s.values { result[key] = value }
+	for key, value := range s.values {
+		result[key] = value
+	}
 	return result
 }
 
-type cssDeclaration struct { value string; important bool; order int }
-type cssSelector struct { parts []string; combinators []byte; namespaces map[string]string; defaultNamespace *string }
-type cssRule struct { selectors []cssSelector; declarations map[string]cssDeclaration; order int; media string; supports []string; namespaces map[string]string; defaultNamespace *string; sourceURL *neturl.URL }
+type cssDeclaration struct {
+	value     string
+	important bool
+	order     int
+}
+type cssSelector struct {
+	parts            []string
+	combinators      []byte
+	namespaces       map[string]string
+	defaultNamespace *string
+}
+type cssRule struct {
+	selectors        []cssSelector
+	declarations     map[string]cssDeclaration
+	order            int
+	media            string
+	supports         []string
+	namespaces       map[string]string
+	defaultNamespace *string
+	sourceURL        *neturl.URL
+}
 type cssSpecificity struct {
-	inline int
-	ids int
+	inline  int
+	ids     int
 	classes int
-	types int
+	types   int
 }
 
 func (s cssSpecificity) compare(other cssSpecificity) int {
-	if s.inline != other.inline { if s.inline < other.inline { return -1 }; return 1 }
-	if s.ids != other.ids { if s.ids < other.ids { return -1 }; return 1 }
-	if s.classes != other.classes { if s.classes < other.classes { return -1 }; return 1 }
-	if s.types != other.types { if s.types < other.types { return -1 }; return 1 }
+	if s.inline != other.inline {
+		if s.inline < other.inline {
+			return -1
+		}
+		return 1
+	}
+	if s.ids != other.ids {
+		if s.ids < other.ids {
+			return -1
+		}
+		return 1
+	}
+	if s.classes != other.classes {
+		if s.classes < other.classes {
+			return -1
+		}
+		return 1
+	}
+	if s.types != other.types {
+		if s.types < other.types {
+			return -1
+		}
+		return 1
+	}
 	return 0
 }
 
-type cssCandidate struct { value string; important bool; specificity cssSpecificity; order int; declarationOrder int; sourceURL *neturl.URL }
+type cssCandidate struct {
+	value            string
+	important        bool
+	specificity      cssSpecificity
+	order            int
+	declarationOrder int
+	sourceURL        *neturl.URL
+}
 
 // initialCSSValues contains initial values for the CSS properties whose
 // defaults are modeled by this package. Unknown properties remain absent.
@@ -82,7 +129,7 @@ var inheritedCSSProperties = map[string]bool{
 func isInheritedCSSProperty(property string) bool {
 	// Custom properties inherit by default, unlike most ordinary CSS
 	// properties. Their guaranteed-invalid initial value is represented by
-		// absence from the computed-style map.
+	// absence from the computed-style map.
 	return inheritedCSSProperties[property] || strings.HasPrefix(property, "--")
 }
 
@@ -91,32 +138,49 @@ func isInheritedCSSProperty(property string) bool {
 // Because Document has no viewport, viewport-dependent @media rules are excluded;
 // use Layout with explicit viewport dimensions to evaluate those rules.
 func (d *Document) ComputedStyle(selector string) (ComputedStyle, error) {
-	if d == nil || d.root == nil { return ComputedStyle{}, errors.New("goheadless: document is not initialized") }
+	if d == nil || d.root == nil {
+		return ComputedStyle{}, errors.New("goheadless: document is not initialized")
+	}
 	node := findCSSMatch(d.root, trimCSSWhitespace(selector))
-	if node == nil { return ComputedStyle{}, errors.New("goheadless: selector did not match an element") }
+	if node == nil {
+		return ComputedStyle{}, errors.New("goheadless: selector did not match an element")
+	}
 	return ComputedStyle{values: computeNodeStyle(node, collectCSSRules(d))}, nil
 }
 
 func findCSSMatch(root *xhtml.Node, selector string) *xhtml.Node {
-	if selector == "" { return nil }
+	if selector == "" {
+		return nil
+	}
 	selectors, valid := parseCSSUnforgivingSelectorList(selector)
-	if !valid { return nil }
+	if !valid {
+		return nil
+	}
 	var found *xhtml.Node
 	walk(root, func(node *xhtml.Node) {
-		if found != nil || node.Type != xhtml.ElementNode { return }
+		if found != nil || node.Type != xhtml.ElementNode {
+			return
+		}
 		for _, candidate := range selectors {
-			if candidate.matches(node) { found = node; return }
+			if candidate.matches(node) {
+				found = node
+				return
+			}
 		}
 	})
 	return found
 }
 
 func collectCSSRules(document *Document, viewport ...int) []cssRule {
-	if document == nil || document.root == nil { return nil }
+	if document == nil || document.root == nil {
+		return nil
+	}
 	var rules []cssRule
 	externalSources, parsedStylesheets, stylesheetBaseURLs := document.stylesheetResourcesSnapshot()
 	walk(document.root, func(node *xhtml.Node) {
-		if node.Type != xhtml.ElementNode || isInsideHTMLTemplate(node) { return }
+		if node.Type != xhtml.ElementNode || isInsideHTMLTemplate(node) {
+			return
+		}
 		switch node.Data {
 		case "style":
 			if parsed, ok := parsedStylesheets[node]; ok {
@@ -127,7 +191,9 @@ func collectCSSRules(document *Document, viewport ...int) []cssRule {
 			} else {
 				var source strings.Builder
 				for child := node.FirstChild; child != nil; child = child.NextSibling {
-					if child.Type == xhtml.TextNode { source.WriteString(child.Data) }
+					if child.Type == xhtml.TextNode {
+						source.WriteString(child.Data)
+					}
 				}
 				rules = append(rules, parseCSS(source.String(), len(rules))...)
 			}
@@ -143,7 +209,9 @@ func collectCSSRules(document *Document, viewport ...int) []cssRule {
 				}
 			} else if source, ok := externalSources[node]; ok {
 				parsedRules := parseCSS(source, len(rules))
-				for index := range parsedRules { parsedRules[index].sourceURL = cloneURL(baseURL) }
+				for index := range parsedRules {
+					parsedRules[index].sourceURL = cloneURL(baseURL)
+				}
 				rules = append(rules, parsedRules...)
 			}
 		}
@@ -274,15 +342,27 @@ func hasCSSSupportsOuterParens(condition string) bool {
 				i++
 				continue
 			}
-			if ch == quote { quote = 0 }
+			if ch == quote {
+				quote = 0
+			}
 			continue
 		}
-		if ch == 92 { i++; continue }
-		if ch == 34 || ch == 39 { quote = ch; continue }
-		if ch == '(' { depth++ }
+		if ch == 92 {
+			i++
+			continue
+		}
+		if ch == 34 || ch == 39 {
+			quote = ch
+			continue
+		}
+		if ch == '(' {
+			depth++
+		}
 		if ch == ')' {
 			depth--
-			if depth < 0 || (depth == 0 && i != len(condition)-1) { return false }
+			if depth < 0 || (depth == 0 && i != len(condition)-1) {
+				return false
+			}
 		}
 	}
 	return depth == 0 && quote == 0
@@ -298,16 +378,32 @@ func splitCSSSupportsBoolean(condition, operator string) (parts []string, found,
 	for i := 0; i < len(condition); i++ {
 		ch := condition[i]
 		if quote != 0 {
-			if ch == '\\' { i++; continue }
-			if ch == quote { quote = 0 }
+			if ch == '\\' {
+				i++
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
 			continue
 		}
-		if ch == 92 { i++; continue }
-		if ch == 34 || ch == 39 { quote = ch; continue }
-		if ch == '(' { depth++; continue }
+		if ch == 92 {
+			i++
+			continue
+		}
+		if ch == 34 || ch == 39 {
+			quote = ch
+			continue
+		}
+		if ch == '(' {
+			depth++
+			continue
+		}
 		if ch == ')' {
 			depth--
-			if depth < 0 { return nil, false, false }
+			if depth < 0 {
+				return nil, false, false
+			}
 			continue
 		}
 		if depth != 0 || !isCSSWhitespace(ch) || i+len(operator)+1 > len(condition) {
@@ -319,16 +415,24 @@ func splitCSSSupportsBoolean(condition, operator string) (parts []string, found,
 			continue
 		}
 		part := trimCSSWhitespace(condition[start:i])
-		if part == "" { return nil, true, false }
+		if part == "" {
+			return nil, true, false
+		}
 		parts = append(parts, part)
 		found = true
 		start = end
 		i = end - 1
 	}
-	if depth != 0 || quote != 0 { return nil, found, false }
-	if !found { return nil, false, true }
+	if depth != 0 || quote != 0 {
+		return nil, found, false
+	}
+	if !found {
+		return nil, false, true
+	}
 	last := trimCSSWhitespace(condition[start:])
-	if last == "" { return nil, true, false }
+	if last == "" {
+		return nil, true, false
+	}
 	parts = append(parts, last)
 	return parts, true, true
 }
@@ -398,7 +502,9 @@ func isCSSSupportsKnownProperty(property string) bool {
 type cssStylesheetProcessor struct{}
 
 func (cssStylesheetProcessor) ParseStylesheet(ctx context.Context, source string, href *neturl.URL) (*StylesheetModel, error) {
-	if err := ctx.Err(); err != nil { return nil, err }
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return &StylesheetModel{
 		Href: cloneURL(href), Source: source,
 		Imports: parseCSSImportPrelude(source), FontFaces: parseCSSFontFaces(source), rules: parseCSS(source, 0),
@@ -411,51 +517,93 @@ func parseCSSImportPrelude(source string) []CSSImport {
 	var imports []CSSImport
 	for len(source) > 0 {
 		for len(source) > 0 {
-			if isCSSWhitespace(source[0]) { source = source[1:]; continue }
-			if next, comment := skipCSSComment(source, 0); comment { source = source[next:]; continue }
+			if isCSSWhitespace(source[0]) {
+				source = source[1:]
+				continue
+			}
+			if next, comment := skipCSSComment(source, 0); comment {
+				source = source[next:]
+				continue
+			}
 			break
 		}
-		if !strings.HasPrefix(source, "@") { break }
+		if !strings.HasPrefix(source, "@") {
+			break
+		}
 		end := findCSSStatementEnd(source)
-		if end < 0 { break }
+		if end < 0 {
+			break
+		}
 		statement := trimCSSWhitespaceAndBoundaryComments(source[:end])
 		source = source[end+1:]
 		name, nameEnd := cssAtRuleNameToken(statement)
-		if name == "charset" { continue }
-		if name != "import" { break }
+		if name == "charset" {
+			continue
+		}
+		if name != "import" {
+			break
+		}
 		value := trimCSSWhitespace(statement[nameEnd:])
 		var rawURL, media string
 		if strings.HasPrefix(strings.ToLower(value), "url(") {
 			value = trimCSSWhitespace(value[4:])
 			close := cssImportURLClose(value)
-			if close < 0 { continue }
+			if close < 0 {
+				continue
+			}
 			rawURL = strings.TrimSpace(value[:close])
 			media = trimCSSWhitespace(value[close+1:])
-			if strings.HasPrefix(media, ")") { media = trimCSSWhitespace(media[1:]) }
+			if strings.HasPrefix(media, ")") {
+				media = trimCSSWhitespace(media[1:])
+			}
 			if strings.HasPrefix(rawURL, "\"") || strings.HasPrefix(rawURL, "'") {
-				if len(rawURL) < 2 || rawURL[len(rawURL)-1] != rawURL[0] { continue }
-				decoded, ok := decodeCSSString(rawURL[1:len(rawURL)-1])
-				if !ok { continue }
+				if len(rawURL) < 2 || rawURL[len(rawURL)-1] != rawURL[0] {
+					continue
+				}
+				decoded, ok := decodeCSSString(rawURL[1 : len(rawURL)-1])
+				if !ok {
+					continue
+				}
 				rawURL = decoded
 			} else {
 				decoded, ok := decodeCSSURLToken(rawURL)
-				if !ok { continue }
+				if !ok {
+					continue
+				}
 				rawURL = decoded
 			}
 		} else if len(value) > 0 && (value[0] == '"' || value[0] == '\'') {
 			quote := value[0]
 			close := -1
 			for i := 1; i < len(value); i++ {
-				if value[i] == '\\' { next := consumeCSSEscape(value, i); if next <= i+1 { break }; i = next-1; continue }
-				if value[i] == quote { close = i; break }
+				if value[i] == '\\' {
+					next := consumeCSSEscape(value, i)
+					if next <= i+1 {
+						break
+					}
+					i = next - 1
+					continue
+				}
+				if value[i] == quote {
+					close = i
+					break
+				}
 			}
-			if close < 0 { continue }
+			if close < 0 {
+				continue
+			}
 			decoded, ok := decodeCSSString(value[1:close])
-			if !ok { continue }
+			if !ok {
+				continue
+			}
 			rawURL = decoded
 			media = trimCSSWhitespace(value[close+1:])
-		} else { continue }
-		if strings.TrimSpace(rawURL) == "" { continue }
+		} else {
+			continue
+		}
+		if strings.TrimSpace(rawURL) == "" {
+			continue
+		}
 		imports = append(imports, CSSImport{URL: rawURL, Media: media})
 	}
 	return imports
@@ -470,7 +618,9 @@ func parseCSSImageURLs(value string) []string {
 	var urls []string
 	for i := 0; i < len(value); {
 		if next, comment := skipCSSComment(value, i); comment {
-			if next <= i { break }
+			if next <= i {
+				break
+			}
 			i = next
 			continue
 		}
@@ -480,18 +630,26 @@ func parseCSSImageURLs(value string) []string {
 			for i < len(value) {
 				if value[i] == '\\' {
 					next := consumeCSSEscape(value, i)
-					if next <= i+1 { i = len(value); break }
+					if next <= i+1 {
+						i = len(value)
+						break
+					}
 					i = next
 					continue
 				}
-				if value[i] == quote { i++; break }
+				if value[i] == quote {
+					i++
+					break
+				}
 				i++
 			}
 			continue
 		}
 		if value[i] == '\\' {
 			next := consumeCSSEscape(value, i)
-			if next <= i+1 { break }
+			if next <= i+1 {
+				break
+			}
 			i = next
 			continue
 		}
@@ -503,29 +661,44 @@ func parseCSSImageURLs(value string) []string {
 		for i < len(value) && (isCSSNameChar(rune(value[i])) || value[i] == '-' || value[i] == '\\') {
 			if value[i] == '\\' {
 				next := consumeCSSEscape(value, i)
-				if next <= i+1 { i = len(value); break }
+				if next <= i+1 {
+					i = len(value)
+					break
+				}
 				i = next
 			} else {
 				i++
 			}
 		}
-		if i > len(value) { break }
+		if i > len(value) {
+			break
+		}
 		name, ok := decodeCSSIdentifier(value[start:i])
-		if !ok || !strings.EqualFold(name, "url") { continue }
+		if !ok || !strings.EqualFold(name, "url") {
+			continue
+		}
 		open := i
-		for open < len(value) && isCSSWhitespace(value[open]) { open++ }
-		if open >= len(value) || value[open] != '(' { continue }
+		for open < len(value) && isCSSWhitespace(value[open]) {
+			open++
+		}
+		if open >= len(value) || value[open] != '(' {
+			continue
+		}
 		close := cssImportURLClose(value[open+1:])
-		if close < 0 { break }
+		if close < 0 {
+			break
+		}
 		raw := trimCSSWhitespace(value[open+1 : open+1+close])
 		var decoded string
 		valid := false
 		if len(raw) >= 2 && (raw[0] == '"' || raw[0] == '\'') && raw[len(raw)-1] == raw[0] {
-			decoded, valid = decodeCSSString(raw[1:len(raw)-1])
+			decoded, valid = decodeCSSString(raw[1 : len(raw)-1])
 		} else if raw != "" {
 			decoded, valid = decodeCSSURLToken(raw)
 		}
-		if valid && decoded != "" { urls = append(urls, decoded) }
+		if valid && decoded != "" {
+			urls = append(urls, decoded)
+		}
 		i = open + 1 + close + 1
 	}
 	return urls
@@ -535,10 +708,27 @@ func cssImportURLClose(source string) int {
 	var quote byte
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
-		if ch == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 { return -1 }; i = next-1; continue }
-		if quote != 0 { if ch == quote { quote = 0 }; continue }
-		if ch == '"' || ch == '\'' { quote = ch; continue }
-		if ch == ')' { return i }
+		if ch == '\\' {
+			next := consumeCSSEscape(source, i)
+			if next <= i+1 {
+				return -1
+			}
+			i = next - 1
+			continue
+		}
+		if quote != 0 {
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
+		if ch == ')' {
+			return i
+		}
 	}
 	return -1
 }
@@ -601,13 +791,19 @@ func parseCSSWithConditions(source string, baseOrder int, activeMedia string, ac
 			}
 			continue
 		}
-		if open < 0 { break }
+		if open < 0 {
+			break
+		}
 		header := trimCSSWhitespace(stripCSSComments(source[:open]))
 		close := findCSSBlockEnd(source, open)
-		if close < 0 { break }
+		if close < 0 {
+			break
+		}
 		body := stripCSSComments(source[open+1 : close])
 		source = source[close+1:]
-		if header == "" { continue }
+		if header == "" {
+			continue
+		}
 		if strings.HasPrefix(header, "@") {
 			charsetPrelude = false
 			importPrelude = false
@@ -637,11 +833,18 @@ func parseCSSWithConditions(source string, baseOrder int, activeMedia string, ac
 		namespacePrelude = false
 		selectors, validSelectorList := parseCSSUnforgivingSelectorList(header)
 		declarations := parseCSSDeclarationsWithoutCommentRemoval(body)
-		if !validSelectorList || len(declarations) == 0 { continue }
+		if !validSelectorList || len(declarations) == 0 {
+			continue
+		}
 		bindings := make(map[string]string, len(namespaces))
-		for prefix, uri := range namespaces { bindings[prefix] = uri }
+		for prefix, uri := range namespaces {
+			bindings[prefix] = uri
+		}
 		var defaultBinding *string
-		if defaultNamespace != nil { value := *defaultNamespace; defaultBinding = &value }
+		if defaultNamespace != nil {
+			value := *defaultNamespace
+			defaultBinding = &value
+		}
 		for index := range selectors {
 			selectors[index].namespaces = bindings
 			selectors[index].defaultNamespace = defaultBinding
@@ -651,7 +854,6 @@ func parseCSSWithConditions(source string, baseOrder int, activeMedia string, ac
 	}
 	return rules
 }
-
 
 // combineCSSMediaConditions computes the intersection of a parent and nested
 // @media query list. Each comma-separated alternative in one list is paired
@@ -742,48 +944,72 @@ func findCSSStatementEnd(source string) int {
 		ch := source[i]
 		if ch == 92 {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return -1 }
+			if next <= i+1 || next > len(source) {
+				return -1
+			}
 			i = next - 1
 			continue
 		}
 		if quote != 0 {
-			if ch == quote { quote = 0 }
+			if ch == quote {
+				quote = 0
+			}
 			continue
 		}
 		if next, comment := skipCSSComment(source, i); comment {
 			i = next - 1
 			continue
 		}
-		if ch == 34 || ch == 39 { quote = ch; continue }
+		if ch == 34 || ch == 39 {
+			quote = ch
+			continue
+		}
 		switch ch {
-		case 40, 91: stack = append(stack, ch)
+		case 40, 91:
+			stack = append(stack, ch)
 		case 41, 93:
-			if len(stack) > 0 { stack = stack[:len(stack)-1] }
+			if len(stack) > 0 {
+				stack = stack[:len(stack)-1]
+			}
 		case 59:
-			if len(stack) == 0 { return i }
+			if len(stack) == 0 {
+				return i
+			}
 		}
 	}
 	return -1
 }
 
 func cssAtRuleNameToken(statement string) (name string, end int) {
-	if len(statement) < 2 || statement[0] != '@' { return "", 0 }
+	if len(statement) < 2 || statement[0] != '@' {
+		return "", 0
+	}
 	end = 1
 	for end < len(statement) {
 		if statement[end] == '\\' {
 			next := consumeCSSEscape(statement, end)
-			if next <= end+1 { return "", 0 }
+			if next <= end+1 {
+				return "", 0
+			}
 			end = next
 			continue
 		}
 		r, size := utf8.DecodeRuneInString(statement[end:])
-		if r == utf8.RuneError && size == 1 { return "", 0 }
-		if !isCSSNameChar(r) && r != '-' { break }
+		if r == utf8.RuneError && size == 1 {
+			return "", 0
+		}
+		if !isCSSNameChar(r) && r != '-' {
+			break
+		}
 		end += size
 	}
-	if end == 1 { return "", 0 }
+	if end == 1 {
+		return "", 0
+	}
 	decoded, ok := decodeCSSIdentifier(statement[1:end])
-	if !ok { return "", 0 }
+	if !ok {
+		return "", 0
+	}
 	return asciiLower(decoded), end
 }
 
@@ -931,12 +1157,16 @@ func decodeCSSNamespaceQuotedURI(source string, quote byte) (string, bool) {
 
 func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, ok bool) {
 	name, keywordEnd := cssAtRuleNameToken(statement)
-	if name != "namespace" { return "", "", false, false }
+	if name != "namespace" {
+		return "", "", false, false
+	}
 	rest := trimCSSWhitespace(statement[keywordEnd:])
 	if strings.HasSuffix(rest, ";") {
 		rest = trimCSSWhitespace(rest[:len(rest)-1])
 	}
-	if rest == "" { return "", "", false, false }
+	if rest == "" {
+		return "", "", false, false
+	}
 	functionEnd, isFunctionName := consumeCSSNameToken(rest)
 	functionName := ""
 	if isFunctionName {
@@ -945,9 +1175,13 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 	isURLFunction := isFunctionName && asciiLower(functionName) == "url" && functionEnd < len(rest) && rest[functionEnd] == '('
 	if rest[0] != 34 && rest[0] != 39 && !isURLFunction {
 		end, valid := consumeCSSNamespacePrefixToken(rest)
-		if !valid { return "", "", false, false }
+		if !valid {
+			return "", "", false, false
+		}
 		prefix, valid = decodeCSSIdentifier(rest[:end])
-		if !valid { return "", "", false, false }
+		if !valid {
+			return "", "", false, false
+		}
 		rest = trimCSSWhitespace(rest[end:])
 	} else {
 		isDefault = true
@@ -958,7 +1192,7 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 		functionName, isFunctionName = decodeCSSIdentifier(rest[:functionEnd])
 	}
 	if isFunctionName && asciiLower(functionName) == "url" && functionEnd < len(rest) && rest[functionEnd] == '(' && strings.HasSuffix(rest, ")") {
-		value := trimCSSWhitespace(rest[functionEnd+1:len(rest)-1])
+		value := trimCSSWhitespace(rest[functionEnd+1 : len(rest)-1])
 		if len(value) >= 2 && (value[0] == 34 || value[0] == 39) && value[len(value)-1] == value[0] {
 			uri, ok = decodeCSSNamespaceQuotedURI(value[1:len(value)-1], value[0])
 		} else {
@@ -969,7 +1203,9 @@ func parseCSSNamespaceAtRule(statement string) (prefix, uri string, isDefault, o
 		}
 		return prefix, uri, isDefault, ok
 	}
-	if len(rest) < 2 || (rest[0] != 34 && rest[0] != 39) || rest[len(rest)-1] != rest[0] { return "", "", false, false }
+	if len(rest) < 2 || (rest[0] != 34 && rest[0] != 39) || rest[len(rest)-1] != rest[0] {
+		return "", "", false, false
+	}
 	uri, ok = decodeCSSNamespaceQuotedURI(rest[1:len(rest)-1], rest[0])
 	return prefix, uri, isDefault, ok
 }
@@ -1111,7 +1347,7 @@ func stripCSSComments(source string) string {
 			result.WriteByte(ch)
 			if ch == '\\' {
 				next := consumeCSSEscape(source, i)
-				result.WriteString(source[i+1:next])
+				result.WriteString(source[i+1 : next])
 				i = next - 1
 			} else if ch == quote {
 				quote = 0
@@ -1125,7 +1361,7 @@ func stripCSSComments(source string) string {
 		if ch == '\\' {
 			result.WriteByte(ch)
 			next := consumeCSSEscape(source, i)
-			result.WriteString(source[i+1:next])
+			result.WriteString(source[i+1 : next])
 			i = next - 1
 			continue
 		}
@@ -1136,7 +1372,9 @@ func stripCSSComments(source string) string {
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
-			if end < 0 { break }
+			if end < 0 {
+				break
+			}
 			i += end + 3
 			// CSS comments are removed; they do not synthesize whitespace.
 			// Any surrounding whitespace already exists in source and is preserved.
@@ -1146,7 +1384,6 @@ func stripCSSComments(source string) string {
 	}
 	return result.String()
 }
-
 
 func validCSSPropertyName(property string) bool {
 	decoded, ok := decodeCSSIdentifier(property)
@@ -1161,21 +1398,31 @@ func validDecodedCSSPropertyName(property string) bool {
 		return false
 	}
 	if strings.HasPrefix(property, "--") {
-		if len(property) == 2 { return false }
+		if len(property) == 2 {
+			return false
+		}
 		for _, r := range property[2:] {
-			if !isCSSNameChar(r) { return false }
+			if !isCSSNameChar(r) {
+				return false
+			}
 		}
 		return true
 	}
 	name := property
 	if name[0] == '-' {
 		name = name[1:]
-		if name == "" { return false }
+		if name == "" {
+			return false
+		}
 	}
 	first, firstSize := utf8.DecodeRuneInString(name)
-	if !isCSSNameStart(first) { return false }
+	if !isCSSNameStart(first) {
+		return false
+	}
 	for _, r := range name[firstSize:] {
-		if !isCSSNameChar(r) { return false }
+		if !isCSSNameChar(r) {
+			return false
+		}
 	}
 	return true
 }
@@ -1189,29 +1436,47 @@ func decodeCSSIdentifier(source string) (string, bool) {
 	for i := 0; i < len(source); {
 		if source[i] != '\\' {
 			r, size := utf8.DecodeRuneInString(source[i:])
-			if r == utf8.RuneError && size == 1 { return "", false }
+			if r == utf8.RuneError && size == 1 {
+				return "", false
+			}
 			result.WriteRune(r)
 			i += size
 			continue
 		}
 		i++
-		if i >= len(source) { return "", false }
-		if source[i] == '\n' || source[i] == '\r' || source[i] == '\f' { return "", false }
+		if i >= len(source) {
+			return "", false
+		}
+		if source[i] == '\n' || source[i] == '\r' || source[i] == '\f' {
+			return "", false
+		}
 		if isCSSHexDigit(source[i]) {
 			start := i
-			for i < len(source) && i-start < 6 && isCSSHexDigit(source[i]) { i++ }
+			for i < len(source) && i-start < 6 && isCSSHexDigit(source[i]) {
+				i++
+			}
 			value, err := strconv.ParseUint(source[start:i], 16, 32)
-			if err != nil { return "", false }
+			if err != nil {
+				return "", false
+			}
 			if i < len(source) && (source[i] == ' ' || source[i] == '\t' || source[i] == '\n' || source[i] == '\r' || source[i] == '\f') {
-				if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' { i += 2 } else { i++ }
+				if source[i] == '\r' && i+1 < len(source) && source[i+1] == '\n' {
+					i += 2
+				} else {
+					i++
+				}
 			}
 			r := rune(value)
-			if r == 0 || r > utf8.MaxRune || r >= 0xD800 && r <= 0xDFFF { r = utf8.RuneError }
+			if r == 0 || r > utf8.MaxRune || r >= 0xD800 && r <= 0xDFFF {
+				r = utf8.RuneError
+			}
 			result.WriteRune(r)
 			continue
 		}
 		r, size := utf8.DecodeRuneInString(source[i:])
-		if r == utf8.RuneError && size == 1 { return "", false }
+		if r == utf8.RuneError && size == 1 {
+			return "", false
+		}
 		result.WriteRune(r)
 		i += size
 	}
@@ -1249,8 +1514,8 @@ func isCSSWhitespace(ch byte) bool {
 	return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\f'
 }
 
- // validCSSDeclarationValue checks structural token boundaries only; it does
- // not validate property-specific grammars or compute CSS values.
+// validCSSDeclarationValue checks structural token boundaries only; it does
+// not validate property-specific grammars or compute CSS values.
 func validCSSDeclarationValue(source string) bool {
 	return validCSSDeclarationValueForProperty(source, false)
 }
@@ -1268,27 +1533,41 @@ func validCSSDeclarationValueForProperty(source string, customProperty bool) boo
 				return false
 			}
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return false }
-			if quote == 0 && (source[i+1] == '\n' || source[i+1] == '\r' || source[i+1] == '\f') { return false }
+			if next <= i+1 || next > len(source) {
+				return false
+			}
+			if quote == 0 && (source[i+1] == '\n' || source[i+1] == '\r' || source[i+1] == '\f') {
+				return false
+			}
 			i = next - 1
 			continue
 		}
 		if quote != 0 {
-			if ch == quote { quote = 0
+			if ch == quote {
+				quote = 0
 			} else if ch == '\n' || ch == '\r' || ch == '\f' {
-				if !customProperty { return false }
+				if !customProperty {
+					return false
+				}
 				quote = 0
 			}
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
 		switch ch {
 		case '(', '[', '{':
 			components = append(components, ch)
 		case ')', ']', '}':
-			if len(components) == 0 { return false }
+			if len(components) == 0 {
+				return false
+			}
 			open := components[len(components)-1]
-			if ch == ')' && open != '(' || ch == ']' && open != '[' || ch == '}' && open != '{' { return false }
+			if ch == ')' && open != '(' || ch == ']' && open != '[' || ch == '}' && open != '{' {
+				return false
+			}
 			components = components[:len(components)-1]
 		}
 	}
@@ -1297,7 +1576,6 @@ func validCSSDeclarationValueForProperty(source string, customProperty bool) boo
 	// enclosing use-site fallback can recover; ordinary declarations stay strict.
 	return (quote == 0 || customProperty) && len(components) == 0
 }
-
 
 func isCSSHexDigit(ch byte) bool {
 	return ch >= '0' && ch <= '9' || ch >= 'a' && ch <= 'f' || ch >= 'A' && ch <= 'F'
@@ -1323,14 +1601,18 @@ func parseCSSDeclarationsWithoutCommentRemoval(source string) map[string]cssDecl
 	result := make(map[string]cssDeclaration)
 	for declarationOrder, item := range splitCSS(source, ';') {
 		colon := findCSSDeclarationColon(item)
-		if colon < 1 { continue }
+		if colon < 1 {
+			continue
+		}
 		rawProperty := trimCSSWhitespace(item[:colon])
 		property, decoded := decodeCSSIdentifier(rawProperty)
 		if !strings.HasPrefix(property, "--") {
 			property = asciiLower(property)
 		}
 		value := trimCSSWhitespace(item[colon+1:])
-		if !decoded || !validDecodedCSSPropertyName(property) || value == "" && !strings.HasPrefix(property, "--") { continue }
+		if !decoded || !validDecodedCSSPropertyName(property) || value == "" && !strings.HasPrefix(property, "--") {
+			continue
+		}
 		important := false
 		if index := findCSSImportantSuffix(value); index >= 0 {
 			value, important = trimCSSWhitespace(value[:index]), true
@@ -1365,11 +1647,21 @@ func findCSSImportantSuffix(value string) int {
 	for i := 0; i < len(value); i++ {
 		ch := value[i]
 		if quote != 0 {
-			if ch == '\\' { i = consumeCSSEscape(value, i) - 1 } else if ch == quote { quote = 0 }
+			if ch == '\\' {
+				i = consumeCSSEscape(value, i) - 1
+			} else if ch == quote {
+				quote = 0
+			}
 			continue
 		}
-		if ch == '\\' { i = consumeCSSEscape(value, i) - 1; continue }
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '\\' {
+			i = consumeCSSEscape(value, i) - 1
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
 		switch ch {
 		case '(', '[', '{':
 			stack = append(stack, ch)
@@ -1377,10 +1669,14 @@ func findCSSImportantSuffix(value string) int {
 			if len(stack) > 0 {
 				opening := stack[len(stack)-1]
 				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
-				if matches { stack = stack[:len(stack)-1] }
+				if matches {
+					stack = stack[:len(stack)-1]
+				}
 			}
 		case '!':
-			if len(stack) == 0 { candidate = i }
+			if len(stack) == 0 {
+				candidate = i
+			}
 		}
 	}
 	if candidate >= 0 && asciiLower(trimCSSWhitespace(value[candidate+1:])) == "important" {
@@ -1393,7 +1689,9 @@ func findCSSImportantSuffix(value string) int {
 // declaration block: a later normal declaration cannot replace !important.
 func setCSSDeclaration(declarations map[string]cssDeclaration, property string, next cssDeclaration) {
 	current, exists := declarations[property]
-	if exists && current.important && !next.important { return }
+	if exists && current.important && !next.important {
+		return
+	}
 	declarations[property] = next
 }
 
@@ -1436,7 +1734,9 @@ func validCSSPropertyValue(property, value string) bool {
 		return true
 	}
 	if property == "container-type" {
-		if len(parts) != 1 { return false }
+		if len(parts) != 1 {
+			return false
+		}
 		switch asciiLower(parts[0]) {
 		case "normal", "size", "inline-size", "scroll-state":
 			return true
@@ -1456,7 +1756,9 @@ func validCSSPropertyValue(property, value string) bool {
 		// reject unsupported keywords rather than silently treating them as padding-box.
 		value = removeCSSComments(value)
 		layers := splitCSS(value, ',')
-		if len(layers) == 0 { return false }
+		if len(layers) == 0 {
+			return false
+		}
 		for _, layer := range layers {
 			switch asciiLower(trimCSSWhitespace(layer)) {
 			case "border-box", "padding-box", "content-box":
@@ -1470,7 +1772,9 @@ func validCSSPropertyValue(property, value string) bool {
 		// CSS comments are removed before component values are validated.
 		value = removeCSSComments(value)
 		layers := splitCSS(value, ',')
-		if len(layers) == 0 { return false }
+		if len(layers) == 0 {
+			return false
+		}
 		for _, layer := range layers {
 			switch asciiLower(trimCSSWhitespace(layer)) {
 			case "scroll", "fixed", "local":
@@ -1483,14 +1787,19 @@ func validCSSPropertyValue(property, value string) bool {
 	if property == "background-repeat" {
 		value = removeCSSComments(value)
 		layers := splitCSS(value, ',')
-		if len(layers) == 0 { return false }
+		if len(layers) == 0 {
+			return false
+		}
 		for _, layer := range layers {
 			parts := splitCSSWhitespace(trimCSSWhitespace(layer))
-			if len(parts) == 0 || len(parts) > 2 { return false }
+			if len(parts) == 0 || len(parts) > 2 {
+				return false
+			}
 			for _, part := range parts {
 				switch asciiLower(part) {
 				case "repeat", "no-repeat", "space", "round", "repeat-x", "repeat-y":
-				default: return false
+				default:
+					return false
 				}
 			}
 			if len(parts) == 2 {
@@ -1547,22 +1856,30 @@ func validCSSBackgroundPositionCoordinate(value string) bool {
 		number = strings.TrimSpace(strings.TrimSuffix(number, "%"))
 	}
 	n, err := strconv.ParseFloat(number, 64)
-	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) { return false }
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+		return false
+	}
 	return unit != "" || n == 0
 }
 
 func cssBackgroundPositionKeywordAxis(value string) string {
 	switch strings.ToLower(value) {
-	case "left", "right": return "x"
-	case "top", "bottom": return "y"
-	case "center": return "either"
-	default: return ""
+	case "left", "right":
+		return "x"
+	case "top", "bottom":
+		return "y"
+	case "center":
+		return "either"
+	default:
+		return ""
 	}
 }
 
 func validCSSBackgroundPositionLayer(value string) bool {
 	parts := splitCSSWhitespace(trimCSSWhitespace(value))
-	if len(parts) == 0 || len(parts) > 4 { return false }
+	if len(parts) == 0 || len(parts) > 4 {
+		return false
+	}
 	if len(parts) == 1 {
 		return cssBackgroundPositionKeywordAxis(parts[0]) != "" || validCSSBackgroundPositionCoordinate(parts[0])
 	}
@@ -1573,13 +1890,25 @@ func validCSSBackgroundPositionLayer(value string) bool {
 			if axis == "either" {
 				// In the two-value syntax, center occupies the axis implied
 				// by its position: horizontal first, vertical second.
-				if i == 0 { axis = "x" } else { axis = "y" }
+				if i == 0 {
+					axis = "x"
+				} else {
+					axis = "y"
+				}
 			}
 			if axis == "" {
-				if !validCSSBackgroundPositionCoordinate(part) { return false }
-				if i == 0 { axis = "x" } else { axis = "y" }
+				if !validCSSBackgroundPositionCoordinate(part) {
+					return false
+				}
+				if i == 0 {
+					axis = "x"
+				} else {
+					axis = "y"
+				}
 			}
-			if axes[axis] { return false }
+			if axes[axis] {
+				return false
+			}
 			axes[axis] = true
 		}
 		return len(axes) == 2
@@ -1588,9 +1917,13 @@ func validCSSBackgroundPositionLayer(value string) bool {
 	for i := 0; i < len(parts); i++ {
 		part := strings.ToLower(parts[i])
 		axis := cssBackgroundPositionKeywordAxis(part)
-		if axis == "either" { axis = "" }
+		if axis == "either" {
+			axis = ""
+		}
 		if axis != "" {
-			if axes[axis] { return false }
+			if axes[axis] {
+				return false
+			}
 			axes[axis] = true
 			if (part == "left" || part == "right" || part == "top" || part == "bottom") &&
 				i+1 < len(parts) && validCSSBackgroundPositionCoordinate(parts[i+1]) {
@@ -1598,8 +1931,16 @@ func validCSSBackgroundPositionLayer(value string) bool {
 			}
 			continue
 		}
-		if !validCSSBackgroundPositionCoordinate(part) { return false }
-		if !axes["x"] { axes["x"] = true } else if !axes["y"] { axes["y"] = true } else { return false }
+		if !validCSSBackgroundPositionCoordinate(part) {
+			return false
+		}
+		if !axes["x"] {
+			axes["x"] = true
+		} else if !axes["y"] {
+			axes["y"] = true
+		} else {
+			return false
+		}
 	}
 	return axes["x"] && axes["y"]
 }
@@ -1607,16 +1948,22 @@ func validCSSBackgroundPositionLayer(value string) bool {
 func validCSSBackgroundPosition(value string) bool {
 	value = removeCSSComments(value)
 	layers := splitCSS(value, ',')
-	if len(layers) == 0 { return false }
+	if len(layers) == 0 {
+		return false
+	}
 	for _, layer := range layers {
-		if !validCSSBackgroundPositionLayer(layer) { return false }
+		if !validCSSBackgroundPositionLayer(layer) {
+			return false
+		}
 	}
 	return true
 }
 
 func validCSSBackgroundSizeComponent(value string) bool {
 	value = strings.ToLower(trimCSSWhitespace(value))
-	if value == "auto" { return true }
+	if value == "auto" {
+		return true
+	}
 	unit := ""
 	number := value
 	if strings.HasSuffix(number, "px") {
@@ -1637,10 +1984,14 @@ func validCSSBackgroundSizeComponent(value string) bool {
 func validCSSBackgroundSize(value string) bool {
 	value = removeCSSComments(value)
 	layers := splitCSS(value, ',')
-	if len(layers) == 0 { return false }
+	if len(layers) == 0 {
+		return false
+	}
 	for _, layer := range layers {
 		parts := splitCSSWhitespace(trimCSSWhitespace(layer))
-		if len(parts) == 0 || len(parts) > 2 { return false }
+		if len(parts) == 0 || len(parts) > 2 {
+			return false
+		}
 		if len(parts) == 1 {
 			switch asciiLower(parts[0]) {
 			case "cover", "contain":
@@ -1648,12 +1999,13 @@ func validCSSBackgroundSize(value string) bool {
 			}
 		}
 		for _, part := range parts {
-			if !validCSSBackgroundSizeComponent(part) { return false }
+			if !validCSSBackgroundSizeComponent(part) {
+				return false
+			}
 		}
 	}
 	return true
 }
-
 
 // findCSSDeclarationColon finds the declaration separator, ignoring colons in
 // strings, comments, and nested component values.
@@ -1667,17 +2019,29 @@ func findCSSDeclarationColonInternal(source string, skipComments bool) int {
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if quote != 0 {
-			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 }
+			if ch == '\\' {
+				i = consumeCSSEscape(source, i) - 1
+			} else if ch == quote {
+				quote = 0
+			}
 			continue
 		}
 		if skipComments && ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
-			if end < 0 { return -1 }
+			if end < 0 {
+				return -1
+			}
 			i += end + 3
 			continue
 		}
-		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '\\' {
+			i = consumeCSSEscape(source, i) - 1
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
 		switch ch {
 		case '(', '[', '{':
 			stack = append(stack, ch)
@@ -1694,7 +2058,9 @@ func findCSSDeclarationColonInternal(source string, skipComments bool) int {
 			}
 			stack = stack[:len(stack)-1]
 		case ':':
-			if len(stack) == 0 { return i }
+			if len(stack) == 0 {
+				return i
+			}
 		}
 	}
 	return -1
@@ -1704,7 +2070,9 @@ func findCSSDeclarationColonInternal(source string, skipComments bool) int {
 // prefix before a bad-string newline names a custom property.
 func isCSSCustomPropertyDeclarationPrefix(prefix string) bool {
 	colon := findCSSDeclarationColon(prefix)
-	if colon < 1 { return false }
+	if colon < 1 {
+		return false
+	}
 	name, ok := decodeCSSIdentifier(trimCSSWhitespace(prefix[:colon]))
 	return ok && strings.HasPrefix(name, "--") && validDecodedCSSPropertyName(name)
 }
@@ -1721,8 +2089,11 @@ func splitCSSInternal(source string, delimiter byte, skipComments bool) []string
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if quote != 0 {
-			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0
-			} else if (ch == '\n' || ch == '\r' || ch == '\f') {
+			if ch == '\\' {
+				i = consumeCSSEscape(source, i) - 1
+			} else if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
 				// A bad-string token ends before its newline. For custom
 				// properties, keep that newline and the following component
 				// values in the same declaration; ordinary declarations still
@@ -1738,12 +2109,20 @@ func splitCSSInternal(source string, delimiter byte, skipComments bool) []string
 		}
 		if skipComments && ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
-			if end < 0 { break }
+			if end < 0 {
+				break
+			}
 			i += end + 3
 			continue
 		}
-		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '\\' {
+			i = consumeCSSEscape(source, i) - 1
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
 		switch ch {
 		case '(', '[', '{':
 			stack = append(stack, ch)
@@ -1751,7 +2130,9 @@ func splitCSSInternal(source string, delimiter byte, skipComments bool) []string
 			if len(stack) > 0 {
 				opening := stack[len(stack)-1]
 				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
-				if matches { stack = stack[:len(stack)-1] }
+				if matches {
+					stack = stack[:len(stack)-1]
+				}
 			}
 		default:
 			if ch == delimiter && len(stack) == 0 {
@@ -1794,7 +2175,13 @@ func hasCSSComponentCloser(source string, initialStack []byte) bool {
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if quote != 0 {
-			if ch == '\\' { i = consumeCSSEscape(source, i) - 1 } else if ch == quote { quote = 0 } else if ch == '\n' || ch == '\r' || ch == '\f' { quote = 0 }
+			if ch == '\\' {
+				i = consumeCSSEscape(source, i) - 1
+			} else if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				quote = 0
+			}
 			continue
 		}
 		// Do not borrow a closer from a later declaration or rule.
@@ -1803,12 +2190,20 @@ func hasCSSComponentCloser(source string, initialStack []byte) bool {
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
-			if end < 0 { return false }
+			if end < 0 {
+				return false
+			}
 			i += end + 3
 			continue
 		}
-		if ch == '\\' { i = consumeCSSEscape(source, i) - 1; continue }
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '\\' {
+			i = consumeCSSEscape(source, i) - 1
+			continue
+		}
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
 		switch ch {
 		case '(', '[', '{':
 			stack = append(stack, ch)
@@ -1816,10 +2211,14 @@ func hasCSSComponentCloser(source string, initialStack []byte) bool {
 			if len(stack) > 0 {
 				opening := stack[len(stack)-1]
 				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
-				if matches { stack = stack[:len(stack)-1] }
+				if matches {
+					stack = stack[:len(stack)-1]
+				}
 			}
 		}
-		if len(stack) == 0 { return true }
+		if len(stack) == 0 {
+			return true
+		}
 	}
 	return false
 }
@@ -1864,26 +2263,38 @@ func parseSelectorList(source string) []cssSelector {
 	var selectors []cssSelector
 	for _, raw := range splitCSS(source, ',') {
 		tokens, ok := tokenizeCSSSelector(trimCSSWhitespace(raw))
-		if !ok || len(tokens) == 0 { continue }
+		if !ok || len(tokens) == 0 {
+			continue
+		}
 		selector := cssSelector{}
 		var pending byte
 		valid := true
 		for _, token := range tokens {
 			if len(token) == 1 && strings.ContainsRune(">+~", rune(token[0])) {
-				if len(selector.parts) == 0 || pending != 0 { valid = false; break }
+				if len(selector.parts) == 0 || pending != 0 {
+					valid = false
+					break
+				}
 				pending = token[0]
 				continue
 			}
 			part, ok := normalizeCSSCompound(token)
-			if !ok { valid = false; break }
+			if !ok {
+				valid = false
+				break
+			}
 			if len(selector.parts) > 0 {
-				if pending == 0 { pending = ' ' }
+				if pending == 0 {
+					pending = ' '
+				}
 				selector.combinators = append(selector.combinators, pending)
 			}
 			selector.parts = append(selector.parts, part)
 			pending = 0
 		}
-		if valid && len(selector.parts) > 0 && pending == 0 { selectors = append(selectors, selector) }
+		if valid && len(selector.parts) > 0 && pending == 0 {
+			selectors = append(selectors, selector)
+		}
 	}
 	return selectors
 }
@@ -1893,13 +2304,19 @@ func parseSelectorList(source string) []cssSelector {
 // stricter behavior, unlike the forgiving :is() and :where() lists.
 func parseCSSUnforgivingSelectorList(source string) ([]cssSelector, bool) {
 	branches := splitCSS(source, ',')
-	if len(branches) == 0 { return nil, false }
+	if len(branches) == 0 {
+		return nil, false
+	}
 	selectors := make([]cssSelector, 0, len(branches))
 	for _, branch := range branches {
 		branch = trimCSSWhitespace(branch)
-		if branch == "" { return nil, false }
+		if branch == "" {
+			return nil, false
+		}
 		parsed := parseSelectorList(branch)
-		if len(parsed) != 1 { return nil, false }
+		if len(parsed) != 1 {
+			return nil, false
+		}
 		selectors = append(selectors, parsed[0])
 	}
 	return selectors, len(selectors) > 0
@@ -1913,7 +2330,10 @@ func serializeCSSSelectorList(selectors []cssSelector) string {
 			if i > 0 {
 				combinator := selector.combinators[i-1]
 				branch.WriteByte(' ')
-				if combinator != ' ' { branch.WriteByte(combinator); branch.WriteByte(' ') }
+				if combinator != ' ' {
+					branch.WriteByte(combinator)
+					branch.WriteByte(' ')
+				}
 			}
 			branch.WriteString(serializeCSSSelectorPart(part))
 		}
@@ -1943,8 +2363,6 @@ func serializeCSSSelectorPart(part string) string {
 	return replacer.Replace(part)
 }
 
-
-
 // tokenizeCSSSelector separates unescaped combinators and whitespace while
 // keeping complete CSS escapes inside the current compound selector.
 func tokenizeCSSSelector(source string) ([]string, bool) {
@@ -1962,20 +2380,27 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return nil, false }
+			if next <= i+1 || next > len(source) {
+				return nil, false
+			}
 			current.WriteString(source[i:next])
 			i = next - 1
 			continue
 		}
 		if quote != 0 {
 			current.WriteByte(ch)
-			if ch == quote { quote = 0
-			} else if ch == '\n' || ch == '\r' || ch == '\f' { return nil, false }
+			if ch == quote {
+				quote = 0
+			} else if ch == '\n' || ch == '\r' || ch == '\f' {
+				return nil, false
+			}
 			continue
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
-			if end < 0 { break }
+			if end < 0 {
+				break
+			}
 			i += end + 3
 			continue
 		}
@@ -1992,9 +2417,13 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 			stack = append(stack, ch)
 			current.WriteByte(ch)
 		case ']', ')':
-			if len(stack) == 0 { return nil, false }
+			if len(stack) == 0 {
+				return nil, false
+			}
 			opening := stack[len(stack)-1]
-			if ch == ']' && opening != '[' || ch == ')' && opening != '(' { return nil, false }
+			if ch == ']' && opening != '[' || ch == ')' && opening != '(' {
+				return nil, false
+			}
 			stack = stack[:len(stack)-1]
 			current.WriteByte(ch)
 		default:
@@ -2010,13 +2439,17 @@ func tokenizeCSSSelector(source string) ([]string, bool) {
 			current.WriteByte(ch)
 		}
 	}
-	if quote != 0 || len(stack) != 0 { return nil, false }
+	if quote != 0 || len(stack) != 0 {
+		return nil, false
+	}
 	flush()
 	return tokens, true
 }
 
 func findCSSFunctionEnd(source string, open int) int {
-	if open < 0 || open >= len(source) || source[open] != '(' { return -1 }
+	if open < 0 || open >= len(source) || source[open] != '(' {
+		return -1
+	}
 	// A typed stack enforces CSS simple-block nesting order. Independent
 	// counters can accidentally accept crossed delimiters such as ([)].
 	stack := []byte{'('}
@@ -2025,7 +2458,9 @@ func findCSSFunctionEnd(source string, open int) int {
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 { return -1 }
+			if next <= i+1 {
+				return -1
+			}
 			i = next - 1
 			continue
 		}
@@ -2044,50 +2479,68 @@ func findCSSFunctionEnd(source string, open int) int {
 			i = next - 1
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
 		switch ch {
 		case '(', '[', '{':
 			stack = append(stack, ch)
 		case ')', ']', '}':
-			if len(stack) == 0 { continue }
+			if len(stack) == 0 {
+				continue
+			}
 			opening := stack[len(stack)-1]
 			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
 			// A closing token that does not match the innermost block is an
 			// ordinary component value; it must not close another block.
-			if !matches { continue }
+			if !matches {
+				continue
+			}
 			stack = stack[:len(stack)-1]
-			if len(stack) == 0 { return i }
+			if len(stack) == 0 {
+				return i
+			}
 		}
 	}
 	return -1
 }
 
 // containsCSSHasPseudo reports whether source contains a nested :has() pseudo-class.
- // It skips escaped characters, quoted strings, and attribute-selector contents.
- func containsCSSHasPseudo(source string) bool {
+// It skips escaped characters, quoted strings, and attribute-selector contents.
+func containsCSSHasPseudo(source string) bool {
 	var quote byte
 	stack := make([]byte, 0, 4)
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return false }
+			if next <= i+1 || next > len(source) {
+				return false
+			}
 			i = next - 1
 			continue
 		}
 		if quote != 0 {
-			if ch == quote { quote = 0 }
+			if ch == quote {
+				quote = 0
+			}
 			continue
 		}
 		if ch == '/' && i+1 < len(source) && source[i+1] == '*' {
 			end := strings.Index(source[i+2:], "*/")
-			if end < 0 { return false }
+			if end < 0 {
+				return false
+			}
 			i += end + 3
 			continue
 		}
 		insideAttribute := false
 		for _, opening := range stack {
-			if opening == '[' { insideAttribute = true; break }
+			if opening == '[' {
+				insideAttribute = true
+				break
+			}
 		}
 		if insideAttribute && (ch == '"' || ch == '\'') {
 			quote = ch
@@ -2097,28 +2550,42 @@ func findCSSFunctionEnd(source string, open int) int {
 		case '(', '[', '{':
 			stack = append(stack, ch)
 		case ')', ']', '}':
-			if len(stack) == 0 { continue }
+			if len(stack) == 0 {
+				continue
+			}
 			opening := stack[len(stack)-1]
 			matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
-			if matches { stack = stack[:len(stack)-1] }
+			if matches {
+				stack = stack[:len(stack)-1]
+			}
 		}
-		if insideAttribute || ch != ':' { continue }
+		if insideAttribute || ch != ':' {
+			continue
+		}
 		start := i + 1
 		end := start
 		for end < len(source) {
 			if source[end] == '\\' {
 				next := consumeCSSEscape(source, end)
-				if next <= end+1 || next > len(source) { break }
+				if next <= end+1 || next > len(source) {
+					break
+				}
 				end = next
 				continue
 			}
 			r, size := utf8.DecodeRuneInString(source[end:])
-			if r == utf8.RuneError && size == 1 { break }
-			if !isCSSNameChar(r) && r != '-' { break }
+			if r == utf8.RuneError && size == 1 {
+				break
+			}
+			if !isCSSNameChar(r) && r != '-' {
+				break
+			}
 			end += size
 		}
 		name, validName := decodeCSSIdentifier(source[start:end])
-		if validName && asciiLower(name) == "has" && end < len(source) && source[end] == '(' { return true }
+		if validName && asciiLower(name) == "has" && end < len(source) && source[end] == '(' {
+			return true
+		}
 	}
 	return false
 }
@@ -2128,155 +2595,270 @@ func normalizeCSSCompound(source string) (string, bool) {
 	// comments adjacent to ':' or inside a pseudo-class name do not terminate
 	// the name token (for example, :/**/lang and :n/**/th-child).
 	source = removeCSSComments(source)
- if source == "*" { return source, true }
- if bar := strings.IndexByte(source, '|'); bar >= 0 && !strings.ContainsAny(source[:bar], "#.[:") {
-  prefix := source[:bar]
-  if strings.ContainsAny(prefix, "#.[:|") { return "", false }
-  if prefix != "" && prefix != "*" {
-   decodedPrefix, validPrefix := decodeCSSIdentifier(prefix)
-   if !validPrefix || !validCSSSelectorName(prefix) { return "", false }
-   prefix = encodeCSSSelectorName(decodedPrefix)
-  }
-  end := bar + 1
-  for end < len(source) && source[end] != '#' && source[end] != '.' && source[end] != '[' && source[end] != ':' { end++ }
-  rawLocal := source[bar+1:end]
-  if rawLocal == "" { return "", false }
-  local := rawLocal
-  if rawLocal != "*" {
-   decoded, ok := decodeCSSIdentifier(rawLocal)
-   if !ok || !validCSSSelectorName(rawLocal) { return "", false }
-   local = encodeCSSSelectorName(decoded)
-  }
-  rest := ""
-  if end < len(source) {
-   var valid bool
-   rest, valid = normalizeCSSCompound(source[end:])
-   if !valid { return "", false }
-  }
-  return prefix + "|" + local + rest, true
- }
- if strings.HasPrefix(source, "*") { source = source[1:]; if source == "" { return "*", true }; if source[0] != '#' && source[0] != '.' && source[0] != '[' && source[0] != ':' { return "", false } }
- var result strings.Builder
- for i := 0; i < len(source); {
-  if source[i] == '[' {
-   end := findCSSAttributeSelectorEnd(source, i); if end < 0 { return "", false }
-   normalized, ok := normalizeCSSAttributeSelector(source[i+1:end]); if !ok { return "", false }
-   result.WriteByte('['); result.WriteString(normalized); result.WriteByte(']'); i = end+1; continue
-  }
-  if source[i] == ':' {
-   i++
-   start := i
-   for i < len(source) {
-    if source[i] == '\\' {
-     next := consumeCSSEscape(source, i)
-     if next <= i+1 || next > len(source) { return "", false }
-     i = next
-     continue
-    }
-    r, size := utf8.DecodeRuneInString(source[i:])
-    if r == utf8.RuneError && size == 1 { return "", false }
-    if !isCSSNameChar(r) && r != '-' { break }
-    i += size
-   }
-   rawName := source[start:i]
-   decodedName, validName := decodeCSSIdentifier(rawName)
-   if !validName || !validCSSSelectorName(rawName) { return "", false }
-   name := asciiLower(decodedName)
-   switch name {
-   case "root", "scope", "link", "any-link", "empty", "checked", "default", "required", "optional", "valid", "invalid", "in-range", "out-of-range", "enabled", "disabled", "indeterminate", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
-    result.WriteByte(':'); result.WriteString(name)
-   case "lang":
-    if i >= len(source) || source[i] != '(' { return "", false }
-    end := findCSSFunctionEnd(source, i)
-    if end < 0 { return "", false }
-    ranges, valid := parseCSSLanguageRanges(source[i+1:end])
-    if !valid { return "", false }
-    result.WriteString(":lang(")
-     for index, languageRange := range ranges {
-      if index > 0 {
-       result.WriteString(", ")
-      }
-      // Empty and wildcard-subtag ranges must remain strings when normalized.
-      if languageRange == "" || strings.Contains(languageRange, "*") {
-       result.WriteByte('"')
-       result.WriteString(languageRange)
-       result.WriteByte('"')
-      } else {
-       result.WriteString(languageRange)
-      }
-     }
-     result.WriteByte(')')
-    i = end + 1
-   case "dir":
-    if i >= len(source) || source[i] != '(' { return "", false }
-    end := findCSSFunctionEnd(source, i)
-    if end < 0 { return "", false }
-    argument, valid := decodeCSSIdentifier(trimCSSWhitespace(source[i+1:end]))
-    argument = asciiLower(argument)
-    if !valid || argument != "ltr" && argument != "rtl" { return "", false }
-    result.WriteString(":dir(")
-    result.WriteString(argument)
-    result.WriteByte(')')
-    i = end + 1
-   case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
-    if i >= len(source) || source[i] != '(' { return "", false }
-    end := findCSSFunctionEnd(source, i)
-    if end < 0 { return "", false }
-    formula, validFormula := normalizeCSSNthArgument(source[i+1:end])
-    if !validFormula || (name != "nth-child" && name != "nth-last-child" && strings.Contains(formula, " of ")) { return "", false }
-    result.WriteByte(':'); result.WriteString(name); result.WriteByte('('); result.WriteString(formula); result.WriteByte(')')
-    i = end + 1
-   case "not":
-    if i >= len(source) || source[i] != '(' { return "", false }
-    end := findCSSFunctionEnd(source, i)
-    if end < 0 { return "", false }
-    argument := source[i+1:end]
-    selectors, valid := parseCSSUnforgivingSelectorList(argument)
-    if !valid { return "", false }
-    result.WriteString(":not("); result.WriteString(serializeCSSSelectorList(selectors)); result.WriteByte(')')
-    i = end + 1
-   case "is", "where":
-    if i >= len(source) || source[i] != '(' { return "", false }
-    end := findCSSFunctionEnd(source, i)
-    if end < 0 { return "", false }
-    selectors := parseSelectorList(source[i+1:end])
-    if len(selectors) == 0 { return "", false }
-    result.WriteByte(':'); result.WriteString(name); result.WriteByte('(')
-    result.WriteString(serializeCSSSelectorList(selectors)); result.WriteByte(')')
-    i = end + 1
-   case "has":
-    if i >= len(source) || source[i] != '(' { return "", false }
-    end := findCSSFunctionEnd(source, i)
-    if end < 0 { return "", false }
-    if containsCSSHasPseudo(source[i+1:end]) { return "", false }
-    selectors, ok := parseCSSRelativeSelectorList(source[i+1:end])
-    if !ok { return "", false }
-    result.WriteString(":has(")
-    result.WriteString(serializeCSSRelativeSelectorList(selectors))
-    result.WriteByte(')')
-    i = end + 1
-   default: return "", false
-   }
-   continue
-  }
-  if source[i] == '#' || source[i] == '.' {
-   kind := source[i]; i++; start := i
-   for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' && source[i] != ':' {
-    if source[i] == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", false }; i = next } else { i++ }
-   }
-   raw := source[start:i]; name, ok := decodeCSSIdentifier(raw)
-   if !ok || !validCSSSelectorName(raw) { return "", false }
-   result.WriteByte(kind); result.WriteString(encodeCSSSelectorName(name)); continue
-  }
-  start := i
-  for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' && source[i] != ':' {
-   if source[i] == '\\' { next := consumeCSSEscape(source, i); if next <= i+1 || next > len(source) { return "", false }; i = next } else { i++ }
-  }
-  raw := source[start:i]; name, ok := decodeCSSIdentifier(raw)
-  if !ok || !validCSSSelectorName(raw) || result.Len() > 0 { return "", false }
-  result.WriteString(encodeCSSSelectorName(name))
- }
- return result.String(), result.Len() > 0
+	if source == "*" {
+		return source, true
+	}
+	if bar := strings.IndexByte(source, '|'); bar >= 0 && !strings.ContainsAny(source[:bar], "#.[:") {
+		prefix := source[:bar]
+		if strings.ContainsAny(prefix, "#.[:|") {
+			return "", false
+		}
+		if prefix != "" && prefix != "*" {
+			decodedPrefix, validPrefix := decodeCSSIdentifier(prefix)
+			if !validPrefix || !validCSSSelectorName(prefix) {
+				return "", false
+			}
+			prefix = encodeCSSSelectorName(decodedPrefix)
+		}
+		end := bar + 1
+		for end < len(source) && source[end] != '#' && source[end] != '.' && source[end] != '[' && source[end] != ':' {
+			end++
+		}
+		rawLocal := source[bar+1 : end]
+		if rawLocal == "" {
+			return "", false
+		}
+		local := rawLocal
+		if rawLocal != "*" {
+			decoded, ok := decodeCSSIdentifier(rawLocal)
+			if !ok || !validCSSSelectorName(rawLocal) {
+				return "", false
+			}
+			local = encodeCSSSelectorName(decoded)
+		}
+		rest := ""
+		if end < len(source) {
+			var valid bool
+			rest, valid = normalizeCSSCompound(source[end:])
+			if !valid {
+				return "", false
+			}
+		}
+		return prefix + "|" + local + rest, true
+	}
+	if strings.HasPrefix(source, "*") {
+		source = source[1:]
+		if source == "" {
+			return "*", true
+		}
+		if source[0] != '#' && source[0] != '.' && source[0] != '[' && source[0] != ':' {
+			return "", false
+		}
+	}
+	var result strings.Builder
+	for i := 0; i < len(source); {
+		if source[i] == '[' {
+			end := findCSSAttributeSelectorEnd(source, i)
+			if end < 0 {
+				return "", false
+			}
+			normalized, ok := normalizeCSSAttributeSelector(source[i+1 : end])
+			if !ok {
+				return "", false
+			}
+			result.WriteByte('[')
+			result.WriteString(normalized)
+			result.WriteByte(']')
+			i = end + 1
+			continue
+		}
+		if source[i] == ':' {
+			i++
+			start := i
+			for i < len(source) {
+				if source[i] == '\\' {
+					next := consumeCSSEscape(source, i)
+					if next <= i+1 || next > len(source) {
+						return "", false
+					}
+					i = next
+					continue
+				}
+				r, size := utf8.DecodeRuneInString(source[i:])
+				if r == utf8.RuneError && size == 1 {
+					return "", false
+				}
+				if !isCSSNameChar(r) && r != '-' {
+					break
+				}
+				i += size
+			}
+			rawName := source[start:i]
+			decodedName, validName := decodeCSSIdentifier(rawName)
+			if !validName || !validCSSSelectorName(rawName) {
+				return "", false
+			}
+			name := asciiLower(decodedName)
+			switch name {
+			case "root", "scope", "link", "any-link", "empty", "checked", "default", "required", "optional", "valid", "invalid", "in-range", "out-of-range", "enabled", "disabled", "indeterminate", "placeholder-shown", "read-only", "read-write", "first-child", "last-child", "only-child", "first-of-type", "last-of-type", "only-of-type":
+				result.WriteByte(':')
+				result.WriteString(name)
+			case "lang":
+				if i >= len(source) || source[i] != '(' {
+					return "", false
+				}
+				end := findCSSFunctionEnd(source, i)
+				if end < 0 {
+					return "", false
+				}
+				ranges, valid := parseCSSLanguageRanges(source[i+1 : end])
+				if !valid {
+					return "", false
+				}
+				result.WriteString(":lang(")
+				for index, languageRange := range ranges {
+					if index > 0 {
+						result.WriteString(", ")
+					}
+					// Empty and wildcard-subtag ranges must remain strings when normalized.
+					if languageRange == "" || strings.Contains(languageRange, "*") {
+						result.WriteByte('"')
+						result.WriteString(languageRange)
+						result.WriteByte('"')
+					} else {
+						result.WriteString(languageRange)
+					}
+				}
+				result.WriteByte(')')
+				i = end + 1
+			case "dir":
+				if i >= len(source) || source[i] != '(' {
+					return "", false
+				}
+				end := findCSSFunctionEnd(source, i)
+				if end < 0 {
+					return "", false
+				}
+				argument, valid := decodeCSSIdentifier(trimCSSWhitespace(source[i+1 : end]))
+				argument = asciiLower(argument)
+				if !valid || argument != "ltr" && argument != "rtl" {
+					return "", false
+				}
+				result.WriteString(":dir(")
+				result.WriteString(argument)
+				result.WriteByte(')')
+				i = end + 1
+			case "nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type":
+				if i >= len(source) || source[i] != '(' {
+					return "", false
+				}
+				end := findCSSFunctionEnd(source, i)
+				if end < 0 {
+					return "", false
+				}
+				formula, validFormula := normalizeCSSNthArgument(source[i+1 : end])
+				if !validFormula || (name != "nth-child" && name != "nth-last-child" && strings.Contains(formula, " of ")) {
+					return "", false
+				}
+				result.WriteByte(':')
+				result.WriteString(name)
+				result.WriteByte('(')
+				result.WriteString(formula)
+				result.WriteByte(')')
+				i = end + 1
+			case "not":
+				if i >= len(source) || source[i] != '(' {
+					return "", false
+				}
+				end := findCSSFunctionEnd(source, i)
+				if end < 0 {
+					return "", false
+				}
+				argument := source[i+1 : end]
+				selectors, valid := parseCSSUnforgivingSelectorList(argument)
+				if !valid {
+					return "", false
+				}
+				result.WriteString(":not(")
+				result.WriteString(serializeCSSSelectorList(selectors))
+				result.WriteByte(')')
+				i = end + 1
+			case "is", "where":
+				if i >= len(source) || source[i] != '(' {
+					return "", false
+				}
+				end := findCSSFunctionEnd(source, i)
+				if end < 0 {
+					return "", false
+				}
+				selectors := parseSelectorList(source[i+1 : end])
+				if len(selectors) == 0 {
+					return "", false
+				}
+				result.WriteByte(':')
+				result.WriteString(name)
+				result.WriteByte('(')
+				result.WriteString(serializeCSSSelectorList(selectors))
+				result.WriteByte(')')
+				i = end + 1
+			case "has":
+				if i >= len(source) || source[i] != '(' {
+					return "", false
+				}
+				end := findCSSFunctionEnd(source, i)
+				if end < 0 {
+					return "", false
+				}
+				if containsCSSHasPseudo(source[i+1 : end]) {
+					return "", false
+				}
+				selectors, ok := parseCSSRelativeSelectorList(source[i+1 : end])
+				if !ok {
+					return "", false
+				}
+				result.WriteString(":has(")
+				result.WriteString(serializeCSSRelativeSelectorList(selectors))
+				result.WriteByte(')')
+				i = end + 1
+			default:
+				return "", false
+			}
+			continue
+		}
+		if source[i] == '#' || source[i] == '.' {
+			kind := source[i]
+			i++
+			start := i
+			for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' && source[i] != ':' {
+				if source[i] == '\\' {
+					next := consumeCSSEscape(source, i)
+					if next <= i+1 || next > len(source) {
+						return "", false
+					}
+					i = next
+				} else {
+					i++
+				}
+			}
+			raw := source[start:i]
+			name, ok := decodeCSSIdentifier(raw)
+			if !ok || !validCSSSelectorName(raw) {
+				return "", false
+			}
+			result.WriteByte(kind)
+			result.WriteString(encodeCSSSelectorName(name))
+			continue
+		}
+		start := i
+		for i < len(source) && source[i] != '#' && source[i] != '.' && source[i] != '[' && source[i] != ':' {
+			if source[i] == '\\' {
+				next := consumeCSSEscape(source, i)
+				if next <= i+1 || next > len(source) {
+					return "", false
+				}
+				i = next
+			} else {
+				i++
+			}
+		}
+		raw := source[start:i]
+		name, ok := decodeCSSIdentifier(raw)
+		if !ok || !validCSSSelectorName(raw) || result.Len() > 0 {
+			return "", false
+		}
+		result.WriteString(encodeCSSSelectorName(name))
+	}
+	return result.String(), result.Len() > 0
 }
 
 func normalizeCSSAttributeSelector(source string) (string, bool) {
@@ -2284,13 +2866,15 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
 	// an attribute name and its matcher. Normalize the same token stream here.
 	source = removeCSSComments(source)
 	name, operator, value, flag, ok := parseCSSAttributeSelector(source)
-	if !ok { return "", false }
+	if !ok {
+		return "", false
+	}
 	if operator != "" {
 		// Validate the value while normalizing the selector, not only when
 		// matching it. This prevents malformed UTF-8 from entering the
 		// normalized selector representation and being treated as valid syntax.
 		if len(value) >= 2 && (value[0] == '"' || value[0] == '\'') {
-			if _, valid := decodeCSSString(value[1:len(value)-1]); !valid {
+			if _, valid := decodeCSSString(value[1 : len(value)-1]); !valid {
 				return "", false
 			}
 		} else if _, valid := decodeCSSIdentifier(value); !valid {
@@ -2298,15 +2882,23 @@ func normalizeCSSAttributeSelector(source string) (string, bool) {
 		}
 	}
 	prefix, localName, qualified, valid := splitCSSAttributeNamespace(name)
-	if !valid { return "", false }
+	if !valid {
+		return "", false
+	}
 	normalizedName := encodeCSSAttributeName(localName)
 	if qualified {
-		if prefix != "" && prefix != "*" { prefix = encodeCSSSelectorName(prefix) }
+		if prefix != "" && prefix != "*" {
+			prefix = encodeCSSSelectorName(prefix)
+		}
 		normalizedName = prefix + "|" + normalizedName
 	}
-	if operator == "" { return normalizedName, true }
+	if operator == "" {
+		return normalizedName, true
+	}
 	normalized := normalizedName + operator + value
-	if flag != "" { normalized += " " + flag }
+	if flag != "" {
+		normalized += " " + flag
+	}
 	return normalized, true
 }
 
@@ -2317,12 +2909,16 @@ func splitCSSAttributeNamespace(name string) (prefix, localName string, qualifie
 	for i := 0; i < len(name); i++ {
 		if name[i] == 92 {
 			next := consumeCSSEscape(name, i)
-			if next <= i+1 || next > len(name) { return "", "", false, false }
+			if next <= i+1 || next > len(name) {
+				return "", "", false, false
+			}
 			i = next - 1
 			continue
 		}
 		if name[i] == '|' {
-			if pipe >= 0 { return "", "", false, false }
+			if pipe >= 0 {
+				return "", "", false, false
+			}
 			pipe = i
 		}
 	}
@@ -2331,16 +2927,22 @@ func splitCSSAttributeNamespace(name string) (prefix, localName string, qualifie
 		return "", decoded, false, valid && validCSSSelectorName(name)
 	}
 	rawPrefix, rawLocal := name[:pipe], name[pipe+1:]
-	if rawLocal == "" { return "", "", false, false }
+	if rawLocal == "" {
+		return "", "", false, false
+	}
 	if rawPrefix == "*" {
 		prefix = "*"
 	} else if rawPrefix != "" {
 		decoded, valid := decodeCSSIdentifier(rawPrefix)
-		if !valid || !validCSSSelectorName(rawPrefix) { return "", "", false, false }
+		if !valid || !validCSSSelectorName(rawPrefix) {
+			return "", "", false, false
+		}
 		prefix = decoded
 	}
 	localName, ok = decodeCSSIdentifier(rawLocal)
-	if !ok || !validCSSSelectorName(rawLocal) { return "", "", false, false }
+	if !ok || !validCSSSelectorName(rawLocal) {
+		return "", "", false, false
+	}
 	return prefix, localName, true, true
 }
 
@@ -2434,24 +3036,39 @@ func decodeCSSString(source string) (string, bool) {
 // parseCSSAttributeSelector parses quoted attribute values and optional i/s flags.
 func parseCSSAttributeSelector(source string) (name, operator, value, flag string, ok bool) {
 	source = trimCSSWhitespace(source)
-	if source == "" { return "", "", "", "", false }
+	if source == "" {
+		return "", "", "", "", false
+	}
 	var quote byte
 	operatorAt := -1
 	for i := 0; i < len(source); i++ {
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return "", "", "", "", false }
+			if next <= i+1 || next > len(source) {
+				return "", "", "", "", false
+			}
 			i = next - 1
 			continue
 		}
 		if quote != 0 {
-			if ch == quote { quote = 0 }
+			if ch == quote {
+				quote = 0
+			}
 			continue
 		}
-		if ch == '"' || ch == '\'' { quote = ch; continue }
-		if (ch == '~' || ch == '|' || ch == '^' || ch == '$' || ch == '*') && i+1 < len(source) && source[i+1] == '=' { operatorAt = i; break }
-		if ch == '=' { operatorAt = i; break }
+		if ch == '"' || ch == '\'' {
+			quote = ch
+			continue
+		}
+		if (ch == '~' || ch == '|' || ch == '^' || ch == '$' || ch == '*') && i+1 < len(source) && source[i+1] == '=' {
+			operatorAt = i
+			break
+		}
+		if ch == '=' {
+			operatorAt = i
+			break
+		}
 	}
 	if operatorAt < 0 {
 		name = trimCSSWhitespace(source)
@@ -2459,8 +3076,10 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		return name, "", "", "", valid
 	}
 	name = trimCSSWhitespace(source[:operatorAt])
-	operator = source[operatorAt:operatorAt+1]
-	if operator != "=" { operator += "=" }
+	operator = source[operatorAt : operatorAt+1]
+	if operator != "=" {
+		operator += "="
+	}
 	valuePart := trimCSSWhitespace(source[operatorAt+len(operator):])
 	if valuePart == "" {
 		return "", "", "", "", false
@@ -2471,48 +3090,79 @@ func parseCSSAttributeSelector(source string) (name, operator, value, flag strin
 		for i := 1; i < len(valuePart); i++ {
 			if valuePart[i] == '\\' {
 				next := consumeCSSEscape(valuePart, i)
-				if next <= i+1 || next > len(valuePart) { return "", "", "", "", false }
+				if next <= i+1 || next > len(valuePart) {
+					return "", "", "", "", false
+				}
 				i = next - 1
 				continue
 			}
-			if valuePart[i] == quote { end = i; break }
-			if valuePart[i] == '\n' || valuePart[i] == '\r' || valuePart[i] == '\f' { return "", "", "", "", false }
+			if valuePart[i] == quote {
+				end = i
+				break
+			}
+			if valuePart[i] == '\n' || valuePart[i] == '\r' || valuePart[i] == '\f' {
+				return "", "", "", "", false
+			}
 		}
-		if end < 0 { return "", "", "", "", false }
+		if end < 0 {
+			return "", "", "", "", false
+		}
 		value = valuePart[:end+1]
 		suffix := splitCSSWhitespace(valuePart[end+1:])
-		if len(suffix) > 1 { return "", "", "", "", false }
+		if len(suffix) > 1 {
+			return "", "", "", "", false
+		}
 		if len(suffix) == 1 {
 			decodedFlag, validFlag := decodeCSSIdentifier(suffix[0])
-			if !validFlag { return "", "", "", "", false }
+			if !validFlag {
+				return "", "", "", "", false
+			}
 			flag = asciiLower(decodedFlag)
-			if flag != "i" && flag != "s" { return "", "", "", "", false }
+			if flag != "i" && flag != "s" {
+				return "", "", "", "", false
+			}
 		}
 	} else {
 		end := 0
 		for end < len(valuePart) {
 			if valuePart[end] == '\\' {
 				next := consumeCSSEscape(valuePart, end)
-				if next <= end+1 || next > len(valuePart) { return "", "", "", "", false }
+				if next <= end+1 || next > len(valuePart) {
+					return "", "", "", "", false
+				}
 				end = next
 				continue
 			}
-			if isCSSWhitespace(valuePart[end]) { break }
+			if isCSSWhitespace(valuePart[end]) {
+				break
+			}
 			end++
 		}
-		if end == 0 { return "", "", "", "", false }
+		if end == 0 {
+			return "", "", "", "", false
+		}
 		value = valuePart[:end]
-		if !validCSSSelectorName(value) { return "", "", "", "", false }
+		if !validCSSSelectorName(value) {
+			return "", "", "", "", false
+		}
 		suffix := splitCSSWhitespace(valuePart[end:])
-		if len(suffix) > 1 { return "", "", "", "", false }
+		if len(suffix) > 1 {
+			return "", "", "", "", false
+		}
 		if len(suffix) == 1 {
 			decodedFlag, validFlag := decodeCSSIdentifier(suffix[0])
-			if !validFlag { return "", "", "", "", false }
+			if !validFlag {
+				return "", "", "", "", false
+			}
 			flag = asciiLower(decodedFlag)
-			if flag != "i" && flag != "s" { return "", "", "", "", false }
+			if flag != "i" && flag != "s" {
+				return "", "", "", "", false
+			}
 		}
 	}
-	if _, _, _, valid := splitCSSAttributeNamespace(name); !valid { return "", "", "", "", false }
+	if _, _, _, valid := splitCSSAttributeNamespace(name); !valid {
+		return "", "", "", "", false
+	}
 	return name, operator, value, flag, true
 }
 func encodeCSSSelectorName(name string) string {
@@ -2627,21 +3277,31 @@ func decodeCSSSelectorName(name string) string {
 }
 
 func validCSSSelectorName(source string) bool {
-	if source == "" || !utf8.ValidString(source) { return false }
+	if source == "" || !utf8.ValidString(source) {
+		return false
+	}
 	first := true
 	for i := 0; i < len(source); {
 		if source[i] == '\\' {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return false }
+			if next <= i+1 || next > len(source) {
+				return false
+			}
 			i = next
 			first = false
 			continue
 		}
 		r, size := utf8.DecodeRuneInString(source[i:])
-		if r == utf8.RuneError && size == 1 { return false }
+		if r == utf8.RuneError && size == 1 {
+			return false
+		}
 		if first {
-			if !isCSSNameStart(r) && r != '-' { return false }
-		} else if !isCSSNameChar(r) { return false }
+			if !isCSSNameStart(r) && r != '-' {
+				return false
+			}
+		} else if !isCSSNameChar(r) {
+			return false
+		}
 		i += size
 		first = false
 	}
@@ -2659,7 +3319,7 @@ func (s cssSelector) matches(node *xhtml.Node) bool {
 	fastMatch := current != nil && current.Type == xhtml.ElementNode &&
 		matchesCSSCompoundWithNamespaces(current, s.parts[len(s.parts)-1], s.namespaces, s.defaultNamespace)
 	if fastMatch {
-		for index := len(s.parts)-2; index >= 0; index-- {
+		for index := len(s.parts) - 2; index >= 0; index-- {
 			switch s.combinators[index] {
 			case '>':
 				current = current.Parent
@@ -2747,17 +3407,25 @@ func (s cssSelector) matches(node *xhtml.Node) bool {
 }
 
 func nextElementSibling(node *xhtml.Node) *xhtml.Node {
-	if node == nil { return nil }
+	if node == nil {
+		return nil
+	}
 	for sibling := node.NextSibling; sibling != nil; sibling = sibling.NextSibling {
-		if sibling.Type == xhtml.ElementNode { return sibling }
+		if sibling.Type == xhtml.ElementNode {
+			return sibling
+		}
 	}
 	return nil
 }
 
 func previousElementSibling(node *xhtml.Node) *xhtml.Node {
-	if node == nil { return nil }
+	if node == nil {
+		return nil
+	}
 	for sibling := node.PrevSibling; sibling != nil; sibling = sibling.PrevSibling {
-		if sibling.Type == xhtml.ElementNode { return sibling }
+		if sibling.Type == xhtml.ElementNode {
+			return sibling
+		}
 	}
 	return nil
 }
@@ -2799,14 +3467,22 @@ func findCSSAttributeSelectorEnd(selector string, start int) int {
 }
 
 func equalCSSASCIIInsensitive(a, b string) bool {
- if len(a) != len(b) { return false }
- for i := 0; i < len(a); i++ {
-  left, right := a[i], b[i]
-  if left >= 'A' && left <= 'Z' { left += 'a' - 'A' }
-  if right >= 'A' && right <= 'Z' { right += 'a' - 'A' }
-  if left != right { return false }
- }
- return true
+	if len(a) != len(b) {
+		return false
+	}
+	for i := 0; i < len(a); i++ {
+		left, right := a[i], b[i]
+		if left >= 'A' && left <= 'Z' {
+			left += 'a' - 'A'
+		}
+		if right >= 'A' && right <= 'Z' {
+			right += 'a' - 'A'
+		}
+		if left != right {
+			return false
+		}
+	}
+	return true
 }
 
 func cssElementNamespaceMatches(nodeNamespace, uri string) bool {
@@ -2826,111 +3502,205 @@ func cssElementNamespaceMatches(nodeNamespace, uri string) bool {
 }
 
 func matchesCSSCompound(node *xhtml.Node, selector string) bool {
- return matchesCSSCompoundWithNamespaces(node, selector, nil, nil)
+	return matchesCSSCompoundWithNamespaces(node, selector, nil, nil)
 }
 
 func matchesCSSCompoundWithNamespaces(node *xhtml.Node, selector string, namespaces map[string]string, defaultNamespace *string) bool {
- if node == nil || node.Type != xhtml.ElementNode || selector == "" { return false }
- if selector == "*" {
-  return defaultNamespace == nil || cssElementNamespaceMatches(node.Namespace, *defaultNamespace)
- }
- i := 0
- if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' && selector[0] != ':' {
-  start := i
-  for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
-  typeName := selector[start:i]
-  localName := typeName
-  if bar := strings.IndexByte(typeName, '|'); bar >= 0 {
-   prefix := typeName[:bar]
-   localName = typeName[bar+1:]
-   switch prefix {
-   case "":
-    if node.Namespace != "" { return false }
-   case "*":
-   default:
-    uri, exists := namespaces[prefix]
-    if !exists || !cssElementNamespaceMatches(node.Namespace, uri) { return false }
-   }
-  } else if defaultNamespace != nil && !cssElementNamespaceMatches(node.Namespace, *defaultNamespace) {
-   return false
-  }
-  if localName != "*" && !sameCSSLocalName(node.Namespace, node.Data, decodeCSSSelectorName(localName)) { return false }
- }
- for i < len(selector) {
-  switch selector[i] {
-  case '#', '.':
-   kind := selector[i]; i++; start := i
-   for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' { i++ }
-   value := decodeCSSSelectorName(selector[start:i]); if value == "" { return false }
-   if kind == '#' && attribute(node, "id") != value { return false }
-   if kind == '.' { found := false; for _, className := range splitCSSWhitespace(attribute(node, "class")) { if className == value { found = true; break } }; if !found { return false } }
-  case '[':
-   end := findCSSAttributeSelectorEnd(selector, i); if end < 0 { return false }
-   if !matchesCSSAttributeSelectorWithNamespaces(node, selector[i+1:end], namespaces) { return false }; i = end+1
-  case ':':
-   i++
-   start := i
-   for i < len(selector) && (selector[i] >= 'a' && selector[i] <= 'z' || selector[i] == '-') { i++ }
-   name := selector[start:i]
-   if name == "nth-child" || name == "nth-last-child" || name == "nth-of-type" || name == "nth-last-of-type" {
-    if i >= len(selector) || selector[i] != '(' { return false }
-    end := findCSSFunctionEnd(selector, i)
-    if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:end], namespaces, defaultNamespace) { return false }
-    i = end + 1
-   } else if name == "not" {
-    if i >= len(selector) || selector[i] != '(' { return false }
-    end := findCSSFunctionEnd(selector, i)
-    if end < 0 { return false }
-    candidates, ok := parseCSSUnforgivingSelectorList(selector[i+1:end])
-    if !ok { return false }
-    for index := range candidates { candidates[index].namespaces = namespaces; candidates[index].defaultNamespace = defaultNamespace }
-    excluded := false
-    for _, candidate := range candidates {
-     if candidate.matches(node) { excluded = true; break }
-    }
-    if excluded { return false }
-    i = end + 1
-   } else if name == "is" || name == "where" {
-    if i >= len(selector) || selector[i] != '(' { return false }
-    end := findCSSFunctionEnd(selector, i)
-    if end < 0 { return false }
-    matched := false
-    candidates := parseSelectorList(selector[i+1:end])
-    for index := range candidates { candidates[index].namespaces = namespaces; candidates[index].defaultNamespace = defaultNamespace }
-    for _, candidate := range candidates {
-     if candidate.matches(node) { matched = true; break }
-    }
-    if !matched { return false }
-    i = end + 1
-   } else if name == "lang" {
-    if i >= len(selector) || selector[i] != '(' { return false }
-    end := findCSSFunctionEnd(selector, i)
-    if end < 0 { return false }
-    ranges, valid := parseCSSLanguageRanges(selector[i+1:end])
-    if !valid || !matchesCSSLanguage(node, ranges) { return false }
-    i = end + 1
-   } else if name == "dir" {
-    if i >= len(selector) || selector[i] != '(' { return false }
-    end := findCSSFunctionEnd(selector, i)
-    if end < 0 { return false }
-    argument, valid := decodeCSSIdentifier(trimCSSWhitespace(selector[i+1:end]))
-    argument = asciiLower(argument)
-    if !valid || argument != "ltr" && argument != "rtl" || !matchesCSSDirection(node, argument) { return false }
-    i = end + 1
-   } else if name == "has" {
-    if i >= len(selector) || selector[i] != '(' { return false }
-    end := findCSSFunctionEnd(selector, i)
-    if end < 0 { return false }
-    candidates, ok := parseCSSRelativeSelectorList(selector[i+1:end])
-    if !ok { return false }
-    for index := range candidates { candidates[index].namespaces = namespaces; candidates[index].defaultNamespace = defaultNamespace }
-    if !matchesCSSHas(node, candidates) { return false }
-    i = end + 1
-   } else if !matchesCSSStructuralPseudo(node, name) { return false }
-  default: return false
-  }
- }
- return true
+	if node == nil || node.Type != xhtml.ElementNode || selector == "" {
+		return false
+	}
+	if selector == "*" {
+		return defaultNamespace == nil || cssElementNamespaceMatches(node.Namespace, *defaultNamespace)
+	}
+	i := 0
+	if selector[0] != '#' && selector[0] != '.' && selector[0] != '[' && selector[0] != ':' {
+		start := i
+		for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' {
+			i++
+		}
+		typeName := selector[start:i]
+		localName := typeName
+		if bar := strings.IndexByte(typeName, '|'); bar >= 0 {
+			prefix := typeName[:bar]
+			localName = typeName[bar+1:]
+			switch prefix {
+			case "":
+				if node.Namespace != "" {
+					return false
+				}
+			case "*":
+			default:
+				uri, exists := namespaces[prefix]
+				if !exists || !cssElementNamespaceMatches(node.Namespace, uri) {
+					return false
+				}
+			}
+		} else if defaultNamespace != nil && !cssElementNamespaceMatches(node.Namespace, *defaultNamespace) {
+			return false
+		}
+		if localName != "*" && !sameCSSLocalName(node.Namespace, node.Data, decodeCSSSelectorName(localName)) {
+			return false
+		}
+	}
+	for i < len(selector) {
+		switch selector[i] {
+		case '#', '.':
+			kind := selector[i]
+			i++
+			start := i
+			for i < len(selector) && selector[i] != '#' && selector[i] != '.' && selector[i] != '[' && selector[i] != ':' {
+				i++
+			}
+			value := decodeCSSSelectorName(selector[start:i])
+			if value == "" {
+				return false
+			}
+			if kind == '#' && attribute(node, "id") != value {
+				return false
+			}
+			if kind == '.' {
+				found := false
+				for _, className := range splitCSSWhitespace(attribute(node, "class")) {
+					if className == value {
+						found = true
+						break
+					}
+				}
+				if !found {
+					return false
+				}
+			}
+		case '[':
+			end := findCSSAttributeSelectorEnd(selector, i)
+			if end < 0 {
+				return false
+			}
+			if !matchesCSSAttributeSelectorWithNamespaces(node, selector[i+1:end], namespaces) {
+				return false
+			}
+			i = end + 1
+		case ':':
+			i++
+			start := i
+			for i < len(selector) && (selector[i] >= 'a' && selector[i] <= 'z' || selector[i] == '-') {
+				i++
+			}
+			name := selector[start:i]
+			if name == "nth-child" || name == "nth-last-child" || name == "nth-of-type" || name == "nth-last-of-type" {
+				if i >= len(selector) || selector[i] != '(' {
+					return false
+				}
+				end := findCSSFunctionEnd(selector, i)
+				if end < 0 || !matchesCSSNthPseudo(node, name, selector[i+1:end], namespaces, defaultNamespace) {
+					return false
+				}
+				i = end + 1
+			} else if name == "not" {
+				if i >= len(selector) || selector[i] != '(' {
+					return false
+				}
+				end := findCSSFunctionEnd(selector, i)
+				if end < 0 {
+					return false
+				}
+				candidates, ok := parseCSSUnforgivingSelectorList(selector[i+1 : end])
+				if !ok {
+					return false
+				}
+				for index := range candidates {
+					candidates[index].namespaces = namespaces
+					candidates[index].defaultNamespace = defaultNamespace
+				}
+				excluded := false
+				for _, candidate := range candidates {
+					if candidate.matches(node) {
+						excluded = true
+						break
+					}
+				}
+				if excluded {
+					return false
+				}
+				i = end + 1
+			} else if name == "is" || name == "where" {
+				if i >= len(selector) || selector[i] != '(' {
+					return false
+				}
+				end := findCSSFunctionEnd(selector, i)
+				if end < 0 {
+					return false
+				}
+				matched := false
+				candidates := parseSelectorList(selector[i+1 : end])
+				for index := range candidates {
+					candidates[index].namespaces = namespaces
+					candidates[index].defaultNamespace = defaultNamespace
+				}
+				for _, candidate := range candidates {
+					if candidate.matches(node) {
+						matched = true
+						break
+					}
+				}
+				if !matched {
+					return false
+				}
+				i = end + 1
+			} else if name == "lang" {
+				if i >= len(selector) || selector[i] != '(' {
+					return false
+				}
+				end := findCSSFunctionEnd(selector, i)
+				if end < 0 {
+					return false
+				}
+				ranges, valid := parseCSSLanguageRanges(selector[i+1 : end])
+				if !valid || !matchesCSSLanguage(node, ranges) {
+					return false
+				}
+				i = end + 1
+			} else if name == "dir" {
+				if i >= len(selector) || selector[i] != '(' {
+					return false
+				}
+				end := findCSSFunctionEnd(selector, i)
+				if end < 0 {
+					return false
+				}
+				argument, valid := decodeCSSIdentifier(trimCSSWhitespace(selector[i+1 : end]))
+				argument = asciiLower(argument)
+				if !valid || argument != "ltr" && argument != "rtl" || !matchesCSSDirection(node, argument) {
+					return false
+				}
+				i = end + 1
+			} else if name == "has" {
+				if i >= len(selector) || selector[i] != '(' {
+					return false
+				}
+				end := findCSSFunctionEnd(selector, i)
+				if end < 0 {
+					return false
+				}
+				candidates, ok := parseCSSRelativeSelectorList(selector[i+1 : end])
+				if !ok {
+					return false
+				}
+				for index := range candidates {
+					candidates[index].namespaces = namespaces
+					candidates[index].defaultNamespace = defaultNamespace
+				}
+				if !matchesCSSHas(node, candidates) {
+					return false
+				}
+				i = end + 1
+			} else if !matchesCSSStructuralPseudo(node, name) {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // splitCSSNthOfArgument separates the optional top-level "of" clause.
@@ -2943,12 +3713,16 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 		ch := source[i]
 		if ch == '\\' {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) { return "", "", false, false }
+			if next <= i+1 || next > len(source) {
+				return "", "", false, false
+			}
 			i = next - 1
 			continue
 		}
 		if quote != 0 {
-			if ch == quote { quote = 0 }
+			if ch == quote {
+				quote = 0
+			}
 			continue
 		}
 		if len(stack) > 0 && stack[len(stack)-1] == '[' && (ch == '"' || ch == '\'') {
@@ -2959,22 +3733,40 @@ func splitCSSNthOfArgument(source string) (formula, selectorList string, hasOf, 
 		case '(', '[':
 			stack = append(stack, ch)
 		case ')', ']':
-			if len(stack) == 0 { return "", "", false, false }
+			if len(stack) == 0 {
+				return "", "", false, false
+			}
 			opening := stack[len(stack)-1]
-			if ch == ')' && opening != '(' || ch == ']' && opening != '[' { return "", "", false, false }
+			if ch == ')' && opening != '(' || ch == ']' && opening != '[' {
+				return "", "", false, false
+			}
 			stack = stack[:len(stack)-1]
 		}
-		if len(stack) != 0 || !isCSSWhitespace(ch) { continue }
+		if len(stack) != 0 || !isCSSWhitespace(ch) {
+			continue
+		}
 		start := i
-		for i+1 < len(source) && isCSSWhitespace(source[i+1]) { i++ }
-		if i+2 >= len(source) || asciiLower(source[i+1:i+3]) != "of" { continue }
+		for i+1 < len(source) && isCSSWhitespace(source[i+1]) {
+			i++
+		}
+		if i+2 >= len(source) || asciiLower(source[i+1:i+3]) != "of" {
+			continue
+		}
 		end := i + 3
-		if end >= len(source) || !isCSSWhitespace(source[end]) { continue }
-		for end < len(source) && isCSSWhitespace(source[end]) { end++ }
-		if end == len(source) { return "", "", true, false }
+		if end >= len(source) || !isCSSWhitespace(source[end]) {
+			continue
+		}
+		for end < len(source) && isCSSWhitespace(source[end]) {
+			end++
+		}
+		if end == len(source) {
+			return "", "", true, false
+		}
 		return trimCSSWhitespace(source[:start]), trimCSSWhitespace(source[end:]), true, true
 	}
-	if quote != 0 || len(stack) != 0 { return "", "", false, false }
+	if quote != 0 || len(stack) != 0 {
+		return "", "", false, false
+	}
 	return trimCSSWhitespace(source), "", false, true
 }
 
@@ -2984,53 +3776,98 @@ func normalizeCSSNthArgument(source string) (string, bool) {
 	// the An+B formula and its optional whitespace-delimited "of" keyword.
 	source = removeCSSComments(source)
 	formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(source)
-	if !ok { return "", false }
+	if !ok {
+		return "", false
+	}
 	formula, ok := normalizeCSSNthFormula(formulaSource)
-	if !ok { return "", false }
-	if !hasOf { return formula, true }
+	if !ok {
+		return "", false
+	}
+	if !hasOf {
+		return formula, true
+	}
 	selectors, ok := parseCSSUnforgivingSelectorList(selectorSource)
-	if !ok { return "", false }
+	if !ok {
+		return "", false
+	}
 	return formula + " of " + serializeCSSSelectorList(selectors), true
 }
 
 // normalizeCSSNthFormula removes CSS whitespace only where the An+B grammar permits.
 func normalizeCSSNthFormula(source string) (string, bool) {
- formula := asciiLower(trimCSSWhitespace(source))
- if formula == "odd" || formula == "even" { return formula, true }
- if formula == "" { return "", false }
- if !strings.Contains(formula, "n") {
-  if strings.ContainsAny(formula, " \t\r\n\f") { return "", false }
-  if !validCSSNthFormula(formula) { return "", false }
-  return formula, true
- }
- if strings.Count(formula, "n") != 1 { return "", false }
- parts := strings.SplitN(formula, "n", 2)
- if strings.ContainsAny(parts[0], " \t\r\n\f") { return "", false }
- suffix := trimCSSWhitespace(parts[1])
- if suffix != "" {
-  sign := suffix[0]
-  if sign != '+' && sign != '-' { return "", false }
-  offset := trimCSSWhitespace(suffix[1:])
-  if offset == "" { return "", false }
-  suffix = string(sign) + offset
- }
- canonical := parts[0] + "n" + suffix
- if !validCSSNthFormula(canonical) { return "", false }
- return canonical, true
+	formula := asciiLower(trimCSSWhitespace(source))
+	if formula == "odd" || formula == "even" {
+		return formula, true
+	}
+	if formula == "" {
+		return "", false
+	}
+	if !strings.Contains(formula, "n") {
+		if strings.ContainsAny(formula, " \t\r\n\f") {
+			return "", false
+		}
+		if !validCSSNthFormula(formula) {
+			return "", false
+		}
+		return formula, true
+	}
+	if strings.Count(formula, "n") != 1 {
+		return "", false
+	}
+	parts := strings.SplitN(formula, "n", 2)
+	if strings.ContainsAny(parts[0], " \t\r\n\f") {
+		return "", false
+	}
+	suffix := trimCSSWhitespace(parts[1])
+	if suffix != "" {
+		sign := suffix[0]
+		if sign != '+' && sign != '-' {
+			return "", false
+		}
+		offset := trimCSSWhitespace(suffix[1:])
+		if offset == "" {
+			return "", false
+		}
+		suffix = string(sign) + offset
+	}
+	canonical := parts[0] + "n" + suffix
+	if !validCSSNthFormula(canonical) {
+		return "", false
+	}
+	return canonical, true
 }
 
 func validCSSNthFormula(formula string) bool {
- if formula == "odd" || formula == "even" { return true }
- if formula == "" { return false }
- if !strings.Contains(formula, "n") { _, err := strconv.Atoi(formula); return err == nil }
- if strings.Count(formula, "n") != 1 { return false }
- parts := strings.SplitN(formula, "n", 2)
- a := parts[0]
- if a != "" && a != "+" && a != "-" { if _, err := strconv.Atoi(a); err != nil { return false } }
- b := parts[1]
- if b == "+" || b == "-" { return false }
- if b != "" { if _, err := strconv.Atoi(b); err != nil { return false } }
- return true
+	if formula == "odd" || formula == "even" {
+		return true
+	}
+	if formula == "" {
+		return false
+	}
+	if !strings.Contains(formula, "n") {
+		_, err := strconv.Atoi(formula)
+		return err == nil
+	}
+	if strings.Count(formula, "n") != 1 {
+		return false
+	}
+	parts := strings.SplitN(formula, "n", 2)
+	a := parts[0]
+	if a != "" && a != "+" && a != "-" {
+		if _, err := strconv.Atoi(a); err != nil {
+			return false
+		}
+	}
+	b := parts[1]
+	if b == "+" || b == "-" {
+		return false
+	}
+	if b != "" {
+		if _, err := strconv.Atoi(b); err != nil {
+			return false
+		}
+	}
+	return true
 }
 
 // sameCSSLocalName follows HTML's ASCII-insensitive tag-name rules while
@@ -3048,64 +3885,120 @@ func sameCSSOfTypeIdentity(a, b *xhtml.Node) bool {
 }
 
 func matchesCSSNthPseudo(node *xhtml.Node, name, formula string, namespaces map[string]string, defaultNamespace *string) bool {
- if node == nil || node.Type != xhtml.ElementNode || node.Parent == nil { return false }
- formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(formula)
- if !ok { return false }
- formula = formulaSource
- var filters []cssSelector
- if hasOf {
-  if name != "nth-child" && name != "nth-last-child" { return false }
-  filters, ok = parseCSSUnforgivingSelectorList(selectorSource)
-  if !ok { return false }
-  for index := range filters {
-   filters[index].namespaces = namespaces
-   filters[index].defaultNamespace = defaultNamespace
-  }
- }
- reverse := name == "nth-last-child" || name == "nth-last-of-type"
- ofType := name == "nth-of-type" || name == "nth-last-of-type"
- index, total := 0, 0
- for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
-  if sibling.Type != xhtml.ElementNode { continue }
-  if ofType && !sameCSSOfTypeIdentity(sibling, node) { continue }
-  if hasOf {
-   matched := false
-   for _, filter := range filters { if filter.matches(sibling) { matched = true; break } }
-   if !matched { continue }
-  }
-  total++
-  if sibling == node { index = total }
- }
- if index == 0 { return false }
- if reverse { index = total - index + 1 }
- if formula == "odd" { return index%2 == 1 }
- if formula == "even" { return index%2 == 0 }
- if !strings.Contains(formula, "n") { want, err := strconv.Atoi(formula); return err == nil && index == want }
- parts := strings.SplitN(formula, "n", 2)
- a := 1
- if parts[0] == "-" { a = -1 } else if parts[0] != "" && parts[0] != "+" { parsed, err := strconv.Atoi(parts[0]); if err != nil { return false }; a = parsed }
- b := 0
- if parts[1] != "" && parts[1] != "+" && parts[1] != "-" { parsed, err := strconv.Atoi(parts[1]); if err != nil { return false }; b = parsed } else if parts[1] == "-" { b = -1 } else if parts[1] == "+" { b = 1 }
- if a == 0 { return index == b }
- minInt := -int(^uint(0)>>1) - 1
- maxInt := int(^uint(0) >> 1)
- overflowSafeMatch := func() bool {
-  var coefficient, offset, position, delta, remainder, quotient big.Int
-  coefficient.SetInt64(int64(a))
-  offset.SetInt64(int64(b))
-  position.SetInt64(int64(index))
-  delta.Sub(&position, &offset)
-  remainder.Rem(&delta, &coefficient)
-  if remainder.Sign() != 0 { return false }
-  quotient.Quo(&delta, &coefficient)
-  return quotient.Sign() >= 0
- }
- if b > 0 && index < minInt+b || b < 0 && index > maxInt+b {
-  return overflowSafeMatch()
- }
- delta := index - b
- if delta == minInt && a == -1 { return overflowSafeMatch() }
- return delta%a == 0 && delta/a >= 0
+	if node == nil || node.Type != xhtml.ElementNode || node.Parent == nil {
+		return false
+	}
+	formulaSource, selectorSource, hasOf, ok := splitCSSNthOfArgument(formula)
+	if !ok {
+		return false
+	}
+	formula = formulaSource
+	var filters []cssSelector
+	if hasOf {
+		if name != "nth-child" && name != "nth-last-child" {
+			return false
+		}
+		filters, ok = parseCSSUnforgivingSelectorList(selectorSource)
+		if !ok {
+			return false
+		}
+		for index := range filters {
+			filters[index].namespaces = namespaces
+			filters[index].defaultNamespace = defaultNamespace
+		}
+	}
+	reverse := name == "nth-last-child" || name == "nth-last-of-type"
+	ofType := name == "nth-of-type" || name == "nth-last-of-type"
+	index, total := 0, 0
+	for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
+		if sibling.Type != xhtml.ElementNode {
+			continue
+		}
+		if ofType && !sameCSSOfTypeIdentity(sibling, node) {
+			continue
+		}
+		if hasOf {
+			matched := false
+			for _, filter := range filters {
+				if filter.matches(sibling) {
+					matched = true
+					break
+				}
+			}
+			if !matched {
+				continue
+			}
+		}
+		total++
+		if sibling == node {
+			index = total
+		}
+	}
+	if index == 0 {
+		return false
+	}
+	if reverse {
+		index = total - index + 1
+	}
+	if formula == "odd" {
+		return index%2 == 1
+	}
+	if formula == "even" {
+		return index%2 == 0
+	}
+	if !strings.Contains(formula, "n") {
+		want, err := strconv.Atoi(formula)
+		return err == nil && index == want
+	}
+	parts := strings.SplitN(formula, "n", 2)
+	a := 1
+	if parts[0] == "-" {
+		a = -1
+	} else if parts[0] != "" && parts[0] != "+" {
+		parsed, err := strconv.Atoi(parts[0])
+		if err != nil {
+			return false
+		}
+		a = parsed
+	}
+	b := 0
+	if parts[1] != "" && parts[1] != "+" && parts[1] != "-" {
+		parsed, err := strconv.Atoi(parts[1])
+		if err != nil {
+			return false
+		}
+		b = parsed
+	} else if parts[1] == "-" {
+		b = -1
+	} else if parts[1] == "+" {
+		b = 1
+	}
+	if a == 0 {
+		return index == b
+	}
+	minInt := -int(^uint(0)>>1) - 1
+	maxInt := int(^uint(0) >> 1)
+	overflowSafeMatch := func() bool {
+		var coefficient, offset, position, delta, remainder, quotient big.Int
+		coefficient.SetInt64(int64(a))
+		offset.SetInt64(int64(b))
+		position.SetInt64(int64(index))
+		delta.Sub(&position, &offset)
+		remainder.Rem(&delta, &coefficient)
+		if remainder.Sign() != 0 {
+			return false
+		}
+		quotient.Quo(&delta, &coefficient)
+		return quotient.Sign() >= 0
+	}
+	if b > 0 && index < minInt+b || b < 0 && index > maxInt+b {
+		return overflowSafeMatch()
+	}
+	delta := index - b
+	if delta == minInt && a == -1 {
+		return overflowSafeMatch()
+	}
+	return delta%a == 0 && delta/a >= 0
 }
 
 func parseCSSLanguageRanges(source string) ([]string, bool) {
@@ -3212,7 +4105,6 @@ func matchesCSSLanguage(node *xhtml.Node, ranges []string) bool {
 	}
 	return false
 }
-
 
 // matchesCSSDirection resolves the inherited directionality of a node for
 // the CSS :dir() pseudo-class. The first strong bidi character determines
@@ -3519,31 +4411,28 @@ func hasCSSAttribute(node *xhtml.Node, name string) bool {
 // ancestor fieldset. Descendants of that fieldset's first legend element child
 // are exempt, as required by the HTML disabled-fieldset rules.
 func isCSSDisabledByFieldset(node *xhtml.Node) bool {
- for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-  if ancestor.Type != xhtml.ElementNode || ancestor.Namespace != "" || !equalCSSASCIIInsensitive(ancestor.Data, "fieldset") || !hasCSSAttribute(ancestor, "disabled") {
-   continue
-  }
-  var firstLegend *xhtml.Node
-  for child := ancestor.FirstChild; child != nil; child = child.NextSibling {
-   if child.Type == xhtml.ElementNode && child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "legend") {
-    firstLegend = child
-    break
-   }
-  }
-  branch := node
-  for branch != nil && branch.Parent != ancestor {
-   branch = branch.Parent
-  }
-  if firstLegend != nil && branch == firstLegend {
-   continue
-  }
-  return true
- }
- return false
+	for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
+		if ancestor.Type != xhtml.ElementNode || ancestor.Namespace != "" || !equalCSSASCIIInsensitive(ancestor.Data, "fieldset") || !hasCSSAttribute(ancestor, "disabled") {
+			continue
+		}
+		var firstLegend *xhtml.Node
+		for child := ancestor.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.ElementNode && child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "legend") {
+				firstLegend = child
+				break
+			}
+		}
+		branch := node
+		for branch != nil && branch.Parent != ancestor {
+			branch = branch.Parent
+		}
+		if firstLegend != nil && branch == firstLegend {
+			continue
+		}
+		return true
+	}
+	return false
 }
-
-
-
 
 // parseCSSHTMLFloatingPointRat accepts the HTML valid floating-point
 // number grammar and returns its exact decimal value. Go's ParseFloat accepts
@@ -3551,102 +4440,157 @@ func isCSSDisabledByFieldset(node *xhtml.Node) bool {
 // are not valid HTML floating-point tokens.
 func parseCSSHTMLFloatingPointRat(raw string) (*big.Rat, bool) {
 	value := trimCSSWhitespace(raw)
-	if value == "" { return nil, false }
+	if value == "" {
+		return nil, false
+	}
 	i := 0
-	if value[i] == '-' { i++ }
+	if value[i] == '-' {
+		i++
+	}
 	integerDigits := 0
-	for i < len(value) && value[i] >= '0' && value[i] <= '9' { i++; integerDigits++ }
+	for i < len(value) && value[i] >= '0' && value[i] <= '9' {
+		i++
+		integerDigits++
+	}
 	fractionDigits := 0
 	if i < len(value) && value[i] == '.' {
 		i++
-		for i < len(value) && value[i] >= '0' && value[i] <= '9' { i++; fractionDigits++ }
+		for i < len(value) && value[i] >= '0' && value[i] <= '9' {
+			i++
+			fractionDigits++
+		}
 	}
-	if integerDigits == 0 && fractionDigits == 0 { return nil, false }
+	if integerDigits == 0 && fractionDigits == 0 {
+		return nil, false
+	}
 	if i < len(value) && (value[i] == 'e' || value[i] == 'E') {
 		i++
-		if i < len(value) && (value[i] == '+' || value[i] == '-') { i++ }
+		if i < len(value) && (value[i] == '+' || value[i] == '-') {
+			i++
+		}
 		exponentDigits := 0
-		for i < len(value) && value[i] >= '0' && value[i] <= '9' { i++; exponentDigits++ }
-		if exponentDigits == 0 { return nil, false }
+		for i < len(value) && value[i] >= '0' && value[i] <= '9' {
+			i++
+			exponentDigits++
+		}
+		if exponentDigits == 0 {
+			return nil, false
+		}
 	}
-	if i != len(value) { return nil, false }
+	if i != len(value) {
+		return nil, false
+	}
 	rat, ok := new(big.Rat).SetString(value)
 	return rat, ok
 }
 
 func parseCSSHTMLFloatingPoint(raw string) (float64, bool) {
 	rat, ok := parseCSSHTMLFloatingPointRat(raw)
-	if !ok { return 0, false }
+	if !ok {
+		return 0, false
+	}
 	value, _ := rat.Float64()
-	if math.IsInf(value, 0) || math.IsNaN(value) { return 0, false }
+	if math.IsInf(value, 0) || math.IsNaN(value) {
+		return 0, false
+	}
 	return value, true
 }
 
 func isCSSInputInRange(node *xhtml.Node) (bool, bool) {
- if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" || !equalCSSASCIIInsensitive(node.Data, "input") {
-  return false, false
- }
- if !isCSSConstraintValidationCandidate(node) { return false, false }
- kind := "text"
- value, hasValue := "", false
- minValue, hasMin := "", false
- maxValue, hasMax := "", false
- for _, attr := range node.Attr {
-  if attr.Namespace != "" { continue }
-  switch asciiLower(attr.Key) {
-  case "type":
-   kind = asciiLower(attr.Val)
-  case "value":
-   value, hasValue = attr.Val, true
-  case "min":
-   minValue, hasMin = attr.Val, true
-  case "max":
-   maxValue, hasMax = attr.Val, true
-  }
- }
- if kind != "number" && kind != "range" { return false, false }
- if kind == "range" {
-  // Range controls always have a value. Missing, empty, and malformed
-  // values are sanitized to the midpoint (or min when max < min).
-  min, max := 0.0, 100.0
-  if hasMin {
-   if parsed, valid := parseCSSHTMLFloatingPoint(minValue); valid { min = parsed }
-  }
-  if hasMax {
-   if parsed, valid := parseCSSHTMLFloatingPoint(maxValue); valid { max = parsed }
-  }
-  defaultValue := min
-  if max >= min { defaultValue = min/2 + max/2 }
-  number := defaultValue
-  if hasValue && trimCSSWhitespace(value) != "" {
-   if parsed, valid := parseCSSHTMLFloatingPoint(value); valid { number = parsed }
-  }
-  if number < min { number = min }
-  if max >= min && number > max { number = max }
-  return true, true
- }
- min, validMin := 0.0, false
- max, validMax := 0.0, false
- if hasMin {
-  min, validMin = parseCSSHTMLFloatingPoint(minValue)
- }
- if hasMax {
-  max, validMax = parseCSSHTMLFloatingPoint(maxValue)
- }
- // Invalid min/max content attributes do not establish range limitations.
- if !validMin && !validMax { return false, false }
- if !hasValue || trimCSSWhitespace(value) == "" { return false, false }
- number, valid := parseCSSHTMLFloatingPoint(value)
- if !valid { return false, false }
- if validMin && number < min { return false, true }
- if validMax && number > max { return false, true }
- return true, true
+	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" || !equalCSSASCIIInsensitive(node.Data, "input") {
+		return false, false
+	}
+	if !isCSSConstraintValidationCandidate(node) {
+		return false, false
+	}
+	kind := "text"
+	value, hasValue := "", false
+	minValue, hasMin := "", false
+	maxValue, hasMax := "", false
+	for _, attr := range node.Attr {
+		if attr.Namespace != "" {
+			continue
+		}
+		switch asciiLower(attr.Key) {
+		case "type":
+			kind = asciiLower(attr.Val)
+		case "value":
+			value, hasValue = attr.Val, true
+		case "min":
+			minValue, hasMin = attr.Val, true
+		case "max":
+			maxValue, hasMax = attr.Val, true
+		}
+	}
+	if kind != "number" && kind != "range" {
+		return false, false
+	}
+	if kind == "range" {
+		// Range controls always have a value. Missing, empty, and malformed
+		// values are sanitized to the midpoint (or min when max < min).
+		min, max := 0.0, 100.0
+		if hasMin {
+			if parsed, valid := parseCSSHTMLFloatingPoint(minValue); valid {
+				min = parsed
+			}
+		}
+		if hasMax {
+			if parsed, valid := parseCSSHTMLFloatingPoint(maxValue); valid {
+				max = parsed
+			}
+		}
+		defaultValue := min
+		if max >= min {
+			defaultValue = min/2 + max/2
+		}
+		number := defaultValue
+		if hasValue && trimCSSWhitespace(value) != "" {
+			if parsed, valid := parseCSSHTMLFloatingPoint(value); valid {
+				number = parsed
+			}
+		}
+		if number < min {
+			number = min
+		}
+		if max >= min && number > max {
+			number = max
+		}
+		return true, true
+	}
+	min, validMin := 0.0, false
+	max, validMax := 0.0, false
+	if hasMin {
+		min, validMin = parseCSSHTMLFloatingPoint(minValue)
+	}
+	if hasMax {
+		max, validMax = parseCSSHTMLFloatingPoint(maxValue)
+	}
+	// Invalid min/max content attributes do not establish range limitations.
+	if !validMin && !validMax {
+		return false, false
+	}
+	if !hasValue || trimCSSWhitespace(value) == "" {
+		return false, false
+	}
+	number, valid := parseCSSHTMLFloatingPoint(value)
+	if !valid {
+		return false, false
+	}
+	if validMin && number < min {
+		return false, true
+	}
+	if validMax && number > max {
+		return false, true
+	}
+	return true, true
 }
 
 // cssRadioFormOwner returns the form owner represented by static markup.
 // An explicit form attribute takes precedence over ancestor form association.
 func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
-	if node == nil || treeRoot == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return nil }
+	if node == nil || treeRoot == nil || node.Type != xhtml.ElementNode || node.Namespace != "" {
+		return nil
+	}
 	if hasCSSAttribute(node, "form") {
 		id := ""
 		for _, attr := range node.Attr {
@@ -3655,18 +4599,24 @@ func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
 				break
 			}
 		}
-		if id == "" { return nil }
+		if id == "" {
+			return nil
+		}
 		var firstMatch *xhtml.Node
 		var visit func(*xhtml.Node)
 		visit = func(current *xhtml.Node) {
-			if current == nil || firstMatch != nil { return }
+			if current == nil || firstMatch != nil {
+				return
+			}
 			if current.Type == xhtml.ElementNode && attribute(current, "id") == id {
 				firstMatch = current
 				return
 			}
 			for child := current.FirstChild; child != nil; child = child.NextSibling {
 				visit(child)
-				if firstMatch != nil { return }
+				if firstMatch != nil {
+					return
+				}
 			}
 		}
 		visit(treeRoot)
@@ -3677,7 +4627,9 @@ func cssRadioFormOwner(node, treeRoot *xhtml.Node) *xhtml.Node {
 		return nil
 	}
 	for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-		if ancestor.Type == xhtml.ElementNode && ancestor.Namespace == "" && equalCSSASCIIInsensitive(ancestor.Data, "form") { return ancestor }
+		if ancestor.Type == xhtml.ElementNode && ancestor.Namespace == "" && equalCSSASCIIInsensitive(ancestor.Data, "form") {
+			return ancestor
+		}
 	}
 	return nil
 }
@@ -3696,14 +4648,20 @@ func isCSSRadioGroupIndeterminate(node *xhtml.Node) bool {
 			break
 		}
 	}
-	if !hasName || name == "" { return false }
+	if !hasName || name == "" {
+		return false
+	}
 	treeRoot := node
-	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	for treeRoot.Parent != nil {
+		treeRoot = treeRoot.Parent
+	}
 	formOwner := cssRadioFormOwner(node, treeRoot)
 	indeterminate := true
 	var visit func(*xhtml.Node)
 	visit = func(current *xhtml.Node) {
-		if current == nil || !indeterminate { return }
+		if current == nil || !indeterminate {
+			return
+		}
 		if current.Type == xhtml.ElementNode && current.Namespace == "" && equalCSSASCIIInsensitive(current.Data, "input") &&
 			cssInputType(current) == "radio" {
 			candidateName, candidateHasName := "", false
@@ -3719,47 +4677,59 @@ func isCSSRadioGroupIndeterminate(node *xhtml.Node) bool {
 				return
 			}
 		}
-		for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			visit(child)
+		}
 	}
 	visit(treeRoot)
 	return indeterminate
 }
 
 func cssInputType(node *xhtml.Node) string {
- for _, attr := range node.Attr {
-  if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-   kind := asciiLower(attr.Val)
-   if kind != "" { return kind }
-   break
-  }
- }
- return "text"
+	for _, attr := range node.Attr {
+		if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+			kind := asciiLower(attr.Val)
+			if kind != "" {
+				return kind
+			}
+			break
+		}
+	}
+	return "text"
 }
 
 // isCSSRequiredAttributeApplicable reports whether :required / :optional apply to an HTML control.
 func isCSSRequiredAttributeApplicable(node *xhtml.Node) bool {
- if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return false }
- switch asciiLower(node.Data) {
- case "select", "textarea":
-  return true
- case "input":
-  switch cssInputType(node) {
-  case "hidden", "button", "submit", "reset", "image", "range", "color":
-   return false
-  default:
-   return true
-  }
- default:
-  return false
- }
+	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" {
+		return false
+	}
+	switch asciiLower(node.Data) {
+	case "select", "textarea":
+		return true
+	case "input":
+		switch cssInputType(node) {
+		case "hidden", "button", "submit", "reset", "image", "range", "color":
+			return false
+		default:
+			return true
+		}
+	default:
+		return false
+	}
 }
 
 // isCSSControlStaticallyInvalid reports whether a constraint-validation
 // candidate is invalid according to the static attributes visible to this parser.
 func isCSSControlStaticallyInvalid(node *xhtml.Node) bool {
-	if !isCSSConstraintValidationCandidate(node) { return false }
-	if mismatch, applicable := isCSSInputStepMismatch(node); applicable && mismatch { return true }
-	if inRange, applicable := isCSSInputInRange(node); applicable && !inRange { return true }
+	if !isCSSConstraintValidationCandidate(node) {
+		return false
+	}
+	if mismatch, applicable := isCSSInputStepMismatch(node); applicable && mismatch {
+		return true
+	}
+	if inRange, applicable := isCSSInputInRange(node); applicable && !inRange {
+		return true
+	}
 	return !isCSSStaticallyValidControl(node)
 }
 
@@ -3789,7 +4759,9 @@ func nearestCSSRangeStepValue(value, base, step, min, max *big.Rat) (*big.Rat, b
 	if max.Cmp(min) >= 0 {
 		upperQuotient := new(big.Rat).Quo(new(big.Rat).Sub(max, base), step)
 		upper = cssFloorRat(upperQuotient)
-		if lower.Cmp(upper) > 0 { return nil, false }
+		if lower.Cmp(upper) > 0 {
+			return nil, false
+		}
 	}
 	quotient := new(big.Rat).Quo(new(big.Rat).Sub(value, base), step)
 	nearest := cssFloorRat(quotient)
@@ -3797,8 +4769,12 @@ func nearestCSSRangeStepValue(value, base, step, min, max *big.Rat) (*big.Rat, b
 	if new(big.Rat).Mul(fraction, big.NewRat(2, 1)).Cmp(big.NewRat(1, 1)) >= 0 {
 		nearest.Add(nearest, big.NewInt(1))
 	}
-	if nearest.Cmp(lower) < 0 { nearest.Set(lower) }
-	if upper != nil && nearest.Cmp(upper) > 0 { nearest.Set(upper) }
+	if nearest.Cmp(lower) < 0 {
+		nearest.Set(lower)
+	}
+	if upper != nil && nearest.Cmp(upper) > 0 {
+		nearest.Set(upper)
+	}
 	return new(big.Rat).Add(base, new(big.Rat).Mul(step, new(big.Rat).SetInt(nearest))), true
 }
 
@@ -3816,7 +4792,9 @@ func isCSSRangeInputStepMismatch(valueText string, hasValue bool, minText string
 		}
 	}
 	if hasMax {
-		if parsed, ok := parse(maxText); ok { max.Set(parsed) }
+		if parsed, ok := parse(maxText); ok {
+			max.Set(parsed)
+		}
 	}
 	defaultValue := new(big.Rat).Set(min)
 	if max.Cmp(min) >= 0 {
@@ -3831,13 +4809,21 @@ func isCSSRangeInputStepMismatch(valueText string, hasValue bool, minText string
 			value.Set(parsed)
 		}
 	}
-	if value.Cmp(min) < 0 { value.Set(min) }
-	if max.Cmp(min) >= 0 && value.Cmp(max) > 0 { value.Set(max) }
+	if value.Cmp(min) < 0 {
+		value.Set(min)
+	}
+	if max.Cmp(min) >= 0 && value.Cmp(max) > 0 {
+		value.Set(max)
+	}
 
-	if hasStep && equalCSSASCIIInsensitive(trimCSSWhitespace(stepText), "any") { return false }
+	if hasStep && equalCSSASCIIInsensitive(trimCSSWhitespace(stepText), "any") {
+		return false
+	}
 	step := big.NewRat(1, 1)
 	if hasStep {
-		if parsed, ok := parse(stepText); ok && parsed.Sign() > 0 { step = parsed }
+		if parsed, ok := parse(stepText); ok && parsed.Sign() > 0 {
+			step = parsed
+		}
 	}
 	base := new(big.Rat)
 	switch {
@@ -3856,13 +4842,19 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 		return false, false
 	}
 	kind := cssInputType(node)
-	if kind != "number" && kind != "range" { return false, false }
-	if !isCSSConstraintValidationCandidate(node) { return false, false }
+	if kind != "number" && kind != "range" {
+		return false, false
+	}
+	if !isCSSConstraintValidationCandidate(node) {
+		return false, false
+	}
 
 	valueText, minText, maxText, stepText := "", "", "", ""
 	hasValue, hasMin, hasMax, hasStep := false, false, false, false
 	for _, attr := range node.Attr {
-		if attr.Namespace != "" { continue }
+		if attr.Namespace != "" {
+			continue
+		}
 		switch asciiLower(attr.Key) {
 		case "value":
 			valueText, hasValue = attr.Val, true
@@ -3877,9 +4869,13 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 	if kind == "range" {
 		return isCSSRangeInputStepMismatch(valueText, hasValue, minText, hasMin, maxText, hasMax, stepText, hasStep), true
 	}
-	if !hasValue || trimCSSWhitespace(valueText) == "" { return false, true }
+	if !hasValue || trimCSSWhitespace(valueText) == "" {
+		return false, true
+	}
 	value, ok := parseCSSHTMLFloatingPointRat(valueText)
-	if !ok { return false, true }
+	if !ok {
+		return false, true
+	}
 
 	if hasStep && equalCSSASCIIInsensitive(trimCSSWhitespace(stepText), "any") {
 		return false, true
@@ -3912,22 +4908,33 @@ func isCSSInputStepMismatch(node *xhtml.Node) (bool, bool) {
 // form and fieldset elements. Forms include controls associated through form
 // ownership, while fieldsets include descendant controls.
 func isCSSAggregateValidityContainerInvalid(container *xhtml.Node) bool {
-	if container == nil || container.Type != xhtml.ElementNode { return false }
+	if container == nil || container.Type != xhtml.ElementNode {
+		return false
+	}
 	tag := asciiLower(container.Data)
-	if tag != "form" && tag != "fieldset" { return false }
+	if tag != "form" && tag != "fieldset" {
+		return false
+	}
 	treeRoot := container
-	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	for treeRoot.Parent != nil {
+		treeRoot = treeRoot.Parent
+	}
 	invalid := false
 	var visit func(*xhtml.Node)
 	visit = func(current *xhtml.Node) {
-		if current == nil || invalid { return }
+		if current == nil || invalid {
+			return
+		}
 		if isCSSFormControl(current) {
 			associated := false
 			if tag == "form" {
 				associated = cssRadioFormOwner(current, treeRoot) == container
 			} else {
 				for ancestor := current.Parent; ancestor != nil; ancestor = ancestor.Parent {
-					if ancestor == container { associated = true; break }
+					if ancestor == container {
+						associated = true
+						break
+					}
 				}
 			}
 			if associated && isCSSControlStaticallyInvalid(current) {
@@ -3935,60 +4942,74 @@ func isCSSAggregateValidityContainerInvalid(container *xhtml.Node) bool {
 				return
 			}
 		}
-		for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			visit(child)
+		}
 	}
 	if tag == "form" {
 		visit(treeRoot)
 	} else {
-		for child := container.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+		for child := container.FirstChild; child != nil; child = child.NextSibling {
+			visit(child)
+		}
 	}
 	return invalid
 }
 
 func isCSSFormControl(node *xhtml.Node) bool {
- if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return false }
- switch asciiLower(node.Data) {
- case "input", "select", "textarea":
-  return true
- default:
-  return false
- }
+	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" {
+		return false
+	}
+	switch asciiLower(node.Data) {
+	case "input", "select", "textarea":
+		return true
+	default:
+		return false
+	}
 }
 
 func isCSSInsideDatalist(node *xhtml.Node) bool {
- for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
-  if ancestor.Type == xhtml.ElementNode && ancestor.Namespace == "" && equalCSSASCIIInsensitive(ancestor.Data, "datalist") {
-   return true
-  }
- }
- return false
+	for ancestor := node.Parent; ancestor != nil; ancestor = ancestor.Parent {
+		if ancestor.Type == xhtml.ElementNode && ancestor.Namespace == "" && equalCSSASCIIInsensitive(ancestor.Data, "datalist") {
+			return true
+		}
+	}
+	return false
 }
 
 func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
- if node == nil || node.Type != xhtml.ElementNode { return false }
- tag := asciiLower(node.Data)
- if tag != "input" && tag != "select" && tag != "textarea" { return false }
- if hasCSSAttribute(node, "disabled") || isCSSDisabledByFieldset(node) { return false }
- // Controls inside a datalist are barred from constraint validation.
- if isCSSInsideDatalist(node) { return false }
- if tag == "input" {
-  kind := cssInputType(node)
-  switch kind {
-  case "hidden", "button", "submit", "reset", "image":
-   return false
-  }
- }
- // Readonly only bars constraint validation for controls to which the
- // readonly state applies. Unsupported readonly attributes (for example on
- // checkbox, radio, range, and color inputs) do not suppress validation.
- if tag == "textarea" && hasCSSAttribute(node, "readonly") {
-  return false
- }
- if tag == "input" && hasCSSAttribute(node, "readonly") &&
-  isCSSInputReadonlyApplicable(cssInputType(node)) {
-  return false
- }
- return true
+	if node == nil || node.Type != xhtml.ElementNode {
+		return false
+	}
+	tag := asciiLower(node.Data)
+	if tag != "input" && tag != "select" && tag != "textarea" {
+		return false
+	}
+	if hasCSSAttribute(node, "disabled") || isCSSDisabledByFieldset(node) {
+		return false
+	}
+	// Controls inside a datalist are barred from constraint validation.
+	if isCSSInsideDatalist(node) {
+		return false
+	}
+	if tag == "input" {
+		kind := cssInputType(node)
+		switch kind {
+		case "hidden", "button", "submit", "reset", "image":
+			return false
+		}
+	}
+	// Readonly only bars constraint validation for controls to which the
+	// readonly state applies. Unsupported readonly attributes (for example on
+	// checkbox, radio, range, and color inputs) do not suppress validation.
+	if tag == "textarea" && hasCSSAttribute(node, "readonly") {
+		return false
+	}
+	if tag == "input" && hasCSSAttribute(node, "readonly") &&
+		isCSSInputReadonlyApplicable(cssInputType(node)) {
+		return false
+	}
+	return true
 }
 
 // isCSSOptionDisabled reports the static disabled state of an option,
@@ -3996,117 +5017,117 @@ func isCSSConstraintValidationCandidate(node *xhtml.Node) bool {
 // isCSSSelectPlaceholderOption reports whether option is the placeholder-label
 // option of a required single-select control with display size one.
 func isCSSSelectDisplaySizeOne(selectNode *xhtml.Node) bool {
- if selectNode == nil || selectNode.Type != xhtml.ElementNode || selectNode.Namespace != "" ||
-  !equalCSSASCIIInsensitive(selectNode.Data, "select") || hasCSSAttribute(selectNode, "multiple") {
-  return false
- }
- for _, attr := range selectNode.Attr {
-  if attr.Namespace != "" || asciiLower(attr.Key) != "size" {
-   continue
-  }
-  rawSize := trimCSSWhitespace(attr.Val)
-  if rawSize == "" {
-   return false
-  }
-  for i := 0; i < len(rawSize); i++ {
-   if rawSize[i] < '0' || rawSize[i] > '9' {
-    return false
-   }
-  }
-  size, err := strconv.Atoi(rawSize)
-  return err == nil && size == 1
- }
- // A non-multiple select without an explicit size has display size one.
- return true
+	if selectNode == nil || selectNode.Type != xhtml.ElementNode || selectNode.Namespace != "" ||
+		!equalCSSASCIIInsensitive(selectNode.Data, "select") || hasCSSAttribute(selectNode, "multiple") {
+		return false
+	}
+	for _, attr := range selectNode.Attr {
+		if attr.Namespace != "" || asciiLower(attr.Key) != "size" {
+			continue
+		}
+		rawSize := trimCSSWhitespace(attr.Val)
+		if rawSize == "" {
+			return false
+		}
+		for i := 0; i < len(rawSize); i++ {
+			if rawSize[i] < '0' || rawSize[i] > '9' {
+				return false
+			}
+		}
+		size, err := strconv.Atoi(rawSize)
+		return err == nil && size == 1
+	}
+	// A non-multiple select without an explicit size has display size one.
+	return true
 }
 
 func isCSSSelectPlaceholderOption(selectNode, option *xhtml.Node) bool {
- if selectNode == nil || option == nil || selectNode.Type != xhtml.ElementNode ||
-  option.Type != xhtml.ElementNode || selectNode.Namespace != "" || option.Namespace != "" ||
-  !equalCSSASCIIInsensitive(selectNode.Data, "select") ||
-  !equalCSSASCIIInsensitive(option.Data, "option") || option.Parent != selectNode ||
-  !isCSSSelectDisplaySizeOne(selectNode) {
-  return false
- }
- var firstOption *xhtml.Node
- for child := selectNode.FirstChild; child != nil; child = child.NextSibling {
-  if child.Type == xhtml.ElementNode && child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "option") {
-   firstOption = child
-   break
-  }
- }
- if firstOption != option {
-  return false
- }
- if hasCSSAttribute(option, "value") {
-  // An explicit value is used verbatim. Whitespace is not stripped:
-  // only the exact empty string is the placeholder-label value.
-  return attribute(option, "value") == ""
- }
- var collectText func(*xhtml.Node)
- var builder strings.Builder
- collectText = func(current *xhtml.Node) {
-  for child := current.FirstChild; child != nil; child = child.NextSibling {
-   if child.Type == xhtml.TextNode {
-    builder.WriteString(child.Data)
-   } else if child.Type == xhtml.ElementNode {
-    collectText(child)
-   }
-  }
- }
- collectText(option)
- // Without an explicit value, surrounding ASCII whitespace is stripped.
- return trimCSSWhitespace(builder.String()) == ""
+	if selectNode == nil || option == nil || selectNode.Type != xhtml.ElementNode ||
+		option.Type != xhtml.ElementNode || selectNode.Namespace != "" || option.Namespace != "" ||
+		!equalCSSASCIIInsensitive(selectNode.Data, "select") ||
+		!equalCSSASCIIInsensitive(option.Data, "option") || option.Parent != selectNode ||
+		!isCSSSelectDisplaySizeOne(selectNode) {
+		return false
+	}
+	var firstOption *xhtml.Node
+	for child := selectNode.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type == xhtml.ElementNode && child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "option") {
+			firstOption = child
+			break
+		}
+	}
+	if firstOption != option {
+		return false
+	}
+	if hasCSSAttribute(option, "value") {
+		// An explicit value is used verbatim. Whitespace is not stripped:
+		// only the exact empty string is the placeholder-label value.
+		return attribute(option, "value") == ""
+	}
+	var collectText func(*xhtml.Node)
+	var builder strings.Builder
+	collectText = func(current *xhtml.Node) {
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.TextNode {
+				builder.WriteString(child.Data)
+			} else if child.Type == xhtml.ElementNode {
+				collectText(child)
+			}
+		}
+	}
+	collectText(option)
+	// Without an explicit value, surrounding ASCII whitespace is stripped.
+	return trimCSSWhitespace(builder.String()) == ""
 }
 
 func isCSSOptionDisabled(option *xhtml.Node) bool {
- if option == nil || option.Type != xhtml.ElementNode || option.Namespace != "" || !equalCSSASCIIInsensitive(option.Data, "option") {
-  return false
- }
- if hasCSSAttribute(option, "disabled") {
-  return true
- }
- parent := option.Parent
- return parent != nil && parent.Type == xhtml.ElementNode && parent.Namespace == "" &&
-  equalCSSASCIIInsensitive(parent.Data, "optgroup") && hasCSSAttribute(parent, "disabled")
+	if option == nil || option.Type != xhtml.ElementNode || option.Namespace != "" || !equalCSSASCIIInsensitive(option.Data, "option") {
+		return false
+	}
+	if hasCSSAttribute(option, "disabled") {
+		return true
+	}
+	parent := option.Parent
+	return parent != nil && parent.Type == xhtml.ElementNode && parent.Namespace == "" &&
+		equalCSSASCIIInsensitive(parent.Data, "optgroup") && hasCSSAttribute(parent, "disabled")
 }
 
 func cssSelectOptions(selectNode *xhtml.Node) []*xhtml.Node {
- if selectNode == nil || selectNode.Type != xhtml.ElementNode || selectNode.Namespace != "" ||
-  !equalCSSASCIIInsensitive(selectNode.Data, "select") {
-  return nil
- }
- var options []*xhtml.Node
- var visit func(*xhtml.Node, bool)
- visit = func(current *xhtml.Node, insideOptgroup bool) {
-  for child := current.FirstChild; child != nil; child = child.NextSibling {
-   if child.Type != xhtml.ElementNode {
-    continue
-   }
-   // A nested select or datalist owns a separate option context.
-   if child.Namespace == "" && (equalCSSASCIIInsensitive(child.Data, "select") ||
-    equalCSSASCIIInsensitive(child.Data, "datalist")) {
-    continue
-   }
-   if child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "option") {
-    options = append(options, child)
-    // Option descendants are label content, not additional options.
-    continue
-   }
-   if child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "optgroup") {
-    // The option-list algorithm excludes an optgroup nested inside
-    // another optgroup, including through intervening wrapper nodes.
-    if insideOptgroup {
-     continue
-    }
-    visit(child, true)
-    continue
-   }
-   visit(child, insideOptgroup)
-  }
- }
- visit(selectNode, false)
- return options
+	if selectNode == nil || selectNode.Type != xhtml.ElementNode || selectNode.Namespace != "" ||
+		!equalCSSASCIIInsensitive(selectNode.Data, "select") {
+		return nil
+	}
+	var options []*xhtml.Node
+	var visit func(*xhtml.Node, bool)
+	visit = func(current *xhtml.Node, insideOptgroup bool) {
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type != xhtml.ElementNode {
+				continue
+			}
+			// A nested select or datalist owns a separate option context.
+			if child.Namespace == "" && (equalCSSASCIIInsensitive(child.Data, "select") ||
+				equalCSSASCIIInsensitive(child.Data, "datalist")) {
+				continue
+			}
+			if child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "option") {
+				options = append(options, child)
+				// Option descendants are label content, not additional options.
+				continue
+			}
+			if child.Namespace == "" && equalCSSASCIIInsensitive(child.Data, "optgroup") {
+				// The option-list algorithm excludes an optgroup nested inside
+				// another optgroup, including through intervening wrapper nodes.
+				if insideOptgroup {
+					continue
+				}
+				visit(child, true)
+				continue
+			}
+			visit(child, insideOptgroup)
+		}
+	}
+	visit(selectNode, false)
+	return options
 }
 
 // isCSSRadioGroupMissingValue reports the required-group value-missing
@@ -4124,14 +5145,20 @@ func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
 			break
 		}
 	}
-	if !hasName || name == "" { return false }
+	if !hasName || name == "" {
+		return false
+	}
 	treeRoot := node
-	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	for treeRoot.Parent != nil {
+		treeRoot = treeRoot.Parent
+	}
 	formOwner := cssRadioFormOwner(node, treeRoot)
 	required, checked := false, false
 	var visit func(*xhtml.Node)
 	visit = func(current *xhtml.Node) {
-		if current == nil { return }
+		if current == nil {
+			return
+		}
 		if current.Type == xhtml.ElementNode && current.Namespace == "" && equalCSSASCIIInsensitive(current.Data, "input") &&
 			cssInputType(current) == "radio" {
 			candidateName, candidateHasName := "", false
@@ -4147,7 +5174,9 @@ func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
 				checked = checked || hasCSSAttribute(current, "checked")
 			}
 		}
-		for child := current.FirstChild; child != nil; child = child.NextSibling { visit(child) }
+		for child := current.FirstChild; child != nil; child = child.NextSibling {
+			visit(child)
+		}
 	}
 	visit(treeRoot)
 	return required && !checked
@@ -4156,99 +5185,117 @@ func isCSSRadioGroupMissingValue(node *xhtml.Node) bool {
 // isCSSValidEmailAddress checks the conservative static email-address
 // syntax supported by this package. List separators are handled by the caller.
 func isCSSValidEmailAddress(value string) bool {
- if value == "" || strings.Count(value, "@") != 1 ||
-  strings.HasPrefix(value, "@") || strings.HasSuffix(value, "@") ||
-  strings.ContainsAny(value, " \t\r\n,") {
-  return false
- }
- return true
+	if value == "" || strings.Count(value, "@") != 1 ||
+		strings.HasPrefix(value, "@") || strings.HasSuffix(value, "@") ||
+		strings.ContainsAny(value, " \t\r\n,") {
+		return false
+	}
+	return true
 }
 
 func isCSSStaticallyValidControl(node *xhtml.Node) bool {
- if !isCSSConstraintValidationCandidate(node) { return false }
- tag := asciiLower(node.Data)
- value := ""
+	if !isCSSConstraintValidationCandidate(node) {
+		return false
+	}
+	tag := asciiLower(node.Data)
+	value := ""
 	hasValue := false
- for _, attr := range node.Attr {
-  if attr.Namespace == "" && asciiLower(attr.Key) == "value" { value, hasValue = attr.Val, true; break }
- }
- if tag == "textarea" {
-  value = ""
-  for child := node.FirstChild; child != nil; child = child.NextSibling {
-   if child.Type == xhtml.TextNode { value += child.Data }
-  }
-  hasValue = true
- }
- if tag == "input" && cssInputType(node) == "radio" && isCSSRadioGroupMissingValue(node) {
-  return false
- }
- // Radio requiredness is evaluated for the whole group above; unlike
- // text-like controls, radio inputs do not require a non-empty value attribute.
- if hasCSSAttribute(node, "required") && isCSSRequiredAttributeApplicable(node) &&
-  !(tag == "input" && cssInputType(node) == "radio") {
-  if tag == "select" {
-   selected := false
-   hasExplicitSelection := false
-   options := cssSelectOptions(node)
-   if hasCSSAttribute(node, "multiple") {
-    for _, option := range options {
-     if hasCSSAttribute(option, "selected") {
-      hasExplicitSelection = true
-      if !isCSSSelectPlaceholderOption(node, option) {
-       selected = true
-      }
-     }
-    }
-   } else {
-    // A single-select keeps only the last explicitly selected option in
-    // tree order when malformed markup supplies more than one.
-    var effectiveOption *xhtml.Node
-    for _, option := range options {
-     if hasCSSAttribute(option, "selected") {
-      hasExplicitSelection = true
-      effectiveOption = option
-     }
-    }
-    if effectiveOption != nil {
-     selected = !isCSSSelectPlaceholderOption(node, effectiveOption)
-    }
-   }
-   if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) {
-    // The implicit default is the first enabled option, not necessarily
-    // the first option in the list.
-    for _, option := range options {
-     if !isCSSOptionDisabled(option) {
-      selected = !isCSSSelectPlaceholderOption(node, option)
-      break
-     }
-    }
-   }
-   if !selected { return false }
-  } else if tag == "input" && cssInputType(node) == "checkbox" {
-   // A required checkbox is value-missing when it is not checked; its
-   // submitted value attribute does not determine checkedness.
-   if !hasCSSAttribute(node, "checked") { return false }
-  } else if !hasValue || value == "" { return false }
- }
- if tag == "input" {
-  kind := "text"
-  for _, attr := range node.Attr {
-   if attr.Namespace == "" && asciiLower(attr.Key) == "type" { kind = asciiLower(attr.Val); break }
-  }
-  if kind == "email" && value != "" {
-   if hasCSSAttribute(node, "multiple") {
-    for _, address := range strings.Split(value, ",") {
-     if !isCSSValidEmailAddress(trimCSSWhitespace(address)) { return false }
-    }
-   } else if !isCSSValidEmailAddress(value) {
-    return false
-   }
-  }
-  if kind == "url" && value != "" && !isCSSValidURL(value) {
-   return false
-  }
- }
- return true
+	for _, attr := range node.Attr {
+		if attr.Namespace == "" && asciiLower(attr.Key) == "value" {
+			value, hasValue = attr.Val, true
+			break
+		}
+	}
+	if tag == "textarea" {
+		value = ""
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.TextNode {
+				value += child.Data
+			}
+		}
+		hasValue = true
+	}
+	if tag == "input" && cssInputType(node) == "radio" && isCSSRadioGroupMissingValue(node) {
+		return false
+	}
+	// Radio requiredness is evaluated for the whole group above; unlike
+	// text-like controls, radio inputs do not require a non-empty value attribute.
+	if hasCSSAttribute(node, "required") && isCSSRequiredAttributeApplicable(node) &&
+		!(tag == "input" && cssInputType(node) == "radio") {
+		if tag == "select" {
+			selected := false
+			hasExplicitSelection := false
+			options := cssSelectOptions(node)
+			if hasCSSAttribute(node, "multiple") {
+				for _, option := range options {
+					if hasCSSAttribute(option, "selected") {
+						hasExplicitSelection = true
+						if !isCSSSelectPlaceholderOption(node, option) {
+							selected = true
+						}
+					}
+				}
+			} else {
+				// A single-select keeps only the last explicitly selected option in
+				// tree order when malformed markup supplies more than one.
+				var effectiveOption *xhtml.Node
+				for _, option := range options {
+					if hasCSSAttribute(option, "selected") {
+						hasExplicitSelection = true
+						effectiveOption = option
+					}
+				}
+				if effectiveOption != nil {
+					selected = !isCSSSelectPlaceholderOption(node, effectiveOption)
+				}
+			}
+			if !hasExplicitSelection && isCSSSelectDisplaySizeOne(node) {
+				// The implicit default is the first enabled option, not necessarily
+				// the first option in the list.
+				for _, option := range options {
+					if !isCSSOptionDisabled(option) {
+						selected = !isCSSSelectPlaceholderOption(node, option)
+						break
+					}
+				}
+			}
+			if !selected {
+				return false
+			}
+		} else if tag == "input" && cssInputType(node) == "checkbox" {
+			// A required checkbox is value-missing when it is not checked; its
+			// submitted value attribute does not determine checkedness.
+			if !hasCSSAttribute(node, "checked") {
+				return false
+			}
+		} else if !hasValue || value == "" {
+			return false
+		}
+	}
+	if tag == "input" {
+		kind := "text"
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+				kind = asciiLower(attr.Val)
+				break
+			}
+		}
+		if kind == "email" && value != "" {
+			if hasCSSAttribute(node, "multiple") {
+				for _, address := range strings.Split(value, ",") {
+					if !isCSSValidEmailAddress(trimCSSWhitespace(address)) {
+						return false
+					}
+				}
+			} else if !isCSSValidEmailAddress(value) {
+				return false
+			}
+		}
+		if kind == "url" && value != "" && !isCSSValidURL(value) {
+			return false
+		}
+	}
+	return true
 }
 
 // isCSSValidURL validates the statically observable parts of an absolute URL.
@@ -4258,10 +5305,14 @@ func isCSSValidURL(value string) bool {
 		return false
 	}
 	for _, r := range value {
-		if unicode.IsControl(r) { return false }
+		if unicode.IsControl(r) {
+			return false
+		}
 	}
 	parsed, err := neturl.Parse(value)
-	if err != nil || parsed.Scheme == "" { return false }
+	if err != nil || parsed.Scheme == "" {
+		return false
+	}
 	switch asciiLower(parsed.Scheme) {
 	case "http", "https", "ftp", "ws", "wss":
 		return parsed.Hostname() != ""
@@ -4270,44 +5321,54 @@ func isCSSValidURL(value string) bool {
 }
 
 func isCSSSubmitButton(node *xhtml.Node) bool {
- if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" { return false }
- switch asciiLower(node.Data) {
- case "button":
-  for _, attr := range node.Attr {
-   if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-    switch asciiLower(attr.Val) {
-    case "button", "reset":
-     return false
-    default:
-     // Missing, empty, and invalid button type values use the submit state.
-     return true
-    }
-   }
-  }
-  return true
- case "input":
-  for _, attr := range node.Attr {
-   if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-    kind := asciiLower(attr.Val)
-    return kind == "submit" || kind == "image"
-   }
-  }
- }
- return false
+	if node == nil || node.Type != xhtml.ElementNode || node.Namespace != "" {
+		return false
+	}
+	switch asciiLower(node.Data) {
+	case "button":
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+				switch asciiLower(attr.Val) {
+				case "button", "reset":
+					return false
+				default:
+					// Missing, empty, and invalid button type values use the submit state.
+					return true
+				}
+			}
+		}
+		return true
+	case "input":
+		for _, attr := range node.Attr {
+			if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+				kind := asciiLower(attr.Val)
+				return kind == "submit" || kind == "image"
+			}
+		}
+	}
+	return false
 }
 
 func isCSSDefaultSubmitButton(node *xhtml.Node) bool {
-	if !isCSSSubmitButton(node) { return false }
+	if !isCSSSubmitButton(node) {
+		return false
+	}
 	treeRoot := node
-	for treeRoot.Parent != nil { treeRoot = treeRoot.Parent }
+	for treeRoot.Parent != nil {
+		treeRoot = treeRoot.Parent
+	}
 	formOwner := cssRadioFormOwner(node, treeRoot)
 	// The default button is defined for a form. Controls without a form
 	// owner cannot be a form's default submit button.
-	if formOwner == nil { return false }
+	if formOwner == nil {
+		return false
+	}
 	var first *xhtml.Node
 	var visit func(*xhtml.Node)
 	visit = func(current *xhtml.Node) {
-		if current == nil || first != nil { return }
+		if current == nil || first != nil {
+			return
+		}
 		if current.Type == xhtml.ElementNode && isCSSSubmitButton(current) &&
 			cssRadioFormOwner(current, treeRoot) == formOwner {
 			first = current
@@ -4315,7 +5376,9 @@ func isCSSDefaultSubmitButton(node *xhtml.Node) bool {
 		}
 		for child := current.FirstChild; child != nil; child = child.NextSibling {
 			visit(child)
-			if first != nil { return }
+			if first != nil {
+				return
+			}
 		}
 	}
 	visit(treeRoot)
@@ -4339,23 +5402,27 @@ func isCSSInputReadonlyApplicable(inputType string) bool {
 // or another text-entry state that supports read-write and placeholder-shown.
 // Empty and unrecognized type values fall back to the Text state.
 func isCSSInputTextEntryType(inputType string) bool {
- switch inputType {
- case "hidden", "date", "month", "week", "time", "datetime-local",
-  "number", "range", "color", "checkbox", "radio", "file",
-  "submit", "image", "reset", "button":
-  return false
- default:
-  return true
- }
+	switch inputType {
+	case "hidden", "date", "month", "week", "time", "datetime-local",
+		"number", "range", "color", "checkbox", "radio", "file",
+		"submit", "image", "reset", "button":
+		return false
+	default:
+		return true
+	}
 }
 
 // isCSSContentEditable resolves the nearest valid contenteditable state.
 // Invalid attribute values inherit; explicit false stops inherited editing.
 func isCSSContentEditable(node *xhtml.Node) bool {
 	for current := node; current != nil; current = current.Parent {
-		if current.Type != xhtml.ElementNode || current.Namespace != "" { continue }
+		if current.Type != xhtml.ElementNode || current.Namespace != "" {
+			continue
+		}
 		for _, attr := range current.Attr {
-			if attr.Namespace != "" || asciiLower(attr.Key) != "contenteditable" { continue }
+			if attr.Namespace != "" || asciiLower(attr.Key) != "contenteditable" {
+				continue
+			}
 			switch asciiLower(attr.Val) {
 			case "", "true", "plaintext-only":
 				return true
@@ -4386,204 +5453,257 @@ func isCSSNestedEditableElement(node *xhtml.Node) bool {
 }
 
 func matchesCSSStructuralPseudo(node *xhtml.Node, name string) bool {
- if node == nil || node.Type != xhtml.ElementNode { return false }
- if name == "scope" { return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode }
- if name == "link" || name == "any-link" {
-  if node.Namespace != "" || !hasCSSAttribute(node, "href") { return false }
-  switch asciiLower(node.Data) {
-  case "a", "area", "link": return true
-  default: return false
-  }
- }
- // These HTML state pseudo-classes do not apply to SVG / MathML lookalikes.
- if (name == "checked" || name == "default" || name == "indeterminate") && node.Namespace != "" {
-  return false
- }
- if name == "read-only" || name == "read-write" {
-  tag := asciiLower(node.Data)
-  editable := false
-  switch tag {
-  case "textarea":
-   if node.Namespace == "" {
-    editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
-   }
-  case "input":
-   if node.Namespace == "" {
-    inputType := "text"
-   for _, attr := range node.Attr {
-    if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-     inputType = asciiLower(attr.Val)
-     break
-    }
-   }
-    if isCSSInputReadonlyApplicable(inputType) {
-     editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
-    }
-   }
-  }
-  if node.Type == xhtml.ElementNode && tag != "input" && tag != "textarea" {
-   editable = isCSSContentEditable(node)
-  }
-  if name == "read-write" { return editable }
-  return !editable
- }
- if name == "placeholder-shown" {
-  if node.Namespace != "" { return false }
-  tag := asciiLower(node.Data)
-  switch tag {
-  case "textarea":
-   if !hasCSSAttribute(node, "placeholder") { return false }
-   for child := node.FirstChild; child != nil; child = child.NextSibling {
-    if child.Type == xhtml.TextNode && child.Data != "" { return false }
-   }
-   return true
-  case "input":
-   if !hasCSSAttribute(node, "placeholder") { return false }
-   inputType := "text"
-   for _, attr := range node.Attr {
-    if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
-     inputType = asciiLower(attr.Val)
-     break
-    }
-   }
-   if !isCSSInputTextEntryType(inputType) {
-    return false
-   }
-   for _, attr := range node.Attr {
-    if attr.Namespace == "" && asciiLower(attr.Key) == "value" && attr.Val != "" {
-     return false
-    }
-   }
-   return true
-  default:
-   return false
-  }
- }
- if name == "indeterminate" {
-  // Static markup represents progress indeterminacy through a missing value
-  // attribute and radio-group indeterminacy through the absence of a checked
-  // content attribute in the group. Checkbox IDL indeterminacy is runtime-only.
-  if equalCSSASCIIInsensitive(node.Data, "progress") { return !hasCSSAttribute(node, "value") }
-  return isCSSRadioGroupIndeterminate(node)
- }
- if name == "default" {
-  switch asciiLower(node.Data) {
-  case "input":
-   inputType := cssInputType(node)
-   if inputType == "checkbox" || inputType == "radio" { return hasCSSAttribute(node, "checked") }
-   return (inputType == "submit" || inputType == "image") && isCSSDefaultSubmitButton(node)
-  case "option":
-   return hasCSSAttribute(node, "selected")
-  case "button":
-   return isCSSDefaultSubmitButton(node)
-  default:
-   return false
-  }
- }
- if name == "checked" {
-  switch asciiLower(node.Data) {
-  case "input":
-   inputType := cssInputType(node)
-   return (inputType == "checkbox" || inputType == "radio") && hasCSSAttribute(node, "checked")
-  case "option":
-   return hasCSSAttribute(node, "selected")
-  default:
-   return false
-  }
- }
- if name == "in-range" || name == "out-of-range" {
-  inRange, applicable := isCSSInputInRange(node)
-  if !applicable { return false }
-  if name == "in-range" { return inRange }
-  return !inRange
- }
- if name == "valid" || name == "invalid" {
-  tag := asciiLower(node.Data)
-  if tag == "form" || tag == "fieldset" {
-   // Aggregate form validity is defined only for HTML form containers.
-   if node.Namespace != "" { return false }
-   invalid := isCSSAggregateValidityContainerInvalid(node)
-   if name == "invalid" { return invalid }
-   return !invalid
-  }
-  if !isCSSFormControl(node) { return false }
-  // Validity pseudo-classes only apply to candidates for constraint
-  // validation. Barred controls (including datalist descendants) match neither.
-  candidate := isCSSConstraintValidationCandidate(node)
-  if !candidate { return false }
-  if mismatch, applicable := isCSSInputStepMismatch(node); applicable && mismatch {
-   return name == "invalid"
-  }
-  if inRange, applicable := isCSSInputInRange(node); applicable && !inRange {
-   return name == "invalid"
-  }
-  if name == "valid" {
-   return isCSSStaticallyValidControl(node)
-  }
-  return !isCSSStaticallyValidControl(node)
- }
- if name == "required" || name == "optional" {
-  if !isCSSRequiredAttributeApplicable(node) { return false }
-  required := hasCSSAttribute(node, "required")
-  if name == "required" {
-   return required
-  }
-  return !required
- }
- if name == "enabled" || name == "disabled" {
-  // These pseudo-classes apply to HTML form-associated elements only.
-  // SVG / MathML elements with matching local names are not form controls.
-  if node.Namespace != "" { return false }
-  tag := asciiLower(node.Data)
-  switch tag {
-  case "button", "fieldset", "input", "optgroup", "option", "select", "textarea":
-  default:
-   return false
-  }
-  disabled := hasCSSAttribute(node, "disabled")
-  if !disabled {
-   switch tag {
-   case "option":
-    // An option is disabled by its own attribute or its containing optgroup,
-    // not merely because the owning select is disabled.
-    if node.Parent != nil && node.Parent.Type == xhtml.ElementNode && node.Parent.Namespace == "" &&
-     equalCSSASCIIInsensitive(node.Parent.Data, "optgroup") {
-     disabled = hasCSSAttribute(node.Parent, "disabled")
-    }
-   case "button", "input", "select", "textarea":
-    disabled = isCSSDisabledByFieldset(node)
-   }
-  }
-  if name == "disabled" {
-   return disabled
-  }
-  return !disabled
- }
- if name == "root" { return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode }
- if name == "empty" {
-  for child := node.FirstChild; child != nil; child = child.NextSibling {
-   if child.Type == xhtml.ElementNode || child.Type == xhtml.TextNode && child.Data != "" { return false }
-  }
-  return true
- }
- if node.Parent == nil { return false }
- index, count := 0, 0
- for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
-  if sibling.Type != xhtml.ElementNode { continue }
-  if strings.HasSuffix(name, "-of-type") &&
-   !sameCSSOfTypeIdentity(sibling, node) {
-   continue
-  }
-  count++
-  if sibling == node { index = count }
- }
- if index == 0 { return false }
- switch name {
- case "first-child", "first-of-type": return index == 1
- case "last-child", "last-of-type": return index == count
- case "only-child", "only-of-type": return count == 1
- }
- return false
+	if node == nil || node.Type != xhtml.ElementNode {
+		return false
+	}
+	if name == "scope" {
+		return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode
+	}
+	if name == "link" || name == "any-link" {
+		if node.Namespace != "" || !hasCSSAttribute(node, "href") {
+			return false
+		}
+		switch asciiLower(node.Data) {
+		case "a", "area", "link":
+			return true
+		default:
+			return false
+		}
+	}
+	// These HTML state pseudo-classes do not apply to SVG / MathML lookalikes.
+	if (name == "checked" || name == "default" || name == "indeterminate") && node.Namespace != "" {
+		return false
+	}
+	if name == "read-only" || name == "read-write" {
+		tag := asciiLower(node.Data)
+		editable := false
+		switch tag {
+		case "textarea":
+			if node.Namespace == "" {
+				editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
+			}
+		case "input":
+			if node.Namespace == "" {
+				inputType := "text"
+				for _, attr := range node.Attr {
+					if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+						inputType = asciiLower(attr.Val)
+						break
+					}
+				}
+				if isCSSInputReadonlyApplicable(inputType) {
+					editable = !hasCSSAttribute(node, "readonly") && !hasCSSAttribute(node, "disabled") && !isCSSDisabledByFieldset(node)
+				}
+			}
+		}
+		if node.Type == xhtml.ElementNode && tag != "input" && tag != "textarea" {
+			editable = isCSSContentEditable(node)
+		}
+		if name == "read-write" {
+			return editable
+		}
+		return !editable
+	}
+	if name == "placeholder-shown" {
+		if node.Namespace != "" {
+			return false
+		}
+		tag := asciiLower(node.Data)
+		switch tag {
+		case "textarea":
+			if !hasCSSAttribute(node, "placeholder") {
+				return false
+			}
+			for child := node.FirstChild; child != nil; child = child.NextSibling {
+				if child.Type == xhtml.TextNode && child.Data != "" {
+					return false
+				}
+			}
+			return true
+		case "input":
+			if !hasCSSAttribute(node, "placeholder") {
+				return false
+			}
+			inputType := "text"
+			for _, attr := range node.Attr {
+				if attr.Namespace == "" && asciiLower(attr.Key) == "type" {
+					inputType = asciiLower(attr.Val)
+					break
+				}
+			}
+			if !isCSSInputTextEntryType(inputType) {
+				return false
+			}
+			for _, attr := range node.Attr {
+				if attr.Namespace == "" && asciiLower(attr.Key) == "value" && attr.Val != "" {
+					return false
+				}
+			}
+			return true
+		default:
+			return false
+		}
+	}
+	if name == "indeterminate" {
+		// Static markup represents progress indeterminacy through a missing value
+		// attribute and radio-group indeterminacy through the absence of a checked
+		// content attribute in the group. Checkbox IDL indeterminacy is runtime-only.
+		if equalCSSASCIIInsensitive(node.Data, "progress") {
+			return !hasCSSAttribute(node, "value")
+		}
+		return isCSSRadioGroupIndeterminate(node)
+	}
+	if name == "default" {
+		switch asciiLower(node.Data) {
+		case "input":
+			inputType := cssInputType(node)
+			if inputType == "checkbox" || inputType == "radio" {
+				return hasCSSAttribute(node, "checked")
+			}
+			return (inputType == "submit" || inputType == "image") && isCSSDefaultSubmitButton(node)
+		case "option":
+			return hasCSSAttribute(node, "selected")
+		case "button":
+			return isCSSDefaultSubmitButton(node)
+		default:
+			return false
+		}
+	}
+	if name == "checked" {
+		switch asciiLower(node.Data) {
+		case "input":
+			inputType := cssInputType(node)
+			return (inputType == "checkbox" || inputType == "radio") && hasCSSAttribute(node, "checked")
+		case "option":
+			return hasCSSAttribute(node, "selected")
+		default:
+			return false
+		}
+	}
+	if name == "in-range" || name == "out-of-range" {
+		inRange, applicable := isCSSInputInRange(node)
+		if !applicable {
+			return false
+		}
+		if name == "in-range" {
+			return inRange
+		}
+		return !inRange
+	}
+	if name == "valid" || name == "invalid" {
+		tag := asciiLower(node.Data)
+		if tag == "form" || tag == "fieldset" {
+			// Aggregate form validity is defined only for HTML form containers.
+			if node.Namespace != "" {
+				return false
+			}
+			invalid := isCSSAggregateValidityContainerInvalid(node)
+			if name == "invalid" {
+				return invalid
+			}
+			return !invalid
+		}
+		if !isCSSFormControl(node) {
+			return false
+		}
+		// Validity pseudo-classes only apply to candidates for constraint
+		// validation. Barred controls (including datalist descendants) match neither.
+		candidate := isCSSConstraintValidationCandidate(node)
+		if !candidate {
+			return false
+		}
+		if mismatch, applicable := isCSSInputStepMismatch(node); applicable && mismatch {
+			return name == "invalid"
+		}
+		if inRange, applicable := isCSSInputInRange(node); applicable && !inRange {
+			return name == "invalid"
+		}
+		if name == "valid" {
+			return isCSSStaticallyValidControl(node)
+		}
+		return !isCSSStaticallyValidControl(node)
+	}
+	if name == "required" || name == "optional" {
+		if !isCSSRequiredAttributeApplicable(node) {
+			return false
+		}
+		required := hasCSSAttribute(node, "required")
+		if name == "required" {
+			return required
+		}
+		return !required
+	}
+	if name == "enabled" || name == "disabled" {
+		// These pseudo-classes apply to HTML form-associated elements only.
+		// SVG / MathML elements with matching local names are not form controls.
+		if node.Namespace != "" {
+			return false
+		}
+		tag := asciiLower(node.Data)
+		switch tag {
+		case "button", "fieldset", "input", "optgroup", "option", "select", "textarea":
+		default:
+			return false
+		}
+		disabled := hasCSSAttribute(node, "disabled")
+		if !disabled {
+			switch tag {
+			case "option":
+				// An option is disabled by its own attribute or its containing optgroup,
+				// not merely because the owning select is disabled.
+				if node.Parent != nil && node.Parent.Type == xhtml.ElementNode && node.Parent.Namespace == "" &&
+					equalCSSASCIIInsensitive(node.Parent.Data, "optgroup") {
+					disabled = hasCSSAttribute(node.Parent, "disabled")
+				}
+			case "button", "input", "select", "textarea":
+				disabled = isCSSDisabledByFieldset(node)
+			}
+		}
+		if name == "disabled" {
+			return disabled
+		}
+		return !disabled
+	}
+	if name == "root" {
+		return node.Parent != nil && node.Parent.Type == xhtml.DocumentNode
+	}
+	if name == "empty" {
+		for child := node.FirstChild; child != nil; child = child.NextSibling {
+			if child.Type == xhtml.ElementNode || child.Type == xhtml.TextNode && child.Data != "" {
+				return false
+			}
+		}
+		return true
+	}
+	if node.Parent == nil {
+		return false
+	}
+	index, count := 0, 0
+	for sibling := node.Parent.FirstChild; sibling != nil; sibling = sibling.NextSibling {
+		if sibling.Type != xhtml.ElementNode {
+			continue
+		}
+		if strings.HasSuffix(name, "-of-type") &&
+			!sameCSSOfTypeIdentity(sibling, node) {
+			continue
+		}
+		count++
+		if sibling == node {
+			index = count
+		}
+	}
+	if index == 0 {
+		return false
+	}
+	switch name {
+	case "first-child", "first-of-type":
+		return index == 1
+	case "last-child", "last-of-type":
+		return index == count
+	case "only-child", "only-of-type":
+		return count == 1
+	}
+	return false
 }
 
 func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
@@ -4592,18 +5712,24 @@ func matchesCSSAttributeSelector(node *xhtml.Node, selector string) bool {
 
 func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string, namespaces map[string]string) bool {
 	name, operator, rawValue, flag, ok := parseCSSAttributeSelector(selector)
-	if !ok { return false }
+	if !ok {
+		return false
+	}
 	prefix, localName, qualified, validName := splitCSSAttributeNamespace(name)
-	if !validName { return false }
+	if !validName {
+		return false
+	}
 	expected := ""
 	if operator != "" {
 		var decoded bool
 		if len(rawValue) >= 2 && (rawValue[0] == '"' || rawValue[0] == '\'') {
-			expected, decoded = decodeCSSString(rawValue[1:len(rawValue)-1])
+			expected, decoded = decodeCSSString(rawValue[1 : len(rawValue)-1])
 		} else {
 			expected, decoded = decodeCSSIdentifier(rawValue)
 		}
-		if !decoded { return false }
+		if !decoded {
+			return false
+		}
 	}
 	decodedName := localName
 	for _, attr := range node.Attr {
@@ -4619,12 +5745,16 @@ func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string
 				namespaceMatches = exists && cssAttributeNamespaceMatches(attr.Namespace, uri)
 			}
 		}
-		if !namespaceMatches { continue }
+		if !namespaceMatches {
+			continue
+		}
 		nameMatches := attr.Key == decodedName
 		if node.Namespace == "" && attr.Namespace == "" {
 			nameMatches = asciiLower(attr.Key) == asciiLower(decodedName)
 		}
-		if !nameMatches { continue }
+		if !nameMatches {
+			continue
+		}
 		actual := attr.Val
 		comparisonExpected := expected
 		caseInsensitiveValue := flag == "i" ||
@@ -4664,7 +5794,6 @@ func matchesCSSAttributeSelectorWithNamespaces(node *xhtml.Node, selector string
 	return false
 }
 
-
 // isHTMLCaseInsensitiveEnumeratedAttribute reports HTML attributes whose
 // enumerated keyword values are ASCII case-insensitive by the HTML syntax.
 func isHTMLCaseInsensitiveEnumeratedAttribute(name string) bool {
@@ -4677,7 +5806,9 @@ func isHTMLCaseInsensitiveEnumeratedAttribute(name string) bool {
 }
 
 func cssAttributeNamespaceMatches(nodeNamespace, uri string) bool {
-	if nodeNamespace == uri { return true }
+	if nodeNamespace == uri {
+		return true
+	}
 	switch nodeNamespace {
 	case "xlink":
 		return uri == "http://www.w3.org/1999/xlink"
@@ -4692,7 +5823,9 @@ func cssAttributeNamespaceMatches(nodeNamespace, uri string) bool {
 
 func asciiLower(value string) string {
 	return strings.Map(func(r rune) rune {
-		if r >= 'A' && r <= 'Z' { return r + ('a' - 'A') }
+		if r >= 'A' && r <= 'Z' {
+			return r + ('a' - 'A')
+		}
 		return r
 	}, value)
 }
@@ -4706,10 +5839,10 @@ func selectorSpecificity(selector cssSelector) cssSpecificity {
 
 func addCSSSpecificity(a, b cssSpecificity) cssSpecificity {
 	return cssSpecificity{
-		inline: a.inline + b.inline,
-		ids: a.ids + b.ids,
+		inline:  a.inline + b.inline,
+		ids:     a.ids + b.ids,
 		classes: a.classes + b.classes,
-		types: a.types + b.types,
+		types:   a.types + b.types,
 	}
 }
 
@@ -4741,7 +5874,9 @@ func cssCompoundSpecificity(part string) cssSpecificity {
 		switch part[i] {
 		case '[':
 			end := findCSSAttributeSelectorEnd(part, i)
-			if end < 0 { return score }
+			if end < 0 {
+				return score
+			}
 			score.classes++
 			i = end + 1
 		case '#':
@@ -4753,17 +5888,21 @@ func cssCompoundSpecificity(part string) cssSpecificity {
 		case ':':
 			i++
 			start := i
-			for i < len(part) && (part[i] >= 'a' && part[i] <= 'z' || part[i] == '-') { i++ }
+			for i < len(part) && (part[i] >= 'a' && part[i] <= 'z' || part[i] == '-') {
+				i++
+			}
 			name := part[start:i]
 			if i < len(part) && part[i] == '(' {
 				end := findCSSFunctionEnd(part, i)
-				if end < 0 { return score }
+				if end < 0 {
+					return score
+				}
 				switch name {
 				case "not", "is":
 					score = addCSSSpecificity(score, maxCSSSelectorListSpecificity(parseSelectorList(part[i+1:end])))
 				case "nth-child", "nth-last-child":
 					score.classes++
-					_, selectorSource, hasOf, valid := splitCSSNthOfArgument(part[i+1:end])
+					_, selectorSource, hasOf, valid := splitCSSNthOfArgument(part[i+1 : end])
 					if valid && hasOf {
 						if selectors, valid := parseCSSUnforgivingSelectorList(selectorSource); valid {
 							score = addCSSSpecificity(score, maxCSSSelectorListSpecificity(selectors))
@@ -4799,13 +5938,19 @@ func maxCSSSelectorListSpecificity(selectors []cssSelector) cssSpecificity {
 
 func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 	branches := splitCSS(source, ',')
-	if len(branches) == 0 { return nil, false }
+	if len(branches) == 0 {
+		return nil, false
+	}
 	selectors := make([]cssSelector, 0, len(branches))
 	for _, branch := range branches {
 		branch = trimCSSWhitespaceAndBoundaryComments(branch)
-		if branch == "" { return nil, false }
+		if branch == "" {
+			return nil, false
+		}
 		tokens, ok := tokenizeCSSSelector(branch)
-		if !ok || len(tokens) == 0 { return nil, false }
+		if !ok || len(tokens) == 0 {
+			return nil, false
+		}
 		selector := cssSelector{}
 		first := tokens[0]
 		if len(first) == 1 && strings.ContainsRune(">+~", rune(first[0])) {
@@ -4820,14 +5965,22 @@ func parseCSSRelativeSelectorList(source string) ([]cssSelector, bool) {
 		validBranch := true
 		for _, token := range tokens {
 			if len(token) == 1 && strings.ContainsRune(">+~", rune(token[0])) {
-				if pending != 0 { validBranch = false; break }
+				if pending != 0 {
+					validBranch = false
+					break
+				}
 				pending = token[0]
 				continue
 			}
 			part, valid := normalizeCSSCompound(token)
-			if !valid { validBranch = false; break }
+			if !valid {
+				validBranch = false
+				break
+			}
 			if len(selector.parts) > 1 {
-				if pending == 0 { pending = ' ' }
+				if pending == 0 {
+					pending = ' '
+				}
 				selector.combinators = append(selector.combinators, pending)
 			}
 			selector.parts = append(selector.parts, part)
@@ -4848,12 +6001,18 @@ func serializeCSSRelativeSelectorList(selectors []cssSelector) string {
 	for _, selector := range selectors {
 		var branch strings.Builder
 		firstCombinator := selector.combinators[0]
-		if firstCombinator != ' ' { branch.WriteByte(firstCombinator); branch.WriteByte(' ') }
+		if firstCombinator != ' ' {
+			branch.WriteByte(firstCombinator)
+			branch.WriteByte(' ')
+		}
 		for i := 1; i < len(selector.parts); i++ {
 			if i > 1 {
 				combinator := selector.combinators[i-1]
 				branch.WriteByte(' ')
-				if combinator != ' ' { branch.WriteByte(combinator); branch.WriteByte(' ') }
+				if combinator != ' ' {
+					branch.WriteByte(combinator)
+					branch.WriteByte(' ')
+				}
 			}
 			branch.WriteString(serializeCSSSelectorPart(selector.parts[i]))
 		}
@@ -4867,33 +6026,47 @@ func cssRelativeLeadingCombinator(selector cssSelector) byte {
 		strings.Contains(selector.parts[1], ":scope") {
 		return selector.combinators[1]
 	}
-	if len(selector.combinators) == 0 { return 0 }
+	if len(selector.combinators) == 0 {
+		return 0
+	}
 	return selector.combinators[0]
 }
 
 func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
-	if anchor == nil || anchor.Type != xhtml.ElementNode { return false }
+	if anchor == nil || anchor.Type != xhtml.ElementNode {
+		return false
+	}
 
 	// Reuse one explicit traversal stack across candidate regions. This avoids
 	// allocating a fresh stack for each following-sibling subtree while still
 	// keeping traversal iterative for deeply nested documents.
 	stack := make([]*xhtml.Node, 0, 16)
 	visitSubtree := func(root *xhtml.Node, includeRoot bool, visit func(*xhtml.Node) bool) bool {
-		if root == nil { return false }
-		if includeRoot && root.Type == xhtml.ElementNode && visit(root) { return true }
+		if root == nil {
+			return false
+		}
+		if includeRoot && root.Type == xhtml.ElementNode && visit(root) {
+			return true
+		}
 
 		// Text and comment nodes cannot contain element descendants, so skip them.
 		stack = stack[:0]
 		for child := root.LastChild; child != nil; child = child.PrevSibling {
-			if child.Type == xhtml.ElementNode { stack = append(stack, child) }
+			if child.Type == xhtml.ElementNode {
+				stack = append(stack, child)
+			}
 		}
 		for len(stack) > 0 {
-			last := len(stack)-1
+			last := len(stack) - 1
 			candidate := stack[last]
 			stack = stack[:last]
-			if visit(candidate) { return true }
+			if visit(candidate) {
+				return true
+			}
 			for child := candidate.LastChild; child != nil; child = child.PrevSibling {
-				if child.Type == xhtml.ElementNode { stack = append(stack, child) }
+				if child.Type == xhtml.ElementNode {
+					stack = append(stack, child)
+				}
 			}
 		}
 		return false
@@ -4948,7 +6121,9 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 	if hasDescendantSelectors {
 		if visitSubtree(anchor, false, func(candidate *xhtml.Node) bool {
 			return matchInRegion(candidate, false, false)
-		}) { return true }
+		}) {
+			return true
+		}
 	}
 
 	// An adjacent-sibling relative selector can only match within the
@@ -4960,12 +6135,17 @@ func matchesCSSHas(anchor *xhtml.Node, selectors []cssSelector) bool {
 			adjacentSiblingRegion := sibling == firstFollowingSibling
 			if visitSubtree(sibling, true, func(candidate *xhtml.Node) bool {
 				return matchInRegion(candidate, true, adjacentSiblingRegion)
-			}) { return true }
-			if !hasGeneralSibling { break }
+			}) {
+				return true
+			}
+			if !hasGeneralSibling {
+				break
+			}
 		}
 	}
 	return false
 }
+
 // matchesCSSRelativeCompound binds an explicit :scope compound in a
 // relative selector to the :has() anchor, not to the document element.
 func matchesCSSRelativeCompound(node *xhtml.Node, part string, anchor *xhtml.Node, namespaces map[string]string, defaultNamespace *string) bool {
@@ -4987,7 +6167,9 @@ func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
 		}
 		if selector[i] == '\\' {
 			next := consumeCSSEscape(selector, i)
-			if next <= i { next = i + 1 }
+			if next <= i {
+				next = i + 1
+			}
 			out.WriteString(selector[i:next])
 			i = next
 			continue
@@ -4999,11 +6181,16 @@ func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
 			for i < len(selector) {
 				if selector[i] == '\\' {
 					next := consumeCSSEscape(selector, i)
-					if next <= i { next = i + 1 }
+					if next <= i {
+						next = i + 1
+					}
 					i = next
 					continue
 				}
-				if selector[i] == quote { i++; break }
+				if selector[i] == quote {
+					i++
+					break
+				}
 				i++
 			}
 			out.WriteString(selector[start:i])
@@ -5011,8 +6198,11 @@ func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
 		}
 		if selector[i] == '[' {
 			end := findCSSAttributeSelectorEnd(selector, i)
-			if end < 0 { out.WriteString(selector[i:]); break }
-			out.WriteString(selector[i:end+1])
+			if end < 0 {
+				out.WriteString(selector[i:])
+				break
+			}
+			out.WriteString(selector[i : end+1])
 			i = end + 1
 			continue
 		}
@@ -5024,7 +6214,11 @@ func rewriteCSSRelativeScope(selector string, isAnchor bool) string {
 				boundary = selector[end] != '\\' && !isCSSNameChar(nextRune)
 			}
 			if boundary {
-				if isAnchor { out.WriteByte('*') } else { out.WriteString(":not(*)") }
+				if isAnchor {
+					out.WriteByte('*')
+				} else {
+					out.WriteString(":not(*)")
+				}
 				i = end
 				continue
 			}
@@ -5052,7 +6246,7 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 	}
 	if linear {
 		current := candidate
-		for index := len(selector.parts)-1; index > 0; index-- {
+		for index := len(selector.parts) - 1; index > 0; index-- {
 			if current == nil || current.Type != xhtml.ElementNode ||
 				!matchesCSSRelativeCompound(current, selector.parts[index], anchor, selector.namespaces, selector.defaultNamespace) {
 				return false
@@ -5171,7 +6365,9 @@ func matchesCSSRelativeSelector(anchor, candidate *xhtml.Node, selector cssSelec
 
 func maxCSSSelectorListSpecificityFromRelative(source string) cssSpecificity {
 	selectors, ok := parseCSSRelativeSelectorList(source)
-	if !ok { return cssSpecificity{} }
+	if !ok {
+		return cssSpecificity{}
+	}
 	var maximum cssSpecificity
 	for _, selector := range selectors {
 		// The synthetic anchor compound is not part of :has() argument specificity.
@@ -5189,11 +6385,15 @@ func maxCSSSelectorListSpecificityFromRelative(source string) cssSpecificity {
 // document fallback URL. This keeps relative url() references anchored to the
 // stylesheet that authored the winning background-image value.
 func computedCSSPropertyBaseURL(node *xhtml.Node, rules []cssRule, property string) *neturl.URL {
-	if node == nil { return nil }
+	if node == nil {
+		return nil
+	}
 	candidates := make(map[string]cssCandidate)
 	for _, rule := range rules {
 		for _, selector := range rule.selectors {
-			if !selector.matches(node) { continue }
+			if !selector.matches(node) {
+				continue
+			}
 			specificity := selectorSpecificity(selector)
 			if declaration, ok := rule.declarations[property]; ok {
 				applyCandidate(candidates, property, cssCandidate{
@@ -5208,7 +6408,7 @@ func computedCSSPropertyBaseURL(node *xhtml.Node, rules []cssRule, property stri
 		if declaration, ok := parseCSSDeclarations(inline)[property]; ok {
 			applyCandidate(candidates, property, cssCandidate{
 				value: declaration.value, important: declaration.important,
-				specificity: cssSpecificity{inline: 1}, order: int(^uint(0)>>1),
+				specificity: cssSpecificity{inline: 1}, order: int(^uint(0) >> 1),
 				declarationOrder: declaration.order,
 			})
 		}
@@ -5238,7 +6438,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 		parent := computeNodeStyleCached(node.Parent, rules, cache)
 		for property, value := range parent {
-			if isInheritedCSSProperty(property) { values[property] = value }
+			if isInheritedCSSProperty(property) {
+				values[property] = value
+			}
 		}
 	}
 	// Custom properties inherit by default. If a local declaration becomes
@@ -5246,12 +6448,16 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	// effective value is the inherited value, not an absent map entry.
 	inheritedCustomProperties := make(map[string]string)
 	for property, value := range values {
-		if strings.HasPrefix(property, "--") { inheritedCustomProperties[property] = value }
+		if strings.HasPrefix(property, "--") {
+			inheritedCustomProperties[property] = value
+		}
 	}
 	candidates := make(map[string]cssCandidate)
 	for _, rule := range rules {
 		for _, selector := range rule.selectors {
-			if !selector.matches(node) { continue }
+			if !selector.matches(node) {
+				continue
+			}
 			specificity := selectorSpecificity(selector)
 			for property, declaration := range rule.declarations {
 				applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: specificity, order: rule.order, declarationOrder: declaration.order})
@@ -5260,7 +6466,7 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	}
 	if inline := attribute(node, "style"); inline != "" {
 		for property, declaration := range parseCSSDeclarations(inline) {
-			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: cssSpecificity{inline: 1}, order: int(^uint(0)>>1), declarationOrder: declaration.order})
+			applyCandidate(candidates, property, cssCandidate{value: declaration.value, important: declaration.important, specificity: cssSpecificity{inline: 1}, order: int(^uint(0) >> 1), declarationOrder: declaration.order})
 		}
 	}
 	// Resolve custom properties before ordinary declarations so var() can
@@ -5272,7 +6478,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	}
 	customProperties := make(map[string]string)
 	for property, value := range values {
-		if strings.HasPrefix(property, "--") { customProperties[property] = value }
+		if strings.HasPrefix(property, "--") {
+			customProperties[property] = value
+		}
 	}
 	// CSS custom-property cycles are determined from the dependency graph,
 	// including references inside fallback arguments. A fallback cannot break
@@ -5299,7 +6507,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	}
 	customProperties = make(map[string]string)
 	for property, value := range values {
-		if strings.HasPrefix(property, "--") { customProperties[property] = value }
+		if strings.HasPrefix(property, "--") {
+			customProperties[property] = value
+		}
 	}
 	// Expand variable-backed shorthands only after substitution. Apply each
 	// resulting longhand as a candidate carrying the shorthand's original
@@ -5326,22 +6536,24 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			invalidLonghands := expandCSSDeclaration(property, "unset")
 			if property == "border" {
 				invalidLonghands = map[string]string{
-					"border-top-width": "unset",
-					"border-top-style": "unset",
-					"border-top-color": "unset",
-					"border-right-width": "unset",
-					"border-right-style": "unset",
-					"border-right-color": "unset",
+					"border-top-width":    "unset",
+					"border-top-style":    "unset",
+					"border-top-color":    "unset",
+					"border-right-width":  "unset",
+					"border-right-style":  "unset",
+					"border-right-color":  "unset",
 					"border-bottom-width": "unset",
 					"border-bottom-style": "unset",
 					"border-bottom-color": "unset",
-					"border-left-width": "unset",
-					"border-left-style": "unset",
-					"border-left-color": "unset",
+					"border-left-width":   "unset",
+					"border-left-style":   "unset",
+					"border-left-color":   "unset",
 				}
 			}
 			for expanded, expandedValue := range invalidLonghands {
-				if expanded == property { continue }
+				if expanded == property {
+					continue
+				}
 				applyCandidate(computedCandidates, expanded, cssCandidate{
 					value: expandedValue, important: candidate.important,
 					specificity: candidate.specificity, order: candidate.order,
@@ -5358,7 +6570,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			expandedValues = expandCSSDeclarationInternal(property, resolved, true)
 		}
 		for expanded, expandedValue := range expandedValues {
-			if expanded == property { continue }
+			if expanded == property {
+				continue
+			}
 			applyCandidate(computedCandidates, expanded, cssCandidate{
 				value: expandedValue, important: candidate.important,
 				specificity: candidate.specificity, order: candidate.order,
@@ -5367,7 +6581,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 		}
 	}
 	for property, candidate := range computedCandidates {
-		if strings.HasPrefix(property, "--") { continue }
+		if strings.HasPrefix(property, "--") {
+			continue
+		}
 		value := candidate.value
 		// CSS-wide keywords are recognized on the authored declaration, before
 		// var() substitution. A keyword produced by substitution is ordinary
@@ -5380,7 +6596,9 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 			continue
 		}
 		resolved, ok := resolveCSSVariables(value, customProperties, nil)
-		if !ok { continue } // Invalid at computed-value time; retain modeled initial/inherited value.
+		if !ok {
+			continue
+		} // Invalid at computed-value time; retain modeled initial/inherited value.
 		if trimCSSWhitespace(resolved) == "" ||
 			asciiLower(resolved) == "inherit" ||
 			asciiLower(resolved) == "initial" ||
@@ -5393,9 +6611,6 @@ func computeNodeStyleCached(node *xhtml.Node, rules []cssRule, cache map[*xhtml.
 	cache[node] = values
 	return values
 }
-
-
-
 
 // findCSSCustomPropertyCycles returns every custom property participating in
 // a dependency cycle. References in fallback arguments still form dependency
@@ -5528,14 +6743,22 @@ func cssCustomPropertyReferences(value string) []string {
 				ch = value[i]
 				if ch == '\\' {
 					next := consumeCSSEscape(value, i)
-					if next <= i { i++; } else { i = next }
+					if next <= i {
+						i++
+					} else {
+						i = next
+					}
 					continue
 				}
 				// CSS bad-string tokens end before an unescaped newline;
 				// reprocess that newline as ordinary component whitespace.
-				if ch == '\n' || ch == '\r' || ch == '\f' { break }
+				if ch == '\n' || ch == '\r' || ch == '\f' {
+					break
+				}
 				i++
-				if ch == quote { break }
+				if ch == quote {
+					break
+				}
 			}
 			continue
 		}
@@ -5543,7 +6766,9 @@ func cssCustomPropertyReferences(value string) []string {
 		if !isVar {
 			if ch == '\\' {
 				next := consumeCSSEscape(value, i)
-				if next <= i+1 { break }
+				if next <= i+1 {
+					break
+				}
 				i = next
 			} else {
 				i++
@@ -5553,7 +6778,9 @@ func cssCustomPropertyReferences(value string) []string {
 
 		start := open + 1
 		end := findCSSFunctionEnd(value, open)
-		if end < 0 { break }
+		if end < 0 {
+			break
+		}
 		name, _, _ := splitCSSVarArguments(value[start:end])
 		if decodedName, ok := decodeCSSCustomPropertyName(name); ok {
 			references = append(references, decodedName)
@@ -5571,16 +6798,34 @@ func applyCSSWideValue(values map[string]string, node *xhtml.Node, property, val
 		if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
 			if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
 				values[property] = inherited
-			} else { delete(values, property) }
-		} else if strings.HasPrefix(property, "--") { delete(values, property) }
+			} else {
+				delete(values, property)
+			}
+		} else if strings.HasPrefix(property, "--") {
+			delete(values, property)
+		}
 	case asciiLower(value) == "initial":
-		if initial, ok := initialCSSValues[property]; ok { values[property] = initial } else { delete(values, property) }
+		if initial, ok := initialCSSValues[property]; ok {
+			values[property] = initial
+		} else {
+			delete(values, property)
+		}
 	case asciiLower(value) == "unset":
 		if isInheritedCSSProperty(property) {
 			if node.Parent != nil && node.Parent.Type == xhtml.ElementNode {
-				if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok { values[property] = inherited } else { delete(values, property) }
-			} else if strings.HasPrefix(property, "--") { delete(values, property) }
-		} else if initial, ok := initialCSSValues[property]; ok { values[property] = initial } else { delete(values, property) }
+				if inherited, ok := computeNodeStyleCached(node.Parent, rules, cache)[property]; ok {
+					values[property] = inherited
+				} else {
+					delete(values, property)
+				}
+			} else if strings.HasPrefix(property, "--") {
+				delete(values, property)
+			}
+		} else if initial, ok := initialCSSValues[property]; ok {
+			values[property] = initial
+		} else {
+			delete(values, property)
+		}
 	default:
 		values[property] = value
 	}
@@ -5614,17 +6859,23 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 				ch = value[i]
 				if ch == '\\' {
 					next := consumeCSSEscape(value, i)
-					if next <= i { next = i + 1 }
+					if next <= i {
+						next = i + 1
+					}
 					out.WriteString(value[i:next])
 					i = next
 					continue
 				}
 				// Leave the newline for the outer scanner: it terminates a
 				// CSS bad-string token and subsequent tokens remain active.
-				if ch == '\n' || ch == '\r' || ch == '\f' { break }
+				if ch == '\n' || ch == '\r' || ch == '\f' {
+					break
+				}
 				out.WriteByte(ch)
 				i++
-				if ch == quote { break }
+				if ch == quote {
+					break
+				}
 			}
 			continue
 		}
@@ -5632,7 +6883,9 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 		if !isVar {
 			if ch == '\\' {
 				next := consumeCSSEscape(value, i)
-				if next <= i+1 { return "", false }
+				if next <= i+1 {
+					return "", false
+				}
 				out.WriteString(value[i:next])
 				i = next
 			} else {
@@ -5643,20 +6896,30 @@ func resolveCSSVariablesWithCycle(value string, custom map[string]string, stack 
 		}
 		start := open + 1
 		end := findCSSFunctionEnd(value, open)
-		if end < 0 { return "", false }
+		if end < 0 {
+			return "", false
+		}
 		name, fallback, hasFallback := splitCSSVarArguments(value[start:end])
 		decodedName, validName := decodeCSSCustomPropertyName(name)
-		if !validName { return "", false }
+		if !validName {
+			return "", false
+		}
 		resolved, ok := resolveCSSCustomPropertyWithCycle(decodedName, custom, stack, cycle)
 		if !ok && hasFallback && (!*cycle || !inCustomProperty) {
 			// A cycle invalidates custom properties along the active chain. An
 			// outer use-site fallback may recover, but a fallback inside one of
 			// those custom-property values must not break the cycle.
-			if *cycle { *cycle = false }
+			if *cycle {
+				*cycle = false
+			}
 			resolved, ok = resolveCSSVariablesWithCycle(fallback, custom, stack, cycle, inCustomProperty)
 		}
-		if *cycle { return "", false }
-		if !ok { return "", false }
+		if *cycle {
+			return "", false
+		}
+		if !ok {
+			return "", false
+		}
 		out.WriteString(resolved)
 		i = end + 1
 	}
@@ -5678,10 +6941,16 @@ func containsCSSVarFunction(value string) bool {
 			for i < len(value) {
 				if value[i] == '\\' {
 					next := consumeCSSEscape(value, i)
-					if next <= i { i++; } else { i = next }
+					if next <= i {
+						i++
+					} else {
+						i = next
+					}
 					continue
 				}
-				if value[i] == '\n' || value[i] == '\r' || value[i] == '\f' { break }
+				if value[i] == '\n' || value[i] == '\r' || value[i] == '\f' {
+					break
+				}
 				if value[i] == quote {
 					i++
 					break
@@ -5950,12 +7219,16 @@ func resolveCSSCustomProperty(name string, custom map[string]string, stack map[s
 
 func resolveCSSCustomPropertyWithCycle(name string, custom map[string]string, stack map[string]bool, cycle *bool) (string, bool) {
 	value, ok := custom[name]
-	if !ok { return "", false }
+	if !ok {
+		return "", false
+	}
 	if stack[name] {
 		*cycle = true
 		return "", false
 	}
-	if stack == nil { stack = make(map[string]bool) }
+	if stack == nil {
+		stack = make(map[string]bool)
+	}
 	stack[name] = true
 	resolved, valid := resolveCSSVariablesWithCycle(value, custom, stack, cycle, true)
 	delete(stack, name)
@@ -5967,7 +7240,7 @@ func applyCandidate(candidates map[string]cssCandidate, property string, next cs
 	if !exists || next.important && !current.important ||
 		next.important == current.important && (next.specificity.compare(current.specificity) > 0 ||
 			next.specificity.compare(current.specificity) == 0 &&
-			(next.order > current.order || next.order == current.order && next.declarationOrder >= current.declarationOrder)) {
+				(next.order > current.order || next.order == current.order && next.declarationOrder >= current.declarationOrder)) {
 		candidates[property] = next
 	}
 }
@@ -5976,10 +7249,14 @@ func defaultDisplay(tag string) string {
 	switch tag {
 	case "html", "body", "address", "article", "aside", "blockquote", "div", "dl", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre", "section", "table", "ul":
 		return "block"
-	case "li": return "list-item"
-	case "head", "script", "style", "title", "meta", "link", "template": return "none"
-	case "strong", "b": return "inline"
-	default: return "inline"
+	case "li":
+		return "list-item"
+	case "head", "script", "style", "title", "meta", "link", "template":
+		return "none"
+	case "strong", "b":
+		return "inline"
+	default:
+		return "inline"
 	}
 }
 
@@ -5992,26 +7269,41 @@ func trimCSSWhitespace(value string) string {
 	return strings.Trim(value, " \t\n\r\f")
 }
 
-
- // hasCSSNumberPrefix reports whether source begins with a CSS number token.
- // It intentionally permits a following unit name or escape to be parsed by
- // the caller; exponent notation is included for dimension token boundaries.
+// hasCSSNumberPrefix reports whether source begins with a CSS number token.
+// It intentionally permits a following unit name or escape to be parsed by
+// the caller; exponent notation is included for dimension token boundaries.
 func hasCSSNumberPrefix(source string) bool {
 	i := 0
-	if i < len(source) && (source[i] == '+' || source[i] == '-') { i++ }
+	if i < len(source) && (source[i] == '+' || source[i] == '-') {
+		i++
+	}
 	digits := 0
-	for i < len(source) && source[i] >= '0' && source[i] <= '9' { i++; digits++ }
+	for i < len(source) && source[i] >= '0' && source[i] <= '9' {
+		i++
+		digits++
+	}
 	if i < len(source) && source[i] == '.' {
 		i++
-		for i < len(source) && source[i] >= '0' && source[i] <= '9' { i++; digits++ }
+		for i < len(source) && source[i] >= '0' && source[i] <= '9' {
+			i++
+			digits++
+		}
 	}
-	if digits == 0 { return false }
+	if digits == 0 {
+		return false
+	}
 	if i < len(source) && (source[i] == 'e' || source[i] == 'E') {
 		exponent := i + 1
-		if exponent < len(source) && (source[exponent] == '+' || source[exponent] == '-') { exponent++ }
+		if exponent < len(source) && (source[exponent] == '+' || source[exponent] == '-') {
+			exponent++
+		}
 		startDigits := exponent
-		for exponent < len(source) && source[exponent] >= '0' && source[exponent] <= '9' { exponent++ }
-		if exponent > startDigits { i = exponent }
+		for exponent < len(source) && source[exponent] >= '0' && source[exponent] <= '9' {
+			exponent++
+		}
+		if exponent > startDigits {
+			i = exponent
+		}
 	}
 	return true
 }
@@ -6025,26 +7317,40 @@ func cssEscapeEndsNumericDimension(source string, tokenStart, slash, escapeEnd i
 		return false
 	}
 	i := tokenStart
-	if source[i] == '+' || source[i] == '-' { i++ }
+	if source[i] == '+' || source[i] == '-' {
+		i++
+	}
 	integerStart := i
-	for i < slash && source[i] >= '0' && source[i] <= '9' { i++ }
+	for i < slash && source[i] >= '0' && source[i] <= '9' {
+		i++
+	}
 	integerDigits := i - integerStart
 	fractionDigits := 0
 	if i < slash && source[i] == '.' {
 		i++
 		fractionStart := i
-		for i < slash && source[i] >= '0' && source[i] <= '9' { i++ }
+		for i < slash && source[i] >= '0' && source[i] <= '9' {
+			i++
+		}
 		fractionDigits = i - fractionStart
 	}
 	// A decimal point alone is not a CSS number.
-	if integerDigits == 0 && fractionDigits == 0 { return false }
+	if integerDigits == 0 && fractionDigits == 0 {
+		return false
+	}
 	// Exponents are part of the numeric representation, not the unit.
 	if i < slash && (source[i] == 'e' || source[i] == 'E') {
 		j := i + 1
-		if j < slash && (source[j] == '+' || source[j] == '-') { j++ }
+		if j < slash && (source[j] == '+' || source[j] == '-') {
+			j++
+		}
 		start := j
-		for j < slash && source[j] >= '0' && source[j] <= '9' { j++ }
-		if j > start { i = j }
+		for j < slash && source[j] >= '0' && source[j] <= '9' {
+			j++
+		}
+		if j > start {
+			i = j
+		}
 	}
 	return i < slash
 }
@@ -6084,8 +7390,12 @@ func splitCSSWhitespace(source string) []string {
 			if next > i && next <= len(source) && isCSSWhitespace(source[next-1]) &&
 				cssEscapeEndsNumericDimension(source, start, i, next) {
 				end := next - 1
-				if source[next-1] == '\n' && end > i && source[end-1] == '\r' { end-- }
-				if end > start { parts = append(parts, source[start:end]) }
+				if source[next-1] == '\n' && end > i && source[end-1] == '\r' {
+					end--
+				}
+				if end > start {
+					parts = append(parts, source[start:end])
+				}
 				start = -1
 				i = next - 1
 				continue
@@ -6094,7 +7404,9 @@ func splitCSSWhitespace(source string) []string {
 			continue
 		}
 		if ch == '"' || ch == '\'' {
-			if start < 0 { start = i }
+			if start < 0 {
+				start = i
+			}
 			quote = ch
 			continue
 		}
@@ -6105,7 +7417,9 @@ func splitCSSWhitespace(source string) []string {
 			if len(stack) > 0 {
 				opening := stack[len(stack)-1]
 				matches := ch == ')' && opening == '(' || ch == ']' && opening == '[' || ch == '}' && opening == '{'
-				if matches { stack = stack[:len(stack)-1] }
+				if matches {
+					stack = stack[:len(stack)-1]
+				}
 			}
 		}
 		if isCSSWhitespace(ch) && len(stack) == 0 {
@@ -6115,9 +7429,13 @@ func splitCSSWhitespace(source string) []string {
 			}
 			continue
 		}
-		if start < 0 { start = i }
+		if start < 0 {
+			start = i
+		}
 	}
-	if start >= 0 { parts = append(parts, source[start:]) }
+	if start >= 0 {
+		parts = append(parts, source[start:])
+	}
 	return parts
 }
 
@@ -6143,26 +7461,42 @@ func isCSSBorderWidthComponent(value string) bool {
 	// Decode escapes only in the unit, preserving the numeric token boundary.
 	// Decoding the entire token could turn an escaped digit into part of the number.
 	unit := 0
-	if unit < len(value) && (value[unit] == '+' || value[unit] == '-') { unit++ }
-	for unit < len(value) && value[unit] >= '0' && value[unit] <= '9' { unit++ }
+	if unit < len(value) && (value[unit] == '+' || value[unit] == '-') {
+		unit++
+	}
+	for unit < len(value) && value[unit] >= '0' && value[unit] <= '9' {
+		unit++
+	}
 	if unit < len(value) && value[unit] == '.' {
 		unit++
-		for unit < len(value) && value[unit] >= '0' && value[unit] <= '9' { unit++ }
+		for unit < len(value) && value[unit] >= '0' && value[unit] <= '9' {
+			unit++
+		}
 	}
 	if unit < len(value) && (value[unit] == 'e' || value[unit] == 'E') {
-		j := unit+1
-		if j < len(value) && (value[j] == '+' || value[j] == '-') { j++ }
+		j := unit + 1
+		if j < len(value) && (value[j] == '+' || value[j] == '-') {
+			j++
+		}
 		start := j
-		for j < len(value) && value[j] >= '0' && value[j] <= '9' { j++ }
-		if j > start { unit = j }
+		for j < len(value) && value[j] >= '0' && value[j] <= '9' {
+			j++
+		}
+		if j > start {
+			unit = j
+		}
 	}
 	if unit > 0 {
 		if decodedUnit, ok := decodeCSSIdentifier(value[unit:]); ok {
-			if width, ok := layoutLengthValue(value[:unit]+decodedUnit); ok && width >= 0 { return true }
+			if width, ok := layoutLengthValue(value[:unit] + decodedUnit); ok && width >= 0 {
+				return true
+			}
 		}
 	}
 	decoded, valid := decodeCSSIdentifier(value)
-	if !valid { return false }
+	if !valid {
+		return false
+	}
 	switch asciiLower(decoded) {
 	case "thin", "medium", "thick":
 		return true
@@ -6181,20 +7515,34 @@ func expandCSSDeclaration(property, value string) map[string]string {
 func expandCSSDeclarationInternal(property, value string, allowRepeatedNonWidth bool) map[string]string {
 	parts := splitCSSWhitespace(value)
 	if property == "margin" || property == "padding" || property == "border-width" {
-		if len(parts) < 1 || len(parts) > 4 { return map[string]string{property:value} }
+		if len(parts) < 1 || len(parts) > 4 {
+			return map[string]string{property: value}
+		}
 		top, right, bottom, left := parts[0], parts[0], parts[0], parts[0]
-		if len(parts) > 1 { right, left = parts[1], parts[1] }
-		if len(parts) > 2 { bottom = parts[2] }
-		if len(parts) > 3 { left = parts[3] }
+		if len(parts) > 1 {
+			right, left = parts[1], parts[1]
+		}
+		if len(parts) > 2 {
+			bottom = parts[2]
+		}
+		if len(parts) > 3 {
+			left = parts[3]
+		}
 		prefix, suffix := property, ""
-		if property == "border-width" { prefix, suffix = "border", "-width" }
-		return map[string]string{prefix+"-top"+suffix:top, prefix+"-right"+suffix:right,
-			prefix+"-bottom"+suffix:bottom, prefix+"-left"+suffix:left}
+		if property == "border-width" {
+			prefix, suffix = "border", "-width"
+		}
+		return map[string]string{prefix + "-top" + suffix: top, prefix + "-right" + suffix: right,
+			prefix + "-bottom" + suffix: bottom, prefix + "-left" + suffix: left}
 	}
 	if property == "overflow" {
-		if len(parts) < 1 || len(parts) > 2 { return map[string]string{property:value} }
+		if len(parts) < 1 || len(parts) > 2 {
+			return map[string]string{property: value}
+		}
 		x, y := parts[0], parts[0]
-		if len(parts) == 2 { y = parts[1] }
+		if len(parts) == 2 {
+			y = parts[1]
+		}
 		return map[string]string{"overflow-x": x, "overflow-y": y, property: value}
 	}
 	// Expand side and all-edge border shorthands into the supported
@@ -6202,7 +7550,9 @@ func expandCSSDeclarationInternal(property, value string, allowRepeatedNonWidth 
 	// intact rather than partially applying an invalid declaration.
 	borderStyle := func(part string) bool {
 		decoded, ok := decodeCSSIdentifier(part)
-		if !ok { return false }
+		if !ok {
+			return false
+		}
 		switch asciiLower(decoded) {
 		case "none", "hidden", "dotted", "dashed", "solid", "double", "groove", "ridge", "inset", "outset":
 			return true
@@ -6211,39 +7561,63 @@ func expandCSSDeclarationInternal(property, value string, allowRepeatedNonWidth 
 	}
 	borderColor := func(part string) bool {
 		decoded, ok := decodeCSSIdentifier(part)
-		if !ok { return false }
-		if strings.EqualFold(decoded, "currentcolor") { return true }
+		if !ok {
+			return false
+		}
+		if strings.EqualFold(decoded, "currentcolor") {
+			return true
+		}
 		_, err := parseRasterColor(decoded)
 		return err == nil
 	}
 	expandBorder := func(sides []string) map[string]string {
 		width, style, color := "", "", ""
 		for _, part := range parts {
-			if isCSSWideKeywordComponent(part) { return map[string]string{property: value} }
+			if isCSSWideKeywordComponent(part) {
+				return map[string]string{property: value}
+			}
 			switch {
 			case isCSSBorderWidthComponent(part):
-				if width != "" { return map[string]string{property: value} }
+				if width != "" {
+					return map[string]string{property: value}
+				}
 				width = part
 			case borderStyle(part):
 				// Repeated non-width components invalidate an authored shorthand.
 				// Variable-substituted shorthand expansion separately preserves
 				// an unambiguous width candidate for the supported computed subset.
-				if style != "" && !allowRepeatedNonWidth { return map[string]string{property: value} }
-				if style == "" { style = part }
+				if style != "" && !allowRepeatedNonWidth {
+					return map[string]string{property: value}
+				}
+				if style == "" {
+					style = part
+				}
 			case borderColor(part):
-				if color != "" && !allowRepeatedNonWidth { return map[string]string{property: value} }
-				if color == "" { color = part }
+				if color != "" && !allowRepeatedNonWidth {
+					return map[string]string{property: value}
+				}
+				if color == "" {
+					color = part
+				}
 			default:
 				return map[string]string{property: value}
 			}
 		}
 		result := make(map[string]string, len(sides)*3)
 		for _, side := range sides {
-			if width != "" { result["border-"+side+"-width"] = width }
-			if style != "" { result["border-"+side+"-style"] = style }
-			if color != "" { result["border-"+side+"-color"] = color }
+			if width != "" {
+				result["border-"+side+"-width"] = width
+			}
+			if style != "" {
+				result["border-"+side+"-style"] = style
+			}
+			if color != "" {
+				result["border-"+side+"-color"] = color
+			}
 		}
-		if len(result) == 0 { return map[string]string{property: value} }
+		if len(result) == 0 {
+			return map[string]string{property: value}
+		}
 		return result
 	}
 	for _, side := range []string{"top", "right", "bottom", "left"} {
@@ -6254,7 +7628,7 @@ func expandCSSDeclarationInternal(property, value string, allowRepeatedNonWidth 
 	if property == "border" {
 		return expandBorder([]string{"top", "right", "bottom", "left"})
 	}
-	return map[string]string{property:value}
+	return map[string]string{property: value}
 }
 
 // ParseInlineStyle parses a style attribute into normalized property/value pairs.
@@ -6263,7 +7637,9 @@ func ParseInlineStyle(source string) map[string]string {
 	result := make(map[string]string, len(declarations))
 	for property, declaration := range declarations {
 		value := declaration.value
-		if declaration.important { value += " !important" }
+		if declaration.important {
+			value += " !important"
+		}
 		result[property] = value
 	}
 	return result
@@ -6274,7 +7650,6 @@ func CSSNumber(value string) (float64, bool) {
 	number, err := strconv.ParseFloat(trimCSSWhitespace(value), 64)
 	return number, err == nil
 }
-
 
 // CSSFontFaceSource describes one source candidate in an @font-face src list.
 // URL is populated for url() sources; Local is populated for local() sources.
@@ -6359,10 +7734,10 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 	}
 	face := CSSFontFace{
 		Family: decoded, Sources: parseCSSFontFaceSources(src),
-		Style: descriptorOrDefault(declarations, "font-style", "normal"),
-		Weight: descriptorOrDefault(declarations, "font-weight", "normal"),
-		Stretch: descriptorOrDefault(declarations, "font-stretch", "normal"),
-		Display: descriptorOrDefault(declarations, "font-display", "auto"),
+		Style:        descriptorOrDefault(declarations, "font-style", "normal"),
+		Weight:       descriptorOrDefault(declarations, "font-weight", "normal"),
+		Stretch:      descriptorOrDefault(declarations, "font-stretch", "normal"),
+		Display:      descriptorOrDefault(declarations, "font-display", "auto"),
 		UnicodeRange: strings.TrimSpace(declarations["unicode-range"]),
 	}
 	if len(face.Sources) == 0 {
