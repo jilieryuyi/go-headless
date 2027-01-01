@@ -40656,3 +40656,14 @@ go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyLis
 gofmt -w font.go font_raster.go font_test.go
 go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## 2027-01-01 — CSS unicode-range interval parsing
+
+- [x] Read root `debug.log` (blob `622cdd2bf5db1417874d03ebd6fb18f1bdd1776d`): compilation passed; `TestSFNTFontSetHonorsCSSUnicodeRange` failed because parsed interval metadata was nil.
+- [x] Fix the parser's token-length validation: the six-hex-digit limit now applies to single code points and wildcard forms, while interval endpoints are validated separately.
+- [x] Add a regression assertion for `U+0041-005A, U+003F` in the existing font-set test.
+- [ ] Run gofmt and the focused unicode-range test; correlate the next root debug log with the exact source commit.
+
+**Status:** IMPLEMENTED; local validation pending. Ignore CI results.
+
