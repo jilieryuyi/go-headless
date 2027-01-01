@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   7a9d8b925..ab0a9436e  main       -> origin/main
-Updating 7a9d8b925..ab0a9436e
+   01d88703a..8ffab1168  main       -> origin/main
+Updating 01d88703a..8ffab1168
 Fast-forward
  development/2027-01-02-font-stage-4622.md | 6 ++++--
- font.go                                   | 4 ++--
- 2 files changed, 6 insertions(+), 4 deletions(-)
+ font.go                                   | 6 +++++-
+ 2 files changed, 9 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,9 +20,49 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNamesSelectionIsIndependentOfRecordOrder|TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font.go:119:29: undefined: language.ParseStrict
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+=== RUN   TestFontContainerNamesSelectionIsIndependentOfRecordOrder
+--- PASS: TestFontContainerNamesSelectionIsIndependentOfRecordOrder (0.00s)
+=== RUN   TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired
+--- PASS: TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired (0.00s)
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_US_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_script
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_extension
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_private-use_US_token_is_not_region
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_region_after_script_and_extension
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_repeated_separator
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_underscore_separator
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/missing_language_tag
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Unicode_platform_does_not_interpret_Windows_LANGID
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_platform_does_not_interpret_Windows_LANGID
+--- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_US_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_script (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_extension (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_private-use_US_token_is_not_region (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_region_after_script_and_extension (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_repeated_separator (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_underscore_separator (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/missing_language_tag (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Unicode_platform_does_not_interpret_Windows_LANGID (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_platform_does_not_interpret_Windows_LANGID (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.114s
 
-===== exit 1 =====
+===== exit 0 =====
