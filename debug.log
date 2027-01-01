@@ -6,44 +6,29 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4494acfc5..d64b16f9e  main       -> origin/main
-Updating 4494acfc5..d64b16f9e
+   4d1b78995..b84409106  main       -> origin/main
+Updating 4d1b78995..b84409106
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 11 +++++++++++
- font_raster.go                                    | 19 ++++++++++++++-----
- font_test.go                                      |  7 +++++++
- page_pipeline.go                                  |  8 +++-----
- 4 files changed, 35 insertions(+), 10 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 14 ++++++
+ font_raster.go                                    | 56 +++++++++++++++++++++--
+ font_test.go                                      | 13 ++++++
+ page_pipeline.go                                  | 14 +-----
+ 4 files changed, 81 insertions(+), 16 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
---- FAIL: TestSFNTShaperVariationSequences (0.00s)
-    font_test.go:10120: SelectSFNTFont("B️") = 0x0, err=goheadless: no font covers text; want variation-capable font
---- FAIL: TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph (0.00s)
-    font_test.go:79583: SelectSFNTFont("A᠋"): goheadless: no font covers text
-    font_test.go:79583: SelectSFNTFont("A᠌"): goheadless: no font covers text
-    font_test.go:79583: SelectSFNTFont("A᠍"): goheadless: no font covers text
-    font_test.go:79583: SelectSFNTFont("A᠏"): goheadless: no font covers text
-    font_test.go:79604: SelectSFNTFont("A᠋᠌️"): goheadless: no font covers text
---- FAIL: TestCSSFontStretchCoordinatePreservesFractionalValues (0.00s)
-    font_test.go:81622: cssFontStretchCoordinate("100.125") = 100; want 100.125
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go page_pipeline.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
+    font_test.go:79888: localFont("Go") = 0x12428860c360, want first matching regular font 0x12428860c320
+--- FAIL: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
+=== RUN   TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts
+--- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.04s)
 FAIL
-exit status 1
-FAIL	github.com/jilieryuyi/go-headless	38.564s
+FAIL	github.com/jilieryuyi/go-headless	0.567s
+FAIL
 
 ===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font.go page_pipeline.go page_pipeline_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
---- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
-=== RUN   TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts
---- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.06s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.881s
-
-===== exit 0 =====

@@ -267,31 +267,31 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // registered with CSS descriptors; compressed web-font formats and full UAX
 // #29 segmentation remain unsupported.
 type sfntFaceInfo struct {
-	family                   string
-	subfamily                string
-	postScriptName           string
-	localFamilyName          string
-	localFullName            string
-	localPostScriptName      string
-	genericFamily            string
-	weight            int
-	weightMin         int
-	weightMax         int
-	weightMinExact    float64
-	weightMaxExact    float64
-	stretch           int
-	stretchMin        int
-	stretchMax        int
-	stretchMinExact   float64
-	stretchMaxExact   float64
-	stretchRangeExact bool
-	style             string
-	styleAngleMin     float64
-	styleAngleMax     float64
-	styleNormal       bool
-	styleItalic       bool
-	styleOblique      bool
-	unicodeRanges     []sfntUnicodeRange
+	family              string
+	subfamily           string
+	postScriptName      string
+	localFamilyName     string
+	localFullName       string
+	localPostScriptName string
+	genericFamily       string
+	weight              int
+	weightMin           int
+	weightMax           int
+	weightMinExact      float64
+	weightMaxExact      float64
+	stretch             int
+	stretchMin          int
+	stretchMax          int
+	stretchMinExact     float64
+	stretchMaxExact     float64
+	stretchRangeExact   bool
+	style               string
+	styleAngleMin       float64
+	styleAngleMax       float64
+	styleNormal         bool
+	styleItalic         bool
+	styleOblique        bool
+	unicodeRanges       []sfntUnicodeRange
 }
 
 type sfntFontRegistration struct {
@@ -472,10 +472,10 @@ func applySFNTFontRegistrations(config *RenderConfig, registrations []sfntFontRe
 }
 
 type SFNTFontSet struct {
-	fonts        []*FontContainer
-	faces        []sfntFaceInfo
-	localNames   map[string]int
-	shaper       SFNTShaper
+	fonts      []*FontContainer
+	faces      []sfntFaceInfo
+	localNames map[string]int
+	shaper     SFNTShaper
 }
 
 // NewSFNTFontSet validates and copies an ordered list of fallback fonts.
@@ -499,10 +499,10 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		}
 		face := sfntFaceInfo{
 			family: names.Family, subfamily: names.Subfamily, postScriptName: names.PostScriptName,
-			localFamilyName: normalizeCSSFontFamilyName(names.Family),
-			localFullName: normalizeCSSFontFamilyName(names.Family + " " + names.Subfamily),
+			localFamilyName:     normalizeCSSFontFamilyName(names.Family),
+			localFullName:       normalizeCSSFontFamilyName(names.Family + " " + names.Subfamily),
 			localPostScriptName: normalizeCSSFontFamilyName(names.PostScriptName),
-			weight: 400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal",
+			weight:              400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal",
 		}
 		hasOS2StyleSelection := false
 		if os2, ok := font.Table("OS/2"); ok {
