@@ -1657,7 +1657,8 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 // appendFirstSuccessfulFontFaceRegistrations preserves the order of CSS src
 // alternatives. Requests are consumed in source order, so the first candidate
 // that fetched and decoded successfully wins for its originating @font-face.
-// Separate rules remain independent even when their descriptors are identical.
+// Rules with distinct descriptors remain independent; equivalent registrations
+// that share one URL continue to use the existing descriptor deduplication.
 func appendFirstSuccessfulFontFaceRegistrations(
 	dst []sfntFontRegistration,
 	seen map[int]struct{},

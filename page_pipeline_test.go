@@ -27949,5 +27949,16 @@ func TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration(t *testing.T) {
 			t.Fatal("later src candidate replaced an earlier successfully decoded source")
 		}
 	}
+
+	// If the earlier candidate failed to fetch or decode, the later successful
+	// candidate is still eligible to register the face.
+	fallback := appendFirstSuccessfulFontFaceRegistrations(
+		nil, make(map[int]struct{}),
+		fontFaceRegistrationsForResource(stylesheets, secondURL, secondFont),
+	)
+	if len(fallback) != 1 || fallback[0].FaceOrder != 0 ||
+		fallback[0].Family != "Fallback Face" || fallback[0].Font != secondFont {
+		t.Fatalf("fallback registration = %#v, want the later successful src candidate", fallback)
+	}
 }
 

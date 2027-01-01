@@ -296,9 +296,8 @@ type sfntFontRegistration struct {
 	Weight       string
 	Stretch      string
 	UnicodeRange string
-	// FaceOrder identifies the originating @font-face rule within one
-	// navigation candidate, keeping separate rules distinct even when their
-	// descriptors happen to match.
+	// FaceOrder preserves the source-order position of the originating
+	// @font-face rule within one navigation candidate.
 	FaceOrder int
 }
 
