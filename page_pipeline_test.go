@@ -1823,7 +1823,9 @@ func TestHTTPResourceLoaderUsesChromeDefaultHeaders(t *testing.T) {
 func TestWithHeadersCopiesAndValidatesInput(t *testing.T) {
 	headers := map[string]string{"X-Api-Key": "before", "Accept": "application/custom"}
 	browser, err := New(WithHeaders(headers))
-	if err != nil { t.Fatalf("New with headers: %v", err) }
+	if err != nil {
+		t.Fatalf("New with headers: %v", err)
+	}
 	defer browser.Close()
 	headers["X-Api-Key"] = "after"
 	headers["X-New"] = "late"
@@ -1852,16 +1854,20 @@ func TestHTTPResourceLoaderAppliesConfiguredHeaders(t *testing.T) {
 	}))
 	defer server.Close()
 	parsed, err := url.Parse(server.URL + "/")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	loader := &HTTPResourceLoader{Client: server.Client(), Headers: http.Header{
 		"X-Client-Token": []string{"configured"},
-		"Accept": []string{"application/custom"},
+		"Accept":         []string{"application/custom"},
 	}}
 	_, err = loader.Fetch(context.Background(), ResourceRequest{
 		URL: parsed, Kind: ResourceKindDocument, Method: http.MethodGet,
 		Header: http.Header{"X-Request-Override": []string{"resource"}},
 	}, 1024, NewResourceBudget(1024))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := received.Get("X-Client-Token"); got != "configured" {
 		t.Fatalf("configured header = %q, want configured", got)
 	}
@@ -19143,7 +19149,7 @@ func TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs(t *testing.T) 
 		{
 			Href: secondURL,
 			FontFaces: []CSSFontFace{{
-				Family: "Theme",
+				Family:  "Theme",
 				Sources: []CSSFontFaceSource{{URL: "/fonts/theme.otf", Format: "opentype"}},
 			}},
 		},
