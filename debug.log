@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   2135452eb..e5ed47046  main       -> origin/main
-Updating 2135452eb..e5ed47046
+   e3ded30e5..c4cdf04ed  main       -> origin/main
+Updating e3ded30e5..c4cdf04ed
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 10 +++++
- page_pipeline_test.go                             | 50 +++++++++++++++++++++++
- 2 files changed, 60 insertions(+)
+ development/2027-01-01-css-font-src-precedence.md | 10 ++++++++++
+ page_pipeline_test.go                             | 17 +++++++++++++++++
+ 2 files changed, 27 insertions(+)
 
 ===== exit 0 =====
 
@@ -29,8 +29,10 @@ Fast-forward
 === RUN   TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts
 --- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.03s)
 === RUN   TestFontFaceLocalRegistrationPreservesUnicodeRange
---- PASS: TestFontFaceLocalRegistrationPreservesUnicodeRange (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.302s
+    page_pipeline_test.go:28609: out-of-range local grapheme = goheadless.ShapedCluster{Text:"g", Advance:8.8984375, BreakAfter:false, GlyphID:0x4a, HasGlyph:true, Font:(*goheadless.FontContainer)(0x1e5f3d59e0c0), VariationCoordinates:map[string]float64(nil), LigatureComponents:[]string(nil), LigatureSpanContinuation:false, XOffset:0, YOffset:0, YAdvance:0}, want deterministic .notdef from the local face
+--- FAIL: TestFontFaceLocalRegistrationPreservesUnicodeRange (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.559s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
