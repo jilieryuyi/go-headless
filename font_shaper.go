@@ -1323,6 +1323,11 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 	return nil
 }
 
+// errNoSFNTFontCoversText distinguishes a normal coverage miss from malformed
+// font data. Font-set shaping can use the final eligible face's .notdef glyph
+// for the former, while preserving hard errors for invalid font resources.
+var errNoSFNTFontCoversText = errors.New("goheadless: no font covers text")
+
 // SelectSFNTFont selects the first font that can shape the complete text run.
 // Variation selectors are evaluated with their preceding scalar through cmap
 // format 14; they are not required to have standalone cmap glyphs. Unsupported
@@ -1373,7 +1378,7 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 			return font, nil
 		}
 	}
-	return nil, errors.New("goheadless: no font covers text")
+	return nil, errNoSFNTFontCoversText
 }
 
 // isSFNTDefaultIgnorableControl reports default-ignorable format controls

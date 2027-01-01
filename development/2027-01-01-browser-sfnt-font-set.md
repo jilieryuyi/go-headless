@@ -508,10 +508,10 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Trace the mismatch to the cmap format 14 entry point, which still validated only the standard BMP and supplementary variation-selector ranges.
 - [x] Extend cmap format 14 selector validation to include Mongolian free variation selectors while continuing to reject U+180E and out-of-range values.
 - [x] Add direct valid/invalid selector coverage to the existing font_test.go; no new test file.
-- [ ] Run gofmt, focused Mongolian variation-selector tests, and the full suite; correlate the next root log with this exact source revision.
-- [ ] Ignore CI results.
+- [x] Verify the cmap format 14 correction from root debug.log: it pulled through b866b77; focused Mongolian/default-ignorable tests and the full suite passed.
+- [x] Ignore CI results.
 
-**Status:** Validation failure diagnosed and corrected in source; local verification pending.
+**Status:** IMPLEMENTED and locally validated.
 
 
 ## Consecutive variation-selector source-cluster preservation — 2027-01-01
@@ -520,7 +520,20 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Fix the scalar SFNT shaper to resolve the first selector through cmap format 14 while retaining all consecutive selectors in the same source cluster.
 - [x] Preserve the one-glyph/one-advance model for unsupported extra selectors; do not emit selector-only clusters that break shaping continuity.
 - [x] Add a mixed Mongolian-plus-standard selector regression to the existing font_test.go; no new test file.
-- [ ] Run gofmt, focused variation-selector and font fallback tests, then the full suite; inspect all root debug*.log files and correlate the pulled revision.
+- [x] Verify root debug.log (blob b10075ec653c74d4c048ed41fb87912aee48ea3d): it pulled through ce9a008; go vet, gofmt, the focused variation-selector/font-set tests, and the full suite all exited 0.
+- [x] Ignore CI results.
+
+**Status:** IMPLEMENTED and locally validated.
+
+
+## Last-resort .notdef fallback for uncovered graphemes — 2027-01-01
+
+- [x] Distinguish ordinary cmap coverage misses from malformed SFNT font errors without changing the public SelectSFNTFont coverage contract.
+- [x] Keep ordered, per-grapheme CSS family and unicode-range eligibility filtering; when every eligible face lacks a glyph, shape the final eligible face's glyph-zero .notdef instead of aborting the complete text run.
+- [x] Preserve hard errors for invalid font candidates and for graphemes with no eligible face.
+- [x] Add a regression to the existing font_test.go; no new test file.
+- [ ] Run gofmt, focused missing-glyph/font-set tests, and the full suite; correlate all root debug*.log files with the pulled source revision.
 - [ ] Ignore CI results.
 
-**Status:** Implementation committed; local validation pending.
+**Status:** IMPLEMENTED; local validation pending.
+**Implementation:** pending commit.

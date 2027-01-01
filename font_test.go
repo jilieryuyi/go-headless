@@ -80813,3 +80813,27 @@ func TestGlyphIndexForVariationAcceptsMongolianFreeVariationSelectors(t *testing
 		}
 	}
 }
+
+func TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing := string(rune(0x10ffff))
+	if _, err := SelectSFNTFont(missing, []*FontContainer{font}); err == nil {
+		t.Fatal("SelectSFNTFont unexpectedly treated a missing cmap entry as covered")
+	}
+	shaped, err := set.ShapeText(missing, TextStyle{FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText should use the last eligible face's .notdef glyph: %v", err)
+	}
+	if len(shaped.Clusters) != 1 || shaped.Clusters[0].Text != missing ||
+		!shaped.Clusters[0].HasGlyph || shaped.Clusters[0].GlyphID != 0 ||
+		shaped.Clusters[0].Font != font {
+		t.Fatalf("missing-glyph shaping = %#v, want one .notdef cluster from the configured face", shaped.Clusters)
+	}
+}
