@@ -79638,10 +79638,10 @@ func TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8(t *testing.T) {
 	// forbidden transitions so the three Hangul rules cannot collapse into
 	// a broad "Jamo characters join" approximation.
 	cases := []struct {
-		name string
-		left rune
+		name  string
+		left  rune
 		right rune
-		join bool
+		join  bool
 	}{
 		{name: "GB6 L x L", left: 0x1100, right: 0x1101, join: true},
 		{name: "GB6 L x V", left: 0x1100, right: 0x1161, join: true},
@@ -79675,7 +79675,7 @@ func TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8(t *testing.T) {
 
 	// Exercise the endpoints of all six Unicode Hangul Jamo class ranges.
 	classCases := []struct {
-		r rune
+		r    rune
 		want int
 	}{
 		{0x1100, hangulGraphemeL}, {0x115f, hangulGraphemeL},
