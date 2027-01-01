@@ -19,6 +19,7 @@ type TextStyle struct {
 	FontKerning           string
 	LetterSpacing         string
 	WordSpacing           string
+	TextIndent            string
 	LineHeight            string
 	Color                 string
 	WhiteSpace            string
@@ -54,6 +55,7 @@ func textStyleFromComputed(style map[string]string) TextStyle {
 		FontKerning:           strings.TrimSpace(style["font-kerning"]),
 		LetterSpacing:         strings.TrimSpace(style["letter-spacing"]),
 		WordSpacing:           strings.TrimSpace(style["word-spacing"]),
+		TextIndent:            strings.TrimSpace(style["text-indent"]),
 		LineHeight:            strings.TrimSpace(style["line-height"]),
 		Color:                 strings.TrimSpace(style["color"]),
 		WhiteSpace:            strings.TrimSpace(style["white-space"]),

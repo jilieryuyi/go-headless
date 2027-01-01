@@ -264,6 +264,8 @@ type textLineBuilder struct {
 	current            []measuredTextCluster
 	width              float64
 	maxWidth           float64
+	paragraphIndent    float64
+	paragraphLineIndex int
 	y                  float64
 	endedWithHardBreak bool
 	emptyMetrics       *measuredTextCluster
@@ -272,6 +274,28 @@ type textLineBuilder struct {
 func (b *textLineBuilder) append(cluster measuredTextCluster) {
 	b.current = append(b.current, cluster)
 	b.width += cluster.cluster.Advance
+}
+
+func (b *textLineBuilder) currentLineIndent() float64 {
+	if b.paragraphLineIndex == 0 { return b.paragraphIndent }
+	return 0
+}
+
+func (b *textLineBuilder) currentLineAvailableWidth() float64 {
+	width := b.maxWidth - b.currentLineIndent()
+	if width < 0 { return 0 }
+	return width
+}
+
+func parseTextIndent(value string, referenceWidth float64) (float64, bool) {
+	value = strings.ToLower(strings.TrimSpace(value))
+	if value == "" || value == "0" { return 0, true }
+	if strings.HasSuffix(value, "%") {
+		percent, ok := parseLayoutCSSNumber(strings.TrimSuffix(value, "%"))
+		if !ok { return 0, false }
+		return referenceWidth * percent / 100, true
+	}
+	return layoutSignedLengthValue(value)
 }
 
 func (b *textLineBuilder) lastBreak() int {
@@ -753,9 +777,11 @@ func (b *textLineBuilder) emit(count int, paragraphFinal bool) {
 	if count < 0 || count > len(b.current) {
 		count = len(b.current)
 	}
+	availableWidth := b.currentLineAvailableWidth()
+	indent := b.currentLineIndent()
 	if paragraphFinal && count > 0 &&
 		strings.EqualFold(strings.TrimSpace(b.current[0].style.TextAlignLast), "justify") {
-		justifyTextLine(b.current[:count], b.maxWidth)
+		justifyTextLine(b.current[:count], availableWidth)
 	}
 	line := TextLine{Y: b.y}
 	for i := 0; i < count; i++ {
@@ -833,7 +859,7 @@ func (b *textLineBuilder) emit(count int, paragraphFinal bool) {
 				style.TextAlign = alignLast
 			}
 		}
-		line.OffsetX = textLineAlignmentOffset(style, line.Width, b.maxWidth)
+		line.OffsetX = indent + textLineAlignmentOffset(style, line.Width, availableWidth)
 	}
 	x := line.OffsetX
 	for i := range line.Fragments {
@@ -847,6 +873,7 @@ func (b *textLineBuilder) emit(count int, paragraphFinal bool) {
 	b.lines = append(b.lines, line)
 	b.y += line.Height
 	b.endedWithHardBreak = false
+	b.paragraphLineIndex++
 }
 
 func (b *textLineBuilder) flushHardBreak(metrics measuredTextCluster) {
@@ -858,11 +885,13 @@ func (b *textLineBuilder) flushHardBreak(metrics measuredTextCluster) {
 	b.width = 0
 	b.emptyMetrics = &metrics
 	b.endedWithHardBreak = true
+	b.paragraphLineIndex = 0
+	b.paragraphIndent = 0
 }
 
 // justifyTextLine distributes remaining inline space across interior
-// whitespace clusters. Trailing whitespace is excluded, as is the final line
-// of a paragraph (the caller invokes this only for soft-wrapped lines).
+// whitespace or CJK inter-character opportunities. Trailing whitespace is
+// excluded; callers choose whether the current line should be justified.
 func justifyTextLine(clusters []measuredTextCluster, availableWidth float64) {
 	width := 0.0
 	lastContent := -1
@@ -922,7 +951,7 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 	if b.width <= b.maxWidth {
 		return
 	}
-	for b.width > b.maxWidth {
+	for b.width > b.currentLineAvailableWidth() {
 		breakAt := b.lastBreak()
 		if breakAt == 0 {
 			return
@@ -937,7 +966,7 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 		}
 		originalPrefixWidth := b.width
 		if len(prefix) > 0 && strings.EqualFold(strings.TrimSpace(prefix[0].style.TextAlign), "justify") {
-			justifyTextLine(b.current, b.maxWidth)
+			justifyTextLine(b.current, b.currentLineAvailableWidth())
 			b.width = 0
 			for _, item := range b.current {
 				b.width += item.cluster.Advance
@@ -1010,14 +1039,23 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 	}
 	builder := textLineBuilder{maxWidth: maxWidth}
 	var paragraphClusters []measuredTextCluster
-	flushParagraph := func() {
+	flushParagraph := func() error {
+		if len(paragraphClusters) > 0 {
+			indent, ok := parseTextIndent(paragraphClusters[0].style.TextIndent, maxWidth)
+			if !ok || math.IsNaN(indent) || math.IsInf(indent, 0) {
+				return fmt.Errorf("goheadless: invalid text-indent %q", paragraphClusters[0].style.TextIndent)
+			}
+			builder.paragraphIndent = indent
+			builder.paragraphLineIndex = 0
+		}
 		applyTextParagraphSpacing(&builder, paragraphClusters)
 		paragraphClusters = nil
+		return nil
 	}
 	for itemIndex, item := range items {
 		switch item.Kind {
 		case InlineTextHardBreak:
-			flushParagraph()
+			if err := flushParagraph(); err != nil { return nil, err }
 			shaped, err := shaper.ShapeText("", item.Style)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: shape hard-break metrics at inline item %d: %w", itemIndex, err)
@@ -1081,7 +1119,7 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 			return nil, fmt.Errorf("goheadless: unsupported inline text item kind %d at index %d", item.Kind, itemIndex)
 		}
 	}
-	flushParagraph()
+	if err := flushParagraph(); err != nil { return nil, err }
 	if len(builder.current) > 0 {
 		builder.emit(len(builder.current), true)
 	} else if builder.endedWithHardBreak {

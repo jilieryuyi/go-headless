@@ -269,6 +269,46 @@ func TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested(t *testing.T) {
 		t.Fatalf("justified final line spans = %#v, want expanded whitespace", lines[0].Fragments)
 	}
 }
+func TestBuildTextLinesAppliesTextIndentToFirstLineOnly(t *testing.T) {
+	style := TextStyle{FontSize: "10px", TextIndent: "2px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {Clusters: []ShapedCluster{
+			{Text: "a", Advance: 4}, {Text: " ", Advance: 2, BreakAfter: true}, {Text: "b", Advance: 4},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: true}}, 10, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 2 || lines[0].Width != 6 || lines[0].OffsetX != 2 || lines[1].Width != 4 || lines[1].OffsetX != 0 {
+		t.Fatalf("text-indent lines = %#v, want first-line indent 2px only", lines)
+	}
+	if lines[0].Fragments[0].SourceSpans[0].X != 2 || lines[1].Fragments[0].SourceSpans[0].X != 0 {
+		t.Fatalf("text-indent source geometry = %#v", lines)
+	}
+}
+
+func TestBuildTextLinesSupportsNegativeAndPercentageTextIndent(t *testing.T) {
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"ab": {Clusters: []ShapedCluster{{Text: "a", Advance: 5}, {Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+	}}
+	for _, tc := range []struct{name, indent string; wantX float64}{
+		{name: "negative length", indent: "-2px", wantX: -2},
+		{name: "percentage", indent: "10%", wantX: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "ab", Style: TextStyle{FontSize: "10px", TextIndent: tc.indent}, AllowSoftWrap: true}}, 20, shaper)
+			if err != nil { t.Fatal(err) }
+			if len(lines) != 1 || lines[0].Width != 10 || lines[0].OffsetX != tc.wantX {
+				t.Fatalf("text-indent %q lines = %#v, want offset %v", tc.indent, lines, tc.wantX)
+			}
+		})
+	}
+}
+
+func TestTextStyleFromComputedIncludesTextIndent(t *testing.T) {
+	style := textStyleFromComputed(map[string]string{"text-indent": "1.5em"})
+	if style.TextIndent != "1.5em" { t.Fatalf("computed text-indent = %q, want preserved CSS token", style.TextIndent) }
+}
+
 func TestTextStyleFromComputedIncludesTextAlignLast(t *testing.T) {
 	style := textStyleFromComputed(map[string]string{"text-align": "justify", "text-align-last": "center"})
 	if style.TextAlign != "justify" || style.TextAlignLast != "center" {
