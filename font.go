@@ -112,16 +112,19 @@ func fontNameLanguagePreference(platform, language, format uint16, languageTags 
 			return 0, errors.New("goheadless: name record references missing language tag")
 		}
 		tag := strings.TrimSpace(languageTags[languageTagIndex])
-		if strings.EqualFold(tag, "en-US") {
+		parts := strings.Split(tag, "-")
+		if len(parts) == 0 || !strings.EqualFold(parts[0], "en") {
+			return 0, nil
+		}
+		// A script subtag may precede the region (for example en-Latn-US).
+		regionIndex := 1
+		if len(parts) > regionIndex && len(parts[regionIndex]) == 4 {
+			regionIndex++
+		}
+		if len(parts) > regionIndex && strings.EqualFold(parts[regionIndex], "US") {
 			return 8, nil
 		}
-		if separator := strings.IndexByte(tag, '-'); separator >= 0 {
-			tag = tag[:separator]
-		}
-		if strings.EqualFold(tag, "en") {
-			return 4, nil
-		}
-		return 0, nil
+		return 4, nil
 	}
 	// Macintosh name records use language ID 0 for English.
 	if platform == 1 && language == 0 {
