@@ -318,7 +318,6 @@ func TestCSSSupportsBooleanConditions(t *testing.T) {
 	tests := []struct {
 		name      string
 		condition string
-		parsed    bool
 		want      bool
 	}{
 		{name: "and true", condition: "(overflow: clip) and (display: grid)", want: true},
@@ -32879,6 +32878,7 @@ func TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier(t *tes
 func TestCSSSupportsNotAcceptsCSSWhitespaceAndPreservesBooleanPrecedence(t *testing.T) {
 	cases := []struct {
 		condition string
+		parsed    bool
 		want      bool
 	}{
 		{
