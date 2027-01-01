@@ -168,3 +168,14 @@ The regression uses four distinct SFNT fixtures registered under one CSS family.
 - [ ] Run the registered-descriptor, family-list-priority, and related SFNT family/style/weight/stretch tests with an explicit selector that ends in `.*`.
 
 No production matching logic was changed: this step adds end-to-end regression coverage around the existing family-order behavior while keeping the previously omitted descriptor test explicitly pending.
+
+
+## CSS @font-face duplicate-descriptor error recovery — 2027-01-01
+
+- [x] Fix `parseCSSFontFaceDescriptors` so supported descriptor values are validated before replacing an earlier declaration.
+- [x] Preserve earlier valid family, src, style, weight, stretch, unicode-range and font-display values when a later duplicate is malformed.
+- [x] Add `TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues` to the existing `page_pipeline_test.go`; no new test file or dependency.
+- [ ] Run gofmt and focused CSS @font-face parser, duplicate-descriptor, and registration tests against commit `b3e6a57ed270c52c3b4d09db019b3e290ff031ac`.
+- [ ] Inspect all root `debug.log` and `debug*.log` files after the local run; correlate each log to the tested commit. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. The regression exercises seven supported descriptors in one declaration list. The production parser now skips malformed declarations before duplicate resolution, preserving CSS declaration-list recovery behavior.
