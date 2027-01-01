@@ -80190,9 +80190,11 @@ func TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter(t *testing.T) {
 	}
 }
 
-
 func TestIndicConsonantUsesUnicode17InCBProperty(t *testing.T) {
-	tests := []struct { r rune; want bool }{
+	tests := []struct {
+		r    rune
+		want bool
+	}{
 		{0x0915, true}, {0x0958, true}, {0x0995, true}, {0x0c15, true},
 		{0x1000, true}, {0x1780, true}, {0x10a00, true}, {0x11380, true},
 		{0x11f04, true}, {0x0905, false}, {0x094d, false}, {0x093c, false},
@@ -80206,7 +80208,10 @@ func TestIndicConsonantUsesUnicode17InCBProperty(t *testing.T) {
 }
 
 func TestIndicConjunctLinkerUsesUnicode17InCBProperty(t *testing.T) {
-	tests := []struct { r rune; want bool }{
+	tests := []struct {
+		r    rune
+		want bool
+	}{
 		{0x094d, true}, {0x09cd, true}, {0x0acd, true}, {0x0b4d, true},
 		{0x0c4d, true}, {0x0d4d, true}, {0x1039, true}, {0x17d2, true},
 		{0x113d0, true}, {0x1193e, true}, {0x11f42, true},
@@ -80225,7 +80230,6 @@ func TestIndicConjunctBoundaryDoesNotTreatIndependentVowelAsConsonant(t *testing
 		t.Fatal("independent vowel + linker incorrectly formed an InCB conjunct")
 	}
 }
-
 
 func TestSFNTGraphemeFallbackDoesNotApplyGB9cToTamilVirama(t *testing.T) {
 	input := "\u0b95\u0bcd\u0bb7"
