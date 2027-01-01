@@ -33174,7 +33174,7 @@ func TestAutomaticOpticalSizingCoordinates(t *testing.T) {
 			if present != tc.wantPresent || present && value != tc.want {
 				t.Fatalf("opsz = %v, present %v; want %v, present %v", value, present, tc.want, tc.wantPresent)
 			}
- 			if len(tc.coordinates) != len(originalCoordinates) {
+			if len(tc.coordinates) != len(originalCoordinates) {
 				t.Fatal("input coordinate map size unexpectedly changed")
 			}
 			for tag, original := range originalCoordinates {
