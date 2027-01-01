@@ -81584,10 +81584,10 @@ func TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors(t *testing.T) {
 		style TextStyle
 		want  int
 	}{
-		{name: "normal face", style: TextStyle{FontFamily: "Web Family"}, want: 0},
-		{name: "italic descriptor", style: TextStyle{FontFamily: "Web Family", FontStyle: "italic"}, want: 1},
-		{name: "bold weight descriptor", style: TextStyle{FontFamily: "Web Family", FontWeight: "700"}, want: 2},
-		{name: "condensed stretch descriptor", style: TextStyle{FontFamily: "Web Family", FontStretch: "75%"}, want: 3},
+		{name: "normal face", style: TextStyle{FontFamily: "Web Family", FontSize: "16px"}, want: 0},
+		{name: "italic descriptor", style: TextStyle{FontFamily: "Web Family", FontStyle: "italic", FontSize: "16px"}, want: 1},
+		{name: "bold weight descriptor", style: TextStyle{FontFamily: "Web Family", FontWeight: "700", FontSize: "16px"}, want: 2},
+		{name: "condensed stretch descriptor", style: TextStyle{FontFamily: "Web Family", FontStretch: "75%", FontSize: "16px"}, want: 3},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
