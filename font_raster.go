@@ -561,12 +561,15 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 			return nil
 		}
 		spec := token[2:]
-		if len(spec) == 0 || len(spec) > 6 {
+		if len(spec) == 0 {
 			return nil
 		}
 		var first, last uint64
 		if strings.Contains(spec, "?") {
 			// CSS wildcard ranges only permit trailing question marks.
+			if len(spec) > 6 {
+				return nil
+			}
 			prefix := strings.TrimRight(spec, "?")
 			if strings.Contains(prefix, "?") {
 				return nil
@@ -597,6 +600,9 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 				return nil
 			}
 		} else {
+			if len(spec) > 6 {
+				return nil
+			}
 			parsed, err := strconv.ParseUint(spec, 16, 32)
 			if err != nil {
 				return nil
