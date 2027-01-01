@@ -251,6 +251,20 @@ func TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested(t *testing.T) {
+	style := TextStyle{FontSize: "10px", TextAlign: "left", TextAlignLast: "justify"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {Clusters: []ShapedCluster{{Text: "a", Advance: 3}, {Text: " ", Advance: 1}, {Text: "b", Advance: 3}}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: true}}, 10, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 || lines[0].Width != 10 || lines[0].OffsetX != 0 {
+		t.Fatalf("text-align-last: justify line = %#v, want width 10 at start", lines)
+	}
+	if len(lines[0].Fragments) != 1 || len(lines[0].Fragments[0].SourceSpans) != 3 || lines[0].Fragments[0].SourceSpans[1].Width != 4 {
+		t.Fatalf("justified final line spans = %#v, want expanded whitespace", lines[0].Fragments)
+	}
+}
 func TestTextStyleFromComputedIncludesTextAlignLast(t *testing.T) {
 	style := textStyleFromComputed(map[string]string{"text-align": "justify", "text-align-last": "center"})
 	if style.TextAlign != "justify" || style.TextAlignLast != "center" {

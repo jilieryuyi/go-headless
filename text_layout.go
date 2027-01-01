@@ -753,6 +753,10 @@ func (b *textLineBuilder) emit(count int, paragraphFinal bool) {
 	if count < 0 || count > len(b.current) {
 		count = len(b.current)
 	}
+	if paragraphFinal && count > 0 &&
+		strings.EqualFold(strings.TrimSpace(b.current[0].style.TextAlignLast), "justify") {
+		justifyTextLine(b.current[:count], b.maxWidth)
+	}
 	line := TextLine{Y: b.y}
 	for i := 0; i < count; i++ {
 		item := b.current[i]
@@ -823,7 +827,9 @@ func (b *textLineBuilder) emit(count int, paragraphFinal bool) {
 		style := b.current[0].style
 		if paragraphFinal {
 			alignLast := strings.ToLower(strings.TrimSpace(style.TextAlignLast))
-			if alignLast != "" && alignLast != "auto" && alignLast != "justify" {
+			if alignLast == "justify" {
+				style.TextAlign = "start"
+			} else if alignLast != "" && alignLast != "auto" {
 				style.TextAlign = alignLast
 			}
 		}
