@@ -7851,12 +7851,52 @@ func parseCSSFontFaceDescriptors(body string) map[string]string {
 		}
 		property = asciiLower(property)
 		value := trimCSSWhitespace(item[colon+1:])
-		if value == "" || findCSSImportantSuffix(value) >= 0 {
+		if value == "" || findCSSImportantSuffix(value) >= 0 || !cssFontFaceDescriptorValueValid(property, value) {
 			continue
 		}
 		result[property] = value
 	}
 	return result
+}
+
+// cssFontFaceDescriptorValueValid keeps invalid declarations out of the
+// descriptor map. This preserves an earlier valid declaration when a later
+// duplicate is malformed, matching CSS declaration-list error recovery.
+func cssFontFaceDescriptorValueValid(property, value string) bool {
+	switch property {
+	case "font-family":
+		family := trimCSSWhitespace(value)
+		if len(family) < 2 || (family[0] != '"' && family[0] != '\\'') || family[len(family)-1] != family[0] {
+			return false
+		}
+		decoded, ok := decodeCSSString(family[1 : len(family)-1])
+		return ok && strings.TrimSpace(decoded) != ""
+	case "src":
+		return len(parseCSSFontFaceSources(value)) != 0
+	case "font-style":
+		_, _, _, valid := parseCSSFontStyleDescriptor(value)
+		return valid
+	case "font-weight":
+		_, _, valid := cssFontWeightRange(value)
+		return valid
+	case "font-stretch":
+		_, _, valid := cssFontStretchRange(value)
+		return valid
+	case "unicode-range":
+		_, valid := parseSFNTUnicodeRangesWithValidity(value)
+		return valid
+	case "font-display":
+		switch asciiLower(trimCSSWhitespace(value)) {
+		case "auto", "block", "swap", "fallback", "optional":
+			return true
+		default:
+			return false
+		}
+	default:
+		// Unsupported descriptors are ignored by this implementation and
+		// must not affect any supported descriptor's value.
+		return true
+	}
 }
 
 func descriptorOrDefault(declarations map[string]string, name, fallback string) string {

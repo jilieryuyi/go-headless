@@ -28317,3 +28317,36 @@ body { font-family: "Fallback After HTTP Failure"; }
 		t.Fatalf("fallback font family %q was not registered", "Fallback After HTTP Failure")
 	}
 }
+
+ 
+func TestCSSFontFaceDuplicateDescriptorsIgnoreLaterInvalidValues(t *testing.T) {
+	face, ok := parseCSSFontFace(`font-family: "Valid Web Family";
+		font-family: unquoted-family;
+		src: url("/fonts/valid.ttf") format("truetype");
+		src: url(
+		font-style: italic;
+		font-style: diagonal;
+		font-weight: 700;
+		font-weight: 1001;
+		font-stretch: 75%;
+		font-stretch: -1%;
+		unicode-range: U+0041-005A;
+		unicode-range: U+110000;
+		font-display: swap;
+		font-display: instant;`)
+	if !ok {
+		t.Fatal("valid earlier @font-face descriptors were discarded after invalid duplicates")
+	}
+	if face.Family != "Valid Web Family" {
+		t.Fatalf("font-family = %q, want earlier valid family", face.Family)
+	}
+	if len(face.Sources) != 1 || face.Sources[0].URL != "/fonts/valid.ttf" {
+		t.Fatalf("src = %#v, want the earlier valid source", face.Sources)
+	}
+	if face.Style != "italic" || face.Weight != "700" || face.Stretch != "75%" {
+		t.Fatalf("matching descriptors = style %q, weight %q, stretch %q", face.Style, face.Weight, face.Stretch)
+	}
+	if face.UnicodeRange != "U+0041-005A" || face.Display != "swap" {
+		t.Fatalf("remaining descriptors = unicode-range %q, display %q", face.UnicodeRange, face.Display)
+	}
+}
