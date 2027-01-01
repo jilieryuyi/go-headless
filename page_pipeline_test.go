@@ -19218,11 +19218,15 @@ func TestFontFaceConditionsFilterDiscoveryAndRegistration(t *testing.T) {
 	models := []*StylesheetModel{{
 		Href: cssURL,
 		FontFaces: []CSSFontFace{
-			{Family: "Active", Media: "screen and (min-width: 800px)", Sources: []CSSFontFaceSource{{URL: sharedURL, Format: "truetype"}}},
+			{Family: "Active", Media: "screen and (min-width: 800px)", Supports: []string{"selector(body)"}, Sources: []CSSFontFaceSource{{URL: sharedURL, Format: "truetype"}}},
 			{Family: "Inactive media", Media: "screen and (max-width: 799px)", Sources: []CSSFontFaceSource{{URL: sharedURL, Format: "truetype"}}},
 			{Family: "Inactive supports", Supports: []string{"not-a-valid-condition("}, Sources: []CSSFontFaceSource{{URL: inactiveURL, Format: "truetype"}}},
 		},
 	}}
+
+	if got := discoverFontFaceResources(models); len(got) != 0 {
+		t.Fatalf("font requests without viewport = %#v, want media-qualified faces to fail closed", got)
+	}
 
 	requests := discoverFontFaceResources(models, 1024, 768)
 	if len(requests) != 1 || requests[0].URL.String() != sharedURL {
