@@ -19220,7 +19220,7 @@ func TestFontFaceConditionsFilterDiscoveryAndRegistration(t *testing.T) {
 		FontFaces: []CSSFontFace{
 			{Family: "Active", Media: "screen and (min-width: 800px)", Supports: []string{"selector(body)"}, Sources: []CSSFontFaceSource{{URL: sharedURL, Format: "truetype"}}},
 			{Family: "Inactive media", Media: "screen and (max-width: 799px)", Sources: []CSSFontFaceSource{{URL: sharedURL, Format: "truetype"}}},
-			{Family: "Inactive supports", Supports: []string{"not-a-valid-condition("}, Sources: []CSSFontFaceSource{{URL: inactiveURL, Format: "truetype"}}},
+			{Family: "Inactive supports", Supports: []string{"not selector(body)"}, Sources: []CSSFontFaceSource{{URL: inactiveURL, Format: "truetype"}}},
 		},
 	}}
 
