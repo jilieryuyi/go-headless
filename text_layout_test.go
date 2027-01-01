@@ -333,15 +333,26 @@ func TestBuildTextLinesRestartsTextIndentAfterHardBreak(t *testing.T) {
 }
 
 func TestBuildTextLinesRejectsUnsupportedTextIndent(t *testing.T) {
-	_, err := BuildTextLines([]InlineTextItem{{
-		Kind: InlineTextContent, Text: "a",
-		Style:         TextStyle{FontSize: "10px", TextIndent: "1.5em"},
-		AllowSoftWrap: true,
-	}}, 10, fixtureTextShaper{results: map[string]ShapedText{
-		"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
-	}})
-	if err == nil {
-		t.Fatal("unsupported relative-unit text-indent unexpectedly succeeded")
+	for _, tc := range []struct {
+		name     string
+		fontSize string
+		indent   string
+	}{
+		{name: "rem remains unsupported", fontSize: "10px", indent: "1rem"},
+		{name: "em requires resolved pixel font size", fontSize: "1rem", indent: "1.5em"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := BuildTextLines([]InlineTextItem{{
+				Kind: InlineTextContent, Text: "a",
+				Style:         TextStyle{FontSize: tc.fontSize, TextIndent: tc.indent},
+				AllowSoftWrap: true,
+			}}, 10, fixtureTextShaper{results: map[string]ShapedText{
+				"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
+			}})
+			if err == nil {
+				t.Fatalf("unsupported text-indent %q with font-size %q unexpectedly succeeded", tc.indent, tc.fontSize)
+			}
+		})
 	}
 }
 
