@@ -308,6 +308,78 @@ func TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma(t *testing.T) {
 	}
 }
 
+func TestFormatTextRunsLowercaseFinalSigmaAcrossCaseIgnorableDOMRuns(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "lowercase"}
+	for _, tt := range []struct {
+		name string
+		runs []TextRun
+		want string
+	}{
+		{
+			name: "combining mark between sigma and following letter",
+			runs: []TextRun{{Text: "Ο", Style: style}, {Text: "Σ", Style: style}, {Text: "\u0301", Style: style}, {Text: "Α", Style: style}},
+			want: "οσ\u0301α",
+		},
+		{
+			name: "modifier letter between sigma and following letter",
+			runs: []TextRun{{Text: "Ο", Style: style}, {Text: "Σ", Style: style}, {Text: "ʰ", Style: style}, {Text: "Α", Style: style}},
+			want: "οσʰα",
+		},
+		{
+			name: "modifier symbol between sigma and following letter",
+			runs: []TextRun{{Text: "Ο", Style: style}, {Text: "Σ", Style: style}, {Text: "˒", Style: style}, {Text: "Α", Style: style}},
+			want: "οσ˒α",
+		},
+		{
+			name: "mark and format control before sigma",
+			runs: []TextRun{{Text: "Ο", Style: style}, {Text: "\u0301\u200d", Style: style}, {Text: "Σ", Style: style}},
+			want: "ο\u0301\u200dς",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var got strings.Builder
+			for _, item := range FormatTextRuns(tt.runs) {
+				got.WriteString(item.Text)
+			}
+			if got.String() != tt.want {
+				t.Fatalf("formatted text = %q, want %q", got.String(), tt.want)
+			}
+		})
+	}
+}
+
+func TestFormatTextRunsLowercaseFinalSigmaUsesSourceAcrossTransformStyles(t *testing.T) {
+	lower := TextStyle{WhiteSpace: "normal", TextTransform: "lowercase"}
+	upper := TextStyle{WhiteSpace: "normal", TextTransform: "uppercase"}
+	none := TextStyle{WhiteSpace: "normal", TextTransform: "none"}
+	for _, tt := range []struct {
+		name string
+		runs []TextRun
+		want string
+	}{
+		{
+			name: "following uppercase run prevents final sigma",
+			runs: []TextRun{{Text: "Ο", Style: lower}, {Text: "Σ", Style: lower}, {Text: "Α", Style: upper}},
+			want: "οσΑ",
+		},
+		{
+			name: "following untransformed run prevents final sigma",
+			runs: []TextRun{{Text: "Ο", Style: lower}, {Text: "Σ", Style: lower}, {Text: "A", Style: none}},
+			want: "οσA",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var got strings.Builder
+			for _, item := range FormatTextRuns(tt.runs) {
+				got.WriteString(item.Text)
+			}
+			if got.String() != tt.want {
+				t.Fatalf("formatted text = %q, want %q", got.String(), tt.want)
+			}
+		})
+	}
+}
+
 func TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "lowercase"}
 	for _, tt := range []struct {
