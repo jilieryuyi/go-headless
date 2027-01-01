@@ -270,17 +270,29 @@ func (f *FontContainer) Names() (FontNames, error) {
 			if encodingID >= 2 && encodingID <= 5 {
 				decoded = string(decodedBytes)
 			}
-		case 1:
-			// The Macintosh Roman encoding is not ISO-8859-1. Decode only
-			// encoding 0 with its actual mapping; other Macintosh script
-			// encodings require different legacy code pages and must not be
-			// silently misinterpreted as Latin-1.
-			if encodingID != 0 {
+			case 1:
+			// Macintosh platform encoding IDs identify script-specific
+			// encodings. Decode the common East Asian scripts explicitly;
+			// the remaining script encodings are skipped rather than
+			// misinterpreted as Macintosh Roman.
+			var decodedBytes []byte
+			var decodeErr error
+			switch encodingID {
+			case 0:
+				decodedBytes, decodeErr = charmap.Macintosh.NewDecoder().Bytes(raw)
+			case 1:
+				decodedBytes, decodeErr = japanese.ShiftJIS.NewDecoder().Bytes(raw)
+			case 2:
+				decodedBytes, decodeErr = traditionalchinese.Big5.NewDecoder().Bytes(raw)
+			case 3:
+				decodedBytes, decodeErr = korean.EUCKR.NewDecoder().Bytes(raw)
+			case 25:
+				decodedBytes, decodeErr = simplifiedchinese.GBK.NewDecoder().Bytes(raw)
+			default:
 				continue
 			}
-			decodedBytes, err := charmap.Macintosh.NewDecoder().Bytes(raw)
-			if err != nil {
-				return names, fmt.Errorf("goheadless: decode Macintosh name string: %w", err)
+			if decodeErr != nil {
+				return names, fmt.Errorf("goheadless: decode Macintosh name encoding %d: %w", encodingID, decodeErr)
 			}
 			decoded = string(decodedBytes)
 		default:
