@@ -469,3 +469,14 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 - [ ] Re-run gofmt and the focused cmap Format 14 / variable-font tests against the correction commit; inspect all root `debug.log` and `debug*.log` files afterward.
 
 **Correction commit:** `820588d45f8ddc57c66905ef53cd5eee5fc2f7ba`. Test status remains pending; the earlier failed run is not counted as a test failure in production behavior because compilation stopped first.
+
+
+## Reject unitless numeric CSS font-stretch values — 2027-01-01
+
+- [x] Reconcile the latest root `debug.log` (blob SHA `e1c4e2b36a9c5d7e638160cf484b700c64caeb8f`): it pulled through `e87ee739d0d90e0f2f1809d240e3ac84f5de0ce1`, gofmt succeeded, and the focused cmap Format 14 / variable-font style-axis tests all passed.
+- [x] Trace CSS `font-stretch` parsing into variable `wdth` axis instantiation and face ranking. The numeric parser accepted a bare string such as `125` as if it were `125%`, although CSS font-stretch numeric values require a percentage unit.
+- [x] Reject unitless numeric values by falling back to normal stretch (100%), while preserving valid keywords and percentages including `0%` and fractional percentages.
+- [x] Extend the existing `TestCSSFontStretchParsingAndDirectionalMatching` and `TestSFNTFontStretchDrivesVariableWidthAxis` cases in `font_test.go`; no new test file.
+- [ ] Run gofmt and the focused CSS font-stretch / variable-axis / font matching tests against the latest main commit. Inspect every root `debug*.log` and correlate the feedback with the exact tested SHA. Ignore CI results.
+
+**Status:** Production validation fix and regressions committed; local validation pending.
