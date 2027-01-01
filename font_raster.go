@@ -260,6 +260,7 @@ type sfntFaceInfo struct {
 	subfamily     string
 	genericFamily string
 	weight        int
+	stretch       int
 	style         string
 	unicodeRanges []sfntUnicodeRange
 }
@@ -269,6 +270,7 @@ type sfntFontRegistration struct {
 	Family       string
 	Style        string
 	Weight       string
+	Stretch      string
 	UnicodeRange string
 }
 
@@ -313,6 +315,9 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 			face.weight = 700
 		} else if value, parseErr := strconv.Atoi(weight); parseErr == nil && value >= 1 && value <= 1000 {
 			face.weight = value
+		}
+		if stretch := cssFontStretch(registration.Stretch); stretch > 0 {
+			face.stretch = stretch
 		}
 		face.unicodeRanges = parseSFNTUnicodeRanges(registration.UnicodeRange)
 	}
@@ -387,8 +392,14 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d names: %w", i, err)
 		}
-		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, weight: 400, style: "normal"}
+		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, weight: 400, stretch: 200, style: "normal"}
 		if os2, ok := font.Table("OS/2"); ok {
+			if len(os2) >= 4 {
+				widthClass := int(binary.BigEndian.Uint16(os2[2:4]))
+				if widthClass >= 1 && widthClass <= 9 {
+					face.stretch = [...]int{0, 100, 125, 150, 175, 200, 225, 250, 300, 400}[widthClass]
+				}
+			}
 			if len(os2) >= 6 {
 				weight := int(binary.BigEndian.Uint16(os2[4:6]))
 				if weight >= 1 && weight <= 1000 {
@@ -661,6 +672,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 	ordered := make([]int, 0, len(s.fonts))
 	used := make([]bool, len(s.fonts))
 	weight := cssFontWeight(style.FontWeight)
+	stretch := cssFontStretch(style.FontStretch)
 	requestedStyle := strings.ToLower(strings.TrimSpace(style.FontStyle))
 	if requestedStyle == "" {
 		requestedStyle = "normal"
@@ -678,6 +690,10 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			sa, sb := cssFontStyleDistance(requestedStyle, a.style), cssFontStyleDistance(requestedStyle, b.style)
 			if sa != sb {
 				return sa < sb
+			}
+			wa, wb := cssFontStretchDistance(stretch, a.stretch), cssFontStretchDistance(stretch, b.stretch)
+			if wa != wb {
+				return wa < wb
 			}
 			da, db := cssFontWeightDistance(weight, a.weight), cssFontWeightDistance(weight, b.weight)
 			if da != db {
@@ -734,6 +750,59 @@ func parseCSSFontFamilyList(value string) []string {
 		result = append(result, family)
 	}
 	return result
+}
+
+func cssFontStretch(value string) int {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "", "normal", "100%":
+		return 200
+	case "ultra-condensed":
+		return 100
+	case "extra-condensed":
+		return 125
+	case "condensed":
+		return 150
+	case "semi-condensed":
+		return 175
+	case "semi-expanded":
+		return 225
+	case "expanded":
+		return 250
+	case "extra-expanded":
+		return 300
+	case "ultra-expanded":
+		return 400
+	}
+	value = strings.TrimSpace(value)
+	if strings.HasSuffix(value, "%") {
+		value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
+	}
+	parsed, err := strconv.ParseFloat(value, 64)
+	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed <= 0 || parsed > 1000 {
+		return 200
+	}
+	return int(math.Round(parsed * 2))
+}
+
+// CSS stretch matching prefers the requested width direction before falling
+// back across it, mirroring the directional rules used by CSS font matching.
+func cssFontStretchDistance(requested, available int) int {
+	if requested <= 0 {
+		requested = 200
+	}
+	if available <= 0 {
+		available = 200
+	}
+	if requested <= 200 {
+		if available <= requested {
+			return requested - available
+		}
+		return 10000 + available - requested
+	}
+	if available >= requested {
+		return available - requested
+	}
+	return 10000 + requested - available
 }
 
 func cssFontWeight(value string) int {
