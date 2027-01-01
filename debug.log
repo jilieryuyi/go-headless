@@ -6,11 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c61493458..ddef36f5f  main       -> origin/main
-Updating c61493458..ddef36f5f
+   65d4fb434..3bf6f2dba  main       -> origin/main
+Updating 65d4fb434..3bf6f2dba
 Fast-forward
- font_raster.go | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+ font_raster.go | 1 -
+ font_test.go   | 4 ++--
+ 2 files changed, 2 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -19,11 +20,11 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetHonorsCSSUnicodeRange$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_test.go:80517:28: cannot use graphemeExtendRanges (variable of type [384]sfntUnicodeRange) as []sfntUnicodeRange value in argument to checkRanges
-.\font_test.go:80518:33: cannot use graphemeSpacingMarkRanges (variable of type [158]sfntUnicodeRange) as []sfntUnicodeRange value in argument to checkRanges
-.\font_raster.go:13:2: "unicode" imported and not used
-FAIL	github.com/jilieryuyi/go-headless [build failed]
+=== RUN   TestSFNTFontSetHonorsCSSUnicodeRange
+    font_test.go:79215: CSS interval unicode ranges = []goheadless.sfntUnicodeRange{goheadless.sfntUnicodeRange{first:63, last:63}, goheadless.sfntUnicodeRange{first:65, last:90}, goheadless.sfntUnicodeRange{first:65536, last:1114111}}
+--- FAIL: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.079s
 FAIL
 
 ===== exit 1 =====
