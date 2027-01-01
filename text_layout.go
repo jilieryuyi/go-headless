@@ -924,10 +924,6 @@ func applyTextParagraphSpacing(builder *textLineBuilder, clusters []measuredText
 // within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
 // are used; hard breaks always end a line, and items with AllowSoftWrap=false
 // cannot create soft breaks. A single unbreakable segment may overflow.
-// BuildTextLines shapes normalized inline items and greedily constructs lines
-// within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
-// are used; hard breaks always end a line, and items with AllowSoftWrap=false
-// cannot create soft breaks. A single unbreakable segment may overflow.
 func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper) ([]TextLine, error) {
 	if math.IsNaN(maxWidth) || math.IsInf(maxWidth, 0) || maxWidth <= 0 {
 		return nil, errors.New("goheadless: text line width must be finite and positive")
