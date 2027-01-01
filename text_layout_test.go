@@ -1848,3 +1848,40 @@ func TestBidiNumericRunFindsRTLNeighborsAcrossNumericSeparatorsInBothParagraphDi
 		}
 	}
 }
+
+func TestBuildTextLinesPreservesFontVariationMetadata(t *testing.T) {
+	font := &FontContainer{}
+	coordinates := map[string]float64{"wght": 650, "opsz": 14}
+	style := TextStyle{FontSize: "14px", LineHeight: "16px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"A": {
+			Clusters: []ShapedCluster{{
+				Text: "A", Advance: 8, Font: font,
+				VariationCoordinates: coordinates,
+			}},
+			Ascent: 11, Descent: 3,
+		},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "A", Style: style, AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || len(lines[0].Fragments) != 1 || len(lines[0].Fragments[0].SourceSpans) != 1 {
+		t.Fatalf("unexpected text layout: %#v", lines)
+	}
+	span := lines[0].Fragments[0].SourceSpans[0]
+	if span.Font != font || span.VariationCoordinates["wght"] != 650 || span.VariationCoordinates["opsz"] != 14 {
+		t.Fatalf("layout span lost font instance metadata: %+v", span)
+	}
+	coordinates["wght"] = 400
+	if span.VariationCoordinates["wght"] != 650 {
+		t.Fatalf("layout span aliases mutable shaper coordinates: %#v", span.VariationCoordinates)
+	}
+	span.VariationCoordinates["opsz"] = 10
+	if coordinates["opsz"] != 14 {
+		t.Fatalf("layout span mutation escaped into shaper coordinates: %#v", coordinates)
+	}
+}
+
