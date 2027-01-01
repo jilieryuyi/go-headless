@@ -213,3 +213,14 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 **Status:** Parser correction validated; supplementary-plane regression committed and local validation pending. Ignore CI results.
 
 **Commits:** `8869d418cc49e2a711aacfc542e6f5d957bb4493` (parser fix), `c3a666f1ffd4e9c68f06da4eced37edc302c32de` (regression assertion).
+
+## CSS unicode-range supplementary and malformed-boundary coverage — 2027-01-01
+
+- [x] Verify the previous interval regression from root `debug.log` blob `11a0ec384ea591a0887c2845a2f1d3994f0b98d8`: pull reached `e09c4b8e1`, gofmt exited 0, and `TestSFNTFontSetHonorsCSSUnicodeRange` passed.
+- [x] Extend the same existing test to cover `U+10????` resolving to the final supplementary-plane block.
+- [x] Add invalid endpoint regressions for overlong endpoints, reversed intervals, values above U+10FFFF, and empty endpoints.
+- [ ] Run gofmt and the focused unicode-range regression against this commit.
+
+**Status:** Additional parser boundary coverage committed; local validation pending. Ignore CI results.
+
+**Commit:** `f1cba991e6630328f7f5f0888b4da7e84579755f`.
