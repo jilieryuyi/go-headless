@@ -272,6 +272,8 @@ type sfntFaceInfo struct {
 	weight        int
 	weightMin     int
 	weightMax     int
+	weightMinExact float64
+	weightMaxExact float64
 	stretch       int
 	stretchMin    int
 	stretchMax    int
@@ -344,13 +346,15 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		if weightDescriptor == "" {
 			weightDescriptor = "normal"
 		}
-		weightMin, weightMax, valid := cssFontWeightRange(weightDescriptor)
+		weightMinExact, weightMaxExact, valid := cssFontWeightRangeCoordinates(weightDescriptor)
 		if !valid {
 			return nil, fmt.Errorf("goheadless: invalid CSS font-weight descriptor %q", registration.Weight)
 		}
-		face.weightMin = weightMin
-		face.weightMax = weightMax
-		face.weight = weightMin + (weightMax-weightMin)/2
+		face.weightMinExact = weightMinExact
+		face.weightMaxExact = weightMaxExact
+		face.weightMin = int(math.Round(weightMinExact))
+		face.weightMax = int(math.Round(weightMaxExact))
+		face.weight = int(math.Round(weightMinExact + (weightMaxExact-weightMinExact)/2))
 
 		stretchDescriptor := strings.TrimSpace(registration.Stretch)
 		if stretchDescriptor == "" {
@@ -491,6 +495,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				maximum := int(math.Round(axis.MaxValue))
 				if minimum >= 1 && maximum <= 1000 && maximum >= minimum {
 					face.weightMin, face.weightMax = minimum, maximum
+					face.weightMinExact, face.weightMaxExact = axis.MinValue, axis.MaxValue
 					face.weight = int(math.Round(axis.DefaultValue))
 				}
 			case "wdth":
@@ -527,6 +532,9 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		}
 		if face.weightMin == 0 && face.weightMax == 0 {
 			face.weightMin, face.weightMax = face.weight, face.weight
+		}
+		if face.weightMinExact == 0 && face.weightMaxExact == 0 {
+			face.weightMinExact, face.weightMaxExact = float64(face.weightMin), float64(face.weightMax)
 		}
 		face.genericFamily = sfntGenericFamily(font)
 		set.fonts[i] = font
@@ -1999,7 +2007,8 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			if sa != sb {
 				return sa < sb
 			}
-			da, db := cssFontWeightRangeDistance(weight, a.weightMin, a.weightMax), cssFontWeightRangeDistance(weight, b.weightMin, b.weightMax)
+			requestedWeight := cssFontWeightCoordinate(style.FontWeight)
+			da, db := cssFontWeightRangeDistanceCoordinate(requestedWeight, a.weightMinExact, a.weightMaxExact), cssFontWeightRangeDistanceCoordinate(requestedWeight, b.weightMinExact, b.weightMaxExact)
 			if da != db {
 				return da < db
 			}
@@ -2296,19 +2305,27 @@ func cssFontStretchDistance(requested, available int) int {
 // single normal/bold/numeric value defines an exact face; two numeric values
 // define an inclusive variable-font range.
 func cssFontWeightRange(value string) (int, int, bool) {
+	minimum, maximum, ok := cssFontWeightRangeCoordinates(value)
+	if !ok {
+		return 0, 0, false
+	}
+	return int(math.Round(minimum)), int(math.Round(maximum)), true
+}
+
+func cssFontWeightRangeCoordinates(value string) (float64, float64, bool) {
 	parts := strings.Fields(strings.ToLower(strings.TrimSpace(value)))
 	if len(parts) < 1 || len(parts) > 2 {
 		return 0, 0, false
 	}
-	parse := func(part string) (int, bool) {
+	parse := func(part string) (float64, bool) {
 		switch part {
 		case "normal":
 			return 400, true
 		case "bold":
 			return 700, true
 		}
-		weight, err := strconv.Atoi(part)
-		return weight, err == nil && weight >= 1 && weight <= 1000
+		weight, err := strconv.ParseFloat(part, 64)
+		return weight, err == nil && !math.IsNaN(weight) && !math.IsInf(weight, 0) && weight >= 1 && weight <= 1000
 	}
 	minimum, ok := parse(parts[0])
 	if !ok {
@@ -2325,6 +2342,41 @@ func cssFontWeightRange(value string) (int, int, bool) {
 		}
 	}
 	return minimum, maximum, true
+}
+
+func cssFontWeightRangeDistanceCoordinate(requested, minimum, maximum float64) float64 {
+	if minimum <= 0 || maximum < minimum {
+		return cssFontWeightDistanceCoordinate(requested, 400)
+	}
+	if requested >= minimum && requested <= maximum {
+		return 0
+	}
+	if requested < minimum {
+		return cssFontWeightDistanceCoordinate(requested, minimum)
+	}
+	return cssFontWeightDistanceCoordinate(requested, maximum)
+}
+
+func cssFontWeightDistanceCoordinate(requested, available float64) float64 {
+	if requested >= 400 && requested <= 500 {
+		if available >= requested && available <= 500 {
+			return available - requested
+		}
+		if available < requested {
+			return 1000 + requested - available
+		}
+		return 2000 + available - 500
+	}
+	if requested < 400 {
+		if available <= requested {
+			return requested - available
+		}
+		return 1000 + available - requested
+	}
+	if available >= requested {
+		return available - requested
+	}
+	return 1000 + requested - available
 }
 
 func cssFontWeightRangeDistance(requested, minimum, maximum int) int {
