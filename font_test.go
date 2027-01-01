@@ -81806,12 +81806,22 @@ func TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace(t *testing.T
 	if cluster.Font != fallback || !cluster.HasGlyph || cluster.GlyphID != 0 {
 		t.Fatalf("last-resort cluster = %+v, want .notdef from final configured face %p", cluster, fallback)
 	}
+	if !reflect.DeepEqual(cluster.VariationCoordinates, map[string]float64{}) {
+		t.Fatalf("last-resort cluster variation coordinates = %#v, want the selected fallback face's empty coordinate set", cluster.VariationCoordinates)
+	}
 	mask, err := set.RasterizeShapedText(input, style, shaped)
 	if err != nil {
 		t.Fatalf("RasterizeShapedText last-resort cluster: %v", err)
 	}
 	if mask == nil || mask.Bounds().Empty() {
 		t.Fatalf("last-resort .notdef mask is empty: %#v", mask)
+	}
+	fallbackMask, err := (SFNTRasterizer{Font: fallback}).RasterizeShapedText(input, style, shaped)
+	if err != nil {
+		t.Fatalf("rasterize last-resort cluster with its selected fallback face: %v", err)
+	}
+	if !reflect.DeepEqual(mask, fallbackMask) {
+		t.Fatalf("font-set last-resort rasterization did not use the selected fallback face: got bounds %v, fallback bounds %v", mask.Bounds(), fallbackMask.Bounds())
 	}
 }
 

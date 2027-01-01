@@ -1028,10 +1028,12 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 			// Keeping one source cluster with glyph zero prevents ligatures or
 			// mark positioning from changing the last-resort glyph identity.
 			shaped.Clusters = []ShapedCluster{{
-				Text:     run.text.String(),
-				Advance:  advance,
-				GlyphID:  0,
-				HasGlyph: true,
+				Text:                 run.text.String(),
+				Advance:              advance,
+				GlyphID:              0,
+				HasGlyph:             true,
+				Font:                 run.font,
+				VariationCoordinates: cloneSFNTVariationCoordinates(coordinates),
 			}}
 		}
 		result.Ascent = math.Max(result.Ascent, shaped.Ascent)
