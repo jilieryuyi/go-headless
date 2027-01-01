@@ -80781,3 +80781,20 @@ func TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11(t *testin
 		t.Fatalf("GB11 with intervening SpacingMark = %#v, want %#v", got, want)
 	}
 }
+
+func TestGlyphIndexForVariationAcceptsMongolianFreeVariationSelectors(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, selector := range []rune{0x180b, 0x180c, 0x180d, 0x180f, 0xfe00, 0xfe0f, 0xe0100, 0xe01ef} {
+		if _, err := font.GlyphIndexForVariation('A', selector); err != nil {
+			t.Errorf("GlyphIndexForVariation(A, U+%04X): %v", selector, err)
+		}
+	}
+	for _, selector := range []rune{0x180e, 0x17ff, 0xfe10, 0xe00ff, 0xe01f0} {
+		if _, err := font.GlyphIndexForVariation('A', selector); err == nil {
+			t.Errorf("GlyphIndexForVariation(A, U+%04X) unexpectedly accepted an invalid selector", selector)
+		}
+	}
+}

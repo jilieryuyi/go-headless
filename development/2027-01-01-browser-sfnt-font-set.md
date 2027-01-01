@@ -500,3 +500,15 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [ ] Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending.
+
+
+## Mongolian variation-selector cmap validation correction — 2027-01-01
+
+- [x] Inspect the only root debug*.log file (debug.log, blob eaa811150eed8b05b08cc9cc0af2f0a6f6574b77); it pulled through 44d0e8b, and both the focused and full test runs failed because GlyphIndexForVariation rejected U+180B–U+180D and U+180F.
+- [x] Trace the mismatch to the cmap format 14 entry point, which still validated only the standard BMP and supplementary variation-selector ranges.
+- [x] Extend cmap format 14 selector validation to include Mongolian free variation selectors while continuing to reject U+180E and out-of-range values.
+- [x] Add direct valid/invalid selector coverage to the existing font_test.go; no new test file.
+- [ ] Run gofmt, focused Mongolian variation-selector tests, and the full suite; correlate the next root log with this exact source revision.
+- [ ] Ignore CI results.
+
+**Status:** Validation failure diagnosed and corrected in source; local verification pending.

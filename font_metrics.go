@@ -214,7 +214,8 @@ func (f *FontContainer) Kerning(left, right uint16) (int, error) {
 // A default UVS uses the ordinary GlyphIndex mapping; a non-default UVS uses
 // its explicit glyph mapping. Unsupported sequences map to glyph zero.
 func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error) {
-	if selector < 0xfe00 || (selector > 0xfe0f && selector < 0xe0100) || selector > 0xe01ef {
+	if !(selector >= 0x180b && selector <= 0x180d || selector == 0x180f ||
+		selector >= 0xfe00 && selector <= 0xfe0f || selector >= 0xe0100 && selector <= 0xe01ef) {
 		return 0, errors.New("goheadless: invalid Unicode variation selector")
 	}
 	base, err := f.GlyphIndex(r)
