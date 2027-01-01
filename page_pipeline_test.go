@@ -28222,6 +28222,21 @@ body { font-family: "Fallback After Decode Failure"; }
 	if got := fallbackHits.Load(); got != 1 {
 		t.Fatalf("fallback font source request count = %d, want 1 after first source decode fails", got)
 	}
+
+	fontSet, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("TextShaper type = %T, want *SFNTFontSet", page.renderConfig.TextShaper)
+	}
+	foundFamily := false
+	for _, face := range fontSet.faces {
+		if face.family == "Fallback After Decode Failure" {
+			foundFamily = true
+			break
+		}
+	}
+	if !foundFamily {
+		t.Fatalf("fallback font family %q was not registered", "Fallback After Decode Failure")
+	}
 }
 
 // TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure verifies that a
@@ -28270,5 +28285,20 @@ body { font-family: "Fallback After HTTP Failure"; }
 	}
 	if got := fallbackHits.Load(); got != 1 {
 		t.Fatalf("fallback font source request count = %d, want 1 after HTTP failure", got)
+	}
+
+	fontSet, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok {
+		t.Fatalf("TextShaper type = %T, want *SFNTFontSet", page.renderConfig.TextShaper)
+	}
+	foundFamily := false
+	for _, face := range fontSet.faces {
+		if face.family == "Fallback After HTTP Failure" {
+			foundFamily = true
+			break
+		}
+	}
+	if !foundFamily {
+		t.Fatalf("fallback font family %q was not registered", "Fallback After HTTP Failure")
 	}
 }

@@ -116,3 +116,13 @@ Implementation note: font URLs are now selected from the pending unique request 
 - [ ] Run gofmt and the complete focused font-face/navigation selector against this commit, including the shared-source integration test.
 
 The current remote `main` was `51a06a370e6fff22f3c8e178f3d1317115211cfd` when this follow-up was prepared. No CI result is used for validation.
+
+
+## Verify fallback registration, not only network requests — 2027-01-01
+
+- [x] Read root `debug.log` (blob `0b770049bf673104f98821e39e1a0d5bf9c5953c`): it pulled `7dd7573e3bcd0018548064074aac590e57143db0`; gofmt passed and the shared-source navigation test plus focused face tests passed.
+- [x] Note that the submitted selector did not run the decode-failure or HTTP-failure navigation tests; its `TestNavigate.FontFace.` alternative does not match their actual names.
+- [x] Strengthen both existing fallback navigation tests to assert the successful fallback family is actually present in the committed `SFNTFontSet`, in addition to asserting each URL request count.
+- [ ] Run gofmt and all source-order, shared-source, decode-failure, and HTTP-failure navigation regressions with explicit test names.
+
+This closes a validation gap: a later URL being requested is not sufficient evidence that its decoded font was accepted and registered for the intended CSS family. The current `main` base for this change is `1614822cdab2b512dd8f2c53bd283bf5a62f8688`.
