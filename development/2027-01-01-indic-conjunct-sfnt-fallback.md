@@ -83,3 +83,13 @@ The GB9c backward scan now accepts only code points explicitly assigned InCB=Ext
 - [x] Add table invariants for sorted, disjoint, searchable Extended_Pictographic ranges and negative lookup behavior.
 - [ ] Run the focused GB11/Indic/SFNT fallback tests locally.
 - [ ] Run the full local Go suite and inspect the next root debug*.log.
+
+
+## Unicode 17 GCB Extend precision for GB11 — 2027-01-01
+
+- [x] Separate General_Category=Mc from Grapheme_Cluster_Break=Extend in the GB11 backward scan.
+- [x] Add the 46 Unicode 17.0.0 Mc code points explicitly classified as GCB=Extend; remaining Mc code points are treated as SpacingMark for GB11.
+- [x] Add a regression proving U+093E (SpacingMark) cannot be skipped by GB11 while U+09BE (Extend) can.
+- [ ] Run focused grapheme tests and the full local Go suite; inspect the next root debug*.log against the tested commit.
+
+The general cluster attachment path still accepts Mc characters as before (GB9a-compatible fallback behavior). Only GB11's Extend* scan now distinguishes GCB=Extend from SpacingMark. Source: Unicode 17.0.0 GraphemeBreakProperty.txt (official unicode-org/unicodetools mirror).
