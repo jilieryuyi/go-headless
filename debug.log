@@ -6,14 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e86758ce0..3dbf9419f  main       -> origin/main
-Updating e86758ce0..3dbf9419f
+   ae71aae16..21f647b95  main       -> origin/main
+Updating ae71aae16..21f647b95
 Fast-forward
- development/2027-01-02-font-stage-4615.md | 29 +++++++++++++++++
- text_layout.go                            | 49 ++++++++++++++++++++--------
- text_layout_test.go                       | 54 ++++++++++++++++++++++++++++---
- 3 files changed, 114 insertions(+), 18 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4615.md
+ development/2027-01-02-font-stage-4616.md | 28 +++++++++++++++++++++++
+ text_layout.go                            |  2 +-
+ text_layout_test.go                       | 37 +++++++++++++++++++++++++++++++
+ 3 files changed, 66 insertions(+), 1 deletion(-)
+ create mode 100644 development/2027-01-02-font-stage-4616.md
 
 ===== exit 0 =====
 
@@ -151,6 +151,6 @@ Fast-forward
 === RUN   TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping
 --- PASS: TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.313s
+ok  	github.com/jilieryuyi/go-headless	0.298s
 
 ===== exit 0 =====
