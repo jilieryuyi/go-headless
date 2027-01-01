@@ -1572,9 +1572,6 @@ type ResourceDiscovery struct {
 	Scripts   []ScriptRecord
 }
 
-// ScriptResourceCheckpoint describes the resources that must be ready before
-// one parser-blocking classic script can execute. It is a plan only: navigation
-// owns fetching, cancellation, and budget enforcement.
 // cssFontFaceConditionsApply keeps font discovery and registration aligned with
 // the stylesheet conditions active for the current page viewport. Missing viewport
 // dimensions fail closed for media-qualified faces.
@@ -1596,9 +1593,8 @@ func cssFontFaceConditionsApply(face CSSFontFace, viewport ...int) bool {
 	return true
 }
 
-// discoverFontFaceResources resolves downloadable SFNT candidates in stylesheet
-// order. Local sources are left to a future platform-font provider; unsupported
-// compressed web-font formats are skipped because FontContainer accepts SFNT only.
+// fontFaceRegistrationsForResource binds a decoded SFNT resource only to
+// matching @font-face rules whose media and supports conditions are active.
 func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *url.URL, font *FontContainer, viewport ...int) []sfntFontRegistration {
 	if fontURL == nil || font == nil {
 		return nil
@@ -1638,6 +1634,10 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 	return registrations
 }
 
+// discoverFontFaceResources resolves active downloadable SFNT candidates in
+// stylesheet order. Local sources are left to a future platform-font provider;
+// unsupported compressed web-font formats are skipped because FontContainer
+// accepts SFNT only.
 func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) []ResourceRequest {
 	requests := make([]ResourceRequest, 0)
 	seen := make(map[string]struct{})
@@ -1679,6 +1679,9 @@ func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) 
 	return requests
 }
 
+// ScriptResourceCheckpoint describes the resources that must be ready before
+// one parser-blocking classic script can execute. It is a plan only: navigation
+// owns fetching, cancellation, and budget enforcement.
 type ScriptResourceCheckpoint struct {
 	Script         ScriptRecord
 	Stylesheets    []ResourceRequest
