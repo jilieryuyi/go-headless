@@ -6,13 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   74e31e8c0..7d32e9dec  main       -> origin/main
-Updating 74e31e8c0..7d32e9dec
+   bbd276622..237addec9  main       -> origin/main
+Updating bbd276622..237addec9
 Fast-forward
- development/2027-01-01-font-stage-4587.md | 23 +++++++++++++++++++++++
- font_raster.go                            |  9 ++++++++-
- font_shaper.go                            | 12 +++++-------
- 3 files changed, 36 insertions(+), 8 deletions(-)
+ development/2027-01-01-font-stage-4587.md | 21 +++++++++++++++++++++
+ font_shaper.go                            | 31 +++++++++++++++++++------------
+ 2 files changed, 40 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,9 +21,9 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
 --- FAIL: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences (0.00s)
-    font_test.go:8224: base-only face incorrectly won fallback for a non-default variation sequence
+    font_test.go:8227: unsupported variation sequence selection error = <nil>, want no covering font
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	37.738s
+FAIL	github.com/jilieryuyi/go-headless	35.794s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -45,7 +44,7 @@ FAIL
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTShaperVariationSequences|TestFontCmap14MapsDefaultAndNonDefaultVariationSequences|TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph|TestCSSFontStretchCoordinatePreservesFractionalValues|TestCSSFontStretchParsingAndDirectionalMatching|TestSFNTFontStretchDrivesVariableWidthAxis|TestFontFaceLocalRegistrationPreservesUnicodeRange|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
 === RUN   TestFontCmap14MapsDefaultAndNonDefaultVariationSequences
-    font_test.go:8224: base-only face incorrectly won fallback for a non-default variation sequence
+    font_test.go:8227: unsupported variation sequence selection error = <nil>, want no covering font
 --- FAIL: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences (0.00s)
 === RUN   TestSFNTShaperVariationSequences
 --- PASS: TestSFNTShaperVariationSequences (0.00s)
@@ -62,7 +61,7 @@ FAIL
 === RUN   TestFontFaceLocalRegistrationPreservesUnicodeRange
 --- PASS: TestFontFaceLocalRegistrationPreservesUnicodeRange (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.273s
+FAIL	github.com/jilieryuyi/go-headless	0.215s
 FAIL
 
 ===== exit 1 =====
