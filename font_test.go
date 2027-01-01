@@ -82737,6 +82737,17 @@ func TestFontContainerNamesSkipsUnsupportedWindowsEncodings(t *testing.T) {
 	if names.Family != "Family" {
 		t.Fatalf("family = %q, want Unicode-encoded fallback %q", names.Family, "Family")
 	}
+	ucs4Font := makeFont([]struct {
+		encoding uint16
+		value    []byte
+	}{{encoding: 10, value: utf16Name}})
+	ucs4Names, err := ucs4Font.Names()
+	if err != nil {
+		t.Fatalf("Names with UCS-4 encoding ID: %v", err)
+	}
+	if ucs4Names.Family != "Family" {
+		t.Fatalf("UCS-4 family = %q, want %q", ucs4Names.Family, "Family")
+	}
 }
 
 func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
