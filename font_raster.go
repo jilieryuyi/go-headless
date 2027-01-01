@@ -266,24 +266,24 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // Downloaded SFNT @font-face resources can be registered with CSS descriptors;
 // local fonts, compressed web-font formats, and full UAX #29 segmentation remain unsupported.
 type sfntFaceInfo struct {
-	family        string
-	subfamily     string
-	genericFamily string
-	weight        int
-	weightMin     int
-	weightMax     int
+	family         string
+	subfamily      string
+	genericFamily  string
+	weight         int
+	weightMin      int
+	weightMax      int
 	weightMinExact float64
 	weightMaxExact float64
-	stretch       int
-	stretchMin    int
-	stretchMax    int
-	style         string
-	styleAngleMin float64
-	styleAngleMax float64
-	styleNormal   bool
-	styleItalic   bool
-	styleOblique  bool
-	unicodeRanges []sfntUnicodeRange
+	stretch        int
+	stretchMin     int
+	stretchMax     int
+	style          string
+	styleAngleMin  float64
+	styleAngleMax  float64
+	styleNormal    bool
+	styleItalic    bool
+	styleOblique   bool
+	unicodeRanges  []sfntUnicodeRange
 }
 
 type sfntFontRegistration struct {
