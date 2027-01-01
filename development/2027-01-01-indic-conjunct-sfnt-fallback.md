@@ -120,3 +120,15 @@ The missing U+113D1 entry caused GB9b to split a Tulu-Tigalari repha from its fo
 - [ ] Run focused grapheme tests and the full local Go suite; inspect the next root debug*.log against the tested revision.
 
 This avoids relying on the Go toolchain's Unicode General_Category tables for UAX #29 Control classification. Unicode 17.0.0 GraphemeBreakProperty.txt is the source of truth.
+
+
+## Exact Unicode 17 GCB Extend and SpacingMark tables — 2027-01-01
+
+- [x] Replace Go General_Category-based Extend detection with exact Unicode 17.0.0 GCB=Extend ranges.
+- [x] Add exact GCB=SpacingMark ranges and apply GB9a independently from GB9.
+- [x] Keep GB11's Extend* scan restricted to GCB=Extend; SpacingMark does not qualify.
+- [x] Add property representatives, sorted/disjoint range invariants, and fallback boundary regressions in the existing font_test.go.
+- [ ] Run gofmt, focused grapheme/font-set tests, and the full local Go suite.
+- [ ] Inspect the next root debug*.log and correlate it with the exact tested revision.
+
+The tables are generated from Unicode 17.0.0 GraphemeBreakProperty.txt: GCB=Extend has 384 merged ranges covering 2,237 code points; GCB=SpacingMark has 158 merged ranges covering 381 code points. This removes the previous dependency on Go's Unicode General_Category Mn/Mc/Me classifications for grapheme segmentation. The official source file is the unicode-org/unicodetools Unicode 17.0.0 UCD mirror.
