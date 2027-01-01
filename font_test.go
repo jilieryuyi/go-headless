@@ -79359,7 +79359,7 @@ func TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags(t *testing.T) {
 	inputs := []string{
 		"\u1100\u1161\u11a8", // L + V + T jamo.
 		"\uac00\u11a8",       // LV syllable + trailing jamo.
-		"\u0600A",             // Prepend + base.
+		"\u0600A",            // Prepend + base.
 		"\U0001f3f4\U000e0067\U000e0062\U000e007f", // Emoji subdivision flag tag sequence.
 	}
 	for _, input := range inputs {

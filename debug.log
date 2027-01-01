@@ -6,27 +6,1324 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   174cc1e42..c58c2d512  main       -> origin/main
-Updating 174cc1e42..c58c2d512
+   493e7f2d3..602b3467d  main       -> origin/main
+Updating 493e7f2d3..602b3467d
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md |  15 +++
- font_raster.go                                  | 147 +++++++++++++++++++++---
- font_test.go                                    |  94 +++++++++++++++
- 3 files changed, 241 insertions(+), 15 deletions(-)
+ development/2027-01-01-browser-sfnt-font-set.md | 30 ++++++++++-
+ font_raster.go                                  | 66 +++++++++++++++++++++----
+ font_test.go                                    | 42 +++++++++++++++-
+ 3 files changed, 126 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTGrapheme.|TestSFNTFontSet.|TestCSSFontFamilyList.*)$' -count=1 -v -timeout=180s =====
+=== RUN   TestCSSFontFamilyListKeepsQuotedCommas
+--- PASS: TestCSSFontFamilyListKeepsQuotedCommas (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.218s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run 'Gvar|GVAR|TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes' -count=1 -v -timeout=180s =====
+=== RUN   TestTrueTypeVerticalOriginUsesGvarOutlineAndPhantomMetrics
+    font_test.go:9694: varied glyph outline: goheadless: simple glyph 0 outline: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestTrueTypeVerticalOriginUsesGvarOutlineAndPhantomMetrics (0.00s)
+=== RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
+    font_test.go:9820: rasterize default instance: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
+=== RUN   TestOpenTypeGvarStructuralParsing
+=== RUN   TestOpenTypeGvarStructuralParsing/embedded_peak_and_short_offsets
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum_representable_tuple_count
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum_axes_and_tuple_count
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum_glyph_count_with_empty_short_and_long_offset_records
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum_glyph_count_with_empty_short_and_long_offset_records/short_offsets
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum_glyph_count_with_empty_short_and_long_offset_records/long_offsets
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum_short_glyph-data_offset
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_crosses_short-offset_ceiling
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0x7fffffff
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0x80000000
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0xfffffffe
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0xffffffff
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_1_bytes
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_2_bytes
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_3_bytes
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_4_bytes
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph-data_offset_beyond_table_is_rejected
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph-data_offset_beyond_table_is_rejected/offset_25
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph-data_offset_beyond_table_is_rejected/offset_4294967295
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph-data_offset_at_table_end_accepts_empty_glyph_records
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph-data_offset_at_table_end_accepts_empty_glyph_records/long_offsets_false
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph-data_offset_at_table_end_accepts_empty_glyph_records/long_offsets_true
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_tuple_peak_owns_storage_independent_of_shared_tuple_table
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_extent_may_end_exactly_at_glyph-data_boundary
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_extent_overlapping_glyph-data_base_by_one_byte_is_rejected
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_extent_truncated_by_one_byte_at_table_end_is_rejected
+=== RUN   TestOpenTypeGvarStructuralParsing/non-empty_shared_tuple_offset_immediately_before_offset-array_end_is_rejected
+=== RUN   TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_be_zero
+=== RUN   TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_equal_glyph-data_base
+=== RUN   TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_equal_offset-array_end
+=== RUN   TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_point_inside_padding_before_glyph_data
+=== RUN   TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_immediately_before_offset-array_end_is_rejected
+=== RUN   TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_immediately_after_glyph-data_base_is_rejected
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_descending_entries
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_descending_entries/middle_interior_offset
+=== RUN   TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_descending_entries/last_interior_offset
+=== RUN   TestOpenTypeGvarStructuralParsing/long_offsets_preserve_odd-sized_glyph_record_boundaries
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_allocation_budget_exact_boundary
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum_shared_tuple_count_stays_within_allocation_budget
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_allocation_budget_rejects_one_over_boundary
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum-axis_embedded_peak_and_intermediate_region
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation/embedded_peak
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation/intermediate_start
+=== RUN   TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation/intermediate_end
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/negative_minimum
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/positive_maximum
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/below_negative_minimum
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/above_positive_maximum
+=== RUN   TestOpenTypeGvarStructuralParsing/multiple_tuple_payload_sizes_retain_serialized_order
+=== RUN   TestOpenTypeGvarStructuralParsing/parsed_multiple_tuple_payloads_decode_independently
+=== RUN   TestOpenTypeGvarStructuralParsing/short-offset_alignment_padding_stays_outside_tuple_payload
+=== RUN   TestOpenTypeGvarStructuralParsing/parsed_shared_point_numbers_feed_multiple_tuples_independently
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_peak_and_long_offsets
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region
+=== RUN   TestOpenTypeGvarStructuralParsing/empty_glyph_record
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets/all_records_empty
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets/leading_and_terminal_records_empty
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets/terminal_record_empty
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets/all_records_empty
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets/leading_and_terminal_records_empty
+=== RUN   TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets/terminal_record_empty
+=== RUN   TestOpenTypeGvarStructuralParsing/long_offsets_preserve_odd-sized_adjacent_records
+=== RUN   TestOpenTypeGvarStructuralParsing/aggregate_tuple_payload_sizes_accept_the_exact_serialized_extent
+=== RUN   TestOpenTypeGvarStructuralParsing/aggregate_tuple_payload_sizes_reject_a_one-byte_truncated_extent
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format/short_offsets_accept_required_zero_padding
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format/long_offsets_accept_unpadded_odd_record
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format/long_offsets_reject_unnecessary_zero_padding
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/axis_count_mismatch
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/glyph_count_mismatch
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/reserved_header_flags
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/glyph_data_overlaps_offset_array
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/shared_tuple_overlaps_offset_array
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/invalid_embedded_peak
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/reserved_tuple_index_bit
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/missing_shared_tuple
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/tuple_headers_exceed_data_offset
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/serialized_tuple_data_is_truncated
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/tuple_count_reserved_bits
+=== RUN   TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/tuple_data_offset_precedes_header
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/positive_peak_rejects_negative_start_with_zero_end
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/negative_peak_rejects_positive_end_with_zero_start
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/positive_peak_accepts_zero_start
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/negative_peak_accepts_zero_end
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/minimum_normalized_start
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/maximum_normalized_end
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/peak_below_normalized_minimum
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/peak_above_normalized_maximum
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/start_below_normalized_minimum
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/start_at_minimum_int16
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/end_above_normalized_maximum
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/end_at_maximum_int16
+=== RUN   TestOpenTypeGvarStructuralParsing/intermediate_region_is_reversed
+=== RUN   TestOpenTypeGvarStructuralParsing/descending_glyph_offsets
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source/short_offset_directory_rejects_maximum_scaled_offset
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source/long_offset_directory_rejects_out-of-range_final_offset
+=== RUN   TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source/long_offset_directory_rejects_descending_entries
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/minimum_valid_coordinate
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/maximum_valid_coordinate
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/one_unit_below_minimum
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/one_unit_above_maximum
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/minimum_int16
+=== RUN   TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/maximum_int16
+--- PASS: TestOpenTypeGvarStructuralParsing (0.03s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/embedded_peak_and_short_offsets (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/maximum_representable_tuple_count (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/maximum_axes_and_tuple_count (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/maximum_glyph_count_with_empty_short_and_long_offset_records (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/maximum_glyph_count_with_empty_short_and_long_offset_records/short_offsets (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/maximum_glyph_count_with_empty_short_and_long_offset_records/long_offsets (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/maximum_short_glyph-data_offset (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_crosses_short-offset_ceiling (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0x7fffffff (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0x80000000 (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0xfffffffe (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_high_uint32_terminal_values/0xffffffff (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_1_bytes (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_2_bytes (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_3_bytes (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offset_array_rejects_truncated_terminal_entry/missing_4_bytes (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/glyph-data_offset_beyond_table_is_rejected (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph-data_offset_beyond_table_is_rejected/offset_25 (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph-data_offset_beyond_table_is_rejected/offset_4294967295 (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/glyph-data_offset_at_table_end_accepts_empty_glyph_records (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph-data_offset_at_table_end_accepts_empty_glyph_records/long_offsets_false (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph-data_offset_at_table_end_accepts_empty_glyph_records/long_offsets_true (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/glyph_tuple_peak_owns_storage_independent_of_shared_tuple_table (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_extent_may_end_exactly_at_glyph-data_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_extent_overlapping_glyph-data_base_by_one_byte_is_rejected (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_extent_truncated_by_one_byte_at_table_end_is_rejected (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/non-empty_shared_tuple_offset_immediately_before_offset-array_end_is_rejected (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_be_zero (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_equal_glyph-data_base (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_equal_offset-array_end (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_may_point_inside_padding_before_glyph_data (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_immediately_before_offset-array_end_is_rejected (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/empty_shared_tuple_offset_immediately_after_glyph-data_base_is_rejected (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_descending_entries (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_descending_entries/middle_interior_offset (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/long_glyph-data_offsets_reject_descending_entries/last_interior_offset (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/long_offsets_preserve_odd-sized_glyph_record_boundaries (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_allocation_budget_exact_boundary (0.01s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/maximum_shared_tuple_count_stays_within_allocation_budget (0.01s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_allocation_budget_rejects_one_over_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/maximum-axis_embedded_peak_and_intermediate_region (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation/embedded_peak (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation/intermediate_start (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/maximum-axis_coordinate_vectors_reject_truncation/intermediate_end (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/negative_minimum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/positive_maximum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/below_negative_minimum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinate_boundaries/above_positive_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/multiple_tuple_payload_sizes_retain_serialized_order (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/parsed_multiple_tuple_payloads_decode_independently (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/short-offset_alignment_padding_stays_outside_tuple_payload (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/parsed_shared_point_numbers_feed_multiple_tuples_independently (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_peak_and_long_offsets (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/empty_glyph_record (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets (0.00s)
+            --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets/all_records_empty (0.00s)
+            --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets/leading_and_terminal_records_empty (0.00s)
+            --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/short_offsets/terminal_record_empty (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets (0.00s)
+            --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets/all_records_empty (0.00s)
+            --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets/leading_and_terminal_records_empty (0.00s)
+            --- PASS: TestOpenTypeGvarStructuralParsing/zero-length_glyph_records_at_every_offset_boundary/long_offsets/terminal_record_empty (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/long_offsets_preserve_odd-sized_adjacent_records (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/aggregate_tuple_payload_sizes_accept_the_exact_serialized_extent (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/aggregate_tuple_payload_sizes_reject_a_one-byte_truncated_extent (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format/short_offsets_accept_required_zero_padding (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format/long_offsets_accept_unpadded_odd_record (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph_record_alignment_depends_on_offset_format/long_offsets_reject_unnecessary_zero_padding (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/axis_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/glyph_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/reserved_header_flags (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/glyph_data_overlaps_offset_array (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/shared_tuple_overlaps_offset_array (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/invalid_embedded_peak (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/reserved_tuple_index_bit (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/missing_shared_tuple (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/tuple_headers_exceed_data_offset (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/serialized_tuple_data_is_truncated (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/tuple_count_reserved_bits (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/directory_and_tuple_corruption/tuple_data_offset_precedes_header (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/positive_peak_rejects_negative_start_with_zero_end (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/negative_peak_rejects_positive_end_with_zero_start (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/positive_peak_accepts_zero_start (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_peak_sign_constraints/negative_peak_accepts_zero_end (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/minimum_normalized_start (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/maximum_normalized_end (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/peak_below_normalized_minimum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/peak_above_normalized_maximum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/start_below_normalized_minimum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/start_at_minimum_int16 (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/end_above_normalized_maximum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_coordinate_boundaries/end_at_maximum_int16 (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/intermediate_region_is_reversed (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/descending_glyph_offsets (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source/short_offset_directory_rejects_maximum_scaled_offset (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source/long_offset_directory_rejects_out-of-range_final_offset (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/glyph_offset_directory_bounds_preserve_source/long_offset_directory_rejects_descending_entries (0.00s)
+    --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/minimum_valid_coordinate (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/maximum_valid_coordinate (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/one_unit_below_minimum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/one_unit_above_maximum (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/minimum_int16 (0.00s)
+        --- PASS: TestOpenTypeGvarStructuralParsing/shared_tuple_coordinates_enforce_normalized_range_boundaries/maximum_int16 (0.00s)
+=== RUN   TestFontContainerParsedGvarRequiresTrueTypeVariationTables
+=== RUN   TestFontContainerParsedGvarRequiresTrueTypeVariationTables/valid_fvar_maxp_glyf_loca_and_gvar
+=== RUN   TestFontContainerParsedGvarRequiresTrueTypeVariationTables/missing_glyf
+=== RUN   TestFontContainerParsedGvarRequiresTrueTypeVariationTables/invalid_loca_extent
+--- PASS: TestFontContainerParsedGvarRequiresTrueTypeVariationTables (0.00s)
+    --- PASS: TestFontContainerParsedGvarRequiresTrueTypeVariationTables/valid_fvar_maxp_glyf_loca_and_gvar (0.00s)
+    --- PASS: TestFontContainerParsedGvarRequiresTrueTypeVariationTables/missing_glyf (0.00s)
+    --- PASS: TestFontContainerParsedGvarRequiresTrueTypeVariationTables/invalid_loca_extent (0.00s)
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/all_points_sentinel
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/byte_runs_accumulate_point_indices
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/first_point_zero_then_mixed_byte_and_word_runs
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_uint16_point_index
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/word_run
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/extended_point_count
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/repeated_point_indices_accumulate
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/truncated_extended_count
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/truncated_point_run
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/run_exceeds_declared_count
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/point_exceeds_glyph_point_domain
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/cumulative_point_index_exceeds_uint16
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/count_exceeds_glyph_point_domain
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/repeated_word-run_point_indices_are_retained
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/repeated_point_index_across_runs_is_retained
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_representable_packed_point_count_is_accepted
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_packed_point_count_respects_a_smaller_allocation_budget
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_byte_point_run_length
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_word_point_run_length
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_byte_point_run_rejects_count_overflow_atomically
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_word_point_run_rejects_count_overflow_atomically
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_byte_point_run_rejects_a_truncated_payload_atomically
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/maximum_word_point_run_rejects_a_truncated_payload_atomically
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/decoded_allocation_budget_exact_boundary
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/decoded_allocation_budget_rejects_before_allocation
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/negative_glyph_point_limit
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/glyph_point_limit_above_decoder_ceiling
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/negative_decoded_allocation_limit
+=== RUN   TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/decoded_allocation_limit_above_decoder_ceiling
+--- PASS: TestOpenTypeGvarPackedPointNumberDecoding (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/all_points_sentinel (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/byte_runs_accumulate_point_indices (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/first_point_zero_then_mixed_byte_and_word_runs (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_uint16_point_index (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/word_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/extended_point_count (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/repeated_point_indices_accumulate (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/truncated_extended_count (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/truncated_point_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/run_exceeds_declared_count (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/point_exceeds_glyph_point_domain (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/cumulative_point_index_exceeds_uint16 (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/count_exceeds_glyph_point_domain (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/repeated_word-run_point_indices_are_retained (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/repeated_point_index_across_runs_is_retained (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_representable_packed_point_count_is_accepted (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_packed_point_count_respects_a_smaller_allocation_budget (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_byte_point_run_length (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_word_point_run_length (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_byte_point_run_rejects_count_overflow_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_word_point_run_rejects_count_overflow_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_byte_point_run_rejects_a_truncated_payload_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/maximum_word_point_run_rejects_a_truncated_payload_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/decoded_allocation_budget_exact_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/decoded_allocation_budget_rejects_before_allocation (0.00s)
+    --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading (0.00s)
+        --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/negative_glyph_point_limit (0.00s)
+        --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/glyph_point_limit_above_decoder_ceiling (0.00s)
+        --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/negative_decoded_allocation_limit (0.00s)
+        --- PASS: TestOpenTypeGvarPackedPointNumberDecoding/invalid_point-number_budgets_are_rejected_before_reading/decoded_allocation_limit_above_decoder_ceiling (0.00s)
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/signed_byte_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/signed_byte_minimum_and_maximum
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/signed_word_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/signed_word_minimum_and_maximum
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_byte_run_length
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_word_run_length
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_zero_run_length
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/zero_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/mixed_zero_byte_and_word_runs
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/empty_output
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/zero_output_leaves_input_untouched
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/truncated_byte_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/truncated_word_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/run_exceeds_declared_count
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/truncated_control
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/negative_count
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_byte_delta_run_exceeding_declared_count_is_rejected_before_reading
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_word_delta_run_exceeding_declared_count_is_rejected_before_reading
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_zero_delta_run_exceeding_declared_count_is_rejected_before_reading
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/truncated_byte_run_after_a_decoded_zero_run_fails_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/truncated_word_run_after_a_decoded_zero_run_fails_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/missing_later_run_control_after_a_decoded_byte_run_fails_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_byte_delta_run_rejects_a_truncated_payload_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_word_delta_run_rejects_a_truncated_payload_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/maximum_decoded_delta_count_is_accepted
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/decoded_delta_count_above_allocation_limit_is_rejected_before_reading
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/byte_run_exceeding_remaining_count_after_a_decoded_run_fails_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/word_run_exceeding_remaining_count_after_a_decoded_run_fails_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/zero_run_exceeding_remaining_count_after_a_decoded_run_fails_atomically
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed/byte_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed/word_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed/zero_run
+=== RUN   TestOpenTypeGvarPackedDeltaDecoding/zero_requested_deltas_preserve_the_entire_following_stream
+--- PASS: TestOpenTypeGvarPackedDeltaDecoding (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/signed_byte_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/signed_byte_minimum_and_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/signed_word_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/signed_word_minimum_and_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_byte_run_length (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_word_run_length (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_zero_run_length (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/zero_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/mixed_zero_byte_and_word_runs (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/empty_output (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/zero_output_leaves_input_untouched (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/truncated_byte_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/truncated_word_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/run_exceeds_declared_count (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/truncated_control (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/negative_count (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_byte_delta_run_exceeding_declared_count_is_rejected_before_reading (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_word_delta_run_exceeding_declared_count_is_rejected_before_reading (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_zero_delta_run_exceeding_declared_count_is_rejected_before_reading (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/truncated_byte_run_after_a_decoded_zero_run_fails_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/truncated_word_run_after_a_decoded_zero_run_fails_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/missing_later_run_control_after_a_decoded_byte_run_fails_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_byte_delta_run_rejects_a_truncated_payload_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_word_delta_run_rejects_a_truncated_payload_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/maximum_decoded_delta_count_is_accepted (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/decoded_delta_count_above_allocation_limit_is_rejected_before_reading (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/byte_run_exceeding_remaining_count_after_a_decoded_run_fails_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/word_run_exceeding_remaining_count_after_a_decoded_run_fails_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/zero_run_exceeding_remaining_count_after_a_decoded_run_fails_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed (0.00s)
+        --- PASS: TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed/byte_run (0.00s)
+        --- PASS: TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed/word_run (0.00s)
+        --- PASS: TestOpenTypeGvarPackedDeltaDecoding/completed_byte_word_and_zero_runs_leave_following_stream_bytes_unconsumed/zero_run (0.00s)
+    --- PASS: TestOpenTypeGvarPackedDeltaDecoding/zero_requested_deltas_preserve_the_entire_following_stream (0.00s)
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/shared_explicit_points
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/private_explicit_points
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/implicit_all_points
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/malformed_shared_point_stream
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded_shared_point_indices_own_storage_independent_of_serialized_input
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded_private_point_indices_own_storage_independent_of_serialized_input
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/private_point_indices_are_independent_across_tuples
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded_X_and_Y_deltas_own_storage_independent_of_serialized_input
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded_X_and_Y_deltas_are_independent_across_tuples
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/tuple_headers_and_axis_vectors_remain_unchanged
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/tuple_headers_and_axis_vectors_remain_unchanged/successful_decode
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/tuple_headers_and_axis_vectors_remain_unchanged/trailing_data_error
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/axis_vector_cloning_preserves_nil_and_empty_slices
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded_tuple_axis_vectors_own_their_storage
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded_axis_vectors_are_independent_across_tuples
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/empty_point_domain_decodes_empty_X_and_Y_streams
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/empty_shared_all-points_sentinel_is_consumed_once_across_tuples
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/zero_alignment_byte_after_shared_all-points_sentinel_is_accepted
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/shared_explicit_point_stream_accepts_trailing_zero_alignment
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/shared_points_feed_multiple_tuples
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/later_tuple_failure_does_not_expose_earlier_decoded_tuples
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/private_points_and_signed_deltas
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/implicit_all_points
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/cumulative_decoded-value_budget_exact_boundary
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/shared_point_storage_counts_toward_cumulative_decoded-value_budget
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/private_point_storage_counts_toward_cumulative_decoded-value_budget
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/single_zero_alignment_byte
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/private_all-points_sentinel
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/shared_point_stream_truncated
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/private_point_outside_domain
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/tuple_payload_truncated
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/tuple_payload_has_trailing_bytes
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/tuple_data_size_exceeds_serialized_extent
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/non-zero_record_alignment_byte
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/multiple_record_alignment_bytes
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/malformed/non-zero_alignment_byte_after_shared_all-points_sentinel
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded-value_budget_exact_boundary_across_tuple_delta_arrays
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/decoded-value_budget_rejects_one_additional_tuple_delta_pair
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/shared_point-number_allocation_is_reused_across_tuple_entries
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/shared_point_allocation_plus_earlier_tuple_deltas_exhaust_budget_atomically
+=== RUN   TestOpenTypeGvarTuplePayloadDecoding/private_point_list_cannot_consume_exhausted_tuple_delta_budget
+--- PASS: TestOpenTypeGvarTuplePayloadDecoding (0.03s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged (0.00s)
+        --- PASS: TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/shared_explicit_points (0.00s)
+        --- PASS: TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/private_explicit_points (0.00s)
+        --- PASS: TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/implicit_all_points (0.00s)
+        --- PASS: TestOpenTypeGvarTuplePayloadDecoding/serialized_input_remains_unchanged/malformed_shared_point_stream (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded_shared_point_indices_own_storage_independent_of_serialized_input (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded_private_point_indices_own_storage_independent_of_serialized_input (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/private_point_indices_are_independent_across_tuples (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded_X_and_Y_deltas_own_storage_independent_of_serialized_input (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded_X_and_Y_deltas_are_independent_across_tuples (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/tuple_headers_and_axis_vectors_remain_unchanged (0.00s)
+        --- PASS: TestOpenTypeGvarTuplePayloadDecoding/tuple_headers_and_axis_vectors_remain_unchanged/successful_decode (0.00s)
+        --- PASS: TestOpenTypeGvarTuplePayloadDecoding/tuple_headers_and_axis_vectors_remain_unchanged/trailing_data_error (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/axis_vector_cloning_preserves_nil_and_empty_slices (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded_tuple_axis_vectors_own_their_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded_axis_vectors_are_independent_across_tuples (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/empty_point_domain_decodes_empty_X_and_Y_streams (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/empty_shared_all-points_sentinel_is_consumed_once_across_tuples (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/zero_alignment_byte_after_shared_all-points_sentinel_is_accepted (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/shared_explicit_point_stream_accepts_trailing_zero_alignment (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/shared_points_feed_multiple_tuples (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/later_tuple_failure_does_not_expose_earlier_decoded_tuples (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/private_points_and_signed_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/implicit_all_points (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/cumulative_decoded-value_budget_exact_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/shared_point_storage_counts_toward_cumulative_decoded-value_budget (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/private_point_storage_counts_toward_cumulative_decoded-value_budget (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/single_zero_alignment_byte (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/private_all-points_sentinel (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/shared_point_stream_truncated (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/private_point_outside_domain (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/tuple_payload_truncated (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/tuple_payload_has_trailing_bytes (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/tuple_data_size_exceeds_serialized_extent (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/non-zero_record_alignment_byte (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/multiple_record_alignment_bytes (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/malformed/non-zero_alignment_byte_after_shared_all-points_sentinel (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded-value_budget_exact_boundary_across_tuple_delta_arrays (0.02s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/decoded-value_budget_rejects_one_additional_tuple_delta_pair (0.01s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/shared_point-number_allocation_is_reused_across_tuple_entries (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/shared_point_allocation_plus_earlier_tuple_deltas_exhaust_budget_atomically (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadDecoding/private_point_list_cannot_consume_exhausted_tuple_delta_budget (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/X-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/Y-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_duplicate_runs_accumulate_directly
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom_duplicate_aggregation_keeps_adjacent_encoded_anchors_separate
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/empty_before_phantom
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/empty_after_phantom
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/zero_outline_anchors_before_phantom
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/zero_outline-only_tuple
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/cancelled_duplicate_outline_anchors
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/nonzero_outline_tuple
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/malformed_sparse_tuple
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/all-points_tuple_promotes
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/empty_sequence
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom_suffix_is_excluded_from_outline_classification
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/zero_outline_anchors_retain_compact_phantom_accumulation
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/cancelled_duplicate_outline_anchors_retain_compact_phantom_accumulation
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_sequences_classify_cancelled_duplicate_outline_anchors_as_phantom-only
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/all-points_first
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/phantom-only_first
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/zero-delta_active_tuple_avoids_accumulator_allocation
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/all-zero_sparse_tuple_skips_IUP_work_buffers
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_cancellation_skips_IUP_work_buffers
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/all-inactive_tuples_preserve_independently_owned_outline_and_zero_phantom_deltas
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted
+=== RUN   TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation
+--- PASS: TestOpenTypeGvarTupleApplicationToOutline (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/X-only (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_X-only_and_Y-only_deltas_preserve_the_untouched_axis/Y-only (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/X-only (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_X-only_and_Y-only_deltas_skip_the_untouched_axis/Y-only (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_duplicate_runs_accumulate_directly (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom_duplicate_aggregation_keeps_adjacent_encoded_anchors_separate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/empty_before_phantom (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/empty_after_phantom (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/zero_outline_anchors_before_phantom (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/zero_outline-only_tuple (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/cancelled_duplicate_outline_anchors (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/nonzero_outline_tuple (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/malformed_sparse_tuple (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/all-points_tuple_promotes (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/empty_and_zero-contribution_tuples_keep_phantom-only_application_valid/empty_sequence (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom_suffix_is_excluded_from_outline_classification (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/zero_outline_anchors_retain_compact_phantom_accumulation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/cancelled_duplicate_outline_anchors_retain_compact_phantom_accumulation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_sequences_classify_cancelled_duplicate_outline_anchors_as_phantom-only (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/all-points_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/mixed_all-points_and_phantom-only_sparse_tuples_keep_the_glyph-wide_accumulator/phantom-only_first (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/phantom-only_sparse_expansion_allocates_only_its_result (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/non-empty_outline_phantom-only_sparse_tuples_avoid_contour_workspaces (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/outline_flattening_preserves_exact_contour_boundaries (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/varied_contour_results_share_storage_without_crossing_boundaries (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-points_expansion_allocates_only_its_result (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/point_and_delta_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/out-of-range_point (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_expansion_rejects_malformed_metadata_before_work_buffers/descending_point_indices (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_simple-glyph_deltas_retain_wide_sums (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/zero-delta_active_tuple_avoids_accumulator_allocation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-zero_sparse_tuple_skips_IUP_work_buffers (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_cancellation_skips_IUP_work_buffers (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/all-inactive_tuples_preserve_independently_owned_outline_and_zero_phantom_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/out-of-range_sparse_point (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/sparse_point_and_delta_count_mismatch (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_tuple_carries_sparse_indices (0.00s)
+        --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuples_still_validate_simple-outline_point_domains/all-points_delta_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/inactive_tuple_accepts_repeated_sparse_point_indices (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/shared_decoded_point_indices_remain_read-only_during_application (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_sums_reject_platform_int_overflow (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/sparse_duplicate_indices_are_combined_before_scalar_multiplication (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/duplicate_sparse_deltas_accumulate_beyond_signed_32-bit_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/maximum_tuple_count_is_accepted (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationToOutline/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationPreservesProductResidualAcrossCancellation
+--- PASS: TestOpenTypeGvarTupleApplicationPreservesProductResidualAcrossCancellation (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates
+=== RUN   TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_peak_and_coordinate_axis_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_non-finite_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_intermediate_region_axis_count_mismatch
+=== RUN   TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_invalid_intermediate_region_bounds
+=== RUN   TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_ordinary_tuple_carries_intermediate_coordinates
+--- PASS: TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_peak_and_coordinate_axis_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_non-finite_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_intermediate_region_axis_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_invalid_intermediate_region_bounds (0.00s)
+    --- PASS: TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates/inactive_tuple_rejects_ordinary_tuple_carries_intermediate_coordinates (0.00s)
+=== RUN   TestGvarFirstContourEndingAfter
+--- PASS: TestGvarFirstContourEndingAfter (0.00s)
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_anchors_seek_directly_to_a_late_active_contour
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_expansion_skips_zero-axis_accumulator_writes
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_active_contour_workspace_buffers_share_one_allocation_without_overlap
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/adjacent_previous_contours_share_one_reset_range
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/contiguous_previous_anchors_clear_touched_flags_as_a_range
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/phantom-only_previous_tuple_skips_outline_reset_work
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_expansion_records_IUP_summaries_during_anchor_traversal
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/phantom_points_receive_only_explicit_sparse_deltas
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP
+=== RUN   TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain
+--- PASS: TestOpenTypeGvarTupleDeltaExpansion (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_capacity_covers_largest_remaining_sparse_tuple (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_anchors_seek_directly_to_a_late_active_contour (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_expansion_skips_zero-axis_accumulator_writes (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_active_contour_buffers_use_disjoint_shared_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_active_contour_workspace_buffers_share_one_allocation_without_overlap (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/tuple_accumulator_buffers_use_disjoint_shared_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_X_and_Y_delta_buffers_use_disjoint_shared_storage (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_anchor_summary_collapses_duplicate_indices (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_reset_clears_only_previous_explicit_touched_flags (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/adjacent_previous_contours_share_one_reset_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/contiguous_previous_anchors_clear_touched_flags_as_a_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/phantom-only_previous_tuple_skips_outline_reset_work (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_matches_allocating_path_with_duplicate_anchors (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_contour_summaries_advance_one_shared_point_cursor (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_expansion_records_IUP_summaries_during_anchor_traversal (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/reusable_sparse_expansion_crosses_many_untouched_contours (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/allocating_sparse_expansion_crosses_many_untouched_contours (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_interpolates_each_contour_independently (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_tuple_skips_untouched_contours_while_interpolating_the_active_contour (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/X_and_Y_interpolate_against_their_own_original_coordinates (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/phantom_points_receive_only_explicit_sparse_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/all_points_bypass_IUP (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/repeated_sparse_point_deltas_accumulate_before_IUP (0.00s)
+    --- PASS: TestOpenTypeGvarTupleDeltaExpansion/sparse_point_outside_glyph_domain (0.00s)
+=== RUN   TestOpenTypeGvarIUPContourInterpolation
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/first_anchor_out_of_range
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/first_anchor_not_touched
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/count_exceeds_contour
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/missing_second_anchor
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_intervals_match_independent_cyclic_interpolation
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_intervals_match_independent_cyclic_interpolation/two_anchors_with_wraparound
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/combined_axis_intervals_match_independent_cyclic_interpolation/multiple_anchors_with_coincident_and_descending_coordinates
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/wide_contour_interpolation_reads_outline_points_without_coordinate_copies
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/wide_delta_int64_fast_path_avoids_allocations
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/wide_delta_interpolation_falls_back_on_intermediate_overflow
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/checked_int64_fast_path_and_overflow_fallback
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/does_not_allocate_a_touched-point_index_list
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/no_touched_points
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/single_touched_point_propagates
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/linear_interpolation
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/extreme_integer_coordinates_do_not_overflow_interpolation_ratio
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_midpoint_just_above_negative_half_rounds_to_zero
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_half_midpoint_with_reversed_endpoints_rounds_away_from_zero
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_positive_midpoint_just_below_positive_half_rounds_to_zero
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/adjacent_maximum_integer_coordinates_retain_interpolation_precision
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/adjacent_minimum_integer_coordinates_retain_interpolation_precision
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/clamps_outside_reference_coordinates
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/descending_reference_coordinates
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/cyclic_interval_crosses_contour_origin
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/coincident_references_choose_endpoint_by_coordinate_side
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/coincident_references_retain_lower-side_delta_on_tie
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/positive_half_rounds_away_from_zero
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/negative_half_rounds_away_from_zero
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/all_points_touched_preserve_supplied_deltas
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/empty_contour
+=== RUN   TestOpenTypeGvarIUPContourInterpolation/mismatched_lengths
+--- PASS: TestOpenTypeGvarIUPContourInterpolation (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries (0.00s)
+        --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/first_anchor_out_of_range (0.00s)
+        --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/first_anchor_not_touched (0.00s)
+        --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/count_exceeds_contour (0.00s)
+        --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_interpolation_rejects_inconsistent_anchor_summaries/missing_second_anchor (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_intervals_match_independent_cyclic_interpolation (0.00s)
+        --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_intervals_match_independent_cyclic_interpolation/two_anchors_with_wraparound (0.00s)
+        --- PASS: TestOpenTypeGvarIUPContourInterpolation/combined_axis_intervals_match_independent_cyclic_interpolation/multiple_anchors_with_coincident_and_descending_coordinates (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/wide_contour_interpolation_reads_outline_points_without_coordinate_copies (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/wide_delta_int64_fast_path_avoids_allocations (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/wide_delta_interpolation_falls_back_on_intermediate_overflow (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/checked_int64_fast_path_and_overflow_fallback (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/does_not_allocate_a_touched-point_index_list (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/no_touched_points (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/single_touched_point_propagates (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/linear_interpolation (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/extreme_integer_coordinates_do_not_overflow_interpolation_ratio (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_midpoint_just_above_negative_half_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_negative_half_midpoint_with_reversed_endpoints_rounds_away_from_zero (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/full_signed_delta_range_positive_midpoint_just_below_positive_half_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/adjacent_maximum_integer_coordinates_retain_interpolation_precision (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/adjacent_minimum_integer_coordinates_retain_interpolation_precision (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/clamps_outside_reference_coordinates (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/descending_reference_coordinates (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/cyclic_interval_crosses_contour_origin (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/coincident_references_choose_endpoint_by_coordinate_side (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/coincident_references_retain_lower-side_delta_on_tie (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/positive_half_rounds_away_from_zero (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/negative_half_rounds_away_from_zero (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/all_points_touched_preserve_supplied_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/empty_contour (0.00s)
+    --- PASS: TestOpenTypeGvarIUPContourInterpolation/mismatched_lengths (0.00s)
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_factor_retains_exact_quotient_before_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_factor_retains_exact_quotient_before_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_mixed-sign_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_with_exact_peak_factor
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_within_peak_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_beyond_peak_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_opposite_sign
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_peak_ignores_axis
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_half
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_lower_boundary_interpolation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_half
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak_at_peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_two-axis_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_mixed-sign_product
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_lower_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_upper_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_asymmetric_axis_interpolation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_start_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_boundary_interpolation
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_end_boundary
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_outside_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_zero_peak_ignores_axis
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_minimum_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_maximum_end
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_below_normalized_minimum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_above_normalized_maximum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_NaN
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_positive_infinity
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_end_negative_infinity
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_start_below_minimum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_end_above_maximum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/axis_count_mismatch
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/missing_intermediate_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_with_region_metadata
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/coordinate_outside_normalized_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/non-finite_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/peak_outside_normalized_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/reversed_intermediate_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_region_crossing_origin
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_rejects_negative_start_even_when_end_is_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_rejects_positive_end_even_when_start_is_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_accepts_zero_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_accepts_zero_end
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_still_validates_later_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_still_validates_later_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_preserves_zero_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_region
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_range
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_above_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_below_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_start_above_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_end_below_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_start_above_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_end_below_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_peak
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_underflowed_scalar_still_validates_later_zero-peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_coordinate
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_start_below_normalized_minimum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_end_above_normalized_maximum
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_preserves_smallest_positive_subnormal_scalar
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_subnormal_midpoint_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_subnormal_midpoint_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_half-subnormal_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_half-subnormal_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_half-subnormal_tie_rounds_to_even_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped
+=== RUN   TestOpenTypeGvarTupleScalarEvaluation/decoded_tuple_uses_stored_region_metadata
+--- PASS: TestOpenTypeGvarTupleScalarEvaluation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_factor_retains_exact_quotient_before_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_factor_retains_exact_quotient_before_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_mixed-sign_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_with_exact_peak_factor (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_within_peak_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_coordinate_beyond_peak_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_opposite_sign (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_zero_peak_ignores_axis (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_half (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_lower_boundary_interpolation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_half (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_lower_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_upper_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_upper_bound_equals_peak_at_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_two-axis_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_mixed-sign_product (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_lower_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_second_axis_at_upper_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_asymmetric_axis_interpolation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_start_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_lower_boundary_interpolation (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_end_boundary (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_outside_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_zero_peak_ignores_axis (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_minimum_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_normalized_maximum_end (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_start_below_normalized_minimum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_end_above_normalized_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_NaN (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_start_positive_infinity (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_non-finite_end_negative_infinity (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_start_below_minimum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/inactive_axis_still_rejects_intermediate_end_above_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/axis_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/missing_intermediate_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_with_region_metadata (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/coordinate_outside_normalized_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/non-finite_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/peak_outside_normalized_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/reversed_intermediate_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_region_crossing_origin (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_rejects_negative_start_even_when_end_is_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_rejects_positive_end_even_when_start_is_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/positive_intermediate_peak_accepts_zero_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/negative_intermediate_peak_accepts_zero_end (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_middle_axis_still_validates_later_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_inactive_first_axis_still_validates_later_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_first_axis_still_validates_later_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_preserves_zero_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_region (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_range (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_start_above_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_later_end_below_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_start_above_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_inactive_middle_axis_still_validates_zero-peak_end_below_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_start_above_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_end_below_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_non-finite_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_out-of-range_peak (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_underflowed_scalar_still_validates_later_zero-peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_start_below_normalized_minimum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_underflowed_scalar_still_validates_later_zero-peak_end_above_normalized_maximum (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_negative-axis_tuple_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_preserves_smallest_positive_subnormal_scalar (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_subnormal_midpoint_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_subnormal_midpoint_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_multi-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_half-subnormal_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_half-subnormal_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_below_one-and-a-half_subnormal_units_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_just_above_one-and-a-half_subnormal_units_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/ordinary_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_half-subnormal_tie_rounds_to_even_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_half-subnormal_tie_rounds_to_zero (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_exact_one-and-a-half-subnormal_tie_rounds_to_even_second_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_below_one-and-a-half-subnormal_tie_rounds_to_one_unit (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/intermediate_three-axis_product_immediately_above_one-and-a-half-subnormal_tie_rounds_to_two_units (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_first_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_middle_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/ordinary/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+        --- PASS: TestOpenTypeGvarTupleScalarEvaluation/exact_scalar_product_is_independent_of_axis_order/intermediate/one-and-a-half-subnormal_above_tie:_tiny_last_with_remaining_axes_swapped (0.00s)
+    --- PASS: TestOpenTypeGvarTupleScalarEvaluation/decoded_tuple_uses_stored_region_metadata (0.00s)
+=== RUN   TestOpenTypeGvarPhantomPointsAdjustHorizontalMetrics
+--- PASS: TestOpenTypeGvarPhantomPointsAdjustHorizontalMetrics (0.00s)
+=== RUN   TestOpenTypeGvarPhantomPointsAdjustVerticalMetrics
+--- PASS: TestOpenTypeGvarPhantomPointsAdjustVerticalMetrics (0.00s)
+=== RUN   TestOpenTypeGvarPhantomMetricsAdjustBearingWithoutOutline
+--- PASS: TestOpenTypeGvarPhantomMetricsAdjustBearingWithoutOutline (0.00s)
+=== RUN   TestOpenTypeGvarPhantomMetricsRejectInvalidResults
+=== RUN   TestOpenTypeGvarPhantomMetricsRejectInvalidResults/horizontal_metrics_reject_empty_base_with_non-empty_varied_outline
+=== RUN   TestOpenTypeGvarPhantomMetricsRejectInvalidResults/horizontal_metrics_reject_non-empty_base_with_empty_varied_outline
+=== RUN   TestOpenTypeGvarPhantomMetricsRejectInvalidResults/vertical_metrics_reject_empty_base_with_non-empty_varied_outline
+=== RUN   TestOpenTypeGvarPhantomMetricsRejectInvalidResults/vertical_metrics_reject_non-empty_base_with_empty_varied_outline
+--- PASS: TestOpenTypeGvarPhantomMetricsRejectInvalidResults (0.00s)
+    --- PASS: TestOpenTypeGvarPhantomMetricsRejectInvalidResults/horizontal_metrics_reject_empty_base_with_non-empty_varied_outline (0.00s)
+    --- PASS: TestOpenTypeGvarPhantomMetricsRejectInvalidResults/horizontal_metrics_reject_non-empty_base_with_empty_varied_outline (0.00s)
+    --- PASS: TestOpenTypeGvarPhantomMetricsRejectInvalidResults/vertical_metrics_reject_empty_base_with_non-empty_varied_outline (0.00s)
+    --- PASS: TestOpenTypeGvarPhantomMetricsRejectInvalidResults/vertical_metrics_reject_non-empty_base_with_empty_varied_outline (0.00s)
+=== RUN   TestGlyphOutlineAtVariationAppliesCompositeGvarSharedPointDeltas
+--- PASS: TestGlyphOutlineAtVariationAppliesCompositeGvarSharedPointDeltas (0.00s)
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples
+--- PASS: TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples (0.00s)
+=== RUN   TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain
+--- PASS: TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain (0.00s)
+=== RUN   TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain
+--- PASS: TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarSharedPointDomain (0.00s)
+=== RUN   TestGlyphOutlineAtVariationRejectsTruncatedCompositeGvarTuplePayload
+--- PASS: TestGlyphOutlineAtVariationRejectsTruncatedCompositeGvarTuplePayload (0.00s)
+=== RUN   TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR
+    font_test.go:50403: horizontal metrics from gvar phantom points: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR (0.00s)
+=== RUN   TestGlyphSideBearingsWithVariationsUseGvarOutlinesWithoutHVARVVAR
+    font_test.go:50431: horizontal right side bearing from GVAR: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphSideBearingsWithVariationsUseGvarOutlinesWithoutHVARVVAR (0.00s)
+=== RUN   TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples
+--- PASS: TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples (0.00s)
+=== RUN   TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples
+--- PASS: TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples (0.00s)
+=== RUN   TestGlyphMetricsWithVariationsAccumulateParsedGvarPhantomTuples
+--- PASS: TestGlyphMetricsWithVariationsAccumulateParsedGvarPhantomTuples (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationRoundsAfterAccumulation
+--- PASS: TestOpenTypeGvarTupleApplicationRoundsAfterAccumulation (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero
+--- PASS: TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationSupportsPhantomOnlyEmptyGlyph
+--- PASS: TestOpenTypeGvarTupleApplicationSupportsPhantomOnlyEmptyGlyph (0.00s)
+=== RUN   TestOpenTypeGvarTupleApplicationRejectsFinalCoordinateOverflow
+--- PASS: TestOpenTypeGvarTupleApplicationRejectsFinalCoordinateOverflow (0.00s)
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP/repeated_component_and_phantom_indices_accumulate
+--- PASS: TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP/repeated_component_and_phantom_indices_accumulate (0.00s)
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_all-zero_tuples_allocate_only_the_result_domain
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_cancellation_avoids_accumulator_allocation
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_sums_enforce_platform_int_range_before_accumulation
+    font_test.go:50800: platform int is wide enough for the bounded test tuple
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation/out-of-domain_point
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation/descending_point_indices
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation/point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_sparse_delta_vectors_remain_read-only_during_composite_application
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_axis_metadata_remains_read-only_during_composite_application
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/expanded_composite_deltas_own_independent_storage
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/composite_application_results_own_independent_storage
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/maximum_tuple_count_is_accepted
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation
+=== RUN   TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding
+--- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/empty_tuple_set_returns_zero_point_domain (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_all-zero_tuples_allocate_only_the_result_domain (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_cancellation_avoids_accumulator_allocation (0.00s)
+    --- SKIP: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_duplicate_sums_enforce_platform_int_range_before_accumulation (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation (0.00s)
+        --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation/out-of-domain_point (0.00s)
+        --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation/descending_point_indices (0.00s)
+        --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/active_sparse_point_domains_are_validated_during_accumulation/point_and_delta_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/inactive_tuples_return_zero_point_domain_without_accumulation (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/product_residual_survives_cancellation_in_composite_component_points (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_decoded_point_indices_remain_read-only_during_composite_application (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_sparse_delta_vectors_remain_read-only_during_composite_application (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/shared_axis_metadata_remains_read-only_during_composite_application (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/expanded_composite_deltas_own_independent_storage (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/composite_application_results_own_independent_storage (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/maximum_tuple_count_is_accepted (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/tuple_count_limit_is_enforced_before_scalar_evaluation (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms/sparse_component_and_phantom_indices_preserve_signed_half-unit_rounding (0.00s)
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/point_outside_component_and_phantom_domain
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/all_points_length_mismatch
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/component_budget
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_out-of-domain_sparse_point
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_sparse_point_and_delta_count_mismatch
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_all-points_tuple_contains_sparse_indices
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_all-points_delta_count_mismatch
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_axis_count_mismatch
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_non-finite_peak_coordinate
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_intermediate_region_axis_count_mismatch
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_invalid_intermediate_region_bounds
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_ordinary_tuple_carries_intermediate_coordinates
+=== RUN   TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_composite_tuple_accepts_repeated_sparse_point_indices
+--- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/point_outside_component_and_phantom_domain (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/all_points_length_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/component_budget (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_out-of-domain_sparse_point (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_sparse_point_and_delta_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_all-points_tuple_contains_sparse_indices (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_all-points_delta_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_axis_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_non-finite_peak_coordinate (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_intermediate_region_axis_count_mismatch (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_invalid_intermediate_region_bounds (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_tuple_ordinary_tuple_carries_intermediate_coordinates (0.00s)
+    --- PASS: TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains/inactive_composite_tuple_accepts_repeated_sparse_point_indices (0.00s)
+=== RUN   TestCompositeGlyphVariationDeltaDomainWithoutGvar
+--- PASS: TestCompositeGlyphVariationDeltaDomainWithoutGvar (0.00s)
+=== RUN   TestSimpleGlyphOutlineAtVariationAppliesParsedIntermediateGvarTuple
+--- PASS: TestSimpleGlyphOutlineAtVariationAppliesParsedIntermediateGvarTuple (0.00s)
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/below_lower_boundary_is_inactive
+    font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/lower_boundary_is_inactive
+    font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/interior_coordinate_applies_half_scalar
+    font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/peak_applies_full_component_deltas
+    font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/upper_boundary_is_inactive
+    font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/above_upper_boundary_is_inactive
+    font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/below_lower_boundary_is_inactive (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/lower_boundary_is_inactive (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/interior_coordinate_applies_half_scalar (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/peak_applies_full_component_deltas (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/upper_boundary_is_inactive (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/above_upper_boundary_is_inactive (0.00s)
+=== RUN   TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite
+=== RUN   TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/both_tuples_inactive_at_lower_boundary
+    font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/first_tuple_alone_partially_active
+    font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/both_tuples_partially_active
+    font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+=== RUN   TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/second_tuple_at_peak_after_first_becomes_inactive
+    font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/both_tuples_inactive_at_lower_boundary (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/first_tuple_alone_partially_active (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/both_tuples_partially_active (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/second_tuple_at_peak_after_first_becomes_inactive (0.00s)
+=== RUN   TestFontContainerParsedGvarRejectsFvarAxisCountMismatch
+--- PASS: TestFontContainerParsedGvarRejectsFvarAxisCountMismatch (0.00s)
+=== RUN   TestOpenTypeGvarTuplePayloadPaddingBoundaries
+=== RUN   TestOpenTypeGvarTuplePayloadPaddingBoundaries/short_offsets_accept_one_zero_alignment_byte
+=== RUN   TestOpenTypeGvarTuplePayloadPaddingBoundaries/long_offsets_reject_one_zero_alignment_byte
+=== RUN   TestOpenTypeGvarTuplePayloadPaddingBoundaries/short_offsets_reject_nonzero_trailing_byte
+=== RUN   TestOpenTypeGvarTuplePayloadPaddingBoundaries/short_offsets_reject_multiple_trailing_bytes
+=== RUN   TestOpenTypeGvarTuplePayloadPaddingBoundaries/tuple_data_size_truncating_Y_deltas
+=== RUN   TestOpenTypeGvarTuplePayloadPaddingBoundaries/tuple_data_size_including_unused_byte
+--- PASS: TestOpenTypeGvarTuplePayloadPaddingBoundaries (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPaddingBoundaries/short_offsets_accept_one_zero_alignment_byte (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPaddingBoundaries/long_offsets_reject_one_zero_alignment_byte (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPaddingBoundaries/short_offsets_reject_nonzero_trailing_byte (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPaddingBoundaries/short_offsets_reject_multiple_trailing_bytes (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPaddingBoundaries/tuple_data_size_truncating_Y_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPaddingBoundaries/tuple_data_size_including_unused_byte (0.00s)
+=== RUN   TestOpenTypeGvarTuplePayloadPointStreamBoundaries
+=== RUN   TestOpenTypeGvarTuplePayloadPointStreamBoundaries/private_points_and_complete_deltas
+=== RUN   TestOpenTypeGvarTuplePayloadPointStreamBoundaries/private_point_stream_truncated
+=== RUN   TestOpenTypeGvarTuplePayloadPointStreamBoundaries/private_Y_delta_truncated
+=== RUN   TestOpenTypeGvarTuplePayloadPointStreamBoundaries/shared_points_and_complete_deltas
+=== RUN   TestOpenTypeGvarTuplePayloadPointStreamBoundaries/shared_Y_delta_truncated
+=== RUN   TestOpenTypeGvarTuplePayloadPointStreamBoundaries/shared_tuple_payload_has_unused_byte
+--- PASS: TestOpenTypeGvarTuplePayloadPointStreamBoundaries (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPointStreamBoundaries/private_points_and_complete_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPointStreamBoundaries/private_point_stream_truncated (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPointStreamBoundaries/private_Y_delta_truncated (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPointStreamBoundaries/shared_points_and_complete_deltas (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPointStreamBoundaries/shared_Y_delta_truncated (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadPointStreamBoundaries/shared_tuple_payload_has_unused_byte (0.00s)
+=== RUN   TestOpenTypeGvarSharedPointDomainAcrossTuples
+=== RUN   TestOpenTypeGvarSharedPointDomainAcrossTuples/shared_all-points_domain_with_private_tuple_override
+=== RUN   TestOpenTypeGvarSharedPointDomainAcrossTuples/shared_explicit_point_domain_reused_by_multiple_tuples
+=== RUN   TestOpenTypeGvarSharedPointDomainAcrossTuples/private_tuple_override_does_not_replace_shared_point_domain
+--- PASS: TestOpenTypeGvarSharedPointDomainAcrossTuples (0.00s)
+    --- PASS: TestOpenTypeGvarSharedPointDomainAcrossTuples/shared_all-points_domain_with_private_tuple_override (0.00s)
+    --- PASS: TestOpenTypeGvarSharedPointDomainAcrossTuples/shared_explicit_point_domain_reused_by_multiple_tuples (0.00s)
+    --- PASS: TestOpenTypeGvarSharedPointDomainAcrossTuples/private_tuple_override_does_not_replace_shared_point_domain (0.00s)
+=== RUN   TestOpenTypeGvarTuplePayloadExtentPreservesSource
+=== RUN   TestOpenTypeGvarTuplePayloadExtentPreservesSource/exact_aggregate_extent_parses_without_changing_table_bytes
+=== RUN   TestOpenTypeGvarTuplePayloadExtentPreservesSource/one-byte_truncated_aggregate_extent_rejects_without_changing_table_bytes
+--- PASS: TestOpenTypeGvarTuplePayloadExtentPreservesSource (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadExtentPreservesSource/exact_aggregate_extent_parses_without_changing_table_bytes (0.00s)
+    --- PASS: TestOpenTypeGvarTuplePayloadExtentPreservesSource/one-byte_truncated_aggregate_extent_rejects_without_changing_table_bytes (0.00s)
+=== RUN   TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage
+--- PASS: TestOpenTypeGvarAllPointsTupleApplicationReusesAccumulatorStorage (0.00s)
+=== RUN   TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage
+--- PASS: TestOpenTypeGvarSparseTupleApplicationReusesAccumulatorStorage (0.00s)
+=== RUN   TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget
+--- PASS: TestOpenTypeGvarSparseTupleExpansionEnforcesPointBudget (0.00s)
+=== RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain
+=== RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/duplicate_runs_cancel
+=== RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/nonzero_duplicate_run_contributes
+=== RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/out-of-domain_point_after_contribution_is_rejected
+=== RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected
+=== RUN   TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected
+--- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain (0.00s)
+    --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/duplicate_runs_cancel (0.00s)
+    --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/nonzero_duplicate_run_contributes (0.00s)
+    --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/out-of-domain_point_after_contribution_is_rejected (0.00s)
+    --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/descending_point_indices_are_rejected (0.00s)
+    --- PASS: TestOpenTypeGvarSparseTupleContributionScanValidatesPointDomain/point_and_delta_count_mismatch_is_rejected (0.00s)
+=== RUN   TestGvarSparseContourAnchorCursor
+--- PASS: TestGvarSparseContourAnchorCursor (0.00s)
+=== RUN   TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples
+--- PASS: TestOpenTypeGvarCompactPhantomAccumulatorPromotesForOutlineTuples (0.00s)
+=== RUN   TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes
+--- PASS: TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.295s
+FAIL
+
+===== exit 1 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+--- FAIL: TestGPOSAnchorFormat2UsesVariationAwareCompositeOutline (0.00s)
+    font_test.go:1999: resolve varied composite outline: goheadless: composite glyph 2 variation: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestTrueTypeVerticalOriginUsesGvarOutlineAndPhantomMetrics (0.00s)
+    font_test.go:9694: varied glyph outline: goheadless: simple glyph 0 outline: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
 --- FAIL: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
-    font_test.go:9832: variation coordinates changed neither raster bounds nor coverage
---- FAIL: TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes (0.00s)
-    font_test.go:79454: derive ital coordinate: goheadless: invalid fvar reserved field
+    font_test.go:9820: rasterize default instance: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphVerticalMetricsWithVariationsUseCompositeMetricSourcePhantoms (0.00s)
+    --- FAIL: TestGlyphVerticalMetricsWithVariationsUseCompositeMetricSourcePhantoms/last_USE_MY_METRICS_component_wins (0.00s)
+        font_test.go:43506: variation-aware composite vertical metrics: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphVerticalMetricsWithVariationsUseCompositeMetricSourcePhantoms/nested_composite_inherits_selected_component (0.00s)
+        font_test.go:43506: variation-aware composite vertical metrics: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphVerticalMetricsWithVariationsUseCompositeMetricSourcePhantoms/composite_without_USE_MY_METRICS_uses_own_phantoms (0.00s)
+        font_test.go:43506: variation-aware composite vertical metrics: goheadless: composite glyph 4 variation: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphVerticalMetricsWithVariationsSupportsEmptyInheritedMetricGlyph (0.00s)
+    font_test.go:43520: vertical metrics from empty USE_MY_METRICS glyph: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphOutlineAtVariationAppliesCompositeComponentDeltasEndToEnd (0.00s)
+    font_test.go:49912: vary first child: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphOutlineAtVariationAppliesComponentDeltaAfterPointAttachment (0.00s)
+    font_test.go:50093: vary parent component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphOutlineAtVariationAppliesTransformedRoundedComponentOffset (0.00s)
+    font_test.go:50192: vary transformed child: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphHorizontalMetricsWithVariationsSupportsEmptyInheritedMetricGlyph (0.00s)
+    font_test.go:50368: variation-aware metrics from empty USE_MY_METRICS glyph: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphHorizontalMetricsWithVariationsUseCompositeMetricSourcePhantoms (0.00s)
+    --- FAIL: TestGlyphHorizontalMetricsWithVariationsUseCompositeMetricSourcePhantoms/last_USE_MY_METRICS_component_wins (0.00s)
+        font_test.go:50390: variation-aware composite metrics: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphHorizontalMetricsWithVariationsUseCompositeMetricSourcePhantoms/nested_composite_inherits_selected_component (0.00s)
+        font_test.go:50390: variation-aware composite metrics: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphHorizontalMetricsWithVariationsUseCompositeMetricSourcePhantoms/composite_without_USE_MY_METRICS_uses_own_phantoms (0.00s)
+        font_test.go:50390: variation-aware composite metrics: goheadless: composite glyph 4 variation: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR (0.00s)
+    font_test.go:50403: horizontal metrics from gvar phantom points: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphSideBearingsWithVariationsUseGvarOutlinesWithoutHVARVVAR (0.00s)
+    font_test.go:50431: horizontal right side bearing from GVAR: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/below_lower_boundary_is_inactive (0.00s)
+        font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/lower_boundary_is_inactive (0.00s)
+        font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/interior_coordinate_applies_half_scalar (0.00s)
+        font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/peak_applies_full_component_deltas (0.00s)
+        font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/upper_boundary_is_inactive (0.00s)
+        font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite/above_upper_boundary_is_inactive (0.00s)
+        font_test.go:51731: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite (0.00s)
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/both_tuples_inactive_at_lower_boundary (0.00s)
+        font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/first_tuple_alone_partially_active (0.00s)
+        font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/both_tuples_partially_active (0.00s)
+        font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+    --- FAIL: TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposite/second_tuple_at_peak_after_first_becomes_inactive (0.00s)
+        font_test.go:51830: vary first component: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGPOSCursivePositioningUsesVariationAwareCompositeOutline (0.00s)
+    font_test.go:71980: resolve varied left composite outline: goheadless: composite glyph 2 variation: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
+--- FAIL: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically (0.00s)
+    --- FAIL: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/LTR_later_pair_has_invalid_nested_composite_entry (0.00s)
+        font_test.go:72086: CursivePos invalid variable composite anchor error = goheadless: composite glyph 2 variation: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count, want point-index error
+    --- FAIL: TestGPOSCursivePositioningRejectsInvalidVariableCompositeAnchorsAtomically/RTL_later_pair_has_invalid_nested_composite_entry (0.00s)
+        font_test.go:72086: CursivePos invalid variable composite anchor error = goheadless: composite component glyph 2: goheadless: composite glyph 2 variation: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count, want point-index error
+--- FAIL: TestGPOSCursivePositioningUsesFlattenedNestedCompositeAnchorPoints (0.00s)
+    font_test.go:72120: resolve varied outline for glyph 2: goheadless: composite glyph 2 variation: goheadless: gvar tuple 0 X deltas: goheadless: gvar packed delta run exceeds declared count
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	34.275s
+FAIL	github.com/jilieryuyi/go-headless	33.366s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -37,36 +1334,6 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontStyleDescriptorParsingAndAngleMatching|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetRegistersCSSFontFaceAliases)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
---- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
-=== RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
---- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
-=== RUN   TestCSSFontStyleDescriptorParsingAndAngleMatching
---- PASS: TestCSSFontStyleDescriptorParsingAndAngleMatching (0.00s)
-=== RUN   TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes
-    font_test.go:79454: derive ital coordinate: goheadless: invalid fvar reserved field
---- FAIL: TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.218s
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
-    font_test.go:9832: variation coordinates changed neither raster bounds nor coverage
---- FAIL: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.089s
 FAIL
 
 ===== exit 1 =====
