@@ -1,15 +1,15 @@
 package goheadless
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"image"
 	"image/color"
 	"math"
-	"strings"
 	"sort"
 	"strconv"
-	"encoding/binary"
+	"strings"
 	"unicode"
 	"unicode/utf8"
 )
@@ -256,10 +256,10 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // It can be supplied as both TextShaper and TextRasterizer to WithTextRenderer.
 // CSS @font-face loading and full UAX #29 grapheme segmentation are not implemented.
 type sfntFaceInfo struct {
-	family string
+	family    string
 	subfamily string
-	weight int
-	style string
+	weight    int
+	style     string
 }
 
 type SFNTFontSet struct {
@@ -290,13 +290,21 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if os2, ok := font.Table("OS/2"); ok {
 			if len(os2) >= 6 {
 				weight := int(binary.BigEndian.Uint16(os2[4:6]))
-				if weight >= 1 && weight <= 1000 { face.weight = weight }
+				if weight >= 1 && weight <= 1000 {
+					face.weight = weight
+				}
 			}
-			if len(os2) >= 64 && binary.BigEndian.Uint16(os2[62:64])&1 != 0 { face.style = "italic" }
+			if len(os2) >= 64 && binary.BigEndian.Uint16(os2[62:64])&1 != 0 {
+				face.style = "italic"
+			}
 		}
 		subfamily := strings.ToLower(face.subfamily)
-		if strings.Contains(subfamily, "oblique") { face.style = "oblique" }
-		if strings.Contains(subfamily, "italic") { face.style = "italic" }
+		if strings.Contains(subfamily, "oblique") {
+			face.style = "oblique"
+		}
+		if strings.Contains(subfamily, "italic") {
+			face.style = "italic"
+		}
 		set.fonts[i] = font
 		set.faces[i] = face
 	}
@@ -426,38 +434,54 @@ func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped S
 	return (SFNTRasterizer{Font: s.fonts[0]}).RasterizeShapedText(text, style, shaped)
 }
 
-
 // fontsForStyle applies the CSS font-family list first, then prefers the
 // closest available style and weight within each family. Unnamed faces remain
 // ordered fallbacks after explicitly matched families.
 func (s *SFNTFontSet) fontsForStyle(style TextStyle) []*FontContainer {
-	if s == nil || len(s.fonts) == 0 { return nil }
+	if s == nil || len(s.fonts) == 0 {
+		return nil
+	}
 	families := parseCSSFontFamilyList(style.FontFamily)
-	if len(families) == 0 { return s.fonts }
+	if len(families) == 0 {
+		return s.fonts
+	}
 	ordered := make([]*FontContainer, 0, len(s.fonts))
 	used := make([]bool, len(s.fonts))
 	weight := cssFontWeight(style.FontWeight)
 	requestedStyle := strings.ToLower(strings.TrimSpace(style.FontStyle))
-	if requestedStyle == "" { requestedStyle = "normal" }
+	if requestedStyle == "" {
+		requestedStyle = "normal"
+	}
 	for _, family := range families {
 		matches := make([]int, 0)
 		for i, face := range s.faces {
-			if strings.EqualFold(face.family, family) { matches = append(matches, i) }
+			if strings.EqualFold(face.family, family) {
+				matches = append(matches, i)
+			}
 		}
-		sort.SliceStable(matches, func(i,j int) bool {
-			a,b := s.faces[matches[i]], s.faces[matches[j]]
-			sa,sb := cssFontStyleDistance(requestedStyle,a.style),cssFontStyleDistance(requestedStyle,b.style)
-			if sa != sb { return sa < sb }
-			da,db := cssFontWeightDistance(weight,a.weight),cssFontWeightDistance(weight,b.weight)
-			if da != db { return da < db }
+		sort.SliceStable(matches, func(i, j int) bool {
+			a, b := s.faces[matches[i]], s.faces[matches[j]]
+			sa, sb := cssFontStyleDistance(requestedStyle, a.style), cssFontStyleDistance(requestedStyle, b.style)
+			if sa != sb {
+				return sa < sb
+			}
+			da, db := cssFontWeightDistance(weight, a.weight), cssFontWeightDistance(weight, b.weight)
+			if da != db {
+				return da < db
+			}
 			return matches[i] < matches[j]
 		})
 		for _, index := range matches {
-			if !used[index] { ordered=append(ordered,s.fonts[index]); used[index]=true }
+			if !used[index] {
+				ordered = append(ordered, s.fonts[index])
+				used[index] = true
+			}
 		}
 	}
-	for i,font := range s.fonts {
-		if !used[i] { ordered=append(ordered,font) }
+	for i, font := range s.fonts {
+		if !used[i] {
+			ordered = append(ordered, font)
+		}
 	}
 	return ordered
 }
@@ -500,37 +524,72 @@ func parseCSSFontFamilyList(value string) []string {
 
 func cssFontWeight(value string) int {
 	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "bold": return 700
-	case "bolder": return 700
-	case "lighter": return 300
-	case "", "normal": return 400
+	case "bold":
+		return 700
+	case "bolder":
+		return 700
+	case "lighter":
+		return 300
+	case "", "normal":
+		return 400
 	}
-	weight,err:=strconv.Atoi(strings.TrimSpace(value))
-	if err!=nil || weight<1 || weight>1000 { return 400 }
+	weight, err := strconv.Atoi(strings.TrimSpace(value))
+	if err != nil || weight < 1 || weight > 1000 {
+		return 400
+	}
 	return weight
 }
 
 func cssFontStyleDistance(requested, available string) int {
 	switch requested {
 	case "italic":
-		switch available { case "italic": return 0; case "oblique": return 1; default: return 2 }
+		switch available {
+		case "italic":
+			return 0
+		case "oblique":
+			return 1
+		default:
+			return 2
+		}
 	case "oblique":
-		switch available { case "oblique": return 0; case "italic": return 1; default: return 2 }
+		switch available {
+		case "oblique":
+			return 0
+		case "italic":
+			return 1
+		default:
+			return 2
+		}
 	default:
-		switch available { case "normal": return 0; case "oblique": return 1; default: return 2 }
+		switch available {
+		case "normal":
+			return 0
+		case "oblique":
+			return 1
+		default:
+			return 2
+		}
 	}
 }
 
 func cssFontWeightDistance(requested, available int) int {
 	if requested >= 400 && requested <= 500 {
-		if available >= requested && available <= 500 { return available-requested }
-		if available < requested { return 1000 + requested-available }
-		return 2000 + available-500
+		if available >= requested && available <= 500 {
+			return available - requested
+		}
+		if available < requested {
+			return 1000 + requested - available
+		}
+		return 2000 + available - 500
 	}
 	if requested < 400 {
-		if available <= requested { return requested-available }
-		return 1000 + available-requested
+		if available <= requested {
+			return requested - available
+		}
+		return 1000 + available - requested
 	}
-	if available >= requested { return available-requested }
-	return 1000 + requested-available
+	if available >= requested {
+		return available - requested
+	}
+	return 1000 + requested - available
 }
