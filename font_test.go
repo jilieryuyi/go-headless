@@ -9825,9 +9825,9 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
 	font.data = append(font.data, cmap...)
 	font.tables["cmap"] = FontTable{Offset: offset, Length: uint32(len(cmap))}
 
-	// Use one design unit per output pixel so the deliberately small gvar
-	// point deltas are visible in raster bounds or coverage, not rounded
-	// away by subpixel sampling.
+	// Use one design unit per output pixel so the dedicated asymmetric gvar
+	// contour delta is visible in raster bounds or coverage, not hidden by
+	// subpixel sampling.
 	style := TextStyle{FontSize: "1000px"}
 	static, err := (SFNTRasterizer{Font: font}).RasterizeText("A", style)
 	if err != nil {
