@@ -2217,7 +2217,7 @@ func cssFontStretchRange(value string) (int, int, bool) {
 	if !ok {
 		return 0, 0, false
 	}
-	return int(math.Round(minimum * 2)), int(math.Round(maximum * 2)), true
+	return cssFontStretchCompatibilityValue(minimum), cssFontStretchCompatibilityValue(maximum), true
 }
 
 func cssFontStretchRangeCoordinates(value string) (float64, float64, bool) {
