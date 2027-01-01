@@ -79166,3 +79166,42 @@ func TestSFNTGraphemeFallbackKeepsCombiningAndJoinSequences(t *testing.T) {
 		}
 	}
 }
+
+
+func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil { t.Fatal(err) }
+	bold, err := ParseFontContainer(gobold.TTF)
+	if err != nil { t.Fatal(err) }
+	regularNames, err := regular.Names()
+	if err != nil { t.Fatalf("read regular font names: %v", err) }
+	boldNames, err := bold.Names()
+	if err != nil { t.Fatalf("read bold font names: %v", err) }
+	if regularNames.Family == "" || boldNames.Family == "" {
+		t.Fatalf("font family names missing: regular=%+v bold=%+v", regularNames, boldNames)
+	}
+	if !strings.EqualFold(regularNames.Family, boldNames.Family) {
+		t.Fatalf("Go font fixture families differ: %q vs %q", regularNames.Family, boldNames.Family)
+	}
+	set, err := NewSFNTFontSet(bold, regular)
+	if err != nil { t.Fatal(err) }
+	family := "'" + regularNames.Family + "', serif"
+	normal, err := set.ShapeText("Go", TextStyle{FontFamily: family, FontSize:"16px", FontWeight:"400", FontStyle:"normal"})
+	if err != nil { t.Fatalf("shape normal family: %v", err) }
+	if len(normal.Clusters)==0 || normal.Clusters[0].Font != regular {
+		t.Fatalf("400 weight selected wrong face: %+v", normal.Clusters)
+	}
+	heavy, err := set.ShapeText("Go", TextStyle{FontFamily: family, FontSize:"16px", FontWeight:"700", FontStyle:"normal"})
+	if err != nil { t.Fatalf("shape bold family: %v", err) }
+	if len(heavy.Clusters)==0 || heavy.Clusters[0].Font != bold {
+		t.Fatalf("700 weight selected wrong face: %+v", heavy.Clusters)
+	}
+}
+
+func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
+	got := parseCSSFontFamilyList("\"Example, Serif\", 'Fallback Sans', monospace")
+	want := []string{"Example, Serif", "Fallback Sans", "monospace"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("parseCSSFontFamilyList() = %#v, want %#v", got, want)
+	}
+}
