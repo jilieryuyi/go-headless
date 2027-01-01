@@ -81262,6 +81262,61 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 	}
 }
 
+
+func TestCSSRelativeFontWeightFeedsVariableWghtAxis(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<html><head><style>
+		#medium { font-weight: 500; }
+		#bold-relative { font-weight: bolder; }
+		#heavy { font-weight: 800; }
+		#light-relative { font-weight: lighter; }
+	</style></head><body>
+		<section id="medium"><div id="bold-relative"></div></section>
+		<section id="heavy"><div id="light-relative"></div></section>
+	</body></html>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint32(fvar[20:24], 100<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 400<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 900<<16)
+	binary.BigEndian.PutUint16(fvar[34:36], 256)
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
+
+	for selector, want := range map[string]float64{
+		"#bold-relative":  700,
+		"#light-relative": 700,
+	} {
+		computed, styleErr := doc.ComputedStyle(selector)
+		if styleErr != nil {
+			t.Fatalf("ComputedStyle(%q): %v", selector, styleErr)
+		}
+		weight, ok := computed.Get("font-weight")
+		if !ok {
+			t.Fatalf("ComputedStyle(%q) omitted font-weight", selector)
+		}
+		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(font, TextStyle{FontWeight: weight}, nil)
+		if coordinateErr != nil {
+			t.Fatalf("derive wght coordinate for %q: %v", selector, coordinateErr)
+		}
+		if got := coordinates["wght"]; got != want {
+			t.Errorf("%s computed weight %q produced wght=%g, want %g", selector, weight, got, want)
+		}
+	}
+}
+
 func TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback(t *testing.T) {
 	for _, tc := range []struct {
 		subfamily string
