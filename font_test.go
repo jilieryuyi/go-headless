@@ -4032,7 +4032,9 @@ func TestSFNTShaper(t *testing.T) {
 		t.Fatalf("shaped clusters lost resolved glyph identities: %+v", shaped.Clusters)
 	}
 	withoutKerning, err := s.ShapeText("AB", TextStyle{FontSize: "20px", FontKerning: "none"})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(withoutKerning.Clusters) != 2 || withoutKerning.Clusters[0].Advance != 10 || withoutKerning.Clusters[1].Advance != 10 {
 		t.Fatalf("font-kerning:none retained legacy kern adjustment: %+v", withoutKerning.Clusters)
 	}
