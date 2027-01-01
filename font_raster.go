@@ -704,7 +704,11 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 	if text == "" {
 		shaper := s.shaper
 		shaper.Font = s.fonts[0]
-		coordinates, err := sfntVariationCoordinatesForStyle(shaper.Font, style, shaper.VariationCoordinates)
+		faceCoordinates, err := sfntVariationCoordinatesForFont(shaper.Font, shaper.VariationCoordinates)
+		if err != nil {
+			return ShapedText{}, err
+		}
+		coordinates, err := sfntVariationCoordinatesForStyle(shaper.Font, style, faceCoordinates)
 		if err != nil {
 			return ShapedText{}, err
 		}
