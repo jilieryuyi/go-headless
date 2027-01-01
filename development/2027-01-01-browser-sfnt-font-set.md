@@ -374,3 +374,15 @@ Implementation commit: 4ec2843468401f2b2ed8c5049c9f6ff793379667.
 Regression commit: f983c6bac14d8b99e8a97ea6b801cc3e7c62a816.
 
 Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 0aaa29c65e1cc880edf77e86095ea5af7ee2eb6a) reports go vet ./... passing, but go test ./... -timeout=300s fails at TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines because varied and default raster coverage are identical. The log's pull was already up to date at the previous source head and does not validate the new style-axis commits. Ignore CI results.
+
+## Gvar packed all-points fixture and fvar header correction — 2027-01-01
+
+- [x] Read the only root `debug*.log` file (`debug.log`, blob `6883886d9da0322e18bb4891b1191ce092ee9d1e)); `go vet ./...` passed and the full suite exposed two fixture failures.
+- [x] Correct the shared gvar all-points test encoder: emit the zero point-count sentinel, followed by separate packed-delta run headers for X and Y streams.
+- [x] Assert the variable glyph outline itself changes before comparing raster output, so a malformed tuple fixture cannot masquerade as a rasterizer regression.
+- [x] Set the fvar header reserved field to its required value (2) in the CSS ital/slnt axis fixture.
+- [ ] Run gofmt, focused gvar/style-axis tests, and the full local suite; inspect every root `debug*.log` file and correlate the pulled revision. Ignore CI results.
+
+**Correction commit:** `7bc4dd76d36a499107c4c2e7eda922b8d2df0df6`.
+
+**Status:** Test fixtures corrected; local validation pending. The preceding log showed both the gvar raster regression and the malformed fvar fixture. No production behavior is claimed fixed until the new tests pass.
