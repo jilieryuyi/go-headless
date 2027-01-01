@@ -80495,12 +80495,12 @@ func TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB(t *testing.T) {
 }
 
 func TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11(t *testing.T) {
-	input := "A\\u093e"
+	input := "A\u093e"
 	if got, want := splitSFNTGraphemeClusters(input), []string{input}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("SpacingMark attachment = %#v, want %#v", got, want)
 	}
-	input = "👩\\u093e\\u200d💻"
-	want := []string{"👩\\u093e\\u200d", "💻"}
+	input = "👩\u093e\u200d💻"
+	want := []string{"👩\u093e\u200d", "💻"}
 	if got := splitSFNTGraphemeClusters(input); !reflect.DeepEqual(got, want) {
 		t.Fatalf("GB11 with intervening SpacingMark = %#v, want %#v", got, want)
 	}
