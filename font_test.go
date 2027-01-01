@@ -80128,8 +80128,8 @@ func TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages(t *testing.T) {
 		if got := cssFontStretchCoordinate(tc.value); got != tc.want {
 			t.Errorf("cssFontStretchCoordinate(%q) = %g, want %g", tc.value, got, tc.want)
 		}
-		if got, ok := cssFontStretchRangeCoordinates(tc.value); !ok || got != tc.want {
-			t.Errorf("cssFontStretchRangeCoordinates(%q) = (%g, %v), want (%g, true)", tc.value, got, ok, tc.want)
+		if minimum, maximum, ok := cssFontStretchRangeCoordinates(tc.value); !ok || minimum != tc.want || maximum != tc.want {
+			t.Errorf("cssFontStretchRangeCoordinates(%q) = (%g, %g, %v), want (%g, %g, true)", tc.value, minimum, maximum, ok, tc.want, tc.want)
 		}
 	}
 	for _, invalid := range []string{"-1%", "NaN%", "Inf%"} {
