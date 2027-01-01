@@ -79592,7 +79592,7 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 	}{
 		{input: `Arial, "Broken Family`, want: []string{"Arial"}},
 		{input: `Arial, 'Broken Family`, want: []string{"Arial"}},
-		{input: `Arial, Broken\\`, want: []string{"Arial"}},
+		{input: `Arial, Broken\`, want: []string{"Arial"}},
 	} {
 		if got := parseCSSFontFamilyList(malformed.input); !reflect.DeepEqual(got, malformed.want) {
 			t.Errorf("parseCSSFontFamilyList(%q) = %#v, want %#v", malformed.input, got, malformed.want)
