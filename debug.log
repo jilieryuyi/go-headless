@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   51a06a370..7dd7573e3  main       -> origin/main
-Updating 51a06a370..7dd7573e3
+   1614822cd..279871faa  main       -> origin/main
+Updating 1614822cd..279871faa
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 10 ++++++++++
- page_pipeline_test.go                             | 15 +++++++++++++++
- 2 files changed, 25 insertions(+)
+ development/2027-01-01-css-font-src-precedence.md | 10 ++++++++
+ page_pipeline_test.go                             | 30 +++++++++++++++++++++++
+ 2 files changed, 40 insertions(+)
 
 ===== exit 0 =====
 
@@ -37,7 +37,7 @@ Fast-forward
 === RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
 --- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
 === RUN   TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource
---- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.03s)
+--- PASS: TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource (0.06s)
 === RUN   TestFontFaceResourceNeededSkipsResolvedSourceAlternatives
 --- PASS: TestFontFaceResourceNeededSkipsResolvedSourceAlternatives (0.00s)
 === RUN   TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder
@@ -47,6 +47,6 @@ Fast-forward
 === RUN   TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder
 --- PASS: TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.417s
+ok  	github.com/jilieryuyi/go-headless	0.822s
 
 ===== exit 0 =====
