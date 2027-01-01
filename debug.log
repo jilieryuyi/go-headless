@@ -6,12 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   90b57905c..2b01f7ac2  main       -> origin/main
-Updating 90b57905c..2b01f7ac2
+   9565367ba..5bdd337c7  main       -> origin/main
+Updating 9565367ba..5bdd337c7
 Fast-forward
- development/2027-01-01-font-stage-4587.md | 17 +++++++++++++++++
- font_shaper.go                            | 30 +++++++++++++++++++++++-------
- 2 files changed, 40 insertions(+), 7 deletions(-)
+ development/2027-01-02-font-stage-4588.md | 38 ++++++++++++++++++++++++
+ font_raster.go                            | 30 +++++++++++++++----
+ font_test.go                              | 48 +++++++++++++++++++++++++++++--
+ text_runs.go                              |  8 ++++--
+ 4 files changed, 114 insertions(+), 10 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4588.md
 
 ===== exit 0 =====
 
@@ -20,7 +23,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.643s
+ok  	github.com/jilieryuyi/go-headless	34.269s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,38 +37,14 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_shaper.go font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go text_runs.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTShaperVariationSequences|TestFontCmap14MapsDefaultAndNonDefaultVariationSequences|TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph|TestCSSFontStretchCoordinatePreservesFractionalValues|TestCSSFontStretchParsingAndDirectionalMatching|TestSFNTFontStretchDrivesVariableWidthAxis|TestFontFaceLocalRegistrationPreservesUnicodeRange|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
-=== RUN   TestFontCmap14MapsDefaultAndNonDefaultVariationSequences
-=== RUN   TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/negative_base_scalar
-=== RUN   TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/surrogate_base_scalar
-=== RUN   TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/base_scalar_above_Unicode_maximum
-=== RUN   TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/selector_in_BMP_gap
-=== RUN   TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/selector_above_supplementary_range
---- PASS: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences (0.00s)
-    --- PASS: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/negative_base_scalar (0.00s)
-    --- PASS: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/surrogate_base_scalar (0.00s)
-    --- PASS: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/base_scalar_above_Unicode_maximum (0.00s)
-    --- PASS: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/selector_in_BMP_gap (0.00s)
-    --- PASS: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences/invalid_input/selector_above_supplementary_range (0.00s)
-=== RUN   TestSFNTShaperVariationSequences
---- PASS: TestSFNTShaperVariationSequences (0.00s)
-=== RUN   TestSFNTFontSetHonorsCSSUnicodeRange
---- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
-=== RUN   TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph
---- PASS: TestSFNTMongolianFreeVariationSelectorsStayWithBaseGlyph (0.00s)
-=== RUN   TestCSSFontStretchParsingAndDirectionalMatching
---- PASS: TestCSSFontStretchParsingAndDirectionalMatching (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontStretchDrivesVariableWidthAxis|TestSFNTFontSet.|TestSFNTGrapheme.|TestCSSFontFamilyList.|TestSFNTShaper.|TestSFNTRasterizer.|TestFontContainer.)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontStretchDrivesVariableWidthAxis
 --- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
-=== RUN   TestCSSFontStretchCoordinatePreservesFractionalValues
---- PASS: TestCSSFontStretchCoordinatePreservesFractionalValues (0.00s)
-=== RUN   TestFontFaceLocalRegistrationPreservesUnicodeRange
---- PASS: TestFontFaceLocalRegistrationPreservesUnicodeRange (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.306s
+ok  	github.com/jilieryuyi/go-headless	0.213s
 
 ===== exit 0 =====
