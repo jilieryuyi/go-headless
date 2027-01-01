@@ -6,56 +6,32 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   fa79d9946..3f1755985  main       -> origin/main
-Updating fa79d9946..3f1755985
+   8eaa3beb8..483076aaf  main       -> origin/main
+Updating 8eaa3beb8..483076aaf
 Fast-forward
- development/2027-01-01-relative-css-font-weight.md | 10 ++++
- font_test.go                                       | 66 ++++++++++++++++++++++
- 2 files changed, 76 insertions(+)
+ development/2027-01-01-relative-css-font-weight.md | 12 ++++++++++
+ font_raster.go                                     | 27 +++++++++++++++++++---
+ font_test.go                                       | 24 ++++++++++++++++++-
+ 3 files changed, 59 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	43.084s
-?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
-?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/file	(cached)
-ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
-?   	github.com/jilieryuyi/go-headless/js/ftoa/internal/fast	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
-?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
-ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis|TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder|TestCSSFontWeightCoordinatePreservesFractionalValues|TestCSSRelativeFontWeightFeedsVariableWghtAxis)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder
-=== RUN   TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/higher_range_registered_first
-=== RUN   TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/lower_range_registered_first
---- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder (0.00s)
-    --- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/higher_range_registered_first (0.00s)
-    --- PASS: TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder/lower_range_registered_first (0.00s)
-=== RUN   TestCSSFontWeightCoordinatePreservesFractionalValues
---- PASS: TestCSSFontWeightCoordinatePreservesFractionalValues (0.00s)
-=== RUN   TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis
-=== RUN   TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis/fractional_request_inside_descriptor
-=== RUN   TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis/request_below_fvar_minimum
-=== RUN   TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis/request_above_fvar_maximum
---- PASS: TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis (0.00s)
-    --- PASS: TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis/fractional_request_inside_descriptor (0.00s)
-    --- PASS: TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis/request_below_fvar_minimum (0.00s)
-    --- PASS: TestSFNTCSSFontFaceWeightRangeDoesNotClampVariableAxis/request_above_fvar_maximum (0.00s)
-=== RUN   TestSFNTFontSetMatchesVariableWeightAndStretchRanges
---- PASS: TestSFNTFontSetMatchesVariableWeightAndStretchRanges (0.00s)
-=== RUN   TestCSSRelativeFontWeightFeedsVariableWghtAxis
---- PASS: TestCSSRelativeFontWeightFeedsVariableWghtAxis (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetMatchesGenericMonospaceFamily$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/monospace
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/ui-monospace
+--- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.01s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/monospace (0.00s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.00s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace (0.00s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/ui-monospace (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.113s
+ok  	github.com/jilieryuyi/go-headless	0.372s
 
 ===== exit 0 =====
