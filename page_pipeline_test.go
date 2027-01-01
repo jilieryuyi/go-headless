@@ -28051,3 +28051,54 @@ func TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration(t *testing.T) {
 		t.Fatalf("fallback registration = %#v, want the later successful src candidate", fallback)
 	}
 }
+
+
+// TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure verifies that
+// an invalid first font container does not prevent a later src candidate from
+// being fetched and decoded during navigation.
+func TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure(t *testing.T) {
+	var firstHits, fallbackHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>
+@font-face {
+	font-family: "Fallback After Decode Failure";
+	src: url("/invalid.ttf") format("truetype"), url("/fallback.ttf") format("truetype");
+}
+body { font-family: "Fallback After Decode Failure"; }
+</style></head><body>font source fallback</body></html>`)
+		case "/invalid.ttf":
+			firstHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write([]byte("not an SFNT font"))
+		case "/fallback.ttf":
+			fallbackHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := firstHits.Load(); got != 1 {
+		t.Fatalf("invalid first font source request count = %d, want 1", got)
+	}
+	if got := fallbackHits.Load(); got != 1 {
+		t.Fatalf("fallback font source request count = %d, want 1 after first source decode fails", got)
+	}
+}
