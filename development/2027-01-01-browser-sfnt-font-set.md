@@ -447,3 +447,6 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 
 **Regression test commit:** 0f5d91562bb02319bfdcc5c78bda1ce7434a9a27.
 **Status:** Test sensitivity adjustment committed; local validation pending.
+
+- [x] Normalize the regression test's explanatory comment formatting after reviewing the committed source.
+**Formatting follow-up:** eb2610a30744f1bbefb495ea629348fba8c68bca.
