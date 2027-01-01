@@ -282,9 +282,10 @@ func TestBuildTextLinesJustifiesCJKWithoutWhitespace(t *testing.T) {
 		t.Fatalf("first CJK justified line width = %v, want 10", lines[0].Width)
 	}
 	spans := lines[0].Fragments[0].SourceSpans
-	if len(spans) != 4 || math.Abs(spans[0].Width-2) > 1e-9 ||
+	if len(spans) != 4 || math.Abs(spans[0].Width-8.0/3.0) > 1e-9 ||
 		math.Abs(spans[1].Width-8.0/3.0) > 1e-9 ||
-		math.Abs(spans[3].X-22.0/3.0) > 1e-9 {
+		math.Abs(spans[2].Width-8.0/3.0) > 1e-9 ||
+		math.Abs(spans[3].X-8) > 1e-9 {
 		t.Fatalf("CJK justification spans = %#v, want evenly expanded inter-character advances", spans)
 	}
 	if lines[1].Width != 4 || lines[1].Fragments[0].Text != "戊己" {
