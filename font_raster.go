@@ -261,6 +261,7 @@ type sfntFaceInfo struct {
 	genericFamily string
 	weight        int
 	style         string
+	unicodeRanges []sfntUnicodeRange
 }
 
 type sfntFontRegistration struct {
@@ -268,6 +269,7 @@ type sfntFontRegistration struct {
 	Family string
 	Style  string
 	Weight string
+	UnicodeRange string
 }
 
 // extendSFNTFontSet creates a page-owned font set without mutating the
@@ -312,6 +314,7 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		} else if value, parseErr := strconv.Atoi(weight); parseErr == nil && value >= 1 && value <= 1000 {
 			face.weight = value
 		}
+		face.unicodeRanges = parseSFNTUnicodeRanges(registration.UnicodeRange)
 	}
 	return set, nil
 }
@@ -437,7 +440,13 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 	}
 	runs := make([]fontRun, 0, len(graphemes))
 	for _, grapheme := range graphemes {
-		font, err := SelectSFNTFont(grapheme, orderedFonts)
+		candidates := make([]*FontContainer, 0, len(orderedFonts))
+		for _, candidate := range orderedFonts {
+			if s.fontAllowedForGrapheme(candidate, grapheme) {
+				candidates = append(candidates, candidate)
+			}
+		}
+		font, err := SelectSFNTFont(grapheme, candidates)
 		if err != nil {
 			return ShapedText{}, fmt.Errorf("goheadless: select font for grapheme %q: %w", grapheme, err)
 		}
@@ -534,6 +543,69 @@ func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped S
 // fontsForStyle applies the CSS font-family list first, then prefers the
 // closest available style and weight within each family. Unnamed faces remain
 // ordered fallbacks after explicitly matched families.
+type sfntUnicodeRange struct { first, last rune }
+
+// parseSFNTUnicodeRanges parses CSS unicode-range tokens (single code points,
+// inclusive ranges, and trailing-question-mark wildcards). An empty or invalid
+// descriptor is treated as unrestricted, matching the CSS initial value.
+func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
+	value = strings.TrimSpace(value)
+	if value == "" { return nil }
+	parts := strings.Split(value, ",")
+	ranges := make([]sfntUnicodeRange, 0, len(parts))
+	for _, part := range parts {
+		token := strings.ToUpper(strings.TrimSpace(part))
+		if !strings.HasPrefix(token, "U+") { return nil }
+		spec := token[2:]
+		if spec == "" { return nil }
+		var first, last uint64
+		if strings.Contains(spec, "?") {
+			if strings.Contains(spec, "-") || strings.Trim(spec, "?") == "" || strings.Trim(spec, "?") != strings.TrimRight(spec, "?") {
+				return nil
+			}
+			prefix := strings.TrimRight(spec, "?")
+			low, err := strconv.ParseUint(prefix, 16, 32)
+			if err != nil { return nil }
+			width := len(spec)-len(prefix)
+			first = low << (4*width)
+			last = first + (uint64(1)<<(4*width))-1
+		} else if strings.Contains(spec, "-") {
+			bounds := strings.Split(spec, "-")
+			if len(bounds) != 2 { return nil }
+			var err error
+			first, err = strconv.ParseUint(bounds[0], 16, 32); if err != nil { return nil }
+			last, err = strconv.ParseUint(bounds[1], 16, 32); if err != nil { return nil }
+		} else {
+			parsed, err := strconv.ParseUint(spec, 16, 32); if err != nil { return nil }
+			first, last = parsed, parsed
+		}
+		if first > last || last > 0x10ffff { return nil }
+		ranges = append(ranges, sfntUnicodeRange{first:rune(first), last:rune(last)})
+	}
+	return ranges
+}
+
+func (s *SFNTFontSet) fontAllowedForGrapheme(font *FontContainer, grapheme string) bool {
+	if s == nil || font == nil { return false }
+	found := false
+	for i, candidate := range s.fonts {
+		if candidate != font { continue }
+		found = true
+		ranges := s.faces[i].unicodeRanges
+		if len(ranges) == 0 { return true }
+		matches := true
+		for _, char := range grapheme {
+			covered := false
+			for _, allowed := range ranges {
+				if char >= allowed.first && char <= allowed.last { covered = true; break }
+			}
+			if !covered { matches = false; break }
+		}
+		if matches { return true }
+	}
+	return !found
+}
+
 func (s *SFNTFontSet) fontsForStyle(style TextStyle) []*FontContainer {
 	if s == nil || len(s.fonts) == 0 {
 		return nil
