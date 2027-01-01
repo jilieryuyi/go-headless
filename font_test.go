@@ -79114,32 +79114,49 @@ func TestSFNTFontSetRegistersCSSFontFaceAliases(t *testing.T) {
 
 func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	baseFont, err := ParseFontContainer(dejavusans.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	webFont, err := ParseFontContainer(goregular.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	set, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
-		Font:webFont, Family:"Range Face", Style:"normal", Weight:"400", UnicodeRange:"U+0041-005A, U+003F",
+		Font: webFont, Family: "Range Face", Style: "normal", Weight: "400",
+		UnicodeRange: "U+0041-005A, U+003F",
 	}})
-	if err != nil { t.Fatal(err) }
-	set, err = extendSFNTFontSet(set, []sfntFontRegistration{{Font:baseFont, Family:"Fallback Face"}})
-	if err != nil { t.Fatal(err) }
-	for _, tc := range []struct { text string; want *FontContainer }{
-		{text:"G", want:webFont},
-		{text:"g", want:baseFont},
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err = extendSFNTFontSet(set, []sfntFontRegistration{{Font: baseFont, Family: "Fallback Face"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		text string
+		want *FontContainer
+	}{
+		{text: "G", want: webFont},
+		{text: "g", want: baseFont},
 	} {
-		shaped, shapeErr := set.ShapeText(tc.text, TextStyle{FontFamily:"Range Face", FontSize:"16px"})
-		if shapeErr != nil { t.Fatalf("ShapeText(%q): %v", tc.text, shapeErr) }
-		if len(shaped.Clusters)==0 || shaped.Clusters[0].Font != tc.want {
+		shaped, shapeErr := set.ShapeText(tc.text, TextStyle{FontFamily: "Range Face", FontSize: "16px"})
+		if shapeErr != nil {
+			t.Fatalf("ShapeText(%q): %v", tc.text, shapeErr)
+		}
+		if len(shaped.Clusters) == 0 {
+			t.Fatalf("ShapeText(%q) returned no clusters", tc.text)
+		}
+		if shaped.Clusters[0].Font != tc.want {
 			t.Fatalf("ShapeText(%q) selected %p, want %p", tc.text, shaped.Clusters[0].Font, tc.want)
 		}
 	}
-	if got:=parseSFNTUnicodeRanges("U+4??"); len(got)!=1 || got[0].first!=0x400 || got[0].last!=0x4ff {
+	if got := parseSFNTUnicodeRanges("U+4??"); len(got) != 1 || got[0].first != 0x400 || got[0].last != 0x4ff {
 		t.Fatalf("wildcard unicode range = %#v", got)
 	}
-	if got:=parseSFNTUnicodeRanges("U+10000-10FFFF"); len(got)!=1 || got[0].last!=0x10ffff {
+	if got := parseSFNTUnicodeRanges("U+10000-10FFFF"); len(got) != 1 || got[0].last != 0x10ffff {
 		t.Fatalf("supplementary unicode range = %#v", got)
 	}
-	if got:=parseSFNTUnicodeRanges("U+110000"); got!=nil {
+	if got := parseSFNTUnicodeRanges("U+110000"); got != nil {
 		t.Fatalf("invalid unicode range was accepted: %#v", got)
 	}
 }
