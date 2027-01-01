@@ -126,3 +126,13 @@ The current remote `main` was `51a06a370e6fff22f3c8e178f3d1317115211cfd` when th
 - [ ] Run gofmt and all source-order, shared-source, decode-failure, and HTTP-failure navigation regressions with explicit test names.
 
 This closes a validation gap: a later URL being requested is not sufficient evidence that its decoded font was accepted and registered for the intended CSS family. The current `main` base for this change is `1614822cdab2b512dd8f2c53bd283bf5a62f8688`.
+
+
+## Descriptor-distinct faces sharing a font URL — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob `0d8c96a2fc08d7904b1220938ba4270d68cc77b8`): it pulled commit `279871faaf5c5ebb1a58b02931bfe39c3bd14199`; gofmt and the selected shared-source/font-face tests passed.
+- [x] Confirm that the selector's `TestNavigate.FontFace.` alternative did not execute the decode-failure or HTTP-failure fallback integration tests; their new family-registration assertions remain pending.
+- [x] Extend the existing descriptor-deduplication regression to cover same-family/same-URL faces that differ only by style, weight, or stretch, while preserving the original source order and equivalent-descriptor deduplication.
+- [ ] Run gofmt and the explicitly named decode-failure, HTTP-failure, shared-source, and descriptor-registration tests against the current main commit.
+
+The test guards against collapsing distinct CSS faces merely because they share a downloaded SFNT resource. Descriptor identity must retain style, weight, stretch, and unicode-range differences, while whitespace/case-equivalent descriptors remain deduplicated.

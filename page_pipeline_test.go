@@ -19237,16 +19237,31 @@ func TestFontFaceRegistrationDeduplicatesEquivalentDescriptors(t *testing.T) {
 			{Family: "shared sans", Style: "normal", Weight: "400", Stretch: "normal", UnicodeRange: "U+0041-005A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
 			{Family: "shared sans", Style: "normal", Weight: "400", Stretch: "normal", UnicodeRange: "U+0061-007A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
 			{Family: "Other Sans", Style: "normal", Weight: "400", Stretch: "normal", UnicodeRange: "U+0041-005A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
+			{Family: "shared sans", Style: "italic", Weight: "400", Stretch: "normal", UnicodeRange: "U+0041-005A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
+			{Family: "shared sans", Style: "normal", Weight: "700", Stretch: "normal", UnicodeRange: "U+0041-005A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
+			{Family: "shared sans", Style: "normal", Weight: "400", Stretch: "condensed", UnicodeRange: "U+0041-005A", Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf"}}},
 		},
 	}}
 	registrations := fontFaceRegistrationsForResource(stylesheets, fontURL, font)
-	if len(registrations) != 3 {
-		t.Fatalf("registrations = %#v, want equivalent descriptors deduplicated while distinct ranges and families remain", registrations)
+	if len(registrations) != 6 {
+		t.Fatalf("registrations = %#v, want equivalent descriptors deduplicated while distinct ranges, families, styles, weights, and stretches remain", registrations)
 	}
-	if registrations[0].Family != " Shared  Sans " ||
-		registrations[1].UnicodeRange != "U+0061-007A" ||
-		registrations[2].Family != "Other Sans" {
-		t.Fatalf("registration order or descriptor preservation changed: %#v", registrations)
+	wantDescriptors := []struct {
+		family, style, weight, stretch, unicodeRange string
+	}{
+		{" Shared  Sans ", "", " 400 ", " normal", " U+0041-005A "},
+		{"shared sans", "", "400", "normal", "U+0061-007A"},
+		{"Other Sans", "", "400", "normal", "U+0041-005A"},
+		{"shared sans", "italic", "400", "normal", "U+0041-005A"},
+		{"shared sans", "normal", "700", "normal", "U+0041-005A"},
+		{"shared sans", "normal", "400", "condensed", "U+0041-005A"},
+	}
+	for i, want := range wantDescriptors {
+		got := registrations[i]
+		if got.Family != want.family || got.Style != want.style || got.Weight != want.weight ||
+			got.Stretch != want.stretch || got.UnicodeRange != want.unicodeRange || got.FaceOrder != []int{0, 2, 3, 4, 5, 6}[i] {
+			t.Errorf("registration[%d] = %#v, want descriptor %#v with preserved face order", i, got, want)
+		}
 	}
 }
 
