@@ -79209,8 +79209,8 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 		}
 	}
 	if got := parseSFNTUnicodeRanges("U+0041-005A, U+003F, U+10000-10FFFF"); len(got) != 3 ||
-		got[0].first != 'A' || got[0].last != 'Z' ||
-		got[1].first != '?' || got[1].last != '?' ||
+		got[0].first != '?' || got[0].last != '?' ||
+		got[1].first != 'A' || got[1].last != 'Z' ||
 		got[2].first != 0x10000 || got[2].last != 0x10ffff {
 		t.Fatalf("CSS interval unicode ranges = %#v", got)
 	}
