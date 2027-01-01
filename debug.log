@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e815e1906..eda51c24e  main       -> origin/main
-Updating e815e1906..eda51c24e
+   a48f74fc1..090db64b7  main       -> origin/main
+Updating a48f74fc1..090db64b7
 Fast-forward
- .../2027-01-01-indic-conjunct-sfnt-fallback.md     |  13 +
- font_raster.go                                     | 423 ++++++++++++++++++++-
- font_test.go                                       |  26 ++
- 3 files changed, 461 insertions(+), 1 deletion(-)
+ .../2027-01-01-indic-conjunct-sfnt-fallback.md     |  13 ++
+ font_raster.go                                     | 188 ++++++++++++++++++++-
+ font_test.go                                       |  37 ++++
+ 3 files changed, 235 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	33.805s
+ok  	github.com/jilieryuyi/go-headless	33.855s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -39,7 +39,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestIndicConsonantUsesUnicode17InCBProperty|TestIndicConjunctLinkerUsesUnicode17InCBProperty|TestIndicConjunctBoundaryDoesNotTreatIndependentVowelAsConsonant|TestIndicConjunctExtendUsesUnicode17Property|TestIndicConjunctBoundarySkipsOnlyInCBExtend|TestSFNTGraphemeFallback.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTGraphemeFallback.|TestSFNTFontSet.|TestIndicConsonantUsesUnicode17InCBProperty|TestIndicConjunctLinkerUsesUnicode17InCBProperty|TestIndicConjunctBoundaryDoesNotTreatIndependentVowelAsConsonant|TestIndicConjunctExtendUsesUnicode17Property|TestIndicConjunctBoundarySkipsOnlyInCBExtend)$' -count=1 -v -timeout=180s =====
 === RUN   TestIndicConsonantUsesUnicode17InCBProperty
 --- PASS: TestIndicConsonantUsesUnicode17InCBProperty (0.00s)
 === RUN   TestIndicConjunctLinkerUsesUnicode17InCBProperty
@@ -51,6 +51,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestIndicConjunctBoundarySkipsOnlyInCBExtend
 --- PASS: TestIndicConjunctBoundarySkipsOnlyInCBExtend (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.067s
+ok  	github.com/jilieryuyi/go-headless	0.071s
 
 ===== exit 0 =====
