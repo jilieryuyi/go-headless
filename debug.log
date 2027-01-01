@@ -6,16 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   416c06293..12743d4ef  main       -> origin/main
-Updating 416c06293..12743d4ef
+   fc2c9cae8..8260d5add  main       -> origin/main
+Updating fc2c9cae8..8260d5add
 Fast-forward
- development/2027-01-01-css-unicode-range-last-resort.md | 15 +++++++++++++++
- 1 file changed, 15 insertions(+)
+ css.go                                             | 32 ++++++++++++++++++
+ css_test.go                                        | 38 ++++++++++++++++++++++
+ development/2027-01-01-relative-css-font-weight.md | 15 +++++++++
+ 3 files changed, 85 insertions(+)
+ create mode 100644 development/2027-01-01-relative-css-font-weight.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	(cached)
+ok  	github.com/jilieryuyi/go-headless	35.351s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -29,14 +32,64 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetRasterizeTextRendersLastResortNotdef)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w css.go css_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSRelativeFontWeightComputesAgainstInheritedWeight|TestCSSWideKeywordsInitialAndUnset|TestCSSFontWeightCoordinatePreservesFractionalValues|TestSFNTFontSet.*)$' -count=1 -v -timeout=180s =====
+=== RUN   TestCSSWideKeywordsInitialAndUnset
+--- PASS: TestCSSWideKeywordsInitialAndUnset (0.00s)
+=== RUN   TestCSSRelativeFontWeightComputesAgainstInheritedWeight
+--- PASS: TestCSSRelativeFontWeightComputesAgainstInheritedWeight (0.00s)
+=== RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
+=== RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
+--- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
+=== RUN   TestSFNTFontSetMixedScriptFallbackPreservesClusterFont
+--- PASS: TestSFNTFontSetMixedScriptFallbackPreservesClusterFont (0.01s)
+=== RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
+--- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
+=== RUN   TestSFNTFontSetMatchesCSSStretchBeforeStyle
+--- PASS: TestSFNTFontSetMatchesCSSStretchBeforeStyle (0.00s)
+=== RUN   TestSFNTFontSetPrefersRequestedItalicFace
+--- PASS: TestSFNTFontSetPrefersRequestedItalicFace (0.01s)
+=== RUN   TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout
+--- PASS: TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout (0.01s)
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/monospace
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE
+=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace
+--- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.00s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/monospace (0.00s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.00s)
+    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace (0.00s)
+=== RUN   TestSFNTFontSetMatchesCSSFontStretch
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.00s)
+=== RUN   TestSFNTFontSetMatchesCSSFontWeightRanges
+--- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.00s)
+=== RUN   TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors
+--- PASS: TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors (0.00s)
+=== RUN   TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace
+--- PASS: TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace (0.01s)
+=== RUN   TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme
+--- PASS: TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme (0.00s)
 === RUN   TestSFNTFontSetRasterizeTextRendersLastResortNotdef
 --- PASS: TestSFNTFontSetRasterizeTextRendersLastResortNotdef (0.00s)
 === RUN   TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace
 --- PASS: TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace (0.00s)
+=== RUN   TestSFNTFontSetRecognizesOS2ObliqueSelectionBit
+--- PASS: TestSFNTFontSetRecognizesOS2ObliqueSelectionBit (0.00s)
+=== RUN   TestCSSFontWeightCoordinatePreservesFractionalValues
+--- PASS: TestCSSFontWeightCoordinatePreservesFractionalValues (0.00s)
+=== RUN   TestSFNTFontSetMatchesVariableWeightAndStretchRanges
+--- PASS: TestSFNTFontSetMatchesVariableWeightAndStretchRanges (0.00s)
+=== RUN   TestSFNTFontSetPreservesZeroAndUnboundedVariableStretchAxis
+--- PASS: TestSFNTFontSetPreservesZeroAndUnboundedVariableStretchAxis (0.00s)
+=== RUN   TestSFNTFontSetMatchesVariableItalicAndObliqueStyles
+--- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.080s
+ok  	github.com/jilieryuyi/go-headless	0.144s
 
 ===== exit 0 =====

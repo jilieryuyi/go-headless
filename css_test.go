@@ -32977,7 +32977,6 @@ func TestCSSStylesheetProcessorExposesFontFaces(t *testing.T) {
 	}
 }
 
-
 func TestCSSRelativeFontWeightComputesAgainstInheritedWeight(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader(`<html><head><style>
 		body { font-weight: 400; }
