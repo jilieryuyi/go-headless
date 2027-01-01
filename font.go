@@ -13,6 +13,7 @@ import (
 	"golang.org/x/text/encoding/korean"
 	"golang.org/x/text/encoding/simplifiedchinese"
 	"golang.org/x/text/encoding/traditionalchinese"
+	"golang.org/x/text/language"
 )
 
 // FontTable describes a table in a single-face SFNT font.
@@ -115,17 +116,19 @@ func fontNameLanguagePreference(platform, language, format uint16, languageTags 
 		if languageTagIndex >= len(languageTags) {
 			return 0, errors.New("goheadless: name record references missing language tag")
 		}
-		tag := strings.TrimSpace(languageTags[languageTagIndex])
-		parts := strings.Split(tag, "-")
-		if len(parts) == 0 || !strings.EqualFold(parts[0], "en") {
+		tag, parseErr := language.Parse(strings.TrimSpace(languageTags[languageTagIndex]))
+		if parseErr != nil {
+			// Invalid BCP 47 tags are not useful locale preferences. Keep
+			// the record eligible at the neutral language rank.
 			return 0, nil
 		}
-		// A script subtag may precede the region (for example en-Latn-US).
-		regionIndex := 1
-		if len(parts) > regionIndex && len(parts[regionIndex]) == 4 {
-			regionIndex++
+		base, _ := tag.Base()
+		if base.String() != "en" {
+			return 0, nil
 		}
-		if len(parts) > regionIndex && strings.EqualFold(parts[regionIndex], "US") {
+		// The language package handles script, extension, and private-use
+		// subtags, so only an actual parsed region can receive US priority.
+		if tag.Region().String() == "US" {
 			return 8, nil
 		}
 		return 4, nil
