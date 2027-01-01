@@ -82363,18 +82363,27 @@ func TestCSSRelativeFontWeightFeedsVariableWghtAxis(t *testing.T) {
 }
 
 func TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback(t *testing.T) {
+	obliqueFont, err := ParseFontContainer(goitalic.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Italic): %v", err)
+	}
+	wantAngleMin, wantAngleMax := sfntObliqueAngle(obliqueFont)
 	for _, tc := range []struct {
 		subfamily string
 		want      string
+		font      *FontContainer
 	}{
 		{subfamily: "Italic", want: "italic"},
-		{subfamily: "Oblique", want: "oblique"},
+		{subfamily: "Oblique", want: "oblique", font: obliqueFont},
 	} {
 		face := sfntFaceInfo{subfamily: tc.subfamily, style: "normal"}
-		sfntApplySubfamilyStyleFallback(&face)
+		sfntApplySubfamilyStyleFallback(&face, tc.font)
 		sfntSetFaceStyleCapabilities(&face)
 		if face.styleNormal || (tc.want == "italic" && !face.styleItalic) || (tc.want == "oblique" && !face.styleOblique) {
 			t.Fatalf("subfamily %q produced style capabilities normal:%v italic:%v oblique:%v", tc.subfamily, face.styleNormal, face.styleItalic, face.styleOblique)
+		}
+		if tc.want == "oblique" && (face.styleAngleMin != wantAngleMin || face.styleAngleMax != wantAngleMax) {
+			t.Fatalf("oblique subfamily angle range = [%g, %g], want post-table range [%g, %g]", face.styleAngleMin, face.styleAngleMax, wantAngleMin, wantAngleMax)
 		}
 	}
 }
