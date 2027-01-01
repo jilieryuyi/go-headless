@@ -80849,6 +80849,21 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if settings["wght"] != 500 {
 		t.Fatalf("explicit API coordinate lost precedence over CSS setting: %#v", settings)
 	}
+	settings, err = sfntVariationCoordinatesForStyle(font, TextStyle{FontVariationSettings: `"ABCD" 90, "wght" 675`}, nil)
+	if err != nil {
+		t.Fatalf("unsupported CSS variation axis should be ignored: %v", err)
+	}
+	if _, exists := settings["ABCD"]; exists || settings["wght"] != 675 {
+		t.Fatalf("unsupported CSS axis was retained or supported axis lost: %#v", settings)
+	}
+	staticFont, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	staticSettings, err := sfntVariationCoordinatesForStyle(staticFont, TextStyle{FontVariationSettings: `"wght" 675`}, nil)
+	if err != nil || len(staticSettings) != 0 {
+		t.Fatalf("CSS variation axis on static font = %#v, err=%v; want ignored", staticSettings, err)
+	}
 	for _, invalid := range []string{`wght 650`, `"wght"`, `"wides" 100`, `"wght" NaN`, `"wght" 1e999`} {
 		if _, parseErr := parseCSSFontVariationSettings(invalid); parseErr == nil {
 			t.Errorf("invalid variation settings %q unexpectedly parsed", invalid)
