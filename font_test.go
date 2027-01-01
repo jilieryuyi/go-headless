@@ -81040,6 +81040,28 @@ func TestGlyphIndexForVariationAcceptsMongolianFreeVariationSelectors(t *testing
 	}
 }
 
+func TestSFNTFontSetEmptyTextFiltersUnsupportedVariationCoordinates(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	set, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatalf("NewSFNTFontSet: %v", err)
+	}
+
+	// The configured shaper may carry axes from a previous variable face or
+	// caller configuration. Empty runs must filter unsupported axes exactly
+	// like non-empty fallback runs before invoking the selected face's shaper.
+	set.shaper.VariationCoordinates = map[string]float64{"wght": 650}
+	style := TextStyle{FontFamily: set.faces[0].family, FontSize: "16px"}
+	for _, input := range []string{"", "A"} {
+		if _, shapeErr := set.ShapeText(input, style); shapeErr != nil {
+			t.Errorf("ShapeText(%q) with unsupported wght coordinate: %v", input, shapeErr)
+		}
+	}
+}
+
 func TestSFNTFontSetUsesNotdefWhenNoEligibleFaceCoversGrapheme(t *testing.T) {
 	font, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
