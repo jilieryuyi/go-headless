@@ -6,16 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   65d4fb434..3bf6f2dba  main       -> origin/main
-Updating 65d4fb434..3bf6f2dba
+   555b9088f..ee554ab3b  main       -> origin/main
+Updating 555b9088f..ee554ab3b
 Fast-forward
- font_raster.go | 1 -
- font_test.go   | 4 ++--
- 2 files changed, 2 insertions(+), 3 deletions(-)
+ font_raster.go | 37 ++++++++++++++++++++++++++++---------
+ 1 file changed, 28 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go =====
 
 ===== exit 0 =====
 
@@ -24,7 +23,7 @@ Fast-forward
     font_test.go:79215: CSS interval unicode ranges = []goheadless.sfntUnicodeRange{goheadless.sfntUnicodeRange{first:63, last:63}, goheadless.sfntUnicodeRange{first:65, last:90}, goheadless.sfntUnicodeRange{first:65536, last:1114111}}
 --- FAIL: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.079s
+FAIL	github.com/jilieryuyi/go-headless	0.074s
 FAIL
 
 ===== exit 1 =====
