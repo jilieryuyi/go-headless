@@ -401,7 +401,7 @@ func (cssStylesheetProcessor) ParseStylesheet(ctx context.Context, source string
 	if err := ctx.Err(); err != nil { return nil, err }
 	return &StylesheetModel{
 		Href: cloneURL(href), Source: source,
-		Imports: parseCSSImportPrelude(source), rules: parseCSS(source, 0),
+		Imports: parseCSSImportPrelude(source), FontFaces: parseCSSFontFaces(source), rules: parseCSS(source, 0),
 	}, nil
 }
 
@@ -6273,4 +6273,147 @@ func ParseInlineStyle(source string) map[string]string {
 func CSSNumber(value string) (float64, bool) {
 	number, err := strconv.ParseFloat(trimCSSWhitespace(value), 64)
 	return number, err == nil
+}
+
+
+// CSSFontFaceSource describes one source candidate in an @font-face src list.
+// URL is populated for url() sources; Local is populated for local() sources.
+// The parser preserves source order so a later loader can try candidates in order.
+type CSSFontFaceSource struct {
+	URL    string
+	Local  string
+	Format string
+}
+
+// CSSFontFace contains the supported descriptors from one @font-face rule.
+// Unsupported descriptors are ignored; source order and the original family
+// spelling are retained for subsequent font matching and resource discovery.
+type CSSFontFace struct {
+	Family       string
+	Sources      []CSSFontFaceSource
+	Style        string
+	Weight       string
+	Stretch      string
+	Display      string
+	UnicodeRange string
+}
+
+// parseCSSFontFaces extracts @font-face rules from a stylesheet without doing
+// network I/O. Nested @media and @supports blocks are traversed; other at-rules
+// and ordinary style rules are skipped. A nesting limit protects malformed CSS.
+func parseCSSFontFaces(source string) []CSSFontFace {
+	return parseCSSFontFacesNested(source, 0)
+}
+
+func parseCSSFontFacesNested(source string, depth int) []CSSFontFace {
+	if depth > 16 {
+		return nil
+	}
+	var faces []CSSFontFace
+	for len(source) > 0 {
+		open := findCSSBlockStart(source)
+		semicolon := findCSSStatementEnd(source)
+		if semicolon >= 0 && (open < 0 || semicolon < open) {
+			source = source[semicolon+1:]
+			continue
+		}
+		if open < 0 {
+			break
+		}
+		header := trimCSSWhitespace(stripCSSComments(source[:open]))
+		close := findCSSBlockEnd(source, open)
+		if close < 0 {
+			break
+		}
+		body := source[open+1 : close]
+		source = source[close+1:]
+		if !strings.HasPrefix(header, "@") {
+			continue
+		}
+		name, _ := cssAtRuleNameToken(header)
+		switch name {
+		case "font-face":
+			if face, ok := parseCSSFontFace(body); ok {
+				faces = append(faces, face)
+			}
+		case "media", "supports":
+			faces = append(faces, parseCSSFontFacesNested(body, depth+1)...)
+		}
+	}
+	return faces
+}
+
+func parseCSSFontFace(body string) (CSSFontFace, bool) {
+	declarations := parseCSSDeclarations(body)
+	family := strings.TrimSpace(declarations["font-family"].value)
+	if len(family) < 2 || (family[0] != '"' && family[0] != '\\'') || family[len(family)-1] != family[0] {
+		return CSSFontFace{}, false
+	}
+	decoded, ok := decodeCSSString(family[1 : len(family)-1])
+	if !ok || strings.TrimSpace(decoded) == "" {
+		return CSSFontFace{}, false
+	}
+	src := declarations["src"].value
+	if strings.TrimSpace(src) == "" {
+		return CSSFontFace{}, false
+	}
+	face := CSSFontFace{
+		Family: decoded, Sources: parseCSSFontFaceSources(src),
+		Style: descriptorOrDefault(declarations, "font-style", "normal"),
+		Weight: descriptorOrDefault(declarations, "font-weight", "normal"),
+		Stretch: descriptorOrDefault(declarations, "font-stretch", "normal"),
+		Display: descriptorOrDefault(declarations, "font-display", "auto"),
+		UnicodeRange: strings.TrimSpace(declarations["unicode-range"].value),
+	}
+	if len(face.Sources) == 0 {
+		return CSSFontFace{}, false
+	}
+	return face, true
+}
+
+func descriptorOrDefault(declarations map[string]cssDeclaration, name, fallback string) string {
+	if value := strings.TrimSpace(declarations[name].value); value != "" {
+		return value
+	}
+	return fallback
+}
+
+func parseCSSFontFaceSources(value string) []CSSFontFaceSource {
+	var sources []CSSFontFaceSource
+	for _, item := range splitCSS(value, ',') {
+		item = trimCSSWhitespace(item)
+		if item == "" {
+			continue
+		}
+		lower := strings.ToLower(item)
+		if strings.HasPrefix(lower, "local(") && strings.HasSuffix(item, ")") {
+			name := trimCSSWhitespace(item[len("local(") : len(item)-1])
+			if len(name) >= 2 && (name[0] == '"' || name[0] == '\\'') && name[len(name)-1] == name[0] {
+				if decoded, ok := decodeCSSString(name[1 : len(name)-1]); ok && decoded != "" {
+					sources = append(sources, CSSFontFaceSource{Local: decoded})
+				}
+			}
+			continue
+		}
+		urls := parseCSSImageURLs(item)
+		if len(urls) == 0 {
+			continue
+		}
+		format := ""
+		if index := strings.Index(lower, "format("); index >= 0 {
+			rest := trimCSSWhitespace(item[index+len("format("):])
+			if end := strings.IndexByte(rest, ')'); end >= 0 {
+				formatValue := trimCSSWhitespace(rest[:end])
+				if len(formatValue) >= 2 && (formatValue[0] == '"' || formatValue[0] == '\\'') && formatValue[len(formatValue)-1] == formatValue[0] {
+					format, _ = decodeCSSString(formatValue[1 : len(formatValue)-1])
+				} else {
+					format, _ = decodeCSSIdentifier(formatValue)
+				}
+			}
+		}
+		for _, rawURL := range urls {
+			sources = append(sources, CSSFontFaceSource{URL: rawURL, Format: format})
+		}
+	}
+	return sources
 }
