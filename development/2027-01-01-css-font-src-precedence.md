@@ -288,3 +288,14 @@ The regression protects the ordering boundary between CSS face descriptors and p
 
 - [x] Correct the new family-list fallback assertions to remain inside `TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority`; verified the committed function boundaries after the edit.
 - [ ] Local gofmt and focused test feedback are still pending for commits after `5728af0f`.
+
+
+## Invalid unicode-range rejection and descriptor matching test inputs — 2027-01-01
+
+- [x] Read every root `debug*.log`; only `debug.log` exists (blob `ca96069a5a0e73d887c48039227b79bd81c0fc31`). It pulled through `5534eb35d0a513a259d80b735d8e6925f2821634` and ran the focused font-set suite.
+- [x] Confirmed Unicode-range face selection and CSS family-list fallback tests passed. The run exposed that `parseCSSFontFaceDescriptors` discarded an invalid `unicode-range` declaration, causing `parseCSSFontFace` to mistake the rule for an unrestricted face.
+- [x] Reject an explicitly invalid non-empty `unicode-range` while parsing the complete `@font-face` rule, before the generic invalid-descriptor filtering path.
+- [x] Fix the existing registered-face matching test cases to provide the required `FontSize` to `ShapeText`; the previous failures were invalid test inputs, not face-ordering failures.
+- [ ] Run gofmt and the focused Unicode-range / registered descriptor / family fallback tests against this commit. Ignore CI results.
+
+Implementation pending local validation.
