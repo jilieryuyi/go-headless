@@ -9,19 +9,19 @@ import (
 // TextStyle is the computed text-style subset captured for a DOM text node or
 // explicit line-break element. Values remain CSS tokens for later layout.
 type TextStyle struct {
-	FontFamily     string
-	FontSize       string
-	FontWeight     string
-	FontStyle      string
-	FontStretch    string
-	LineHeight     string
-	Color          string
-	WhiteSpace     string
-	TextAlign      string
-	Direction      string
-	TextTransform  string
-	VerticalAlign  string
-	Visibility     string
+	FontFamily    string
+	FontSize      string
+	FontWeight    string
+	FontStyle     string
+	FontStretch   string
+	LineHeight    string
+	Color         string
+	WhiteSpace    string
+	TextAlign     string
+	Direction     string
+	TextTransform string
+	VerticalAlign string
+	Visibility    string
 }
 
 // TextRun is one non-empty DOM text node or an explicit <br> line break in
@@ -32,25 +32,25 @@ type TextRun struct {
 	HardBreak bool
 	// SourceNodeID identifies the DOM text node within the current document
 	// snapshot. SourceStartByte is the byte offset of Text within node.Data.
-	SourceNodeID   int
+	SourceNodeID    int
 	SourceStartByte int
 }
 
 func textStyleFromComputed(style map[string]string) TextStyle {
 	return TextStyle{
-		FontFamily: strings.TrimSpace(style["font-family"]),
-		FontSize: strings.TrimSpace(style["font-size"]),
-		FontWeight: strings.TrimSpace(style["font-weight"]),
-		FontStyle: strings.TrimSpace(style["font-style"]),
-		FontStretch: strings.TrimSpace(style["font-stretch"]),
-		LineHeight: strings.TrimSpace(style["line-height"]),
-		Color: strings.TrimSpace(style["color"]),
-		WhiteSpace: strings.TrimSpace(style["white-space"]),
-		TextAlign: strings.TrimSpace(style["text-align"]),
-		Direction: strings.TrimSpace(style["direction"]),
+		FontFamily:    strings.TrimSpace(style["font-family"]),
+		FontSize:      strings.TrimSpace(style["font-size"]),
+		FontWeight:    strings.TrimSpace(style["font-weight"]),
+		FontStyle:     strings.TrimSpace(style["font-style"]),
+		FontStretch:   strings.TrimSpace(style["font-stretch"]),
+		LineHeight:    strings.TrimSpace(style["line-height"]),
+		Color:         strings.TrimSpace(style["color"]),
+		WhiteSpace:    strings.TrimSpace(style["white-space"]),
+		TextAlign:     strings.TrimSpace(style["text-align"]),
+		Direction:     strings.TrimSpace(style["direction"]),
 		TextTransform: strings.TrimSpace(style["text-transform"]),
 		VerticalAlign: strings.TrimSpace(style["vertical-align"]),
-		Visibility: strings.TrimSpace(style["visibility"]),
+		Visibility:    strings.TrimSpace(style["visibility"]),
 	}
 }
 

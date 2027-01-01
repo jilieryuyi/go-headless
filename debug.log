@@ -6,13 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   042a6e686..7cd34ee63  main       -> origin/main
-Updating 042a6e686..7cd34ee63
+   b51545781..a247214b5  main       -> origin/main
+Updating b51545781..a247214b5
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 12 ++++++++++++
- font_test.go                                    |  3 +++
- text_layout_test.go                             |  8 ++++----
- 3 files changed, 19 insertions(+), 4 deletions(-)
+ css.go                                          |  4 +-
+ development/2027-01-01-browser-sfnt-font-set.md | 21 ++++++
+ font_raster.go                                  | 71 +++++++++++++++++++-
+ font_test.go                                    | 87 +++++++++++++++++++++++++
+ page_pipeline.go                                |  4 +-
+ text_runs.go                                    |  2 +
+ 6 files changed, 184 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -21,7 +24,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.632s
+ok  	github.com/jilieryuyi/go-headless	34.195s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -39,12 +42,22 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetValidatesAndSelectsFallbackFonts|TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
---- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
-=== RUN   TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems
---- PASS: TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go page_pipeline.go text_runs.go css.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesCSSFontStretch|TestCSSFontStretchParsingAndDirectionalMatching|TestTextRunsPreserveComputedFontStretch|TestSFNTFontSetPrefersRequestedItalicFace|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTFontSetHonorsCSSUnicodeRange
+--- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
+=== RUN   TestSFNTFontSetPrefersRequestedItalicFace
+--- PASS: TestSFNTFontSetPrefersRequestedItalicFace (0.00s)
+=== RUN   TestSFNTFontSetMatchesCSSFontStretch
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.00s)
+=== RUN   TestCSSFontStretchParsingAndDirectionalMatching
+--- PASS: TestCSSFontStretchParsingAndDirectionalMatching (0.00s)
+=== RUN   TestTextRunsPreserveComputedFontStretch
+--- PASS: TestTextRunsPreserveComputedFontStretch (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.082s
+ok  	github.com/jilieryuyi/go-headless	0.094s
 
 ===== exit 0 =====

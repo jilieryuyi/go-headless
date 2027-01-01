@@ -79494,7 +79494,6 @@ func TestSFNTFontSetMatchesGenericMonospaceFamily(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontSetMatchesCSSFontStretch(t *testing.T) {
 	regular, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
@@ -79565,7 +79564,6 @@ func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
 		t.Fatalf("expanded request should prefer wider fallback: narrower=%d wider=%d", got, cssFontStretchDistance(250, 300))
 	}
 }
-
 
 func TestTextRunsPreserveComputedFontStretch(t *testing.T) {
 	doc, err := parseDocument(strings.NewReader("<!doctype html><html><body><p style='font-stretch: 75%'>Go</p></body></html>"))
