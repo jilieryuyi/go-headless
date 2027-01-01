@@ -6,14 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   3104558ec..7855f0ae4  main       -> origin/main
-Updating 3104558ec..7855f0ae4
+   6f891671d..47d243dc0  main       -> origin/main
+Updating 6f891671d..47d243dc0
 Fast-forward
- development/2027-01-02-font-stage-4607.md | 28 ++++++++++++++++++++++++++++
- inline_text.go                            | 13 ++++++++++++-
- inline_text_test.go                       | 18 ++++++++++++++++++
- 3 files changed, 58 insertions(+), 1 deletion(-)
- create mode 100644 development/2027-01-02-font-stage-4607.md
+ development/2027-01-02-font-stage-4608.md | 27 ++++++++++++++++++++++++++
+ inline_text.go                            |  3 +++
+ inline_text_test.go                       | 32 +++++++++++++++++++++++++++++++
+ 3 files changed, 62 insertions(+)
+ create mode 100644 development/2027-01-02-font-stage-4608.md
 
 ===== exit 0 =====
 
@@ -102,7 +102,13 @@ Fast-forward
     --- PASS: TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns/hard_break_resets_casing_context (0.00s)
 === RUN   TestFormatTextRunsTextTransformKeepsApostrophesInsideWords
 --- PASS: TestFormatTextRunsTextTransformKeepsApostrophesInsideWords (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.474s
+=== RUN   TestFormatTextRunsAppliesFullWidthTextTransform
+    inline_text_test.go:448: full-width "Go 123!" = []goheadless.InlineTextItem{goheadless.InlineTextItem{Kind:0x0, Text:"Ｇｏ １２３！", Style:goheadless.TextStyle{FontFamily:"", FontSize:"", FontWeight:"", FontStyle:"", FontStretch:"", FontOpticalSizing:"", FontVariationSettings:"", FontKerning:"", LetterSpacing:"", WordSpacing:"", TextIndent:"", LineHeight:"", Color:"", WhiteSpace:"normal", TextAlign:"", TextAlignLast:"", Direction:"", TextTransform:"full-width", VerticalAlign:"", Visibility:""}, AllowSoftWrap:true, SourceRanges:[]goheadless.InlineTextSourceRange(nil)}}, want "Ｇｏ\u3000１２３！"
+--- FAIL: TestFormatTextRunsAppliesFullWidthTextTransform (0.00s)
+=== RUN   TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping
+--- PASS: TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.648s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
