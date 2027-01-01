@@ -117,3 +117,14 @@ go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|Test
 - [ ] Run gofmt and focused CSS stretch, zero/unbounded variable-axis, descriptor ranking, and fallback tests against the latest main commit. Inspect all root `debug*.log` and correlate with the tested source revision. Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending. Production commit: `c4af8b4`; test commits: `7234ffc`, `e185e7c`. The previous log validates commit `135a5f1` only and does not validate these fixes.
+
+
+## Legacy CSS font-stretch parser consistency
+
+- [x] Confirm the legacy single-value cssFontStretchValue parser was the only remaining stretch parser enforcing the obsolete 0 < percentage <= 1000 range.
+- [x] Delegate its accepted single-value syntax and numeric domain to cssFontStretchRangeCoordinates, retaining rejection of descriptor ranges and unitless values.
+- [x] Reuse cssFontStretchCompatibilityValue so zero, fractional, and unbounded values use the same overflow-safe legacy representation as the main parser.
+- [x] Add TestCSSFontStretchValueMatchesNonNegativePercentageDomain to the existing font_test.go, covering zero, fractional, unbounded, named, malformed, and range inputs.
+- [ ] Run gofmt and the focused CSS stretch parser, variable-axis, face-ranking, and fallback tests against the latest main commit; inspect every root debug*.log and correlate the log revision. Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. Production commit: 7879806c67e0b65afd99e064a3ea2495a51e1f2b; regression commit: 46b824e80e419a410db6ca53eb025b70215f6d4d. CI results are ignored.
