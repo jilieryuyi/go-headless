@@ -357,10 +357,8 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		result.Ascent = math.Max(result.Ascent, shaped.Ascent)
 		result.Descent = math.Max(result.Descent, shaped.Descent)
 		result.LineGap = math.Max(result.LineGap, shaped.LineGap)
-		if run.font != s.fonts[0] {
-			for i := range shaped.Clusters {
-				shaped.Clusters[i].Font = run.font
-			}
+		for i := range shaped.Clusters {
+			shaped.Clusters[i].Font = run.font
 		}
 		result.Clusters = append(result.Clusters, shaped.Clusters...)
 	}
