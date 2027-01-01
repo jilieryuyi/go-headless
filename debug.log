@@ -6,24 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   40ffbdb61..90ee8734b  main       -> origin/main
-Updating 40ffbdb61..90ee8734b
+   422bcd707..d6574b159  main       -> origin/main
+Updating 422bcd707..d6574b159
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 24 ++++++++++
- font_raster.go                                  | 64 ++++++++++++-------------
- font_test.go                                    | 15 ++++++
- 3 files changed, 69 insertions(+), 34 deletions(-)
+ development/2027-01-01-browser-sfnt-font-set.md | 9 +++++++++
+ font_raster.go                                  | 2 +-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go =====
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetHonorsCSSUnicodeRange$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_raster.go:689:9: declared and not used: font
-FAIL	github.com/jilieryuyi/go-headless [build failed]
+=== RUN   TestSFNTFontSetHonorsCSSUnicodeRange
+    font_test.go:79135: extended font set lost CSS unicode-range metadata: []goheadless.sfntFaceInfo{goheadless.sfntFaceInfo{family:"Range Face", subfamily:"Regular", genericFamily:"sans-serif", weight:400, style:"normal", unicodeRanges:[]goheadless.sfntUnicodeRange(nil)}, goheadless.sfntFaceInfo{family:"Fallback Face", subfamily:"Book", genericFamily:"", weight:400, style:"normal", unicodeRanges:[]goheadless.sfntUnicodeRange(nil)}}
+--- FAIL: TestSFNTFontSetHonorsCSSUnicodeRange (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.068s
 FAIL
 
 ===== exit 1 =====
