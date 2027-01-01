@@ -18,7 +18,7 @@ Already up to date.
     font_test.go:80494: isSFNTGraphemeExtend(U+E0020) = true, want false
     font_test.go:80500: isSFNTGraphemeExtendForGB11(U+E0020) = true, want false
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	33.773s
+FAIL	github.com/jilieryuyi/go-headless	34.604s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
