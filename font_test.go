@@ -81605,3 +81605,45 @@ func TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors(t *testing.T) {
 		})
 	}
 }
+
+func TestSFNTFontSetHonorsCSSFontFamilyListPriority(t *testing.T) {
+	fonts := make([]*FontContainer, 0, 3)
+	for _, data := range [][]byte{goregular.TTF, goitalic.TTF, gobold.TTF} {
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fonts = append(fonts, font)
+	}
+	set, err := NewSFNTFontSet(fonts...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set.faces[0].family = "Fallback Sans"
+	set.faces[1].family = "Preferred, Serif"
+	set.faces[2].family = "Last Resort"
+
+	for _, tc := range []struct {
+		name       string
+		familyList string
+		want       int
+	}{
+		{name: "later family beats earlier registered fallback", familyList: "'Missing Family', 'Preferred, Serif', 'Fallback Sans'", want: 1},
+		{name: "first available family wins", familyList: "'Fallback Sans', 'Preferred, Serif'", want: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			style := TextStyle{FontFamily: tc.familyList, FontSize: "16px"}
+			order := set.fontsForStyle(style)
+			if len(order) != len(fonts) || order[0] != tc.want {
+				t.Fatalf("fontsForStyle(%q) = %v, want face %d first", tc.familyList, order, tc.want)
+			}
+			shaped, err := set.ShapeText("A", style)
+			if err != nil {
+				t.Fatalf("ShapeText(%q): %v", tc.familyList, err)
+			}
+			if len(shaped.Clusters) != 1 || shaped.Clusters[0].Font != fonts[tc.want] {
+				t.Fatalf("ShapeText(%q) selected clusters %+v, want face %d", tc.familyList, shaped.Clusters, tc.want)
+			}
+		})
+	}
+}

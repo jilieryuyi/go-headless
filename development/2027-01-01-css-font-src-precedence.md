@@ -157,3 +157,14 @@ The user's automated local commit produced commit `17998d0eb541d924646d8c95b80f1
 - [ ] Run gofmt and the focused registered-descriptor plus existing SFNT family/style/weight/stretch tests locally against this commit.
 
 The regression uses four distinct SFNT fixtures registered under one CSS family. It checks normal, italic, bold, and condensed requests independently, ensuring that descriptor matching is exercised end-to-end rather than only checking descriptor storage.
+
+
+## Font matching test coverage follow-up — 2027-01-01
+
+- [x] Read root `debug.log` (blob `99fd97f9d20653ab6c81911e43494153cd8a9d77`): it pulled `47dc905136f5b35dca9ed3f913347faae5fffd8a`; gofmt passed and the selected weight/stretch/static-style tests passed.
+- [x] Identify that the submitted selector used `TestSFNTFontSet.` instead of `TestSFNTFontSet.*`; the new `TestSFNTFontSetMatchesRegisteredCSSFaceDescriptors` did not run and remains unverified.
+- [x] Review existing family-list parsing and matching coverage. Parsing of quoted/escaped commas and whitespace normalization already has focused tests, but family-list priority had no direct assertion that the actual shaped face follows CSS family-list order.
+- [x] Add `TestSFNTFontSetHonorsCSSFontFamilyListPriority` to the existing `font_test.go`. It verifies missing-family skipping, declared family priority over registration order, quoted family names containing commas, and actual `ShapeText` face selection.
+- [ ] Run the registered-descriptor, family-list-priority, and related SFNT family/style/weight/stretch tests with an explicit selector that ends in `.*`.
+
+No production matching logic was changed: this step adds end-to-end regression coverage around the existing family-order behavior while keeping the previously omitted descriptor test explicitly pending.
