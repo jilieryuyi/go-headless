@@ -1,8 +1,8 @@
 package goheadless
 
 import (
-	"encoding/binary"
 	"context"
+	"encoding/binary"
 	"fmt"
 	"net/url"
 	"reflect"

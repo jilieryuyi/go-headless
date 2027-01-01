@@ -6,22 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   594503886..2bbca11bd  main       -> origin/main
-Updating 594503886..2bbca11bd
+   ef26d3771..c3ec6bdeb  main       -> origin/main
+Updating ef26d3771..c3ec6bdeb
 Fast-forward
- css.go                                    |  7 ++--
- css_test.go                               | 58 +++++++++++++++++++++++++++++++
- development/2027-01-02-font-stage-4588.md | 34 ++++++++++++++++++
- development/2027-01-02-font-stage-4589.md | 21 +++++++++++
- development/2027-01-02-font-stage-4590.md | 21 +++++++++++
- font_gpos.go                              | 15 +++++++-
- font_raster.go                            |  6 +++-
- font_shaper.go                            | 48 +++++++++++++++++++++++--
- font_test.go                              | 40 +++++++++++++++++++++
- text_runs.go                              |  2 ++
- 10 files changed, 246 insertions(+), 6 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4589.md
- create mode 100644 development/2027-01-02-font-stage-4590.md
+ css_test.go                               |  1 +
+ development/2027-01-02-font-stage-4590.md | 13 +++++++++++++
+ font_shaper.go                            |  3 ++-
+ 3 files changed, 16 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -30,19 +21,19 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestAutomaticOpticalSizingCoordinates|TestSFNTShaper.|TestComputedFontKerningInheritanceAndValidation|TestOpenTypeGPOS.|TestFontVariation.|TestVariableFont.)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_shaper.go:57:26: undefined: err
-.\font_shaper.go:58:5: undefined: err
-.\font_shaper.go:59:24: undefined: err
-.\css_test.go:33137:2: undefined: binary
-.\css_test.go:33138:2: undefined: binary
-.\css_test.go:33139:2: undefined: binary
-.\css_test.go:33140:2: undefined: binary
-.\css_test.go:33141:2: undefined: binary
-.\css_test.go:33143:2: undefined: binary
-.\css_test.go:33144:2: undefined: binary
-.\css_test.go:33144:2: too many errors
-FAIL	github.com/jilieryuyi/go-headless [build failed]
+=== RUN   TestComputedFontKerningInheritanceAndValidation
+--- PASS: TestComputedFontKerningInheritanceAndValidation (0.00s)
+=== RUN   TestAutomaticOpticalSizingCoordinates
+=== RUN   TestAutomaticOpticalSizingCoordinates/automatic_uses_computed_font_size
+=== RUN   TestAutomaticOpticalSizingCoordinates/none_leaves_axis_at_font_default
+=== RUN   TestAutomaticOpticalSizingCoordinates/explicit_opsz_wins
+    css_test.go:33174: input coordinate map unexpectedly changed
+--- FAIL: TestAutomaticOpticalSizingCoordinates (0.00s)
+    --- PASS: TestAutomaticOpticalSizingCoordinates/automatic_uses_computed_font_size (0.00s)
+    --- PASS: TestAutomaticOpticalSizingCoordinates/none_leaves_axis_at_font_default (0.00s)
+    --- FAIL: TestAutomaticOpticalSizingCoordinates/explicit_opsz_wins (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.724s
 FAIL
 
 ===== exit 1 =====
