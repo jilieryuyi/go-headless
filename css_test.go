@@ -32947,7 +32947,7 @@ func TestCSSFontFaceInvalidMatchingDescriptorsUseInitialValues(t *testing.T) {
 		src: url("face.ttf");
 		font-style: oblique 120deg;
 		font-weight: 900 400;
-		font-stretch: 0%;`)
+		font-stretch: 0;`)
 	if !ok {
 		t.Fatal("invalid optional matching descriptors should not discard an otherwise valid @font-face")
 	}
