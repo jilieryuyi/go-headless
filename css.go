@@ -8043,6 +8043,58 @@ func descriptorOrDefault(declarations map[string]string, name, fallback string) 
 	return fallback
 }
 
+// cssFontFaceFormatHint resolves the format() hint list for one src candidate.
+// CSS permits a comma-separated list of formats; the candidate is usable when
+// at least one listed format is supported by this SFNT decoder.
+func cssFontFaceFormatHint(item, lower string) string {
+	index := strings.Index(lower, "format(")
+	if index < 0 {
+		return ""
+	}
+	rest := trimCSSWhitespace(item[index+len("format("):])
+	end := strings.IndexByte(rest, ')')
+	if end < 0 {
+		return "unsupported"
+	}
+	hints := splitCSS(rest[:end], ',')
+	if len(hints) == 0 {
+		return "unsupported"
+	}
+	first := ""
+	for _, hint := range hints {
+		hint = trimCSSWhitespace(hint)
+		if hint == "" {
+			return "unsupported"
+		}
+		var format string
+		if len(hint) >= 2 && (hint[0] == '"' || hint[0] == '\'') && hint[len(hint)-1] == hint[0] {
+			decoded, ok := decodeCSSString(hint[1 : len(hint)-1])
+			if !ok {
+				return "unsupported"
+			}
+			format = decoded
+		} else {
+			decoded, ok := decodeCSSIdentifier(hint)
+			if !ok {
+				return "unsupported"
+			}
+			format = decoded
+		}
+		format = strings.ToLower(strings.TrimSpace(format))
+		if format == "" {
+			return "unsupported"
+		}
+		if first == "" {
+			first = format
+		}
+		switch format {
+		case "truetype", "opentype", "sfnt":
+			return format
+		}
+	}
+	return first
+}
+
 func parseCSSFontFaceSources(value string) []CSSFontFaceSource {
 	var sources []CSSFontFaceSource
 	for _, item := range splitCSS(value, ',') {
@@ -8064,18 +8116,7 @@ func parseCSSFontFaceSources(value string) []CSSFontFaceSource {
 		if len(urls) == 0 {
 			continue
 		}
-		format := ""
-		if index := strings.Index(lower, "format("); index >= 0 {
-			rest := trimCSSWhitespace(item[index+len("format("):])
-			if end := strings.IndexByte(rest, ')'); end >= 0 {
-				formatValue := trimCSSWhitespace(rest[:end])
-				if len(formatValue) >= 2 && (formatValue[0] == '"' || formatValue[0] == '\'') && formatValue[len(formatValue)-1] == formatValue[0] {
-					format, _ = decodeCSSString(formatValue[1 : len(formatValue)-1])
-				} else {
-					format, _ = decodeCSSIdentifier(formatValue)
-				}
-			}
-		}
+		format := cssFontFaceFormatHint(item, lower)
 		for _, rawURL := range urls {
 			sources = append(sources, CSSFontFaceSource{URL: rawURL, Format: format})
 		}
