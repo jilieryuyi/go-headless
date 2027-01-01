@@ -6,16 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   48c63b862..b2a17c27b  main       -> origin/main
-Updating 48c63b862..b2a17c27b
+   21188ea55..93178bd7b  main       -> origin/main
+Updating 21188ea55..93178bd7b
 Fast-forward
- .../2027-01-01-font-registration-shaper-config.md  |  8 +++--
- font_test.go                                       | 37 ++++++++++++++++++++--
- 2 files changed, 40 insertions(+), 5 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w text_metrics.go font_raster.go font_test.go =====
+ .../2027-01-01-font-registration-shaper-config.md        |  5 ++++-
+ font_test.go                                             | 16 ++++++++++++++++
+ 2 files changed, 20 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -24,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.792s
+ok  	github.com/jilieryuyi/go-headless	33.971s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -42,7 +38,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontRegistrationPreservesConfiguredShaper|TestSFNTFontSet.*|TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines|TestSFNTFontStretchDrivesVariableWidthAxis|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines|TestSFNTFontRegistrationPreservesConfiguredShaper|TestSFNTFontSet.*|TestSFNTFontStretchDrivesVariableWidthAxis|TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
 --- PASS: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
 === RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
@@ -50,7 +46,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.00s)
 === RUN   TestSFNTFontSetValidatesAndSelectsFallbackFonts
---- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.01s)
+--- PASS: TestSFNTFontSetValidatesAndSelectsFallbackFonts (0.00s)
 === RUN   TestSFNTFontSetMixedScriptFallbackPreservesClusterFont
 --- PASS: TestSFNTFontSetMixedScriptFallbackPreservesClusterFont (0.01s)
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
@@ -64,14 +60,14 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTFontSetMatchesGenericMonospaceFamily
 --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontStretch
---- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.01s)
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontWeightRanges
---- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.01s)
+--- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.00s)
 === RUN   TestSFNTFontStretchDrivesVariableWidthAxis
 --- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
 === RUN   TestSFNTFontRegistrationPreservesConfiguredShaper
 --- PASS: TestSFNTFontRegistrationPreservesConfiguredShaper (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.215s
+ok  	github.com/jilieryuyi/go-headless	0.100s
 
 ===== exit 0 =====
