@@ -47,3 +47,13 @@ go test -p 1 . -run '^(TestSFNTFontSetMatchesVariableWeightAndStretchRanges|Test
 gofmt -w font_raster.go font_test.go
 go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle)$' -count=1 -v -timeout=180s
 ```
+
+## Fractional CSS font-stretch for variable wdth axes
+
+- [x] Preserve fractional CSS font-stretch percentages when computing the OpenType `wdth` coordinate; retain integer width classes for face ranking.
+- [x] Keep named stretch keywords mapped to their exact CSS percentages, including half-percentage values.
+- [x] Add `TestCSSFontStretchCoordinatePreservesFractionalValues` to the existing `font_test.go`.
+- [ ] Run gofmt and focused fractional stretch, variable-axis, and font fallback tests against the latest main commit.
+- [ ] Inspect every root `debug*.log` file and correlate the next test result with the exact source commit.
+
+**Status:** IMPLEMENTED; local validation pending. The previous root `debug.log` validates the fractional-weight increment at its parent source revision, but does not validate this fractional-stretch change. Ignore CI results.
