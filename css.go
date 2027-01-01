@@ -8067,7 +8067,7 @@ func cssFontFaceFunctionArgument(item, function string) (string, bool) {
 			i++
 			continue
 		}
-		if ch == '"' || ch == '\\'' {
+		if ch == '"' || ch == '\'' {
 			quote = ch
 			continue
 		}

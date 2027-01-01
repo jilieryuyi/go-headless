@@ -542,3 +542,22 @@ Reference: CSS Fonts Module Level 4, “Selecting items in the src” (unsupport
 **Status:** URL/descriptor token-boundary fix and regression committed; local validation pending. No new dependency or test file.
 
 **Commits:** `df8ea588aee18cc507089b6ec659f6112f616d54` (scanner and parser integration); `9b3df4578a91e88c3811b00831b77e9eb361ae9d` (escape literal correction); `2de77c7a8da0ba24eff2c02d6057b14a33327d84` (regression).
+
+
+## Repair malformed quote escape in CSS font-face scanner — 2027-01-01
+
+- [x] Inspect every repository-root test log: only `debug.log` exists (Blob SHA `a062aef5a6f3d79b039abc8aa76f1886d9a6ee4b`). It pulled through `8d3946c3217e2d0b3306a3fd003fbc41ccf25403`; `gofmt -w css.go font_test.go` exited 2 and the focused CSS font-face tests exited 1 at compile time.
+- [x] Locate the malformed single-quote rune literal in `cssFontFaceFunctionArgument`: the source contained two backslashes before the quote, terminating the rune literal incorrectly.
+- [x] Correct the literal to the valid Go escaped-single-quote form. Existing `TestCSSFontFaceHintsIgnoreFunctionLikeURLText` already exercises URL text, nested function scanning, and actual descriptors; retain the module's existing test file.
+- [ ] Run gofmt on `css.go` and `font_test.go`.
+- [ ] Run focused CSS @font-face format/tech/source-scanner and SFNT face-registration tests against this exact commit.
+- [ ] Inspect all repository-root `debug.log` and `debug*.log` files, record each Blob SHA and test/commit correspondence, and update this status. Ignore CI results.
+
+**Status:** Production compile defect corrected in source; local validation pending. No new test file or dependency.
+
+**Next focused command:**
+
+```bash
+gofmt -w css.go font_test.go
+go test -p 1 . -run '^(TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat|TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements|TestCSSFontFaceHintsIgnoreFunctionLikeURLText|TestSFNTFontSetRegistersCSSFontFaceAliases|TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL)$' -count=1 -v -timeout=180s
+```
