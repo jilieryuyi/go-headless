@@ -313,6 +313,7 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 	if base != nil {
 		baseCount = len(base.fonts)
 		copy(set.faces, base.faces)
+		set.shaper = base.shaper
 	}
 	for i, registration := range registrations {
 		face := &set.faces[baseCount+i]
@@ -354,6 +355,7 @@ func applySFNTFontRegistrations(config *RenderConfig, registrations []sfntFontRe
 			if err != nil {
 				return err
 			}
+			base.shaper = shaper
 		}
 	case nil:
 		if config.TextRasterizer != nil {
@@ -384,8 +386,9 @@ func applySFNTFontRegistrations(config *RenderConfig, registrations []sfntFontRe
 }
 
 type SFNTFontSet struct {
-	fonts []*FontContainer
-	faces []sfntFaceInfo
+	fonts  []*FontContainer
+	faces  []sfntFaceInfo
+	shaper SFNTShaper
 }
 
 // NewSFNTFontSet validates and copies an ordered list of fallback fonts.
@@ -553,7 +556,14 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		return ShapedText{}, errors.New("goheadless: invalid UTF-8 text")
 	}
 	if text == "" {
-		return (SFNTShaper{Font: s.fonts[0]}).ShapeText(text, style)
+		shaper := s.shaper
+		shaper.Font = s.fonts[0]
+		coordinates, err := sfntVariationCoordinatesForStyle(shaper.Font, style, shaper.VariationCoordinates)
+		if err != nil {
+			return ShapedText{}, err
+		}
+		shaper.VariationCoordinates = coordinates
+		return shaper.ShapeText(text, style)
 	}
 	graphemes := splitSFNTGraphemeClusters(text)
 	orderedFaces := s.fontsForStyle(style)
@@ -580,11 +590,14 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 	}
 	var result ShapedText
 	for _, run := range runs {
-		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(run.font, style, nil)
+		shaper := s.shaper
+		shaper.Font = run.font
+		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(run.font, style, shaper.VariationCoordinates)
 		if coordinateErr != nil {
 			return ShapedText{}, coordinateErr
 		}
-		shaped, err := (SFNTShaper{Font: run.font, VariationCoordinates: coordinates}).ShapeText(run.text.String(), style)
+		shaper.VariationCoordinates = coordinates
+		shaped, err := shaper.ShapeText(run.text.String(), style)
 		if err != nil {
 			return ShapedText{}, err
 		}
