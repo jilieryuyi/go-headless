@@ -50,6 +50,7 @@ Correction commit: `18d22670c9b1fbcfd4fcb0c51dab17e85bc1c1de`.
 - [x] Skip a later URL when all active @font-face rules referencing it already have a successfully decoded source.
 - [x] Preserve a shared URL when it is still needed by another unresolved face.
 - [x] Add focused coverage to the existing `page_pipeline_test.go`.
+- [x] Review helper documentation placement and remove an unused loop index before local validation.
 - [ ] Run gofmt and focused font-face tests locally; validation pending.
 
 Implementation detail: font requests remain in stylesheet/source order and are still recorded in navigation discovery. The loader now calls the existing bounded `fetchResource` boundary one candidate at a time, retaining existing per-resource and aggregate budget enforcement, cancellation checks, observer notifications, and non-fatal fetch/parse errors.
