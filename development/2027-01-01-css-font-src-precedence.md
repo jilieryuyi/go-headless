@@ -435,3 +435,16 @@ gofmt -w font_test.go
 ```bash
 go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags|TestSFNTGraphemeFallbackKeepsCombiningAndJoinSequences|TestSFNTGraphemeFallbackBreaksAroundControls|TestSFNTGraphemeFallbackRestrictsZWJJoiningToExtendedPictographic|TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ|TestSFNTGraphemeFallbackPairsRegionalIndicatorsAndSeparatesNextPair|TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend)$' -count=1 -v -timeout=180s
 ```
+
+
+## Variable-font CSS style fallback axes — 2027-01-01
+
+- [x] Inspect CSS style matching and variable-axis instantiation together; confirm the matcher can select an oblique-only variable face for an italic request and an italic-only face for an oblique request.
+- [x] Fix style-coordinate derivation so an italic request uses the slnt axis at CSS's default 14deg when no ital axis exists, and an oblique request uses ital=1 when no slnt axis exists.
+- [x] Preserve explicit `ital` and `slnt` coordinates as higher priority than CSS-derived fallback values.
+- [x] Extend the existing `TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes` in `font_test.go`; no new test file or dependency.
+- [ ] Run gofmt and the focused variable-font style-axis test locally against the latest main commit; inspect all root `debug.log` and `debug*.log` files and correlate the test run to the exact commit. Ignore CI results.
+
+**Status:** Production fix and focused regression committed; local validation pending.
+
+**Commits:** `80b8c258a7e33c1f799a37cbfb6fcc8fd6e2c877` (production); `ad36f9bccbc3b343febd06ad6483e295c0dd5df6` (regression).
