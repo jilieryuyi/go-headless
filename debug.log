@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   272431d45..7de7c1acf  main       -> origin/main
-Updating 272431d45..7de7c1acf
+   359b0fde2..3fec4b8b9  main       -> origin/main
+Updating 359b0fde2..3fec4b8b9
 Fast-forward
- css.go                                            | 12 ++++++------
- development/2027-01-01-css-font-src-precedence.md | 11 +++++++++++
- 2 files changed, 17 insertions(+), 6 deletions(-)
+ css.go                                            | 17 +++++++++++++++++
+ development/2027-01-01-css-font-src-precedence.md | 15 +++++++++++++++
+ page_pipeline_test.go                             |  6 +++++-
+ 3 files changed, 37 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -36,13 +37,15 @@ Fast-forward
 === RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/hyphenated_identifiers
 === RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/escaped_literal_space
 === RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/hex_escaped_space
+=== RUN   TestCSSFontFaceAcceptsUnquotedFamilyNames/escaped_quote
 --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames (0.00s)
     --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/single_identifier (0.00s)
     --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/multiple_identifiers (0.00s)
     --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/hyphenated_identifiers (0.00s)
     --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/escaped_literal_space (0.00s)
     --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/hex_escaped_space (0.00s)
+    --- PASS: TestCSSFontFaceAcceptsUnquotedFamilyNames/escaped_quote (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.955s
+ok  	github.com/jilieryuyi/go-headless	1.352s
 
 ===== exit 0 =====
