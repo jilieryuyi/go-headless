@@ -82750,6 +82750,68 @@ func TestFontContainerNamesSkipsUnsupportedWindowsEncodings(t *testing.T) {
 	}
 }
 
+func TestFontContainerNamesSelectionIsIndependentOfRecordOrder(t *testing.T) {
+	build := func(records []struct {
+		platform, encoding, language uint16
+		value string
+	}) *FontContainer {
+		const recordSize = 12
+		stringOffset := 6 + len(records)*recordSize
+		table := make([]byte, stringOffset)
+		binary.BigEndian.PutUint16(table[2:4], uint16(len(records)))
+		binary.BigEndian.PutUint16(table[4:6], uint16(stringOffset))
+		storage := make([]byte, 0)
+		for i, item := range records {
+			record := table[6+i*recordSize : 6+(i+1)*recordSize]
+			binary.BigEndian.PutUint16(record[0:2], item.platform)
+			binary.BigEndian.PutUint16(record[2:4], item.encoding)
+			binary.BigEndian.PutUint16(record[4:6], item.language)
+			binary.BigEndian.PutUint16(record[6:8], 1)
+			encoded := make([]byte, 0, len(item.value)*2)
+			for _, char := range item.value { encoded = append(encoded, byte(char>>8), byte(char)) }
+			binary.BigEndian.PutUint16(record[8:10], uint16(len(encoded)))
+			binary.BigEndian.PutUint16(record[10:12], uint16(len(storage)))
+			storage = append(storage, encoded...)
+		}
+		table = append(table, storage...)
+		data := make([]byte, 28+len(table))
+		copy(data[:4], "\x00\x01\x00\x00")
+		binary.BigEndian.PutUint16(data[4:6], 1)
+		copy(data[12:16], "name")
+		binary.BigEndian.PutUint32(data[20:24], 28)
+		binary.BigEndian.PutUint32(data[24:28], uint32(len(table)))
+		copy(data[28:], table)
+		font, err := ParseFontContainer(data)
+		if err != nil { t.Fatalf("ParseFontContainer: %v", err) }
+		return font
+	}
+	records := []struct {
+		platform, encoding, language uint16
+		value string
+	}{
+		{3, 10, 0x0409, "Zulu UCS4"},
+		{3, 1, 0x0409, "Alpha BMP"},
+		{3, 1, 0x0409, "Zulu BMP"},
+		{3, 1, 0x0809, "British"},
+	}
+	for _, reverse := range []bool{false, true} {
+		ordered := append([]struct {
+			platform, encoding, language uint16
+			value string
+		}(nil), records...)
+		if reverse {
+			for left, right := 0, len(ordered)-1; left < right; left, right = left+1, right-1 {
+				ordered[left], ordered[right] = ordered[right], ordered[left]
+			}
+		}
+		names, err := build(ordered).Names()
+		if err != nil { t.Fatalf("Names(reverse=%v): %v", reverse, err) }
+		if names.Family != "Alpha BMP" {
+			t.Fatalf("Names(reverse=%v).Family = %q, want Alpha BMP", reverse, names.Family)
+		}
+	}
+}
+
 func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
 	tests := []struct {
 		name         string
