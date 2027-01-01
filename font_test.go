@@ -82987,3 +82987,54 @@ func TestFontNameLanguagePreferenceRecognizesEnglishLocales(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFontContainerNamesDecodesMacintoshEastAsianEncodings(t *testing.T) {
+	cases := []struct {
+		name     string
+		encoding uint16
+		language uint16
+		value    []byte
+		want     string
+	}{
+		{name: "Japanese", encoding: 1, language: 11, value: []byte{0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea}, want: "日本語"},
+		{name: "Traditional Chinese", encoding: 2, language: 19, value: []byte{0xa4, 0xa4, 0xa4, 0xe5}, want: "中文"},
+		{name: "Korean", encoding: 3, language: 23, value: []byte{0xc7, 0xd1, 0xb1, 0xdb}, want: "한글"},
+		{name: "Simplified Chinese", encoding: 25, language: 33, value: []byte{0xd6, 0xd0, 0xce, 0xc4}, want: "中文"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			const recordSize = 12
+			stringOffset := 6 + recordSize
+			nameTable := make([]byte, stringOffset)
+			binary.BigEndian.PutUint16(nameTable[2:4], 1)
+			binary.BigEndian.PutUint16(nameTable[4:6], uint16(stringOffset))
+			record := nameTable[6:18]
+			binary.BigEndian.PutUint16(record[0:2], 1)
+			binary.BigEndian.PutUint16(record[2:4], tc.encoding)
+			binary.BigEndian.PutUint16(record[4:6], tc.language)
+			binary.BigEndian.PutUint16(record[6:8], 1)
+			binary.BigEndian.PutUint16(record[8:10], uint16(len(tc.value)))
+			nameTable = append(nameTable, tc.value...)
+
+			fontData := make([]byte, 28+len(nameTable))
+			copy(fontData[:4], "\\x00\\x01\\x00\\x00")
+			binary.BigEndian.PutUint16(fontData[4:6], 1)
+			copy(fontData[12:16], "name")
+			binary.BigEndian.PutUint32(fontData[20:24], 28)
+			binary.BigEndian.PutUint32(fontData[24:28], uint32(len(nameTable)))
+			copy(fontData[28:], nameTable)
+			font, err := ParseFontContainer(fontData)
+			if err != nil {
+				t.Fatalf("ParseFontContainer: %v", err)
+			}
+			names, err := font.Names()
+			if err != nil {
+				t.Fatalf("Names: %v", err)
+			}
+			if names.Family != tc.want {
+				t.Fatalf("family = %q, want %q", names.Family, tc.want)
+			}
+		})
+	}
+}
