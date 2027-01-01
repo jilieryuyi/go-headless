@@ -240,3 +240,14 @@ Implementation commits:
 - `bf1648bc755d88bbf6873aab7ef76f7a53c2ba46` — correct test fixture escaping to represent one CSS escape.
 
 **Status:** Implemented; local validation pending.
+
+
+## CSS escaped family parser compile correction — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob `94122fdc0311669d8944b67cd67a292b70d5a5d7`). It pulled through `2bae0d069ca84b17897ef561f6b93ac6178d0fa7`; gofmt failed on over-escaped Go rune literals in the CSS identifier scanner, and the focused test command failed at compile time.
+- [x] Correct the Go rune literals for backslash, newline, carriage return, and form feed in `parseCSSFontFaceFamilyName` and `validCSSFontFamilyIdentifier`.
+- [ ] Run gofmt and the focused @font-face parser tests locally against the correction commit.
+
+Correction commit: `1da820372b934c1e9ee59c4a0f0f1eeea9fe87e3`.
+
+**Status:** Compile fix committed; local validation pending. The root log's test command did not execute tests because package compilation failed. CI results are ignored.
