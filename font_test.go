@@ -82606,6 +82606,18 @@ func TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag(t *test
 	if names.Subfamily != "Regular" {
 		t.Errorf("typographic subfamily = %q, want en-US name ID 17 %q", names.Subfamily, "Regular")
 	}
+
+	// A lone UTF-16 surrogate is not a Unicode scalar value and must not be
+	// silently replaced with U+FFFD before the BCP 47 parser sees the tag.
+	malformed := append([]byte(nil), fontData...)
+	binary.BigEndian.PutUint16(malformed[28+stringOffset:], 0xd800)
+	malformedFont, err := ParseFontContainer(malformed)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(malformed language tag): %v", err)
+	}
+	if _, err := malformedFont.Names(); err == nil {
+		t.Fatal("accepted name language tag containing an unpaired UTF-16 surrogate")
+	}
 }
 
 func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
