@@ -89,7 +89,8 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		}
 	}
 
-	for _, run := range runs {
+	for runIndex, run := range runs {
+		contextText, contextOffset := inlineTextRunContext(runs, runIndex)
 		sourceNodeID := run.SourceNodeID
 		trackSource := sourceNodeID > 0
 		mode := run.Style.WhiteSpace
@@ -192,7 +193,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				continue
 			}
 			flushSpace()
-			transformed := transformInlineTextRuneAt(run.Text, offset, r, run.Style.TextTransform, &capitalizeNext)
+			transformed := transformInlineTextRuneAt(contextText, contextOffset+offset, r, run.Style.TextTransform, &capitalizeNext)
 			if trackSource {
 				source.TextStartByte = 0
 				source.TextEndByte = len(transformed)
@@ -215,6 +216,31 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 
 func isCSSInlineWhitespace(r rune) bool {
 	return r == ' ' || r == '\t' || r == '\n' || r == '\r' || r == '\f'
+}
+
+
+// inlineTextRunContext joins text runs in the same hard-break-delimited inline
+// segment so contextual Unicode casing can see characters across DOM nodes.
+// It returns the current run's byte offset within that logical segment.
+func inlineTextRunContext(runs []TextRun, current int) (string, int) {
+	start, end := current, current
+	for start > 0 && !runs[start-1].HardBreak {
+		start--
+	}
+	for end+1 < len(runs) && !runs[end].HardBreak && !runs[end+1].HardBreak {
+		end++
+	}
+	var b strings.Builder
+	offset := 0
+	for i := start; i <= end; i++ {
+		if i == current {
+			offset = b.Len()
+		}
+		if !runs[i].HardBreak {
+			b.WriteString(runs[i].Text)
+		}
+	}
+	return b.String(), offset
 }
 
 // transformInlineTextRuneAt applies the supported Unicode-aware CSS

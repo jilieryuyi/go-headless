@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -299,5 +300,40 @@ func TestFormatTextRunsLowercaseUsesContextSensitiveFinalSigma(t *testing.T) {
 		if len(got) != 1 || got[0].Text != tt.want {
 			t.Errorf("lowercase %q = %#v, want %q", tt.input, got, tt.want)
 		}
+	}
+}
+
+func TestFormatTextRunsLowercaseFinalSigmaAcrossAdjacentDOMRuns(t *testing.T) {
+	style := TextStyle{WhiteSpace: "normal", TextTransform: "lowercase"}
+	for _, tt := range []struct {
+		name string
+		runs []TextRun
+		want string
+	}{
+		{
+			name: "sigma split from preceding cased character",
+			runs: []TextRun{{Text: "Ο", Style: style}, {Text: "Σ", Style: style}},
+			want: "ος",
+		},
+		{
+			name: "sigma split from following cased character",
+			runs: []TextRun{{Text: "Ο", Style: style}, {Text: "Σ", Style: style}, {Text: "Α", Style: style}},
+			want: "οσα",
+		},
+		{
+			name: "hard break resets casing context",
+			runs: []TextRun{{Text: "Ο", Style: style}, {Style: style, HardBreak: true}, {Text: "Σ", Style: style}},
+			want: "οσ",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var got strings.Builder
+			for _, item := range FormatTextRuns(tt.runs) {
+				got.WriteString(item.Text)
+			}
+			if got.String() != tt.want {
+				t.Fatalf("formatted text = %q, want %q", got.String(), tt.want)
+			}
+		})
 	}
 }
