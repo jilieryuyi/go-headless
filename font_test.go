@@ -79514,6 +79514,7 @@ func TestCSSFontStyleDescriptorParsingAndAngleMatching(t *testing.T) {
 		want      int
 	}{
 		{requested: "oblique 12deg", available: "oblique", min: 10, max: 20, want: 0},
+		{requested: "oblique -10deg 15deg", available: "oblique", min: 10, max: 20, want: 0},
 		{requested: "oblique 25deg", available: "oblique", min: 10, max: 20, want: 5001},
 		{requested: "italic", available: "italic", want: 0},
 		{requested: "italic", available: "oblique", min: 10, max: 20, want: 1000},
