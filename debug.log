@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   9b820c5dd..a9ee1b494  main       -> origin/main
-Updating 9b820c5dd..a9ee1b494
+   49dc2f634..60b61abbf  main       -> origin/main
+Updating 49dc2f634..60b61abbf
 Fast-forward
- development/2027-01-02-font-stage-4591.md |  5 +++--
- font_test.go                              | 27 +++++++++++++++++++++++++--
- 2 files changed, 28 insertions(+), 4 deletions(-)
+ development/2027-01-02-font-stage-4591.md | 17 +++++++++++----
+ font_test.go                              | 35 +++++++++++++++++++++++--------
+ 2 files changed, 39 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	40.892s
+ok  	github.com/jilieryuyi/go-headless	42.437s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -38,7 +38,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontStretchDrivesVariableWidthAxis|TestAutomaticOpticalSizingCoordinates|TestSFNTShaper.|TestComputedFontKerningInheritanceAndValidation|TestOpenTypeGPOS.|TestFontVariation.|TestVariableFont.)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace|TestSFNTFontStretchDrivesVariableWidthAxis|TestAutomaticOpticalSizingCoordinates|TestSFNTShaper.|TestComputedFontKerningInheritanceAndValidation|TestOpenTypeGPOS.|TestFontVariation.|TestVariableFont.)$' -count=1 -v -timeout=180s =====
 === RUN   TestComputedFontKerningInheritanceAndValidation
 --- PASS: TestComputedFontKerningInheritanceAndValidation (0.00s)
 === RUN   TestAutomaticOpticalSizingCoordinates
@@ -53,7 +53,9 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
     --- PASS: TestAutomaticOpticalSizingCoordinates/explicit_opsz_wins (0.00s)
 === RUN   TestSFNTFontStretchDrivesVariableWidthAxis
 --- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
+=== RUN   TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace
+--- PASS: TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.480s
+ok  	github.com/jilieryuyi/go-headless	0.744s
 
 ===== exit 0 =====
