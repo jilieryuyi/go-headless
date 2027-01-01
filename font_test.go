@@ -79899,6 +79899,18 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 	if got := set.localFont("missing-font-name"); got != nil {
 		t.Errorf("localFont for unknown alias = %p, want nil", got)
 	}
+
+	// Lowercasing does not preserve every Unicode simple-fold equivalence.
+	// The index must fall back to EqualFold so the previous local() behavior
+	// remains intact for names such as long-s ("ſ") and ASCII "s".
+	unicodeFoldSet := &SFNTFontSet{
+		fonts: []*FontContainer{regular},
+		faces: []sfntFaceInfo{{localFamilyName: "ſans"}},
+		localNames: map[string]int{"ſans": 0},
+	}
+	if got := unicodeFoldSet.localFont("Sans"); got != regular {
+		t.Errorf("localFont with Unicode simple-fold alias = %p, want %p", got, regular)
+	}
 	// Both Go fixtures share a family name. The lookup index must preserve
 	// the first configured font, just like the previous ordered scan.
 	if got := set.localFont(regularNames.Family); got != bold {

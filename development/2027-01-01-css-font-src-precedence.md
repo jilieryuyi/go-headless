@@ -675,3 +675,13 @@ The alias index is immutable after construction. The first configured font remai
 - [ ] Re-run gofmt and focused local alias/navigation tests against this commit; inspect root `debug*.log` and correlate the pulled source SHA. Ignore CI.
 
 **Status:** Validation exposed a regression-test expectation error, not a production lookup defect. The test correction is committed; local validation is pending.
+
+
+## Unicode simple-fold regression for indexed local() aliases — 2027-01-01
+
+- [x] Read root `debug.log` (Blob SHA `b9187736bf73b20e8108fea465c604e443baa62d`): it pulled `9f31d69201c59593501bbfa383b511dab389b987`; gofmt and both focused SFNT/local() tests passed.
+- [x] Add a regression to the existing `TestSFNTFontSetMatchesCSSFamilyWeightAndStyle` for a Unicode simple-fold pair whose lowercase spellings differ (long-s `ſ` and ASCII `s`).
+- [x] Exercise the fallback scan after the lowercase index misses, ensuring the optimization preserves the previous `strings.EqualFold` behavior.
+- [ ] Run gofmt and focused SFNT/local() tests against this commit; inspect root `debug*.log` and correlate the pulled source SHA. Ignore CI.
+
+**Status:** Previous focused tests pass. Unicode fallback regression is committed; validation of the new assertion is pending.
