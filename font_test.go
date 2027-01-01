@@ -80893,6 +80893,12 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if len(staticShaped.Clusters) != 1 || len(staticShaped.Clusters[0].VariationCoordinates) != 0 {
 		t.Fatalf("static fallback shaping retained unsupported variation coordinates: %#v", staticShaped.Clusters)
 	}
+	// Rasterization must not reapply the primary shaper's explicit axes to
+	// a static fallback cluster whose face-local coordinate map is empty.
+	staticSet.shaper.VariationCoordinates = map[string]float64{"wght": 675}
+	if _, err := staticSet.RasterizeShapedText("A", TextStyle{FontSize: "16px"}, staticShaped); err != nil {
+		t.Fatalf("static fallback rasterization reused unsupported primary-face coordinates: %v", err)
+	}
 	for _, invalid := range []string{`wght 650`, `"wght"`, `"wides" 100`, `"wght" NaN`, `"wght" 1e999`} {
 		if _, parseErr := parseCSSFontVariationSettings(invalid); parseErr == nil {
 			t.Errorf("invalid variation settings %q unexpectedly parsed", invalid)
