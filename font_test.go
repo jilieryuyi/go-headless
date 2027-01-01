@@ -80965,6 +80965,28 @@ func TestCSSFontWeightCoordinatePreservesFractionalValues(t *testing.T) {
 		}
 	}
 }
+func TestCSSFontStretchCoordinatePreservesFractionalValues(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want  float64
+	}{
+		{input: "100.25%", want: 100.25},
+		{input: "87.625%", want: 87.625},
+		{input: "100.125", want: 100.125},
+		{input: "normal", want: 100},
+		{input: "semi-condensed", want: 87.5},
+		{input: "ultra-expanded", want: 200},
+		{input: "0%", want: 100},
+		{input: "1000.1%", want: 100},
+		{input: "NaN%", want: 100},
+		{input: "invalid", want: 100},
+	} {
+		if got := cssFontStretchCoordinate(tc.input); got != tc.want {
+			t.Errorf("cssFontStretchCoordinate(%q) = %g; want %g", tc.input, got, tc.want)
+		}
+	}
+}
+
 func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
 	variable, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
