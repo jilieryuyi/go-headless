@@ -6,32 +6,45 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   8eaa3beb8..483076aaf  main       -> origin/main
-Updating 8eaa3beb8..483076aaf
+   86a21e428..2604f19e7  main       -> origin/main
+Updating 86a21e428..2604f19e7
 Fast-forward
- development/2027-01-01-relative-css-font-weight.md | 12 ++++++++++
- font_raster.go                                     | 27 +++++++++++++++++++---
- font_test.go                                       | 24 ++++++++++++++++++-
- 3 files changed, 59 insertions(+), 4 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 32 ++++++++++
+ font_raster.go                                    |  3 +
+ page.go                                           |  7 +-
+ page_pipeline.go                                  | 24 ++++++-
+ page_pipeline_test.go                             | 78 +++++++++++++++++++++++
+ 5 files changed, 142 insertions(+), 2 deletions(-)
+ create mode 100644 development/2027-01-01-css-font-src-precedence.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go page_pipeline.go page.go page_pipeline_test.go =====
+page_pipeline.go:1662:6: expected '(', found appendFirstSuccessfulFontFaceRegistrations
+page_pipeline.go:1662:48: missing parameter name
+page_pipeline.go:1663:7: expected type argument list
+page_pipeline.go:1681:6: expected '(', found discoverFontFaceResources
+page_pipeline.go:1731:6: expected '(', found BuildScriptResourceCheckpoints
+page_pipeline.go:1769:6: expected '(', found runParserBlockingScriptSession
+page_pipeline.go:1769:36: missing parameter name
+page_pipeline.go:1770:6: expected ')', found context
+page_pipeline.go:1821:6: expected '(', found removeCSSMediaComments
+page_pipeline.go:1867:6: expected '(', found stylesheetMediaApplies
+page_pipeline.go:1876:6: expected '(', found isCSSMediaIdentifierContinuation
 
-===== exit 0 =====
+===== exit 2 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontSetMatchesGenericMonospaceFamily$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily
-=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/monospace
-=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE
-=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace
-=== RUN   TestSFNTFontSetMatchesGenericMonospaceFamily/ui-monospace
---- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily (0.01s)
-    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/monospace (0.00s)
-    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/MONOSPACE (0.00s)
-    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/Monospace (0.00s)
-    --- PASS: TestSFNTFontSetMatchesGenericMonospaceFamily/ui-monospace (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.372s
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontFace.*|TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetHonorsCSSUnicodeRange)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\page_pipeline.go:1662:6: syntax error: unexpected name appendFirstSuccessfulFontFaceRegistrations, expected (
+.\page_pipeline.go:1663:7: syntax error: unexpected ], expected type argument list
+.\page_pipeline.go:1681:6: syntax error: unexpected name discoverFontFaceResources, expected (
+.\page_pipeline.go:1731:6: syntax error: unexpected name BuildScriptResourceCheckpoints, expected (
+.\page_pipeline.go:1769:6: syntax error: unexpected name runParserBlockingScriptSession, expected (
+.\page_pipeline.go:1770:6: syntax error: unexpected name context, expected )
+.\page_pipeline.go:1775:1: syntax error: unexpected ), expected expression
+.\page_pipeline.go:1776:2: syntax error: unexpected keyword if at end of statement
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====

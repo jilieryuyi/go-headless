@@ -27961,4 +27961,3 @@ func TestFontFaceSourceFallbackKeepsFirstSuccessfulRegistration(t *testing.T) {
 		t.Fatalf("fallback registration = %#v, want the later successful src candidate", fallback)
 	}
 }
-
