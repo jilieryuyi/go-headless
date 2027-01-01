@@ -6,13 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   0b711e841..d904498f9  main       -> origin/main
-Updating 0b711e841..d904498f9
+   71c1de425..873946dc0  main       -> origin/main
+Updating 71c1de425..873946dc0
 Fast-forward
- development/2027-01-02-font-stage-4588.md | 10 ++++++++++
- font_raster.go                            |  4 +++-
- font_test.go                              |  4 ++++
- 3 files changed, 17 insertions(+), 1 deletion(-)
+ css.go                                    |  6 ++++++
+ css_test.go                               | 11 +++++++++++
+ development/2027-01-02-font-stage-4588.md |  9 +++++++++
+ font_test.go                              |  2 +-
+ 4 files changed, 27 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -24,7 +25,7 @@ Fast-forward
 === RUN   TestComputedFontVariationSettingsInheritanceAndValidation
 --- PASS: TestComputedFontVariationSettingsInheritanceAndValidation (0.00s)
 === RUN   TestSFNTRasterizer
---- PASS: TestSFNTRasterizer (0.34s)
+--- PASS: TestSFNTRasterizer (0.12s)
 === RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
 --- PASS: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
 === RUN   TestSFNTShaperGoRegularRealFont
@@ -40,26 +41,24 @@ Fast-forward
 === RUN   TestSFNTShaperGoRegularRealFont/mono-italic
 === RUN   TestSFNTShaperGoRegularRealFont/small-caps
 === RUN   TestSFNTShaperGoRegularRealFont/small-caps-italic
---- PASS: TestSFNTShaperGoRegularRealFont (0.57s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/regular (0.10s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/bold (0.36s)
+--- PASS: TestSFNTShaperGoRegularRealFont (0.16s)
+    --- PASS: TestSFNTShaperGoRegularRealFont/regular (0.01s)
+    --- PASS: TestSFNTShaperGoRegularRealFont/bold (0.01s)
     --- PASS: TestSFNTShaperGoRegularRealFont/bold-italic (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/italic (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/medium (0.02s)
+    --- PASS: TestSFNTShaperGoRegularRealFont/italic (0.03s)
+    --- PASS: TestSFNTShaperGoRegularRealFont/medium (0.01s)
     --- PASS: TestSFNTShaperGoRegularRealFont/medium-italic (0.01s)
     --- PASS: TestSFNTShaperGoRegularRealFont/mono (0.01s)
     --- PASS: TestSFNTShaperGoRegularRealFont/mono-bold (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/mono-bold-italic (0.01s)
-    --- PASS: TestSFNTShaperGoRegularRealFont/mono-italic (0.01s)
+    --- PASS: TestSFNTShaperGoRegularRealFont/mono-bold-italic (0.02s)
+    --- PASS: TestSFNTShaperGoRegularRealFont/mono-italic (0.03s)
     --- PASS: TestSFNTShaperGoRegularRealFont/small-caps (0.01s)
     --- PASS: TestSFNTShaperGoRegularRealFont/small-caps-italic (0.01s)
 === RUN   TestSFNTFontStretchDrivesVariableWidthAxis
-    font_test.go:80854: invalid variation settings "\"wide\" 100" unexpectedly parsed
---- FAIL: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
+--- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
 === RUN   TestDocumentTextRunsPreserveTextAndComputedInheritedStyle
 --- PASS: TestDocumentTextRunsPreserveTextAndComputedInheritedStyle (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	32.584s
-FAIL
+PASS
+ok  	github.com/jilieryuyi/go-headless	4.130s
 
-===== exit 1 =====
+===== exit 0 =====
