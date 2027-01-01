@@ -267,10 +267,13 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // registered with CSS descriptors; compressed web-font formats and full UAX
 // #29 segmentation remain unsupported.
 type sfntFaceInfo struct {
-	family            string
-	subfamily         string
-	postScriptName    string
-	genericFamily     string
+	family                   string
+	subfamily                string
+	postScriptName           string
+	localFamilyName          string
+	localFullName            string
+	localPostScriptName      string
+	genericFamily            string
 	weight            int
 	weightMin         int
 	weightMax         int
@@ -493,7 +496,13 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d names: %w", i, err)
 		}
-		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, postScriptName: names.PostScriptName, weight: 400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal"}
+		face := sfntFaceInfo{
+			family: names.Family, subfamily: names.Subfamily, postScriptName: names.PostScriptName,
+			localFamilyName: normalizeCSSFontFamilyName(names.Family),
+			localFullName: normalizeCSSFontFamilyName(names.Family + " " + names.Subfamily),
+			localPostScriptName: normalizeCSSFontFamilyName(names.PostScriptName),
+			weight: 400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal",
+		}
 		hasOS2StyleSelection := false
 		if os2, ok := font.Table("OS/2"); ok {
 			if len(os2) >= 4 {

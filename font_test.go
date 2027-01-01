@@ -79876,6 +79876,13 @@ func TestSFNTFontSetMatchesCSSFamilyWeightAndStyle(t *testing.T) {
 	if got := set.faces[1].postScriptName; !strings.EqualFold(got, regularNames.PostScriptName) {
 		t.Fatalf("cached PostScript name = %q, want %q", got, regularNames.PostScriptName)
 	}
+	face := set.faces[1]
+	if face.localFamilyName != normalizeCSSFontFamilyName(regularNames.Family) ||
+		face.localFullName != normalizeCSSFontFamilyName(regularNames.Family+" "+regularNames.Subfamily) ||
+		face.localPostScriptName != normalizeCSSFontFamilyName(regularNames.PostScriptName) {
+		t.Fatalf("cached local() names = family %q, full %q, PostScript %q; want normalized SFNT names",
+			face.localFamilyName, face.localFullName, face.localPostScriptName)
+	}
 	family := "'" + regularNames.Family + "', serif"
 	normal, err := set.ShapeText("Go", TextStyle{FontFamily: family, FontSize: "16px", FontWeight: "400", FontStyle: "normal"})
 	if err != nil {

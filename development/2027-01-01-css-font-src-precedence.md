@@ -640,3 +640,14 @@ go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfigured
 - [ ] Run gofmt and focused SFNT font-set plus local() navigation tests against current `main`; inspect root debug logs and correlate the pulled source SHA. Ignore CI.
 
 **Status:** Optimization and regression committed; local validation pending. No host-installed font enumeration is introduced.
+
+
+## Cache normalized SFNT local() aliases — 2027-01-01
+
+- [x] Read root `debug.log` (blob `040b0f0dae4d95431536950781c7967c82704f72`): it pulled through `fcdad48776e6586952c741acf41a08154d13b7d7`; gofmt and both selected local()/SFNT matching tests passed. The broader suite still reports three existing failures: variation-sequence coverage, Mongolian free variation selectors, and fractional CSS font-stretch coordinates.
+- [x] Cache normalized original SFNT family, full-name, and PostScript-name aliases during `NewSFNTFontSet`.
+- [x] Reuse those immutable aliases during CSS `local()` resolution instead of normalizing names for every candidate comparison.
+- [x] Extend the existing `font_test.go` SFNT family/style/weight test to assert all cached aliases.
+- [ ] Run gofmt and the focused local-font and SFNT matching tests against the new commit.
+
+The cached aliases intentionally describe the physical SFNT name table, not the mutable CSS family alias applied by `@font-face` registration. This keeps `local()` resolution stable when the same font is registered under one or more CSS family names.
