@@ -428,3 +428,9 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 **Grapheme implementation commit:** f1a414090e6143bc0f732c951627f6195755b94e.
 **Grapheme regression commit:** 432871da4214e0750123a5c967f9b3d2ea475d6c.
 **Status:** Changes committed; local validation pending.
+
+
+- [x] Refine control classification so ZWNJ and emoji tag extenders remain attached as Extend characters rather than being split as generic format controls.
+- [x] Correct the next grapheme test selector: use `TestSFNTGrapheme.*` and `TestSFNTFontSet.*`; the earlier single-character wildcard selector did not match the longer test names.
+- [ ] Re-run the corrected selector and all focused variation tests against the commits above.
+**Follow-up implementation commit:** c65fa4f3fc13d7da95ec0c693d43fefa203853b5.
