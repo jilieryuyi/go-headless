@@ -79131,6 +79131,15 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(set.faces) != 2 || len(set.faces[0].unicodeRanges) == 0 {
+		t.Fatalf("extended font set lost CSS unicode-range metadata: %#v", set.faces)
+	}
+	if set.faceAllowedForGrapheme(0, "g") {
+		t.Fatal("restricted CSS face was eligible outside its unicode-range")
+	}
+	if !set.faceAllowedForGrapheme(1, "g") {
+		t.Fatal("unrestricted fallback face was rejected")
+	}
 	for _, tc := range []struct {
 		text string
 		want *FontContainer
