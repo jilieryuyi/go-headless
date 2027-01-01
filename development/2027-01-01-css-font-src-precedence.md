@@ -695,3 +695,13 @@ The alias index is immutable after construction. The first configured font remai
 - [ ] Run gofmt and the focused local-registration/unicode-range tests against this commit; inspect the next root `debug*.log` and correlate its pulled source SHA. Ignore CI.
  
 **Status:** Previous Unicode alias regression is validated. Local `unicode-range` handoff regression is committed and awaits user-local validation. No new test file or dependency.
+
+
+## Validate local() unicode-range through the shaping pipeline — 2027-01-01
+
+- [x] Inspect root `debug.log` (Blob SHA `486f0b0307c1bf50e2024856d6fddcc642d2086d`): it pulled `e5ed47046956c37a07c957de8d81378429daea36`; gofmt exited 0 and all five focused unicode-range, SFNT alias, and local-source tests passed.
+- [x] Extend the existing local-registration regression beyond metadata checks to shape adjacent in-range/out-of-range graphemes through the extended font set.
+- [x] Assert the in-range grapheme receives a real glyph from the configured local font while the excluded grapheme remains an explicit glyph-zero last-resort cluster.
+- [ ] Run gofmt and the focused local unicode-range shaping tests against this commit; inspect root debug logs and correlate the pulled source SHA. Ignore CI.
+
+**Status:** Registration metadata and descriptor propagation are validated. This additional shaping-path assertion is committed and awaits local validation; no new test file or dependency.

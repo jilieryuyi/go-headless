@@ -28591,4 +28591,21 @@ func TestFontFaceLocalRegistrationPreservesUnicodeRange(t *testing.T) {
 	if extended.faceAllowedForGrapheme(faceIndex, "g") {
 		t.Fatal("local face accepted a grapheme outside its unicode-range")
 	}
+
+	shaped, err := extended.ShapeText("Gg", TextStyle{
+		FontFamily: "Local Range Alias",
+		FontSize:   "16px",
+	})
+	if err != nil {
+		t.Fatalf("ShapeText with local unicode-range face: %v", err)
+	}
+	if len(shaped.Clusters) != 2 {
+		t.Fatalf("ShapeText clusters = %#v, want separate in-range and excluded graphemes", shaped.Clusters)
+	}
+	if shaped.Clusters[0].Font != font || shaped.Clusters[0].GlyphID == 0 {
+		t.Fatalf("in-range local grapheme = %#v, want configured font with a real glyph", shaped.Clusters[0])
+	}
+	if shaped.Clusters[1].Font != font || shaped.Clusters[1].GlyphID != 0 {
+		t.Fatalf("out-of-range local grapheme = %#v, want deterministic .notdef from the local face", shaped.Clusters[1])
+	}
 }
