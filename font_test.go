@@ -79232,6 +79232,30 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	if got := parseSFNTUnicodeRanges("U+10000-10FFFF"); len(got) != 1 || got[0].last != 0x10ffff {
 		t.Fatalf("supplementary unicode range = %#v", got)
 	}
+	// Descriptors may list overlapping and adjacent ranges in arbitrary order.
+	// Normalize them once so coverage lookup can use binary search.
+	if got, want := parseSFNTUnicodeRanges("U+0048-005A, U+0041-0048, U+005B-0060, U+003F"), []sfntUnicodeRange{
+		{first: '?', last: '?'}, {first: 'A', last: '`'},
+	}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("normalized CSS unicode ranges = %#v, want %#v", got, want)
+	}
+	set, err = extendSFNTFontSet(nil, []sfntFontRegistration{{
+		Font: webFont, Family: "Normalized Range Face",
+		UnicodeRange: "U+0048-005A, U+0041-0048, U+005B-0060, U+003F",
+	}})
+	if err != nil {
+		t.Fatalf("register normalized unicode ranges: %v", err)
+	}
+	for _, char := range []string{"?", "A", "H", "Z", string(rune(0x60))} {
+		if !set.faceAllowedForGrapheme(0, char) {
+			t.Errorf("normalized unicode range unexpectedly rejected %q", char)
+		}
+	}
+	for _, char := range []string{"@", "a", "g"} {
+		if set.faceAllowedForGrapheme(0, char) {
+			t.Errorf("normalized unicode range unexpectedly covered %q", char)
+		}
+	}
 	if got := parseSFNTUnicodeRanges("U+110000"); got != nil {
 		t.Fatalf("invalid unicode range was accepted: %#v", got)
 	}
