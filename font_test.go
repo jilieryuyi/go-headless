@@ -79579,7 +79579,6 @@ func TestTextRunsPreserveComputedFontStretch(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	font, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
