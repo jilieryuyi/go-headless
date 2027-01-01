@@ -40621,3 +40621,21 @@ go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyLis
 gofmt -w font_test.go
 go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s
 ```
+
+
+## CSS generic family matching — 2027-01-01
+
+- [x] Classify fixed-pitch SFNT faces from the `post.isFixedPitch` field.
+- [x] Classify serif, sans-serif, cursive, and fantasy from OS/2 sFamilyClass when metadata is available.
+- [x] Resolve supported CSS generic family keywords against classified faces before falling back to configured font order.
+- [x] Add a generic monospace regression using the existing Go Mono fixture.
+- [ ] Run gofmt and the corrected focused SFNT/CSS/layout tests locally; inspect root debug logs and correlate them to the exact commit. Ignore CI results.
+
+**Status:** Implemented; local validation pending. `system-ui` and platform-dependent generic aliases are intentionally not guessed. Unclassified faces remain ordered fallbacks.
+
+**Next focused commands:**
+
+```bash
+gofmt -w font.go font_raster.go font_test.go
+go test -p 1 . -run '^(TestSFNTFontSet.*|TestSFNTGrapheme.*|TestCSSFontFamilyList.*|TestSFNTShaper.*|TestSFNTRasterizer.*|TestFontContainer.*|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s
+```
