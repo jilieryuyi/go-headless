@@ -279,6 +279,7 @@ type sfntFaceInfo struct {
 	stretchMax      int
 	stretchMinExact float64
 	stretchMaxExact float64
+	stretchRangeExact bool
 	style           string
 	styleAngleMin   float64
 	styleAngleMax   float64
@@ -368,6 +369,7 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 		}
 		face.stretchMinExact = stretchMinExact
 		face.stretchMaxExact = stretchMaxExact
+		face.stretchRangeExact = true
 		face.stretchMin = cssFontStretchCompatibilityValue(stretchMinExact)
 		face.stretchMax = cssFontStretchCompatibilityValue(stretchMaxExact)
 		face.stretch = cssFontStretchCompatibilityValue(stretchMinExact + (stretchMaxExact-stretchMinExact)/2)
@@ -503,12 +505,12 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 					face.weight = int(math.Round(axis.DefaultValue))
 				}
 			case "wdth":
-				minimum := int(math.Round(axis.MinValue * 2))
-				maximum := int(math.Round(axis.MaxValue * 2))
-				if minimum >= 1 && maximum <= 2000 && maximum >= minimum {
-					face.stretchMin, face.stretchMax = minimum, maximum
+				if axis.MinValue >= 0 && axis.MaxValue >= axis.MinValue {
+					face.stretchMin = cssFontStretchCompatibilityValue(axis.MinValue)
+					face.stretchMax = cssFontStretchCompatibilityValue(axis.MaxValue)
 					face.stretchMinExact, face.stretchMaxExact = axis.MinValue, axis.MaxValue
-					face.stretch = int(math.Round(axis.DefaultValue * 2))
+					face.stretchRangeExact = true
+					face.stretch = cssFontStretchCompatibilityValue(axis.DefaultValue)
 				}
 			case "ital":
 				if axis.MinValue <= 0 && axis.MaxValue >= 0 {
@@ -541,7 +543,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 		if face.weightMinExact == 0 && face.weightMaxExact == 0 {
 			face.weightMinExact, face.weightMaxExact = float64(face.weightMin), float64(face.weightMax)
 		}
-		if face.stretchMinExact == 0 && face.stretchMaxExact == 0 {
+		if !face.stretchRangeExact {
 			face.stretchMinExact, face.stretchMaxExact = float64(face.stretchMin)/2, float64(face.stretchMax)/2
 		}
 		face.genericFamily = sfntGenericFamily(font)
