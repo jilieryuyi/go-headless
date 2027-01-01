@@ -198,8 +198,15 @@ func (f *FontContainer) Names() (FontNames, error) {
 			languageTags[i] = strings.TrimSpace(tag)
 		}
 	}
-	best := map[uint16]int{1: -1, 2: -1, 6: -1, 16: -1, 17: -1}
-	values := make(map[uint16]string)
+	// Keep family/subfamily candidates grouped by locale and platform.
+	// Independent name-ID selection can combine a family from one locale
+	// with a subfamily from another when the preferred ID is absent.
+	type nameCandidate struct {
+		rank  int
+		value string
+	}
+	candidates := make(map[uint16]map[int]nameCandidate)
+	best := map[uint16]nameCandidate{6: {rank: -1}}
 	for i := 0; i < count; i++ {
 		record := table[6+i*12 : 18+i*12]
 		platform := binary.BigEndian.Uint16(record[0:2])
@@ -284,21 +291,53 @@ func (f *FontContainer) Names() (FontNames, error) {
 			encodingRank = 6 - int(encodingID)
 		}
 		rank := languageRank*100 + platformRank*10 + encodingRank
-		// Name tables need not store records in a stable order. Resolve
-		// otherwise equal candidates lexically so selection is repeatable.
-		if rank > best[nameID] || (rank == best[nameID] && (values[nameID] == "" || decoded < values[nameID])) {
-			best[nameID] = rank
-			values[nameID] = decoded
+		// Ignore encoding preference for pair grouping so BMP and UCS-4
+		// records from the same locale/platform remain compatible.
+		pairRank := rank / 10
+		if nameID == 1 || nameID == 2 || nameID == 16 || nameID == 17 {
+			if candidates[nameID] == nil {
+				candidates[nameID] = make(map[int]nameCandidate)
+			}
+			current, exists := candidates[nameID][pairRank]
+			if !exists || rank > current.rank || (rank == current.rank && decoded < current.value) {
+				candidates[nameID][pairRank] = nameCandidate{rank: rank, value: decoded}
+			}
+		} else if rank > best[nameID].rank || (rank == best[nameID].rank && (best[nameID].value == "" || decoded < best[nameID].value)) {
+			best[nameID] = nameCandidate{rank: rank, value: decoded}
 		}
 	}
-	names.Family = values[16]
-	if names.Family == "" {
-		names.Family = values[1]
+	preferredPairRank := -1
+	for _, nameID := range []uint16{16, 17} {
+		for pairRank := range candidates[nameID] {
+			if pairRank > preferredPairRank {
+				preferredPairRank = pairRank
+			}
+		}
 	}
-	names.Subfamily = values[17]
-	if names.Subfamily == "" {
-		names.Subfamily = values[2]
+	selectPairName := func(primaryID, legacyID uint16) string {
+		if preferredPairRank >= 0 {
+			if candidate, ok := candidates[primaryID][preferredPairRank]; ok {
+				return candidate.value
+			}
+			if candidate, ok := candidates[legacyID][preferredPairRank]; ok {
+				return candidate.value
+			}
+		}
+		for _, nameID := range []uint16{primaryID, legacyID} {
+			var selected nameCandidate
+			for _, candidate := range candidates[nameID] {
+				if candidate.rank > selected.rank || (candidate.rank == selected.rank && (selected.value == "" || candidate.value < selected.value)) {
+					selected = candidate
+				}
+			}
+			if selected.value != "" {
+				return selected.value
+			}
+		}
+		return ""
 	}
-	names.PostScriptName = values[6]
+	names.Family = selectPairName(16, 1)
+	names.Subfamily = selectPairName(17, 2)
+	names.PostScriptName = best[6].value
 	return names, nil
 }
