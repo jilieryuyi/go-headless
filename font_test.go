@@ -79610,6 +79610,70 @@ func TestSFNTGraphemeFallbackKeepsHangulPrependAndEmojiTags(t *testing.T) {
 	}
 }
 
+func TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8(t *testing.T) {
+	// UAX #29 GB6-GB8: test every permitted transition and representative
+	// forbidden transitions so the three Hangul rules cannot collapse into
+	// a broad "Jamo characters join" approximation.
+	cases := []struct {
+		name string
+		left rune
+		right rune
+		join bool
+	}{
+		{name: "GB6 L x L", left: 0x1100, right: 0x1101, join: true},
+		{name: "GB6 L x V", left: 0x1100, right: 0x1161, join: true},
+		{name: "GB6 L x LV", left: 0x1100, right: 0xac00, join: true},
+		{name: "GB6 L x LVT", left: 0x1100, right: 0xac01, join: true},
+		{name: "GB7 LV x V", left: 0xac00, right: 0x1161, join: true},
+		{name: "GB7 LV x T", left: 0xac00, right: 0x11a8, join: true},
+		{name: "GB7 V x V", left: 0x1161, right: 0x1162, join: true},
+		{name: "GB7 V x T", left: 0x1161, right: 0x11a8, join: true},
+		{name: "GB8 LVT x T", left: 0xac01, right: 0x11a8, join: true},
+		{name: "GB8 T x T", left: 0x11a8, right: 0x11a9, join: true},
+		{name: "L does not join T", left: 0x1100, right: 0x11a8},
+		{name: "V does not join L", left: 0x1161, right: 0x1100},
+		{name: "T does not join V", left: 0x11a8, right: 0x1161},
+		{name: "LV does not join L", left: 0xac00, right: 0x1100},
+		{name: "LVT does not join V", left: 0xac01, right: 0x1161},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			input := string([]rune{tc.left, tc.right})
+			got := splitSFNTGraphemeClusters(input)
+			want := []string{string(tc.left), string(tc.right)}
+			if tc.join {
+				want = []string{input}
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
+			}
+		})
+	}
+
+	// Exercise the endpoints of all six Unicode Hangul Jamo class ranges.
+	classCases := []struct {
+		r rune
+		want int
+	}{
+		{0x1100, hangulGraphemeL}, {0x115f, hangulGraphemeL},
+		{0xa960, hangulGraphemeL}, {0xa97c, hangulGraphemeL},
+		{0x1160, hangulGraphemeV}, {0x11a7, hangulGraphemeV},
+		{0xd7b0, hangulGraphemeV}, {0xd7c6, hangulGraphemeV},
+		{0x11a8, hangulGraphemeT}, {0x11ff, hangulGraphemeT},
+		{0xd7cb, hangulGraphemeT}, {0xd7fb, hangulGraphemeT},
+		{0x115e, hangulGraphemeL}, {0x1160, hangulGraphemeV},
+		{0x11a7, hangulGraphemeV}, {0x11a8, hangulGraphemeT},
+		{0xa95f, hangulGraphemeOther}, {0xa97d, hangulGraphemeOther},
+		{0xd7af, hangulGraphemeOther}, {0xd7c7, hangulGraphemeOther},
+		{0xd7ca, hangulGraphemeOther}, {0xd7fc, hangulGraphemeOther},
+	}
+	for _, tc := range classCases {
+		if got := hangulGraphemeClass(tc.r); got != tc.want {
+			t.Errorf("hangulGraphemeClass(U+%04X) = %d, want %d", tc.r, got, tc.want)
+		}
+	}
+}
+
 func TestSFNTGraphemeFallbackPairsRegionalIndicatorsAndSeparatesNextPair(t *testing.T) {
 	input := "\U0001f1fa\U0001f1f8\U0001f1e8\U0001f1e6"
 	got := splitSFNTGraphemeClusters(input)
