@@ -6,37 +6,41 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   f6c9ee001..894af95dc  main       -> origin/main
-Updating f6c9ee001..894af95dc
+   932c328d6..774a8819c  main       -> origin/main
+Updating 932c328d6..774a8819c
 Fast-forward
- .../2027-01-01-indic-conjunct-sfnt-fallback.md     | 29 +++++++++++
- font_raster.go                                     | 59 ++++++++++++++++++++++
- font_test.go                                       | 30 +++++++++++
- 3 files changed, 118 insertions(+)
- create mode 100644 development/2027-01-01-indic-conjunct-sfnt-fallback.md
+ development/2027-01-01-indic-conjunct-sfnt-fallback.md |  7 +++++++
+ font_test.go                                           | 14 +++++++-------
+ 2 files changed, 14 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact|TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter|TestSFNTGraphemeFallback.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact
+=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_consonant_linker_consonant
+=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_linker_with_intervening_combining_mark
+=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Bengali_consonant_linker_consonant
+=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Tamil_consonant_linker_consonant
+=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/multiple_linkers_before_consonant
+--- PASS: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_consonant_linker_consonant (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_linker_with_intervening_combining_mark (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Bengali_consonant_linker_consonant (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Tamil_consonant_linker_consonant (0.00s)
+    --- PASS: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/multiple_linkers_before_consonant (0.00s)
+=== RUN   TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter
+--- PASS: TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.066s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
---- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact (0.00s)
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_consonant_linker_consonant (0.00s)
-        font_test.go:80181: splitSFNTGraphemeClusters("\\u0915\\u094d\\u0937") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "3", "7"}, want one intact Indic conjunct
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_linker_with_intervening_combining_mark (0.00s)
-        font_test.go:80181: splitSFNTGraphemeClusters("\\u0915\\u094d\\u093c\\u0937") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "3", "c", "\\", "u", "0", "9", "3", "7"}, want one intact Indic conjunct
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Bengali_consonant_linker_consonant (0.00s)
-        font_test.go:80181: splitSFNTGraphemeClusters("\\u0995\\u09cd\\u09b7") = []string{"\\", "u", "0", "9", "9", "5", "\\", "u", "0", "9", "c", "d", "\\", "u", "0", "9", "b", "7"}, want one intact Indic conjunct
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Tamil_consonant_linker_consonant (0.00s)
-        font_test.go:80181: splitSFNTGraphemeClusters("\\u0b95\\u0bcd\\u0bb7") = []string{"\\", "u", "0", "b", "9", "5", "\\", "u", "0", "b", "c", "d", "\\", "u", "0", "b", "b", "7"}, want one intact Indic conjunct
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/multiple_linkers_before_consonant (0.00s)
-        font_test.go:80181: splitSFNTGraphemeClusters("\\u0915\\u094d\\u094d\\u0937") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "3", "7"}, want one intact Indic conjunct
---- FAIL: TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter (0.00s)
-    font_test.go:80191: splitSFNTGraphemeClusters("\\u0915\\u094dA") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "A"}, want []string{"\\u0915\\u094d", "A"}
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	41.216s
+ok  	github.com/jilieryuyi/go-headless	33.227s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -47,37 +51,5 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
 
 ===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact|TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter|TestSFNTGraphemeFallback.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
-=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact
-=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_consonant_linker_consonant
-    font_test.go:80180: splitSFNTGraphemeClusters("\\u0915\\u094d\\u0937") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "3", "7"}, want one intact Indic conjunct
-=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_linker_with_intervening_combining_mark
-    font_test.go:80180: splitSFNTGraphemeClusters("\\u0915\\u094d\\u093c\\u0937") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "3", "c", "\\", "u", "0", "9", "3", "7"}, want one intact Indic conjunct
-=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Bengali_consonant_linker_consonant
-    font_test.go:80180: splitSFNTGraphemeClusters("\\u0995\\u09cd\\u09b7") = []string{"\\", "u", "0", "9", "9", "5", "\\", "u", "0", "9", "c", "d", "\\", "u", "0", "9", "b", "7"}, want one intact Indic conjunct
-=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Tamil_consonant_linker_consonant
-    font_test.go:80180: splitSFNTGraphemeClusters("\\u0b95\\u0bcd\\u0bb7") = []string{"\\", "u", "0", "b", "9", "5", "\\", "u", "0", "b", "c", "d", "\\", "u", "0", "b", "b", "7"}, want one intact Indic conjunct
-=== RUN   TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/multiple_linkers_before_consonant
-    font_test.go:80180: splitSFNTGraphemeClusters("\\u0915\\u094d\\u094d\\u0937") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "4", "d", "\\", "u", "0", "9", "3", "7"}, want one intact Indic conjunct
---- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact (0.00s)
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_consonant_linker_consonant (0.00s)
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Devanagari_linker_with_intervening_combining_mark (0.00s)
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Bengali_consonant_linker_consonant (0.00s)
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/Tamil_consonant_linker_consonant (0.00s)
-    --- FAIL: TestSFNTGraphemeFallbackKeepsIndicConjunctsIntact/multiple_linkers_before_consonant (0.00s)
-=== RUN   TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter
-    font_test.go:80190: splitSFNTGraphemeClusters("\\u0915\\u094dA") = []string{"\\", "u", "0", "9", "1", "5", "\\", "u", "0", "9", "4", "d", "A"}, want []string{"\\u0915\\u094d", "A"}
---- FAIL: TestSFNTGraphemeFallbackDoesNotJoinIndicLinkerToLatinLetter (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.155s
-FAIL
-
-===== exit 1 =====
