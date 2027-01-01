@@ -268,3 +268,20 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `8d1e92b98f33be098a3e164ee389d91f573a413d` — computed-style propagation regression.
 
 **Status:** IMPLEMENTED; local validation pending. CSS variable-font `wdth` axis coordination and range-valued `@font-face` stretch descriptors remain follow-up work. Ignore CI results.
+
+
+## Variable-font width-axis integration — 2027-01-01
+
+- [x] Convert computed CSS `font-stretch` into an OpenType `wdth` design-space coordinate when the selected face exposes that axis.
+- [x] Clamp CSS-derived coordinates to the font's declared `fvar` minimum and maximum.
+- [x] Preserve an explicitly supplied `wdth` coordinate rather than overriding it.
+- [x] Apply per-run coordinates during shaping and per-cluster/per-face coordinates during rasterization, so mixed fallback faces use their own axis bounds.
+- [x] Add an in-memory fvar fixture test to the existing `font_test.go`; no new test file.
+- [ ] Validate with gofmt, focused tests, and the full local suite; inspect root `debug*.log` files and match the pulled revision. Ignore CI results.
+
+**Implementation commits:**
+- `b7344fa9c0412f633b487818d0aa277e05937a44` — CSS stretch to variable `wdth` coordinate.
+- `93204b0fd6ba57978c8d71b2bcc52be54f6173f9` — per-face rasterization coordinates.
+- `cb844e6f0e16ff2719a02b882e04da2215866b86` — variable-axis regression test.
+
+**Status:** IMPLEMENTED; local validation pending. Variable-font `wdth` range matching in the face-ranking stage and range-valued `@font-face` descriptors remain follow-up items.
