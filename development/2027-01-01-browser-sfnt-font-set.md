@@ -536,4 +536,4 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [ ] Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending.
-**Implementation:** pending commit.
+**Implementation commit:** `8791b1b6c187e691f9e043bbed58e62dc5309967` — render uncovered graphemes with the final eligible face's `.notdef` glyph.
