@@ -79535,6 +79535,81 @@ func TestSFNTFontSetMatchesCSSFontStretch(t *testing.T) {
 	}
 }
 
+func TestSFNTFontSetMatchesCSSFontWeightRanges(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bold, err := ParseFontContainer(gomono.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	set, err := NewSFNTFontSet(regular, bold)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range set.faces {
+		set.faces[i].family = "Weight Range Match"
+		set.faces[i].weightMin, set.faces[i].weightMax = 400, 400
+	}
+	set.faces[1].weightMin, set.faces[1].weightMax = 300, 700
+	set.faces[1].weight = 500
+
+	for _, tc := range []struct {
+		request string
+		want    *FontContainer
+	}{
+		{request: "300", want: bold},
+		{request: "500", want: bold},
+		{request: "700", want: bold},
+		{request: "800", want: regular},
+	} {
+		shaped, shapeErr := set.ShapeText("Go", TextStyle{
+			FontFamily: "Weight Range Match", FontSize: "16px", FontWeight: tc.request,
+		})
+		if shapeErr != nil {
+			t.Fatalf("ShapeText(font-weight:%s): %v", tc.request, shapeErr)
+		}
+		if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != tc.want {
+			t.Fatalf("font-weight:%s selected %+v, want font %p", tc.request, shaped.Clusters, tc.want)
+		}
+	}
+}
+
+func TestCSSFontWeightRangeParsingAndMatching(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		min   int
+		max   int
+		ok    bool
+	}{
+		{"normal", 400, 400, true},
+		{"bold", 700, 700, true},
+		{"300", 300, 300, true},
+		{"300 700", 300, 700, true},
+		{"1 1000", 1, 1000, true},
+		{"700 300", 0, 0, false},
+		{"0", 0, 0, false},
+		{"1001", 0, 0, false},
+		{"bolder", 0, 0, false},
+		{"300 500 700", 0, 0, false},
+	} {
+		minimum, maximum, ok := cssFontWeightRange(tc.value)
+		if minimum != tc.min || maximum != tc.max || ok != tc.ok {
+			t.Errorf("cssFontWeightRange(%q) = (%d, %d, %v), want (%d, %d, %v)", tc.value, minimum, maximum, ok, tc.min, tc.max, tc.ok)
+		}
+	}
+	if got := cssFontWeightRangeDistance(500, 300, 700); got != 0 {
+		t.Fatalf("weight request inside descriptor range distance = %d, want 0", got)
+	}
+	if got := cssFontWeightRangeDistance(300, 400, 700); got != cssFontWeightDistance(300, 400) {
+		t.Fatalf("weight request below descriptor range distance = %d, want %d", got, cssFontWeightDistance(300, 400))
+	}
+	if got := cssFontWeightRangeDistance(800, 400, 700); got != cssFontWeightDistance(800, 700) {
+		t.Fatalf("weight request above descriptor range distance = %d, want %d", got, cssFontWeightDistance(800, 700))
+	}
+}
+
 func TestCSSFontStretchParsingAndDirectionalMatching(t *testing.T) {
 	for _, tc := range []struct {
 		value string
