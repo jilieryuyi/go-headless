@@ -561,3 +561,22 @@ Reference: CSS Fonts Module Level 4, “Selecting items in the src” (unsupport
 gofmt -w css.go font_test.go
 go test -p 1 . -run '^(TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat|TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements|TestCSSFontFaceHintsIgnoreFunctionLikeURLText|TestSFNTFontSetRegistersCSSFontFaceAliases|TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL)$' -count=1 -v -timeout=180s
 ```
+
+
+## Local @font-face source resolution against configured SFNT fonts — 2027-01-01
+
+- [x] Reconcile root debug files: only `debug.log` exists (Blob SHA `545e67a12bf6da60fbe00564897284a92de1ad92`). It pulled through `9f587491d684a53999c0113238e0991f382f57d1`; gofmt and all five focused CSS font-face scanner/registration tests passed. The log does not contain a full-suite run.
+- [x] Add a bounded `local()` provider backed only by fonts explicitly configured through `WithSFNTFont` or `WithSFNTFontSet`; do not inspect host-installed fonts.
+- [x] Resolve local family and family-plus-subfamily names before remote URL candidates, and mark a face resolved so later URL fallbacks are not fetched.
+- [x] Merge local and downloaded registrations back into CSS @font-face rule order before constructing the page-owned font set.
+- [x] Add a navigation regression to the existing `page_pipeline_test.go` proving a configured local font is aliased, selected by CSS family, and suppresses the later remote fallback request.
+- [ ] Run gofmt and the focused local/remote @font-face navigation tests against the exact commit. Inspect every root `debug*.log` file and correlate its contents and Blob SHA with the tested commit. Ignore CI results.
+
+**Status:** Implementation and regression committed; local validation pending. The local provider intentionally covers only caller-configured SFNT fonts; operating-system font discovery and PostScript-name matching remain unsupported.
+
+**Next focused command:**
+
+```bash
+gofmt -w font_raster.go page_pipeline.go page.go page_pipeline_test.go
+go test -p 1 . -run '^(TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts|TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|TestNavigateFallsBackToNextFontFaceSourceAfterDecodeFailure|TestNavigateFallsBackToNextFontFaceSourceAfterHTTPFailure|TestSFNTFontSetRegistersCSSFontFaceAliases)$' -count=1 -v -timeout=180s
+```

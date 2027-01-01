@@ -28383,3 +28383,59 @@ func TestCSSFontFaceAcceptsUnquotedFamilyNames(t *testing.T) {
 		}
 	}
 }
+
+func TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	fonts, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatalf("NewSFNTFontSet: %v", err)
+	}
+	var remoteHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><style>
+@font-face { font-family: "Configured Local Alias"; src: local("Go"), url("/fallback.ttf") format("truetype"); }
+body { font-family: "Configured Local Alias"; }
+</style><body>Go</body>`)
+		case "/fallback.ttf":
+			remoteHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithSFNTFontSet(fonts))
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := remoteHits.Load(); got != 0 {
+		t.Fatalf("remote fallback requests = %d, want 0 after local() succeeds", got)
+	}
+	set, ok := page.renderConfig.TextShaper.(*SFNTFontSet)
+	if !ok || set != page.renderConfig.TextRasterizer {
+		t.Fatalf("page renderer = %#v / %#v, want a shared registered SFNTFontSet", page.renderConfig.TextShaper, page.renderConfig.TextRasterizer)
+	}
+	shaped, err := set.ShapeText("Go", TextStyle{FontFamily: "Configured Local Alias", FontSize: "16px"})
+	if err != nil {
+		t.Fatalf("ShapeText with local alias: %v", err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != font {
+		t.Fatalf("local() alias selected clusters %+v, want configured font %p", shaped.Clusters, font)
+	}
+}

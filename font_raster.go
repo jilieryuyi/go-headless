@@ -387,6 +387,40 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 	return set, nil
 }
 
+// sfntFontSetForRenderConfig returns the configured SFNT faces when the
+// shaping and rasterization backends form a compatible built-in pair. It is
+// used as the bounded local() font provider for CSS @font-face rules.
+func sfntFontSetForRenderConfig(config RenderConfig) (*SFNTFontSet, error) {
+	switch shaper := config.TextShaper.(type) {
+	case *SFNTFontSet:
+		rasterizer, ok := config.TextRasterizer.(*SFNTFontSet)
+		if ok && rasterizer == shaper && shaper != nil && len(shaper.fonts) > 0 {
+			return shaper, nil
+		}
+	case SFNTShaper:
+		rasterizer, ok := config.TextRasterizer.(SFNTRasterizer)
+		if ok && shaper.Font != nil && rasterizer.Font == shaper.Font {
+			set, err := NewSFNTFontSet(shaper.Font)
+			if err != nil {
+				return nil, err
+			}
+			set.shaper = shaper
+			return set, nil
+		}
+	}
+	return nil, nil
+}
+
+// sortSFNTFontRegistrations restores CSS @font-face rule order after local
+// and downloaded sources have been resolved in separate phases.
+func sortSFNTFontRegistrations(registrations []sfntFontRegistration) {
+	for i := 1; i < len(registrations); i++ {
+		for j := i; j > 0 && registrations[j].FaceOrder < registrations[j-1].FaceOrder; j-- {
+			registrations[j], registrations[j-1] = registrations[j-1], registrations[j]
+		}
+	}
+}
+
 func applySFNTFontRegistrations(config *RenderConfig, registrations []sfntFontRegistration) error {
 	if config == nil || len(registrations) == 0 {
 		return nil

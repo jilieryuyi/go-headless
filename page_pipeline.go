@@ -1773,6 +1773,59 @@ func fontFaceEligibleForResource(
 // stylesheet order. Local sources are left to a future platform-font provider;
 // unsupported compressed web-font formats are skipped because FontContainer
 // accepts SFNT only.
+// fontFaceLocalRegistrations resolves local() candidates against fonts already
+// configured through the built-in SFNT renderer. It deliberately does not
+// inspect host-installed fonts or invoke platform APIs.
+func fontFaceLocalRegistrations(stylesheets []*StylesheetModel, available *SFNTFontSet, viewport ...int) ([]sfntFontRegistration, map[int]struct{}) {
+	registered := make(map[int]struct{})
+	if available == nil || len(available.fonts) == 0 {
+		return nil, registered
+	}
+	registrations := make([]sfntFontRegistration, 0)
+	faceOrder := 0
+	for _, stylesheet := range stylesheets {
+		if stylesheet == nil || stylesheet.Href == nil {
+			continue
+		}
+		for _, face := range stylesheet.FontFaces {
+			currentFaceOrder := faceOrder
+			faceOrder++
+			if !cssFontFaceConditionsApply(face, viewport...) {
+				continue
+			}
+			for _, source := range face.Sources {
+				localName := normalizeCSSFontFamilyName(source.Local)
+				if localName == "" || !cssFontFaceSourceSupportsSFNT(source) {
+					continue
+				}
+				var matched *FontContainer
+				for i, candidate := range available.fonts {
+					if candidate == nil || i >= len(available.faces) {
+						continue
+					}
+					info := available.faces[i]
+					fullName := normalizeCSSFontFamilyName(info.family + " " + info.subfamily)
+					if strings.EqualFold(localName, normalizeCSSFontFamilyName(info.family)) ||
+						(fullName != "" && strings.EqualFold(localName, fullName)) {
+						matched = candidate
+						break
+					}
+				}
+				if matched == nil {
+					continue
+				}
+				registrations = append(registrations, sfntFontRegistration{
+					Font: matched, Family: face.Family, Style: face.Style, Weight: face.Weight,
+					Stretch: face.Stretch, UnicodeRange: face.UnicodeRange, FaceOrder: currentFaceOrder,
+				})
+				registered[currentFaceOrder] = struct{}{}
+				break
+			}
+		}
+	}
+	return registrations, registered
+}
+
 func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) []ResourceRequest {
 	requests := make([]ResourceRequest, 0)
 	seen := make(map[string]struct{})

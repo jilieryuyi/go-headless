@@ -3483,7 +3483,14 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 		if limit <= 0 {
 			limit = defaultMaxResourceBytes
 		}
-		registeredFontFaces := make(map[int]struct{})
+			baseFontSet, baseFontSetErr := sfntFontSetForRenderConfig(p.baseRenderConfig)
+		if baseFontSetErr != nil {
+			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: inspect configured local fonts: %w", baseFontSetErr))
+		}
+		localRegistrations, registeredFontFaces := fontFaceLocalRegistrations(
+			candidate.stylesheets, baseFontSet, p.renderConfig.ViewportWidth, p.renderConfig.ViewportHeight,
+		)
+		candidate.fonts = append(candidate.fonts, localRegistrations...)
 		attemptedFontURLs := make(map[string]struct{})
 		decodedFonts := make(map[string]*FontContainer)
 		for {
@@ -3819,6 +3826,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 	}
 	nextRenderConfig := p.baseRenderConfig
 	if len(candidate.fonts) > 0 {
+		sortSFNTFontRegistrations(candidate.fonts)
 		if err := applySFNTFontRegistrations(&nextRenderConfig, candidate.fonts); err != nil {
 			candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: register CSS web fonts: %w", err))
 			nextRenderConfig = p.baseRenderConfig
