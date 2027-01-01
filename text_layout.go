@@ -895,6 +895,7 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 		for _, item := range prefix {
 			b.width += item.cluster.Advance
 		}
+		originalPrefixWidth := b.width
 		if len(prefix) > 0 && strings.EqualFold(strings.TrimSpace(prefix[0].style.TextAlign), "justify") {
 			justifyTextLine(b.current, b.maxWidth)
 			b.width = 0
@@ -904,7 +905,7 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 		}
 		b.emit(len(b.current))
 		b.current = tail
-		b.width = oldWidth - b.width
+		b.width = oldWidth - originalPrefixWidth
 	}
 }
 
