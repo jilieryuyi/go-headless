@@ -82729,7 +82729,7 @@ func TestFontContainerNamesSkipsUnsupportedWindowsEncodings(t *testing.T) {
 	font := makeFont([]struct {
 		encoding uint16
 		value    []byte
-		}{{encoding: 0, value: utf16Name}, {encoding: 1, value: utf16Name}})
+	}{{encoding: 0, value: utf16Name}, {encoding: 1, value: utf16Name}})
 	names, err := font.Names()
 	if err != nil {
 		t.Fatalf("Names with Unicode fallback: %v", err)

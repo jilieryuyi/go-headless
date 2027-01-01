@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   c33ca8339..1d17e683a  main       -> origin/main
-Updating c33ca8339..1d17e683a
+   5c78919d3..3c610e1bb  main       -> origin/main
+Updating 5c78919d3..3c610e1bb
 Fast-forward
- development/2027-01-02-font-stage-4617.md | 11 +++++++++++
- font.go                                   | 17 ++++++++++-------
- font_test.go                              |  3 +++
- 3 files changed, 24 insertions(+), 7 deletions(-)
+ development/2027-01-02-font-stage-4617.md | 17 +++++++
+ font.go                                   | 19 +++++++-
+ font_test.go                              | 76 +++++++++++++++++++++++++++++++
+ 3 files changed, 111 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -24,7 +24,25 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNames.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontContainerNamesSkipsUnsupportedWindowsEncodings|TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNames.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_0
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_2
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_3
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_4
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_5
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_6
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_7
+=== RUN   TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_9
+--- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_0 (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_2 (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_3 (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_4 (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_5 (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_6 (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_7 (0.00s)
+    --- PASS: TestFontContainerNamesSkipsUnsupportedWindowsEncodings/unsupported_encoding_9 (0.00s)
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_US_English
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English
@@ -54,6 +72,6 @@ Fast-forward
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.239s
+ok  	github.com/jilieryuyi/go-headless	0.191s
 
 ===== exit 0 =====
