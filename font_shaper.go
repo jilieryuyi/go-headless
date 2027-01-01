@@ -1344,9 +1344,10 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 		covered := true
 		for i := 0; i < len(runes); i++ {
 			r := runes[i]
-			// Standalone variation selectors are default-ignorable and do not require
-			// a cmap glyph. A selector following a base is consumed with that base.
-			if isUnicodeVariationSelector(r) || r == '\u200d' {
+			// Join controls and variation selectors affect shaping but do not
+			// require standalone cmap glyphs during font fallback selection.
+			// A selector following a base is consumed with that base.
+			if r == '\u200c' || r == '\u200d' || isUnicodeVariationSelector(r) {
 				continue
 			}
 			glyph, err := font.GlyphIndex(r)
