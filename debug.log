@@ -6,34 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   fcde606ed..e72440a91  main       -> origin/main
-Updating fcde606ed..e72440a91
+   3869a69c3..328ab2cc3  main       -> origin/main
+Updating 3869a69c3..328ab2cc3
 Fast-forward
- development/2027-01-02-font-stage-4591.md |  7 +++--
- development/2027-01-02-font-stage-4592.md | 28 ++++++++++++++++++++
- display_list.go                           |  1 +
- display_list_test.go                      | 44 +++++++++++++++++++++++++++++++
- raster.go                                 | 17 +++++++++++-
- raster_test.go                            | 44 +++++++++++++++++++++++++++++++
- text_layout.go                            |  5 ++--
- text_layout_test.go                       | 37 ++++++++++++++++++++++++++
- 8 files changed, 178 insertions(+), 5 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4592.md
+ development/2027-01-02-font-stage-4592.md |  6 ++++--
+ development/2027-01-02-font-stage-4593.md | 28 ++++++++++++++++++++++++++++
+ font_raster.go                            | 19 ++++++++++++-------
+ font_test.go                              | 22 ++++++++++++++++++++++
+ 4 files changed, 66 insertions(+), 9 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4593.md
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w raster_test.go =====
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestRasterizeDisplayListWithTextIsolatesShapedClustersFromRasterizerMutation$' -count=1 -v -timeout=180s =====
-=== RUN   TestRasterizeDisplayListWithTextIsolatesShapedClustersFromRasterizerMutation
---- PASS: TestRasterizeDisplayListWithTextIsolatesShapedClustersFromRasterizerMutation (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.651s
-
-===== exit 0 =====
+===== exit 1 =====
