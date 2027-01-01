@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   bbd276622..237addec9  main       -> origin/main
-Updating bbd276622..237addec9
+   5f6161eff..3cc4c82f0  main       -> origin/main
+Updating 5f6161eff..3cc4c82f0
 Fast-forward
- development/2027-01-01-font-stage-4587.md | 21 +++++++++++++++++++++
- font_shaper.go                            | 31 +++++++++++++++++++------------
- 2 files changed, 40 insertions(+), 12 deletions(-)
+ development/2027-01-01-font-stage-4587.md | 20 +++++++++++++
+ font_shaper.go                            | 50 ++++++++++++++++++++++++++++---
+ 2 files changed, 66 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
@@ -23,7 +23,7 @@ Fast-forward
 --- FAIL: TestFontCmap14MapsDefaultAndNonDefaultVariationSequences (0.00s)
     font_test.go:8227: unsupported variation sequence selection error = <nil>, want no covering font
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	35.794s
+FAIL	github.com/jilieryuyi/go-headless	37.976s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -61,7 +61,7 @@ FAIL
 === RUN   TestFontFaceLocalRegistrationPreservesUnicodeRange
 --- PASS: TestFontFaceLocalRegistrationPreservesUnicodeRange (0.00s)
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.215s
+FAIL	github.com/jilieryuyi/go-headless	0.265s
 FAIL
 
 ===== exit 1 =====
