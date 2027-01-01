@@ -127,3 +127,15 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `0a4e94082ef62c0ad4bf94e6329f4873688f2811` — guard empty base font sets.
 - `adfe95c56185b38de089dbe18e6ba9e873c4ec7e` — verify page font registrations do not leak across navigations.
 
+
+
+## CSS @font-face unicode-range matching — 2027-01-01
+
+- [x] Verify the preceding CSS font registration batch from root `debug.log`: pull reached `3cf227e8`, gofmt exited 0, and all seven focused font-face/font-set/navigation tests passed.
+- [x] Preserve `unicode-range` when mapping downloaded font URLs to CSS face registrations, including distinct aliases sharing a URL.
+- [x] Parse CSS single-codepoint, inclusive-range, and trailing-wildcard unicode-range forms with scalar-bound validation.
+- [x] Filter per-grapheme font candidates against each registered face's unicode-range before cmap coverage selection; unrestricted fallback faces remain eligible.
+- [x] Add focused fallback-selection and parser regressions to the existing `font_test.go`.
+- [ ] Run gofmt and the focused unicode-range/font registration tests locally; verify the next root debug log is based on this commit.
+
+**Status:** IN_PROGRESS — implementation committed; local validation pending. Malformed/empty unicode-range descriptors currently degrade to unrestricted matching rather than rejecting an otherwise valid downloaded font. Ignore CI results.
