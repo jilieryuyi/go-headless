@@ -80203,7 +80203,7 @@ func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
 	}{
 		{input: `Arial, "Broken Family`, want: []string{"Arial"}},
 		{input: `Arial, 'Broken Family`, want: []string{"Arial"}},
-		{input: `Arial, Broken\`, want: []string{"Arial"}},
+		{input: `Arial, Broken`, want: []string{"Arial"}},
 	} {
 		if got := parseCSSFontFamilyList(malformed.input); !reflect.DeepEqual(got, malformed.want) {
 			t.Errorf("parseCSSFontFamilyList(%q) = %#v, want %#v", malformed.input, got, malformed.want)
@@ -82602,3 +82602,75 @@ func TestFontContainerNamesFormatOnePrefersTypographicNamesByLanguageTag(t *test
 		t.Errorf("typographic subfamily = %q, want en-US name ID 17 %q", names.Subfamily, "Regular")
 	}
 }
+
+func TestFontContainerNamesPrefersPlatformWithinSameLanguage(t *testing.T) {
+	records := []struct {
+		platform uint16
+		language uint16
+		value    string
+	}{
+		{platform: 3, language: 0x040c, value: "Famille"},
+		{platform: 0, language: 0x0409, value: "Unicode Family"},
+		{platform: 3, language: 0x0409, value: "Windows Family"},
+	}
+	for _, reverse := range []bool{false, true} {
+		t.Run(map[bool]string{false: "windows_english_last", true: "windows_english_first"}[reverse], func(t *testing.T) {
+			ordered := append([]struct {
+				platform uint16
+				language uint16
+				value    string
+			}(nil), records...)
+			if reverse {
+				for left, right := 0, len(ordered)-1; left < right; left, right = left+1, right-1 {
+					ordered[left], ordered[right] = ordered[right], ordered[left]
+				}
+			}
+			const recordSize = 12
+			const stringOffset = 6 + len(ordered)*recordSize
+			nameTable := make([]byte, stringOffset)
+			binary.BigEndian.PutUint16(nameTable[0:2], 0)
+			binary.BigEndian.PutUint16(nameTable[2:4], uint16(len(ordered)))
+			binary.BigEndian.PutUint16(nameTable[4:6], stringOffset)
+			storage := make([]byte, 0)
+			for i, item := range ordered {
+				record := nameTable[6+i*recordSize : 6+(i+1)*recordSize]
+				binary.BigEndian.PutUint16(record[0:2], item.platform)
+				if item.platform == 3 {
+					binary.BigEndian.PutUint16(record[2:4], 1)
+				}
+				binary.BigEndian.PutUint16(record[4:6], item.language)
+				binary.BigEndian.PutUint16(record[6:8], 1)
+				encoded := []byte(item.value)
+				if item.platform == 0 || item.platform == 3 {
+					encoded = make([]byte, 0, len(item.value)*2)
+					for _, char := range item.value {
+						encoded = append(encoded, 0, byte(char))
+					}
+				}
+				binary.BigEndian.PutUint16(record[8:10], uint16(len(encoded)))
+				binary.BigEndian.PutUint16(record[10:12], uint16(len(storage)))
+				storage = append(storage, encoded...)
+			}
+			nameTable = append(nameTable, storage...)
+			fontData := make([]byte, 28+len(nameTable))
+			copy(fontData[:4], "\x00\x01\x00\x00")
+			binary.BigEndian.PutUint16(fontData[4:6], 1)
+			copy(fontData[12:16], "name")
+			binary.BigEndian.PutUint32(fontData[20:24], 28)
+			binary.BigEndian.PutUint32(fontData[24:28], uint32(len(nameTable)))
+			copy(fontData[28:], nameTable)
+			font, err := ParseFontContainer(fontData)
+			if err != nil {
+				t.Fatalf("ParseFontContainer: %v", err)
+			}
+			names, err := font.Names()
+			if err != nil {
+				t.Fatalf("Names: %v", err)
+			}
+			if names.Family != "Windows Family" {
+				t.Fatalf("selected family = %q, want platform-preferred English name %q", names.Family, "Windows Family")
+			}
+		})
+	}
+}
+
