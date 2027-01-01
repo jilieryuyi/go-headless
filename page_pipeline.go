@@ -1583,6 +1583,23 @@ func cssFontFaceConditionsApply(face CSSFontFace, viewport ...int) bool {
 	return cssConditionsApply(face.Media, face.Supports, width, height)
 }
 
+// cssFontFaceRegistrationIdentity collapses insignificant descriptor
+// whitespace before deduplicating aliases of the same downloaded SFNT. The
+// unicode-range remains part of the identity because separate ranges are
+// distinct matching rules even when they share the same resource.
+func cssFontFaceRegistrationIdentity(face CSSFontFace) string {
+	normalize := func(value string) string {
+		return strings.ToLower(strings.Join(strings.Fields(strings.TrimSpace(value)), " "))
+	}
+	return strings.Join([]string{
+		normalize(face.Family),
+		normalize(face.Style),
+		normalize(face.Weight),
+		normalize(face.Stretch),
+		normalize(face.UnicodeRange),
+	}, "\x00")
+}
+
 // fontFaceRegistrationsForResource binds a decoded SFNT resource only to
 // matching @font-face rules whose media and supports conditions are active.
 func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *url.URL, font *FontContainer, viewport ...int) []sfntFontRegistration {
@@ -1608,9 +1625,7 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 				if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") || stylesheetURLKey(resolved) != key {
 					continue
 				}
-				identity := strings.ToLower(strings.TrimSpace(face.Family)) + "\x00" +
-					strings.ToLower(strings.TrimSpace(face.Style)) + "\x00" +
-					strings.ToLower(strings.TrimSpace(face.Weight)) + "\x00" + strings.ToLower(strings.TrimSpace(face.Stretch)) + "\x00" + strings.ToLower(strings.TrimSpace(face.UnicodeRange))
+				identity := cssFontFaceRegistrationIdentity(face)
 				if _, exists := seen[identity]; exists {
 					continue
 				}
