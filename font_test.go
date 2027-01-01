@@ -79170,6 +79170,18 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 		got[2].first != 0x10000 || got[2].last != 0x10ffff {
 		t.Fatalf("CSS interval unicode ranges = %#v", got)
 	}
+	if got := parseSFNTUnicodeRanges("U+10????"); len(got) != 1 ||
+		got[0].first != 0x100000 || got[0].last != 0x10ffff {
+		t.Fatalf("CSS supplementary wildcard unicode range = %#v", got)
+	}
+	for _, invalid := range []string{
+		"U+0000000-10FFFF", "U+10000-1000000", "U+10000-FFFF",
+		"U+110000-10FFFF", "U+-10FFFF", "U+10000-",
+	} {
+		if got := parseSFNTUnicodeRanges(invalid); got != nil {
+			t.Errorf("parseSFNTUnicodeRanges(%q) = %#v, want invalid descriptor", invalid, got)
+		}
+	}
 	if got := parseSFNTUnicodeRanges("U+4??"); len(got) != 1 || got[0].first != 0x400 || got[0].last != 0x4ff {
 		t.Fatalf("wildcard unicode range = %#v", got)
 	}
