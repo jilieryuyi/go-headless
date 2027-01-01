@@ -634,8 +634,9 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 	graphemes := splitSFNTGraphemeClusters(text)
 	orderedFaces := s.fontsForStyle(style)
 	type fontRun struct {
-		font *FontContainer
-		text strings.Builder
+		font        *FontContainer
+		text        strings.Builder
+		forceNotdef bool
 	}
 	runs := make([]fontRun, 0, len(graphemes))
 	for _, grapheme := range graphemes {
@@ -646,22 +647,24 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 			}
 		}
 		font, err := SelectSFNTFont(grapheme, candidates)
+		forceNotdef := false
 		if err != nil {
 			if !errors.Is(err, errNoSFNTFontCoversText) {
 				return ShapedText{}, fmt.Errorf("goheadless: select font for grapheme %q: %w", grapheme, err)
 			}
 			// CSS unicode-range can exclude a grapheme from every registered
-			// face. With no platform font provider available, preserve the text
-			// run and render the last configured face's .notdef glyph instead
-			// of failing the entire layout or screenshot.
+			// face. Preserve the run, but explicitly request glyph zero: shaping
+			// the original scalar against the last face would incorrectly emit
+			// its normal cmap glyph even though that face is ineligible.
+			forceNotdef = true
 			if len(candidates) > 0 {
 				font = candidates[len(candidates)-1]
 			} else {
 				font = s.fonts[len(s.fonts)-1]
 			}
 		}
-		if len(runs) == 0 || runs[len(runs)-1].font != font {
-			runs = append(runs, fontRun{font: font})
+		if len(runs) == 0 || runs[len(runs)-1].font != font || runs[len(runs)-1].forceNotdef != forceNotdef {
+			runs = append(runs, fontRun{font: font, forceNotdef: forceNotdef})
 		}
 		runs[len(runs)-1].text.WriteString(grapheme)
 	}
@@ -681,6 +684,34 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 		shaped, err := shaper.ShapeText(run.text.String(), style)
 		if err != nil {
 			return ShapedText{}, err
+		}
+		if run.forceNotdef {
+			size, ok := layoutLengthValue(style.FontSize)
+			if !ok || size <= 0 || math.IsNaN(size) || math.IsInf(size, 0) {
+				return ShapedText{}, errors.New("goheadless: invalid font size for last-resort glyph")
+			}
+			metrics, metricsErr := run.font.Metrics()
+			if metricsErr != nil {
+				return ShapedText{}, metricsErr
+			}
+			notdefAdvance, _, metricsErr := run.font.GlyphHorizontalMetricsWithVariations(0, coordinates)
+			if metricsErr != nil {
+				return ShapedText{}, metricsErr
+			}
+			advance := float64(notdefAdvance) * size / float64(metrics.UnitsPerEm)
+			for i := range shaped.Clusters {
+				cluster := &shaped.Clusters[i]
+				if !cluster.HasGlyph {
+					continue
+				}
+				cluster.GlyphID = 0
+				cluster.Advance = advance
+				cluster.XOffset = 0
+				cluster.YOffset = 0
+				cluster.YAdvance = 0
+				cluster.LigatureComponents = nil
+				cluster.LigatureSpanContinuation = false
+			}
 		}
 		result.Ascent = math.Max(result.Ascent, shaped.Ascent)
 		result.Descent = math.Max(result.Descent, shaped.Descent)
