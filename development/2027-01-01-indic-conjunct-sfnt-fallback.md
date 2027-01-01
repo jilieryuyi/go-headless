@@ -103,3 +103,10 @@ The general cluster attachment path still accepts Mc characters as before (GB9a-
 - [ ] Run focused grapheme tests and the full local Go suite; verify the resulting debug log references this commit.
 
 The missing U+113D1 entry caused GB9b to split a Tulu-Tigalari repha from its following base. The existing U+11A3A entry is valid and remains unchanged. Unicode 17.0.0 property data is normative for this table.
+
+
+## Prepend test literal correction — 2027-01-01
+
+- [x] Fix the Tulu-Tigalari U+113D1 test literals: Go's \u escape accepts exactly four hexadecimal digits, so this code point must use the eight-digit \U form.
+- [x] Correct both the test input and rune assertion to encode U+113D1 accurately.
+- [ ] Re-run focused grapheme tests and the full suite; verify the next debug log points to this revision.
