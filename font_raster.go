@@ -129,7 +129,11 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 			continue
 		}
 		clusterCoordinates := cl.VariationCoordinates
-		if clusterCoordinates == nil {
+		// Font-set shaping records the selected face on each cluster. A nil
+		// per-cluster coordinate map is authoritative for that face (for
+		// example, a static fallback), not a request to reuse coordinates from
+		// the primary face supplied to this rasterizer.
+		if clusterCoordinates == nil && cl.Font == nil {
 			clusterCoordinates = coordinates
 		}
 		if clusterCoordinates == nil {
