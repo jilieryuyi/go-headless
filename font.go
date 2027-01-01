@@ -270,7 +270,7 @@ func (f *FontContainer) Names() (FontNames, error) {
 			if encodingID >= 2 && encodingID <= 5 {
 				decoded = string(decodedBytes)
 			}
-			case 1:
+		case 1:
 			// Macintosh platform encoding IDs identify script-specific
 			// encodings. Decode the common East Asian scripts explicitly;
 			// the remaining script encodings are skipped rather than
