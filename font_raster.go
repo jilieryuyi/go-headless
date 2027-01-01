@@ -735,12 +735,33 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	if settingsErr != nil {
 		return nil, settingsErr
 	}
+	var axes []FontVariationAxis
+	var supportedAxes map[string]struct{}
+	if font != nil {
+		var err error
+		axes, err = font.VariationAxes()
+		if err != nil {
+			return nil, err
+		}
+		supportedAxes = make(map[string]struct{}, len(axes))
+		for _, axis := range axes {
+			supportedAxes[axis.Tag] = struct{}{}
+		}
+	}
 	if len(cssSettings) > 0 {
 		merged := cloneSFNTVariationCoordinates(coordinates)
 		if merged == nil {
 			merged = make(map[string]float64, len(cssSettings))
 		}
 		for tag, coordinate := range cssSettings {
+			// CSS variation settings for axes absent from the selected face
+			// are ignored. Do not reintroduce them after fallback filtering,
+			// where they would otherwise fail NormalizeVariationCoordinates.
+			if font != nil {
+				if _, supported := supportedAxes[tag]; !supported {
+					continue
+				}
+			}
 			if _, explicitlyProvided := merged[tag]; !explicitlyProvided {
 				merged[tag] = coordinate
 			}
@@ -749,10 +770,6 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	}
 	if font == nil {
 		return coordinates, nil
-	}
-	axes, err := font.VariationAxes()
-	if err != nil {
-		return nil, err
 	}
 	var widthAxis, weightAxis, italicAxis, slantAxis, opticalSizeAxis *FontVariationAxis
 	for i := range axes {
