@@ -62,3 +62,14 @@
 **Implementation commits:** `a82a045` (per-face axis filtering), `05ec925` (static-face nil semantics), `85ae5c4` (fallback regression).
 
 **Status:** Implementation and regression committed to `main`; local validation pending. The existing direct `SFNTShaper` behavior remains unchanged: only `SFNTFontSet` filters settings for individual fallback faces, since axis availability differs legitimately across a font stack.
+
+
+## Validation — per-face variation-axis fallback fix (2027-01-01)
+
+- [x] Read the uploaded root `debug.log` (blob `bb7af83272f15424bb6f26ca467cc8fbf613668f`, 2,730 bytes).
+- [x] Confirm the log pulled exactly `0f9177c455345a25503e3b34edb3ab3046eb5325`, covering the implementation, regression test, and this stage record.
+- [x] `go vet ./...` passed.
+- [x] `go test ./... -timeout=300s` passed across all packages.
+- [x] The focused SFNT fallback / variation-coordinate tests passed, including `TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace`.
+- [x] `gofmt -w font_raster.go font_test.go` completed successfully.
+- [x] CI results ignored as requested.
