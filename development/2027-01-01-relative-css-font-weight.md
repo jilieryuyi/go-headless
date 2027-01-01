@@ -44,3 +44,13 @@ go test -p 1 . -run '^(TestCSSRelativeFontWeightComputesAgainstInheritedWeight|T
 - [ ] Run gofmt and focused fractional/range matching tests locally; correlate root `debug*.log` with the exact source commit. Ignore CI results.
 
 **Status:** Regression committed; local validation pending.
+
+## CSS face descriptor versus variable-axis range — 2027-01-01
+
+- [x] Add an integration regression for a variable font whose OpenType `wght` axis spans 100..900 while its CSS `@font-face` descriptor declares the narrower fractional range 450.5..550.5.
+- [x] Verify a fractional request inside the CSS descriptor reaches the matching `wght` axis coordinate unchanged.
+- [x] Verify requests outside the OpenType axis range are clamped to the actual `fvar` minimum and maximum, rather than the CSS face descriptor endpoints.
+- [x] Reuse `font_test.go`; no additional test file and no production-code change.
+- [ ] Run gofmt and focused CSS/SFNT tests locally; correlate root `debug*.log` with the exact source commit. Ignore CI results.
+
+**Status:** Regression committed; local validation pending. This separates face eligibility metadata from the selected variable font's realizable axis range through the full `ShapeText` path.
