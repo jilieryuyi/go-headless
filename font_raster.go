@@ -846,8 +846,8 @@ func splitSFNTGraphemeClusters(text string) []string {
 			attach = true
 		} else if !isSFNTGraphemeControl(prev) && prev != '\r' && prev != '\n' &&
 			!isSFNTGraphemeControl(current) && current != '\r' && current != '\n' {
-			// GB4/GB5: controls form standalone clusters; in particular, an
-			// Extend character must not attach across a control boundary.
+			// GB4/GB5: controls form standalone clusters. CR/LF are handled
+			// explicitly above because their GCB values are CR and LF, not Control.
 			attach = current == '\u200d' || isExtendedPictographicZWJSequence(runes, i) ||
 				(isSFNTGraphemeExtend(current) || isSFNTGraphemeSpacingMark(current)) || isSFNTGraphemePrepend(prev) ||
 				isIndicConjunctBoundary(runes, i) ||

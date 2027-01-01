@@ -353,3 +353,14 @@ Reference: Unicode grapheme property data lists U+11A3A as Prepend (https://www.
 - [ ] Run gofmt and the focused control/grapheme regression tests against this commit; inspect every root `debug*.log` and correlate the tested commit. Ignore CI results.
 
 **Status:** Production fix and regression committed; local validation pending. No new test file or dependency.
+
+
+## CR/LF follow-on boundary coverage — 2027-01-01
+
+- [x] Reconcile the latest root debug logs against `main`: only `debug.log` exists (blob SHA `be0a3dc331f9b50237cf24d557467552a6baf8a7`). It tests commit `55b88e1016ef89ec450a6593a817a5cc4c690ee3`, not the current CR/LF fix `006e9b7309fde1c852dedbb004d5397d69463d53`; therefore the latest CR/LF fix remains locally unverified.
+- [x] Confirmed the prior test function is `TestSFNTGraphemeFallbackRequiresExtendedPictographicBeforeZWJ`; the earlier suggested regex name is valid.
+- [x] Extend the existing CR/LF control-boundary table to assert GB4/GB5 behavior after a preserved CRLF pair, for both Extend and ZWJ.
+- [x] Clarify in the production comment that CR/LF need explicit handling because their GCB values are not Control.
+- [ ] Run gofmt and the focused CR/LF, ZWJ, Unicode 17 Prepend, and RI-pairing tests against the latest commit. Ignore CI results.
+
+**Status:** Follow-on regression coverage committed; local validation pending.
