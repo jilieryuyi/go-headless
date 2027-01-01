@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   e3a71856f..85b96425b  main       -> origin/main
-Updating e3a71856f..85b96425b
+   f819c9542..77fa969c6  main       -> origin/main
+Updating f819c9542..77fa969c6
 Fast-forward
- .../2027-01-01-variable-font-style-axis-matching.md    | 11 +++++++++++
- font_raster.go                                         |  7 ++++---
- font_test.go                                           | 18 ++++++++++++++----
- 3 files changed, 29 insertions(+), 7 deletions(-)
+ ...2027-01-01-variable-font-style-axis-matching.md | 11 ++++++++
+ font_raster.go                                     | 31 ++++------------------
+ font_test.go                                       | 24 +++++++++++++++++
+ 3 files changed, 40 insertions(+), 26 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors|TestSFNTFontSetPreservesZeroAndUnboundedVariableStretchAxis|TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages|TestCSSFontStretchRangeCoordinatesPreserveFractions|TestCSSFontStretchParsingAndDirectionalMatching|TestCSSFontStretchCoordinatePreservesFractionalValues|TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontStretchValueMatchesNonNegativePercentageDomain|TestCSSFontStretchAcceptsNonNegativeUnboundedPercentages|TestCSSFontStretchRangeCoordinatesPreserveFractions|TestCSSFontStretchParsingAndDirectionalMatching|TestCSSFontStretchCoordinatePreservesFractionalValues|TestSFNTFontSetMatchesFractionalCSSFontStretchDescriptors|TestSFNTFontSetPreservesZeroAndUnboundedVariableStretchAxis|TestSFNTFontSetMatchesVariableWeightAndStretchRanges|TestSFNTFontSetMatchesVariableItalicAndObliqueStyles|TestSFNTFontSetMatchesCSSFamilyWeightAndStyle|TestSFNTFontSetHonorsCSSUnicodeRange|TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace)$' -count=1 -v -timeout=180s =====
 === RUN   TestSFNTFontSetHonorsCSSUnicodeRange
 --- PASS: TestSFNTFontSetHonorsCSSUnicodeRange (0.01s)
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
@@ -43,7 +43,9 @@ Fast-forward
 --- PASS: TestSFNTFontSetPreservesZeroAndUnboundedVariableStretchAxis (0.00s)
 === RUN   TestSFNTFontSetMatchesVariableItalicAndObliqueStyles
 --- PASS: TestSFNTFontSetMatchesVariableItalicAndObliqueStyles (0.00s)
+=== RUN   TestCSSFontStretchValueMatchesNonNegativePercentageDomain
+--- PASS: TestCSSFontStretchValueMatchesNonNegativePercentageDomain (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.388s
+ok  	github.com/jilieryuyi/go-headless	0.090s
 
 ===== exit 0 =====

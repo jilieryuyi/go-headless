@@ -81275,7 +81275,6 @@ func TestSFNTFaceStyleCapabilitiesFollowStaticSubfamilyFallback(t *testing.T) {
 	}
 }
 
-
 func TestCSSFontStretchValueMatchesNonNegativePercentageDomain(t *testing.T) {
 	for _, tc := range []struct {
 		value string
