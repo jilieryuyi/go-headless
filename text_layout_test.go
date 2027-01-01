@@ -163,6 +163,44 @@ func TestBuildTextLinesRejectsInvalidWordSpacing(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries(t *testing.T) {
+	t.Run("letter-spacing uses preceding inline style", func(t *testing.T) {
+		shaper := fixtureTextShaper{results: map[string]ShapedText{
+			"a": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}}, Ascent: 8, Descent: 2},
+			"b": {Clusters: []ShapedCluster{{Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+		}}
+		items := []InlineTextItem{
+			{Kind: InlineTextContent, Text: "a", Style: TextStyle{FontSize: "10px", LetterSpacing: "2px"}, AllowSoftWrap: true},
+			{Kind: InlineTextContent, Text: "b", Style: TextStyle{FontSize: "10px"}, AllowSoftWrap: true},
+		}
+		lines, err := BuildTextLines(items, 100, shaper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(lines) != 1 || lines[0].Width != 11 {
+			t.Fatalf("cross-item letter spacing width = %#v, want 11", lines)
+		}
+	})
+
+	t.Run("word-spacing uses whitespace inline style", func(t *testing.T) {
+		shaper := fixtureTextShaper{results: map[string]ShapedText{
+			"a ": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}, {Text: " ", Advance: 2}}, Ascent: 8, Descent: 2},
+			"b":  {Clusters: []ShapedCluster{{Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
+		}}
+		items := []InlineTextItem{
+			{Kind: InlineTextContent, Text: "a ", Style: TextStyle{FontSize: "10px", WordSpacing: "3px"}, AllowSoftWrap: true},
+			{Kind: InlineTextContent, Text: "b", Style: TextStyle{FontSize: "10px"}, AllowSoftWrap: true},
+		}
+		lines, err := BuildTextLines(items, 100, shaper)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(lines) != 1 || lines[0].Width != 14 {
+			t.Fatalf("cross-item word spacing width = %#v, want 14", lines)
+		}
+	})
+}
+
 func TestBuildTextLinesWrapsAtProviderBreakOpportunity(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
 	shaper := fixtureTextShaper{results: map[string]ShapedText{

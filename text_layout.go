@@ -195,6 +195,8 @@ type measuredTextCluster struct {
 	ascent          float64
 	descent         float64
 	lineHeight      float64
+	letterSpacing   float64
+	wordSpacing     float64
 	inlineItemIndex int
 	inlineItem      InlineTextItem
 	sourceStartByte int
@@ -894,6 +896,38 @@ func isLetterSpacingIgnorableCluster(text string) bool {
 // within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
 // are used; hard breaks always end a line, and items with AllowSoftWrap=false
 // cannot create soft breaks. A single unbreakable segment may overflow.
+// applyTextParagraphSpacing applies spacing across adjacent inline items while
+// keeping hard breaks as paragraph boundaries. The spacing value belongs to
+// the preceding cluster, matching the computed style of the character that
+// creates the spacing opportunity.
+func applyTextParagraphSpacing(builder *textLineBuilder, clusters []measuredTextCluster) {
+	for i := range clusters {
+		cluster := &clusters[i]
+		if !isLetterSpacingIgnorableCluster(cluster.cluster.Text) {
+			for next := i + 1; next < len(clusters); next++ {
+				if !isLetterSpacingIgnorableCluster(clusters[next].cluster.Text) {
+					cluster.cluster.Advance += cluster.letterSpacing
+					break
+				}
+			}
+		}
+		if cluster.wordSpacing != 0 && isWordSpacingCluster(cluster.cluster.Text) {
+			for next := i + 1; next < len(clusters); next++ {
+				nextText := clusters[next].cluster.Text
+				if !isWordSpacingCluster(nextText) && !isLetterSpacingIgnorableCluster(nextText) {
+					cluster.cluster.Advance += cluster.wordSpacing
+					break
+				}
+			}
+		}
+		builder.add(*cluster)
+	}
+}
+
+// BuildTextLines shapes normalized inline items and greedily constructs lines
+// within maxWidth CSS pixels. Only provider-declared BreakAfter opportunities
+// are used; hard breaks always end a line, and items with AllowSoftWrap=false
+// cannot create soft breaks. A single unbreakable segment may overflow.
 func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper) ([]TextLine, error) {
 	if math.IsNaN(maxWidth) || math.IsInf(maxWidth, 0) || maxWidth <= 0 {
 		return nil, errors.New("goheadless: text line width must be finite and positive")
@@ -902,9 +936,15 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 		return nil, errors.New("goheadless: text line builder requires a text shaper")
 	}
 	builder := textLineBuilder{maxWidth: maxWidth}
+	var paragraphClusters []measuredTextCluster
+	flushParagraph := func() {
+		applyTextParagraphSpacing(&builder, paragraphClusters)
+		paragraphClusters = nil
+	}
 	for itemIndex, item := range items {
 		switch item.Kind {
 		case InlineTextHardBreak:
+			flushParagraph()
 			shaped, err := shaper.ShapeText("", item.Style)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: shape hard-break metrics at inline item %d: %w", itemIndex, err)
@@ -934,7 +974,6 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: resolve line-height for inline item %d: %w", itemIndex, err)
 			}
-			sourceOffset := 0
 			letterSpacing := 0.0
 			if value := strings.ToLower(strings.TrimSpace(item.Style.LetterSpacing)); value != "" && value != "normal" {
 				var valid bool
@@ -951,31 +990,17 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 					return nil, fmt.Errorf("goheadless: invalid word-spacing %q at inline item %d", item.Style.WordSpacing, itemIndex)
 				}
 			}
-			for clusterIndex, cluster := range shaped.Clusters {
-				if wordSpacing != 0 && isWordSpacingCluster(cluster.Text) {
-					for next := clusterIndex + 1; next < len(shaped.Clusters); next++ {
-						if !isWordSpacingCluster(shaped.Clusters[next].Text) && !isLetterSpacingIgnorableCluster(shaped.Clusters[next].Text) {
-							cluster.Advance += wordSpacing
-							break
-						}
-					}
-				}
-				if letterSpacing != 0 && !isLetterSpacingIgnorableCluster(cluster.Text) {
-					for next := clusterIndex + 1; next < len(shaped.Clusters); next++ {
-						if !isLetterSpacingIgnorableCluster(shaped.Clusters[next].Text) {
-							cluster.Advance += letterSpacing
-							break
-						}
-					}
-				}
+			sourceOffset := 0
+			for _, cluster := range shaped.Clusters {
 				if !item.AllowSoftWrap {
 					cluster.BreakAfter = false
 				}
 				sourceStart := sourceOffset
 				sourceOffset += len(cluster.Text)
-				builder.add(measuredTextCluster{
+				paragraphClusters = append(paragraphClusters, measuredTextCluster{
 					cluster: cluster, style: item.Style, ascent: shaped.Ascent,
 					descent: shaped.Descent, lineHeight: lineHeight,
+					letterSpacing: letterSpacing, wordSpacing: wordSpacing,
 					inlineItemIndex: itemIndex, inlineItem: item, sourceStartByte: sourceStart, sourceEndByte: sourceOffset,
 				})
 			}
@@ -983,6 +1008,7 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 			return nil, fmt.Errorf("goheadless: unsupported inline text item kind %d at index %d", item.Kind, itemIndex)
 		}
 	}
+	flushParagraph()
 	if len(builder.current) > 0 {
 		builder.emit(len(builder.current))
 	} else if builder.endedWithHardBreak {
