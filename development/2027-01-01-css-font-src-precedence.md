@@ -266,3 +266,13 @@ Implementation commits:
 - `b28092d8355a95f42a0bf7c5d010941f4a6ba28f` — add quoted token regression cases.
 
 **Status:** Implemented; local validation pending. CI results are ignored.
+
+
+## Unicode-range eligibility before face descriptor ranking — 2027-01-01
+
+- [x] Read the latest root `debug.log` (blob `af9f023c94b3adbf3805c0da5092bd7964592338`). It pulled through `3fec4b8b90ab4b8dbd14e5a97ab9d1a8db6d0dc1`; gofmt succeeded and all six explicitly selected CSS @font-face parser/descriptor tests passed. The current branch head is a later user log commit, but no newer source changes are present in that log.
+- [x] Review the SFNT selection pipeline: CSS family/style/weight ordering is computed first, then each candidate face is filtered by its unicode-range before glyph coverage selection.
+- [x] Add `TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority` to the existing `font_test.go`. It proves that an ineligible bold face cannot outrank an eligible regular face for a lowercase character, while the bold face remains preferred for a covered uppercase character.
+- [ ] Run gofmt and the explicit Unicode-range, registered-descriptor, family-priority and style/weight matching tests against the current main commit.
+
+The regression protects the ordering boundary between CSS face descriptors and per-character eligibility. It does not alter runtime matching behavior; the current implementation already filters unicode-range-ineligible faces before calling `SelectSFNTFont`.
