@@ -79256,6 +79256,12 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	if _, ok := parseCSSFontFace(`font-family: "Invalid Range Face"; src: url(invalid.woff2); unicode-range: U+0041-0020;`); ok {
 		t.Fatal("CSS @font-face accepted an invalid unicode-range descriptor")
 	}
+	// Invalid duplicate declarations are ignored; they must not erase an
+	// earlier valid range or turn the face into an unrestricted fallback.
+	face, ok := parseCSSFontFace(`font-family: "Retained Range Face"; src: url(valid.woff2); unicode-range: U+0041-005A; unicode-range: U+0041-0020;`)
+	if !ok || face.UnicodeRange != "U+0041-005A" {
+		t.Fatalf("invalid duplicate unicode-range replaced the prior valid value: face=%+v ok=%v", face, ok)
+	}
 	unrestricted, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
 		Font: webFont, Family: "Unrestricted Range Face",
 	}})
