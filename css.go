@@ -1746,6 +1746,12 @@ func validCSSPropertyValue(property, value string) bool {
 		return len(parts) == 1 && (asciiLower(parts[0]) == "auto" || asciiLower(parts[0]) == "none")
 	}
 	if property == "font-variation-settings" {
+		// A zero-value TextStyle may reach the runtime parser as an empty
+		// string, but an empty CSS declaration is not a valid property value.
+		value = trimCSSWhitespace(removeCSSComments(value))
+		if value == "" {
+			return false
+		}
 		_, err := parseCSSFontVariationSettings(value)
 		return err == nil
 	}
