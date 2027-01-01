@@ -528,3 +528,17 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 Reference: CSS Fonts Module Level 4, “Selecting items in the src” (unsupported font technologies cause the URL resource to be skipped): https://www.w3.org/TR/css-fonts-4/#font-face-src.
 **Status:** The reported failure was an incorrect regression expectation, not a production-code defect. Test correction committed; local validation pending.
 **Correction commit:** `7dd6d3148d02f707592537e0d8217a10ef246985`.
+
+
+## Ignore function-like text inside @font-face source URLs — 2027-01-01
+
+- [x] Reconcile every root `debug*.log`: only `debug.log` exists (blob SHA `682e7b0480918a9d1e6c2525854b8de175bc8e48`). It pulled through `ec20f01d13246cff2c74bf732920a7a7592684db`; gofmt completed, and the focused format-list, tech-list, and SFNT face-alias tests all passed. The test command itself exited 0; a later wrapper/terminal step reported exit 1, which is not treated as a test failure.
+- [x] Confirm the prior mixed-list failure was only a bad expectation. `tech(color-COLRv1, variations)` is now expected to be rejected because every technology in one `tech()` list is required.
+- [x] Find a source-parser edge case: the old `strings.Index("tech("` / `strings.Index("format("` logic searched raw URL text as well as descriptors. A quoted URL containing a path segment such as `/fonts/tech(color-COLRv1).ttf` could be incorrectly rejected as requiring COLRv1.
+- [x] Add a balanced top-level CSS function-argument scanner that skips quoted strings, escapes, and nested functions; use it for both `format()` and `tech()`.
+- [x] Extend the existing `font_test.go` with regressions for function-like text inside quoted URLs and real descriptors following such URLs. No new test file.
+- [ ] Run gofmt and focused format()/tech() parsing, source eligibility, and SFNT registration tests against the latest main commit. Inspect all root `debug*.log` files and correlate the run to the exact SHA. Ignore CI results.
+
+**Status:** URL/descriptor token-boundary fix and regression committed; local validation pending. No new dependency or test file.
+
+**Commits:** `df8ea588aee18cc507089b6ec659f6112f616d54` (scanner and parser integration); `9b3df4578a91e88c3811b00831b77e9eb361ae9d` (escape literal correction); `2de77c7a8da0ba24eff2c02d6057b14a33327d84` (regression).
