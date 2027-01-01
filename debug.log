@@ -6,14 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   5ea57ffd6..b8d036d25  main       -> origin/main
-Updating 5ea57ffd6..b8d036d25
+   4c706d4cd..fcdad4877  main       -> origin/main
+Updating 4c706d4cd..fcdad4877
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 10 ++++++++++
- font.go                                           | 13 ++++++++-----
- page_pipeline.go                                  |  5 ++++-
- page_pipeline_test.go                             | 21 +++++++++++++++++++++
- 4 files changed, 43 insertions(+), 6 deletions(-)
+ development/2027-01-01-css-font-src-precedence.md | 11 +++++++++++
+ font_raster.go                                    |  8 +++++---
+ font_test.go                                      |  6 ++++++
+ page_pipeline.go                                  |  3 +--
+ 4 files changed, 23 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
@@ -27,10 +27,10 @@ Fast-forward
     font_test.go:79583: SelectSFNTFont("A᠏"): goheadless: no font covers text
     font_test.go:79604: SelectSFNTFont("A᠋᠌️"): goheadless: no font covers text
 --- FAIL: TestCSSFontStretchCoordinatePreservesFractionalValues (0.00s)
-    font_test.go:81609: cssFontStretchCoordinate("100.125") = 100; want 100.125
+    font_test.go:81615: cssFontStretchCoordinate("100.125") = 100; want 100.125
 FAIL
 exit status 1
-FAIL	github.com/jilieryuyi/go-headless	39.358s
+FAIL	github.com/jilieryuyi/go-headless	42.866s
 
 ===== exit 1 =====
 
@@ -42,8 +42,8 @@ FAIL	github.com/jilieryuyi/go-headless	39.358s
 === RUN   TestSFNTFontSetMatchesCSSFamilyWeightAndStyle
 --- PASS: TestSFNTFontSetMatchesCSSFamilyWeightAndStyle (0.00s)
 === RUN   TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts
---- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.04s)
+--- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.05s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.521s
+ok  	github.com/jilieryuyi/go-headless	0.605s
 
 ===== exit 0 =====
