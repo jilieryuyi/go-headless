@@ -1572,6 +1572,47 @@ type ResourceDiscovery struct {
 // ScriptResourceCheckpoint describes the resources that must be ready before
 // one parser-blocking classic script can execute. It is a plan only: navigation
 // owns fetching, cancellation, and budget enforcement.
+// discoverFontFaceResources resolves downloadable SFNT candidates in stylesheet
+// order. Local sources are left to a future platform-font provider; unsupported
+// compressed web-font formats are skipped because FontContainer accepts SFNT only.
+func discoverFontFaceResources(stylesheets []*StylesheetModel) []ResourceRequest {
+	requests := make([]ResourceRequest, 0)
+	seen := make(map[string]struct{})
+	for _, stylesheet := range stylesheets {
+		if stylesheet == nil || stylesheet.Href == nil {
+			continue
+		}
+		for _, face := range stylesheet.FontFaces {
+			for _, source := range face.Sources {
+				if source.URL == "" {
+					continue
+				}
+				format := strings.ToLower(strings.TrimSpace(source.Format))
+				switch format {
+				case "", "truetype", "opentype", "sfnt":
+				default:
+					continue
+				}
+				resolved := resolveResourceURL(stylesheet.Href, source.URL)
+				if resolved == nil || (resolved.Scheme != "http" && resolved.Scheme != "https") {
+					continue
+				}
+				key := stylesheetURLKey(resolved)
+				if _, exists := seen[key]; exists {
+					continue
+				}
+				seen[key] = struct{}{}
+				requests = append(requests, ResourceRequest{
+					URL: resolved, Kind: ResourceKindFont, Initiator: "css-font-face",
+					Order: len(requests), Method: http.MethodGet,
+					Header: http.Header{"Accept": []string{"font/otf,font/ttf,application/font-sfnt,*/*;q=0.1"}},
+				})
+			}
+		}
+	}
+	return requests
+}
+
 type ScriptResourceCheckpoint struct {
 	Script         ScriptRecord
 	Stylesheets    []ResourceRequest
@@ -4855,6 +4896,7 @@ type navigationCandidate struct {
 	resourceErrors   []error
 	moduleResources  map[string]struct{}
 	stylesheets      []*StylesheetModel
+	fonts            []*FontContainer
 	scripts          []ScriptExecution
 	runtimeOwner     *pageRuntimeOwner
 }
