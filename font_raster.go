@@ -485,9 +485,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 				face.style = "italic"
 			}
 		}
-		face.styleNormal = face.style == "normal"
-		face.styleItalic = face.style == "italic"
-		face.styleOblique = face.style == "oblique"
+		sfntSetFaceStyleCapabilities(&face)
 		axes, err := font.VariationAxes()
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d variation axes: %w", i, err)
@@ -2410,6 +2408,12 @@ func sfntObliqueAngle(font *FontContainer) (float64, float64) {
 		return defaultAngle, defaultAngle
 	}
 	return angle, angle
+}
+
+func sfntSetFaceStyleCapabilities(face *sfntFaceInfo) {
+	face.styleNormal = face.style == "normal"
+	face.styleItalic = face.style == "italic"
+	face.styleOblique = face.style == "oblique"
 }
 
 func sfntFaceStyleRangeDistance(requested string, face sfntFaceInfo) int {
