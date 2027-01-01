@@ -28543,3 +28543,53 @@ body { font-family: "URL Then Local Alias"; }
 		t.Fatalf("PostScript local() alias selected clusters %+v, want configured font %p", postScriptAlias.Clusters, font)
 	}
 }
+
+
+func TestFontFaceLocalRegistrationPreservesUnicodeRange(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	available, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatalf("NewSFNTFontSet: %v", err)
+	}
+	cssURL, err := url.Parse("https://example.test/css/local-range.css")
+	if err != nil {
+		t.Fatalf("parse stylesheet URL: %v", err)
+	}
+	stylesheets := []*StylesheetModel{{
+		Href: cssURL,
+		FontFaces: []CSSFontFace{{
+			Family: "Local Range Alias", Style: "normal", Weight: "400",
+			UnicodeRange: "U+0041-005A",
+			Sources: []CSSFontFaceSource{{Local: "Go"}},
+		}},
+	}}
+
+	registrations, registered := fontFaceLocalRegistrations(stylesheets, available, nil, nil)
+	if len(registrations) != 1 {
+		t.Fatalf("local registrations = %#v, want one matching configured font", registrations)
+	}
+	if registrations[0].Font != font || registrations[0].UnicodeRange != "U+0041-005A" {
+		t.Fatalf("local registration = %#v, want Go Regular with its unicode-range descriptor", registrations[0])
+	}
+	if _, ok := registered[0]; !ok {
+		t.Fatalf("resolved local face indexes = %#v, want source face 0", registered)
+	}
+
+	extended, err := extendSFNTFontSet(available, registrations)
+	if err != nil {
+		t.Fatalf("extend configured font set with local registration: %v", err)
+	}
+	faceIndex := len(available.fonts)
+	if faceIndex >= len(extended.faces) || len(extended.faces[faceIndex].unicodeRanges) == 0 {
+		t.Fatalf("extended local face lost unicode-range metadata: %#v", extended.faces)
+	}
+	if !extended.faceAllowedForGrapheme(faceIndex, "G") {
+		t.Fatal("local face rejected a grapheme inside its unicode-range")
+	}
+	if extended.faceAllowedForGrapheme(faceIndex, "g") {
+		t.Fatal("local face accepted a grapheme outside its unicode-range")
+	}
+}

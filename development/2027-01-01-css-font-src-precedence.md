@@ -685,3 +685,13 @@ The alias index is immutable after construction. The first configured font remai
 - [ ] Run gofmt and focused SFNT/local() tests against this commit; inspect root `debug*.log` and correlate the pulled source SHA. Ignore CI.
 
 **Status:** Previous focused tests pass. Unicode fallback regression is committed; validation of the new assertion is pending.
+
+
+## Validate Unicode-fold local alias matching and local unicode-range handoff — 2027-01-01
+
+- [x] Read the latest root `debug.log` (Blob SHA `849e03df9c87971eee3e22281de08f7733463a3d`). It pulled source commit `4d693a1e2610e2d48100b4c44e033b37a2d69dbe`; gofmt exited 0 and both explicitly selected SFNT/local-source tests passed, including the Unicode simple-fold regression.
+- [x] Add a regression to the existing `page_pipeline_test.go` for a configured `local()` source with a CSS `unicode-range` descriptor.
+- [x] Verify local source resolution preserves the descriptor, marks the originating face as registered, and applies the range to the resulting page-owned SFNT face.
+- [ ] Run gofmt and the focused local-registration/unicode-range tests against this commit; inspect the next root `debug*.log` and correlate its pulled source SHA. Ignore CI.
+ 
+**Status:** Previous Unicode alias regression is validated. Local `unicode-range` handoff regression is committed and awaits user-local validation. No new test file or dependency.
