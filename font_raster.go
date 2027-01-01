@@ -340,6 +340,9 @@ func applySFNTFontRegistrations(config *RenderConfig, registrations []sfntFontRe
 		return nil
 	}
 	if base != nil {
+		if len(base.fonts) == 0 {
+			return nil
+		}
 		if rasterizer, ok := config.TextRasterizer.(*SFNTFontSet); ok {
 			if rasterizer != base {
 				return nil
