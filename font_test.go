@@ -81257,23 +81257,40 @@ func TestSFNTFontSetIgnoresVariationAxesMissingFromFallbackFace(t *testing.T) {
 		t.Fatal("font fixtures have no discoverable fallback-only Unicode scalar")
 	}
 
-	input := string(fallbackRune)
+	input := "A" + string(fallbackRune) + "B"
 	style := TextStyle{FontSize: "16px"}
 	shaped, err := set.ShapeText(input, style)
 	if err != nil {
-		t.Fatalf("ShapeText with unsupported fallback axis: %v", err)
+		t.Fatalf("ShapeText with mixed variable/static faces: %v", err)
 	}
-	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != fallback {
-		t.Fatalf("fallback cluster font = %#v, want static fallback face", shaped.Clusters)
+	if len(shaped.Clusters) != 3 {
+		t.Fatalf("mixed fallback shaping returned %d clusters, want 3: %#v", len(shaped.Clusters), shaped.Clusters)
 	}
-	if shaped.Clusters[0].VariationCoordinates != nil {
-		if _, ok := shaped.Clusters[0].VariationCoordinates["wght"]; ok {
-			t.Fatalf("fallback cluster retained unsupported wght coordinate: %#v", shaped.Clusters[0].VariationCoordinates)
+	for i, wantFont := range []*FontContainer{primary, fallback, primary} {
+		cluster := shaped.Clusters[i]
+		if cluster.Font != wantFont {
+			t.Errorf("cluster %d font = %p, want %p", i, cluster.Font, wantFont)
+		}
+		if wantFont == primary && cluster.VariationCoordinates["wght"] != 650 {
+			t.Errorf("primary cluster %d coordinates = %#v, want wght=650", i, cluster.VariationCoordinates)
+		}
+		if wantFont == fallback && len(cluster.VariationCoordinates) != 0 {
+			t.Errorf("static fallback cluster inherited primary coordinates: %#v", cluster.VariationCoordinates)
 		}
 	}
-	if _, err := set.RasterizeShapedText(input, style, shaped); err != nil {
-		t.Fatalf("RasterizeShapedText with static fallback face: %v", err)
+	mask, err := set.RasterizeShapedText(input, style, shaped)
+	if err != nil {
+		t.Fatalf("RasterizeShapedText with mixed variable/static faces: %v", err)
 	}
+	if mask == nil || mask.Bounds().Empty() {
+		t.Fatalf("mixed variable/static fallback rasterization returned an empty mask: %#v", mask)
+	}
+	for _, coverage := range mask.Pix {
+		if coverage != 0 {
+			return
+		}
+	}
+	t.Fatal("mixed variable/static fallback rasterization returned a fully transparent mask")
 }
 
 func TestSFNTVariationCoordinateFilteringPreservesSupportedSubset(t *testing.T) {
