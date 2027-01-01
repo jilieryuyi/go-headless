@@ -80029,6 +80029,59 @@ func TestSFNTFontSetWeightMatchingPrefersHigherWeightBetween400And500(t *testing
 	}
 }
 
+func TestSFNTFontSetFractionalWeightRangeMatchingUsesCSSDirectionOrder(t *testing.T) {
+	regular, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bold, err := ParseFontContainer(gomono.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		name         string
+		firstMin     float64
+		firstMax     float64
+		secondMin    float64
+		secondMax    float64
+		want         *FontContainer
+	}{
+		{
+			name: "higher range registered first",
+			firstMin: 500.25, firstMax: 600,
+			secondMin: 400.25, secondMax: 449.75,
+			want: bold,
+		},
+		{
+			name: "lower range registered first",
+			firstMin: 400.25, firstMax: 449.75,
+			secondMin: 500.25, secondMax: 600,
+			want: regular,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			set, setErr := NewSFNTFontSet(regular, bold)
+			if setErr != nil {
+				t.Fatal(setErr)
+			}
+			for i := range set.faces {
+				set.faces[i].family = "Fractional Directional Weight Match"
+			}
+			set.faces[0].weightMinExact, set.faces[0].weightMaxExact = tc.firstMin, tc.firstMax
+			set.faces[1].weightMinExact, set.faces[1].weightMaxExact = tc.secondMin, tc.secondMax
+
+			order := set.fontsForStyle(TextStyle{
+				FontFamily: "Fractional Directional Weight Match",
+				FontWeight: "450.5",
+			})
+			if len(order) != 2 || set.fonts[order[0]] != tc.want {
+				t.Fatalf("weight 450.5 face order = %v, want %p first", order, tc.want)
+			}
+		})
+	}
+}
+
 func TestSFNTFontSetMatchesCSSFontWeightRanges(t *testing.T) {
 	regular, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
