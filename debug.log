@@ -6,24 +6,31 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d20b74b6c..3208930da  main       -> origin/main
-Updating d20b74b6c..3208930da
+   a071d22a2..e2cc66a1c  main       -> origin/main
+Updating a071d22a2..e2cc66a1c
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 25 ++++++++++
- font_raster.go                                  | 56 ++++++++++++++--------
- font_test.go                                    | 62 +++++++++++++++++++++++--
- 3 files changed, 119 insertions(+), 24 deletions(-)
+ css_test.go                                     |  3 +-
+ development/2027-01-01-browser-sfnt-font-set.md | 29 +++++++++
+ font_raster.go                                  | 85 +++++++++++++++++++++++--
+ font_test.go                                    | 27 ++++++++
+ 4 files changed, 138 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go css_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTFontStretchDrivesVariableWidthAxis$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesCSSFontStretch|TestCSSFontStretchParsingAndDirectionalMatching|TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestSFNTFontStretchDrivesVariableWidthAxis)$' -count=1 -v -timeout=180s =====
+=== RUN   TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder
+--- PASS: TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder (0.00s)
+=== RUN   TestSFNTFontSetMatchesCSSFontStretch
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.01s)
+=== RUN   TestCSSFontStretchParsingAndDirectionalMatching
+--- PASS: TestCSSFontStretchParsingAndDirectionalMatching (0.00s)
 === RUN   TestSFNTFontStretchDrivesVariableWidthAxis
 --- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.110s
+ok  	github.com/jilieryuyi/go-headless	0.077s
 
 ===== exit 0 =====
