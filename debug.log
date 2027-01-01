@@ -6,15 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   cc1f5dfef..8af1861ed  main       -> origin/main
-Updating cc1f5dfef..8af1861ed
+   e9332c46c..4c7f30f65  main       -> origin/main
+Updating e9332c46c..4c7f30f65
 Fast-forward
- development/2027-01-02-font-stage-4601.md |  4 ++--
- development/2027-01-02-font-stage-4602.md | 19 +++++++++++++++++++
- text_layout.go                            | 19 +++++++++++++++++--
- text_layout_test.go                       |  2 ++
- 4 files changed, 40 insertions(+), 4 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4602.md
+ development/2027-01-02-font-stage-4602.md |  8 ++++++++
+ text_layout_test.go                       | 29 ++++++++++++++++++++---------
+ 2 files changed, 28 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -84,8 +81,11 @@ Fast-forward
 === RUN   TestBuildTextLinesRestartsTextIndentAfterHardBreak
 --- PASS: TestBuildTextLinesRestartsTextIndentAfterHardBreak (0.00s)
 === RUN   TestBuildTextLinesRejectsUnsupportedTextIndent
-    text_layout_test.go:344: unsupported relative-unit text-indent unexpectedly succeeded
---- FAIL: TestBuildTextLinesRejectsUnsupportedTextIndent (0.00s)
+=== RUN   TestBuildTextLinesRejectsUnsupportedTextIndent/rem_remains_unsupported
+=== RUN   TestBuildTextLinesRejectsUnsupportedTextIndent/em_requires_resolved_pixel_font_size
+--- PASS: TestBuildTextLinesRejectsUnsupportedTextIndent (0.00s)
+    --- PASS: TestBuildTextLinesRejectsUnsupportedTextIndent/rem_remains_unsupported (0.00s)
+    --- PASS: TestBuildTextLinesRejectsUnsupportedTextIndent/em_requires_resolved_pixel_font_size (0.00s)
 === RUN   TestTextStyleFromComputedIncludesTextIndent
 --- PASS: TestTextStyleFromComputedIncludesTextIndent (0.00s)
 === RUN   TestTextStyleFromComputedIncludesTextAlignLast
@@ -96,8 +96,7 @@ Fast-forward
 --- PASS: TestBuildTextLinesJustifiesCJKWithoutWhitespace (0.00s)
 === RUN   TestBuildTextLinesWrapsAtProviderBreakOpportunity
 --- PASS: TestBuildTextLinesWrapsAtProviderBreakOpportunity (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.347s
-FAIL
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.339s
 
-===== exit 1 =====
+===== exit 0 =====
