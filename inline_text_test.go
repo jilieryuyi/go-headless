@@ -460,13 +460,25 @@ func TestFormatTextRunsFullWidthTextTransformWidensCollapsedWhitespaceAcrossDOMR
 	if len(got) != 1 || got[0].Text != "Ｇｏ　１２３！" {
 		t.Fatalf("full-width collapsed whitespace = %#v, want one item with full-width space", got)
 	}
-	if len(got[0].SourceRanges) != 3 {
-		t.Fatalf("source ranges = %#v, want all three DOM sources", got[0].SourceRanges)
-	}
-	for _, source := range got[0].SourceRanges[:2] {
+	seenSources := make(map[int]bool)
+	collapsedWhitespaceSources := 0
+	for _, source := range got[0].SourceRanges {
+		seenSources[source.SourceNodeID] = true
+		isCollapsedWhitespace := (source.SourceNodeID == 1 && source.SourceStartByte == 2 && source.SourceEndByte == 3) ||
+			(source.SourceNodeID == 2 && source.SourceStartByte == 0 && source.SourceEndByte == 1)
+		if !isCollapsedWhitespace {
+			continue
+		}
+		collapsedWhitespaceSources++
 		if source.TextStartByte != 6 || source.TextEndByte != 9 {
 			t.Errorf("collapsed whitespace source range = %#v, want [6,9)", source)
 		}
+	}
+	if len(seenSources) != 3 {
+		t.Errorf("source node IDs = %#v, want all three DOM sources", seenSources)
+	}
+	if collapsedWhitespaceSources != 2 {
+		t.Errorf("collapsed whitespace source count = %d, want 2; ranges = %#v", collapsedWhitespaceSources, got[0].SourceRanges)
 	}
 }
 
