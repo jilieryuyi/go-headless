@@ -80944,6 +80944,27 @@ func TestSFNTFontSetRecognizesOS2ObliqueSelectionBit(t *testing.T) {
 	}
 }
 
+func TestCSSFontWeightCoordinatePreservesFractionalValues(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		want  float64
+	}{
+		{input: "450.5", want: 450.5},
+		{input: "1.25", want: 1.25},
+		{input: "1000", want: 1000},
+		{input: "normal", want: 400},
+		{input: "bold", want: 700},
+		{input: "bolder", want: 700},
+		{input: "lighter", want: 300},
+		{input: "1000.1", want: 400},
+		{input: "NaN", want: 400},
+		{input: "invalid", want: 400},
+	} {
+		if got := cssFontWeightCoordinate(tc.input); got != tc.want {
+			t.Errorf("cssFontWeightCoordinate(%q) = %g; want %g", tc.input, got, tc.want)
+		}
+	}
+}
 func TestSFNTFontSetMatchesVariableWeightAndStretchRanges(t *testing.T) {
 	variable, err := ParseFontContainer(goregular.TTF)
 	if err != nil {
