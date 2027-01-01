@@ -1372,7 +1372,7 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 					if isMongolianFreeVariationSelector(selector) {
 						// Mongolian free variation selectors are not represented
 						// by cmap format 14 and retain the base glyph directly.
-					} else if font.hasCmapFormat14() {
+					} else if font.allowsBaseGlyphFallbackForVariation(selector) {
 						// A format-14-capable face may use its base glyph when
 						// this particular standard UVS is unsupported. Defer
 						// that fallback in case a later face maps it explicitly.
@@ -1436,10 +1436,11 @@ func isMongolianFreeVariationSelector(r rune) bool {
 	return r >= 0x180b && r <= 0x180d || r == 0x180f
 }
 
-// hasCmapFormat14 reports whether the font declares the Unicode variation
-// sequence cmap subtable. GlyphIndexForVariation has already validated the
-// directory before this check is used during font selection.
-func (f *FontContainer) hasCmapFormat14() bool {
+// allowsBaseGlyphFallbackForVariation reports the legacy fallback case
+// represented by a selector record that has non-default mappings but no
+// default UVS ranges. Once a selector declares default ranges, an unlisted
+// scalar is explicitly outside that selector's supported default coverage.
+func (f *FontContainer) allowsBaseGlyphFallbackForVariation(selector rune) bool {
 	cmap, ok := f.Table("cmap")
 	if !ok || len(cmap) < 4 || binary.BigEndian.Uint16(cmap[:2]) != 0 {
 		return false
@@ -1454,8 +1455,23 @@ func (f *FontContainer) hasCmapFormat14() bool {
 			continue
 		}
 		offset := uint64(binary.BigEndian.Uint32(record[4:8]))
-		if offset+2 <= uint64(len(cmap)) && binary.BigEndian.Uint16(cmap[int(offset):]) == 14 {
-			return true
+		if offset+10 > uint64(len(cmap)) || binary.BigEndian.Uint16(cmap[int(offset):]) != 14 {
+			continue
+		}
+		sub := cmap[int(offset):]
+		length := uint64(binary.BigEndian.Uint32(sub[2:6]))
+		records := uint64(binary.BigEndian.Uint32(sub[6:10]))
+		if length < 10 || length > uint64(len(sub)) || records > (length-10)/11 {
+			return false
+		}
+		for j := uint64(0); j < records; j++ {
+			uvs := sub[10+j*11 : 10+(j+1)*11]
+			if uint32(uvs[0])<<16|uint32(uvs[1])<<8|uint32(uvs[2]) != uint32(selector) {
+				continue
+			}
+			defaultOffset := binary.BigEndian.Uint32(uvs[3:7])
+			nonDefaultOffset := binary.BigEndian.Uint32(uvs[7:11])
+			return defaultOffset == 0 && nonDefaultOffset != 0
 		}
 	}
 	return false
