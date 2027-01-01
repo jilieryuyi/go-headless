@@ -108,7 +108,7 @@ type cssCandidate struct {
 // defaults are modeled by this package. Unknown properties remain absent.
 var initialCSSValues = map[string]string{
 	"display": "inline", "direction": "ltr", "color": "black", "background-color": "transparent", "font-family": "serif",
-	"font-size": "16px", "font-style": "normal", "font-weight": "normal",
+	"font-size": "16px", "font-style": "normal", "font-weight": "normal", "font-stretch": "normal",
 	"line-height": "normal", "visibility": "visible", "text-align": "start",
 	"white-space": "normal", "letter-spacing": "normal", "word-spacing": "normal",
 	"text-indent": "0", "text-transform": "none", "margin": "0", "padding": "0",
@@ -121,7 +121,7 @@ var initialCSSValues = map[string]string{
 
 var inheritedCSSProperties = map[string]bool{
 	"direction": true, "color": true, "font-family": true, "font-size": true, "font-style": true,
-	"font-weight": true, "line-height": true, "text-align": true, "text-indent": true,
+	"font-weight": true, "font-stretch": true, "line-height": true, "text-align": true, "text-indent": true,
 	"text-transform": true, "visibility": true, "white-space": true,
 	"letter-spacing": true, "word-spacing": true,
 }
