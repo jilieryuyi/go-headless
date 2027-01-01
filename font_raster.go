@@ -1728,27 +1728,27 @@ func parseSFNTUnicodeRangesWithValidity(value string) ([]sfntUnicodeRange, bool)
 	for _, part := range parts {
 		token := strings.ToUpper(strings.TrimSpace(part))
 		if !strings.HasPrefix(token, "U+") {
-			return nil
+			return nil, false
 		}
 		spec := token[2:]
 		if len(spec) == 0 {
-			return nil
+			return nil, false
 		}
 		var first, last uint64
 		if strings.Contains(spec, "?") {
 			// CSS wildcard ranges only permit trailing question marks.
 			if len(spec) > 6 {
-				return nil
+				return nil, false
 			}
 			prefix := strings.TrimRight(spec, "?")
 			if strings.Contains(prefix, "?") {
-				return nil
+				return nil, false
 			}
 			low := uint64(0)
 			if prefix != "" {
 				parsed, ok := parseHex(prefix)
 				if !ok {
-					return nil
+					return nil, false
 				}
 				low = parsed
 			}
@@ -1758,26 +1758,26 @@ func parseSFNTUnicodeRangesWithValidity(value string) ([]sfntUnicodeRange, bool)
 		} else if strings.Contains(spec, "-") {
 			bounds := strings.Split(spec, "-")
 			if len(bounds) != 2 {
-				return nil
+				return nil, false
 			}
 			var ok bool
 			first, ok = parseHex(bounds[0])
 			if !ok {
-				return nil
+				return nil, false
 			}
 			last, ok = parseHex(bounds[1])
 			if !ok {
-				return nil
+				return nil, false
 			}
 		} else {
 			parsed, ok := parseHex(spec)
 			if !ok {
-				return nil
+				return nil, false
 			}
 			first, last = parsed, parsed
 		}
 		if first > last || last > 0x10ffff {
-			return nil
+			return nil, false
 		}
 		ranges = append(ranges, sfntUnicodeRange{first: rune(first), last: rune(last)})
 	}
