@@ -28362,7 +28362,7 @@ func TestCSSFontFaceAcceptsUnquotedFamilyNames(t *testing.T) {
 		{name: "hyphenated identifiers", value: "Source-Sans Pro", want: "Source-Sans Pro"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			face, ok := parseCSSFontFace("font-family: " + tc.value + "; src: url(\\\"/fonts/test.ttf\\\");")
+			face, ok := parseCSSFontFace("font-family: " + tc.value + "; src: url(/fonts/test.ttf);")
 			if !ok {
 				t.Fatalf("parseCSSFontFace rejected valid unquoted family %q", tc.value)
 			}
@@ -28373,7 +28373,7 @@ func TestCSSFontFaceAcceptsUnquotedFamilyNames(t *testing.T) {
 	}
 
 	for _, invalid := range []string{"", "initial", "inherit", "unset", "revert", "revert-layer", "default", "Open@Sans"} {
-		if _, ok := parseCSSFontFace("font-family: " + invalid + "; src: url(\\\"/fonts/test.ttf\\\");"); ok {
+		if _, ok := parseCSSFontFace("font-family: " + invalid + "; src: url(/fonts/test.ttf);"); ok {
 			t.Errorf("parseCSSFontFace accepted invalid unquoted family %q", invalid)
 		}
 	}
