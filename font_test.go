@@ -80486,7 +80486,7 @@ func TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB(t *testing.T) {
 		{0x0b3e, true, false}, {0x0a03, false, true},
 		{0x200c, true, false}, {0x200d, false, false},
 		{0xfe0f, true, false}, {0x1f3fb, true, false},
-		{0xe0020, false, false}, {0xe0100, true, false},
+		{0xe0020, true, false}, {0xe007f, true, false}, {0xe0100, true, false}, {0xe01ef, true, false},
 		{0x0905, false, false}, {'A', false, false},
 	}
 	for _, tc := range tests {
