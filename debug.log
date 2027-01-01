@@ -6,15 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   4e2e88dbd..73f9ae886  main       -> origin/main
-Updating 4e2e88dbd..73f9ae886
+   d2ed87f7a..1b4b416ab  main       -> origin/main
+Updating d2ed87f7a..1b4b416ab
 Fast-forward
- development/2027-01-01-css-font-src-precedence.md | 19 ++++++
- font_raster.go                                    | 34 ++++++++++
- page.go                                           | 10 ++-
- page_pipeline.go                                  | 53 +++++++++++++++
- page_pipeline_test.go                             | 82 +++++++++++++++++++++++
- 5 files changed, 197 insertions(+), 1 deletion(-)
+ development/2027-01-01-css-font-src-precedence.md | 39 ++++++++++++++++
+ page.go                                           | 16 +++++--
+ page_pipeline.go                                  | 42 +++++++++++++----
+ page_pipeline_test.go                             | 57 +++++++++++++++++++++++
+ 4 files changed, 141 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
@@ -35,7 +34,7 @@ Fast-forward
     font_test.go:81609: cssFontStretchCoordinate("100.125") = 100; want 100.125
 FAIL
 exit status 1
-FAIL	github.com/jilieryuyi/go-headless	44.593s
+FAIL	github.com/jilieryuyi/go-headless	41.565s
 
 ===== exit 1 =====
 
@@ -55,6 +54,6 @@ FAIL	github.com/jilieryuyi/go-headless	44.593s
 === RUN   TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts
 --- PASS: TestNavigateResolvesCSSFontFaceLocalSourcesFromConfiguredSFNTFonts (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.662s
+ok  	github.com/jilieryuyi/go-headless	0.548s
 
 ===== exit 0 =====
