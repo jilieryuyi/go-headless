@@ -9887,6 +9887,22 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
 	if !reflect.DeepEqual(shaped, rasterShaped) {
 		t.Fatalf("rasterizer shaping configuration diverged: got %#v, want %#v", rasterShaped, shaped)
 	}
+
+	// A shaped cluster's coordinates must win over rasterizer-wide defaults:
+	// layout may have selected a per-face instance that differs from the
+	// rasterizer's fallback configuration.
+	shaped.Clusters[0].VariationCoordinates = map[string]float64{"wght": 200}
+	clusterInstance, err := (SFNTRasterizer{
+		Font: font, VariationCoordinates: map[string]float64{"wght": 100},
+	}).RasterizeShapedText("A", style, shaped)
+	if err != nil {
+		t.Fatalf("rasterize cluster-specific variation instance: %v", err)
+	}
+	if clusterInstance == nil || varied == nil ||
+		clusterInstance.Bounds() != varied.Bounds() ||
+		!reflect.DeepEqual(clusterInstance.Pix, varied.Pix) {
+		t.Fatalf("cluster variation coordinates were not used for outlines: got %#v, want varied instance %#v", clusterInstance, varied)
+	}
 }
 
 func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
