@@ -2151,14 +2151,18 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			}
 		}
 	}
-	// Only faces belonging to the requested CSS family list participate.
-	// Appending every unrelated configured face here bypasses @font-face
-	// unicode-range: an excluded registered face would silently fall through
-	// to the same local font again under its original, unrestricted identity.
-	if len(ordered) == 0 {
-		ordered = make([]int, len(s.fonts))
-		for i := range ordered {
-			ordered[i] = i
+	// Keep remaining configured faces as fallback candidates, but do not
+	// reintroduce the same underlying font through a second unrestricted face.
+	// Local @font-face registrations may wrap an already configured font with
+	// a unicode-range restriction; pointer deduplication preserves that rule.
+	selectedFonts := make(map[*FontContainer]bool, len(ordered))
+	for _, index := range ordered {
+		selectedFonts[s.fonts[index]] = true
+	}
+	for index, font := range s.fonts {
+		if !used[index] && !selectedFonts[font] {
+			ordered = append(ordered, index)
+			selectedFonts[font] = true
 		}
 	}
 	return ordered
@@ -2308,7 +2312,11 @@ func cssFontStretchCoordinate(value string) float64 {
 	case "ultra-expanded":
 		return 200
 	}
-	value = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(value), "%"))
+	value = strings.TrimSpace(value)
+	if !strings.HasSuffix(value, "%") {
+		return 100
+	}
+	value = strings.TrimSpace(strings.TrimSuffix(value, "%"))
 	parsed, err := strconv.ParseFloat(value, 64)
 	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed < 0 {
 		return 100
