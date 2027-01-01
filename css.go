@@ -8054,7 +8054,7 @@ func cssFontFaceFunctionArgument(item, function string) (string, bool) {
 	for i := 0; i < len(item); i++ {
 		ch := item[i]
 		if quote != 0 {
-			if ch == '\\\\' {
+			if ch == '\\' {
 				i++
 				continue
 			}
@@ -8063,7 +8063,7 @@ func cssFontFaceFunctionArgument(item, function string) (string, bool) {
 			}
 			continue
 		}
-		if ch == '\\\\' {
+		if ch == '\\' {
 			i++
 			continue
 		}
