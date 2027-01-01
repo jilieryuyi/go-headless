@@ -114,32 +114,32 @@ func fontNameLanguagePreference(platform, languageID, format uint16, languageTag
 	if format == 1 && languageID >= 0x8000 {
 		languageTagIndex := int(languageID - 0x8000)
 		if languageTagIndex >= len(languageTags) {
-			return 0, errors.New("goheadless: name record references missing languageID tag")
+			return 0, errors.New("goheadless: name record references missing language tag")
 		}
 		tag, parseErr := language.Parse(strings.TrimSpace(languageTags[languageTagIndex]))
 		if parseErr != nil {
 			// Invalid BCP 47 tags are not useful locale preferences. Keep
-			// the record eligible at the neutral languageID rank.
+			// the record eligible at the neutral language rank.
 			return 0, nil
 		}
 		base, _ := tag.Base()
 		if base.String() != "en" {
 			return 0, nil
 		}
-		// The languageID package handles script, extension, and private-use
+		// The language package handles script, extension, and private-use
 		// subtags, so only an actual parsed region can receive US priority.
 		if tag.Region().String() == "US" {
 			return 8, nil
 		}
 		return 4, nil
 	}
-	// Macintosh name records use languageID ID 0 for English.
+	// Macintosh name records use language ID 0 for English.
 	if platform == 1 && languageID == 0 {
 		return 4, nil
 	}
-	// Windows LANGID stores the primary languageID in the low ten bits.
+	// Windows LANGID stores the primary language in the low ten bits.
 	// The same numeric values on Unicode and Macintosh records are not
-	// Windows languageID identifiers and must not affect their preference.
+	// Windows language identifiers and must not affect their preference.
 	if platform == 3 && languageID&0x03ff == 0x0009 {
 		if languageID == 0x0409 {
 			return 8, nil
