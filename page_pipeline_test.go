@@ -19083,6 +19083,40 @@ func TestBrowserCloseFromCSSImportObserverStopsCandidate(t *testing.T) {
 	}
 }
 
+func TestNavigateFetchesCSSFontFaceResources(t *testing.T) {
+	fontRequests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>
+				@font-face { font-family: 'Remote Face'; src: url('/fonts/remote.ttf') format('truetype'); }
+			</style></head><body>font resource</body></html>`)
+		case "/fonts/remote.ttf":
+			fontRequests++
+			_, _ = w.Write([]byte("not-a-valid-font"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("NewPage: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate with invalid optional font response: %v", err)
+	}
+	if fontRequests != 1 {
+		t.Fatalf("font resource requests = %d, want 1", fontRequests)
+	}
+}
+
 func TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs(t *testing.T) {
 	firstURL, err := url.Parse("https://example.test/css/main.css")
 	if err != nil {
