@@ -6,14 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   bfe8fda49..76f08c19d  main       -> origin/main
-Updating bfe8fda49..76f08c19d
+   a492e1d57..19dce82bd  main       -> origin/main
+Updating a492e1d57..19dce82bd
 Fast-forward
- css.go                | 28 +++++++++++++++++-----------
- css_test.go           | 33 ++++++++++++++++++++++++++++++---
- page_pipeline.go      | 12 +-----------
- page_pipeline_test.go |  2 +-
- 4 files changed, 49 insertions(+), 26 deletions(-)
+ css.go      | 13 ++++++++++---
+ css_test.go | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 54 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.009s
+ok  	github.com/jilieryuyi/go-headless	34.757s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -36,16 +34,24 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^(TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB|TestSFNTGraphemeControlMatchesUnicode17GCBProperty|TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11|TestSFNTGraphemeFallbackGB11DoesNotTreatSpacingMarkAsExtend)$' -count=1 -v -timeout 300s =====
-=== RUN   TestSFNTGraphemeFallbackGB11DoesNotTreatSpacingMarkAsExtend
---- PASS: TestSFNTGraphemeFallbackGB11DoesNotTreatSpacingMarkAsExtend (0.00s)
-=== RUN   TestSFNTGraphemeControlMatchesUnicode17GCBProperty
---- PASS: TestSFNTGraphemeControlMatchesUnicode17GCBProperty (0.00s)
-=== RUN   TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB
---- PASS: TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB (0.00s)
-=== RUN   TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11
---- PASS: TestSFNTGraphemeFallbackAttachesSpacingMarkButDoesNotUseItForGB11 (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^(TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier|TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestCSSConditionsApplySharesMediaAndSupportsFiltering|TestFontFaceConditionsFilterDiscoveryAndRegistration)$' -count=1 -v -timeout 300s =====
+=== RUN   TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder
+--- PASS: TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder (0.00s)
+=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier
+=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/comma_lists_form_cartesian_intersection
+=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_media_type_is_normalized_before_intersection
+=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/conflicting_media_types_fail_closed
+=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_cannot_qualify_a_feature-only_query
+--- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier (0.00s)
+    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/comma_lists_form_cartesian_intersection (0.00s)
+    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_media_type_is_normalized_before_intersection (0.00s)
+    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/conflicting_media_types_fail_closed (0.00s)
+    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_cannot_qualify_a_feature-only_query (0.00s)
+=== RUN   TestCSSConditionsApplySharesMediaAndSupportsFiltering
+--- PASS: TestCSSConditionsApplySharesMediaAndSupportsFiltering (0.00s)
+=== RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
+--- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.076s
+ok  	github.com/jilieryuyi/go-headless	0.405s
 
 ===== exit 0 =====
