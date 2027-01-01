@@ -82845,7 +82845,7 @@ func TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired(t *testing.T) {
 		}
 		table = append(table, storage...)
 		data := make([]byte, 28+len(table))
-		copy(data[:4], "\\x00\\x01\\x00\\x00")
+		copy(data[:4], "\x00\x01\x00\x00")
 		binary.BigEndian.PutUint16(data[4:6], 1)
 		copy(data[12:16], "name")
 		binary.BigEndian.PutUint32(data[20:24], 28)
