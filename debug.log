@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ef26d3771..c3ec6bdeb  main       -> origin/main
-Updating ef26d3771..c3ec6bdeb
+   a1b8347d4..2a6118c41  main       -> origin/main
+Updating a1b8347d4..2a6118c41
 Fast-forward
- css_test.go                               |  1 +
- development/2027-01-02-font-stage-4590.md | 13 +++++++++++++
- font_shaper.go                            |  3 ++-
- 3 files changed, 16 insertions(+), 1 deletion(-)
+ css_test.go                               | 17 +++++++++++++++--
+ development/2027-01-02-font-stage-4590.md |  8 ++++++++
+ font_shaper.go                            | 16 +++++++++-------
+ 3 files changed, 32 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -27,13 +27,11 @@ Fast-forward
 === RUN   TestAutomaticOpticalSizingCoordinates/automatic_uses_computed_font_size
 === RUN   TestAutomaticOpticalSizingCoordinates/none_leaves_axis_at_font_default
 === RUN   TestAutomaticOpticalSizingCoordinates/explicit_opsz_wins
-    css_test.go:33174: input coordinate map unexpectedly changed
---- FAIL: TestAutomaticOpticalSizingCoordinates (0.00s)
+--- PASS: TestAutomaticOpticalSizingCoordinates (0.00s)
     --- PASS: TestAutomaticOpticalSizingCoordinates/automatic_uses_computed_font_size (0.00s)
     --- PASS: TestAutomaticOpticalSizingCoordinates/none_leaves_axis_at_font_default (0.00s)
-    --- FAIL: TestAutomaticOpticalSizingCoordinates/explicit_opsz_wins (0.00s)
-FAIL
-FAIL	github.com/jilieryuyi/go-headless	0.724s
-FAIL
+    --- PASS: TestAutomaticOpticalSizingCoordinates/explicit_opsz_wins (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.642s
 
-===== exit 1 =====
+===== exit 0 =====
