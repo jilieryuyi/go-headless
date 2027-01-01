@@ -118,3 +118,12 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `e61d04a21dae8d19683e5bfd28c77a18aa0c0fdf` — test end-to-end navigation font registration.
 
 **Status:** IN_PROGRESS — implementation and regressions committed; local validation pending. Ignore CI results.
+
+- [x] Extend the navigation integration test to verify a subsequent navigation without @font-face restores the page's original renderer configuration.
+- [x] Guard empty externally supplied SFNTFontSet values before checking the existing fallback font.
+- [ ] Local formatting and focused test validation remain pending.
+
+**Additional commits:**
+- `0a4e94082ef62c0ad4bf94e6329f4873688f2811` — guard empty base font sets.
+- `adfe95c56185b38de089dbe18e6ba9e873c4ec7e` — verify page font registrations do not leak across navigations.
+
