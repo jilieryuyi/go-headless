@@ -7793,12 +7793,8 @@ func parseCSSFontFacesNested(source string, depth int, activeMedia string, activ
 
 func parseCSSFontFace(body string) (CSSFontFace, bool) {
 	declarations := parseCSSFontFaceDescriptors(body)
-	family := strings.TrimSpace(declarations["font-family"])
-	if len(family) < 2 || (family[0] != '"' && family[0] != '\'') || family[len(family)-1] != family[0] {
-		return CSSFontFace{}, false
-	}
-	decoded, ok := decodeCSSString(family[1 : len(family)-1])
-	if !ok || strings.TrimSpace(decoded) == "" {
+	family, ok := parseCSSFontFaceFamilyName(declarations["font-family"])
+	if !ok {
 		return CSSFontFace{}, false
 	}
 	src := declarations["src"]
@@ -7862,15 +7858,46 @@ func parseCSSFontFaceDescriptors(body string) map[string]string {
 // cssFontFaceDescriptorValueValid keeps invalid declarations out of the
 // descriptor map. This preserves an earlier valid declaration when a later
 // duplicate is malformed, matching CSS declaration-list error recovery.
+func parseCSSFontFaceFamilyName(value string) (string, bool) {
+	value = trimCSSWhitespace(value)
+	if value == "" {
+		return "", false
+	}
+	if value[0] == '"' || value[0] == 0x27 {
+		if len(value) < 2 || value[len(value)-1] != value[0] {
+			return "", false
+		}
+		decoded, ok := decodeCSSString(value[1 : len(value)-1])
+		decoded = strings.TrimSpace(decoded)
+		return decoded, ok && decoded != ""
+	}
+
+	// The unquoted <family-name> form is one or more CSS custom identifiers.
+	// Reject CSS-wide/default keywords rather than treating them as a family.
+	fields := strings.Fields(value)
+	if len(fields) == 0 {
+		return "", false
+	}
+	parts := make([]string, 0, len(fields))
+	for _, field := range fields {
+		decoded, ok := decodeCSSIdentifier(field)
+		if !ok || !validDecodedCSSPropertyName(decoded) {
+			return "", false
+		}
+		switch strings.ToLower(decoded) {
+		case "initial", "inherit", "unset", "revert", "revert-layer", "default":
+			return "", false
+		}
+		parts = append(parts, decoded)
+	}
+	return strings.Join(parts, " "), true
+}
+
 func cssFontFaceDescriptorValueValid(property, value string) bool {
 	switch property {
 	case "font-family":
-		family := trimCSSWhitespace(value)
-		if len(family) < 2 || (family[0] != '"' && family[0] != 0x27) || family[len(family)-1] != family[0] {
-			return false
-		}
-		decoded, ok := decodeCSSString(family[1 : len(family)-1])
-		return ok && strings.TrimSpace(decoded) != ""
+		_, ok := parseCSSFontFaceFamilyName(value)
+		return ok
 	case "src":
 		return len(parseCSSFontFaceSources(value)) != 0
 	case "font-style":
