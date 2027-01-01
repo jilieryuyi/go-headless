@@ -79331,7 +79331,7 @@ func TestSFNTFontRegistrationUsesCSSInitialDescriptors(t *testing.T) {
 	}{
 		{name: "font-style", registration: sfntFontRegistration{Font: intrinsicallyBoldItalic, Style: "italic 12deg"}},
 		{name: "font-weight", registration: sfntFontRegistration{Font: intrinsicallyBoldItalic, Weight: "900 400"}},
-		{name: "font-stretch", registration: sfntFontRegistration{Font: intrinsicallyBoldItalic, Stretch: "0%"}},
+		{name: "font-stretch", registration: sfntFontRegistration{Font: intrinsicallyBoldItalic, Stretch: "0"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := extendSFNTFontSet(nil, []sfntFontRegistration{tc.registration}); err == nil {
@@ -79964,9 +79964,11 @@ func TestSFNTFontSetMatchesCSSFontStretch(t *testing.T) {
 	set.faces[0].family = "Stretch Match"
 	set.faces[0].stretch = 200
 	set.faces[0].stretchMin, set.faces[0].stretchMax = 175, 250
+	set.faces[0].stretchMinExact, set.faces[0].stretchMaxExact = 87.5, 125
 	set.faces[1].family = "Stretch Match"
 	set.faces[1].stretch = 150
 	set.faces[1].stretchMin, set.faces[1].stretchMax = 150, 150
+	set.faces[1].stretchMinExact, set.faces[1].stretchMaxExact = 75, 75
 
 	for _, tc := range []struct {
 		request string
@@ -80005,8 +80007,10 @@ func TestSFNTFontSetMatchesCSSFontWeightRanges(t *testing.T) {
 	for i := range set.faces {
 		set.faces[i].family = "Weight Range Match"
 		set.faces[i].weightMin, set.faces[i].weightMax = 400, 400
+		set.faces[i].weightMinExact, set.faces[i].weightMaxExact = 400, 400
 	}
 	set.faces[1].weightMin, set.faces[1].weightMax = 300, 700
+	set.faces[1].weightMinExact, set.faces[1].weightMaxExact = 300, 700
 	set.faces[1].weight = 500
 
 	for _, tc := range []struct {
