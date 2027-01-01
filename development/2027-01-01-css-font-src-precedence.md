@@ -51,7 +51,14 @@ Correction commit: `18d22670c9b1fbcfd4fcb0c51dab17e85bc1c1de`.
 - [x] Preserve a shared URL when it is still needed by another unresolved face.
 - [x] Add focused coverage to the existing `page_pipeline_test.go`.
 - [x] Review helper documentation placement and remove an unused loop index before local validation.
-- [ ] Run gofmt and focused font-face tests locally; validation pending.
+- [x] Read root `debug.log` (blob `ccae211b387e7eadf3dcdd15e1ae67969baab21f`); it confirms `git pull` to `49757a5`, gofmt exit 0, all focused font-face tests pass, and `go test` exit 0.
+- [ ] Add an end-to-end navigation test proving the later src URL is not requested after the first valid font is decoded; pending.
 
 Implementation detail: font requests remain in stylesheet/source order and are still recorded in navigation discovery. The loader now calls the existing bounded `fetchResource` boundary one candidate at a time, retaining existing per-resource and aggregate budget enforcement, cancellation checks, observer notifications, and non-fatal fetch/parse errors.
+
+
+## End-to-end request suppression regression — 2027-01-01
+
+- [x] Add a navigation-level test using an HTTP server and the existing Go Regular SFNT fixture. It asserts the first source is fetched exactly once and the later alternative is never requested after successful decoding.
+- [ ] Run gofmt and focused font-face tests locally; pending user feedback.
 

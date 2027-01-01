@@ -27885,6 +27885,56 @@ func TestPageNetworkAndResourceTaskObserversDispatchWithoutRuntimeLock(t *testin
 	}
 }
 
+// TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource verifies that the
+// navigation pipeline does not issue network requests for later src alternatives
+// after an earlier candidate has been fetched and decoded successfully.
+func TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource(t *testing.T) {
+	var firstHits, secondHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>
+@font-face {
+	font-family: "Ordered Face";
+	src: url("/first.ttf") format("truetype"), url("/second.ttf") format("opentype");
+}
+body { font-family: "Ordered Face"; }
+</style></head><body>font source order</body></html>`)
+		case "/first.ttf":
+			firstHits.Add(1)
+			w.Header().Set("Content-Type", "font/ttf")
+			_, _ = w.Write(goregular.TTF)
+		case "/second.ttf":
+			secondHits.Add(1)
+			w.Header().Set("Content-Type", "font/otf")
+			_, _ = w.Write(goregular.TTF)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+	if got := firstHits.Load(); got != 1 {
+		t.Fatalf("first font source request count = %d, want 1", got)
+	}
+	if got := secondHits.Load(); got != 0 {
+		t.Fatalf("second font source request count = %d, want 0 after first source succeeds", got)
+	}
+}
+
 // TestFontFaceResourceNeededSkipsResolvedSourceAlternatives verifies that
 // later src URLs are skipped only when every face referencing them already won.
 func TestFontFaceResourceNeededSkipsResolvedSourceAlternatives(t *testing.T) {

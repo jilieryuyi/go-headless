@@ -1676,6 +1676,10 @@ func appendFirstSuccessfulFontFaceRegistrations(
 	return dst
 }
 
+// discoverFontFaceResources resolves active downloadable SFNT candidates in
+// stylesheet order. Local sources are left to a future platform-font provider;
+// unsupported compressed web-font formats are skipped because FontContainer
+// accepts SFNT only.
 // fontFaceResourceNeeded reports whether a URL can still satisfy at least one
 // active @font-face rule that has not already registered a successful source.
 // This lets navigation avoid fetching later src alternatives after a face wins.
@@ -1709,10 +1713,6 @@ func fontFaceResourceNeeded(stylesheets []*StylesheetModel, fontURL *url.URL, re
 	return false
 }
 
-// discoverFontFaceResources resolves active downloadable SFNT candidates in
-// stylesheet order. Local sources are left to a future platform-font provider;
-// unsupported compressed web-font formats are skipped because FontContainer
-// accepts SFNT only.
 func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) []ResourceRequest {
 	requests := make([]ResourceRequest, 0)
 	seen := make(map[string]struct{})

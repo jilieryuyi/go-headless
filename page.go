@@ -3484,7 +3484,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			limit = defaultMaxResourceBytes
 		}
 		registeredFontFaces := make(map[int]struct{})
-		for _, fontRequest := range fontRequests {
+		for i, fontRequest := range fontRequests {
 			if err := p.navigationCandidateSupersededError(candidate); err != nil {
 				return err
 			}
