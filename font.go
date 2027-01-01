@@ -116,7 +116,11 @@ func fontNameLanguagePreference(platform, languageID, format uint16, languageTag
 		if languageTagIndex >= len(languageTags) {
 			return 0, errors.New("goheadless: name record references missing language tag")
 		}
-		tag, parseErr := language.ParseStrict(strings.TrimSpace(languageTags[languageTagIndex]))
+		rawLanguageTag := strings.TrimSpace(languageTags[languageTagIndex])
+		if strings.Contains(rawLanguageTag, "_") {
+			return 0, nil
+		}
+		tag, parseErr := language.Parse(rawLanguageTag)
 		if parseErr != nil {
 			// Invalid BCP 47 tags are not useful locale preferences. Keep
 			// the record eligible at the neutral language rank.
