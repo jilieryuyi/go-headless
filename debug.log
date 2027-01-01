@@ -6,28 +6,53 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   cf48f7171..8d3946c32  main       -> origin/main
-Updating cf48f7171..8d3946c32
+   e9cdc61b0..9f587491d  main       -> origin/main
+Updating e9cdc61b0..9f587491d
 Fast-forward
- css.go                                            | 78 ++++++++++++++++++-----
- development/2027-01-01-css-font-src-precedence.md | 14 ++++
- font_test.go                                      | 41 ++++++++++++
- 3 files changed, 117 insertions(+), 16 deletions(-)
+ css.go                                            |  2 +-
+ development/2027-01-01-css-font-src-precedence.md | 19 +++++++++++++++++++
+ 2 files changed, 20 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c gofmt -w css.go font_test.go =====
-css.go:8070:29: rune literal not terminated
-css.go:8072:4: expected '{', found 'continue'
 
-===== exit 2 =====
+===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat|TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements|TestCSSFontFaceHintsIgnoreFunctionLikeURLText|TestSFNTFontSetRegistersCSSFontFaceAliases|TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\css.go:8070:29: syntax error: unexpected literal ' {, expected {
-.\css.go:8070:33: newline in rune literal
-.\css.go:8072:4: syntax error: unexpected keyword continue, expected expression
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+=== RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
+=== RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat
+=== RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/supported_format_after_unsupported_hint
+=== RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/unsupported_formats_only
+=== RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/supported_format_before_unsupported_hint
+=== RUN   TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/format_hints_are_case_insensitive
+--- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat (0.00s)
+    --- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/supported_format_after_unsupported_hint (0.00s)
+    --- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/unsupported_formats_only (0.00s)
+    --- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/supported_format_before_unsupported_hint (0.00s)
+    --- PASS: TestCSSFontFaceFormatHintListsSelectSupportedSFNTFormat/format_hints_are_case_insensitive (0.00s)
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/variable_fonts_are_supported
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unsupported_color_technology_is_skipped
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/every_listed_technology_is_required
+=== RUN   TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unknown_technology_is_not_silently_ignored
+--- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements (0.00s)
+    --- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/variable_fonts_are_supported (0.00s)
+    --- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unsupported_color_technology_is_skipped (0.00s)
+    --- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/every_listed_technology_is_required (0.00s)
+    --- PASS: TestCSSFontFaceTechHintsFilterUnsupportedSFNTRequirements/unknown_technology_is_not_silently_ignored (0.00s)
+=== RUN   TestCSSFontFaceHintsIgnoreFunctionLikeURLText
+=== RUN   TestCSSFontFaceHintsIgnoreFunctionLikeURLText/tech_text_inside_quoted_URL_is_not_a_descriptor
+=== RUN   TestCSSFontFaceHintsIgnoreFunctionLikeURLText/format_text_inside_quoted_URL_is_not_a_descriptor
+=== RUN   TestCSSFontFaceHintsIgnoreFunctionLikeURLText/actual_descriptors_after_URL_are_parsed
+--- PASS: TestCSSFontFaceHintsIgnoreFunctionLikeURLText (0.00s)
+    --- PASS: TestCSSFontFaceHintsIgnoreFunctionLikeURLText/tech_text_inside_quoted_URL_is_not_a_descriptor (0.00s)
+    --- PASS: TestCSSFontFaceHintsIgnoreFunctionLikeURLText/format_text_inside_quoted_URL_is_not_a_descriptor (0.00s)
+    --- PASS: TestCSSFontFaceHintsIgnoreFunctionLikeURLText/actual_descriptors_after_URL_are_parsed (0.00s)
+=== RUN   TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL
+--- PASS: TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.579s
 
-===== exit 1 =====
+===== exit 0 =====
