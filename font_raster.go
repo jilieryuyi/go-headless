@@ -863,7 +863,10 @@ func splitSFNTGraphemeClusters(text string) []string {
 				attach = true
 			}
 			regionalCount++
-		} else if !isSFNTGraphemeExtend(current) && current != '\u200d' {
+		} else {
+			// GB12/GB13 count only immediately consecutive Regional_Indicator
+			// scalars. An Extend or ZWJ may stay in the current grapheme, but it
+			// still terminates the RI run used to pair the next indicator.
 			regionalCount = 0
 		}
 		if !attach {

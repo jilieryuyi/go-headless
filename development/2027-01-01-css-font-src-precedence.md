@@ -313,3 +313,19 @@ Implementation pending local validation.
 This locks the current atomic-grapheme fallback policy without changing production behavior.
 
 - [x] Correct the regression input to contain the actual U+0301 combining acute accent (rather than the six literal characters of an escaped spelling).
+
+
+## Regional-indicator pairing after grapheme extenders — 2027-01-01
+
+- [x] Trace a GB12/GB13 state bug: the regional-indicator counter survived an intervening GCB=Extend scalar, even though the RI pairing rule counts only immediately consecutive RI scalars.
+- [x] Reset the RI pairing run on every non-RI scalar while preserving GB9 attachment of combining marks and variation selectors to the preceding grapheme.
+- [x] Add a regression to the existing `font_test.go`: RI + combining mark + RI + RI must segment as the first RI-with-mark followed by a pair of the next two indicators.
+- [ ] Run gofmt and the focused grapheme regression locally; inspect every root `debug*.log` and correlate the log to the implementation commit. Ignore CI results.
+
+**Status:** Production fix and regression committed; local validation pending. No new dependency or test file.
+
+**Next focused command:**
+
+```bash
+go test -p 1 . -run '^TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend$' -count=1 -v -timeout=180s
+```

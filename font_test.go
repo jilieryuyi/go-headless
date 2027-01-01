@@ -81740,3 +81740,16 @@ func TestSFNTFontSetHonorsCSSFontFamilyListPriority(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend(t *testing.T) {
+	first := "\U0001F1E6"
+	second := "\U0001F1E7"
+	third := "\U0001F1E8"
+	extend := "\u0301"
+	input := first + extend + second + third
+	want := []string{first + extend, second + third}
+	if got := splitSFNTGraphemeClusters(input); !reflect.DeepEqual(got, want) {
+		t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
+	}
+}
