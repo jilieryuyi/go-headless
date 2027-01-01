@@ -583,6 +583,9 @@ func sfntVariationCoordinatesForFont(font *FontContainer, coordinates map[string
 			filtered[tag] = value
 		}
 	}
+	if len(filtered) == 0 {
+		return nil, nil
+	}
 	return filtered, nil
 }
 
