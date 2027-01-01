@@ -88,3 +88,6 @@ go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|Test
 - `ba6fd5e634464e5215a2fd18dddcc0ad093e91cd` — test CSS font resource discovery.
 
 **Status:** IN_PROGRESS — implementation committed; local validation pending. Ignore CI results.
+
+- [x] Apply browser-like Fetch Metadata to font requests (`Sec-Fetch-Dest: font`, `Sec-Fetch-Mode: cors`).
+
