@@ -69,3 +69,16 @@ go test -p 1 . -run '^(TestCSSFontWeightCoordinatePreservesFractionalValues|Test
 - [ ] Inspect every root `debug*.log` file and correlate results with the exact tested commit.
 
 **Status:** IMPLEMENTED; local validation pending. CI results are ignored.
+
+
+## Fractional CSS @font-face font-stretch descriptors
+
+- [x] Parse fractional percentage single values and ranges while retaining named stretch keywords.
+- [x] Preserve exact CSS percentage bounds in face metadata and rank matches using fractional requests.
+- [x] Keep integer width-class fields for existing compatibility helpers and preserve exact variable wdth-axis bounds.
+- [x] Remove an obsolete integer weight local left behind by the previous exact-weight ranking change; the reported build failure was caused by this unused declaration.
+- [x] Add fractional descriptor parsing and directional matching coverage to the existing font_test.go.
+- [ ] Run gofmt and focused fractional weight/stretch descriptor, variable-axis, and fallback tests against the latest main commit.
+- [ ] Inspect every root debug*.log file and correlate results with the exact tested commit.
+
+**Status:** IMPLEMENTED; local validation pending. The latest test log failed to compile at font_raster.go:1983 because the old integer weight local was no longer used after switching to exact weight coordinates. The local is removed in this increment. CI results are ignored.
