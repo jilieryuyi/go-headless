@@ -6346,7 +6346,7 @@ func parseCSSFontFacesNested(source string, depth int) []CSSFontFace {
 func parseCSSFontFace(body string) (CSSFontFace, bool) {
 	declarations := parseCSSFontFaceDescriptors(body)
 	family := strings.TrimSpace(declarations["font-family"])
-	if len(family) < 2 || (family[0] != '"' && family[0] != '\\'') || family[len(family)-1] != family[0] {
+	if len(family) < 2 || (family[0] != '"' && family[0] != '\'') || family[len(family)-1] != family[0] {
 		return CSSFontFace{}, false
 	}
 	decoded, ok := decodeCSSString(family[1 : len(family)-1])
@@ -6409,7 +6409,7 @@ func parseCSSFontFaceSources(value string) []CSSFontFaceSource {
 		lower := strings.ToLower(item)
 		if strings.HasPrefix(lower, "local(") && strings.HasSuffix(item, ")") {
 			name := trimCSSWhitespace(item[len("local(") : len(item)-1])
-			if len(name) >= 2 && (name[0] == '"' || name[0] == '\\'') && name[len(name)-1] == name[0] {
+			if len(name) >= 2 && (name[0] == '"' || name[0] == '\'') && name[len(name)-1] == name[0] {
 				if decoded, ok := decodeCSSString(name[1 : len(name)-1]); ok && decoded != "" {
 					sources = append(sources, CSSFontFaceSource{Local: decoded})
 				}
@@ -6425,7 +6425,7 @@ func parseCSSFontFaceSources(value string) []CSSFontFaceSource {
 			rest := trimCSSWhitespace(item[index+len("format("):])
 			if end := strings.IndexByte(rest, ')'); end >= 0 {
 				formatValue := trimCSSWhitespace(rest[:end])
-				if len(formatValue) >= 2 && (formatValue[0] == '"' || formatValue[0] == '\\'') && formatValue[len(formatValue)-1] == formatValue[0] {
+				if len(formatValue) >= 2 && (formatValue[0] == '"' || formatValue[0] == '\'') && formatValue[len(formatValue)-1] == formatValue[0] {
 					format, _ = decodeCSSString(formatValue[1 : len(formatValue)-1])
 				} else {
 					format, _ = decodeCSSIdentifier(formatValue)
