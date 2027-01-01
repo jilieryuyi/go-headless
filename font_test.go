@@ -13772,7 +13772,23 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	shaped, err := (SFNTShaper{Font: font}).ShapeText("AB", TextStyle{FontSize: "10px"})
+	// Give the synthetic fixture a variable axis so the test can verify that
+	// GSUB's ligature rewrite retains the exact font instance coordinates.
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], 16)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], 20)
+	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint32(fvar[20:24], 100<<16)
+	binary.BigEndian.PutUint32(fvar[24:28], 400<<16)
+	binary.BigEndian.PutUint32(fvar[28:32], 900<<16)
+	binary.BigEndian.PutUint16(fvar[34:36], 256)
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
+	variationStyle := TextStyle{FontSize: "10px", FontVariationSettings: `"wght" 650`}
+	shaped, err := (SFNTShaper{Font: font}).ShapeText("AB", variationStyle)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -13782,6 +13798,9 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	cluster := shaped.Clusters[0]
 	if cluster.Text != "AB" || !cluster.HasGlyph || cluster.GlyphID != 3 {
 		t.Fatalf("unexpected ligature cluster: %+v", cluster)
+	}
+	if cluster.Font != font || cluster.VariationCoordinates["wght"] != 650 {
+		t.Fatalf("GSUB ligature rewrite lost producing font or variation coordinates: %+v", cluster)
 	}
 	if len(cluster.LigatureComponents) != 2 || cluster.LigatureComponents[0] != "A" || cluster.LigatureComponents[1] != "B" {
 		t.Fatalf("GSUB did not preserve ligature source components: %+v", cluster.LigatureComponents)
@@ -13796,7 +13815,7 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	// Exercise the complete pipeline: cmap maps A/B/C, GSUB turns A+B into
 	// ligature glyph 3 while preserving two components, then GPOS attaches
 	// the following mark glyph 0 to component two.
-	combined, err := (SFNTShaper{Font: font}).ShapeText("ABC", TextStyle{FontSize: "10px"})
+	combined, err := (SFNTShaper{Font: font}).ShapeText("ABC", variationStyle)
 	if err != nil {
 		t.Fatalf("ShapeText GSUB -> GPOS MarkToLigature: %v", err)
 	}
@@ -13806,6 +13825,10 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	ligature, mark := combined.Clusters[0], combined.Clusters[1]
 	if ligature.GlyphID != 3 || ligature.Text != "AB" || len(ligature.LigatureComponents) != 2 {
 		t.Fatalf("GSUB ligature component metadata missing before GPOS: %+v", ligature)
+	}
+	if ligature.Font != font || ligature.VariationCoordinates["wght"] != 650 ||
+		mark.Font != font || mark.VariationCoordinates["wght"] != 650 {
+		t.Fatalf("GSUB/GPOS pipeline lost per-cluster font variation metadata: ligature=%+v mark=%+v", ligature, mark)
 	}
 	if mark.GlyphID != 0 || mark.Text != "C" || math.Abs(mark.XOffset-(-6.73)) > 1e-9 || math.Abs(mark.YOffset-0.36) > 1e-9 {
 		t.Fatalf("GPOS MarkToLigature did not position mark on final component: %+v", mark)
