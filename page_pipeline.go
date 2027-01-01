@@ -1602,6 +1602,19 @@ func cssFontFaceRegistrationIdentity(face CSSFontFace) string {
 
 // fontFaceRegistrationsForResource binds a decoded SFNT resource only to
 // matching @font-face rules whose media and supports conditions are active.
+// cssFontFaceSourceSupportsSFNT keeps resource discovery and registration
+// aligned: a shared URL must not make an unsupported source format eligible
+// merely because another @font-face references the same URL as SFNT.
+func cssFontFaceSourceSupportsSFNT(source CSSFontFaceSource) bool {
+	format := strings.ToLower(strings.TrimSpace(source.Format))
+	switch format {
+	case "", "truetype", "opentype", "sfnt":
+		return true
+	default:
+		return false
+	}
+}
+
 func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *url.URL, font *FontContainer, viewport ...int) []sfntFontRegistration {
 	if fontURL == nil || font == nil {
 		return nil
@@ -1618,7 +1631,7 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 				continue
 			}
 			for _, source := range face.Sources {
-				if source.URL == "" {
+				if source.URL == "" || !cssFontFaceSourceSupportsSFNT(source) {
 					continue
 				}
 				resolved := resolveResourceURL(stylesheet.Href, source.URL)
@@ -1658,10 +1671,7 @@ func discoverFontFaceResources(stylesheets []*StylesheetModel, viewport ...int) 
 				if source.URL == "" {
 					continue
 				}
-				format := strings.ToLower(strings.TrimSpace(source.Format))
-				switch format {
-				case "", "truetype", "opentype", "sfnt":
-				default:
+				if !cssFontFaceSourceSupportsSFNT(source) {
 					continue
 				}
 				resolved := resolveResourceURL(stylesheet.Href, source.URL)

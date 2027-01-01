@@ -19181,6 +19181,42 @@ func TestNavigateFetchesCSSFontFaceResources(t *testing.T) {
 	}
 }
 
+func TestFontFaceRegistrationIgnoresUnsupportedFormatForSharedURL(t *testing.T) {
+	fontURL, err := url.Parse("https://example.test/fonts/shared.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cssURL, err := url.Parse("https://example.test/css/site.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stylesheets := []*StylesheetModel{{
+		Href: cssURL,
+		FontFaces: []CSSFontFace{
+			{
+				Family: "Unsupported WOFF Face",
+				Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf", Format: "woff2"}},
+			},
+			{
+				Family: "Supported SFNT Face",
+				Sources: []CSSFontFaceSource{{URL: "/fonts/shared.ttf", Format: "truetype"}},
+			},
+		},
+	}}
+	requests := discoverFontFaceResources(stylesheets)
+	if len(requests) != 1 || requests[0].URL.String() != fontURL.String() {
+		t.Fatalf("shared font requests = %#v, want one SFNT request", requests)
+	}
+	registrations := fontFaceRegistrationsForResource(stylesheets, fontURL, font)
+	if len(registrations) != 1 || registrations[0].Family != "Supported SFNT Face" {
+		t.Fatalf("shared URL registrations = %#v, want only the SFNT-compatible face", registrations)
+	}
+}
+
 func TestFontFaceRegistrationDeduplicatesEquivalentDescriptors(t *testing.T) {
 	fontURL, err := url.Parse("https://example.test/fonts/shared.ttf")
 	if err != nil {

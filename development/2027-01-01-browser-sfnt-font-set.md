@@ -458,8 +458,20 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Make invalid `font-style`, `font-weight`, and `font-stretch` descriptors fall back independently to the CSS @font-face initial values instead of silently inheriting the SFNT file's intrinsic metadata.
 - [x] Make internal SFNT face registration apply explicit CSS initial values for omitted descriptors and return an error for malformed registration metadata.
 - [x] Extend existing `css_test.go` and `font_test.go`; no new test file or dependency.
-- [ ] Run gofmt and the focused CSS descriptor / SFNT registration tests locally.
-- [ ] Run related font matching, variable-axis, and navigation font-registration regressions; inspect the next root `debug*.log` and correlate it with the exact source commit.
+- [x] Run gofmt, go vet, the focused CSS descriptor / SFNT registration tests, and `go test -p 1 ./... -timeout=300s`; all passed in root `debug.log` after pulling `e47038e`.
+- [x] Confirm the test log is tied to the exact implementation commit; the subsequent main update only records the test log.
 - [ ] Ignore CI results.
 
 **Status:** IMPLEMENTED; local validation pending. This closes a mismatch where an omitted or invalid @font-face descriptor could accidentally inherit bold/italic/condensed metadata from the downloaded font binary, contrary to CSS face descriptor defaults.
+
+
+## SFNT @font-face source-format consistency — 2027-01-01
+
+- [x] Identify a mismatch: discovery filtered unsupported source formats, but registration matched only the URL. If an unsupported-format face and an SFNT face shared a URL, the unsupported face could be registered from the supported face's download.
+- [x] Centralize the supported-SFNT format predicate and apply it to both discovery and registration.
+- [x] Add a regression to the existing `page_pipeline_test.go` proving that a shared URL only registers the SFNT-compatible face.
+- [ ] Run gofmt and the focused source discovery/registration tests.
+- [ ] Run related navigation font loading tests and the full suite; inspect root `debug*.log` and correlate with the exact source commit.
+- [ ] Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending. No new test file or dependency.
