@@ -82436,3 +82436,98 @@ func TestSFNTGraphemeFallbackResetsRegionalIndicatorPairingAfterExtend(t *testin
 		t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", input, got, want)
 	}
 }
+
+
+// TestFontContainerNamesFormatOneUsesLanguageTags verifies that format-1
+// language-tag records participate in name selection and are bounds-checked.
+func TestFontContainerNamesFormatOneUsesLanguageTags(t *testing.T) {
+	utf16Bytes := func(value string) []byte {
+		var result []byte
+		for _, unit := range utf16.Encode([]rune(value)) {
+			result = binary.BigEndian.AppendUint16(result, unit)
+		}
+		return result
+	}
+	makeFont := func() []byte {
+		nameTable := make([]byte, 40)
+		binary.BigEndian.PutUint16(nameTable[0:2], 1)  // format 1
+		binary.BigEndian.PutUint16(nameTable[2:4], 2)  // two name records
+		binary.BigEndian.PutUint16(nameTable[4:6], 40) // string storage
+		records := nameTable[6:30]
+		for i, item := range []struct {
+			language uint16
+			value    string
+		}{{language: 0x8000, value: "Famille"}, {language: 0x8001, value: "Family"}} {
+			record := records[i*12 : (i+1)*12]
+			binary.BigEndian.PutUint16(record[0:2], 3) // Windows platform
+			binary.BigEndian.PutUint16(record[2:4], 1) // Unicode BMP encoding
+			binary.BigEndian.PutUint16(record[4:6], item.language)
+			binary.BigEndian.PutUint16(record[6:8], 1) // family name
+			encoded := utf16Bytes(item.value)
+			binary.BigEndian.PutUint16(record[8:10], uint16(len(encoded)))
+			binary.BigEndian.PutUint16(record[10:12], uint16(len(nameTable)-40))
+			nameTable = append(nameTable, encoded...)
+		}
+		languageCountOffset := 30
+		nameTable = append(nameTable[:languageCountOffset], nameTable[languageCountOffset:]...)
+		binary.BigEndian.PutUint16(nameTable[languageCountOffset:languageCountOffset+2], 2)
+		languageRecords := make([]byte, 8)
+		storageOffset := len(nameTable) - 40
+		for i, tag := range []string{"fr-FR", "en-US"} {
+			encoded := utf16Bytes(tag)
+			binary.BigEndian.PutUint16(languageRecords[i*4:i*4+2], uint16(len(encoded)))
+			binary.BigEndian.PutUint16(languageRecords[i*4+2:i*4+4], uint16(storageOffset))
+			storageOffset += len(encoded)
+			nameTable = append(nameTable, encoded...)
+		}
+		nameTable = append(nameTable[:languageCountOffset+2], append(languageRecords, nameTable[languageCountOffset+2:]...)...)
+		fontData := make([]byte, 28+len(nameTable))
+		copy(fontData[:4], "\x00\x01\x00\x00")
+		binary.BigEndian.PutUint16(fontData[4:6], 1)
+		copy(fontData[12:16], "name")
+		binary.BigEndian.PutUint32(fontData[20:24], 28)
+		binary.BigEndian.PutUint32(fontData[24:28], uint32(len(nameTable)))
+		copy(fontData[28:], nameTable)
+		return fontData
+	}
+	fontData := makeFont()
+	font, err := ParseFontContainer(fontData)
+	if err != nil {
+		t.Fatalf("ParseFontContainer: %v", err)
+	}
+	names, err := font.Names()
+	if err != nil {
+		t.Fatalf("Names: %v", err)
+	}
+	if names.Family != "Family" {
+		t.Fatalf("format-1 language-tag selection = %q, want en-US family %q", names.Family, "Family")
+	}
+
+	for _, tc := range []struct {
+		name   string
+		mutate func([]byte)
+	}{
+		{name: "truncated language-tag count", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[24:28], 28+31)
+		}},
+		{name: "language-tag string out of bounds", mutate: func(data []byte) {
+			// The first language-tag record starts after the 2-byte count.
+			binary.BigEndian.PutUint16(data[28+30+2+2:28+30+2+4], 0xffff)
+		}},
+		{name: "missing language-tag reference", mutate: func(data []byte) {
+			binary.BigEndian.PutUint16(data[28+6+4:28+6+6], 0x8002)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), fontData...)
+			tc.mutate(malformed)
+			parsed, parseErr := ParseFontContainer(malformed)
+			if parseErr != nil {
+				t.Fatalf("ParseFontContainer: %v", parseErr)
+			}
+			if _, namesErr := parsed.Names(); namesErr == nil {
+				t.Fatal("accepted malformed name language-tag data")
+			}
+		})
+	}
+}

@@ -123,6 +123,43 @@ func (f *FontContainer) Names() (FontNames, error) {
 	if count > (len(table)-6)/12 || stringOffset > len(table) {
 		return names, errors.New("goheadless: invalid name table directory")
 	}
+	decodeUTF16 := func(raw []byte) (string, error) {
+		if len(raw)%2 != 0 {
+			return "", errors.New("goheadless: odd UTF-16 name string length")
+		}
+		units := make([]uint16, len(raw)/2)
+		for j := range units {
+			units[j] = binary.BigEndian.Uint16(raw[j*2 : j*2+2])
+		}
+		return string(utf16.Decode(units)), nil
+	}
+	var languageTags []string
+	if format == 1 {
+		languageCountOffset := 6 + count*12
+		if languageCountOffset > len(table)-2 {
+			return names, errors.New("goheadless: truncated name language-tag directory")
+		}
+		languageTagCount := int(binary.BigEndian.Uint16(table[languageCountOffset : languageCountOffset+2]))
+		languageRecordsStart := languageCountOffset + 2
+		if languageTagCount > (len(table)-languageRecordsStart)/4 {
+			return names, errors.New("goheadless: invalid name language-tag directory")
+		}
+		languageTags = make([]string, languageTagCount)
+		for i := 0; i < languageTagCount; i++ {
+			record := table[languageRecordsStart+i*4 : languageRecordsStart+(i+1)*4]
+			length := int(binary.BigEndian.Uint16(record[0:2]))
+			offset := int(binary.BigEndian.Uint16(record[2:4]))
+			start := stringOffset + offset
+			if start < stringOffset || start > len(table) || length > len(table)-start {
+				return names, errors.New("goheadless: name language tag out of bounds")
+			}
+			tag, err := decodeUTF16(table[start : start+length])
+			if err != nil {
+				return names, fmt.Errorf("goheadless: decode name language tag: %w", err)
+			}
+			languageTags[i] = strings.TrimSpace(tag)
+		}
+	}
 	best := map[uint16]int{1: -1, 2: -1, 6: -1, 16: -1, 17: -1}
 	values := make(map[uint16]string)
 	for i := 0; i < count; i++ {
@@ -143,14 +180,11 @@ func (f *FontContainer) Names() (FontNames, error) {
 		var decoded string
 		switch platform {
 		case 0, 3:
-			if len(raw)%2 != 0 {
-				return names, errors.New("goheadless: odd UTF-16 name string length")
+			var err error
+			decoded, err = decodeUTF16(raw)
+			if err != nil {
+				return names, err
 			}
-			units := make([]uint16, len(raw)/2)
-			for j := range units {
-				units[j] = binary.BigEndian.Uint16(raw[j*2 : j*2+2])
-			}
-			decoded = string(utf16.Decode(units))
 		case 1:
 			// The Macintosh Roman encoding is not ISO-8859-1. Decode only
 			// encoding 0 with its actual mapping; other Macintosh script
@@ -177,8 +211,17 @@ func (f *FontContainer) Names() (FontNames, error) {
 		} else if platform == 0 {
 			rank = 1
 		}
-		if language := binary.BigEndian.Uint16(record[4:6]); language == 0x0409 && rank < 3 {
+		language := binary.BigEndian.Uint16(record[4:6])
+		if language == 0x0409 && rank < 3 {
 			rank = 3
+		} else if format == 1 && language >= 0x8000 {
+			languageTagIndex := int(language - 0x8000)
+			if languageTagIndex >= len(languageTags) {
+				return names, errors.New("goheadless: name record references missing language tag")
+			}
+			if strings.EqualFold(languageTags[languageTagIndex], "en-US") && rank < 3 {
+				rank = 3
+			}
 		}
 		if rank > best[nameID] {
 			best[nameID] = rank
