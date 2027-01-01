@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf16"
+
+	"golang.org/x/text/encoding/charmap"
 )
 
 // FontTable describes a table in a single-face SFNT font.
@@ -126,6 +128,7 @@ func (f *FontContainer) Names() (FontNames, error) {
 	for i := 0; i < count; i++ {
 		record := table[6+i*12 : 18+i*12]
 		platform := binary.BigEndian.Uint16(record[0:2])
+		encodingID := binary.BigEndian.Uint16(record[2:4])
 		nameID := binary.BigEndian.Uint16(record[6:8])
 		if nameID != 1 && nameID != 2 && nameID != 6 && nameID != 16 && nameID != 17 {
 			continue
@@ -149,11 +152,18 @@ func (f *FontContainer) Names() (FontNames, error) {
 			}
 			decoded = string(utf16.Decode(units))
 		case 1:
-			var b strings.Builder
-			for _, c := range raw {
-				b.WriteRune(rune(c))
+			// The Macintosh Roman encoding is not ISO-8859-1. Decode only
+			// encoding 0 with its actual mapping; other Macintosh script
+			// encodings require different legacy code pages and must not be
+			// silently misinterpreted as Latin-1.
+			if encodingID != 0 {
+				continue
 			}
-			decoded = b.String()
+			decodedBytes, err := charmap.Macintosh.NewDecoder().Bytes(raw)
+			if err != nil {
+				return names, fmt.Errorf("goheadless: decode Macintosh name string: %w", err)
+			}
+			decoded = string(decodedBytes)
 		default:
 			continue
 		}
