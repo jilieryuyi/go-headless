@@ -7884,9 +7884,9 @@ func parseCSSFontFaceFamilyName(value string) (string, bool) {
 		}
 		start := i
 		for i < len(value) && !isCSSWhitespace(value[i]) {
-			if value[i] == '\\\\' {
+			if value[i] == '\\' {
 				next := consumeCSSEscape(value, i)
-				if next <= i+1 || next > len(value) || value[i+1] == '\\n' || value[i+1] == '\\r' || value[i+1] == '\\f' {
+				if next <= i+1 || next > len(value) || value[i+1] == '\n' || value[i+1] == '\r' || value[i+1] == '\f' {
 					return "", false
 				}
 				i = next
@@ -7930,14 +7930,14 @@ func validCSSFontFamilyIdentifier(source string) bool {
 		}
 		if source[i] == '-' {
 			i++
-		} else if source[i] != '\\\\' {
+		} else if source[i] != '\\' {
 			r, size := utf8.DecodeRuneInString(source[i:])
 			if !isCSSNameStart(r) {
 				return false
 			}
 			i += size
 		}
-	} else if source[i] != '\\\\' {
+	} else if source[i] != '\\' {
 		r, size := utf8.DecodeRuneInString(source[i:])
 		if !isCSSNameStart(r) {
 			return false
@@ -7945,9 +7945,9 @@ func validCSSFontFamilyIdentifier(source string) bool {
 		i += size
 	}
 	for i < len(source) {
-		if source[i] == '\\\\' {
+		if source[i] == '\\' {
 			next := consumeCSSEscape(source, i)
-			if next <= i+1 || next > len(source) || source[i+1] == '\\n' || source[i+1] == '\\r' || source[i+1] == '\\f' {
+			if next <= i+1 || next > len(source) || source[i+1] == '\n' || source[i+1] == '\r' || source[i+1] == '\f' {
 				return false
 			}
 			i = next
