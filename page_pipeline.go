@@ -1110,6 +1110,9 @@ func applyDefaultBrowserHeaders(req *http.Request, resource ResourceRequest, use
 	case ResourceKindImage:
 		setDefaultRequestHeader(req, "Sec-Fetch-Dest", "image")
 		setDefaultRequestHeader(req, "Sec-Fetch-Mode", "no-cors")
+	case ResourceKindFont:
+		setDefaultRequestHeader(req, "Sec-Fetch-Dest", "font")
+		setDefaultRequestHeader(req, "Sec-Fetch-Mode", "cors")
 	case ResourceKindClassicScript, ResourceKindModuleScript:
 		setDefaultRequestHeader(req, "Sec-Fetch-Dest", "script")
 		setDefaultRequestHeader(req, "Sec-Fetch-Mode", "no-cors")
