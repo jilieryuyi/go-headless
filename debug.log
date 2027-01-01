@@ -6,13 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   2d97ec33a..47284d5a3  main       -> origin/main
-Updating 2d97ec33a..47284d5a3
+   c33ca8339..1d17e683a  main       -> origin/main
+Updating c33ca8339..1d17e683a
 Fast-forward
  development/2027-01-02-font-stage-4617.md | 11 +++++++++++
- font.go                                   |  8 ++++++--
- font_test.go                              | 23 +++++++++++++----------
- 3 files changed, 30 insertions(+), 12 deletions(-)
+ font.go                                   | 17 ++++++++++-------
+ font_test.go                              |  3 +++
+ 3 files changed, 24 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
@@ -30,6 +30,9 @@ Fast-forward
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_script
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_extension
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_private-use_US_token_is_not_region
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English
@@ -41,6 +44,9 @@ Fast-forward
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_script (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English_with_extension (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_private-use_US_token_is_not_region (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English (0.00s)
@@ -48,6 +54,6 @@ Fast-forward
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.280s
+ok  	github.com/jilieryuyi/go-headless	0.239s
 
 ===== exit 0 =====
