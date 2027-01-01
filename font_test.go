@@ -82188,7 +82188,7 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 		font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
 		return font
 	}
-	makeTwoAxisFont := func(firstTag string, firstMin, firstDefault, firstMax float64) *FontContainer {
+	makeTwoAxisFont := func(firstTag string, firstMin, firstDefault, firstMax, secondMin, secondDefault, secondMax float64) *FontContainer {
 		font, parseErr := ParseFontContainer(goregular.TTF)
 		if parseErr != nil {
 			t.Fatal(parseErr)
@@ -82207,11 +82207,11 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 			binary.BigEndian.PutUint16(fvar[offset+18:offset+20], nameID)
 		}
 		writeAxis(16, firstTag, firstMin, firstDefault, firstMax, 256)
+		secondTag := "ital"
 		if firstTag == "ital" {
-			writeAxis(36, "slnt", -20, -15, -10, 257)
-		} else {
-			writeAxis(36, "ital", 0, 0, 1, 256)
+			secondTag = "slnt"
 		}
+		writeAxis(36, secondTag, secondMin, secondDefault, secondMax, 257)
 		font.data = append(font.data, fvar...)
 		font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
 		return font
@@ -82223,20 +82223,20 @@ func TestSFNTFontSetMatchesVariableItalicAndObliqueStyles(t *testing.T) {
 	}{
 		{
 			name: "ital then slnt axes require unavailable neutral coordinate",
-			font: makeTwoAxisFont("ital", 1, 1, 1),
+			font: makeTwoAxisFont("ital", 1, 1, 1, -20, -15, -10),
 		},
 		{
 			name: "slnt then ital axes require unavailable neutral coordinate",
-			font: makeTwoAxisFont("slnt", -20, -15, -10),
+			font: makeTwoAxisFont("slnt", -20, -15, -10, 1, 1, 1),
 		},
 		{
 			name: "slnt excludes upright so ital-only style is unreachable",
-			font: makeTwoAxisFont("ital", 0, 0, 1),
+			font: makeTwoAxisFont("ital", 0, 0, 1, -20, -15, -10),
 			oblique: true,
 		},
 		{
-			name: "reverse axis order preserves reachable slnt-only style",
-			font: makeTwoAxisFont("slnt", -20, -15, -10),
+			name: "ital supports upright so slnt-only style remains reachable",
+			font: makeTwoAxisFont("slnt", -20, -15, -10, 0, 0, 1),
 			oblique: true,
 		},
 	} {
