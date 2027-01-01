@@ -550,37 +550,63 @@ type sfntUnicodeRange struct { first, last rune }
 // descriptor is treated as unrestricted, matching the CSS initial value.
 func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 	value = strings.TrimSpace(value)
-	if value == "" { return nil }
+	if value == "" {
+		return nil
+	}
 	parts := strings.Split(value, ",")
 	ranges := make([]sfntUnicodeRange, 0, len(parts))
 	for _, part := range parts {
 		token := strings.ToUpper(strings.TrimSpace(part))
-		if !strings.HasPrefix(token, "U+") { return nil }
+		if !strings.HasPrefix(token, "U+") {
+			return nil
+		}
 		spec := token[2:]
-		if spec == "" { return nil }
+		if len(spec) == 0 || len(spec) > 6 {
+			return nil
+		}
 		var first, last uint64
 		if strings.Contains(spec, "?") {
-			if strings.Contains(spec, "-") || strings.Trim(spec, "?") == "" || strings.Trim(spec, "?") != strings.TrimRight(spec, "?") {
+			// CSS wildcard ranges only permit trailing question marks.
+			prefix := strings.TrimRight(spec, "?")
+			if strings.Contains(prefix, "?") {
 				return nil
 			}
-			prefix := strings.TrimRight(spec, "?")
-			low, err := strconv.ParseUint(prefix, 16, 32)
-			if err != nil { return nil }
-			width := len(spec)-len(prefix)
-			first = low << (4*width)
-			last = first + (uint64(1)<<(4*width))-1
+			low := uint64(0)
+			if prefix != "" {
+				parsed, err := strconv.ParseUint(prefix, 16, 32)
+				if err != nil {
+					return nil
+				}
+				low = parsed
+			}
+			width := len(spec) - len(prefix)
+			first = low << (4 * width)
+			last = first + (uint64(1)<<(4*width)) - 1
 		} else if strings.Contains(spec, "-") {
 			bounds := strings.Split(spec, "-")
-			if len(bounds) != 2 { return nil }
+			if len(bounds) != 2 || len(bounds[0]) == 0 || len(bounds[1]) == 0 || len(bounds[0]) > 6 || len(bounds[1]) > 6 {
+				return nil
+			}
 			var err error
-			first, err = strconv.ParseUint(bounds[0], 16, 32); if err != nil { return nil }
-			last, err = strconv.ParseUint(bounds[1], 16, 32); if err != nil { return nil }
+			first, err = strconv.ParseUint(bounds[0], 16, 32)
+			if err != nil {
+				return nil
+			}
+			last, err = strconv.ParseUint(bounds[1], 16, 32)
+			if err != nil {
+				return nil
+			}
 		} else {
-			parsed, err := strconv.ParseUint(spec, 16, 32); if err != nil { return nil }
+			parsed, err := strconv.ParseUint(spec, 16, 32)
+			if err != nil {
+				return nil
+			}
 			first, last = parsed, parsed
 		}
-		if first > last || last > 0x10ffff { return nil }
-		ranges = append(ranges, sfntUnicodeRange{first:rune(first), last:rune(last)})
+		if first > last || last > 0x10ffff {
+			return nil
+		}
+		ranges = append(ranges, sfntUnicodeRange{first: rune(first), last: rune(last)})
 	}
 	return ranges
 }
