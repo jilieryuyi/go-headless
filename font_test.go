@@ -80884,10 +80884,12 @@ func TestIndicConjunctPropertyRangesAreSortedAndSearchable(t *testing.T) {
 				if !tt.match(rune(current.first)) || !tt.match(rune(current.last)) {
 					t.Fatalf("range %d endpoints are not searchable: %#v", i, current)
 				}
-				if current.first > 0 && tt.match(rune(current.first-1)) {
+				if current.first > 0 && (i == 0 || tt.ranges[i-1].last+1 < current.first) &&
+					tt.match(rune(current.first-1)) {
 					t.Fatalf("code point immediately before range %d unexpectedly matched", i)
 				}
-				if current.last < 0x10ffff && tt.match(rune(current.last+1)) {
+				if current.last < 0x10ffff && (i == len(tt.ranges)-1 || current.last+1 < tt.ranges[i+1].first) &&
+					tt.match(rune(current.last+1)) {
 					t.Fatalf("code point immediately after range %d unexpectedly matched", i)
 				}
 			}
