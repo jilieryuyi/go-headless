@@ -80477,8 +80477,8 @@ func TestSFNTGraphemePrependExcludesU11A3A(t *testing.T) {
 
 func TestSFNTGraphemeExtendAndSpacingMarkMatchUnicode17GCB(t *testing.T) {
 	tests := []struct {
-		r rune
-		extend bool
+		r           rune
+		extend      bool
 		spacingMark bool
 	}{
 		{0x0300, true, false}, {0x093c, true, false},
