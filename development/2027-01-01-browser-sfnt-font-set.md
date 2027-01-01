@@ -386,3 +386,19 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 **Correction commit:** `7bc4dd76d36a499107c4c2e7eda922b8d2df0df6`.
 
 **Status:** Test fixtures corrected; local validation pending. The preceding log showed both the gvar raster regression and the malformed fvar fixture. No production behavior is claimed fixed until the new tests pass.
+
+
+## Extended grapheme boundaries for ordered SFNT fallback — 2027-01-01
+
+- [x] Extend fallback segmentation with Hangul L/V/T/LV/LVT composition rules.
+- [x] Keep Unicode Prepend characters attached to their following base and emoji tag characters attached to the emoji sequence.
+- [x] Preserve existing combining-mark, variation-selector, emoji-modifier, ZWJ, CRLF, and regional-indicator pairing behavior.
+- [x] Add regressions for Hangul Jamo/syllables, Prepend, emoji subdivision flag tags, and consecutive flag pairs in the existing `font_test.go`.
+- [ ] Run gofmt and focused grapheme/font-set tests locally; correlate a fresh root debug log to this exact revision.
+- [ ] Re-run the corrected gvar outline/raster and CSS style-axis tests; the currently available root log predates the fixture corrections and cannot validate them.
+
+**Implementation commits:**
+- `37f58e820af6c2c40d6ca9f4323ef85f09466ef2` — extend grapheme-aware fallback boundaries.
+- `5b63a980eb50084220f8b65d2728ebc6b3bd11f0` — add extended grapheme fallback regressions.
+
+**Status:** Implementation and tests committed; local validation pending. This remains a targeted subset of Unicode extended-grapheme rules, not a claim of full UAX #29 conformance. Ignore CI results.
