@@ -2003,7 +2003,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 		matches := make([]int, 0)
 		generic := isCSSGenericFontFamily(family)
 		for i, face := range s.faces {
-			if (!generic && strings.EqualFold(normalizeCSSFontFamilyName(face.family), normalizeCSSFontFamilyName(family))) || (generic && strings.EqualFold(face.genericFamily, family)) {
+			if (!generic && strings.EqualFold(normalizeCSSFontFamilyName(face.family), normalizeCSSFontFamilyName(family))) || (generic && strings.EqualFold(face.genericFamily, cssGenericFontFamilyCategory(family))) {
 				matches = append(matches, i)
 			}
 		}
@@ -2674,10 +2674,30 @@ func cssFontWeightDistance(requested, available int) int {
 
 func isCSSGenericFontFamily(family string) bool {
 	switch strings.ToLower(strings.TrimSpace(family)) {
-	case "serif", "sans-serif", "monospace", "cursive", "fantasy":
+	case "serif", "sans-serif", "monospace", "cursive", "fantasy",
+		"ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded",
+		"math", "emoji", "fangsong":
 		return true
 	default:
 		return false
+	}
+}
+
+// cssGenericFontFamilyCategory maps standardized generic families to the
+// closest metadata category available in the configured font set. This is a
+// deterministic approximation, not platform system-font discovery.
+func cssGenericFontFamilyCategory(family string) string {
+	switch strings.ToLower(strings.TrimSpace(family)) {
+	case "ui-serif", "math", "fangsong":
+		return "serif"
+	case "ui-sans-serif", "ui-rounded":
+		return "sans-serif"
+	case "ui-monospace":
+		return "monospace"
+	case "emoji":
+		return "fantasy"
+	default:
+		return strings.ToLower(strings.TrimSpace(family))
 	}
 }
 
