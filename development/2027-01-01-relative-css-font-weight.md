@@ -33,3 +33,13 @@ go test -p 1 . -run '^(TestCSSRelativeFontWeightComputesAgainstInheritedWeight|T
 - [ ] Run gofmt and the focused weight-matching and relative-weight integration tests locally; inspect root `debug*.log` and correlate results with the exact source commit. Ignore CI results.
 
 **Status:** Regression committed; local validation pending.
+
+
+## Fractional CSS font-weight range matching — 2027-01-01
+
+- [x] Add an end-to-end matching regression for fractional request 450.5 with disjoint fractional ranges on both sides of the 400–500 interval.
+- [x] Verify the lower-side range wins over a range above 500, independent of face registration order.
+- [x] Reuse the existing `font_test.go`; no additional test file and no production-code change.
+- [ ] Run gofmt and focused fractional/range matching tests locally; correlate root `debug*.log` with the exact source commit. Ignore CI results.
+
+**Status:** Regression committed; local validation pending.
