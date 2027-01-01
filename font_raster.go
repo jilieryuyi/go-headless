@@ -622,16 +622,23 @@ func splitSFNTGraphemeClusters(text string) []string {
 	for i := 1; i < len(runes); i++ {
 		prev, current := runes[i-1], runes[i]
 		prevClass, currentClass := hangulGraphemeClass(prev), hangulGraphemeClass(current)
-		attach := joinNext || prev == '\u200d' || current == '\u200d' ||
-			(prev == '\r' && current == '\n') ||
-			isSFNTGraphemeExtend(current) || isSFNTGraphemePrepend(prev) ||
-			(prevClass == hangulGraphemeL && (currentClass == hangulGraphemeL ||
-				currentClass == hangulGraphemeV || currentClass == hangulGraphemeLV ||
-				currentClass == hangulGraphemeLVT)) ||
-			((prevClass == hangulGraphemeLV || prevClass == hangulGraphemeV) &&
-				(currentClass == hangulGraphemeV || currentClass == hangulGraphemeT)) ||
-			((prevClass == hangulGraphemeLVT || prevClass == hangulGraphemeT) &&
-				currentClass == hangulGraphemeT)
+		attach := false
+		if prev == '\r' && current == '\n' {
+			// GB3: CR and LF form one cluster even though both are controls.
+			attach = true
+		} else if !isSFNTGraphemeControl(prev) && !isSFNTGraphemeControl(current) {
+			// GB4/GB5: controls form standalone clusters; in particular, an
+			// Extend character must not attach across a control boundary.
+			attach = joinNext || prev == '\u200d' || current == '\u200d' ||
+				isSFNTGraphemeExtend(current) || isSFNTGraphemePrepend(prev) ||
+				(prevClass == hangulGraphemeL && (currentClass == hangulGraphemeL ||
+					currentClass == hangulGraphemeV || currentClass == hangulGraphemeLV ||
+					currentClass == hangulGraphemeLVT)) ||
+				((prevClass == hangulGraphemeLV || prevClass == hangulGraphemeV) &&
+					(currentClass == hangulGraphemeV || currentClass == hangulGraphemeT)) ||
+				((prevClass == hangulGraphemeLVT || prevClass == hangulGraphemeT) &&
+					currentClass == hangulGraphemeT)
+		}
 		if isRegionalIndicator(current) {
 			if isRegionalIndicator(prev) && regionalCount%2 == 1 {
 				attach = true
@@ -648,6 +655,13 @@ func splitSFNTGraphemeClusters(text string) []string {
 	}
 	clusters = append(clusters, string(runes[start:]))
 	return clusters
+}
+
+func isSFNTGraphemeControl(r rune) bool {
+	if r == '\u200c' || r == '\u200d' || isSFNTGraphemePrepend(r) {
+		return false
+	}
+	return unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r)
 }
 
 func isSFNTGraphemeExtend(r rune) bool {
