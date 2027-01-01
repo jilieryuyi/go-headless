@@ -186,7 +186,7 @@ func automaticOpticalSizingCoordinates(font *FontContainer, coordinates map[stri
 		}
 	}
 	if !hasOpticalSize {
-		return coordinates, nil
+		return result, nil
 	}
 	result["opsz"] = fontSize
 	return result, nil
