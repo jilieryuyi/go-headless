@@ -79584,18 +79584,23 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fvar := make([]byte, 36)
+	fvar := make([]byte, 56)
 	binary.BigEndian.PutUint16(fvar[0:2], 1)
 	binary.BigEndian.PutUint16(fvar[2:4], 0)
 	binary.BigEndian.PutUint16(fvar[4:6], 16)
 	binary.BigEndian.PutUint16(fvar[6:8], 2)
-	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[8:10], 2)
 	binary.BigEndian.PutUint16(fvar[10:12], 20)
 	copy(fvar[16:20], "wdth")
 	binary.BigEndian.PutUint32(fvar[20:24], 50<<16)
 	binary.BigEndian.PutUint32(fvar[24:28], 100<<16)
 	binary.BigEndian.PutUint32(fvar[28:32], 200<<16)
 	binary.BigEndian.PutUint16(fvar[34:36], 256) // OpenType custom axis-name IDs start at 256.
+	copy(fvar[36:40], "wght")
+	binary.BigEndian.PutUint32(fvar[40:44], 100<<16)
+	binary.BigEndian.PutUint32(fvar[44:48], 400<<16)
+	binary.BigEndian.PutUint32(fvar[48:52], 900<<16)
+	binary.BigEndian.PutUint16(fvar[54:56], 257)
 	font.data = append(font.data, fvar...)
 	font.tables["fvar"] = FontTable{Offset: uint32(len(font.data) - len(fvar)), Length: uint32(len(fvar))}
 
@@ -79616,19 +79621,58 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 		if got := coordinates["wdth"]; got != tc.want {
 			t.Errorf("font-stretch %q produced wdth=%v, want %v", tc.stretch, got, tc.want)
 		}
+		if got := coordinates["wght"]; got != 400 {
+			t.Errorf("default font-weight produced wght=%v, want 400", got)
+		}
 	}
-	explicit, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%"}, map[string]float64{"wdth": 120})
+	for _, tc := range []struct {
+		weight string
+		want   float64
+	}{
+		{"100", 100},
+		{"400", 400},
+		{"700", 700},
+		{"900", 900},
+		{"1000", 900},
+		{"1", 100},
+		{"bold", 700},
+		{"normal", 400},
+	} {
+		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(font, TextStyle{FontWeight: tc.weight}, nil)
+		if coordinateErr != nil {
+			t.Fatalf("font-weight %q: %v", tc.weight, coordinateErr)
+		}
+		if got := coordinates["wght"]; got != tc.want {
+			t.Errorf("font-weight %q produced wght=%v, want %v", tc.weight, got, tc.want)
+		}
+	}
+	explicit, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%", FontWeight: "700"}, map[string]float64{"wdth": 120, "wght": 650})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if explicit["wdth"] != 120 {
-		t.Fatalf("explicit wdth coordinate was overridden: %#v", explicit)
+	if explicit["wdth"] != 120 || explicit["wght"] != 650 {
+		t.Fatalf("explicit axis coordinates were overridden: %#v", explicit)
 	}
-	combined, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%"}, map[string]float64{"wght": 650})
+	combined, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%", FontWeight: "700"}, map[string]float64{"opsz": 12})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if combined["wght"] != 650 || combined["wdth"] != 75 {
-		t.Fatalf("CSS stretch did not merge with explicit non-width coordinates: %#v", combined)
+	if combined["opsz"] != 12 || combined["wdth"] != 75 || combined["wght"] != 700 {
+		t.Fatalf("CSS width/weight axes did not merge with explicit non-style coordinates: %#v", combined)
+	}
+	widthExplicit, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%", FontWeight: "700"}, map[string]float64{"wdth": 120})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if widthExplicit["wdth"] != 120 || widthExplicit["wght"] != 700 {
+		t.Fatalf("explicit wdth prevented CSS wght mapping: %#v", widthExplicit)
+	}
+	weightExplicit, err := sfntVariationCoordinatesForStyle(font, TextStyle{FontStretch: "75%", FontWeight: "700"}, map[string]float64{"wght": 650})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if weightExplicit["wght"] != 650 || weightExplicit["wdth"] != 75 {
+		t.Fatalf("explicit wght prevented CSS wdth mapping: %#v", weightExplicit)
 	}
 }
+
