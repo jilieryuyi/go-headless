@@ -503,3 +503,16 @@ go test -p 1 . -run '^(TestSFNTGraphemeFallbackCoversHangulGB6ThroughGB8|TestSFN
 **Status:** Production parser fix and regression tests committed; local validation pending. The current change only handles `format()` lists; `tech()` capability filtering remains outside this focused correction.
 
 **Commits:** `04289c13ef91b8243c39aa4e231cc4c92dbeaf0c` (parser); `7df3204a5d9cee5e093a5d43b56cc335c82770a3` (tests).
+
+
+## CSS @font-face src tech() capability hints — 2027-01-01
+
+- [x] Reconcile root `debug.log` (blob SHA `add75dc33f81e2957ebad7ad1116332abb4de45b`): it pulled through `aeaca580cd44f3135d56e6096bdb4eed1245df2a`, ran gofmt on the CSS parser and font tests, and passed the four format-list cases plus the existing CSS face alias registration test. The prior `format()` change is locally validated.
+- [x] Trace the `tech()` source hint path. The previous parser discarded technology requirements entirely, so SFNT loading could accept a source that requires a technology the renderer does not implement.
+- [x] Preserve `tech()` hints on each URL candidate. Treat `variations` as supported because variable-font axes are implemented; reject unknown or unsupported technology requirements rather than silently loading the source without its required capability. A list is eligible when at least one listed technology is supported.
+- [x] Add regression coverage in the existing `font_test.go` for variable fonts, unsupported COLRv1, mixed supported/unsupported hints, and unsupported AAT features. No new test file or dependency.
+- [ ] Run gofmt and focused format()/tech() parser and source eligibility tests against the latest `main` commit. Inspect all root `debug*.log` files and match the test run to the exact SHA. Ignore CI results.
+
+**Status:** tech() parsing and conservative SFNT capability filtering committed; local validation pending. This renderer currently advertises only the `variations` tech hint as supported; color-font, AAT, and other unimplemented requirements are intentionally skipped.
+
+**Commits:** `aa751006bb8959eaabf71ea1481ef61d0553ca9e` (tech parser); `f27d53c95e03d83cc9b485745ee6a306ae91814a` (SFNT eligibility); `b04c7fca21bd2593081a75e052e7e17a551aff92` (tests).
