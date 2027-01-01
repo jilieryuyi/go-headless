@@ -686,7 +686,7 @@ func (s *SFNTFontSet) fontsForStyle(style TextStyle) []int {
 			}
 		}
 	}
-	for i, font := range s.fonts {
+	for i := range s.fonts {
 		if !used[i] {
 			ordered = append(ordered, i)
 		}
