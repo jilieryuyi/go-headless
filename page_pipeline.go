@@ -1770,9 +1770,8 @@ func fontFaceEligibleForResource(
 }
 
 // discoverFontFaceResources resolves active downloadable SFNT candidates in
-// stylesheet order. Local sources are left to a future platform-font provider;
-// unsupported compressed web-font formats are skipped because FontContainer
-// accepts SFNT only.
+// stylesheet order. Unsupported compressed web-font formats are skipped
+// because FontContainer accepts SFNT only.
 // fontFaceLocalRegistrations resolves local() candidates against fonts already
 // configured through the built-in SFNT renderer. It deliberately does not
 // inspect host-installed fonts or invoke platform APIs.
