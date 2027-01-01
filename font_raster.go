@@ -2304,7 +2304,8 @@ func cssFontStretchValue(value string) (int, bool) {
 }
 
 func cssFontStretchRangeDistanceCoordinate(requested, minimum, maximum float64) float64 {
-	if minimum <= 0 || maximum < minimum {
+	if math.IsNaN(minimum) || math.IsInf(minimum, 0) || minimum < 0 ||
+		math.IsNaN(maximum) || math.IsInf(maximum, 0) || maximum < minimum {
 		return cssFontStretchDistanceCoordinate(requested, 100)
 	}
 	if requested >= minimum && requested <= maximum {
@@ -2317,10 +2318,10 @@ func cssFontStretchRangeDistanceCoordinate(requested, minimum, maximum float64) 
 }
 
 func cssFontStretchDistanceCoordinate(requested, available float64) float64 {
-	if requested <= 0 {
+	if math.IsNaN(requested) || math.IsInf(requested, 0) || requested < 0 {
 		requested = 100
 	}
-	if available <= 0 {
+	if math.IsNaN(available) || math.IsInf(available, 0) || available < 0 {
 		available = 100
 	}
 	if requested <= 100 {
