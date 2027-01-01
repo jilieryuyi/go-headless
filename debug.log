@@ -6,11 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   06ae93220..4087b8bd0  main       -> origin/main
-Updating 06ae93220..4087b8bd0
+   28ce2a23c..24907a1ed  main       -> origin/main
+Updating 28ce2a23c..24907a1ed
 Fast-forward
- font_raster.go | 8 --------
- 1 file changed, 8 deletions(-)
+ font_raster.go | 35 ++++++++++++++++++++++-------------
+ font_test.go   |  1 +
+ 2 files changed, 23 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
