@@ -6,18 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   cd06b604d..1a4fdd386  main       -> origin/main
-Updating cd06b604d..1a4fdd386
+   c0767fce5..e5d086421  main       -> origin/main
+Updating c0767fce5..e5d086421
 Fast-forward
- development/2027-01-02-font-stage-4611.md | 29 ++++++++++++++++
- inline_text.go                            | 55 +++++++++++++++++++++++++++++++
- inline_text_test.go                       | 21 ++++++++++++
- 3 files changed, 105 insertions(+)
- create mode 100644 development/2027-01-02-font-stage-4611.md
+ development/2027-01-02-font-stage-4612.md | 27 +++++++++++++++++++++++++++
+ inline_text_test.go                       | 21 +++++++++++++++++++++
+ 2 files changed, 48 insertions(+)
+ create mode 100644 development/2027-01-02-font-stage-4612.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w inline_text.go inline_text_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w inline_text_test.go =====
 
 ===== exit 0 =====
 
@@ -118,9 +117,11 @@ Fast-forward
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/small_katakana_phonetic_extensions (0.00s)
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/half-width_small_katakana (0.00s)
     --- PASS: TestFormatTextRunsAppliesFullSizeKanaTextTransform/preserves_full-size_kana_and_unrelated_text (0.00s)
+=== RUN   TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping
+--- PASS: TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping (0.00s)
 === RUN   TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping
 --- PASS: TestFormatTextRunsFullWidthTextTransformPreservesSourceMapping (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.340s
+ok  	github.com/jilieryuyi/go-headless	0.466s
 
 ===== exit 0 =====

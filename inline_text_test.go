@@ -502,7 +502,6 @@ func TestFormatTextRunsAppliesFullSizeKanaTextTransform(t *testing.T) {
 	}
 }
 
-
 func TestFormatTextRunsFullSizeKanaPreservesAdjacentDOMSourceMapping(t *testing.T) {
 	style := TextStyle{WhiteSpace: "normal", TextTransform: "full-size-kana"}
 	got := FormatTextRuns([]TextRun{
