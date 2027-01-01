@@ -19183,19 +19183,25 @@ func TestNavigateFetchesCSSFontFaceResources(t *testing.T) {
 
 func TestFontFaceRegistrationsPreserveUnicodeRange(t *testing.T) {
 	fontURL, err := url.Parse("https://example.test/fonts/range.ttf")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	cssURL, err := url.Parse("https://example.test/css/site.css")
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	stylesheets := []*StylesheetModel{{
 		Href: cssURL,
 		FontFaces: []CSSFontFace{{
 			Family: "Range Face", Style: "normal", Weight: "400",
 			UnicodeRange: "U+0041-005A, U+003F",
-			Sources: []CSSFontFaceSource{{URL: "../fonts/range.ttf", Format: "truetype"}},
+			Sources:      []CSSFontFaceSource{{URL: "../fonts/range.ttf", Format: "truetype"}},
 		}},
 	}}
 	font, err := ParseFontContainer(goregular.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	registrations := fontFaceRegistrationsForResource(stylesheets, fontURL, font)
 	if len(registrations) != 1 || registrations[0].UnicodeRange != "U+0041-005A, U+003F" {
 		t.Fatalf("font registrations did not preserve unicode-range: %#v", registrations)

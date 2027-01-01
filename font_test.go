@@ -79111,7 +79111,6 @@ func TestSFNTFontSetRegistersCSSFontFaceAliases(t *testing.T) {
 	}
 }
 
-
 func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 	baseFont, err := ParseFontContainer(dejavusans.TTF)
 	if err != nil {

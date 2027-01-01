@@ -265,10 +265,10 @@ type sfntFaceInfo struct {
 }
 
 type sfntFontRegistration struct {
-	Font   *FontContainer
-	Family string
-	Style  string
-	Weight string
+	Font         *FontContainer
+	Family       string
+	Style        string
+	Weight       string
 	UnicodeRange string
 }
 
@@ -543,7 +543,7 @@ func (s *SFNTFontSet) RasterizeShapedText(text string, style TextStyle, shaped S
 // fontsForStyle applies the CSS font-family list first, then prefers the
 // closest available style and weight within each family. Unnamed faces remain
 // ordered fallbacks after explicitly matched families.
-type sfntUnicodeRange struct { first, last rune }
+type sfntUnicodeRange struct{ first, last rune }
 
 // parseSFNTUnicodeRanges parses CSS unicode-range tokens (single code points,
 // inclusive ranges, and trailing-question-mark wildcards). An empty or invalid
@@ -581,7 +581,7 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 			}
 			width := len(spec) - len(prefix)
 			first = low << (4 * width)
-			last = first + (uint64(1)<<(4*width)) - 1
+			last = first + (uint64(1) << (4 * width)) - 1
 		} else if strings.Contains(spec, "-") {
 			bounds := strings.Split(spec, "-")
 			if len(bounds) != 2 || len(bounds[0]) == 0 || len(bounds[1]) == 0 || len(bounds[0]) > 6 || len(bounds[1]) > 6 {
@@ -612,22 +612,36 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 }
 
 func (s *SFNTFontSet) fontAllowedForGrapheme(font *FontContainer, grapheme string) bool {
-	if s == nil || font == nil { return false }
+	if s == nil || font == nil {
+		return false
+	}
 	found := false
 	for i, candidate := range s.fonts {
-		if candidate != font { continue }
+		if candidate != font {
+			continue
+		}
 		found = true
 		ranges := s.faces[i].unicodeRanges
-		if len(ranges) == 0 { return true }
+		if len(ranges) == 0 {
+			return true
+		}
 		matches := true
 		for _, char := range grapheme {
 			covered := false
 			for _, allowed := range ranges {
-				if char >= allowed.first && char <= allowed.last { covered = true; break }
+				if char >= allowed.first && char <= allowed.last {
+					covered = true
+					break
+				}
 			}
-			if !covered { matches = false; break }
+			if !covered {
+				matches = false
+				break
+			}
 		}
-		if matches { return true }
+		if matches {
+			return true
+		}
 	}
 	return !found
 }
