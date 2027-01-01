@@ -562,6 +562,30 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	return result, nil
 }
 
+// sfntVariationCoordinatesForFont keeps only axes supported by the selected
+// face. A font set can contain static and variable faces with different axis
+// sets; unsupported settings must not make an otherwise valid fallback run fail.
+func sfntVariationCoordinatesForFont(font *FontContainer, coordinates map[string]float64) (map[string]float64, error) {
+	if len(coordinates) == 0 {
+		return cloneSFNTVariationCoordinates(coordinates), nil
+	}
+	axes, err := font.VariationAxes()
+	if err != nil {
+		return nil, err
+	}
+	supported := make(map[string]struct{}, len(axes))
+	for _, axis := range axes {
+		supported[axis.Tag] = struct{}{}
+	}
+	filtered := make(map[string]float64, len(coordinates))
+	for tag, value := range coordinates {
+		if _, ok := supported[tag]; ok {
+			filtered[tag] = value
+		}
+	}
+	return filtered, nil
+}
+
 func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error) {
 	if s == nil || len(s.fonts) == 0 {
 		return ShapedText{}, errors.New("goheadless: SFNT font set is not initialized")
@@ -606,7 +630,11 @@ func (s *SFNTFontSet) ShapeText(text string, style TextStyle) (ShapedText, error
 	for _, run := range runs {
 		shaper := s.shaper
 		shaper.Font = run.font
-		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(run.font, style, shaper.VariationCoordinates)
+		faceCoordinates, coordinateErr := sfntVariationCoordinatesForFont(run.font, shaper.VariationCoordinates)
+		if coordinateErr != nil {
+			return ShapedText{}, coordinateErr
+		}
+		coordinates, coordinateErr := sfntVariationCoordinatesForStyle(run.font, style, faceCoordinates)
 		if coordinateErr != nil {
 			return ShapedText{}, coordinateErr
 		}
