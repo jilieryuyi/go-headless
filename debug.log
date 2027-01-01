@@ -6,15 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   1c7b5db86..bc9342d3e  main       -> origin/main
-Updating 1c7b5db86..bc9342d3e
+   d3414a0d0..b94ebbd66  main       -> origin/main
+Updating d3414a0d0..b94ebbd66
 Fast-forward
- development/2027-01-02-font-stage-4621.md | 10 ++++++++--
- development/2027-01-02-font-stage-4622.md | 28 ++++++++++++++++++++++++++++
- font.go                                   | 19 +++++++++++--------
- font_test.go                              |  4 ++++
- 4 files changed, 51 insertions(+), 10 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4622.md
+ development/2027-01-02-font-stage-4622.md |  8 +++++---
+ font.go                                   | 12 ++++++------
+ 2 files changed, 11 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
@@ -24,8 +21,7 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNamesSelectionIsIndependentOfRecordOrder|TestFontContainerNamesKeepFamilyAndSubfamilyLocalePaired)$' -count=1 -v -timeout=180s =====
 # github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font.go:16:2: "golang.org/x/text/language" imported and not used
-.\font.go:119:29: language.Parse undefined (type uint16 has no field or method Parse)
+.\font.go:131:6: multiple-value tag.Region() (value of type ("golang.org/x/text/language".Region, "golang.org/x/text/language".Confidence)) in single-value context
 FAIL	github.com/jilieryuyi/go-headless [build failed]
 FAIL
 
