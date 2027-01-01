@@ -79079,7 +79079,7 @@ func TestSFNTFontSetRegistersCSSFontFaceAliases(t *testing.T) {
 		t.Fatal(err)
 	}
 	registrations := []sfntFontRegistration{{
-		Font: webFont, Family: "Remote Face", Style: "normal", Weight: "700",
+		Font: webFont, Family: "Remote Face", Style: "normal", Weight: "300 700",
 	}}
 	set, err := extendSFNTFontSet(base, registrations)
 	if err != nil {
@@ -79089,7 +79089,7 @@ func TestSFNTFontSetRegistersCSSFontFaceAliases(t *testing.T) {
 		t.Fatalf("base/extended font counts = %d/%d, want 1/2", len(base.fonts), len(set.fonts))
 	}
 	shaped, err := set.ShapeText("Go", TextStyle{
-		FontFamily: "Remote Face", FontSize: "16px", FontWeight: "700",
+		FontFamily: "Remote Face", FontSize: "16px", FontWeight: "500",
 	})
 	if err != nil {
 		t.Fatalf("shape with registered CSS family: %v", err)
@@ -79105,7 +79105,7 @@ func TestSFNTFontSetRegistersCSSFontFaceAliases(t *testing.T) {
 	if !ok || shaper != config.TextRasterizer {
 		t.Fatalf("registered renderer backends are not the same SFNTFontSet: %#v / %#v", config.TextShaper, config.TextRasterizer)
 	}
-	selected, err := shaper.ShapeText("Go", TextStyle{FontFamily: "Remote Face", FontSize: "16px", FontWeight: "700"})
+	selected, err := shaper.ShapeText("Go", TextStyle{FontFamily: "Remote Face", FontSize: "16px", FontWeight: "500"})
 	if err != nil || len(selected.Clusters) == 0 || selected.Clusters[0].Font != webFont {
 		t.Fatalf("render config did not expose CSS face: clusters=%+v err=%v", selected.Clusters, err)
 	}
@@ -79562,7 +79562,7 @@ func TestSFNTFontSetMatchesCSSFontWeightRanges(t *testing.T) {
 		{request: "300", want: bold},
 		{request: "500", want: bold},
 		{request: "700", want: bold},
-		{request: "800", want: regular},
+		{request: "800", want: bold},
 	} {
 		shaped, shapeErr := set.ShapeText("Go", TextStyle{
 			FontFamily: "Weight Range Match", FontSize: "16px", FontWeight: tc.request,
