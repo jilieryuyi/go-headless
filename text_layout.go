@@ -45,7 +45,7 @@ type TextSourceSpan struct {
 	GlyphID                  uint16
 	HasGlyph                 bool
 	Font                     *FontContainer
-	VariationCoordinates    map[string]float64
+	VariationCoordinates     map[string]float64
 	LigatureComponents       []string
 	LigatureSpanContinuation bool
 	// SourceRanges resolve this normalized cluster range to original DOM
@@ -869,7 +869,6 @@ func (b *textLineBuilder) add(cluster measuredTextCluster) {
 		b.width = oldWidth - b.width
 	}
 }
-
 
 // isLetterSpacingIgnorableCluster excludes formatting controls that do not
 // represent typographic character units and therefore do not create spacing

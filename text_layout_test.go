@@ -57,9 +57,9 @@ func TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing(t *testing.T) {
 		"ab": {Clusters: []ShapedCluster{{Text: "a", Advance: 5}, {Text: "b", Advance: 5}}, Ascent: 8, Descent: 2},
 	}}
 	for _, tc := range []struct {
-		name string
+		name  string
 		value string
-		want float64
+		want  float64
 	}{
 		{name: "negative", value: "-1px", want: 9},
 		{name: "normal", value: "normal", want: 10},
@@ -68,7 +68,7 @@ func TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			lines, err := BuildTextLines([]InlineTextItem{{
 				Kind: InlineTextContent, Text: "ab",
-				Style: TextStyle{FontSize: "10px", LetterSpacing: tc.value},
+				Style:         TextStyle{FontSize: "10px", LetterSpacing: tc.value},
 				AllowSoftWrap: true,
 			}}, 100, shaper)
 			if err != nil {
@@ -87,7 +87,7 @@ func TestBuildTextLinesRejectsInvalidLetterSpacing(t *testing.T) {
 	}}
 	_, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "ab",
-		Style: TextStyle{FontSize: "10px", LetterSpacing: "1em"},
+		Style:         TextStyle{FontSize: "10px", LetterSpacing: "1em"},
 		AllowSoftWrap: true,
 	}}, 100, shaper)
 	if err == nil {
@@ -105,7 +105,7 @@ func TestBuildTextLinesAppliesWordSpacingBetweenWords(t *testing.T) {
 	}}
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "a b",
-		Style: TextStyle{FontSize: "10px", WordSpacing: "3px"},
+		Style:         TextStyle{FontSize: "10px", WordSpacing: "3px"},
 		AllowSoftWrap: true,
 	}}, 100, shaper)
 	if err != nil {
@@ -125,9 +125,9 @@ func TestBuildTextLinesSupportsNegativeAndNormalWordSpacing(t *testing.T) {
 		"a b": {Clusters: []ShapedCluster{{Text: "a", Advance: 4}, {Text: " ", Advance: 2}, {Text: "b", Advance: 4}}, Ascent: 8, Descent: 2},
 	}}
 	for _, tc := range []struct {
-		name string
+		name  string
 		value string
-		want float64
+		want  float64
 	}{
 		{name: "negative", value: "-1px", want: 9},
 		{name: "normal", value: "normal", want: 10},
@@ -136,7 +136,7 @@ func TestBuildTextLinesSupportsNegativeAndNormalWordSpacing(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			lines, err := BuildTextLines([]InlineTextItem{{
 				Kind: InlineTextContent, Text: "a b",
-				Style: TextStyle{FontSize: "10px", WordSpacing: tc.value},
+				Style:         TextStyle{FontSize: "10px", WordSpacing: tc.value},
 				AllowSoftWrap: true,
 			}}, 100, shaper)
 			if err != nil {
@@ -155,7 +155,7 @@ func TestBuildTextLinesRejectsInvalidWordSpacing(t *testing.T) {
 	}}
 	_, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: "a b",
-		Style: TextStyle{FontSize: "10px", WordSpacing: "1em"},
+		Style:         TextStyle{FontSize: "10px", WordSpacing: "1em"},
 		AllowSoftWrap: true,
 	}}, 100, shaper)
 	if err == nil {
@@ -2019,4 +2019,3 @@ func TestBuildTextLinesPreservesFontVariationMetadata(t *testing.T) {
 		t.Fatalf("layout span mutation escaped into shaper coordinates: %#v", coordinates)
 	}
 }
-
