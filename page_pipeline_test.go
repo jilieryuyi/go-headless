@@ -27998,7 +27998,7 @@ func TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder(t *testing.T) {
 				{URL: "/fonts/second-first.ttf", Format: "truetype"},
 				{URL: "/fonts/shared.ttf", Format: "truetype"},
 			}},
-		}}
+		},
 	}}
 	attempted := make(map[string]struct{})
 	registered := make(map[int]struct{})

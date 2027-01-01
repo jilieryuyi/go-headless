@@ -98,3 +98,11 @@ go test -p 1 . -run '^(TestNavigateFetchesOnlyFirstSuccessfulFontFaceSource|Test
 - [ ] Run gofmt and focused font-face/navigation tests locally against the new commit, including `TestNavigateReusesSharedFontSourceWithoutBypassingFaceOrder`.
 
 Implementation note: font URLs are now selected from the pending unique request list according to each unresolved face's next unattempted candidate. A successful decoded resource is cached by URL and can satisfy another face only after that face's earlier supported candidates have been attempted. Failed requests and decode failures advance only the affected face's source sequence.
+
+
+## Compile failure correction — 2027-01-01
+
+- [x] Inspect root `debug.log` (blob `a88e6bd2dfad34ced30073e11813290d0d7cdae0`). It pulled commit `7d260c6595050af36265de8b92281bca82777738`; gofmt failed at `page_pipeline_test.go:28001`, so no tests ran in that invocation.
+- [x] Trace the parser error to a missing separator between the `FontFaces` slice and its enclosing stylesheet struct in `TestFontFaceEligibleForResourcePreservesPerFaceSourceOrder`; correct the composite literal without changing its assertions.
+- [ ] Run gofmt and focused font-face/navigation tests locally against this fix. Include the shared-source unit and navigation regression tests.
+
