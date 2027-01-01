@@ -54,7 +54,7 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 	// CSS font-optical-sizing:auto maps the opsz axis to the computed font
 	// size unless an explicit variation coordinate already controls that axis.
 	// Work on a copy so one ShapeText call cannot mutate a reusable shaper.
-	variationCoordinates, err := automaticOpticalSizingCoordinates(s.Font, s.VariationCoordinates, size, style.FontOpticalSizing)
+	variationCoordinates, err := sfntVariationCoordinatesForStyle(s.Font, style, s.VariationCoordinates)
 	if err != nil {
 		return ShapedText{}, err
 	}
@@ -139,7 +139,11 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText, error) 
 				return ShapedText{}, errors.New("goheadless: negative kerned advance")
 			}
 		}
-		out.Clusters = append(out.Clusters, ShapedCluster{Text: clusterText, Advance: float64(advance) * scale, BreakAfter: r == ' ', GlyphID: glyph, HasGlyph: true})
+		out.Clusters = append(out.Clusters, ShapedCluster{
+			Text: clusterText, Advance: float64(advance) * scale, BreakAfter: r == ' ',
+			GlyphID: glyph, HasGlyph: true, Font: s.Font,
+			VariationCoordinates: cloneSFNTVariationCoordinates(s.VariationCoordinates),
+		})
 		prev = glyph
 		prevCluster = len(out.Clusters) - 1
 	}
