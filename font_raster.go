@@ -467,20 +467,34 @@ func parseCSSFontFamilyList(value string) []string {
 	start := 0
 	var quote byte
 	escaped := false
-	for i:=0;i<len(value);i++ {
-		c:=value[i]
-		if escaped { escaped=false; continue }
-		if quote!=0 {
-			if c=='\\' { escaped=true } else if c==quote { quote=0 }
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		if escaped {
+			escaped = false
 			continue
 		}
-		if c=='\\'' || c=='"' { quote=c; continue }
-		if c==',' {
-			if family:=strings.Trim(strings.TrimSpace(value[start:i]), "\\'\\\""); family!="" { result=append(result,family) }
-			start=i+1
+		if quote != 0 {
+			if c == 92 {
+				escaped = true
+			} else if c == quote {
+				quote = 0
+			}
+			continue
+		}
+		if c == 39 || c == 34 {
+			quote = c
+			continue
+		}
+		if c == ',' {
+			if family := strings.Trim(strings.TrimSpace(value[start:i]), "'\""); family != "" {
+				result = append(result, family)
+			}
+			start = i + 1
 		}
 	}
-	if family:=strings.Trim(strings.TrimSpace(value[start:]), "\\'\\\""); family!="" { result=append(result,family) }
+	if family := strings.Trim(strings.TrimSpace(value[start:]), "'\""); family != "" {
+		result = append(result, family)
+	}
 	return result
 }
 
