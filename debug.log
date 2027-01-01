@@ -6,24 +6,28 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ad7cbeb15..026bfa9f9  main       -> origin/main
-Updating ad7cbeb15..026bfa9f9
+   6d130f19a..d07f6f8ad  main       -> origin/main
+Updating 6d130f19a..d07f6f8ad
 Fast-forward
- DEVELOPMENT_PLAN.md |  37 ++++++++++++++
- font.go             |  72 +++++++++++++++++++++++++++
- font_raster.go      | 141 +++++++++++++++++++++++++++++++++++++++++++++++++++-
- font_test.go        |  56 +++++++++++++++++++++
- 4 files changed, 304 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md                             | 54 +++++++++++++++
+ browser.go                                      | 15 +++++
+ development/2027-01-01-browser-sfnt-font-set.md | 20 ++++++
+ font_raster.go                                  | 42 ++++++++++--
+ font_test.go                                    | 88 +++++++++++++++++++++++++
+ 5 files changed, 214 insertions(+), 5 deletions(-)
+ create mode 100644 development/2027-01-01-browser-sfnt-font-set.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font.go font_raster.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w browser.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSet.|TestSFNTGrapheme.|TestCSSFontFamilyList.|TestSFNTShaper.|TestSFNTRasterizer.|TestFontContainer.)$' -count=1 -v -timeout=180s =====
-testing: warning: no tests to run
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.071s [no tests to run]
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestWithSFNTFontSetConfiguresMatchedFallbackBackends|TestSFNTFontSet.|TestSFNTGrapheme.|TestCSSFontFamilyList.|TestSFNTShaper.|TestSFNTRasterizer.|TestFontContainer.|TestLayoutWithTextShaper.*)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
+.\font_raster.go:301:8: face.genericFamily undefined (type sfntFaceInfo has no field or method genericFamily)
+.\font_raster.go:458:80: face.genericFamily undefined (type sfntFaceInfo has no field or method genericFamily)
+FAIL	github.com/jilieryuyi/go-headless [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====

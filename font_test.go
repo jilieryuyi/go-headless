@@ -79281,21 +79281,35 @@ func TestSFNTFontSetPrefersRequestedItalicFace(t *testing.T) {
 
 func TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout(t *testing.T) {
 	regular, err := ParseFontContainer(goregular.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	bold, err := ParseFontContainer(gobold.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	names, err := regular.Names()
-	if err != nil { t.Fatal(err) }
-	if names.Family == "" { t.Fatal("regular font has no family name") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if names.Family == "" {
+		t.Fatal("regular font has no family name")
+	}
 	set, err := NewSFNTFontSet(bold, regular)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	html := "<!doctype html><html><head><style>" +
 		"html,body,p{margin:0} p{width:240px;font-family:'" + names.Family + "';font-size:16px;font-weight:400}" +
 		"strong{font-weight:700}</style></head><body><p>Regular <strong>Bold</strong></p></body></html>"
 	doc, err := parseDocument(strings.NewReader(html))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	boxes, err := doc.LayoutWithTextShaper(320, 100, set)
-	if err != nil { t.Fatalf("layout with CSS-selected SFNT fonts: %v", err) }
+	if err != nil {
+		t.Fatalf("layout with CSS-selected SFNT fonts: %v", err)
+	}
 	p := boxes[0].Children[0].Children[0]
 	if p.TagName != "p" || len(p.TextLines) != 1 {
 		t.Fatalf("paragraph layout = %#v", p)
@@ -79318,17 +79332,25 @@ func TestSFNTFontSetCSSMatchingFlowsThroughPageTextLayout(t *testing.T) {
 
 func TestSFNTFontSetMatchesGenericMonospaceFamily(t *testing.T) {
 	regular, err := ParseFontContainer(goregular.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	mono, err := ParseFontContainer(gomono.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if sfntGenericFamily(mono) != "monospace" {
 		t.Fatal("monospaced fixture was not classified from its post table")
 	}
 	set, err := NewSFNTFontSet(regular, mono)
-	if err != nil { t.Fatal(err) }
-	shaped, err := set.ShapeText("Go", TextStyle{FontFamily:"monospace", FontSize:"16px"})
-	if err != nil { t.Fatal(err) }
-	if len(shaped.Clusters)==0 || shaped.Clusters[0].Font != mono {
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaped, err := set.ShapeText("Go", TextStyle{FontFamily: "monospace", FontSize: "16px"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(shaped.Clusters) == 0 || shaped.Clusters[0].Font != mono {
 		t.Fatalf("generic monospace selected wrong face: %+v", shaped.Clusters)
 	}
 }
