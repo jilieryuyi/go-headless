@@ -6,12 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   01d88703a..8ffab1168  main       -> origin/main
-Updating 01d88703a..8ffab1168
+   64a65da58..48420ae95  main       -> origin/main
+Updating 64a65da58..48420ae95
 Fast-forward
- development/2027-01-02-font-stage-4622.md | 6 ++++--
- font.go                                   | 6 +++++-
- 2 files changed, 9 insertions(+), 3 deletions(-)
+ development/2027-01-02-font-stage-4622.md |  6 +++++-
+ development/2027-01-02-font-stage-4623.md | 32 +++++++++++++++++++++++++++++++
+ font.go                                   |  4 ++--
+ font_test.go                              |  2 ++
+ 4 files changed, 41 insertions(+), 3 deletions(-)
+ create mode 100644 development/2027-01-02-font-stage-4623.md
 
 ===== exit 0 =====
 
@@ -35,6 +38,8 @@ Fast-forward
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_region_after_script_and_extension
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_repeated_separator
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_underscore_separator
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_leading_whitespace_is_invalid
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_trailing_whitespace_is_invalid
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English
 === RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English
@@ -54,6 +59,8 @@ Fast-forward
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_region_after_script_and_extension (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_repeated_separator (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_malformed_underscore_separator (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_leading_whitespace_is_invalid (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_trailing_whitespace_is_invalid (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English (0.00s)
@@ -63,6 +70,6 @@ Fast-forward
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Unicode_platform_does_not_interpret_Windows_LANGID (0.00s)
     --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_platform_does_not_interpret_Windows_LANGID (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.114s
+ok  	github.com/jilieryuyi/go-headless	0.204s
 
 ===== exit 0 =====
