@@ -256,10 +256,11 @@ func (s SFNTRasterizer) rasterizeShapedText(font *FontContainer, text string, st
 // It can be supplied as both TextShaper and TextRasterizer to WithTextRenderer.
 // CSS @font-face loading and full UAX #29 grapheme segmentation are not implemented.
 type sfntFaceInfo struct {
-	family    string
-	subfamily string
-	weight    int
-	style     string
+	family        string
+	subfamily     string
+	genericFamily string
+	weight        int
+	style         string
 }
 
 type SFNTFontSet struct {
