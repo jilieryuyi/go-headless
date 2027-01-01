@@ -5,6 +5,8 @@ import (
  "errors"
  "fmt"
  "sort"
+	"strings"
+	"unicode/utf16"
 )
 
 // FontTable describes a table in a single-face SFNT font.
@@ -71,4 +73,74 @@ func (f *FontContainer) Table(tag string) ([]byte, bool) {
 		return nil, false
 	}
 	return append([]byte(nil), f.data[int(start):int(start+length)]...), true
+}
+
+ 
+// FontNames contains the typographic family and subfamily names from the
+// SFNT name table. Empty fields mean the corresponding name was not supplied.
+type FontNames struct {
+	Family string
+	Subfamily string
+}
+
+// Names reads typographic family/subfamily names (name IDs 16/17), falling
+// back to legacy IDs 1/2. It validates all table offsets before decoding.
+func (f *FontContainer) Names() (FontNames, error) {
+	var names FontNames
+	table, ok := f.Table("name")
+	if !ok {
+		return names, nil
+	}
+	if len(table) < 6 {
+		return names, errors.New("goheadless: truncated name table header")
+	}
+	format := binary.BigEndian.Uint16(table[0:2])
+	if format > 1 {
+		return names, fmt.Errorf("goheadless: unsupported name table format %d", format)
+	}
+	count := int(binary.BigEndian.Uint16(table[2:4]))
+	stringOffset := int(binary.BigEndian.Uint16(table[4:6]))
+	if count > (len(table)-6)/12 || stringOffset > len(table) {
+		return names, errors.New("goheadless: invalid name table directory")
+	}
+	best := map[uint16]int{1:-1, 2:-1, 16:-1, 17:-1}
+	values := make(map[uint16]string)
+	for i:=0;i<count;i++ {
+		record:=table[6+i*12:18+i*12]
+		platform:=binary.BigEndian.Uint16(record[0:2])
+		nameID:=binary.BigEndian.Uint16(record[6:8])
+		if nameID!=1 && nameID!=2 && nameID!=16 && nameID!=17 { continue }
+		length:=int(binary.BigEndian.Uint16(record[8:10]))
+		offset:=int(binary.BigEndian.Uint16(record[10:12]))
+		start:=stringOffset+offset
+		if start<0 || start>len(table) || length>len(table)-start {
+			return names, errors.New("goheadless: name string out of bounds")
+		}
+		raw:=table[start:start+length]
+		var decoded string
+		switch platform {
+		case 0, 3:
+			if len(raw)%2!=0 { return names, errors.New("goheadless: odd UTF-16 name string length") }
+			units:=make([]uint16,len(raw)/2)
+			for j:=range units { units[j]=binary.BigEndian.Uint16(raw[j*2:j*2+2]) }
+			decoded=string(utf16.Decode(units))
+		case 1:
+			var b strings.Builder
+			for _,c:=range raw { b.WriteRune(rune(c)) }
+			decoded=b.String()
+		default:
+			continue
+		}
+		decoded=strings.TrimSpace(decoded)
+		if decoded=="" { continue }
+		rank:=0
+		if platform==3 { rank=2 } else if platform==0 { rank=1 }
+		if language:=binary.BigEndian.Uint16(record[4:6]); language==0x0409 && rank<3 { rank=3 }
+		if rank>best[nameID] { best[nameID]=rank; values[nameID]=decoded }
+	}
+	names.Family=values[16]
+	if names.Family=="" { names.Family=values[1] }
+	names.Subfamily=values[17]
+	if names.Subfamily=="" { names.Subfamily=values[2] }
+	return names,nil
 }
