@@ -1600,13 +1600,13 @@ func fontFaceRegistrationsForResource(stylesheets []*StylesheetModel, fontURL *u
 				}
 				identity := strings.ToLower(strings.TrimSpace(face.Family)) + "\x00" +
 					strings.ToLower(strings.TrimSpace(face.Style)) + "\x00" +
-					strings.ToLower(strings.TrimSpace(face.Weight)) + "\x00" + strings.ToLower(strings.TrimSpace(face.UnicodeRange))
+					strings.ToLower(strings.TrimSpace(face.Weight)) + "\x00" + strings.ToLower(strings.TrimSpace(face.Stretch)) + "\x00" + strings.ToLower(strings.TrimSpace(face.UnicodeRange))
 				if _, exists := seen[identity]; exists {
 					continue
 				}
 				seen[identity] = struct{}{}
 				registrations = append(registrations, sfntFontRegistration{
-					Font: font, Family: face.Family, Style: face.Style, Weight: face.Weight, UnicodeRange: face.UnicodeRange,
+					Font: font, Family: face.Family, Style: face.Style, Weight: face.Weight, Stretch: face.Stretch, UnicodeRange: face.UnicodeRange,
 				})
 			}
 		}
