@@ -1370,15 +1370,24 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer, error)
 	return nil, errors.New("goheadless: no font covers text")
 }
 
-// isSFNTDefaultIgnorableControl reports formatting and zero-width controls
-// that must not independently select a fallback face or require a cmap glyph.
-// Soft hyphen is deliberately excluded because it can become visible at a
-// line break; variation selectors are handled separately.
+// isSFNTDefaultIgnorableControl reports default-ignorable format controls
+// and fillers that must not independently select a fallback face or require a
+// cmap glyph. Soft hyphen is deliberately excluded because it can become
+// visible at a line break; standard and supplementary variation selectors are
+// handled separately by the shaping path.
 func isSFNTDefaultIgnorableControl(r rune) bool {
-	return r == '\u200c' || r == '\u200d' || r == '\u200b' ||
-		r == '\u034f' || r == '\u061c' || r == '\ufeff' ||
+	return r == '\u034f' || r == '\u061c' || r == '\u200b' ||
+		r >= '\u200c' && r <= '\u200f' ||
+		r >= '\u115f' && r <= '\u1160' ||
+		r >= '\u17b4' && r <= '\u17b5' ||
+		r >= '\u180b' && r <= '\u180f' ||
 		r >= '\u202a' && r <= '\u202e' ||
-		r >= '\u2060' && r <= '\u206f'
+		r >= '\u2060' && r <= '\u206f' ||
+		r == '\u3164' || r == '\ufeff' || r == '\uffa0' ||
+		r >= '\ufff0' && r <= '\ufff8' ||
+		r >= '\U0001bca0' && r <= '\U0001bca3' ||
+		r >= '\U0001d173' && r <= '\U0001d17a' ||
+		r >= '\U000e0000' && r <= '\U000e0fff'
 }
 
 // isUnicodeVariationSelector reports the two Unicode variation-selector ranges.

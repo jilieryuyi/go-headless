@@ -470,8 +470,20 @@ Status: IMPLEMENTED; local validation pending. The current root debug.log (blob 
 - [x] Identify a mismatch: discovery filtered unsupported source formats, but registration matched only the URL. If an unsupported-format face and an SFNT face shared a URL, the unsupported face could be registered from the supported face's download.
 - [x] Centralize the supported-SFNT format predicate and apply it to both discovery and registration.
 - [x] Add a regression to the existing `page_pipeline_test.go` proving that a shared URL only registers the SFNT-compatible face.
-- [ ] Run gofmt and the focused source discovery/registration tests.
-- [ ] Run related navigation font loading tests and the full suite; inspect root `debug*.log` and correlate with the exact source commit.
+- [x] Inspect the only root `debug*.log` file (`debug.log`, blob `6e8cacc5267e36faa63863dff35098ca3fa99cd1)); it pulled exactly through `725df9d`.
+- [x] Confirm gofmt, the focused source discovery/registration tests, `go vet`, and `go test -p 1 ./... -timeout=300s` all passed.
+- [x] Correlate the successful run with the exact implementation commit; no other root debug logs exist.
 - [ ] Ignore CI results.
 
-**Status:** IMPLEMENTED; local validation pending. No new test file or dependency.
+**Status:** IMPLEMENTED and locally validated. No new test file or dependency.
+
+
+## Unicode default-ignorable coverage for SFNT fallback — 2027-01-01
+
+- [x] Extend fallback coverage and shaping classification to include Unicode default-ignorable fillers, Mongolian variation controls, musical controls, and supplementary tag/control ranges.
+- [x] Keep soft hyphen excluded because it may become visible at a line break; keep standard/supplementary variation selectors on their dedicated shaping path.
+- [x] Add selection and classification regressions to the existing `font_test.go`; no new test file.
+- [ ] Run gofmt, focused default-ignorable/fallback tests, and the full local suite; inspect root `debug*.log` and correlate the pulled revision.
+- [ ] Ignore CI results.
+
+**Status:** IMPLEMENTED; local validation pending.

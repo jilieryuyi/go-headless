@@ -79341,6 +79341,31 @@ func TestSFNTFontRegistrationUsesCSSInitialDescriptors(t *testing.T) {
 	}
 }
 
+func TestSFNTDefaultIgnorableControlsDoNotRequireFallbackGlyphs(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	for _, r := range []rune{
+		'\u034f', '\u061c', '\u115f', '\u1160', '\u17b4', '\u17b5',
+		'\u180b', '\u180f', '\u200b', '\u200f', '\u202e', '\u2065',
+		'\u3164', '\ufeff', '\uffa0', '\ufff0', '\ufff8',
+		'\U0001bca0', '\U0001d173', '\U000e0001', '\U000e007f',
+	} {
+		if !isSFNTDefaultIgnorableControl(r) {
+			t.Errorf("U+%04X was not classified as default-ignorable", r)
+		}
+		if _, err := SelectSFNTFont(string(r), []*FontContainer{font}); err != nil {
+			t.Errorf("SelectSFNTFont(U+%04X): %v", r, err)
+		}
+	}
+	for _, r := range []rune{'\u00ad', 'A', '\u180a'} {
+		if isSFNTDefaultIgnorableControl(r) {
+			t.Errorf("U+%04X was incorrectly classified as default-ignorable", r)
+		}
+	}
+}
+
 func TestSFNTFontSetValidatesAndSelectsFallbackFonts(t *testing.T) {
 	if _, err := NewSFNTFontSet(); err == nil {
 		t.Fatal("NewSFNTFontSet accepted an empty font list")
