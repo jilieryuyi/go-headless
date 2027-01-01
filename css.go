@@ -7797,7 +7797,7 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 	face := CSSFontFace{
 		Family: decoded, Sources: parseCSSFontFaceSources(src),
 		Style: style, Weight: weight, Stretch: stretch,
-		Display: descriptorOrDefault(declarations, "font-display", "auto"),
+		Display:      descriptorOrDefault(declarations, "font-display", "auto"),
 		UnicodeRange: unicodeRange,
 	}
 	if len(face.Sources) == 0 {

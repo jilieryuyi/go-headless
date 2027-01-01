@@ -32836,28 +32836,28 @@ func TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier(t *tes
 		name, parent, child, want string
 	}{
 		{
-			name: "comma lists form cartesian intersection",
+			name:   "comma lists form cartesian intersection",
 			parent: "screen, print",
-			child: "(min-width: 800px), (orientation: landscape)",
-			want: "screen and (min-width: 800px), screen and (orientation: landscape), print and (min-width: 800px), print and (orientation: landscape)",
+			child:  "(min-width: 800px), (orientation: landscape)",
+			want:   "screen and (min-width: 800px), screen and (orientation: landscape), print and (min-width: 800px), print and (orientation: landscape)",
 		},
 		{
-			name: "only media type is normalized before intersection",
+			name:   "only media type is normalized before intersection",
 			parent: "screen",
-			child: "only screen and (min-width: 800px)",
-			want: "screen and (min-width: 800px)",
+			child:  "only screen and (min-width: 800px)",
+			want:   "screen and (min-width: 800px)",
 		},
 		{
-			name: "conflicting media types fail closed",
+			name:   "conflicting media types fail closed",
 			parent: "screen",
-			child: "print",
-			want: "not all",
+			child:  "print",
+			want:   "not all",
 		},
 		{
-			name: "only cannot qualify a feature-only query",
+			name:   "only cannot qualify a feature-only query",
 			parent: "screen",
-			child: "only (min-width: 800px)",
-			want: "screen and only (min-width: 800px)",
+			child:  "only (min-width: 800px)",
+			want:   "screen and only (min-width: 800px)",
 		},
 	}
 	for _, tt := range tests {
