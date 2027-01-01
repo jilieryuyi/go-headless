@@ -8207,7 +8207,7 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	// A font with only the base cmap glyph must not win over a later
 	// face that explicitly maps the requested variation sequence.
 	baseOnlyData := append([]byte(nil), data...)
-	cmapOffset := int(font.tables["cmap"].Offset)
+	cmapOffset = int(font.tables["cmap"].Offset)
 	binary.BigEndian.PutUint16(baseOnlyData[cmapOffset+2:], 1)
 	binary.BigEndian.PutUint16(baseOnlyData[cmapOffset+4:], 3)
 	binary.BigEndian.PutUint16(baseOnlyData[cmapOffset+6:], 10)
@@ -8223,7 +8223,7 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	if selected != font {
 		t.Fatal("base-only face incorrectly won fallback for a non-default variation sequence")
 	}
-	if _, err := SelectSFNTFont("C\ufe0f", []*FontContainer{baseOnlyFont, font}); !errors.Is(err, errNoSFNTFontCoversText) {
+	if _, err := SelectSFNTFont("C\ufe0f", []*FontContainer{baseOnlyFont, font}); err != errNoSFNTFontCoversText {
 		t.Fatalf("unsupported variation sequence selection error = %v, want no covering font", err)
 	}
 
