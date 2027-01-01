@@ -6,31 +6,34 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   a071d22a2..e2cc66a1c  main       -> origin/main
-Updating a071d22a2..e2cc66a1c
+   020dfb00d..0518fd47d  main       -> origin/main
+Updating 020dfb00d..0518fd47d
 Fast-forward
- css_test.go                                     |  3 +-
- development/2027-01-01-browser-sfnt-font-set.md | 29 +++++++++
- font_raster.go                                  | 85 +++++++++++++++++++++++--
- font_test.go                                    | 27 ++++++++
- 4 files changed, 138 insertions(+), 6 deletions(-)
+ development/2027-01-01-browser-sfnt-font-set.md | 20 ++++++
+ font_raster.go                                  | 64 ++++++++++++++++---
+ font_test.go                                    | 82 ++++++++++++++++++++++++-
+ 3 files changed, 155 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go css_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_raster.go font_test.go =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetMatchesCSSFontStretch|TestCSSFontStretchParsingAndDirectionalMatching|TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestSFNTFontStretchDrivesVariableWidthAxis)$' -count=1 -v -timeout=180s =====
-=== RUN   TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder
---- PASS: TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestSFNTFontSetRegistersCSSFontFaceAliases|TestSFNTFontSetMatchesCSSFontWeightRanges|TestCSSFontWeightRangeParsingAndMatching|TestSFNTFontStretchDrivesVariableWidthAxis|TestSFNTFontSetMatchesCSSFontStretch|TestCSSFontStretchParsingAndDirectionalMatching)$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTFontSetRegistersCSSFontFaceAliases
+--- PASS: TestSFNTFontSetRegistersCSSFontFaceAliases (0.00s)
 === RUN   TestSFNTFontSetMatchesCSSFontStretch
---- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.01s)
+--- PASS: TestSFNTFontSetMatchesCSSFontStretch (0.00s)
+=== RUN   TestSFNTFontSetMatchesCSSFontWeightRanges
+--- PASS: TestSFNTFontSetMatchesCSSFontWeightRanges (0.00s)
+=== RUN   TestCSSFontWeightRangeParsingAndMatching
+--- PASS: TestCSSFontWeightRangeParsingAndMatching (0.00s)
 === RUN   TestCSSFontStretchParsingAndDirectionalMatching
 --- PASS: TestCSSFontStretchParsingAndDirectionalMatching (0.00s)
 === RUN   TestSFNTFontStretchDrivesVariableWidthAxis
 --- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.077s
+ok  	github.com/jilieryuyi/go-headless	0.111s
 
 ===== exit 0 =====
