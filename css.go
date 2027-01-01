@@ -7866,7 +7866,7 @@ func cssFontFaceDescriptorValueValid(property, value string) bool {
 	switch property {
 	case "font-family":
 		family := trimCSSWhitespace(value)
-		if len(family) < 2 || (family[0] != '"' && family[0] != '\\'') || family[len(family)-1] != family[0] {
+		if len(family) < 2 || (family[0] != '"' && family[0] != 0x27) || family[len(family)-1] != family[0] {
 			return false
 		}
 		decoded, ok := decodeCSSString(family[1 : len(family)-1])
