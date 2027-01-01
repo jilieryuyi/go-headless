@@ -6,15 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   0c0c09d9e..c335c5a46  main       -> origin/main
-Updating 0c0c09d9e..c335c5a46
+   f8efb741d..7b278c616  main       -> origin/main
+Updating f8efb741d..7b278c616
 Fast-forward
- development/2027-01-02-font-stage-4601.md | 28 +++++++++++++
- text_layout.go                            | 56 +++++++++++++++++++++----
- text_layout_test.go                       | 70 +++++++++++++++++++++++++++++++
- text_runs.go                              |  2 +
- 4 files changed, 147 insertions(+), 9 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4601.md
+ development/2027-01-02-font-stage-4601.md | 5 +++++
+ text_layout.go                            | 2 +-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
@@ -22,7 +19,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBuildTextLinesJustifiesSoftWrappedLines|TestBuildTextLinesJustifiesCJKWithoutWhitespace|TestBuildTextLinesWrapsAtProviderBreakOpportunity|TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters|TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing|TestBuildTextLinesRejectsInvalidLetterSpacing|TestBuildTextLinesAppliesWordSpacingBetweenWords|TestBuildTextLinesSupportsNegativeAndNormalWordSpacing|TestBuildTextLinesRejectsInvalidWordSpacing|TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries)$' -count=1 -v -timeout=180s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestBuildTextLinesAppliesTextIndentToFirstLineOnly|TestBuildTextLinesSupportsNegativeAndPercentageTextIndent|TestBuildTextLinesRestartsTextIndentAfterHardBreak|TestBuildTextLinesRejectsUnsupportedTextIndent|TestTextStyleFromComputedIncludesTextIndent|TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine|TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested|TestTextStyleFromComputedIncludesTextAlignLast|TestBuildTextLinesJustifiesSoftWrappedLines|TestBuildTextLinesJustifiesCJKWithoutWhitespace|TestBuildTextLinesWrapsAtProviderBreakOpportunity|TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters|TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing|TestBuildTextLinesRejectsInvalidLetterSpacing|TestBuildTextLinesAppliesWordSpacingBetweenWords|TestBuildTextLinesSupportsNegativeAndNormalWordSpacing|TestBuildTextLinesRejectsInvalidWordSpacing|TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries)$' -count=1 -v -timeout=180s =====
 === RUN   TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters
 --- PASS: TestBuildTextLinesAppliesLetterSpacingBetweenShapedClusters (0.00s)
 === RUN   TestBuildTextLinesSupportsNegativeAndNormalLetterSpacing
@@ -55,6 +52,36 @@ Fast-forward
     --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/letter-spacing_uses_preceding_inline_style (0.00s)
     --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/word-spacing_uses_whitespace_inline_style (0.00s)
     --- PASS: TestBuildTextLinesAppliesSpacingAcrossInlineItemBoundaries/hard_break_ends_spacing_opportunities (0.00s)
+=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine
+=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/left
+=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/right
+=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/center
+=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/start
+=== RUN   TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/end
+--- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine (0.00s)
+    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/left (0.00s)
+    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/right (0.00s)
+    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/center (0.00s)
+    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/start (0.00s)
+    --- PASS: TestBuildTextLinesAppliesTextAlignLastToParagraphFinalLine/end (0.00s)
+=== RUN   TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested
+--- PASS: TestBuildTextLinesJustifiesParagraphFinalLineWhenRequested (0.00s)
+=== RUN   TestBuildTextLinesAppliesTextIndentToFirstLineOnly
+--- PASS: TestBuildTextLinesAppliesTextIndentToFirstLineOnly (0.00s)
+=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent
+=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/negative_length
+=== RUN   TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/percentage
+--- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent (0.00s)
+    --- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/negative_length (0.00s)
+    --- PASS: TestBuildTextLinesSupportsNegativeAndPercentageTextIndent/percentage (0.00s)
+=== RUN   TestBuildTextLinesRestartsTextIndentAfterHardBreak
+--- PASS: TestBuildTextLinesRestartsTextIndentAfterHardBreak (0.00s)
+=== RUN   TestBuildTextLinesRejectsUnsupportedTextIndent
+--- PASS: TestBuildTextLinesRejectsUnsupportedTextIndent (0.00s)
+=== RUN   TestTextStyleFromComputedIncludesTextIndent
+--- PASS: TestTextStyleFromComputedIncludesTextIndent (0.00s)
+=== RUN   TestTextStyleFromComputedIncludesTextAlignLast
+--- PASS: TestTextStyleFromComputedIncludesTextAlignLast (0.00s)
 === RUN   TestBuildTextLinesJustifiesSoftWrappedLines
 --- PASS: TestBuildTextLinesJustifiesSoftWrappedLines (0.00s)
 === RUN   TestBuildTextLinesJustifiesCJKWithoutWhitespace
@@ -62,6 +89,6 @@ Fast-forward
 === RUN   TestBuildTextLinesWrapsAtProviderBreakOpportunity
 --- PASS: TestBuildTextLinesWrapsAtProviderBreakOpportunity (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.157s
+ok  	github.com/jilieryuyi/go-headless	0.146s
 
 ===== exit 0 =====
