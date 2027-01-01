@@ -6,13 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   76bcf93ae..c413e0f7f  main       -> origin/main
-Updating 76bcf93ae..c413e0f7f
+   2d97ec33a..47284d5a3  main       -> origin/main
+Updating 2d97ec33a..47284d5a3
 Fast-forward
- development/2027-01-02-font-stage-4617.md | 23 +++++++++++++++
- font.go                                   | 49 +++++++++++++++++++++++--------
- font_test.go                              | 34 ++++++++++++++++++++-
- 3 files changed, 92 insertions(+), 14 deletions(-)
+ development/2027-01-02-font-stage-4617.md | 11 +++++++++++
+ font.go                                   |  8 ++++++--
+ font_test.go                              | 23 +++++++++++++----------
+ 3 files changed, 30 insertions(+), 12 deletions(-)
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
 
@@ -21,16 +25,29 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^(TestFontNameLanguagePreferenceRecognizesEnglishLocales|TestFontContainerNames.|TestSFNTFontSet.)$' -count=1 -v -timeout=180s =====
-# github.com/jilieryuyi/go-headless [github.com/jilieryuyi/go-headless.test]
-.\font_test.go:82633:47: cannot use stringOffset (variable of type int) as uint16 value in argument to binary.BigEndian.PutUint16
-FAIL	github.com/jilieryuyi/go-headless [build failed]
-FAIL
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_US_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/missing_language_tag
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English
+=== RUN   TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English
+--- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_US_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_British_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Windows_Australian_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_US_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_British_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_Australian_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/format_one_non-English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/missing_language_tag (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_English (0.00s)
+    --- PASS: TestFontNameLanguagePreferenceRecognizesEnglishLocales/Macintosh_non-English (0.00s)
+PASS
+ok  	github.com/jilieryuyi/go-headless	0.280s
 
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go vet =====
-# github.com/jilieryuyi/go-headless
-# [github.com/jilieryuyi/go-headless]
-vet.exe: .\font_test.go:82633:47: cannot use stringOffset (variable of type int) as uint16 value in argument to binary.BigEndian.PutUint16
-
-===== exit 1 =====
+===== exit 0 =====
