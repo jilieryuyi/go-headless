@@ -439,6 +439,7 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 			return nil, fmt.Errorf("goheadless: SFNT fallback font %d names: %w", i, err)
 		}
 		face := sfntFaceInfo{family: names.Family, subfamily: names.Subfamily, weight: 400, stretch: 200, stretchMin: 200, stretchMax: 200, style: "normal"}
+		hasOS2StyleSelection := false
 		if os2, ok := font.Table("OS/2"); ok {
 			if len(os2) >= 4 {
 				widthClass := int(binary.BigEndian.Uint16(os2[2:4]))
@@ -453,19 +454,29 @@ func NewSFNTFontSet(fonts ...*FontContainer) (*SFNTFontSet, error) {
 					face.weight = weight
 				}
 			}
-			if len(os2) >= 64 && binary.BigEndian.Uint16(os2[62:64])&1 != 0 {
-				face.style = "italic"
+			if len(os2) >= 64 {
+				selection := binary.BigEndian.Uint16(os2[62:64])
+				switch {
+				case selection&0x0200 != 0: // OS/2 fsSelection OBLIQUE.
+					face.style = "oblique"
+					face.styleAngleMin, face.styleAngleMax = 14, 14
+					hasOS2StyleSelection = true
+				case selection&0x0001 != 0: // OS/2 fsSelection ITALIC.
+					face.style = "italic"
+					hasOS2StyleSelection = true
+				}
 			}
 		}
 		face.weightMin, face.weightMax = face.weight, face.weight
 		face.genericFamily = sfntGenericFamily(font)
-		subfamily := strings.ToLower(face.subfamily)
-		if strings.Contains(subfamily, "oblique") {
-			face.style = "oblique"
-			face.styleAngleMin, face.styleAngleMax = 14, 14
-		}
-		if strings.Contains(subfamily, "italic") {
-			face.style = "italic"
+		if !hasOS2StyleSelection {
+			subfamily := strings.ToLower(face.subfamily)
+			if strings.Contains(subfamily, "oblique") {
+				face.style = "oblique"
+				face.styleAngleMin, face.styleAngleMax = 14, 14
+			} else if strings.Contains(subfamily, "italic") {
+				face.style = "italic"
+			}
 		}
 		set.fonts[i] = font
 		set.faces[i] = face

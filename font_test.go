@@ -80900,3 +80900,31 @@ func TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace(t *testing.T
 		t.Fatalf("last-resort .notdef mask is empty: %#v", mask)
 	}
 }
+
+
+func TestSFNTFontSetRecognizesOS2ObliqueSelectionBit(t *testing.T) {
+	font, err := ParseFontContainer(goregular.TTF)
+	if err != nil {
+		t.Fatalf("ParseFontContainer(Go Regular): %v", err)
+	}
+	table, ok := font.tables["OS/2"]
+	if !ok || table.Length < 64 {
+		t.Fatal("Go Regular fixture does not contain a complete OS/2 fsSelection field")
+	}
+	// OBLIQUE is fsSelection bit 9; deliberately leave ITALIC bit 0 clear.
+	binary.BigEndian.PutUint16(font.data[table.Offset+62:table.Offset+64], 0x0200)
+	set, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatalf("NewSFNTFontSet: %v", err)
+	}
+	face := set.faces[0]
+	if face.style != "oblique" || face.styleAngleMin != 14 || face.styleAngleMax != 14 {
+		t.Fatalf("OS/2 OBLIQUE face metadata = %#v, want oblique at the default 14deg angle", face)
+	}
+	if got := cssFontStyleRangeDistance("oblique 14deg", face.style, face.styleAngleMin, face.styleAngleMax); got != 0 {
+		t.Fatalf("oblique face match distance = %d, want exact match", got)
+	}
+	if got := cssFontStyleRangeDistance("normal", face.style, face.styleAngleMin, face.styleAngleMax); got == 0 {
+		t.Fatal("oblique face unexpectedly matched normal style exactly")
+	}
+}
