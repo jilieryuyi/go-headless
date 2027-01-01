@@ -6,12 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   ec2c5eb32..b890cb48e  main       -> origin/main
-Updating ec2c5eb32..b890cb48e
+   5039c89af..bc3250290  main       -> origin/main
+Updating 5039c89af..bc3250290
 Fast-forward
- css.go      | 33 ++++++++++++++++++++++++---------
- css_test.go | 35 +++++++++++++++++++++++++++++++++++
- 2 files changed, 59 insertions(+), 9 deletions(-)
+ page_pipeline.go      | 21 ++++++++++++++++++---
+ page_pipeline_test.go | 33 +++++++++++++++++++++++++++++++++
+ 2 files changed, 51 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -20,7 +20,10 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	34.675s
+--- FAIL: TestFontFaceRegistrationDeduplicatesEquivalentDescriptors (0.00s)
+    page_pipeline_test.go:19208: registrations = []goheadless.sfntFontRegistration{goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0xe50536ce1e0), Family:" Shared  Sans ", Style:" normal ", Weight:" 400 ", Stretch:" normal", UnicodeRange:" U+0041-005A "}, goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0xe50536ce1e0), Family:"shared sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0041-005A"}, goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0xe50536ce1e0), Family:"shared sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0061-007A"}, goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0xe50536ce1e0), Family:"Other Sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0041-005A"}}, want equivalent descriptors deduplicated while distinct ranges and families remain
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	33.715s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -31,27 +34,28 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go vet =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^(TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier|TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder|TestCSSConditionsApplySharesMediaAndSupportsFiltering|TestFontFaceConditionsFilterDiscoveryAndRegistration)$' -count=1 -v -timeout 300s =====
-=== RUN   TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder
---- PASS: TestCSSFontFaceExtractionPreservesDescriptorsAndSourceOrder (0.00s)
-=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier
-=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/comma_lists_form_cartesian_intersection
-=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_media_type_is_normalized_before_intersection
-=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/conflicting_media_types_fail_closed
-=== RUN   TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_cannot_qualify_a_feature-only_query
---- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier (0.00s)
-    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/comma_lists_form_cartesian_intersection (0.00s)
-    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_media_type_is_normalized_before_intersection (0.00s)
-    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/conflicting_media_types_fail_closed (0.00s)
-    --- PASS: TestCSSNestedMediaConditionIntersectionPreservesListsAndOnlyModifier/only_cannot_qualify_a_feature-only_query (0.00s)
-=== RUN   TestCSSConditionsApplySharesMediaAndSupportsFiltering
---- PASS: TestCSSConditionsApplySharesMediaAndSupportsFiltering (0.00s)
+===== C:\Program Files\Git\bin\bash.exe -c go test . -run '^(TestFontFaceRegistrationDeduplicatesEquivalentDescriptors|TestFontFaceRegistrationsPreserveUnicodeRange|TestFontFaceConditionsFilterDiscoveryAndRegistration|TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs|TestNavigateFetchesCSSFontFaceResources)$' -count=1 -v -timeout 300s =====
+=== RUN   TestNavigateFetchesCSSFontFaceResources
+--- PASS: TestNavigateFetchesCSSFontFaceResources (0.01s)
+=== RUN   TestFontFaceRegistrationDeduplicatesEquivalentDescriptors
+    page_pipeline_test.go:19208: registrations = []goheadless.sfntFontRegistration{goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0x1a586b2141e0), Family:" Shared  Sans ", Style:" normal ", Weight:" 400 ", Stretch:" normal", UnicodeRange:" U+0041-005A "}, goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0x1a586b2141e0), Family:"shared sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0041-005A"}, goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0x1a586b2141e0), Family:"shared sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0061-007A"}, goheadless.sfntFontRegistration{Font:(*goheadless.FontContainer)(0x1a586b2141e0), Family:"Other Sans", Style:"normal", Weight:"400", Stretch:"normal", UnicodeRange:"U+0041-005A"}}, want equivalent descriptors deduplicated while distinct ranges and families remain
+--- FAIL: TestFontFaceRegistrationDeduplicatesEquivalentDescriptors (0.00s)
+=== RUN   TestFontFaceRegistrationsPreserveUnicodeRange
+--- PASS: TestFontFaceRegistrationsPreserveUnicodeRange (0.00s)
 === RUN   TestFontFaceConditionsFilterDiscoveryAndRegistration
 --- PASS: TestFontFaceConditionsFilterDiscoveryAndRegistration (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-headless	0.078s
+=== RUN   TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs
+--- PASS: TestDiscoverFontFaceResourcesResolvesAndDeduplicatesSFNTURLs (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.074s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
