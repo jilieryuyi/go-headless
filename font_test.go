@@ -79248,6 +79248,23 @@ func TestSFNTFontSetHonorsCSSUnicodeRange(t *testing.T) {
 			t.Errorf("parseSFNTUnicodeRanges(%q) = %#v, want invalid descriptor", invalid, got)
 		}
 	}
+	if _, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
+		Font: webFont, Family: "Invalid Range Face", UnicodeRange: "U+0041-0020",
+	}}); err == nil {
+		t.Fatal("font registration accepted an invalid unicode-range descriptor")
+	}
+	if _, ok := parseCSSFontFace(`font-family: "Invalid Range Face"; src: url(invalid.woff2); unicode-range: U+0041-0020;`); ok {
+		t.Fatal("CSS @font-face accepted an invalid unicode-range descriptor")
+	}
+	unrestricted, err := extendSFNTFontSet(nil, []sfntFontRegistration{{
+		Font: webFont, Family: "Unrestricted Range Face",
+	}})
+	if err != nil {
+		t.Fatalf("register face without unicode-range: %v", err)
+	}
+	if !unrestricted.faceAllowedForGrapheme(0, "g") {
+		t.Fatal("face without unicode-range was not treated as unrestricted")
+	}
 	if got := parseSFNTUnicodeRanges("U+4??"); len(got) != 1 || got[0].first != 0x400 || got[0].last != 0x4ff {
 		t.Fatalf("wildcard unicode range = %#v", got)
 	}

@@ -7773,13 +7773,19 @@ func parseCSSFontFace(body string) (CSSFontFace, bool) {
 	if strings.TrimSpace(src) == "" {
 		return CSSFontFace{}, false
 	}
+	unicodeRange := strings.TrimSpace(declarations["unicode-range"])
+	if unicodeRange != "" {
+		if _, valid := parseSFNTUnicodeRangesWithValidity(unicodeRange); !valid {
+			return CSSFontFace{}, false
+		}
+	}
 	face := CSSFontFace{
 		Family: decoded, Sources: parseCSSFontFaceSources(src),
 		Style:        descriptorOrDefault(declarations, "font-style", "normal"),
 		Weight:       descriptorOrDefault(declarations, "font-weight", "normal"),
 		Stretch:      descriptorOrDefault(declarations, "font-stretch", "normal"),
 		Display:      descriptorOrDefault(declarations, "font-display", "auto"),
-		UnicodeRange: strings.TrimSpace(declarations["unicode-range"]),
+		UnicodeRange: unicodeRange,
 	}
 	if len(face.Sources) == 0 {
 		return CSSFontFace{}, false

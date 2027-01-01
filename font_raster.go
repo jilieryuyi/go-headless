@@ -337,7 +337,13 @@ func extendSFNTFontSet(base *SFNTFontSet, registrations []sfntFontRegistration) 
 			face.stretchMax = stretchMax
 			face.stretch = stretchMin + (stretchMax-stretchMin)/2
 		}
-		face.unicodeRanges = parseSFNTUnicodeRanges(registration.UnicodeRange)
+		if descriptor := strings.TrimSpace(registration.UnicodeRange); descriptor != "" {
+			ranges, valid := parseSFNTUnicodeRangesWithValidity(descriptor)
+			if !valid {
+				return nil, fmt.Errorf("goheadless: invalid CSS unicode-range descriptor %q", descriptor)
+			}
+			face.unicodeRanges = ranges
+		}
 	}
 	return set, nil
 }
@@ -1696,10 +1702,15 @@ type sfntUnicodeRange struct{ first, last rune }
 // inclusive ranges, and trailing-question-mark wildcards). An empty or invalid
 // descriptor is treated as unrestricted, matching the CSS initial value.
 func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
+	ranges, _ := parseSFNTUnicodeRangesWithValidity(value)
+	return ranges
+}
+
+func parseSFNTUnicodeRangesWithValidity(value string) ([]sfntUnicodeRange, bool) {
 	value = strings.TrimSpace(value)
 	if value == "" {
-		return nil
-	}
+		return nil, true
+}
 	parseHex := func(token string) (uint64, bool) {
 		if len(token) == 0 || len(token) > 6 {
 			return 0, false
@@ -1789,7 +1800,7 @@ func parseSFNTUnicodeRanges(value string) []sfntUnicodeRange {
 		}
 		merged = append(merged, current)
 	}
-	return merged
+	return merged, true
 }
 
 func (s *SFNTFontSet) faceAllowedForGrapheme(faceIndex int, grapheme string) bool {
