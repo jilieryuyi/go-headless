@@ -80863,27 +80863,40 @@ func TestSFNTFontSetRasterizeTextRendersLastResortNotdef(t *testing.T) {
 	t.Fatal("RasterizeText returned a fully transparent .notdef mask")
 }
 
-
 func TestSFNTFontSetUsesLastResortWhenUnicodeRangesExcludeEveryFace(t *testing.T) {
 	primary, err := ParseFontContainer(dejavusans.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	fallback, err := ParseFontContainer(goregular.TTF)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	set, err := extendSFNTFontSet(nil, []sfntFontRegistration{
 		{Font: primary, Family: "Restricted", UnicodeRange: "U+0041-005A"},
 		{Font: fallback, Family: "Restricted", UnicodeRange: "U+0041-005A"},
 	})
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	const input = "g"
 	style := TextStyle{FontFamily: "Restricted", FontSize: "32px"}
 	shaped, err := set.ShapeText(input, style)
-	if err != nil { t.Fatalf("ShapeText with no unicode-range-eligible face: %v", err) }
-	if len(shaped.Clusters) != 1 { t.Fatalf("ShapeText returned %d clusters: %+v", len(shaped.Clusters), shaped.Clusters) }
+	if err != nil {
+		t.Fatalf("ShapeText with no unicode-range-eligible face: %v", err)
+	}
+	if len(shaped.Clusters) != 1 {
+		t.Fatalf("ShapeText returned %d clusters: %+v", len(shaped.Clusters), shaped.Clusters)
+	}
 	cluster := shaped.Clusters[0]
 	if cluster.Font != fallback || !cluster.HasGlyph || cluster.GlyphID != 0 {
 		t.Fatalf("last-resort cluster = %+v, want .notdef from final configured face %p", cluster, fallback)
 	}
 	mask, err := set.RasterizeShapedText(input, style, shaped)
-	if err != nil { t.Fatalf("RasterizeShapedText last-resort cluster: %v", err) }
-	if mask == nil || mask.Bounds().Empty() { t.Fatalf("last-resort .notdef mask is empty: %#v", mask) }
+	if err != nil {
+		t.Fatalf("RasterizeShapedText last-resort cluster: %v", err)
+	}
+	if mask == nil || mask.Bounds().Empty() {
+		t.Fatalf("last-resort .notdef mask is empty: %#v", mask)
+	}
 }
