@@ -79859,6 +79859,27 @@ func TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes(t *testing.T) {
 	if err != nil || clamped["slnt"] != -20 {
 		t.Fatalf("clamped slnt coordinate = %v, err=%v; want -20", clamped, err)
 	}
+
+	// CSS italic may fall back to an oblique-only face. Its variable slnt
+	// coordinate must reflect that selected style rather than render upright.
+	italicOnSlantOnly, err := sfntVariationCoordinatesForStyle(slantFont, TextStyle{FontStyle: "italic"}, nil)
+	if err != nil || italicOnSlantOnly["slnt"] != -14 {
+		t.Fatalf("CSS italic on slnt-only face = %v, err=%v; want slnt=-14", italicOnSlantOnly, err)
+	}
+	// Conversely, an oblique request may fall back to an ital-only face.
+	obliqueOnItalicOnly, err := sfntVariationCoordinatesForStyle(italicFont, TextStyle{FontStyle: "oblique 12deg"}, nil)
+	if err != nil || obliqueOnItalicOnly["ital"] != 1 {
+		t.Fatalf("CSS oblique on ital-only face = %v, err=%v; want ital=1", obliqueOnItalicOnly, err)
+	}
+	// Explicit per-axis coordinates remain authoritative during fallback.
+	explicitFallbackSlant, err := sfntVariationCoordinatesForStyle(slantFont, TextStyle{FontStyle: "italic"}, map[string]float64{"slnt": -5})
+	if err != nil || explicitFallbackSlant["slnt"] != -5 {
+		t.Fatalf("explicit slnt on italic fallback = %v, err=%v; want -5", explicitFallbackSlant, err)
+	}
+	explicitFallbackItalic, err := sfntVariationCoordinatesForStyle(italicFont, TextStyle{FontStyle: "oblique"}, map[string]float64{"ital": 0.5})
+	if err != nil || explicitFallbackItalic["ital"] != 0.5 {
+		t.Fatalf("explicit ital on oblique fallback = %v, err=%v; want 0.5", explicitFallbackItalic, err)
+	}
 }
 
 func TestCSSFontFamilyListKeepsQuotedCommas(t *testing.T) {
