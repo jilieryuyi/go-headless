@@ -9828,6 +9828,17 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
 	if varied == nil {
 		t.Fatal("non-default gvar instance produced no raster coverage")
 	}
+	staticOutline, err := font.GlyphOutline(0)
+	if err != nil {
+		t.Fatalf("resolve default outline: %v", err)
+	}
+	variedOutline, err := font.GlyphOutlineAtVariation(0, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("resolve varied outline: %v", err)
+	}
+	if reflect.DeepEqual(staticOutline, variedOutline) {
+		t.Fatal("gvar fixture did not change the glyph outline")
+	}
 	if static != nil && static.Bounds() == varied.Bounds() && reflect.DeepEqual(static.Pix, varied.Pix) {
 		t.Fatal("variation coordinates changed neither raster bounds nor coverage")
 	}
@@ -49617,7 +49628,7 @@ func makeGvarAllPointsMetricTuple(xDeltas, yDeltas []int8) []byte {
 		panic("invalid test gvar delta fixture")
 	}
 	dataOffset := 10 // glyph header plus one embedded one-axis peak tuple
-	payloadSize := 2 * (1 + len(xDeltas))
+	payloadSize := 3 + 2*len(xDeltas)
 	data := make([]byte, dataOffset+payloadSize)
 	binary.BigEndian.PutUint16(data[0:2], 1)
 	binary.BigEndian.PutUint16(data[2:4], uint16(dataOffset))
@@ -49625,6 +49636,10 @@ func makeGvarAllPointsMetricTuple(xDeltas, yDeltas []int8) []byte {
 	binary.BigEndian.PutUint16(data[6:8], gvarTupleEmbeddedPeak)
 	binary.BigEndian.PutUint16(data[8:10], 0x4000)
 	pos := dataOffset
+	// A zero point count selects every outline and phantom point. Each
+	// coordinate stream then starts with a packed-delta run control byte.
+	data[pos] = 0
+	pos++
 	data[pos] = byte(len(xDeltas) - 1)
 	pos++
 	for _, delta := range xDeltas {
@@ -79437,6 +79452,7 @@ func TestCSSFontStyleDrivesOpenTypeItalicAndSlantAxes(t *testing.T) {
 		fvar := make([]byte, 36)
 		binary.BigEndian.PutUint16(fvar[0:2], 1)
 		binary.BigEndian.PutUint16(fvar[4:6], 16)
+		binary.BigEndian.PutUint16(fvar[6:8], 2) // fvar reserved field.
 		binary.BigEndian.PutUint16(fvar[8:10], 1)
 		binary.BigEndian.PutUint16(fvar[10:12], 20)
 		copy(fvar[16:20], tag)
