@@ -277,7 +277,7 @@ func TestFontContainerNamesDecodeMacintoshRomanAndSkipUnsupportedEncodings(t *te
 	copy(nameTable[30:], []byte{'W', 'r', 'o', 'n', 'g', 'c', 'a', 'f', 0x8e})
 
 	fontData := make([]byte, 28+len(nameTable))
-	copy(fontData[:4], "\\x00\\x01\\x00\\x00")
+	copy(fontData[:4], "\x00\x01\x00\x00")
 	binary.BigEndian.PutUint16(fontData[4:6], 1)
 	copy(fontData[12:16], "name")
 	binary.BigEndian.PutUint32(fontData[20:24], 28)
