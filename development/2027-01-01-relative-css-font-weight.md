@@ -54,3 +54,15 @@ go test -p 1 . -run '^(TestCSSRelativeFontWeightComputesAgainstInheritedWeight|T
 - [ ] Run gofmt and focused CSS/SFNT tests locally; correlate root `debug*.log` with the exact source commit. Ignore CI results.
 
 **Status:** Regression committed; local validation pending. This separates face eligibility metadata from the selected variable font's realizable axis range through the full `ShapeText` path.
+
+## Local verification and empty-run axis filtering — 2027-01-01
+
+- [x] User `debug.log` confirms `git pull` advanced from `fa79d9946` to tested commit `3f1755985`.
+- [x] Full local `go test ./... -timeout=300s` passed.
+- [x] Focused fractional descriptor / variable-axis tests passed, including all three `ShapeText` subcases.
+- [x] Fixed an uncovered consistency gap: the empty-text fast path previously skipped per-face filtering of explicit variation coordinates, unlike non-empty shaping runs.
+- [x] Apply `sfntVariationCoordinatesForFont` before style-derived coordinates in the empty-text path.
+- [x] Add `TestSFNTFontSetEmptyTextFiltersUnsupportedVariationCoordinates` in existing `font_test.go`; compare empty and non-empty shaping with an unsupported `wght` override.
+- [ ] Run gofmt and focused SFNT font-set tests locally; correlate root `debug*.log` with the exact source commit. Ignore CI results.
+
+**Status:** Previous CSS/variable-axis regression is locally verified. Empty-run consistency fix and regression are committed and await local validation.
