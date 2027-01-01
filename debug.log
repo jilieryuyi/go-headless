@@ -6,12 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   d0838b6a5..d459017c8  main       -> origin/main
-Updating d0838b6a5..d459017c8
+   698aa6077..32dd1d932  main       -> origin/main
+Updating 698aa6077..32dd1d932
 Fast-forward
- development/2027-01-01-browser-sfnt-font-set.md | 16 ++++++++++++++++
- font_test.go                                    |  7 +++++--
- 2 files changed, 21 insertions(+), 2 deletions(-)
+ development/2027-01-01-gvar-raster-coverage.md | 30 ++++++++++++++++++++++++++
+ font_test.go                                   | 17 ++++++++++++---
+ 2 files changed, 44 insertions(+), 3 deletions(-)
+ create mode 100644 development/2027-01-01-gvar-raster-coverage.md
 
 ===== exit 0 =====
 
@@ -21,9 +22,9 @@ Fast-forward
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
 --- FAIL: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
-    font_test.go:9846: variation coordinates changed neither raster bounds nor coverage
+    font_test.go:9857: variation coordinates changed neither raster bounds nor coverage
 FAIL
-FAIL	github.com/jilieryuyi/go-headless	36.333s
+FAIL	github.com/jilieryuyi/go-headless	33.965s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -34,6 +35,20 @@ ok  	github.com/jilieryuyi/go-headless/js/ftoa	(cached)
 ok  	github.com/jilieryuyi/go-headless/js/parser	(cached)
 ?   	github.com/jilieryuyi/go-headless/js/token	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -p 1 . -run '^TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines$' -count=1 -v -timeout=180s =====
+=== RUN   TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines
+    font_test.go:9857: variation coordinates changed neither raster bounds nor coverage
+--- FAIL: TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines (0.00s)
+FAIL
+FAIL	github.com/jilieryuyi/go-headless	0.070s
 FAIL
 
 ===== exit 1 =====
