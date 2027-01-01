@@ -80882,7 +80882,7 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	// shaping, not unrelated coordinates configured on a reusable rasterizer.
 	// The deliberately unsupported axis makes accidental fallback observable.
 	rasterizer := SFNTRasterizer{
-		Font: font,
+		Font:                 font,
 		VariationCoordinates: map[string]float64{"ABCD": 1},
 	}
 	if _, rasterErr := rasterizer.RasterizeShapedText("A", TextStyle{FontSize: "16px"}, directShaped); rasterErr != nil {

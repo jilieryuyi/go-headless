@@ -6,14 +6,12 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-headless
-   241f1e208..6f6a44715  main       -> origin/main
-Updating 241f1e208..6f6a44715
+   13e67a21c..fb7932c24  main       -> origin/main
+Updating 13e67a21c..fb7932c24
 Fast-forward
- development/2027-01-02-font-stage-4591.md | 30 ++++++++++++++++++++++++++++++
- font_shaper.go                            |  8 ++++++--
- font_test.go                              | 28 ++++++++++++++++++++++++++++
- 3 files changed, 64 insertions(+), 2 deletions(-)
- create mode 100644 development/2027-01-02-font-stage-4591.md
+ development/2027-01-02-font-stage-4591.md |  7 ++++---
+ font_test.go                              | 10 ++++++++++
+ 2 files changed, 14 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
@@ -22,7 +20,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
-ok  	github.com/jilieryuyi/go-headless	40.389s
+ok  	github.com/jilieryuyi/go-headless	51.022s
 ?   	github.com/jilieryuyi/go-headless/internal/html5	[no test files]
 ?   	github.com/jilieryuyi/go-headless/internal/html5/atom	[no test files]
 ok  	github.com/jilieryuyi/go-headless/js	(cached)
@@ -36,7 +34,7 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_shaper.go font_test.go =====
+===== C:\Program Files\Git\bin\bash.exe -c gofmt -w font_test.go =====
 
 ===== exit 0 =====
 
@@ -56,6 +54,6 @@ ok  	github.com/jilieryuyi/go-headless/js/unistring	(cached)
 === RUN   TestSFNTFontStretchDrivesVariableWidthAxis
 --- PASS: TestSFNTFontStretchDrivesVariableWidthAxis (0.00s)
 PASS
-ok  	github.com/jilieryuyi/go-headless	0.481s
+ok  	github.com/jilieryuyi/go-headless	0.419s
 
 ===== exit 0 =====
