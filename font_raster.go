@@ -451,36 +451,54 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	if err != nil {
 		return nil, err
 	}
-	var widthAxis *FontVariationAxis
+	var widthAxis, weightAxis *FontVariationAxis
 	for i := range axes {
-		if axes[i].Tag == "wdth" {
+		switch axes[i].Tag {
+		case "wdth":
 			widthAxis = &axes[i]
-			break
+		case "wght":
+			weightAxis = &axes[i]
 		}
 	}
-	if widthAxis == nil {
+	var width, weight float64
+	var applyWidth, applyWeight bool
+	if widthAxis != nil {
+		if _, explicit := coordinates["wdth"]; !explicit {
+			width = float64(cssFontStretch(style.FontStretch)) / 2
+			if width < widthAxis.MinValue {
+				width = widthAxis.MinValue
+			}
+			if width > widthAxis.MaxValue {
+				width = widthAxis.MaxValue
+			}
+			applyWidth = true
+		}
+	}
+	if weightAxis != nil {
+		if _, explicit := coordinates["wght"]; !explicit {
+			weight = float64(cssFontWeight(style.FontWeight))
+			if weight < weightAxis.MinValue {
+				weight = weightAxis.MinValue
+			}
+			if weight > weightAxis.MaxValue {
+				weight = weightAxis.MaxValue
+			}
+			applyWeight = true
+		}
+	}
+	if !applyWidth && !applyWeight {
 		return coordinates, nil
 	}
-	if coordinates != nil {
-		if _, exists := coordinates["wdth"]; exists {
-			return coordinates, nil
-		}
-	}
-	requested := float64(cssFontStretch(style.FontStretch)) / 2
-	if requested <= 0 {
-		requested = 100
-	}
-	if requested < widthAxis.MinValue {
-		requested = widthAxis.MinValue
-	}
-	if requested > widthAxis.MaxValue {
-		requested = widthAxis.MaxValue
-	}
-	result := make(map[string]float64, len(coordinates)+1)
+	result := make(map[string]float64, len(coordinates)+2)
 	for tag, value := range coordinates {
 		result[tag] = value
 	}
-	result["wdth"] = requested
+	if applyWidth {
+		result["wdth"] = width
+	}
+	if applyWeight {
+		result["wght"] = weight
+	}
 	return result, nil
 }
 
