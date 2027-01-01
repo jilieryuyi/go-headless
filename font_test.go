@@ -80864,6 +80864,35 @@ func TestSFNTFontStretchDrivesVariableWidthAxis(t *testing.T) {
 	if err != nil || len(staticSettings) != 0 {
 		t.Fatalf("CSS variation axis on static font = %#v, err=%v; want ignored", staticSettings, err)
 	}
+
+	// Exercise the complete font-set fallback pipeline, not only the coordinate
+	// helper: CSS axes unsupported by the selected face must not fail shaping.
+	variableSet, err := NewSFNTFontSet(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	variableShaped, err := variableSet.ShapeText("A", TextStyle{
+		FontSize: "16px", FontVariationSettings: `"ABCD" 90, "wght" 675`,
+	})
+	if err != nil {
+		t.Fatalf("variable fallback face rejected unsupported CSS axis: %v", err)
+	}
+	if len(variableShaped.Clusters) != 1 || variableShaped.Clusters[0].VariationCoordinates["wght"] != 675 {
+		t.Fatalf("variable fallback shaping did not preserve supported CSS axis: %#v", variableShaped.Clusters)
+	}
+	staticSet, err := NewSFNTFontSet(staticFont)
+	if err != nil {
+		t.Fatal(err)
+	}
+	staticShaped, err := staticSet.ShapeText("A", TextStyle{
+		FontSize: "16px", FontVariationSettings: `"wght" 675`,
+	})
+	if err != nil {
+		t.Fatalf("static fallback face rejected CSS variation setting: %v", err)
+	}
+	if len(staticShaped.Clusters) != 1 || len(staticShaped.Clusters[0].VariationCoordinates) != 0 {
+		t.Fatalf("static fallback shaping retained unsupported variation coordinates: %#v", staticShaped.Clusters)
+	}
 	for _, invalid := range []string{`wght 650`, `"wght"`, `"wides" 100`, `"wght" NaN`, `"wght" 1e999`} {
 		if _, parseErr := parseCSSFontVariationSettings(invalid); parseErr == nil {
 			t.Errorf("invalid variation settings %q unexpectedly parsed", invalid)
