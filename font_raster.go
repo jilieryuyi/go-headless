@@ -682,7 +682,7 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	if err != nil {
 		return nil, err
 	}
-	var widthAxis, weightAxis, italicAxis, slantAxis *FontVariationAxis
+	var widthAxis, weightAxis, italicAxis, slantAxis, opticalSizeAxis *FontVariationAxis
 	for i := range axes {
 		switch axes[i].Tag {
 		case "wdth":
@@ -693,10 +693,27 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 			italicAxis = &axes[i]
 		case "slnt":
 			slantAxis = &axes[i]
+		case "opsz":
+			opticalSizeAxis = &axes[i]
 		}
 	}
-	var width, weight, italic, slant float64
-	var applyWidth, applyWeight, applyItalic, applySlant bool
+	var width, weight, italic, slant, opticalSize float64
+	var applyWidth, applyWeight, applyItalic, applySlant, applyOpticalSize bool
+	if opticalSizeAxis != nil {
+		// CSS optical sizing is enabled by default. OpenType opsz coordinates
+		// are expressed in points, while computed CSS font-size is in pixels.
+		// An explicit coordinate always wins; "none" leaves the axis at its
+		// font-declared default.
+		_, explicit := coordinates["opsz"]
+		opticalSizing := strings.ToLower(strings.TrimSpace(style.FontOpticalSizing))
+		if !explicit && opticalSizing != "none" {
+			if size, ok := layoutLengthValue(style.FontSize); ok && size > 0 && !math.IsNaN(size) && !math.IsInf(size, 0) {
+				opticalSize = size * 0.75
+				opticalSize = math.Max(opticalSizeAxis.MinValue, math.Min(opticalSizeAxis.MaxValue, opticalSize))
+				applyOpticalSize = true
+			}
+		}
+	}
 	requestedStyle, angleMin, angleMax, styleOK := parseCSSFontStyleDescriptor(style.FontStyle)
 	if !styleOK {
 		requestedStyle, angleMin, angleMax = "normal", 0, 0
@@ -758,10 +775,10 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 			applyWeight = true
 		}
 	}
-	if !applyWidth && !applyWeight && !applyItalic && !applySlant {
+	if !applyWidth && !applyWeight && !applyItalic && !applySlant && !applyOpticalSize {
 		return coordinates, nil
 	}
-	result := make(map[string]float64, len(coordinates)+4)
+	result := make(map[string]float64, len(coordinates)+5)
 	for tag, value := range coordinates {
 		result[tag] = value
 	}
@@ -776,6 +793,9 @@ func sfntVariationCoordinatesForStyle(font *FontContainer, style TextStyle, coor
 	}
 	if applySlant {
 		result["slnt"] = slant
+	}
+	if applyOpticalSize {
+		result["opsz"] = opticalSize
 	}
 	return result, nil
 }
