@@ -80373,3 +80373,46 @@ func TestSFNTGraphemeFallbackGB11DoesNotTreatSpacingMarkAsExtend(t *testing.T) {
 		t.Fatal("Bengali vowel sign AA (GCB=Extend) should qualify for GB11 Extend")
 	}
 }
+
+
+func TestSFNTGraphemeFallbackUnicode17PrependCoverage(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  []string
+	}{
+		{
+			name:  "Tulu-Tigalari repha",
+			input: "\u113d1A",
+			want:  []string{"\u113d1A"},
+		},
+		{
+			name:  "Kawi repha",
+			input: "\U00011f02A",
+			want:  []string{"\U00011f02A"},
+		},
+		{
+			name:  "Zanabazar cluster-initial letter remains prepend",
+			input: "\U00011a3aA",
+			want:  []string{"\U00011a3aA"},
+		},
+		{
+			name:  "ordinary letter is not prepend",
+			input: "XA",
+			want:  []string{"X", "A"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := splitSFNTGraphemeClusters(tt.input); !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("splitSFNTGraphemeClusters(%q) = %#v, want %#v", tt.input, got, tt.want)
+			}
+		})
+	}
+	if !isSFNTGraphemePrepend('\u113d1') {
+		t.Fatal("U+113D1 TULU-TIGALARI REPHA must have GCB=Prepend")
+	}
+	if !isSFNTGraphemePrepend('\U00011f02') {
+		t.Fatal("U+11F02 KAWI SIGN REPHA must have GCB=Prepend")
+	}
+}
