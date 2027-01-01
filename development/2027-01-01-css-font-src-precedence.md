@@ -284,3 +284,7 @@ The regression protects the ordering boundary between CSS face descriptors and p
 - [x] Extend the existing `TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority` with a CSS family-list case: when the preferred family's face excludes the current character through `unicode-range`, the next listed family must be eligible for fallback.
 - [ ] Run gofmt and the focused font-set matching tests on the latest `main` commit; inspect all root `debug*.log` files and verify the tested SHA.
 - [ ] If this focused suite passes, continue with per-grapheme coverage and shaping fallback behavior. Ignore CI results.
+
+
+- [x] Correct the new family-list fallback assertions to remain inside `TestSFNTFontSetAppliesUnicodeRangeBeforeFaceDescriptorPriority`; verified the committed function boundaries after the edit.
+- [ ] Local gofmt and focused test feedback are still pending for commits after `5728af0f`.
