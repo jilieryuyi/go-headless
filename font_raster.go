@@ -1876,16 +1876,25 @@ func parseCSSFontFamilyList(value string) []string {
 	start := 0
 	var quote byte
 	escaped := false
+	appendFamily := func(raw string) {
+		raw = strings.Trim(strings.TrimSpace(raw), "'\"")
+		family := normalizeCSSFontFamilyName(decodeCSSFontFamilyEscapes(raw))
+		if family != "" {
+			result = append(result, family)
+		}
+	}
 	for i := 0; i < len(value); i++ {
 		c := value[i]
 		if escaped {
 			escaped = false
 			continue
 		}
+		if c == 92 {
+			escaped = true
+			continue
+		}
 		if quote != 0 {
-			if c == 92 {
-				escaped = true
-			} else if c == quote {
+			if c == quote {
 				quote = 0
 			}
 			continue
@@ -1895,16 +1904,82 @@ func parseCSSFontFamilyList(value string) []string {
 			continue
 		}
 		if c == ',' {
-			if family := normalizeCSSFontFamilyName(strings.Trim(strings.TrimSpace(value[start:i]), "'\"")); family != "" {
-				result = append(result, family)
-			}
+			appendFamily(value[start:i])
 			start = i + 1
 		}
 	}
-	if family := normalizeCSSFontFamilyName(strings.Trim(strings.TrimSpace(value[start:]), "'\"")); family != "" {
-		result = append(result, family)
-	}
+	appendFamily(value[start:])
 	return result
+}
+
+// decodeCSSFontFamilyEscapes resolves CSS escapes in a family-name token.
+// It handles simple escapes, up to six hexadecimal digits, and the optional
+// whitespace terminator required by CSS Syntax.
+func decodeCSSFontFamilyEscapes(value string) string {
+	var result strings.Builder
+	result.Grow(len(value))
+	for i := 0; i < len(value); {
+		if value[i] != 92 {
+			_, size := utf8.DecodeRuneInString(value[i:])
+			if size == 0 {
+				break
+			}
+			result.WriteString(value[i : i+size])
+			i += size
+			continue
+		}
+		i++
+		if i >= len(value) {
+			result.WriteRune(utf8.RuneError)
+			break
+		}
+		if value[i] == '\n' || value[i] == '\f' {
+			i++
+			continue
+		}
+		if value[i] == '\r' {
+			i++
+			if i < len(value) && value[i] == '\n' {
+				i++
+			}
+			continue
+		}
+		if isCSSHexDigit(value[i]) {
+			start := i
+			for i < len(value) && i-start < 6 && isCSSHexDigit(value[i]) {
+				i++
+			}
+			codepoint, err := strconv.ParseUint(value[start:i], 16, 32)
+			if err != nil || !utf8.ValidRune(rune(codepoint)) || codepoint == 0 {
+				result.WriteRune(utf8.RuneError)
+			} else {
+				result.WriteRune(rune(codepoint))
+			}
+			if i < len(value) && isCSSWhitespace(value[i]) {
+				if value[i] == '\r' && i+1 < len(value) && value[i+1] == '\n' {
+					i += 2
+				} else {
+					i++
+				}
+			}
+			continue
+		}
+		_, size := utf8.DecodeRuneInString(value[i:])
+		if size == 0 {
+			break
+		}
+		result.WriteString(value[i : i+size])
+		i += size
+	}
+	return result.String()
+}
+
+func isCSSHexDigit(value byte) bool {
+	return value >= '0' && value <= '9' || value >= 'a' && value <= 'f' || value >= 'A' && value <= 'F'
+}
+
+func isCSSWhitespace(value byte) bool {
+	return value == ' ' || value == '\t' || value == '\n' || value == '\r' || value == '\f'
 }
 
 func cssFontStretch(value string) int {
